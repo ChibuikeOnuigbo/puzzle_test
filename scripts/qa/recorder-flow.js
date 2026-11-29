@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, visitArchive = false } = {}) {
+async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false } = {}) {
   const dismiss = async () => {
     await page.keyboard.press("Escape");
     await page.locator(".popup-overlay").last().waitFor({ state: "hidden" });
@@ -90,25 +90,73 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await hit(page, "cback");
   await roomReady("landing");
   await reload("landing");
-  if (visitArchive) {
-    await hit(page, "godown");
-    await roomReady("hallway");
-    await hit(page, "gokitchen");
-    await roomReady("kitchen");
-    await hit(page, "godining");
-    await roomReady("diningroom");
-    assert.equal(await page.locator('#v_shelves').count(), 1);
-    assert.equal(await page.locator('[data-hs="dtable"]').count(), 0);
-    await shot(page, "21d3-dining-archive");
-    await hit(page, "dback");
-    await roomReady("kitchen");
-    await hit(page, "goback");
-    await roomReady("hallway");
-    await hit(page, "goup");
-    await roomReady("landing");
-  }
   assert.equal(await page.locator('[data-hs="gochild"]').count(), 0);
   assert.equal(await page.locator('[data-hs="chwall"]').count(), 1);
+  await hit(page, "chwall");
+  assert.match(await page.locator(".popup-head").innerText(), /THE WALL HOLDS/);
+  assert.equal(await page.locator(".knock-btn").count(), 0);
+  await dismiss();
+
+  const travel = async (id, room) => {
+    await hit(page, id);
+    await roomReady(room);
+  };
+  const collect = async (id, title) => {
+    await hit(page, id);
+    assert.match(await page.locator(".popup-head").innerText(), title);
+    await dismiss();
+  };
+
+  await travel("godown", "hallway");
+  await travel("gokitchen", "kitchen");
+  await travel("godining", "diningroom");
+  assert.equal(await page.locator("#v_shelves").count(), 1);
+  assert.equal(await page.locator('[data-hs="dtable"]').count(), 0);
+  await shot(page, "21d3-dining-archive");
+  await hit(page, "skytray");
+  await page.getByRole("button", { name: "Read routing slip" }).click();
+  assert.match(await page.locator(".sky-tray [role=status]").innerText(), /Collect all three/);
+  await dismiss();
+  await collect("dwin", /DAWN TRACING/);
+  await collect("mbox2", /RAIN TRACING/);
+  assert.match(await page.locator("#objective-text").innerText(), /2\/3/);
+
+  await travel("serviceentry", "servicepassage");
+  await travel("linen", "linenroom");
+  await travel("backlanding", "gallery");
+  await travel("gbath", "bathroom");
+  await reload("bathroom");
+  await collect("bwin", /SEA TRACING/);
+  await travel("bback", "gallery");
+  await travel("linenentry", "linenroom");
+  await travel("service", "servicepassage");
+  await travel("dining", "diningroom");
+  await hit(page, "skytray");
+  const fit = async (index, trace) => {
+    await page.locator(`[data-sky-slot="${index}"]`).click();
+    await page.locator(`[data-sky-trace="${trace}"]`).click();
+  };
+  await fit(0, "sea");
+  await fit(1, "dawn");
+  await fit(2, "rain");
+  await page.getByRole("button", { name: "Read routing slip" }).click();
+  assert.match(await page.locator(".sky-tray [role=status]").innerText(), /1 of 3 tags fit/);
+  if (await reload("diningroom")) await hit(page, "skytray");
+  assert.match(await page.locator('[data-sky-slot="0"]').innerText(), /Sea tracing/);
+  assert.match(await page.locator('[data-sky-slot="1"]').innerText(), /Dawn tracing/);
+  await fit(1, "rain");
+  await fit(2, "dawn");
+  await shot(page, "21d4-sky-tray");
+  await page.getByRole("button", { name: "Read routing slip" }).click();
+  assert.match(await page.locator(".popup-overlay").last().innerText(), /RAIN · BED · UPSTAIRS CORRIDOR/);
+  await dismiss();
+  await hit(page, "skytray");
+  assert.match(await page.locator(".popup-head").innerText(), /THE BED'S ROUTING SLIP/);
+  await dismiss();
+  await travel("serviceentry", "servicepassage");
+  await travel("linen", "linenroom");
+  await travel("backlanding", "gallery");
+  await travel("gback", "landing");
   await hit(page, "chwall");
   await knock(page, ["long", "short", "short"]);
   await page.waitForFunction(() => !document.querySelector("#wseq").textContent);
@@ -118,8 +166,21 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await roomReady("landing");
   assert.equal(await page.locator('[data-hs="gochild"]').count(), 1);
   await shot(page, "21e-restored");
-  await hit(page, "godown");
-  await roomReady("hallway");
+  if (checkLetter) {
+    await travel("gogallery", "gallery");
+    await travel("linenentry", "linenroom");
+    await travel("service", "servicepassage");
+    await travel("dining", "diningroom");
+    assert.equal(await page.locator("#v_shelves").count(), 0);
+    if (!await page.locator('[data-hs="letter"]').count()) await hit(page, "sideboard");
+    await hit(page, "letter");
+    assert.match(await page.locator(".popup-body").innerText(), /I put the bed back once/);
+    await dismiss();
+    await travel("dback", "kitchen");
+    await travel("goback", "hallway");
+  } else {
+    await travel("godown", "hallway");
+  }
   await hit(page, "udoor");
   await roomReady("basement");
   assert.deepEqual(await page.evaluate(() => ({ ...State.get().investigation.cases })), {

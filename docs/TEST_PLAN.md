@@ -79,3 +79,10 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 - `npm run check` passed 35 assertions. `node scripts/qa/jsdom_check2.js` passed 66.
 - `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 npm run qa` exited 0 after reaching the original secret epilogue with zero captured errors.
 - `render_still.mjs` rendered all four new rooms and the changed dining, gallery and basement interiors. The visual review included the powered latch, open shutter, dining archive entrance and distinct projected images for the three frames. Browser captures and stills are in `artifacts/annex-qa/`.
+
+### Where Things Go
+
+- `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js` passed the blocked wall, missing and incorrect fits, all three window tracings, tray resume, restored letter, and both endings with zero browser errors.
+- `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 npm run qa` reached the secret epilogue from the porch with zero captured errors. It used the service stair on the return to the Dining Archive.
+- `npm run check` passed 35 assertions. `node scripts/qa/jsdom_check2.js` passed 66.
+- A Chromium touch probe filed the correct slip and confirmed the chapter clock recorded time at 844 × 390. The archive tray, restored dining sideboard, sea view, routing slip on the reel case, and mobile close-up were rendered or captured under `artifacts/sky-archive-qa/`.

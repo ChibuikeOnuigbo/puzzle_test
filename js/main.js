@@ -261,7 +261,7 @@ const Game = (() => {
     refreshHUD();
     const obj = State.get().objective;
     const lead = Investigation.objective();
-    const tiers = (lead ? [lead, "Compare the reference and current frames. Only a recorded lead can be confirmed in the room.", Investigation.trapped() ? "Use the bed, hold still, then make for the exit." : "The recorder log in Mission Notes keeps any leads you recorded."] : HINTS[obj]) || ["Look closer at the room you're in.", "Something here can be counted, read, or compared.", "Try everything that looks touched."];
+    const tiers = SkyArchive.hints() || (lead ? [lead, "Compare the reference and current frames. Only a recorded lead can be confirmed in the room.", Investigation.trapped() ? "Use the bed, hold still, then make for the exit." : "The recorder log in Mission Notes keeps any leads you recorded."] : HINTS[obj]) || ["Look closer at the room you're in.", "Something here can be counted, read, or compared.", "Try everything that looks touched."];
     const el = document.createElement("div");
     el.innerHTML = tiers.map((t, i) => `
       <div class="hint-tier" id="ht${i}">
@@ -290,6 +290,7 @@ const Game = (() => {
       ${Annex.floorPlan()}
       ${Investigation.journal()}
       ${Annex.journal()}
+      ${SkyArchive.journal()}
       ${notes.length
         ? notes.slice(-12).map(n => `<div class="note-row"><span class="note-t">${n.note}</span><span class="note-room">${ROOM_CONFIG[n.room] ? ROOM_CONFIG[n.room].name : n.room}</span></div>`).join("")
         : `<p class="dim">No notes yet. The house has not given you anything worth writing down.</p>`}
@@ -622,7 +623,7 @@ const Game = (() => {
     const all = Object.keys(SECRETS).length;
     const mins = State.playMinutes();
     const hints = State.get().hintsUsed;
-    const timing = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames", "The Room That Goes Missing", "The Sealed Door", "The Fifth Room"]
+    const timing = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames", "The Room That Goes Missing", "Where Things Go", "The Sealed Door", "The Fifth Room"]
       .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms >= 1000);
     const pace = timing.length ? `<details class="ending-timing"><summary>Time by chapter</summary>
       <ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul></details>` : "";

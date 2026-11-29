@@ -691,3 +691,37 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .house-plan li span { display: block; color: #b8a88f; font-size: .9em; }
 .house-plan li[aria-current] { background: #45382a; border-radius: 3px; }
 #ending .annex-ending { color: #dbc494; }
+
+.popup-panel.sky-tray-panel { min-width: 0; width: min(750px, 96vw); }
+.sky-slots, .sky-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.sky-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 9px;
+  color: #d9c6a1;
+  background: #221d19;
+  border: 1px solid #66513b;
+  border-radius: 4px;
+  font: inherit;
+  text-align: center;
+}
+.sky-card:hover, .sky-card:focus-visible { border-color: #c8a16e; }
+.sky-card[aria-pressed="true"] {
+  color: #f2dbac;
+  background: #403225;
+  border-color: #d4a874;
+}
+.sky-card svg, .sky-observation svg { display: block; height: 64px; width: 100%; }
+.sky-observation svg { height: 130px; margin-bottom: 14px; }
+.sky-card span, .sky-card small { font-size: .82em; line-height: 1.3; }
+.sky-card small { color: #d5b880; }
+.sky-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sky-tray [role="status"] { margin-top: 8px; color: #edcc8f; }
+.sky-tray [role="status"]:empty { display: none; }

@@ -42,6 +42,7 @@ js/core.js          state/save, popup z-manager, custom cursor+ripple, dialogue,
 js/rooms.js         6 hand-authored SVG scenes + hotspot system (visual ≠ interaction bounds)
 js/puzzles.js       close-up puzzles (keypad, dial lock, knock door) + all room actions
 js/investigation.js CCTV reports, field evidence, missing-room encounter, master reel
+js/sky-archive.js   window tracings, routing tray, archive restoration
 js/annex.js         service stair, projection rooms, optional frame-order puzzle, floor plan
 js/main.js          game controller: HUD, hints, settings, act transitions, endings
 scripts/qa/         Playwright harnesses: shoot.js (full playthrough) & break.js (bug hunter)
@@ -60,7 +61,7 @@ The browser harnesses exit non-zero on console or page errors. To use system Chr
 
 ## Basement investigation
 
-After opening the notebook, use its iron key on the hallway hatch and raise the basement breaker. Open any monitor and compare the current and reference frames. File the change by category, then visit the affected object. Mission Notes keeps the report and field evidence. The fourth channel points to a room that can disappear with you inside. Its state and your evidence are saved between sessions.
+After opening the notebook, use its iron key on the hallway hatch and raise the basement breaker. Open any monitor and compare the current and reference frames. File the change by category, then visit the affected object. Mission Notes keeps the report and field evidence. The fourth channel points to a room that can disappear with you inside. After escaping, check the Dining Archive. Reconstruct its routing slip from three window tracings, then use the welcome knock to bring back the room. The current room, evidence, and tray layout are saved between sessions.
 
 The Staff door in the dining room leads through the Service Passage and Linen Room to the Back Landing. Follow the serving board and stitched label to the Projection Booth, whose latch gets power from the basement breaker. The Negative Vault holds an optional clue that adds a coda to either ending.
 

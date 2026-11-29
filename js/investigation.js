@@ -50,7 +50,7 @@ const Investigation = (() => {
   function objective() {
     if (ready() || !State.flag("basementPower")) return null;
     if (trapped()) return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Retriever's line of sight";
-    if (state().encounter === "escaped") return "Knock the welcome rhythm on the upstairs wallpaper";
+    if (state().encounter === "escaped") return SkyArchive.objective() || "Knock the welcome rhythm on the upstairs wallpaper";
     const feed = cases.find(entry => progress(entry.room) !== "confirmed");
     if (feed) {
       return progress(feed.room) === "reported" ? feed.lead
@@ -235,7 +235,10 @@ const Investigation = (() => {
     Rooms.render();
     Game.refreshHUD();
     Dialogue.clear();
-    Dialogue.say("I pull through the seam just before it closes. The study tape had it: two quick knocks, then one long. From this side, I can put the room back.");
+    Dialogue.say([
+      "I pull through the seam. The wall gives back a knock from somewhere below me.",
+      "The room is in the house somewhere. I should see what it put downstairs in its place.",
+    ]);
     return true;
   }
 

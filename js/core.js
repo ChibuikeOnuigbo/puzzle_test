@@ -106,6 +106,7 @@ const State = (() => {
   function chapter() {
     if (st.flags.finalOpen) return "The Fifth Room";
     if (st.investigation.encounter === "restored") return "The Sealed Door";
+    if (st.investigation.encounter === "escaped" && !st.flags.skyFiled) return "Where Things Go";
     if (st.investigation.encounter) return "The Room That Goes Missing";
     if (st.flags.basementPower) return "The Reference Frames";
     if (st.flags.act2) return "The Iron Key";

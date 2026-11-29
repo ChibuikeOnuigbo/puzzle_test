@@ -1168,7 +1168,8 @@ const Rooms = (() => {
         <rect x="620" y="354" width="74" height="46" rx="5" fill="#7a5a72" stroke="#241a11" stroke-width="3"/>
         <circle cx="657" cy="348" r="7" fill="#c9a35f"/>
         <rect x="655" y="332" width="4" height="16" fill="#c9a35f"/>
-      </g>` : `
+      </g>
+      ${SkyArchive.trayArt()}` : `
       <!-- the long table, laid for five, plates for four -->
       <g id="v_smallchair" transform="translate(${moved ? -258 : 0},0) rotate(3.4 868 600)">
         <ellipse cx="868" cy="688" rx="42" ry="7" fill="#0d0a08" opacity="0.4"/>
@@ -1382,7 +1383,7 @@ const Rooms = (() => {
         <rect x="1020" y="466" width="60" height="20" fill="#cfc4a8" opacity="0.9"/>
         <circle cx="1108" cy="476" r="9" fill="none" stroke="#c9a35f" stroke-width="4"/>
         ${State.flag("pageEaten") && !State.hasItem("pen") && !State.flag("pageRewritten") ? `<g id="v_pen"><rect x="1024" y="486" width="52" height="6" rx="3" fill="#c9a35f" transform="rotate(-8 1050 489)"/><polygon points="1074,480 1084,483 1074,487" fill="#8a7148" transform="rotate(-8 1050 489)"/></g>` : ""}
-        ${State.flag("atticTruth") && !State.flag("tookLetter") ? `<rect x="1128" y="466" width="38" height="24" fill="#d8c9a8"/><path d="M1128,466 l19,13 l19,-13" stroke="#8a7148" stroke-width="2" fill="none"/>` : ""}` : ""}
+        ${SkyArchive.letterAvailable() ? `<rect x="1128" y="466" width="38" height="24" fill="#d8c9a8"/><path d="M1128,466 l19,13 l19,-13" stroke="#8a7148" stroke-width="2" fill="none"/>` : ""}` : ""}
         <rect x="1008" y="524" width="12" height="30" fill="#241a11"/>
         <rect x="1160" y="524" width="12" height="30" fill="#241a11"/>
         <ellipse cx="1042" cy="398" rx="26" ry="7" fill="#cfc4a8"/>
@@ -1399,10 +1400,11 @@ const Rooms = (() => {
       ${hs("marks", 1186, 220, 40, 250, "Pencil marks on the doorframe", "v_marks")}
       ${State.flag("sbOpen") && State.flag("pageEaten") && !State.hasItem("pen") && !State.flag("pageRewritten") ? hs("pen", 1016, 478, 74, 22, "A fountain pen", "v_pen") : ""}
       ${hs("sideboard", 990, 392, 200, 165, "The sideboard", "v_sideboard")}
-      ${State.flag("atticTruth") && State.flag("sbOpen") && !State.flag("tookLetter") ? hs("letter", 1122, 458, 50, 38, "An envelope", "") : ""}
+      ${State.flag("sbOpen") && SkyArchive.letterAvailable() ? hs("letter", 1122, 458, 50, 38, "An envelope", "") : ""}
       ${archive ? `
       ${hs("shelves", 380, 270, 530, 150, "Shelves of labeled boxes", "v_shelves")}
       ${hs("mbox2", 608, 324, 98, 84, "A music box, out of place", "v_mbox2")}
+      ${Investigation.encounter() === "escaped" ? hs("skytray", 529, 443, 279, 71, "The archive routing tray", "v_skytray") : ""}
       ${hs("chalk", 380, 556, 560, 138, "A chalk outline on the floor", "v_chalk")}` : `
       ${hs("dtable", 340, 600, 620, 90, "The table, laid for dinner", "v_dtable")}
       ${hs("dcake", 592, 578, 120, 66, "A cake under glass", "v_dcake")}
@@ -3562,6 +3564,11 @@ const Rooms = (() => {
         <path d="M600,360 q50,-16 100,0" stroke="#8a7148" stroke-width="3" fill="none"/>
         <rect x="632" y="408" width="18" height="12" rx="2" fill="#9ec7a8"/>
         <rect x="656" y="408" width="18" height="12" rx="2" fill="#a5503c"/>
+        ${SkyArchive.filed() ? `<g transform="rotate(8 741 415)">
+          <rect x="719" y="398" width="40" height="30" fill="#c4ac83" stroke="#49382a" stroke-width="2"/>
+          <path d="M725 405h27m-27 6h24m-24 6h21" stroke="#715945" stroke-width="1.3"/>
+          <path d="M721 423h41v10h-41Z" fill="#353739"/>
+        </g>` : ""}
         <text x="650" y="344" text-anchor="middle" font-family="monospace" font-size="12" fill="#6b6252">NOV 14 · MASTER</text>
       </g>
       <!-- desk + child drawings on wall -->

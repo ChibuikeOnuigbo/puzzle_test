@@ -18,6 +18,7 @@ async function main() {
     });
     await page.goto("http://localhost:3000");
     await page.waitForFunction(() => typeof Investigation !== "undefined");
+    await page.locator("#loader").waitFor({ state: "hidden" });
     await page.evaluate(() => {
       Settings.set("reducedMotion", true);
       Settings.set("quality", "low");
@@ -44,10 +45,10 @@ async function main() {
       return true;
     };
 
-    await recorderFlow(page, hit, shot, roomReady, { reload, visitArchive: true });
+    await recorderFlow(page, hit, shot, roomReady, { reload, checkLetter: true });
     assert.equal(await page.evaluate(() => State.flag("sawCBed")), true);
     assert.deepEqual((await page.evaluate(() => State.get().investigation.checked)).sort(), ["hallway", "kitchen", "porch", "study"]);
-    console.log("PASS: monitor navigation, wrong report, evolving clock, physical confirmations, hidden and erased-room reloads, Archive substitution");
+    console.log("PASS: monitor navigation, wrong report, evolving clock, physical confirmations, hidden and erased-room reloads, Archive substitution, persistent sky tray, restored letter");
 
     await hit(page, "keypad");
     for (const digit of "817") await page.locator(`.kbtn[data-k="${digit}"]`).click();

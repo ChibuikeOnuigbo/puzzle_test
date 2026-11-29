@@ -1125,6 +1125,7 @@ const RoomActions = {
       State.addAware(1);
     },
     dwin() {
+      if (SkyArchive.capture("dawn")) return;
       State.addAware(1);
       const n = State.bumpClick("dwin");
       Dialogue.say(n === 1 ? [
@@ -1248,7 +1249,7 @@ const RoomActions = {
           ]);
           return;
         }
-        Dialogue.say(State.flag("atticTruth") && !State.flag("tookLetter")
+        Dialogue.say(SkyArchive.letterAvailable()
           ? ["The drawer slides out. Folded napkins, a spare napkin ring, and an envelope that was never posted.",
              "The envelope was not in here the first time. Or I could not see it yet. With this house, both are true."]
           : Dialogue.pick("sbO", [
@@ -1282,6 +1283,7 @@ const RoomActions = {
         <p style="font-style:italic;line-height:2">To the house on Wren Street.</p>
         <p style="font-style:italic;line-height:2">Your boy left his coat. I am sorry. We tell ourselves it was nobody's fault, and the telling gets easier every year, and that is the part I cannot forgive.</p>
         <p style="font-style:italic;line-height:2">We still set his place at dinner. Four plates and his mat. My husband says the house remembers harder than we do. He means it kindly. He is wrong to mean it kindly.</p>
+        <p style="font-style:italic;line-height:2">I put the bed back once. It took the wallpaper, the rain, and the right knock. I cannot keep taking a room apart to prove you were here.</p>
         <p style="font-style:italic;line-height:2">Do not write back. It answers.</p>
         <p class="small-note">No stamp. No address beyond the first line. It was never going anywhere. It was a confession, dressed as a letter.</p>`);
       Dialogue.say([
@@ -1311,7 +1313,9 @@ const RoomActions = {
       ]));
       State.addAware(1);
     },
+    skytray() { SkyArchive.open(); },
     mbox2() {
+      if (SkyArchive.capture("rain")) return;
       Dialogue.say(Dialogue.pick("mbox2", [
         "The music box from the child's room. Filed on a shelf between the years, wound tight and waiting.",
         "It is really here. Which means the room upstairs was really there. I am keeping this fact where the house cannot reach it.",
@@ -1344,6 +1348,7 @@ const RoomActions = {
       ]));
     },
     bwin() {
+      if (SkyArchive.capture("sea")) return;
       State.addAware(2);
       const n = State.bumpClick("bwin");
       Dialogue.say(n === 1 ? [
@@ -1494,6 +1499,7 @@ const RoomActions = {
       }
     },
     chwall() {
+      if (SkyArchive.wallBlocked()) return;
       const n = State.bumpClick("chwall");
       if (n === 1 && Investigation.encounter() !== "escaped") {
         AudioM.distantKnock();
@@ -2066,6 +2072,7 @@ const RoomActions = {
       const el = document.createElement("div");
       el.innerHTML = `
         <p>The master reel. Eleven years of the house's patient reconstruction, wound onto one spool labelled <b>NOV 14</b>.</p>
+        ${SkyArchive.filed() ? "<p>The routing slip fits in a pocket on the reel case. There's a pocket for every room they moved. This one is marked <em>Return together</em>.</p>" : ""}
         <p class="dim" style="margin-top:6px">Two switches. Green: <b>PLAY</b>, let the house finish remembering the evening, with me in it. Red: <b>ERASE</b>, burn the evening out of the world for good.</p>
         <p style="margin-top:10px;font-style:italic">The figure at the edge of the light hasn't moved. It's waiting for my choice, not for me.</p>`;
       Popups.open({

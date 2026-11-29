@@ -35,7 +35,7 @@ These are content-production estimates for a first-time player. Each chapter bud
 
 ## Player route and dependency graph
 
-Porch note → shadowed pot → kitchen counts → study key → clock/symbol pairs → notebook and iron key → basement breaker → camera comparisons → physical evidence → child's drawing → recover from inside and restore from outside → 8:17 keypad and tape knock → master reel.
+Porch note → shadowed pot → kitchen counts → study key → clock/symbol pairs → notebook and iron key → basement breaker → camera comparisons → physical evidence → child's drawing → escape through the seam → identify the bedroom's file in the Dining Archive → restore from outside → 8:17 keypad and tape knock → master reel.
 
 - **Camera passes.** Porch is a fixed reference, then Hallway photograph, Kitchen clock and Study typewriter. The capture date and the clock face are distinct. The kitchen minute hand advances again after the report. A typing line appears on the Study feed and is physically readable there. The journal carries confirmed evidence and next steps.
 - **Child room.** Its drawing repeats the furniture outline and warns of the blind spot. Player actions advance the encounter at the player’s pace. The landing wall and dining archive key off the same deletion flag. Returning the room changes its access, without erasing adventure state.
@@ -49,7 +49,7 @@ Porch note → shadowed pot → kitchen counts → study key → clock/symbol pa
 | REMEMBER | Reach the reel | Acknowledges the fifth place and runs the reel through to the next minute. | M.'s knowledge of the visit. |
 | Tomorrow | REMEMBER and all six existing discoveries | Street feed shows a future arrival with a different choice at the gate. | Whether memory predicts the future or merely makes it possible. |
 
-The chapter table budgets future cases and interactions explicitly. The current build reuses the original porch through notebook route, adds the three physical cases and deletion encounter, then returns to the original lock-and-reel route. The service stair and Cut Frames investigation now deliver part of Where Things Go and November Fourteenth as an optional route. The family split the instructions across the serving board and a linen seam. Putting the frames in order opens the vault, where an uncut contact print shows that someone worked to make the edit reversible. It does not contain the new route-card, sky cipher, full letter or reel-fragment chapters in the pacing budget.
+The chapter table budgets future cases and interactions explicitly. The current build reuses the original porch through notebook route, adds the three physical cases and deletion encounter, then returns to the original lock-and-reel route. The service stair and Cut Frames investigation now deliver part of Where Things Go and November Fourteenth as an optional route. The family split the instructions across the serving board and a linen seam. Putting the frames in order opens the vault, where an uncut contact print shows that someone worked to make the edit reversible. The current route now includes the sky cipher and routing slip from Where Things Go, between the escape and restoration beats. The route-card opening and extended envelope and reel-fragment content remain planned.
 
 ## Authored beats for the remaining campaign
 
@@ -67,7 +67,9 @@ The station logs the porch as a clean control and holds the other scenes at Nov 
 
 ### Where Things Go · five cross-room deductions
 
-An upstairs envelope was addressed without a street because one of the occupants feared making a permanent record. The envelope's picture aligns with the child's drawing only when the fold faces out. An archive inventory refers to familiar furniture by the sky visible behind it. The player observes the sea, dawn, and rain and orders the three reference cards to establish which spaces are substitutions. The temporary archive labels the bed and music box. Lamp-lit marks in their old places give a second clue to where the doorway went. A player can read the mother's unsent letter at the restored table and learn that keeping a fifth place mattered even after the names were gone. The deduction budget covers envelope overlap, three sky matches as one chain, place-to-shelf translation, mark-to-door alignment, and letter transcription.
+In the playable route, the house’s filing instructions are visible once the player escapes the child's room. The Dining Archive provides Dawn at the window and Rain under the displaced music box. The Small Bathroom’s window provides Sea. On the return trip, matching the three tracings to object tags exposes the shared filing slip for the bed, music box, and doorway. The welcome knock returns all three. Players can recover the mother’s unsent letter in the sideboard after restoring the dining table.
+
+For the fuller chapter, an upstairs envelope was addressed without a street because one of the occupants feared making a permanent record. The envelope's picture aligns with the child's drawing only when the fold faces out. An archive inventory refers to familiar furniture by the sky visible behind it. The player observes the sea, dawn, and rain and orders the three reference cards to establish which spaces are substitutions. The temporary archive labels the bed and music box. Lamp-lit marks in their old places give a second clue to where the doorway went. A player can read the mother's unsent letter at the restored table and learn that keeping a fifth place mattered even after the names were gone. The deduction budget covers envelope overlap, three sky matches as one chain, place-to-shelf translation, mark-to-door alignment, and letter transcription.
 
 ### The Room That Goes Missing · four decisions
 
