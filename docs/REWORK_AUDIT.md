@@ -1,32 +1,32 @@
-# HOUSE 17 overhaul audit
+# HOUSE 17 — Room and interaction audit
 
-The overhaul starts from the clean checkout at `8fbeb91` and lives on `codex/house17-haunted-house-overhaul`. Runtime is a static site on a 1280 × 720 logical SVG stage. No service, engine, or build is needed.
+The room pass used the kitchen and porch as the visual reference for scale, light sources, restrained movement and clear hotspots. All 19 locations were rendered at the 1280 × 720 stage size for comparison.
 
-| Implementation | Responsibility |
-| --- | --- |
-| `index.html`, `css/style.css` | Logical stage, HUD, menu, rotate prompt, overlays, focus and scaled layouts |
-| `config.js` | Rooms, graph, edge arrows, keys, objectives, settings, codes and discoveries |
-| `core.js` | State and localStorage, settings, controls, popups, cursor, dialogue, stage, mirror return |
-| `rooms.js` | Thirteen SVG builders, visual targets and ordered hit areas, pointer parallax, navigation |
-| `puzzles.js` | Locks and puzzle close-ups, RoomActions, HouseTricks, room timers, missions |
-| `main.js` | Inventory, hints, checkpoints, menus, transitions between acts, endings |
-| `audio.js`, `fx.js`, `fog.js`, `birds.js`, `anim-registry.js` | Synthesized sound, room ambience, settings-gated motion |
-| `scripts/gen`, `uploads`, `scripts/qa` | Source references and art generators, jsdom checks, offline SVG rasterization and Playwright |
+## Door estimates
 
-The original brief from M. is to retrieve the red notebook. At the porch, a note points to the pot outside the light. The hallway clock sticks at 8:17. The kitchen's per-run counts open the study-key box. The study's dated scenes order the notebook dials and the tape teaches two short knocks and a long knock. Opening the notebook reveals the iron hatch key and adds the fifth silhouette to the family photograph. The basement's four recordings show different moments of the same evening. The keypad and knock sequence reach the reel and the visitor, who is the protagonist as a child. The original final choice runs or destroys the recording. The unplugged street feed pays off the optional discoveries.
+For a near-front-on door, the audit divides the clear width by the height on the same image plane. The working floor is 0.36. A 2.05 m door with that ratio would have about a 0.74 m opening. The estimates describe the illustrated view, with stair openings and off-frame arrow exits governed by their own perspective.
 
-The navigation path is porch ↔ hall ↔ kitchen ↔ dining, hall ↔ basement ↔ fifth room, hall ↔ landing ↔ study / child room / attic / back landing, back landing ↔ conservatory / bathroom. See the [room graph](ROOM_GRAPH.md) for gates and objects. The dining-to-gallery passage in older history is gone. The false kitchen already exists as a bounded duplicate. The child door already changes into wallpaper while dining becomes the archive. The child's room flags survive the change. Previously, doorway deletion only happened with the player outside the room. The satchel's Entry 17 can already be lost and rewritten. The mirror and attic give additional environmental evidence. Six secrets are defined in code, while older docs still say five.
+| Opening | Previous pixels and ratio | New pixels and ratio |
+| --- | ---: | ---: |
+| Dining to Service Passage | 65 × 322 · 0.202 | 132 × 322 · 0.410 |
+| Basement to Projection Booth | 88 × 354 · 0.249 | 126 × 342 · 0.368 |
+| Small Bathroom return | 92 × 330 · 0.279 | 127 × 330 · 0.385 |
+| Visible bend to Back Landing | 86 × 352 · 0.244 | 128 × 352 · 0.364 |
+| Back Landing to Linen Room | 112 × 316 · 0.354 | 118 × 316 · 0.373 |
+| Upstairs Corridor to Front Bedroom | New | 147 × 322 · 0.457 |
+| Back Landing to West Bedroom | New | 142 × 320 · 0.444 |
 
-Protect the intersecting clue paths, the synth audio, the contrast between warm room interiors and the cold exterior, layered window motion, scene-scale hotspot geometry, optional object interactions, and quiet narration. The existing text-only CCTV popups describe an investigation the player cannot undertake. The final choice resets the save and the fresh porch visit has no immediate checkpoint. A malformed save can reach rendering with an invalid room or inventory. Knock delays accept extra clicks and can resolve after closing the panel. The false-kitchen flag can survive its unsaved timer across reload. Stale QA expects a removed inventory control, a former settings page count, and an old eave opacity. The still renderer hard-codes a prior machine's checkout path. The latest known-issues notes already distinguish portrait rotation, low-end parallax, dialogue queues, audio gesture constraints, readable clock close-ups, nondeterministic QA, and mid-dialogue restoration.
+## Visual changes
 
-## Baseline checks
+- The Dining Room window and sill sit above the mantel. The mirror and its mounting shapes were removed. The table and its interaction bounds move left by 162 stage pixels, leaving the approach to the Staff door clear. Additional floor marks align with the table when it is filed away.
+- The hallway inspection plate, corridor frames and study photos show architectural marks. The fifth stamp is red and lies outside the print's edge. The old occupant reveal has been replaced by a survey and a copying fault.
+- The Front, West and Spare Bedrooms share the projected floor model for bed rails, legs and shadows. The wider West bed faces the opposite way and has two pillows and a survey trunk. All three bedroom windows paint a layered garden behind clipped birds, wind and rain. Water on the glass is drawn after the moving exterior.
+- The refrigerator, bathroom cabinet and kitchen and front-bedroom sashes each turn on a visible hinge. Repeated cabinet use cracks the glass. A loose dining frame drops onto the floor and leaves shards. The terminal prop states survive refresh. The cabinet and picture have separate wood and glass impact sounds.
+- The Service Passage lamp lights its own stair and trolley. Fly populations persist as a prop is opened or as the scene redraws. Room lights, rainfall and flies can be adjusted independently in the ambient animation controls.
+- The Projection Booth's Signal Test renders a 384 × 216 raster with textured floor, ceiling and walls, depth-tested original creatures, a two-relay route and a restart. The same collision model blocks a pulse through a wall.
 
-- `npm_config_cache=/tmp/puzzle-test-npm npm ci --include=dev` installed the lockfile. npm warned about the deprecated whatwg-encoding and sharp install-script policy.
-- `npm run check` exited 0 and printed `ALL CHECKS PASSED`. jsdom logged its canvas getContext limitation.
-- `node scripts/qa/jsdom_check2.js` exited 1 with `FAILURES: porch: eave shadow softened`. The first gradient stop was 0.84 and the test expected 0.5.
-- `npm run render -- porch /tmp/house17-baseline-porch.png` wrote the porch PNG. `node scripts/qa/render_still.mjs porch /tmp/house17-baseline-still.png` failed with ENOENT for `/home/user/puzzle_test/index.html`.
-- `NODE_OPTIONS=--require=/tmp/house17-chromium.cjs npm run qa` exited 2 at missing `#bag-btn` after the loose page. `NODE_OPTIONS=--require=/tmp/house17-chromium.cjs node scripts/qa/break.js` exited 2 at hidden `#wipe` after two Next clicks. That run sampled the room as porch just before the delayed hallway transition persisted. The first QA invocation returned `net::ERR_EMPTY_RESPONSE` until the previous static server was restarted.
+## Verification
 
-Only the master prompt was attached. Monster Forge was absent. Local comparison files were the hand-authored mirror and stairs HTML and the existing SVG/canvas animation work. HTTPS reads of the requested research and asset sites were denied by the cloud proxy. The implementation uses original in-repo art and synthesized audio.
+The focused room harness checks all 19 location IDs and 23 aperture ratios. It enters both bedrooms through the actual doors, saves mid-loop, tries wrong and right answers, checks rain and depth settings, opens and breaks props, and exercises the Signal Test with keyboard and pointer input. It also verifies a two-relay route to the exit and a blocked shot through a wall in the simulation. The recorder and annex flows exercise the main story and optional vault proof. Stills and interactive captures are written under artifacts/room-audit.
 
-The work starts with save and QA repairs. It then adds the visual monitor and persistent cases, extends the child room and archive, and finishes with the final decision and visual review. Campaign scope and timing live in the [story bible](STORY_BIBLE.md).
+See the story bible for the remaining content and first-time timing required for a 3–5 hour release. [Story and pacing model](STORY_BIBLE.md)

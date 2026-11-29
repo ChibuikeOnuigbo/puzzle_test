@@ -1,0 +1,536 @@
+
+/* The booth's original 2.5D signal test. World units are one floor tile. */
+const ProjectionRun = (() => {
+  const plan = [
+    "###############",
+    "#.............#",
+    "#.####.#####..#",
+    "#....#........#",
+    "####.###.###..#",
+    "#......#...#..#",
+    "#.####.#.#.#..#",
+    "#......#.#....#",
+    "#.######.###..#",
+    "#.............#",
+    "###############",
+  ];
+  const W = 384, H = 216, center = H / 2, lens = .72, eye = .59;
+  const focal = W / (2 * lens);
+  const exit = { x: 13.5, y: 1.5, radius: .32 };
+  const relays = [
+    { x: 5.54, y: 5.36, radius: .25, label: "A" },
+    { x: 10.53, y: 5.45, radius: .25, label: "B" },
+  ];
+  const fixtures = new Set(["7,5", "6,4", "7,7", "1,10", "8,10", "14,7", "14,3", "9,6"]);
+  const enamel = new Uint8Array([163, 127, 81, 63, 53, 37, 181, 150, 96]);
+  const floorAt = (x, y) => plan[Math.floor(y)]?.[Math.floor(x)] === ".";
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const length = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const ready = s => s.tuned.every(Boolean);
+
+  function create(variant = Math.random) {
+    const crawler = variant() < .56 ? [5.93, 5.67] : [6.51, 6.52];
+    const wraith = variant() < .59 ? [9.49, 5.51] : [8.54, 3.53];
+    const enemy = ([x, y], kind, integrity) => ({ x, y, kind, integrity, phase: variant() * 5,
+      hit: 0, down: 0, prep: 0, wait: .6 + variant() * .6 });
+    return {
+      player: { x: 1.55, y: 5.5, angle: 0 },
+      enemies: [enemy(crawler, "crawler", 2), enemy(wraith, "wraith", 3)],
+      tuned: [false, false], integrity: 4, status: "running", cooldown: 0, pulseFor: 0, danger: 0,
+      message: "Tune relay A and relay B, then find the exit lamp.",
+    };
+  }
+
+  // Grid traversal reports the distance along the supplied ray. Camera rays
+  // have a forward component of one so their depth needs no fish-eye correction.
+  function ray(x, y, dx, dy) {
+    let tx = Math.floor(x), ty = Math.floor(y);
+    const sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
+    const ix = Math.abs(1 / dx), iy = Math.abs(1 / dy);
+    let nextX = (sx < 0 ? x - tx : tx + 1 - x) * ix;
+    let nextY = (sy < 0 ? y - ty : ty + 1 - y) * iy;
+    if (!Number.isFinite(nextX)) nextX = Infinity;
+    if (!Number.isFinite(nextY)) nextY = Infinity;
+    while (true) {
+      const side = nextX < nextY ? 0 : 1;
+      const depth = side === 0 ? nextX : nextY;
+      if (side === 0) { tx += sx; nextX += ix; }
+      else { ty += sy; nextY += iy; }
+      if (plan[ty]?.[tx] !== ".") {
+        const along = side === 0 ? y + depth * dy : x + depth * dx;
+        return { depth, side, u: along - Math.floor(along), tx, ty, flip: side === 0 ? sx < 0 : sy > 0 };
+      }
+    }
+  }
+
+  function sees(from, target) {
+    const d = length(from, target);
+    return d < .01 || ray(from.x, from.y, (target.x - from.x) / d, (target.y - from.y) / d).depth >= d;
+  }
+
+  function walk(who, dx, dy, r) {
+    const clear = (x, y) => floorAt(x - r, y - r) && floorAt(x - r, y + r)
+      && floorAt(x + r, y - r) && floorAt(x + r, y + r);
+    if (clear(who.x + dx, who.y)) who.x += dx;
+    if (clear(who.x, who.y + dy)) who.y += dy;
+  }
+
+  function aim(player, target) {
+    const dx = target.x - player.x, dy = target.y - player.y;
+    const cos = Math.cos(player.angle), sin = Math.sin(player.angle);
+    return { depth: dx * cos + dy * sin, side: dy * cos - dx * sin };
+  }
+
+  function tune(s, idx) {
+    s.tuned[idx] = true;
+    s.message = ready(s) ? "Both relays tuned. The exit lamp is green." : "Relay " + relays[idx].label + " is tuned.";
+    return "tune";
+  }
+
+  function use(s) {
+    if (s.status !== "running") return;
+    const idx = relays.findIndex((relay, i) => !s.tuned[i] && length(s.player, relay) < .96 && sees(s.player, relay));
+    if (idx >= 0) return tune(s, idx);
+    if (ready(s)) s.message = "Both relays are tuned. Walk to the exit lamp.";
+    else if (length(s.player, exit) < .9) s.message = "The exit needs both relays.";
+    else s.message = "Move close to a relay or aim the projector and pulse.";
+  }
+
+  function pulse(s) {
+    if (s.status !== "running" || s.cooldown > 0) return;
+    const { player } = s;
+    s.cooldown = .46;
+    s.pulseFor = .11;
+    const wall = ray(player.x, player.y, Math.cos(player.angle), Math.sin(player.angle)).depth;
+    const targets = [...s.enemies.filter(enemy => enemy.integrity > 0),
+      ...relays.flatMap((relay, i) => s.tuned[i] ? [] : [{ ...relay, idx: i }])];
+    const hits = targets.map(target => ({ target, ...aim(player, target) })).filter(({ target, side, depth }) => {
+      const radius = target.radius ?? CreatureArt.metrics[target.kind].radius;
+      const hitHeight = eye - depth * 12 / focal;
+      const withinHeight = target.idx === undefined ? hitHeight < CreatureArt.metrics[target.kind].height : hitHeight > .17;
+      return depth > 0 && depth < Math.min(7, wall + .025) && Math.abs(side) < radius
+        && withinHeight && sees(player, target);
+    }).sort((a, b) => a.depth - b.depth);
+    if (!hits.length) return "pulse";
+    const hit = hits[0].target;
+    if (hit.idx !== undefined) return tune(s, hit.idx);
+    hit.integrity--;
+    hit.prep = 0;
+    hit.hit = .2;
+    hit.wait = .46;
+    s.message = hit.integrity ? "The fault recoils." : "The fault drops out of the print.";
+    return "hit";
+  }
+
+  function step(s, dt, input) {
+    if (s.status !== "running") return;
+    dt = Math.min(.045, dt);
+    const { player } = s;
+    s.cooldown -= dt;
+    s.pulseFor = Math.max(0, s.pulseFor - dt);
+    s.danger = Math.max(0, s.danger - dt);
+    player.angle = (player.angle + input.turn * 1.9 * dt + (input.look || 0)) % (Math.PI * 2);
+    const cos = Math.cos(player.angle), sin = Math.sin(player.angle);
+    const speed = 2.25 * dt / Math.max(1, Math.hypot(input.forward, input.strafe));
+    walk(player, (cos * input.forward - sin * input.strafe) * speed,
+      (sin * input.forward + cos * input.strafe) * speed, .19);
+
+    if (ready(s) && length(player, exit) <= .64 && sees(player, exit)) {
+      s.status = "complete";
+      s.message = "The exit holds. The test frame is clear.";
+      return "complete";
+    }
+
+    let result;
+    for (const e of s.enemies) {
+      e.hit = Math.max(0, e.hit - dt);
+      if (!e.integrity) {
+        e.down = Math.min(1, e.down + dt * 2.2);
+        continue;
+      }
+      const d = length(player, e);
+      const visible = d < 7 && sees(e, player);
+      e.wait -= dt;
+      if (e.prep > 0) {
+        e.prep -= dt;
+        if (e.prep <= 0) {
+          e.wait = e.kind === "crawler" ? 1.15 : 1.4;
+          if (d < .94 && visible && s.danger <= 0) {
+            s.integrity--;
+            s.danger = .64;
+            s.message = "The picture jolts. The fault got too close.";
+            result = "hurt";
+          }
+        }
+      } else if (visible && e.wait <= 0 && !e.hit) {
+        if (d < .73) {
+          e.prep = .41;
+        } else {
+          const speed = (e.kind === "crawler" ? 1.24 : 1.01) * dt / d;
+          walk(e, (player.x - e.x) * speed, (player.y - e.y) * speed, .16);
+          e.phase += dt * (e.kind === "crawler" ? 11 : 6);
+        }
+      } else {
+        e.phase += dt * 2;
+      }
+    }
+    if (!s.integrity) {
+      s.status = "failed";
+      s.message = "The signal has dropped. Restart the test to try again.";
+    }
+    return result;
+  }
+
+  function texture(kind) {
+    const palettes = [[113, 99, 84], [86, 94, 83], [106, 79, 62], [69, 67, 58], [63, 69, 66]];
+    const result = new Uint8Array(64 * 64 * 3);
+    for (let y = 0; y < 64; y++) {
+      for (let x = 0; x < 64; x++) {
+        const grain = ((Math.imul(x + 41, 374761393) ^ Math.imul(y + kind * 13, 668265263)) >>> 24) % 17 - 8;
+        const row = y >> 4;
+        const brick = (x + (row % 2) * 16) & 31;
+        const seam = kind < 3 ? y % 16 < 2 || brick < 2 : (x & 31) < 1 || (y & 31) < 1;
+        const mark = ((x * 7 + y + 11) % 67 < 6) || (((x * 9) & 31) < 3 && y > 34);
+        const moist = kind === 1 && mark ? -14 : 0;
+        const bevel = (y % 16 === 2 || brick === 2) && kind < 3 ? 14 : 0;
+        const shade = grain + bevel + moist + (seam ? -37 : 0) + (row % 2 ? -5 : 5);
+        for (let c = 0; c < 3; c++) result[(y * 64 + x) * 3 + c] = palettes[kind][c] + shade;
+      }
+    }
+    return result;
+  }
+
+  function makePainter(ctx) {
+    const tex = Array.from({ length: 5 }, (_, i) => texture(i));
+    const base = ctx.createImageData(W, H);
+    const rgba = base.data;
+    const z = new Float32Array(W);
+    const lights = new Float32Array(W);
+    for (let i = 0; i < rgba.length; i += 4) rgba[i + 3] = 255;
+    for (let x = 0; x < W; x++) lights[x] = 1 - .34 * ((x - W / 2) / (W / 2)) ** 2;
+    const pixel = (i, sample, at, light) => {
+      rgba[i] = 9 + sample[at] * light;
+      rgba[i + 1] = 11 + sample[at + 1] * light;
+      rgba[i + 2] = 12 + sample[at + 2] * light;
+    };
+
+    return (s, showPlan, reduced) => {
+      const { player } = s;
+      const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
+      const lx = -dy * lens, ly = dx * lens;
+      const flash = reduced ? 0 : s.pulseFor * 2;
+      // Paired floor and ceiling rays share a vanishing line.
+      for (let y = 0; y < H; y++) {
+        const floor = y >= center;
+        const depth = focal * (floor ? eye : 1.14 - eye) / (Math.abs(y - center + .5));
+        const strideX = 2 * lx * depth / W, strideY = 2 * ly * depth / W;
+        let xw = player.x + (dx - lx) * depth, yw = player.y + (dy - ly) * depth;
+        const light = .49 / (1 + depth * .58) + flash * .48;
+        const surface = tex[floor ? 3 : 4];
+        for (let x = 0; x < W; x++, xw += strideX, yw += strideY) {
+          const at = (((Math.floor(yw * 64) & 63) * 64) + (Math.floor(xw * 64) & 63)) * 3;
+          pixel((y * W + x) * 4, surface, at, light * lights[x]);
+        }
+      }
+
+      for (let x = 0; x < W; x++) {
+        const k = 2 * (x + .5) / W - 1;
+        const hit = ray(player.x, player.y, dx + lx * k, dy + ly * k);
+        const distance = Math.max(.07, hit.depth);
+        z[x] = distance;
+        const tile = (hit.tx * 3 + hit.ty * 7) % 9;
+        const surface = tex[tile < 2 ? 2 : tile < 4 ? 1 : 0];
+        const bottom = center + eye * focal / distance;
+        const top = center - (1.14 - eye) * focal / distance;
+        const light = ((hit.side ? .65 : .83) / (1 + distance * .55) + flash) * lights[x];
+        const u = clamp(Math.floor((hit.flip ? 1 - hit.u : hit.u) * 64), 0, 63);
+        const plate = u > 16 && u < 47 && fixtures.has(hit.tx + "," + hit.ty);
+        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, bottom); y++) {
+          const v = clamp(Math.floor((y - top) / (bottom - top) * 64), 0, 63);
+          const index = (y * W + x) * 4;
+          if (plate && v > 11 && v < 21) {
+            const inset = u > 20 && u < 43 && v > 13 && v < 19;
+            const bar = inset && (u < 24 || u > 39 || v === 15 || v === 17);
+            pixel(index, enamel, bar ? 6 : inset ? 3 : 0, light * (bar ? 1.55 : .99));
+          } else pixel(index, surface, (v * 64 + u) * 3, light * (v > 54 ? .77 : 1));
+        }
+      }
+      ctx.putImageData(base, 0, 0);
+
+      const props = [...relays.map((relay, i) => ({ ...relay, lit: s.tuned[i], type: "relay" })),
+        { ...exit, lit: ready(s), type: "exit" },
+        ...s.enemies.filter(enemy => enemy.down < 1)];
+      const sprites = props.map(target => ({ target, ...aim(player, target) })).filter(p => p.depth > .12)
+        .sort((a, b) => b.depth - a.depth);
+      for (const { target, depth, side } of sprites) {
+        const scale = focal / depth / 110;
+        const x = W / 2 + side * focal / depth;
+        const y = center + eye * focal / depth;
+        const left = Math.max(0, Math.floor(x - 85 * scale));
+        const right = Math.min(W, Math.ceil(x + 85 * scale));
+        if (left >= right) continue;
+        ctx.save();
+        // Clip individual sprite columns to the same walls used for pulse hits.
+        ctx.beginPath();
+        let start = -1;
+        for (let col = left; col <= right; col++) {
+          if (col < right && z[col] > depth) {
+            if (start < 0) start = col;
+          } else if (start >= 0) {
+            ctx.rect(start, 0, col - start, H);
+            start = -1;
+          }
+        }
+        ctx.clip();
+        if (target.type) indicator(ctx, target, x, y, scale);
+        else CreatureArt.canvas(ctx, target.kind, x, y, scale, {
+          phase: reduced ? 0 : target.phase, hit: target.hit / .2, down: reduced && target.down ? .94 : target.down,
+          lunge: target.prep ? 1 - target.prep / .41 : 0,
+        });
+        ctx.restore();
+      }
+
+      instrument(ctx, reduced ? 0 : s.pulseFor);
+      if (showPlan) circuit(ctx, s);
+    };
+  }
+
+  function indicator(ctx, target, x, y, scale) {
+    const border = target.lit ? "#91b29b" : "#b68c66";
+    const led = target.lit ? "#d2ecd2" : "#edbd7e";
+    const gate = target.type === "exit";
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#222622";
+    ctx.fillRect(gate ? -39 : -18, gate ? -111 : -62, gate ? 78 : 36, gate ? 111 : 46);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(gate ? -36 : -16, gate ? -108 : -60, gate ? 72 : 32, gate ? 108 : 42);
+    if (!gate) {
+      ctx.fillStyle = "#202521";
+      ctx.fillRect(-4, -23, 8, 22);
+      ctx.fillRect(-15, -4, 30, 5);
+    }
+    ctx.fillStyle = led;
+    ctx.fillRect(-8, gate ? -103 : -53, 16, 5);
+    ctx.font = gate ? "12px monospace" : "bold 16px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(gate ? "EXIT" : target.label, 0, gate ? -85 : -28);
+    ctx.restore();
+  }
+
+  function instrument(ctx, firing) {
+    ctx.save();
+    ctx.translate(0, firing ? 5 : 0);
+    const panel = (color, points) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (const [i, [x, y]] of points.entries()) i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      ctx.closePath();
+      ctx.fill();
+    };
+    panel("#151816", [[295,216],[307,181],[335,166],[366,169],[383,185],[384,216]]);
+    panel("#5c584a", [[312,188],[338,172],[364,175],[378,190],[364,204],[332,205]]);
+    panel("#2d3631", [[331,181],[359,179],[367,187],[354,195],[330,193]]);
+    panel(firing ? "#e7d4af" : "#9caa88", [[334,184],[358,182],[362,186],[355,190],[332,189]]);
+    ctx.restore();
+    ctx.fillStyle = "#d8c8a5";
+    ctx.fillRect(W / 2 - 5, center + 12, 3, 1);
+    ctx.fillRect(W / 2 + 3, center + 12, 3, 1);
+    ctx.fillRect(W / 2, center + 9, 1, 3);
+    ctx.fillRect(W / 2, center + 14, 1, 3);
+  }
+
+  function circuit(ctx, s) {
+    const x = W - 83, y = 8, unit = 4.8;
+    ctx.fillStyle = "rgba(12,15,14,.88)";
+    ctx.fillRect(x - 3, y - 3, 78, 60);
+    for (const [r, row] of plan.entries()) {
+      for (let c = 0; c < row.length; c++) {
+        ctx.fillStyle = row[c] === "#" ? "#252b29" : "#5a6053";
+        ctx.fillRect(x + c * unit, y + r * unit, unit, unit);
+      }
+    }
+    ctx.fillStyle = ready(s) ? "#b4d0ae" : "#bd8f69";
+    ctx.fillRect(x + exit.x * unit - 2, y + exit.y * unit - 2, 4, 4);
+    relays.forEach((relay, i) => {
+      ctx.fillStyle = s.tuned[i] ? "#b4d0ae" : "#ebba7d";
+      ctx.fillRect(x + relay.x * unit - 2, y + relay.y * unit - 2, 4, 4);
+    });
+    ctx.fillStyle = "#f0e2c0";
+    const px = x + s.player.x * unit, py = y + s.player.y * unit;
+    ctx.beginPath();
+    ctx.arc(px, py, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#f0e2c0";
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + Math.cos(s.player.angle) * 5, py + Math.sin(s.player.angle) * 5);
+    ctx.stroke();
+  }
+
+  const keys = {
+    KeyW: "forward", ArrowUp: "forward", KeyS: "back", ArrowDown: "back",
+    KeyA: "strafeleft", KeyD: "straferight", ArrowLeft: "left", ArrowRight: "right",
+    KeyQ: "left", KeyR: "right", Space: "pulse", KeyE: "use",
+  };
+
+  function open() {
+    const body = document.createElement("div");
+    body.className = "signal-run";
+    body.innerHTML = `
+      <p>Tune both relays and reach the exit lamp. Light pulses scatter faults and tune relays from a distance.</p>
+      <div class="signal-status">
+        <span data-integrity></span><span data-relays></span>
+        <label><input type="checkbox" data-plan checked> Circuit plan</label>
+      </div>
+      <canvas width="${W}" height="${H}" tabindex="0" aria-label="First-person signal test"></canvas>
+      <p class="signal-message" role="status"></p>
+      <div class="signal-controls" aria-label="Signal test controls">
+        ${[["forward","Forward"],["back","Back"],["left","Turn left"],["right","Turn right"],["use","Tune"],["pulse","Pulse"]]
+          .map(([name, label]) => `<button class="btn small" data-control="${name}" type="button">${label}</button>`).join("")}
+        <button class="btn small" data-retry hidden type="button">Restart test</button>
+      </div>
+      <p class="dim signal-keyboard">WASD to move. Arrow keys or drag to turn. E to tune nearby. Space or tap the picture to pulse.</p>`;
+    const canvas = body.querySelector("canvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) {
+      Popups.open({ title: "SIGNAL TEST", bodyHTML: "<p>The projector needs a browser with Canvas support. The frame selector is still available.</p>" });
+      return;
+    }
+    const paint = makePainter(ctx);
+    const reduce = Settings.get("reducedMotion");
+    const buttons = body.querySelectorAll("[data-control]");
+    const shotButton = body.querySelector('[data-control="pulse"]');
+    const retry = body.querySelector("[data-retry]");
+    const planBox = body.querySelector("[data-plan]");
+    const integrity = body.querySelector("[data-integrity]");
+    const relayCount = body.querySelector("[data-relays]");
+    const message = body.querySelector(".signal-message");
+    const keyHeld = new Set(), touchHeld = new Map();
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const opts = { signal };
+    let s = create(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false;
+    const handle = Popups.open({ title: "SIGNAL TEST", bodyEl: body, className: "signal-panel",
+      onClose() { cancelAnimationFrame(raf); listeners.abort(); } });
+
+    function audio(type) {
+      if (type === "tune" || type === "complete") AudioM.unlock();
+      if (type === "hit" || type === "pulse") AudioM.signalPulse();
+      if (type === "hurt") AudioM.woodCatch();
+    }
+
+    function show() {
+      integrity.textContent = "Signal " + s.integrity + "/4";
+      relayCount.textContent = "Relays " + s.tuned.filter(Boolean).length + "/2";
+      if (message.textContent !== s.message) message.textContent = s.message;
+      body.dataset.runState = s.status;
+      canvas.classList.toggle("signal-damage", s.danger > 0 && !reduce);
+      shotButton.classList.toggle("signal-charge", s.cooldown > 0);
+      retry.hidden = s.status !== "failed";
+      for (const button of buttons) button.disabled = s.status !== "running";
+    }
+
+    function loop(now) {
+      if (Popups.top() === handle) {
+        const held = name => [...keyHeld].some(key => keys[key] === name) || [...touchHeld.values()].includes(name);
+        const axis = (a, b) => Number(held(a)) - Number(held(b));
+        const event = started && step(s, last ? (now - last) / 1000 : 0, {
+          forward: axis("forward", "back"), strafe: axis("straferight", "strafeleft"),
+          turn: axis("right", "left"), look,
+        });
+        look = 0;
+        if (event === "complete" && !State.flag("signalRunComplete")) {
+          State.setFlag("signalRunComplete");
+          State.setCheckpoint("The projection booth's test frame is clear.");
+        }
+        if (held("pulse")) audio(pulse(s));
+        audio(event);
+        if (now - lastPaint >= 29) {
+          show();
+          paint(s, planBox.checked, reduce);
+          lastPaint = now;
+        }
+      }
+      last = now;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function keydown(event) {
+      const name = keys[event.code];
+      if (!name || Popups.top() !== handle || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.code === "Space" && ["INPUT", "BUTTON"].includes(event.target.tagName)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      started = true;
+      if (name === "use" && !event.repeat) audio(use(s));
+      if (name === "pulse" && !event.repeat) audio(pulse(s));
+      keyHeld.add(event.code);
+    }
+    window.addEventListener("keydown", keydown, { capture: true, signal });
+    window.addEventListener("keyup", e => keyHeld.delete(e.code), opts);
+    window.addEventListener("blur", () => { keyHeld.clear(); touchHeld.clear(); pointer = null; }, opts);
+
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || pointer) return;
+      started = true;
+      pointer = { id: event.pointerId, start: event.clientX, x: event.clientX, turned: false };
+      canvas.setPointerCapture(event.pointerId);
+    }, opts);
+    canvas.addEventListener("pointermove", event => {
+      if (event.pointerId !== pointer?.id) return;
+      const diff = event.clientX - pointer.x;
+      if (pointer.turned || Math.abs(event.clientX - pointer.start) >= 5) {
+        pointer.turned = true;
+        look += diff * .008;
+        pointer.x = event.clientX;
+      }
+    }, opts);
+    canvas.addEventListener("pointerup", event => {
+      if (event.pointerId !== pointer?.id) return;
+      if (!pointer.turned) audio(pulse(s));
+      pointer = null;
+    }, opts);
+    canvas.addEventListener("lostpointercapture", () => { pointer = null; }, opts);
+    for (const button of buttons) {
+      const name = button.dataset.control;
+      button.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        started = true;
+        button.setPointerCapture(e.pointerId);
+        if (name === "use") audio(use(s));
+        else touchHeld.set(e.pointerId, name);
+        if (name === "pulse") audio(pulse(s));
+      }, opts);
+      for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        button.addEventListener(event, e => touchHeld.delete(e.pointerId), opts);
+      }
+      button.addEventListener("click", e => {
+        if (e.detail) return;
+        started = true;
+        if (name === "use") audio(use(s));
+        else if (name === "pulse") audio(pulse(s));
+        else step(s, .045, {
+          forward: Number(name === "forward") - Number(name === "back"),
+          turn: Number(name === "right") - Number(name === "left"), strafe: 0,
+        });
+      }, opts);
+    }
+    retry.addEventListener("click", () => {
+      s = create();
+      started = false;
+      keyHeld.clear();
+      touchHeld.clear();
+      canvas.focus({ preventScroll: true });
+    }, opts);
+
+    canvas.focus({ preventScroll: true });
+    show();
+    raf = requestAnimationFrame(loop);
+  }
+
+  return { open, create, ray, step, pulse, use };
+})();

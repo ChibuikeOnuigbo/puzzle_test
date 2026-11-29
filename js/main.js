@@ -26,7 +26,7 @@ const Game = (() => {
     ironKey: { found: "In the hollow back cover of the red notebook.", does: "Opens the hatch lying flat in the hallway floor." },
     torch: { found: "On the bottom shelf of the linen closet.", does: "A light you switch on yourself. The house will not do it for you. Use it in the attic dark." },
     pen: { found: "In the sideboard drawer, after the page was eaten.", does: "Rewrites what the house swallowed, once you hold paper too." },
-    paper: { found: "At the bottom of a child's drawing stack, or filed in the archive.", does: "A blank sheet. The most dangerous thing in this house, according to the house." },
+    paper: { found: "At the bottom of the spare bedroom's plans, or filed in the archive.", does: "A blank sheet. The most dangerous thing in this house, according to the house." },
     page17: { found: "Rewritten from memory, in your own hand.", does: "Entry 17. It stays in your coat, never in the satchel." },
     notePage: { found: "Pinned under the satchel in the study.", does: "The loose page. Keep it out of the satchel if you want to keep it." },
     lens: { found: "At the edge of the desk in the study.", does: "Reads the room labels the house writes on its own walls. Use it to switch them on and off." },
@@ -211,8 +211,7 @@ const Game = (() => {
   function refreshHUD() {
     const st = State.get();
     document.getElementById("objective-text").innerHTML = Investigation.objective() || OBJECTIVES[st.objective] || "";
-    const notesBtn = document.getElementById("btn-notes");
-    if (notesBtn) notesBtn.hidden = State.notesList().length === 0 && !State.flag("basementPower");
+    document.getElementById("btn-notes").hidden = false;
     document.getElementById("btn-inventory").hidden = !State.flag("hasBag") && st.inventory.length === 0;
     const hintBtn = document.getElementById("btn-hint");
     if (hintBtn) hintBtn.classList.toggle("glow", Confusion.isStuck());
@@ -290,11 +289,19 @@ const Game = (() => {
       ${Annex.floorPlan()}
       ${Investigation.journal()}
       ${Annex.journal()}
+      ${Bedrooms.journal()}
       ${SkyArchive.journal()}
-      ${notes.length
-        ? notes.slice(-12).map(n => `<div class="note-row"><span class="note-t">${n.note}</span><span class="note-room">${ROOM_CONFIG[n.room] ? ROOM_CONFIG[n.room].name : n.room}</span></div>`).join("")
-        : `<p class="dim">No notes yet. The house has not given you anything worth writing down.</p>`}
+      <div class="note-entries">${notes.length ? "" : '<p class="dim">Clues filed during the investigation will appear here.</p>'}</div>
       <p class="small-note">You have spoken ${State.monologue()} lines out loud. The house has written down every one of them.</p>`;
+    const entries = el.querySelector(".note-entries");
+    for (const note of notes.slice(-12)) {
+      const row = document.createElement("div");
+      row.className = "note-row";
+      row.innerHTML = '<span class="note-t"></span><span class="note-room"></span>';
+      row.querySelector(".note-t").textContent = note.note;
+      row.querySelector(".note-room").textContent = ROOM_CONFIG[note.room]?.name || note.room;
+      entries.append(row);
+    }
     Popups.open({ title: "MISSION NOTES", bodyEl: el });
   }
 
@@ -535,7 +542,7 @@ const Game = (() => {
           <button class="btn small" id="anim-all">All on</button>
           <button class="btn small" id="anim-none">All off</button>
         </div></div>
-      <p class="small-note">Only atmosphere is listed here. Doors, the cursor, puzzles and dialogue always keep their motion.</p>`;
+      <p class="small-note">These switches control the room atmosphere. The main Reduced Motion setting also simplifies prop animations.</p>`;
     const h = Popups.open({ title: "CUSTOMIZE MOTION", bodyEl: box });
     const refresh = () => { box.querySelectorAll("[data-anim]").forEach(t => t.classList.toggle("on", AnimReg.on(t.dataset.anim))); if (playing) Rooms.render(); };
     box.querySelectorAll("[data-anim]").forEach(t => t.addEventListener("click", () => {
@@ -562,10 +569,9 @@ const Game = (() => {
     Popups.open({
       title: "CREDITS",
       bodyHTML: `
-        <p><b>HOUSE 17</b>: a small mystery about a house that remembers.</p>
-        <p class="dim">Design, art, writing, code & sound: made for you, by hand.</p>
-        <p class="dim">All artwork is original vector illustration. All audio is synthesized in your browser as you play. No external assets were used. See ASSET_SOURCES.md.</p>
-        <p class="small-note">Inspired by the *structure* of great point and click mysteries such as Forgotten Hill, Rusty Lake, and There Is No Game, while copying none of them.</p>`,
+        <p><b>HOUSE 17</b> is a mystery about a house that remembers.</p>
+        <p class="dim">The rooms use original vector artwork, with AI-generated references for the bedroom garden and bed. The Signal Test draws original pixel art. All sound is synthesized in your browser.</p>
+        <p class="small-note">Design references include Forgotten Hill, Kritsana and Doom. See ASSET_SOURCES.md.</p>`,
     });
   }
 
@@ -605,8 +611,8 @@ const Game = (() => {
     State.setObjective("choice");
     AudioM.creakDoor();
     Rooms.goto("memory", [
-      "The steel door swings out on silent hinges. Behind it: a small bedroom. A child's bedroom.",
-      "This room is not on any floor plan. The house built it out of a memory, and kept it warm.",
+      "The steel door swings out. A splicing bench, a paper feed, and a lamp aimed at the master reel.",
+      "For eleven years the machine has run as far as the bad stamp. It has never let the address reach the next frame.",
     ]);
   }
 
@@ -623,7 +629,7 @@ const Game = (() => {
     const all = Object.keys(SECRETS).length;
     const mins = State.playMinutes();
     const hints = State.get().hintsUsed;
-    const timing = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames", "The Room That Goes Missing", "Where Things Go", "The Sealed Door", "The Fifth Room"]
+    const timing = CHAPTER_TIMINGS
       .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms >= 1000);
     const pace = timing.length ? `<details class="ending-timing"><summary>Time by chapter</summary>
       <ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul></details>` : "";
@@ -635,24 +641,17 @@ const Game = (() => {
     let title, body;
     if (kind === "erase") {
       title = "THE EVENING, LOST";
-      body = `The reel burns quickly, like it had been waiting to. Room by room, the house exhales:
-        clocks slump past 8:17, the fifth figure fades from the photograph, the tea finally goes cold.<br><br>
-        You leave at dawn with a red notebook full of blank pages. M. never asks what happened.
-        You never tell them that, for one moment on the basement stairs, a small voice said <em>thank you</em>.`;
+      body = `The reel burns from the bad cut outward. A clock ticks past 8:17. It sounds so ordinary that for a second you want to put the noise back.<br><br>
+        You leave with a red notebook full of blank pages. The inspection office will ask for its proof. On the street there is a gap between gates sixteen and eighteen, wide enough for a house.`;
     } else {
       title = "THE EVENING, KEPT";
-      body = `You press play. The house finishes its sentence of eleven years: the table set for five,
-        the knock, short short long, and a visiting child, laughing on the stairs at 8:17, safe and loved for one perfect evening
-        before everything after.<br><br>
-        The figure at the edge of the light steps into it. You know the face. You've been carrying it all along.<br><br>
-        You wait until the landing clock ticks to 8:18. In the notebook you write your name beside the date, where somebody once rubbed it out.
-        You leave the reel at the end of its spool.`;
+      body = `You let the corrected reel play past the splice. The first four stamps hold. At 8:18 the copying head lifts away from the paper.<br><br>
+        You take the red notebook back through a hallway that finally keeps its own length. At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.`;
     }
     let secretHTML = "";
     if (kind === "remember" && secretsFound === all) {
       secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. On your way out, the fifth monitor is plugged in.
-      CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. On the screen, a car pulls up outside House 17.
-      You watch yourself get out of it, and wave.</p>`;
+      CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. A printer on the far side of the glass stamps the address once. The number stays legible after the monitor goes dark.</p>`;
     }
     endEl.dataset.ending = kind;
     endEl.innerHTML = `
@@ -664,10 +663,6 @@ const Game = (() => {
       </svg>
       <h2>${title}</h2>
       <p class="body">${body}</p>
-      <p class="body" style="color:#8f8778">You walk away up the street, counting gates out of habit. Fifteen. Sixteen. Eighteen.<br>
-      There is no seventeen. You stop. You turn around.<br>
-      House 17 is still there. Porch light on. Patient.<br><br>
-      <em>Which version did you leave?</em></p>
       ${Annex.ending(kind)}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
@@ -801,7 +796,7 @@ const Game = (() => {
         scene.querySelector("svg").addEventListener("animationend", () => scene.classList.remove("arrival"), { once: true });
       }
       Dialogue.say([
-        "M. wrote: one red notebook, upstairs study. The rest of the letter was blank.",
+        "The property office sent me for one red notebook. Their street plan jumps from sixteen to eighteen.",
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
     } else {

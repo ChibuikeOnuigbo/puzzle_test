@@ -7,7 +7,9 @@
     "start": "npx serve -l 3000 .",
     "qa": "node scripts/qa/shoot.js",
     "check": "node scripts/qa/jsdom_check.js",
-    "render": "node scripts/qa/render.mjs"
+    "render": "node scripts/qa/render.mjs",
+    "puzzles:generate": "node scripts/gen/logic-database.js",
+    "puzzles:check": "node scripts/gen/logic-database.js --check"
   },
   "devDependencies": {
     "jsdom": "^24.1.0",

@@ -12,7 +12,7 @@ const SkyArchive = (() => {
       title: "Rain",
       source: "Archived music box",
       detail: "Four panes, with a forked crack in the lower-left one.",
-      observation: "A sketch lies beneath the music box. I know that crack. It was in the bedroom glass, below the rain. Someone took the trouble to file even that.",
+      observation: "A sketch lies beneath the music box. I know that crack. It was in the spare bedroom glass, below the rain. Someone took the trouble to file even that.",
       art: '<rect x="24" y="13" width="72" height="56" fill="#455863"/><path d="M29 27l10-11m-5 22l16-17m15 7l9-11m3 20l16-17m-26 42l17-17" stroke="#9cb5bd" stroke-width="2"/><path d="M24 13h72v56H24ZM60 13v56M24 41h72" fill="none" stroke="#e2d4b3" stroke-width="2"/><path d="M27 61l12-9 7 9 8-13m-15 4-4-7m11 16 3 7" fill="none" stroke="#f2dcb1" stroke-width="2"/>',
     },
     sea: {
@@ -82,7 +82,7 @@ const SkyArchive = (() => {
 
   function writeout() {
     return `<p>The tray lets go of a stiff card. <strong>RAIN · BED · UPSTAIRS CORRIDOR.</strong></p>
-      <p>Somebody pencilled a diagram under the entries. The bed and music box are filed on the same slip as the doorway. At the bottom, in a smaller hand: <em>Return together. Ask through the wall as a guest.</em></p>
+      <p>Somebody pencilled a diagram under the entries. The bed and music box are filed on the same slip as the doorway. At the bottom, in a smaller hand: <em>Return together. Send the return signal through the wall.</em></p>
       <p class="dim">Go back to the upstairs wallpaper and use the welcome rhythm. You can take the service stair through the Linen Room.</p>`;
   }
 

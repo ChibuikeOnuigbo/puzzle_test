@@ -1,7 +1,7 @@
 /* The basement recorder compares a held reference with the physical house. */
 const Investigation = (() => {
   const feeds = [
-    { room: "porch", time: "6:52 PM", reference: "A car pulls up. A child waves toward the door." },
+    { room: "porch", time: "6:52 PM", reference: "Wind lifts the survey slip at the threshold. The porch light is off, although its reflection is on." },
     {
       room: "kitchen", time: "7:46 PM", target: "kclock", after: "hallway",
       category: "Time", baseline: 17, changes: [18, 19],
@@ -12,11 +12,11 @@ const Investigation = (() => {
     },
     {
       room: "hallway", time: "8:17 PM", target: "photo",
-      category: "Figure", baseline: 4, changes: [5],
-      baselineText: "There are four people in the photograph.", changedText: () => "A fifth figure stands at the left edge.",
-      lead: "Go up to the hallway. Look behind the family photograph.",
-      title: "A place at the edge",
-      evidence: "Behind the glass there is a pencil line running around the visitor's sleeve. On the back, a child's hand: 'I drew you in because they said you weren't here.' The line goes right through the edge of the mount.",
+      category: "Stamp", baseline: 4, changes: [5],
+      baselineText: "Four inspection stamps sit inside the plate.", changedText: () => "A fifth stamp touches the left edge of the plate.",
+      lead: "Go up to the hallway. Look behind the inspection plate.",
+      title: "A stamp at the edge",
+      evidence: "The extra stamp lifts away with the glass. The four original marks are inked into the paper. Under the mat, a note reads: 'Any stamp beyond this edge is part of the machine's test.'",
     },
     {
       room: "study", time: "9:03 PM", target: "type", after: "kitchen",
@@ -24,11 +24,11 @@ const Investigation = (() => {
       baselineText: "The study slip says NOV 14.", changedText: line => "The slip says " + line + ".",
       lead: "Go to the study off the upstairs corridor. Read the typewriter slip.",
       title: "A rule left in the ribbon",
-      evidence: "The ribbon carries a second line the camera can't see: 'If your room is crossed out, get under the bed. Let it finish checking the hall. Don't follow the footsteps.' Below it is a sketch of the child's room.",
+      evidence: "The ribbon carries a second line the camera can't see: 'If your room is crossed out, get under the bed. Let it finish checking the hall. Don't follow the footsteps.' Below it is a section drawing of the spare bedroom.",
     },
   ];
   const cases = [feeds[2], feeds[1], feeds[3]];
-  const categories = ["Figure", "Time", "Writing"];
+  const categories = ["Stamp", "Time", "Writing"];
   const encounterStages = ["search", "pursuit", "hidden", "clear", "escaped", "restored"];
 
   function state() { return State.get().investigation; }
@@ -49,7 +49,7 @@ const Investigation = (() => {
 
   function objective() {
     if (ready() || !State.flag("basementPower")) return null;
-    if (trapped()) return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Retriever's line of sight";
+    if (trapped()) return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Collector's line of sight";
     if (state().encounter === "escaped") return SkyArchive.objective() || "Knock the welcome rhythm on the upstairs wallpaper";
     const feed = cases.find(entry => progress(entry.room) !== "confirmed");
     if (feed) {
@@ -57,7 +57,7 @@ const Investigation = (() => {
         : "Compare the " + ROOM_CONFIG[feed.room].name.slice(4) + " frames at the basement recorder";
     }
     if (State.flag("roomDeleted_child")) return "Knock the welcome rhythm on the upstairs wallpaper";
-    return "Check the drawings in the child's room";
+    return "Check the plans in the spare bedroom";
   }
 
   function openMonitor(index) {
@@ -172,7 +172,7 @@ const Investigation = (() => {
   function maybeDelete() {
     if (state().encounter || !cases.every(feed => progress(feed.room) === "confirmed")) return false;
     const body = document.createElement("div");
-    body.innerHTML = "<p>The bed in the drawing has a red line underneath it. So does the bed beside me. A panel on the skirting lifts just enough for someone to slide underneath.</p><p>In the next drawing, the doorway is already paper. A long shape is coming through it.</p>";
+    body.innerHTML = "<p>The bed in the section drawing stands clear of the floor. Red pencil marks the gap behind its footboard. Whoever surveyed this room wanted that clearance recorded.</p><p>On the next sheet, the doorway stops at the wallpaper. An ink smear trails out of the seam.</p>";
     Popups.open({
       title: "THE LAST DRAWING", bodyEl: body,
       buttons: [{ label: "Look at the doorway", cls: "primary", onClick() {
@@ -183,7 +183,7 @@ const Investigation = (() => {
         AudioM.footsteps(3);
         document.querySelectorAll(".mission-toast").forEach(toast => toast.remove());
         Dialogue.clear();
-        Dialogue.say("The door folds flat. Footsteps at the far wall. The bed is between me and whatever has come to check this room.");
+        Dialogue.say("The door folds flat. Something scrapes the skirting in short, uneven bursts. The bed is between it and me.");
       } }],
     });
     return true;
@@ -204,7 +204,7 @@ const Investigation = (() => {
     }
     Popups.open({
       title: "UNDER THE BED",
-      bodyHTML: "<p>Two shoes stop at the rail. The shadow swings over the floor and holds. Wait until its weight moves away.</p>",
+      bodyHTML: "<p>Thin joints stop flexing just beyond the rail. The shadow swings over the floor and holds. Wait until its weight moves away.</p>",
       buttons: [{ label: "Hold still", cls: "primary", onClick() {
         state().encounter = "clear";
         State.save();
@@ -245,7 +245,7 @@ const Investigation = (() => {
   function restored() {
     if (state().encounter !== "escaped") return;
     state().encounter = "restored";
-    State.setCheckpoint("The child’s room is back. The recording has somewhere to go.");
+    State.setCheckpoint("The spare bedroom is back. The recording has somewhere to go.");
     State.setObjective("final_door");
   }
 
@@ -257,9 +257,9 @@ const Investigation = (() => {
   }
 
   const reelFrames = [
-    { title: "Before the photograph", line: "Four chairs match. The one against the wall doesn't. A small hand drags it to the table.", pitch: 6, next: "Follow the fifth chair" },
-    { title: "The name in the margin", line: "My own initials. I remember gripping the pencil with two hands. The father is rubbing the letters out, but he leaves the chair where it is.", pitch: 13, next: "Follow the hand" },
-    { title: "One minute after", line: "The little girl draws my sleeve outside the photograph. Somewhere off the film, I hear her ask whether I know the way home.", pitch: 25, next: "Return to the switches" },
+    { title: "Before the extra copy", line: "Four impressions show one checked address. At 8:17 the copying head stamps the edge. The new mark is nowhere near the original page.", pitch: 6, next: "Follow the extra stamp" },
+    { title: "The address in the margin", line: "The margin says COPY instead of HOUSE. The machine draws a line through number 17, then begins filing the rooms as if they were scraps.", pitch: 13, next: "Follow the red line" },
+    { title: "One minute after", line: "An undamaged strip reaches 8:18. The real address is still on it. The machine has been turning back just before that frame for eleven years.", pitch: 25, next: "Return to the switches" },
   ];
 
   function openReel() {
@@ -269,10 +269,10 @@ const Investigation = (() => {
     const cells = [];
     for (let y = 0; y < 140; y += frame.pitch) {
       for (let x = 0; x < 300; x += frame.pitch) {
-        const chair = x >= 118 && x < 183 && y >= 30 && y < 119;
-        const seat = x >= 100 && x < 212 && y >= 89 && y < 110;
+        const stamp = x >= 113 && x < 183 && y >= 29 && y < 112;
+        const strike = y >= 91 && y < 111 && x >= 100 && x < 212;
         const lit = 1 - Math.min(1, Math.hypot(x - 152, y - 79) / 166);
-        const color = chair || seat ? "#242019" : lit > 0.52 ? "#a37a47" : lit > 0.27 ? "#674a31" : "#382b26";
+        const color = stamp || strike ? "#242019" : lit > 0.52 ? "#a37a47" : lit > 0.27 ? "#674a31" : "#382b26";
         cells.push(`<rect x="${x}" y="${y}" width="${frame.pitch}" height="${frame.pitch}" fill="${color}"/>`);
       }
     }

@@ -1,4 +1,4 @@
-/* The passages the family used to carry the recording out of the house. */
+/* The service route used to carry prints between storeys. */
 const Annex = (() => {
   const frames = ["Place", "Name", "Door"];
   const frameOptions = ["Door", "Place", "Name"];
@@ -12,7 +12,7 @@ const Annex = (() => {
     door: "The seam reads: The name goes before the door.",
   };
   const film = [
-    { id: "family", title: "Family print", left: false, holes: 4 },
+    { id: "family", title: "Cropped print", left: false, holes: 4 },
     { id: "contact", title: "Contact strip", left: true, holes: 4 },
     { id: "trial", title: "Exposure trial", left: true, holes: 3 },
   ];
@@ -77,7 +77,7 @@ const Annex = (() => {
   }
 
   function projectorResult() {
-    return "<p>The shutter lifts. On the wall, three frames hold: a place set, a name signed, a door held open.</p><p>The processing note specifies the uncut contact strip: <strong>four perforations and an intact left edge.</strong> The duplicate hides the signature where its corner was trimmed.</p>";
+    return "<p>The shutter lifts. On the wall, three frames hold: a place set, a name signed, a door held open.</p><p>The processing note specifies the uncut contact strip: <strong>four perforations and an intact left edge.</strong> The duplicate loses the address where its corner was trimmed.</p>";
   }
 
   function filmArt(strip, x = 0, y = 0) {
@@ -102,16 +102,16 @@ const Annex = (() => {
         Popups.close(handle);
         if (!strip.left || strip.holes !== 4) {
           AudioM.error();
-          Puzzles.paperPopup("UNDER THE LAMP", "<p>The ink line ends before the name. This copy won't give it back.</p><p class='dim'>The projector called for four perforations and an intact left edge.</p>");
+          Puzzles.paperPopup("UNDER THE LAMP", "<p>The ink line ends before the address. This copy won't give it back.</p><p class='dim'>The projector called for four perforations and an intact left edge.</p>");
           return;
         }
         if (!State.flag("annexProof")) {
           State.setFlag("annexProof");
-          State.setCheckpoint("Recovered the visitor’s uncropped signature.");
+          State.setCheckpoint("Recovered the uncropped print marked VACANT.");
           AudioM.discover();
           Rooms.render();
         }
-        Puzzles.paperPopup("THE UNCROPPED FRAME", "<p>The caption reads: <em>Guest at the fifth place.</em> My initials are here, pressed so hard I could feel them on the reverse.</p><p>Someone pasted a narrow strip over them. When I lift it, the same initials are pencilled on the strip itself.</p><p>The person who covered my name made sure there would be a way to put it back.</p>");
+        Puzzles.paperPopup("THE UNCROPPED FRAME", "<p>The caption reads <em>Property 17 · Vacant.</em> The original stamp has pressed a shallow square into the reverse.</p><p>The cropped copy starts exactly where the street number ends. I can lay this strip over it and read the address again.</p><p>The spare print establishes that number 17 was a real address before the faulty resurvey.</p>");
       } }],
     });
   }
@@ -132,6 +132,7 @@ const Annex = (() => {
     projection: {
       basement() { travel("basement"); },
       selector: orderFrames,
+      diagnostic: ProjectionRun.open,
       vault() {
         if (!State.flag("annexVaultOpen")) {
           Dialogue.say("The shutter follows the frame selector. There are three slots on its face.");
@@ -146,14 +147,14 @@ const Annex = (() => {
       family() { inspectStrip("family"); },
       contact() { inspectStrip("contact"); },
       trial() { inspectStrip("trial"); },
-      ledger() { Puzzles.paperPopup("THE DUPLICATE LOG", "<p>Master goes in the reel. Copy stays under the lamp. If one is covered, use the other.</p><p>Below that, in a smaller hand: <em>If you come back, you can decide whose name this is.</em></p>"); },
+      ledger() { Puzzles.paperPopup("THE DUPLICATE LOG", "<p>Master goes in the reel. Copy stays under the lamp. If one is covered, use the other.</p><p>Below that, in a smaller hand: <em>Return the numbered print to its envelope after the test.</em></p>"); },
     },
   };
 
   const entrances = {
-    diningroom: { dest: "servicepassage", id: "serviceentry", x: 930, y: 178, width: 65, height: 322, label: "Service Passage", color: "#73523b", arrival: "A service stair climbs behind the dining wall. Someone carried a meal through here without setting foot in the hall." },
-    gallery: { dest: "linenroom", id: "linenentry", x: 268, y: 160, width: 112, height: 316, label: "Linen Room", color: "#5f5342", arrival: "Clean sheets on a high shelf. Someone has marked every fold with a date." },
-    basement: { dest: "projection", id: "projectionentry", x: 916, y: 148, width: 88, height: 354, label: "Projection Booth", color: "#475351", arrival: "The monitors come from here. There is a separate reel for the pieces somebody cut." },
+    diningroom: { dest: "servicepassage", id: "serviceentry", ...RoomArt.layout.staff, label: "Service Passage", color: "#73523b", arrival: "A service stair climbs behind the dining wall. Someone carried a meal through here without setting foot in the hall." },
+    gallery: { dest: "linenroom", id: "linenentry", ...RoomArt.layout.linen, label: "Linen Room", color: "#5f5342", arrival: "Clean sheets on a high shelf. Someone has marked every fold with a date." },
+    basement: { dest: "projection", id: "projectionentry", ...RoomArt.layout.projection, label: "Projection Booth", color: "#475351", arrival: "The monitors come from here. There is a separate reel for the pieces somebody cut." },
   };
 
   function openEntrance(room) {
@@ -165,20 +166,8 @@ const Annex = (() => {
     }
   }
 
-  function door(id, x, y, width, height, label, color, open = false) {
-    const center = x + width / 2;
-    const floor = y + height;
-    return `<g id="v_${id}">
-      <path d="M${x - 9} ${floor + 2}V${y - 9}H${x + width + 9}V${floor + 2}" fill="#201915" stroke="#151310" stroke-width="6"/>
-      <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${open ? "#181918" : color}"/>
-      <path d="M${x + 5} ${floor - 5}V${y + 5}H${x + width - 5}" fill="none" stroke="#c9ad83" opacity=".27" stroke-width="3"/>
-      ${open
-        ? `<path d="M${x + 12} ${floor}l-38 53h${width + 52}l-35 -53Z" fill="#cc8f66" opacity=".16"/><path d="M${x} ${y}l${width * .22} 24v${height - 29}l-${width * .22} 5Z" fill="${color}"/>`
-        : `<rect x="${x + 11}" y="${y + 64}" width="${width - 22}" height="${height - 88}" rx="3" fill="#24211e" opacity=".22"/><circle cx="${x + width - 13}" cy="${y + height * .62}" r="5" fill="#d5aa6a"/>`}
-      <rect x="${center - 24}" y="${y + 19}" width="48" height="21" rx="2" fill="#2b2520" stroke="#ba9e80" stroke-width="1"/>
-      <text x="${center}" y="${y + 33.5}" text-anchor="middle" fill="#dec8a6" font-size="10" font-family="system-ui, sans-serif">${label}</text>
-      <path d="M${x - 6} ${floor}h${width + 12}" stroke="#bb9a7d" stroke-width="3" opacity=".33"/>
-    </g>`;
+  function door(id, x, y, width, height, label, color, ajar = false) {
+    return RoomArt.door(id, { x, y, width, height }, { label, color, ajar });
   }
 
   function entranceArt(room) {
@@ -299,7 +288,16 @@ const Annex = (() => {
             <path d="M857 421h91v14H857Z" fill="#5b5544" stroke="#302a24" stroke-width="4"/>
             ${[873, 901, 929].map((x, i) => `<ellipse cx="${x}" cy="${416 - i * 2}" rx="14" ry="8" fill="#5d685e" stroke="#333b34" stroke-width="3"/>`).join("")}
           </g>`,
-        `<g id="v_selector">
+        `<g id="v_diagnostic">
+          <path d="M302 503h134l19 13H285Z" fill="#665542" stroke="#241e17" stroke-width="4"/>
+          <path d="M307 516h9v42h-9Zm111 0h9v42h-9Z" fill="#534436"/>
+          <path d="M305 451h116l16 20v36H305Z" fill="#363e35" stroke="#242821" stroke-width="4"/>
+          <path d="M315 456h91l12 15H315Z" fill="#746653"/>
+          <rect x="315" y="477" width="108" height="20" fill="#212922" stroke="#625847"/>
+          <text x="369" y="491" text-anchor="middle" fill="#d6c49e" font-size="11" font-family="monospace">SIGNAL TEST</text>
+          <circle cx="418" cy="464" r="4" fill="${State.flag("signalRunComplete") ? "#9dc2a3" : "#cfa178"}"/>
+        </g>
+        <g id="v_selector">
           <ellipse cx="588" cy="660" rx="237" ry="24" fill="#181b17" opacity=".73"/>
           <path d="M423 591h386l-17 24H436Z" fill="#6b5a45" stroke="#221b14" stroke-width="6"/>
           <path d="M457 614v42m319-42v42" stroke="#514435" stroke-width="15"/>
@@ -311,7 +309,7 @@ const Annex = (() => {
           ${[554,624,694].map((x, i) => `<rect x="${x - 27}" y="535" width="55" height="25" rx="2" fill="${open ? "#af8b5e" : "#222b25"}" stroke="#8d8671" stroke-width="2"/><text x="${x}" y="553" font-size="12" text-anchor="middle" fill="#e7d6b2">${open ? frames[i] : "—"}</text>`).join("")}
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
         </g>`,
-        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"]], hs);
+        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,"Run the optional Signal Test"]], hs);
     },
     vault(hs) {
       return scene({ wall: "#67504d", dark: "#332725", side: "#392a29", floor: "#463631", light: "#d99170" },
@@ -331,7 +329,7 @@ const Annex = (() => {
         <path d="M498 545L548 470H953l48 75Z" fill="#b99881" stroke="#675246" stroke-width="6"/>
         ${film.map((strip, index) => `<g id="v_${strip.id}">${filmArt(strip, 515 + index * 158, 473)}</g>`).join("")}
         ${State.flag("annexProof") ? '<path d="M753 382l21 39-68 37-16-41Z" fill="#d6ae90" stroke="#856453" stroke-width="3"/>' : ""}`,
-        [["projection",146,167,142,340,"Return to the Projection Booth"], ["family",514,471,149,85,"Inspect the family print"], ["contact",672,471,149,85,"Inspect the contact strip"], ["trial",830,471,149,85,"Inspect the exposure trial"], ["ledger",376,375,111,111,"Read the duplicate log"]], hs);
+        [["projection",146,167,142,340,"Return to the Projection Booth"], ["family",514,471,149,85,"Inspect the cropped print"], ["contact",672,471,149,85,"Inspect the contact strip"], ["trial",830,471,149,85,"Inspect the exposure trial"], ["ledger",376,375,111,111,"Read the duplicate log"]], hs);
     },
   };
 
@@ -339,7 +337,7 @@ const Annex = (() => {
     const floors = {
       Outside: ["porch"],
       "Ground floor": ["hallway", "kitchen", "diningroom", "servicepassage"],
-      Upstairs: ["landing", "gallery", "study", "childroom", "linenroom", "conservatory", "bathroom", "attic"],
+      Upstairs: ["landing", "gallery", "study", "childroom", "frontbedroom", "westbedroom", "linenroom", "conservatory", "bathroom", "attic"],
       Basement: ["basement", "projection", "vault", "memory"],
     };
     const current = State.get().room;
@@ -349,6 +347,7 @@ const Annex = (() => {
       basement: !State.flag("basementUnlocked") && "hatch locked",
       projection: !State.flag("basementPower") && "needs power",
       vault: !State.flag("annexVaultOpen") && "shutter closed",
+      westbedroom: !State.flag("portraitSorted") && "door repeats",
     };
     const exitLabel = room => blocked[room] ? `${label(room)} (${blocked[room]})` : label(room);
     return `<details class="house-plan">
@@ -364,7 +363,7 @@ const Annex = (() => {
   function journal() {
     if (!Object.values(entrances).some(entry => State.flag("visited_" + entry.dest))) return "";
     const fragments = Object.keys(clues).filter(key => State.flag("annex_" + key));
-    const lead = State.flag("annexProof") ? "I kept a copy of the visitor’s uncropped signature."
+    const lead = State.flag("annexProof") ? "I kept the uncropped print stamped VACANT."
       : State.flag("annexVaultOpen") ? "Find the uncut strip in the Negative Vault. Look for four perforations and an intact left edge."
       : "Check the Service Passage and Linen Room. The frame selector is off the powered basement.";
     return `<section class="investigation-journal"><h3>The cut frames</h3>${fragments.map(key => `<p>${clues[key]}</p>`).join("")}<p class="dim">${lead}</p></section>`;
@@ -373,7 +372,7 @@ const Annex = (() => {
   function ending(kind) {
     if (!State.flag("annexProof")) return "";
     const text = kind === "remember"
-      ? "In my coat I have the contact print. This time my name is on the back in my own handwriting. If I ever forget the evening, I know where to look."
+      ? "In my coat I have the contact print. The full address is clear in the corner. I have a copy to hand over when the office opens."
       : "The contact print has gone white. I turn it over. The pressure of a pencil is still there, if I trace it with my thumb.";
     return `<p class="body annex-ending">${text}</p>`;
   }

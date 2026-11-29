@@ -21,17 +21,17 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await page.locator("[data-map]").click();
   assert.match(await page.locator(".recorder-map").innerText(), /Basement/);
   await page.locator('[data-channel="0"]').click();
-  await page.selectOption("#recorder-category", "Figure");
+  await page.selectOption("#recorder-category", "Stamp");
   await page.getByRole("button", { name: "Record anomaly" }).click();
   assert.match(await page.locator("[role=status]").innerText(), /doesn't support/);
-  await report(2, "Figure");
+  await report(2, "Stamp");
   await shot(page, "21-cam3");
   await dismiss();
 
   await hit(page, "goup");
   await roomReady("hallway");
   await hit(page, "photo");
-  assert.match(await page.locator(".popup-head").innerText(), /A PLACE AT THE EDGE/);
+  assert.match(await page.locator(".popup-head").innerText(), /A STAMP AT THE EDGE/);
   await dismiss();
   await hit(page, "udoor");
   await roomReady("basement");
@@ -174,7 +174,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
     assert.equal(await page.locator("#v_shelves").count(), 0);
     if (!await page.locator('[data-hs="letter"]').count()) await hit(page, "sideboard");
     await hit(page, "letter");
-    assert.match(await page.locator(".popup-body").innerText(), /I put the bed back once/);
+    assert.match(await page.locator(".popup-body").innerText(), /Four checks show an empty property/);
     await dismiss();
     await travel("dback", "kitchen");
     await travel("goback", "hallway");
@@ -193,7 +193,7 @@ async function knock(page, pattern = ["short", "short", "long"]) {
 }
 
 async function runReel(page) {
-  for (const name of ["Follow the fifth chair", "Follow the hand", "Return to the switches"]) {
+  for (const name of ["Follow the extra stamp", "Follow the red line", "Return to the switches"]) {
     await page.getByRole("button", { name, exact: true }).click();
   }
 }

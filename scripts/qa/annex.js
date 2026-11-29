@@ -51,7 +51,7 @@ async function main() {
       reciprocal: Object.entries(HOUSE_GRAPH).every(([source, exits]) =>
         exits.every(target => HOUSE_GRAPH[target].includes(source))),
     }));
-    assert.equal(registered.rooms.length, 17);
+    assert.equal(registered.rooms.length, 19);
     assert.deepEqual(registered.graph, registered.rooms);
     assert.ok(registered.reciprocal);
     await hit("pot2");
@@ -82,7 +82,7 @@ async function main() {
     await travel("backlanding", "gallery");
     await page.locator("#btn-notes").click();
     await page.locator(".house-plan summary").click();
-    assert.equal(await page.locator(".house-plan li").count(), 17);
+    assert.equal(await page.locator(".house-plan li").count(), 19);
     assert.match(await page.locator(".house-plan li[aria-current]").innerText(), /Back Landing/);
     await shot("floor-plan");
     await close();
@@ -136,7 +136,7 @@ async function main() {
     await close();
     await hit("contact");
     await page.getByRole("button", { name: "Read under the lamp" }).click();
-    assert.match(await page.locator(".popup-overlay").last().innerText(), /MY INITIALS/i);
+    assert.match(await page.locator(".popup-overlay").last().innerText(), /Property 17 · Vacant/i);
     await close();
     await reload("vault");
     assert.equal(await page.evaluate(() => State.flag("annexProof")), true);
@@ -146,9 +146,9 @@ async function main() {
     assert.match(await page.locator("#ending .annex-ending").innerText(), /contact print/);
     await page.reload();
     await page.locator("#btn-continue").click();
-    assert.match(await page.locator("#ending .annex-ending").innerText(), /my own handwriting/);
+    assert.match(await page.locator("#ending .annex-ending").innerText(), /full address/);
     assert.deepEqual(errors, []);
-    console.log("PASS: 17 rooms, all new doorways and return routes, room and puzzle reloads, wrong choices, proof and ending coda. Zero browser errors.");
+    console.log("PASS: 19 locations, annex doorways and return routes, room and puzzle reloads, wrong choices, proof and ending coda. Zero browser errors.");
   } finally {
     await browser.close();
   }

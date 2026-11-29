@@ -11,6 +11,10 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames",
+  "The West Door", "The Room That Goes Missing", "Where Things Go", "The Cut Frames",
+  "The Sealed Door", "The Splice Room"];
+
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
   porch:    { ripple: "#8ea4b8", name: "The Porch" },
@@ -22,14 +26,16 @@ const ROOM_CONFIG = {
   gallery:    { ripple: "#9a8f7a", name: "The Back Landing" },
   study:    { ripple: "#c98f6a", name: "The Study" },
   basement: { ripple: "#7fa89a", name: "The Basement" },
-  memory:   { ripple: "#d8c9a8", name: "The Fifth Room" },
+  memory:   { ripple: "#d8c9a8", name: "The Splice Room" },
   landing:  { ripple: "#a89a7f", name: "The Upstairs Corridor" },
-  childroom:{ ripple: "#c9b8d8", name: "The Child's Room" },
+  childroom:{ ripple: "#c9b8d8", name: "The Spare Bedroom" },
   attic:    { ripple: "#8f8778", name: "The Attic" },
   servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
   projection: { ripple: "#a0aba0", name: "The Projection Booth" },
   vault: { ripple: "#dbab9c", name: "The Negative Vault" },
+  frontbedroom: { ripple: "#b49b76", name: "The Front Bedroom" },
+  westbedroom: { ripple: "#8fa8a0", name: "The West Bedroom" },
 };
 
 /* Puzzle answers & data — one source of truth */
@@ -43,10 +49,10 @@ const PUZZLE_CONFIG = {
 
 /* Secrets — 5 optional discoveries. All found = secret ending. */
 const SECRETS = {
-  drawing:  "A child's drawing under the doormat",
+  drawing:  "A survey slip under the doormat",
   gclock:   "The grandfather clock's engraving",
   teacup:   "A cup of tea that is still warm",
-  oldphoto: "A photograph dated eleven years ago",
+  oldphoto: "The dated first inspection print",
   cam05:    "The unplugged fifth camera",
   gramophone: "A song the house refuses to let end",
 };
@@ -109,8 +115,8 @@ const OBJECTIVES = {
   after_notebook:"Something changed. Find what the <b>iron key</b> opens",
   page_gone:     "The satchel ate the page. Find a <b>pen</b> and <b>paper</b>, then rewrite it",
   basement:      "Understand what the <b>monitors</b> are showing",
-  final_door:    "Open the door the house has been <b>protecting</b>",
-  choice:        "Decide what the house is allowed to <b>remember</b>",
+  final_door:    "Open the door to the <b>splice room</b>",
+  choice:        "Decide which inspection to <b>keep</b>",
 };
 
 /* Hints — 3 tiers each, keyed by current objective */
@@ -123,10 +129,10 @@ const HINTS = {
   find_study: [
     "The study is somewhere upstairs.",
     "Climb the stairs at the end of the hallway, then look along the upstairs corridor.",
-    "On the landing, the tall door between the picture frames and the closet is the study.",
+    "On the landing, the tall door next to the linen closet is the study.",
   ],
   study_locked: [
-    "Someone in this house hid things inside everyday routines. The kitchen looks like someone just stepped out.",
+    "The inventory sheet was copied from the objects still sitting in the kitchen.",
     "The shopping list on the fridge names four things, in a specific order. The kitchen still contains all four.",
     "Count them: milk bottles in the fridge, loaves by the board, apples in the bowl, batteries in the drawer. Enter the four counts, in list order, into the lockbox.",
   ],
@@ -138,7 +144,7 @@ const HINTS = {
   page_gone: [
     "You read the page before the satchel took it. The words are still yours. You need something to write with, and something blank to write on.",
     "A pen sleeps where the napkins sleep. The dining room sideboard, through the kitchen.",
-    "Blank paper waits at the bottom of the drawing stack in the child's room. If that room is gone, the archive downstairs has filed its things. Then open the satchel and rewrite the page.",
+    "Blank paper waits at the bottom of the plan stack in the spare bedroom. If that room is gone, the archive downstairs has filed its things. Then open the satchel and rewrite the page.",
   ],
   after_notebook: [
     "The hallway is not the same as when you arrived. Look at what hangs on its wall, and what lies in its floor.",
@@ -146,7 +152,7 @@ const HINTS = {
     "Click the floor hatch in the hallway while the iron key is in your possession.",
   ],
   basement: [
-    "Each monitor is stuck at a different time. The house is showing you one evening, out of order.",
+    "Each monitor is stuck at a different time. The house kept different stages of the same inspection.",
     "The keypad asks when the house stopped. One time appears again and again: on clocks, on tape labels, in photographs.",
     "Enter 8 1 7.",
   ],
@@ -157,8 +163,8 @@ const HINTS = {
   ],
   choice: [
     "There is no wrong answer. There is only what you can live with.",
-    "Erase, and the evening is lost with everything it held. Remember, and the house keeps it, and keeps watching.",
-    "Choose. The house will accept either. It only ever wanted the evening finished.",
+    "Erase the master to stop the resurvey. Play the corrected reel to preserve the address.",
+    "The master can be burned or played through to the next minute.",
   ],
 };
 
@@ -173,8 +179,8 @@ const HOUSE_GRAPH = {
   kitchen:   ["hallway", "diningroom"],
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
-  landing:   ["hallway", "study", "childroom", "attic", "gallery"],
-  gallery:   ["landing", "conservatory", "bathroom", "linenroom"],
+  landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
+  gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom"],
   bathroom:  ["gallery"],
   study:     ["landing"],
   childroom: ["landing"],
@@ -185,17 +191,12 @@ const HOUSE_GRAPH = {
   linenroom: ["servicepassage", "gallery"],
   projection: ["basement", "vault"],
   vault: ["projection"],
+  frontbedroom: ["landing", "gallery"],
+  westbedroom: ["gallery"],
 };
 
-/* Edge arrows: fast navigation. Each entry maps a screen edge to the
-   hotspot action that performs that travel. An arrow only appears if
-   the hotspot exists in the current render (locks, deletions, torch
-   gating and every other rule stay in force automatically). */
-/* Edge arrows: fast navigation along real graph edges only. An arrow only
-   appears when its exit exists AND the direction is not already a door the
-   player clicks directly. The landing's left arrow is disabled because two
-   doors (child room, study) face the player; the porch door faces the
-   player so it is clicked, not arrowed. */
+/* Edge arrows forward to the same travel actions as their room hotspots.
+   An arrow disappears when its exit hotspot is absent. */
 const NAV_ARROWS = {
   porch:      {},
   hallway:    { left: "gokitchen", right: "goup" },

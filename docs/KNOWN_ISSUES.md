@@ -2,9 +2,9 @@
 
 ## Current overhaul status
 
-- The playable route reaches both endings. The 188-minute main campaign and most budgeted optional investigations are planned in the [story bible](STORY_BIBLE.md).
-- The Retriever is a staged room encounter. Its action-driven chase and recovery persist, while a broader patrol system and a dedicated 3D sequence remain future work.
-- The timing receipt excludes the main menu, pause menu, and hidden-tab time. It still includes time idle in the foreground. First-time player timing and graphics performance on low-end phones remain unmeasured.
+- The playable route reaches both endings. The expanded campaign budgets 203 main-route minutes and 72 optional minutes. The [story bible](STORY_BIBLE.md) records the cases and scenes still to author.
+- The bedroom encounter advances with the player's actions. The Projection Booth has a separate, live 2.5D encounter with two relays. Leaving or restarting the encounter returns control without losing investigation progress.
+- The timing receipt records visible foreground time and pauses with the menu. It includes foreground idle time. First-time player timing and graphics performance on low-end phones still need measurement.
 - A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
 

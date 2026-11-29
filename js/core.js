@@ -104,9 +104,11 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
-    if (st.flags.finalOpen) return "The Fifth Room";
+    if (st.room === "frontbedroom" || st.room === "westbedroom") return "The West Door";
+    if (st.room === "projection" || st.room === "vault") return "The Cut Frames";
+    if (st.flags.finalOpen) return "The Splice Room";
     if (st.investigation.encounter === "restored") return "The Sealed Door";
-    if (st.investigation.encounter === "escaped" && !st.flags.skyFiled) return "Where Things Go";
+    if (st.investigation.encounter === "escaped") return "Where Things Go";
     if (st.investigation.encounter) return "The Room That Goes Missing";
     if (st.flags.basementPower) return "The Reference Frames";
     if (st.flags.act2) return "The Iron Key";
@@ -142,6 +144,16 @@ const State = (() => {
         ["hallway", "kitchen", "study"].filter(room => ["reported", "confirmed"].includes(savedInvestigation.cases?.[room]))
           .map(room => [room, savedInvestigation.cases[room]])
       );
+      const renamedNotes = new Map([
+        ["A place at the edge", "A stamp at the edge"],
+        ["The child’s room is back. The recording has somewhere to go.", "The spare bedroom is back. The recording has somewhere to go."],
+        ["Recovered the visitor’s uncropped signature.", "Recovered the uncropped print marked VACANT."],
+      ]);
+      const chapterMs = {};
+      for (const [previous, ms] of Object.entries(data.chapterMs || {})) {
+        const name = previous === "The Fifth Room" ? "The Splice Room" : previous;
+        if (CHAPTER_TIMINGS.includes(name) && Number.isFinite(ms) && ms >= 0) chapterMs[name] = (chapterMs[name] || 0) + ms;
+      }
       st = { ...defaults, ...data, flags: { ...data.flags, falseKitchen: false },
         investigation: {
           checked: Array.isArray(savedInvestigation.checked) ? savedInvestigation.checked.filter(room => ["porch", "kitchen", "hallway", "study"].includes(room)) : [],
@@ -149,10 +161,13 @@ const State = (() => {
           encounter: ["search", "pursuit", "hidden", "clear", "escaped", "restored"].includes(savedInvestigation.encounter) ? savedInvestigation.encounter : "",
           reel: Number.isInteger(savedInvestigation.reel) && savedInvestigation.reel >= 0 && savedInvestigation.reel <= 3 ? savedInvestigation.reel : 0,
         },
-        chapterMs: Object.fromEntries(Object.entries(data.chapterMs || {}).filter(([, ms]) => Number.isFinite(ms) && ms >= 0)),
+        notes: (data.notes || []).filter(entry => typeof entry?.note === "string" && typeof entry.room === "string")
+          .map(entry => ({ ...entry, note: renamedNotes.get(entry.note) ?? entry.note })),
+        chapterMs,
         ending: ["erase", "remember"].includes(data.ending) ? data.ending : null,
       };
       lastTick = Date.now();
+      timedChapter = chapter();
       return true;
     } catch (e) { return false; }
   }
@@ -174,7 +189,7 @@ const State = (() => {
     try { return !!parseSave(localStorage.getItem(GAME_CONFIG.saveKey)); } catch (e) { return false; }
   }
   function reset() {
-    st = fresh(); lastTick = Date.now();
+    st = fresh(); lastTick = Date.now(); timedChapter = chapter();
     try { localStorage.removeItem(GAME_CONFIG.saveKey); } catch (e) {}
   }
   return {

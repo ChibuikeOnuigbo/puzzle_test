@@ -58,12 +58,12 @@ async function main() {
     await knock(page);
     await roomReady("memory");
     await hit(page, "machine");
-    await page.getByRole("button", { name: "Follow the fifth chair" }).click();
+    await page.getByRole("button", { name: "Follow the extra stamp" }).click();
     await reload("memory");
     await hit(page, "machine");
     await shot(page, "reel-pixels");
-    assert.match(await page.locator(".popup-head").innerText(), /The name in the margin/i);
-    await page.getByRole("button", { name: "Follow the hand" }).click();
+    assert.match(await page.locator(".popup-head").innerText(), /The address in the margin/i);
+    await page.getByRole("button", { name: "Follow the red line" }).click();
     await page.getByRole("button", { name: "Return to the switches" }).click();
     await page.evaluate(() => Object.keys(SECRETS).forEach(id => State.foundSecret(id)));
     await page.getByRole("button", { name: "ERASE the evening" }).click();
