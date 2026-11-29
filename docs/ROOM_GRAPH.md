@@ -5,6 +5,10 @@ corresponds to an edge here. The runtime copy lives in `js/config.js`
 as `HOUSE_GRAPH`. If a door exists in art, it exists in this graph, and
 it leads where the graph says it leads.
 
+## 17 playable locations
+
+The count includes the porch and 16 interior rooms. Mission Notes shows the floor plan and marks the current location.
+
 ## HOUSE_MAP_NORMAL
 
 ```
@@ -27,8 +31,14 @@ PORCH ── front door ── HALLWAY ── side door ── KITCHEN ── do
  CONSERVATORY   THE SMALL BATHROOM
 ```
 
-- Ground floor: porch, hallway, kitchen, dining room (through the kitchen).
-- Upstairs: landing corridor, back landing, child room, study, attic (via ceiling hatch).
+
+```
+DINING ROOM ── staff door ── SERVICE PASSAGE ── stair ── LINEN ROOM ── BACK LANDING
+BASEMENT ── powered latch ── PROJECTION BOOTH ── frame selector ── NEGATIVE VAULT
+```
+
+- Ground floor: hallway, kitchen, dining room, and service passage. The porch is outside.
+- Upstairs: landing corridor, back landing, child room, study, linen room, conservatory, small bathroom, and attic.
 - The BACK LANDING is reached from the landing's left edge (the corridor
   bends). It holds the conservatory's glass door (the conservatory moved
   upstairs with it) and a plain door into THE SMALL BATHROOM. The dining
@@ -36,7 +46,7 @@ PORCH ── front door ── HALLWAY ── side door ── KITCHEN ── do
   house removed that door and put a bathroom there instead, which is
   worse. The bathroom's high window looks out on a moonlit sea, twenty
   miles from any coast: the fifth wrong sky.
-- Below: basement (via flat floor hatch in the hallway), memory room beyond the sealed door.
+- Below: basement via the hallway hatch, projection booth, negative vault, and the memory room beyond the sealed door.
 - The study door is UPSTAIRS, on the landing, between the picture frames
   and the linen closet. The key for it is found downstairs (kitchen lockbox),
   forcing the discover locked door, descend, solve, return, unlock loop.
@@ -60,16 +70,21 @@ PORCH ── front door ── HALLWAY ── side door ── KITCHEN ── do
 |---|---|---|---|---|---|---|---|---|---|
 | porch | 0 | hallway | front door | doormat, pots, house key | find house key (under pot) | drawing secret under mat | threshold, establishes night | low | act 2 door text |
 | hallway | 0 | porch, kitchen, landing, basement | front door, kitchen door, stairs, floor hatch | grandfather clock, family photo, coat rack, lamp, sunset stair window, floor hatch | reach study (via stairs); open hatch with iron key | clock engraving secret | hub; teaches geometry; 8:17 motif | lamp trick, photo gains a fifth figure | hatch keyhole appears in act 2 |
-| kitchen | 0 | hallway | side door | shopping list, fridge/milk, bread board, apple bowl, battery drawer, lockbox, tap, clock, chairs, table | count items → lockbox code (per run) → study key | teacup secret, stove, tap lifecycle | most loved room; counting puzzle heart | tap self on, fridge opens, milk bottle vanishes, FALSE KITCHEN | flood stain, chair moves, counts change per run |
-| landing | 1 | hallway, study, childroom, attic | stairs down, study door, child door, ceiling hatch | three frames, skirting scratch, linen closet (torch), corridor window | unlock study door with brass key | torch for attic; frames observation | upstairs corridor; the house's memory wall | closet opens itself, CHILD DOOR DELETION | middle frame empties in act 2 |
+| kitchen | 0 | hallway, diningroom | side door, dining doorway | shopping list, fridge/milk, bread board, apple bowl, battery drawer, lockbox, tap, clock, chairs, table | count items → lockbox code (per run) → study key | teacup secret, stove, tap lifecycle | most loved room; counting puzzle heart | tap self on, fridge opens, milk bottle vanishes, FALSE KITCHEN | flood stain, chair moves, counts change per run |
+| landing | 1 | hallway, study, childroom, attic, gallery | stairs down, study door, child door, ceiling hatch | three frames, skirting scratch, linen closet (torch), corridor window | unlock study door with brass key | torch for attic; frames observation | upstairs corridor; the house's memory wall | closet opens itself, CHILD DOOR DELETION | middle frame empties in act 2 |
 | study | 1 | landing | study door | desk, red notebook, dials puzzle, tape player | dial sequence (sun, star, moon) → notebook → iron key | photographs, drawers | the errand's destination; act 2 pivot | low (protected room) | warmth, tape reveals knock rhythm |
 | childroom | 1 | landing | child door | bed, blocks, drawings, music box, books, rain window | none required | block letters, drawings, music box | the room that "never existed" | music box plays itself; the whole ROOM can be deleted and knocked back | state preserved across deletion |
 | attic | 1.5 | landing | ceiling hatch | trunk, fifth chair, tally marks, boxes, small window | torch required; timed exploration (torch dies ~80s, retry allowed) | tallies, fifth chair truth | the hidden fifth place at the table | darkness itself | tallies grow |
-| basement | -1 | hallway, memory | floor hatch, sealed steel door | monitors, tape machine, sealed door | knock pattern short short long | monitor observations | surveillance heart of the house | screens show the player | — |
-| gallery | 1 | landing, conservatory, bathroom | corridor bend (left arrow), glass door, bathroom door | framed photograph of the house from the path, window over the porch roof, a chair facing the wall | none required | the photograph, the window, the chair | the room that proves the outside is a lie | mist seeps under the glass door, cold light under the bathroom door | the chair is warm |
-| diningroom | 0 | kitchen | kitchen doorway, boarded fireplace (was the steps-up door) | five settings four plates, cake (17 candles in act 2), small cushioned chair, turned portrait, doorframe height marks, sideboard drawer, dawn window | none required | letter after attic truth; portrait flip | the family kept a fifth place; mother's unsent letter | small chair moves; BECOMES THE ARCHIVE when the child room is deleted (its contents get filed here: music box on the shelf, chalk outline where the table stood) | archive appears/reverts with deletion state |
+| basement | -1 | hallway, memory, projection | floor hatch, sealed steel door, powered booth door | monitors, tape machine, sealed door | knock pattern short short long | monitor observations | surveillance heart of the house | screens show the player | — |
+| gallery | 1 | landing, conservatory, bathroom, linenroom | corridor bend, glass door, bathroom door, linen door | framed photograph of the house from the path, window over the porch roof, a chair facing the wall | none required | the photograph, the window, the chair | the room that proves the outside is a lie | mist seeps under the glass door, cold light under the bathroom door | the chair is warm |
+| diningroom | 0 | kitchen, servicepassage | kitchen doorway, staff door | five settings four plates, cake (17 candles in act 2), small cushioned chair, turned portrait, doorframe height marks, sideboard drawer, dawn window | none required | letter after attic truth; portrait flip | the family kept a fifth place; mother's unsent letter | small chair moves; BECOMES THE ARCHIVE when the child room is deleted (its contents get filed here: music box on the shelf, chalk outline where the table stood) | archive appears/reverts with deletion state |
 | bathroom | 1 | gallery | bathroom door off the back landing | clawfoot bath full of still warm water, high window onto a moonlit sea, washstand with full jug, mirror cabinet ajar, damp grey towel, wrung bath mat | none required | the bath, the sea window, the towel | the fifth wrong sky; the room the house keeps ready for someone | steam hangs over the warm water | the water is warm before you touch it |
 | memory | -1 | basement | sealed door | master reel, figure, small bed, camera | final choice: ERASE or REMEMBER | figure, drawings | the erased evening; both endings | is itself the anomaly | — |
+| conservatory | 1 | gallery | glass door | glass roof, plants, gramophone | none | song discovery | the house maintains a room where it has no space | the plants grow regardless | song can repeat |
+| servicepassage | 0 | diningroom, linenroom | staff door, service stair | serving board, trolley | none | first frame-order clue | the fifth place took a different route to the table | service stair spans a floor in eight steps | connects to dining even during archive substitution |
+| linenroom | 1 | servicepassage, gallery | stair door, landing door | folded cloth, iron | none | second frame-order clue | a record was hidden in a seam | linen stays clean while the room ages | both exits stay usable |
+| projection | -1 | basement, vault | power-latched entry, selector shutter | frame selector, screen, reel cans | correct frame order opens vault | processing note | reveals how the family kept two versions | the lighted screen holds three ordered frames | saved shutter state |
+| vault | -1 | projection | vault shutter | three strips, duplicate log, safelight | none | identify the uncut strip | the hidden signature changes the ending coda | the duplicate’s crop hides the name | proof and coda survive reload |
 
 ## Cross room puzzle chains
 
@@ -82,6 +97,7 @@ PORCH ── front door ── HALLWAY ── side door ── KITCHEN ── do
 3. Attic torch: landing closet → torch → ceiling hatch → attic.
 4. Clock motif: hallway 8:17 → kitchen 8:17 → false kitchen shows 7:14
    (the tell that a room is a copy).
+5. Serving board in the Service Passage + stitched seam in the Linen Room → frame selector in the Projection Booth → distinguish the uncut strip from the two copies in the Negative Vault → optional ending coda.
 
 ## Deletion / restoration invariants
 

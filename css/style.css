@@ -651,3 +651,43 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .ending-timing ul { text-align: left; margin-top: 8px; }
 
 .hotspot:focus-visible { outline: none; stroke: #e6c894; stroke-width: 3; stroke-dasharray: 6 4; }
+
+.annex-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 16px 0;
+}
+.annex-slots label {
+  display: grid;
+  gap: 4px;
+}
+.annex-slots select {
+  padding: 7px 9px;
+  color: #e5d4b1;
+  background: #201b16;
+  border: 1px solid #897254;
+  border-radius: 3px;
+}
+.annex-order [role="status"], .annex-clues { color: #ccc295; }
+.annex-order [role="status"]:empty, .annex-clues:empty { display: none; }
+.annex-film {
+  display: block;
+  width: min(100%, 300px);
+  max-height: 38vh;
+  margin: 0 auto 12px;
+  background: #3a2925;
+  border-radius: 4px;
+}
+.house-plan {
+  padding: 10px 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #746147;
+}
+.house-plan summary { color: #e2c897; }
+.house-plan h4 { margin: 10px 0 4px; font-weight: normal; color: #d9b584; }
+.house-plan ul { list-style: none; padding: 0; }
+.house-plan li { padding: 5px 8px; }
+.house-plan li span { display: block; color: #b8a88f; font-size: .9em; }
+.house-plan li[aria-current] { background: #45382a; border-radius: 3px; }
+#ending .annex-ending { color: #dbc494; }

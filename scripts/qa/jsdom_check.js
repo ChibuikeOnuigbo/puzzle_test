@@ -49,9 +49,10 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   ev("State.setRoom('gallery'); Rooms.render()"); await wait(60);
   check("gallery renders both wrong doors", ev("!!document.querySelector('#v_gcons') && !!document.querySelector('#v_gbath')"));
   check("gallery right arrow returns to the corridor", ev("document.getElementById('nav-right').dataset.hs === 'gback'"));
-  check("gallery is in the house graph", ev("(HOUSE_GRAPH.gallery || []).join(',')") === "landing,conservatory,bathroom");
+  check("gallery is in the house graph", ev("(HOUSE_GRAPH.gallery || []).join(',')") === "landing,conservatory,bathroom,linenroom");
   check("bathroom hangs off the gallery only", ev("(HOUSE_GRAPH.bathroom || []).join(',')") === "gallery");
-  check("dining no longer touches the gallery", ev("(HOUSE_GRAPH.diningroom || []).join(',')") === "kitchen");
+  check("dining reaches the gallery by way of the service stair, without a direct edge",
+    ev("!HOUSE_GRAPH.diningroom.includes('gallery') && HOUSE_GRAPH.diningroom.includes('servicepassage') && HOUSE_GRAPH.servicepassage.includes('linenroom') && HOUSE_GRAPH.linenroom.includes('gallery')"));
   // --- outside fog must keep the middle of the frame clear ---
   ev("State.setRoom('porch'); Rooms.render()"); await wait(60);
   check("porch fog keeps mid screen clear", ev("Math.max(...Fog._blobs().filter(b => b.y > 330 && b.y < 520).map(b => b.o), 0)") <= 0.03);

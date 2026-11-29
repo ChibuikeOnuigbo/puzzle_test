@@ -1139,6 +1139,7 @@ const Rooms = (() => {
       <line x1="640" y1="0" x2="640" y2="96" stroke="#241c13" stroke-width="5"/>
       <path d="M604,96 L676,96 L656,126 L624,126 Z" fill="#3a2c1e"/>
       <ellipse cx="640" cy="130" rx="17" ry="8" fill="#e8c87a" opacity="0.9"/>
+      ${Annex.entranceArt("diningroom")}
       <!-- doorframe to the kitchen, height marks pencilled on it -->
       <g id="v_marks">
         <rect x="1196" y="150" width="20" height="400" fill="#3a2c1e"/>
@@ -1154,8 +1155,8 @@ const Rooms = (() => {
         <text x="660" y="648" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b6154" font-style="italic" opacity="0.8">something stood here</text>
       </g>
       <g id="v_shelves">
-        <rect x="380" y="270" width="560" height="16" fill="#3a2c1e"/>
-        <rect x="380" y="400" width="560" height="16" fill="#3a2c1e"/>
+        <rect x="380" y="270" width="525" height="16" fill="#3a2c1e"/>
+        <rect x="380" y="400" width="525" height="16" fill="#3a2c1e"/>
         <rect x="392" y="286" width="20" height="114" fill="#33261a"/>
         <rect x="908" y="286" width="20" height="114" fill="#33261a"/>
         ${[430, 540, 650, 760].map((x, i) => `<rect x="${x}" y="${316 - (i % 2) * 6}" width="86" height="${84 + (i % 2) * 6}" fill="#4a3a28" stroke="#241a11" stroke-width="3"/><rect x="${x + 16}" y="${336 - (i % 2) * 6}" width="54" height="18" fill="#c9bb9b" opacity="0.85"/>`).join("")}
@@ -1392,6 +1393,7 @@ const Rooms = (() => {
     <g id="layer-mid"></g>
     <g id="layer-front"></g>
     <g id="hotspots">
+      ${Annex.entranceHotspot("diningroom", hs)}
       ${hs("dwin", 98, 108, 244, 254, "The window", "v_dwin")}
       ${hs("portrait", 688, 164, 120, 150, "A picture, hung facing the wall", "v_portrait")}
       ${hs("marks", 1186, 220, 40, 250, "Pencil marks on the doorframe", "v_marks")}
@@ -1399,7 +1401,7 @@ const Rooms = (() => {
       ${hs("sideboard", 990, 392, 200, 165, "The sideboard", "v_sideboard")}
       ${State.flag("atticTruth") && State.flag("sbOpen") && !State.flag("tookLetter") ? hs("letter", 1122, 458, 50, 38, "An envelope", "") : ""}
       ${archive ? `
-      ${hs("shelves", 380, 270, 560, 150, "Shelves of labeled boxes", "v_shelves")}
+      ${hs("shelves", 380, 270, 530, 150, "Shelves of labeled boxes", "v_shelves")}
       ${hs("mbox2", 608, 324, 98, 84, "A music box, out of place", "v_mbox2")}
       ${hs("chalk", 380, 556, 560, 138, "A chalk outline on the floor", "v_chalk")}` : `
       ${hs("dtable", 340, 600, 620, 90, "The table, laid for dinner", "v_dtable")}
@@ -1498,6 +1500,7 @@ const Rooms = (() => {
         <polygon points="988,480 1132,480 1160,520 962,520" fill="#9cc3dc" opacity="0.06"/>
         <text x="1060" y="580" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b5d4a" font-style="italic">the small bathroom</text>
       </g>
+      ${Annex.entranceArt("gallery")}
       <!-- a framed photograph of the house, taken from the path -->
       <g id="v_gphoto">
         <rect x="420" y="180" width="90" height="110" fill="#221a12" stroke="#4a3826" stroke-width="6"/>
@@ -1525,6 +1528,7 @@ const Rooms = (() => {
       <rect width="1280" height="720" fill="#0b0806" opacity="${act2 ? "0.16" : "0.08"}"/>
     </g>
     <g id="hotspots">
+      ${Annex.entranceHotspot("gallery", hs)}
       ${hs("gcons", 52, 140, 196, 350, "A glass door, misted from the other side", "v_gcons")}
       ${hs("gbath", 972, 140, 176, 360, "A bathroom door, paint scraped at the handle", "v_gbath")}
       ${hs("gphoto", 412, 172, 106, 126, "A framed photograph", "v_gphoto")}
@@ -3496,6 +3500,7 @@ const Rooms = (() => {
         ${[...Array(6)].map((_, i) => `<rect x="${1031 + (i % 2) * 16}" y="${309 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="#17191b" opacity="0.7"/><rect x="${1030 + (i % 2) * 16}" y="${308 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="${kpOk ? "#3a4a40" : "#4a4d50"}"/><line x1="${1031 + (i % 2) * 16}" y1="${309 + Math.floor(i / 2) * 16}" x2="${1040 + (i % 2) * 16}" y2="${309 + Math.floor(i / 2) * 16}" stroke="#6a7076" stroke-width="1" opacity="0.6"/>`).join("")}
         <circle cx="1045" cy="358" r="3.4" fill="${kpOk ? "#9ec7a8" : "#a5503c"}"/>
       </g>
+      ${Annex.entranceArt("basement")}
       <!-- the way up is the open hatch: a shaft of light falls down from above,
            drawn by the FX layer with drifting motes so you know which way is out -->
     </g>
@@ -3503,6 +3508,7 @@ const Rooms = (() => {
       ${power ? "" : `<rect width="1280" height="720" fill="#060505" opacity="0.55"/>`}
     </g>
     <g id="hotspots">
+      ${Annex.entranceHotspot("basement", hs)}
       ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
         ${hs("mon0", 338, 278, 144, 126, "CAM 01 · 6:52", "v_mon0")}
@@ -3777,7 +3783,7 @@ const Rooms = (() => {
     const room = State.get().room;
     const holder = document.getElementById("scene-holder");
     document.getElementById("stage").dataset.room = room;
-    holder.innerHTML = builders[room]();
+    holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
     wireParallax(holder);
     if (room === "attic") wireTorch(holder);
@@ -3937,6 +3943,7 @@ const Rooms = (() => {
       moving = false;
       if (from === "attic" && room !== from) stopAtticTimers();
       State.setRoom(room);
+      Annex.visit(room);
       render();
       /* the fog surges in from the doorway as the room settles */
       if (typeof Fog !== "undefined" && Fog.gustNow) Fog.gustNow(0.8);

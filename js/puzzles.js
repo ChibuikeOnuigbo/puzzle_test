@@ -1114,6 +1114,7 @@ const RoomActions = {
 
   /* ============ DINING ROOM / ARCHIVE ============ */
   diningroom: {
+    serviceentry() { Annex.openEntrance("diningroom"); },
     dback() { Rooms.goto("kitchen", null); },
     fire() {
       Dialogue.say(Dialogue.pick("fire", [
@@ -1646,6 +1647,7 @@ const RoomActions = {
 
   /* ============ THE BACK LANDING ============ */
   gallery: {
+    linenentry() { Annex.openEntrance("gallery"); },
     gback() { Rooms.goto("landing"); },
     gcons() {
       const first = !State.flag("visitedConservatory");
@@ -1983,6 +1985,7 @@ const RoomActions = {
 
   /* ============ BASEMENT ============ */
   basement: {
+    projectionentry() { Annex.openEntrance("basement"); },
     goup() {
       if (State.flag("finalOpen")) { Dialogue.say("No. It's ahead of me now, not behind."); return; }
       Rooms.goto("hallway");
@@ -2053,6 +2056,8 @@ const RoomActions = {
       ]));
     },
   },
+
+  ...Annex.actions,
 
   /* ============ MEMORY ============ */
   memory: {

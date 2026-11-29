@@ -287,7 +287,9 @@ const Game = (() => {
     const notes = State.notesList();
     const el = document.createElement("div");
     el.innerHTML = `
+      ${Annex.floorPlan()}
       ${Investigation.journal()}
+      ${Annex.journal()}
       ${notes.length
         ? notes.slice(-12).map(n => `<div class="note-row"><span class="note-t">${n.note}</span><span class="note-room">${ROOM_CONFIG[n.room] ? ROOM_CONFIG[n.room].name : n.room}</span></div>`).join("")
         : `<p class="dim">No notes yet. The house has not given you anything worth writing down.</p>`}
@@ -665,6 +667,7 @@ const Game = (() => {
       There is no seventeen. You stop. You turn around.<br>
       House 17 is still there. Porch light on. Patient.<br><br>
       <em>Which version did you leave?</em></p>
+      ${Annex.ending(kind)}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${pace}

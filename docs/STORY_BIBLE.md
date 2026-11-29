@@ -49,7 +49,7 @@ Porch note → shadowed pot → kitchen counts → study key → clock/symbol pa
 | REMEMBER | Reach the reel | Acknowledges the fifth place and runs the reel through to the next minute. | M.'s knowledge of the visit. |
 | Tomorrow | REMEMBER and all six existing discoveries | Street feed shows a future arrival with a different choice at the gate. | Whether memory predicts the future or merely makes it possible. |
 
-The chapter table budgets future cases and interactions explicitly. The current build reuses the original porch through notebook route, adds the three physical cases and deletion encounter, then returns to the original lock-and-reel route. It does not contain the new route-card, sky cipher, full letter or reel-fragment chapters in the pacing budget.
+The chapter table budgets future cases and interactions explicitly. The current build reuses the original porch through notebook route, adds the three physical cases and deletion encounter, then returns to the original lock-and-reel route. The service stair and Cut Frames investigation now deliver part of Where Things Go and November Fourteenth as an optional route. The family split the instructions across the serving board and a linen seam. Putting the frames in order opens the vault, where an uncut contact print shows that someone worked to make the edit reversible. It does not contain the new route-card, sky cipher, full letter or reel-fragment chapters in the pacing budget.
 
 ## Authored beats for the remaining campaign
 

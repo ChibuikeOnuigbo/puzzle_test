@@ -72,3 +72,10 @@ Campaign pacing is a production budget. Automated runs following known solutions
 | `npm run render -- porch /tmp/house17-porch.png` and `node scripts/qa/render_still.mjs childroom /tmp/house17-childroom.png` | Exit 0. Additional stills rendered for nine rooms. |
 
 Targeted Chromium probes also passed older-save loading, the whole mirror return, canceling a valid keypad attempt before it commits, and reporting a camera change using touch at 844 × 390. The campaign timing arithmetic checks to 188 main-route minutes plus 89 optional minutes.
+
+### 17-room expansion
+
+- `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/annex.js` exited 0 with zero browser errors. It counted the 17 registered locations, walked the new connections both ways, entered through the dining archive, verified the power and shutter gates, tried invalid frame orders and two wrong strips, and reloaded all four rooms. It also verified that the recovered print adds a coda and survives Continue.
+- `npm run check` passed 35 assertions. `node scripts/qa/jsdom_check2.js` passed 66.
+- `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 npm run qa` exited 0 after reaching the original secret epilogue with zero captured errors.
+- `render_still.mjs` rendered all four new rooms and the changed dining, gallery and basement interiors. The visual review included the powered latch, open shutter, dining archive entrance and distinct projected images for the three frames. Browser captures and stills are in `artifacts/annex-qa/`.

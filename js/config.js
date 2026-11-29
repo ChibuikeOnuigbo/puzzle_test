@@ -26,6 +26,10 @@ const ROOM_CONFIG = {
   landing:  { ripple: "#a89a7f", name: "The Upstairs Corridor" },
   childroom:{ ripple: "#c9b8d8", name: "The Child's Room" },
   attic:    { ripple: "#8f8778", name: "The Attic" },
+  servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
+  linenroom: { ripple: "#b5b696", name: "The Linen Room" },
+  projection: { ripple: "#a0aba0", name: "The Projection Booth" },
+  vault: { ripple: "#dbab9c", name: "The Negative Vault" },
 };
 
 /* Puzzle answers & data — one source of truth */
@@ -167,16 +171,20 @@ const HOUSE_GRAPH = {
   porch:     ["hallway"],
   hallway:   ["porch", "kitchen", "landing", "basement"],
   kitchen:   ["hallway", "diningroom"],
-  diningroom: ["kitchen"],
+  diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
   landing:   ["hallway", "study", "childroom", "attic", "gallery"],
-  gallery:   ["landing", "conservatory", "bathroom"],
+  gallery:   ["landing", "conservatory", "bathroom", "linenroom"],
   bathroom:  ["gallery"],
   study:     ["landing"],
   childroom: ["landing"],
   attic:     ["landing"],
-  basement:  ["hallway", "memory"],
+  basement:  ["hallway", "memory", "projection"],
   memory:    ["basement"],
+  servicepassage: ["diningroom", "linenroom"],
+  linenroom: ["servicepassage", "gallery"],
+  projection: ["basement", "vault"],
+  vault: ["projection"],
 };
 
 /* Edge arrows: fast navigation. Each entry maps a screen edge to the
