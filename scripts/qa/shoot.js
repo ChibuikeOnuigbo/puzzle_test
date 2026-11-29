@@ -4,6 +4,8 @@
 "use strict";
 const { chromium } = require("playwright-core");
 const fs = require("fs");
+const assert = require("node:assert/strict");
+const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
 
 const OUT = path.join(__dirname, "../../artifacts/visual-qa");
@@ -35,10 +37,15 @@ async function keypadEnter(page, code) {
 async function waitFade(page) { await page.waitForTimeout(700); }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => { window.__QA__ = true; });
+  await ctx.addInitScript(lowMotion => {
+    window.__QA__ = true;
+    if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
+      localStorage.setItem("house17_settings_v1", JSON.stringify({ reducedMotion: true, quality: "low", fog: false }));
+    }
+  }, process.env.HOUSE17_QA_LOW_MOTION === "1");
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
@@ -102,6 +109,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "bowl");
   await clickHotspot(page, "drawer");
   await clickHotspot(page, "cup");
+  assert.ok(await page.evaluate(() => State.get().secrets.includes("teacup")), "The teacup discovery did not register");
 
   // dining room: lore wing + arrow return
   await clickHotspot(page, "godining"); await waitFade(page);
@@ -199,7 +207,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "sback"); await waitFade(page);   // transition 1
   await clickHotspot(page, "godown"); await waitFade(page);  // transition 2: page eaten
   await page.waitForTimeout(500);
-  await page.click("#bag-btn"); await page.waitForTimeout(400);
+  await page.click("#btn-inventory"); await page.waitForTimeout(400);
   await shot(page, "17c-satchel-stain"); await closeTopPopup(page);
   // pen from the dining sideboard
   await clickHotspot(page, "gokitchen"); await waitFade(page);
@@ -217,7 +225,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "cback"); await waitFade(page);
   await clickHotspot(page, "godown"); await waitFade(page);
   // rewrite from memory inside the satchel view
-  await page.click("#bag-btn"); await page.waitForTimeout(400);
+  await page.click("#btn-inventory"); await page.waitForTimeout(400);
   await page.click("#rewriteBtn"); await page.waitForTimeout(500);
   await shot(page, "17e-rewritten"); await closeTopPopup(page);
 
@@ -239,19 +247,21 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   const cameBack = await page.evaluate(() => MirrorReturn.attempt());
   if (!cameBack) errors.push("MirrorReturn: did not return while the player was away");
   const mflags = await page.evaluate(() => ({
-    shattered: State.flag("mirrorShattered"), cracked: State.flag("mirrorCracked"), returned: State.flag("mirrorReturned"),
+    shattered: State.flag("mirrorShattered"), cracked: State.flag("mirrorCracked"),
+    returned: State.flag("mirrorReturned"), healed: State.flag("mirrorHealed"),
   }));
-  if (!mflags.returned || !mflags.cracked || mflags.shattered) errors.push("MirrorReturn flags wrong: " + JSON.stringify(mflags));
+  if (!mflags.returned || !mflags.healed || mflags.cracked || mflags.shattered) errors.push("MirrorReturn flags wrong: " + JSON.stringify(mflags));
   await clickHotspot(page, "goback"); await waitFade(page); // come back: the surprise fires
   await page.waitForTimeout(500);
   await shot(page, "18d-mirror-returned");
 
   // basement
-  await clickHotspot(page, "udoor"); await waitFade(page);
+  await clickHotspot(page, "udoor");
+  await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");
   await clickHotspot(page, "breaker"); await waitFade(page);
   await shot(page, "20-basement-on");
-  await clickHotspot(page, "mon2"); await shot(page, "21-cam3"); await closeTopPopup(page);
+  await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room));
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
   await clickHotspot(page, "keypad"); await page.waitForTimeout(300);
   await keypadEnter(page, "817");
@@ -266,10 +276,16 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 
   // memory + secret check + ending
   await clickHotspot(page, "figure");
+  const discoveries = await page.evaluate(() => ({ expected: Object.keys(SECRETS).sort(), found: [...State.get().secrets].sort() }));
+  assert.deepEqual(discoveries.found, discoveries.expected);
   await clickHotspot(page, "machine"); await page.waitForTimeout(300);
+  await shot(page, "24a-reel");
+  await runReel(page);
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
   await page.waitForTimeout(900);
+  assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
+  assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
   await shot(page, "25-ending");
 
   // mobile viewport spot-check

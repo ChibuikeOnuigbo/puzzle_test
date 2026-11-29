@@ -523,5 +523,14 @@ const FX = (() => {
     syncLabels();
   }
 
-  return { apply, trackPointer, labelsOn, _flyMult: (r) => flyMultiplier(r) };
+  function teardown() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    svgEl = null;
+    rect = null;
+    motes = [];
+    flies = [];
+  }
+
+  return { apply, teardown, trackPointer, labelsOn, _flyMult: (r) => flyMultiplier(r) };
 })();

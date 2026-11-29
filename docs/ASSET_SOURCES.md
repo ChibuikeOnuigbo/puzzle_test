@@ -18,3 +18,7 @@ names, art, dialogue, or puzzle solutions were reused.
 
 If you later replace any vector art with sourced assets, record here: asset · creator · source
 URL · license · modified? · where used.
+
+## Out of the Frame
+
+The recorder uses original SVG: the Kitchen clock, Hallway photograph, and Study typewriter share their artwork with the room scenes in `js/rooms.js`. The porch inset, the Retriever silhouette, the reel frames, and the ending illustration are hand-authored in the repository. Retrievers and transitions reuse the existing WebAudio synthesizer. No new external asset or licence was introduced. The requested reference pages were blocked by the cloud proxy, and the Monster Forge attachment was unavailable.

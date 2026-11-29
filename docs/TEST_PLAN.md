@@ -42,3 +42,33 @@ local server. Harnesses live in `scripts/qa/`. Screenshots in `artifacts/visual-
 Screens inspected as images: menu, porch, note, hallway (act 1 & 2), kitchen (before/after
 fix), study, basement (dark/on), CAM 03, knock door, fifth room, choice, ending, mobile menu,
 nested popups. Composition, palette, focal points and readability checked per screen.
+
+## Out of the Frame regression coverage
+
+Run from the checkout over a static server on port 3000. Set `HOUSE17_CHROMIUM=/usr/bin/chromium` if using the cloud image's system browser.
+
+- `npm run check` and `node scripts/qa/jsdom_check2.js` load the app's actual script list. They cover fog, rain scene composition, navigation and inventory plus the authored kitchen flood and room timers.
+- `npm run qa` starts a new run, completes the original puzzles and side route for Entry 17, compares and confirms three cases, recovers from the deleted room, and reaches REMEMBER and the six-discovery epilogue. The final assertion checks the ending and epilogue text. The harness also captures the portrait rotate screen.
+- `node scripts/qa/investigation.js` starts from a powered basement checkpoint. It verifies a wrong report, camera map and all channels, the advancing clock across a reload, actual object confirmations, pursuit and cover, archive substitution, the missing doorway on resume, wrong and right knocks, child evidence retention, the pixel reel resume, both endings and the invalid-room fallback.
+- `node scripts/qa/break.js` covers repeat clicks, actual hallway save restore, three popup levels and Escape, wrong keypad and knocks, restart, resized hotspots, storage failure, and bounded dialogue.
+- `npm run render -- porch /tmp/house17-porch.png` and `node scripts/qa/render_still.mjs childroom /tmp/house17-childroom.png` exercise offline SVG rendering. The portable still renderer accepts a test setup expression for alternate room states.
+
+### Visual review
+
+Rendered and inspected scenes include Porch, Hallway, Kitchen, Study, Child Room, Landing, Dining/Archive, Basement, and the Fifth Room. Outputs are under `artifacts/investigation-qa/`, with the contact sheet at `room-contact-sheet.png`. Browser captures document the camera clock and paper, the Retriever's placement behind the foreground furniture, the archive shelves, reinstated doorway, early and late pixel scales, and the ending receipts. The Hallway capture exposed dialogue covering the floor hatch. The narration panel was moved left in that room to free the hit area. The longer ending now fits at the baseline desktop size. High-quality room stills verify art composition. Scripted browser runs exercise interactive hotspots and the low-motion sequence.
+
+Campaign pacing is a production budget. Automated runs following known solutions and using saved checkpoints are not first-player timing data.
+
+### Verified results
+
+| Command | Result |
+| --- | --- |
+| `npm_config_cache=/tmp/puzzle-test-npm npm ci --include=dev` | Exit 0. Installed 80 locked packages. |
+| `npm run check` | Exit 0. 35 passing assertions, including re-entry with a spent porch key. |
+| `node scripts/qa/jsdom_check2.js` | Exit 0. 66 passing assertions. |
+| `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 npm run qa` | Exit 0. Porch to Remember, all six discoveries, epilogue, 0 errors captured. |
+| `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 node scripts/qa/break.js` | Exit 0. All ten stress sections ran, 0 errors. |
+| `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js` | Exit 0. All three coverage groups passed, including the restored ending and no browser errors. |
+| `npm run render -- porch /tmp/house17-porch.png` and `node scripts/qa/render_still.mjs childroom /tmp/house17-childroom.png` | Exit 0. Additional stills rendered for nine rooms. |
+
+Targeted Chromium probes also passed older-save loading, the whole mirror return, canceling a valid keypad attempt before it commits, and reporting a camera change using touch at 844 × 390. The campaign timing arithmetic checks to 188 main-route minutes plus 89 optional minutes.

@@ -12,10 +12,15 @@ async function hit(page, id) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await ctx.addInitScript(() => { window.__QA__ = true; });
+  await ctx.addInitScript(lowMotion => {
+    window.__QA__ = true;
+    if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
+      localStorage.setItem("house17_settings_v1", JSON.stringify({ reducedMotion: true, quality: "low", fog: false }));
+    }
+  }, process.env.HOUSE17_QA_LOW_MOTION === "1");
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
@@ -29,7 +34,7 @@ async function hit(page, id) {
   // 2. new game, spam-click hotspots wildly
   await page.click("#btn-new"); await page.waitForTimeout(600);
   for (let i = 0; i < 12; i++) {
-    await page.mouse.click(200 + Math.random() * 900, 200 + Math.random() * 400);
+    await page.mouse.click(180 + ((i * 271) % 890), 165 + ((i * 83) % 435));
     await page.waitForTimeout(30);
   }
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
@@ -41,19 +46,21 @@ async function hit(page, id) {
   console.log("3. hotspot spam ok, inv:", await page.evaluate(() => JSON.stringify(State.get().inventory)));
 
   // 4. enter house, then REFRESH — save should restore hallway
-  await hit(page, "door"); await page.waitForTimeout(900);
+  await hit(page, "door");
+  await page.waitForFunction(() => State.get().room === "hallway" && !document.querySelector("#fader.on"));
   const roomBefore = await page.evaluate(() => State.get().room);
   await page.reload(); await page.waitForTimeout(500);
   const contDisabled = await page.locator("#btn-continue").isDisabled();
   await page.click("#btn-continue"); await page.waitForTimeout(700);
   const roomAfter = await page.evaluate(() => State.get().room);
   console.log("4. refresh/continue:", roomBefore, "->", roomAfter, "continue disabled?", contDisabled);
-  if (roomBefore !== roomAfter) errors.push("SAVE RESTORE MISMATCH");
+  if (roomBefore !== "hallway" || roomAfter !== "hallway") errors.push("SAVE RESTORE MISMATCH");
 
   // 5. nested popups: pause -> settings -> erase-confirm (3 layers), check z order
   await page.click("#btn-menu"); await page.waitForTimeout(200);
   await page.click(".popup-foot button:nth-child(2)"); await page.waitForTimeout(250); // Settings
-  await page.click("#snext"); await page.click("#snext"); await page.waitForTimeout(150);
+  while (await page.locator("#snext").isEnabled()) await page.click("#snext");
+  await page.waitForTimeout(150);
   await page.click("#wipe"); await page.waitForTimeout(250);
   const zs = await page.evaluate(() => [...document.querySelectorAll(".popup-overlay")].map(o => +o.style.zIndex));
   console.log("5. nested z-indexes:", zs.join(","));
@@ -67,7 +74,7 @@ async function hit(page, id) {
   if (left !== 0) errors.push("POPUPS NOT CLEANED");
 
   // 6. wrong knock patterns + wrong keypad codes repeatedly (already in-game at hallway)
-  await page.evaluate(() => { State.setFlag("act2"); State.setFlag("basementUnlocked"); State.setFlag("basementPower"); State.setRoom("basement"); Rooms.render(); });
+  await page.evaluate(() => { State.setFlag("act2"); State.setFlag("basementUnlocked"); State.setFlag("basementPower"); State.get().investigation.encounter = "restored"; State.setRoom("basement"); Rooms.render(); });
   await page.waitForTimeout(300);
   await hit(page, "keypad"); await page.waitForTimeout(250);
   for (const code of ["000", "999", "123"]) {

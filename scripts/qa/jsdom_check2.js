@@ -7,14 +7,14 @@ const css = fs.readFileSync(path.join(root,"css/style.css"), "utf8");
 html = html.replace("</head>", "<style>" + css.replace(/<\/style>/gi, "<\\/style>") + "</style></head>");
 const boot = `<script>
 window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} }));
-window.HTMLCanvasElement.prototype.getContext = window.HTMLCanvasElement.prototype.getContext || (() => null);
+window.HTMLCanvasElement.prototype.getContext = () => null;
 // time-scaled clock: run every delay 20x faster so the flood timeline is testable
 (function(){
   var o = window.setTimeout.bind(window);
   window.setTimeout = function(fn, d){ return o(fn, (d||0)/20); };
 })();
 </script>`;
-const files = ["js/config.js","js/audio.js","js/core.js","js/forest-data.js","js/window-data.js","js/roof-data.js","js/moon-data.js","js/bird-data.js","js/birds.js","js/rooms.js","js/puzzles.js","js/fx.js","js/fog.js","js/mirror.js","js/main.js"];
+const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);
@@ -41,7 +41,7 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   check("porch: tree crown groups are pivotable", ev("document.querySelectorAll('#v_forest-trees animateTransform').length") >= 28);
   ev("Settings.set('reducedMotion', true); Rooms.render()");
   check("porch: roof shingles inside clip", ev("document.querySelectorAll('#v_roof [clip-path] line').length >= 20"));
-  check("porch: eave shadow softened", ev("document.querySelector('#eaveshadow stop').getAttribute('stop-opacity') === '0.5'"));
+  check("porch: three crisp cast-shadow bands", ev("document.querySelectorAll('#v_eaveshadow path').length === 3 && !document.querySelector('#v_eaveshadow [filter]')"));
   ev("Dialogue.say(['one','two','three'])");
   check("first line shows", ev("document.getElementById('dialogue-text').textContent") === "one");
   ev("window.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");

@@ -10,7 +10,9 @@
 ## The loop
 Explore → notice something wrong → read/count/listen → connect → unlock → the house changes → new question.
 
-## Structure (4 acts)
+## Original structure (four acts)
+
+The recorder investigation and the expanded chapter plan are described in [STORY_BIBLE.md](STORY_BIBLE.md). The outline below records the original four-act design.
 1. **The Delivery (porch → hallway):** trivial goal (get in), taught by the note ("where the light doesn't reach" → the pot in shadow). First rule: light = information.
 2. **The Routine (kitchen → study):** the shopping list is the lockbox code (count milk 3, bread 1, apples 4, batteries 2 → 3142). The photographs' clocks order the notebook's symbol dials (8:17 ☀, 8:23 ★, 8:31 ☾). The tape teaches the knock rhythm (●●━).
 3. **The Evening (act 2):** opening the notebook changes the house — a fifth figure joins the photograph, the mirror writes backwards, a keyhole grows under the stairs. The basement monitors show ONE evening at four times (6:52, 7:46, 8:17, 9:03). Keypad: "when did the house stop?" → 817. Door: the tape's knock.
@@ -26,7 +28,7 @@ Every answer appears at least twice in the world before it is needed:
 No pixel hunting: interaction bounds are larger than visuals, and smaller hotspots always take
 priority over overlapping larger ones. Wrong answers always produce a nudging line, never silence.
 
-## Optional discoveries (5)
+## Original optional discoveries (five)
 drawing under doormat · clock engraving · warm teacup · dated photo of the protagonist · CAM 05.
 Each is pure foreshadowing of the reveal; all five unlock the epilogue.
 

@@ -94,11 +94,35 @@ const State = (() => {
     chronicle: [],      // speech + events, a running transcript
     checkpoint: null,   // { room, objective } — where the house lets you return
     notes: [],          // mission notes collected at checkpoints
+    investigation: { checked: [], cases: {}, encounter: "", reel: 0 },
+    chapterMs: {},
+    ending: null,
   });
   let st = fresh();
   let lastTick = Date.now();
 
-  function tick() { const n = Date.now(); st.playMs += n - lastTick; lastTick = n; }
+  let tracking = false;
+  let timedChapter = "The Delivery";
+  function chapter() {
+    if (st.flags.finalOpen) return "The Fifth Room";
+    if (st.investigation.encounter === "restored") return "The Sealed Door";
+    if (st.investigation.encounter) return "The Room That Goes Missing";
+    if (st.flags.basementPower) return "The Reference Frames";
+    if (st.flags.act2) return "The Iron Key";
+    if (st.flags.visitedKitchen || st.flags.studyUnlocked) return "Four in the Frame";
+    return "The Delivery";
+  }
+  function tick() {
+    const now = Date.now();
+    if (tracking && !document.hidden && (typeof Popups === "undefined" || !Popups.clockPaused())) {
+      const elapsed = Math.max(0, now - lastTick);
+      st.playMs += elapsed;
+      st.chapterMs[timedChapter] = (st.chapterMs[timedChapter] || 0) + elapsed;
+    }
+    timedChapter = chapter();
+    lastTick = now;
+  }
+  document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
   setInterval(tick, 5000);
 
   function save() {
@@ -109,15 +133,44 @@ const State = (() => {
     try {
       const raw = localStorage.getItem(GAME_CONFIG.saveKey);
       if (!raw) return false;
-      const data = JSON.parse(raw);
-      if (!data || !data.room) return false;
-      st = { ...fresh(), ...data };
+      const data = parseSave(raw);
+      if (!data) return false;
+      const defaults = fresh();
+      const savedInvestigation = data.investigation || {};
+      const cases = Object.fromEntries(
+        ["hallway", "kitchen", "study"].filter(room => ["reported", "confirmed"].includes(savedInvestigation.cases?.[room]))
+          .map(room => [room, savedInvestigation.cases[room]])
+      );
+      st = { ...defaults, ...data, flags: { ...data.flags, falseKitchen: false },
+        investigation: {
+          checked: Array.isArray(savedInvestigation.checked) ? savedInvestigation.checked.filter(room => ["porch", "kitchen", "hallway", "study"].includes(room)) : [],
+          cases,
+          encounter: ["search", "pursuit", "hidden", "clear", "escaped", "restored"].includes(savedInvestigation.encounter) ? savedInvestigation.encounter : "",
+          reel: Number.isInteger(savedInvestigation.reel) && savedInvestigation.reel >= 0 && savedInvestigation.reel <= 3 ? savedInvestigation.reel : 0,
+        },
+        chapterMs: Object.fromEntries(Object.entries(data.chapterMs || {}).filter(([, ms]) => Number.isFinite(ms) && ms >= 0)),
+        ending: ["erase", "remember"].includes(data.ending) ? data.ending : null,
+      };
       lastTick = Date.now();
       return true;
     } catch (e) { return false; }
   }
+  function parseSave(raw) {
+    const data = JSON.parse(raw);
+    if (!data || !Object.hasOwn(ROOM_CONFIG, data.room)) return null;
+    for (const field of ["flags", "clickCounts", "counts", "collected"]) {
+      if (Object.hasOwn(data, field) && (!data[field] || typeof data[field] !== "object" || Array.isArray(data[field]))) return null;
+    }
+    for (const field of ["inventory", "bag", "secrets", "notes", "speechLog", "chronicle"]) {
+      if (Object.hasOwn(data, field) && !Array.isArray(data[field])) return null;
+    }
+    if (Object.hasOwn(data, "playMs") && (!Number.isFinite(data.playMs) || data.playMs < 0)) return null;
+    if (data.counts && (!/^[0-9]{4}$/.test(data.counts.code) ||
+        ["milk", "bread", "apples", "batteries"].some(key => !Number.isInteger(data.counts[key])))) return null;
+    return data;
+  }
   function hasSave() {
-    try { return !!localStorage.getItem(GAME_CONFIG.saveKey); } catch (e) { return false; }
+    try { return !!parseSave(localStorage.getItem(GAME_CONFIG.saveKey)); } catch (e) { return false; }
   }
   function reset() {
     st = fresh(); lastTick = Date.now();
@@ -203,6 +256,8 @@ const State = (() => {
     chronicle: () => st.chronicle || [],
     monologue: () => st.monologueCount || 0,
     save, load, hasSave, reset,
+    trackTime(active) { tick(); tracking = active; },
+    logTime: tick,
     playMinutes: () => { tick(); return Math.max(1, Math.round(st.playMs / 60000)); },
   };
 })();
@@ -266,6 +321,7 @@ const Popups = (() => {
 
     root().appendChild(overlay);
     const handle = { overlay, panel, body, opts };
+    if (opts.pausesClock) State.logTime();
     stack.push(handle);
     AudioM.open();
     return handle;
@@ -274,7 +330,10 @@ const Popups = (() => {
   function close(handle) {
     const i = stack.indexOf(handle);
     if (i < 0) return;
+    if (handle.opts.pausesClock) State.logTime();
     stack.splice(i, 1);
+    stack.forEach((entry, depth) => { entry.overlay.style.zIndex = BASE_Z + depth * 10; });
+    handle.overlay.inert = true;
     handle.overlay.classList.add("closing");
     AudioM.close();
     setTimeout(() => handle.overlay.remove(), Settings.get("reducedMotion") ? 0 : 160);
@@ -285,7 +344,8 @@ const Popups = (() => {
   function closeAll() { [...stack].forEach(close); }
 
   window.addEventListener("keydown", e => { if (e.key === "Escape") closeTop(); });
-  return { open, close, closeTop, closeAll, top, count: () => stack.length };
+  return { open, close, closeTop, closeAll, top, count: () => stack.length,
+    clockPaused: () => stack.some(handle => handle.opts.pausesClock) };
 })();
 
 /* ---------------- Custom cursor + click ripple ---------------- */
@@ -368,17 +428,6 @@ const Dialogue = (() => {
   let queue = [], typing = false, timer = null, full = "", idx = 0, hideTimer = null;
   let advancing = false; // consume-token: one advance per pointer event
 
-  /* when the protagonist monologues too much, he notices. Affectionately. */
-  const META_LINES = [
-    "I am narrating out loud again. The house probably enjoys the commentary. I should charge it rent.",
-    "Note to self: less dramatic commentary, more leaving. The house is not keeping me for my reviews.",
-    "I monologue when I am scared. The house knows this now. I have told it, in detail, out loud.",
-    "Some people bite their nails. I talk to an empty house about its wallpaper. We all cope.",
-    "I would stop talking to myself, but I am the only witness here, and the house does not take notes.",
-    "Three sentences ago I was telling this house my feelings. It did not interrupt. It never interrupts.",
-    "I keep a running commentary because the silence in here is worse. The silence is also listening.",
-  ];
-
   function refreshKeycap() {
     const k = keycap();
     if (!k) return;
@@ -396,17 +445,12 @@ const Dialogue = (() => {
     typing = false;
     // the house writes down everything you say, and so do you
     lines.forEach(t => { try { State.logSpeech(t); } catch (e) {} });
-    // a little fun: after enough monologuing, he catches himself doing it
-    const mc = (typeof State !== "undefined" && State.monologue) ? State.monologue() : 0;
-    if (mc > 0 && mc % 28 === 0) {
-      queue.push(META_LINES[Math.floor(Math.random() * META_LINES.length)]);
-    }
     refreshKeycap();
     next();
   }
   function next() {
     clearTimeout(hideTimer);
-    if (!queue.length) { hideTimer = setTimeout(hide, 2600); return; }
+    if (!queue.length) { hide(); return; }
     full = queue.shift(); idx = 0; typing = true;
     box().classList.remove("hidden");
     txt().textContent = "";
@@ -486,7 +530,7 @@ const Dialogue = (() => {
 /* ---------------- Mirror return: the house repairs the glass ----------------
    Once the mirror is shattered, every 17 seconds the house checks whether
    the player has left the hallway. The moment they are gone, the mirror
-   quietly comes back, cracked. One return only: the surprise is in the
+   quietly comes back whole. One return only: the surprise is in the
    noticing, and the house never repeats a trick it has already landed. */
 const MirrorReturn = (() => {
   let iv = null;
@@ -499,7 +543,8 @@ const MirrorReturn = (() => {
       Mirror.heal();
     } else {
       State.setFlag("mirrorShattered", false);
-      State.setFlag("mirrorCracked", true);
+      State.setFlag("mirrorCracked", false);
+      State.setFlag("mirrorHealed", true);
       State.setFlag("mirrorReturned", true);
     }
     return true;
@@ -545,9 +590,16 @@ function mission(text) {
   $("#stage").appendChild(t);
   setTimeout(() => t.remove(), 4600);
 }
+let fadeTimer, fadeRelease;
+function cancelFade() {
+  clearTimeout(fadeTimer);
+  clearTimeout(fadeRelease);
+  $("#fader").classList.remove("on");
+}
 function fadeTransition(fn, dur) {
   const f = $("#fader");
+  cancelFade();
   f.classList.add("on");
   const wait = Settings.get("reducedMotion") ? 130 : (dur || 460);
-  setTimeout(() => { fn(); setTimeout(() => f.classList.remove("on"), 60); }, wait);
+  fadeTimer = setTimeout(() => { fn(); fadeRelease = setTimeout(() => f.classList.remove("on"), 60); }, wait);
 }

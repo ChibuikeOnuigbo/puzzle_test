@@ -129,7 +129,7 @@ const Game = (() => {
             <div class="inv-satchel">
               ${[...Array(5)].map((_, i) => {
                 const id = bag[i];
-                return id
+                return ITEM_DEFS[id]
                   ? `<div class="inv-bag-row">${ITEM_DEFS[id].svg}<span class="ib-name">${ITEM_DEFS[id].name}<span class="dim"><br>pocket ${i + 1} · stored</span></span><button class="bag-btn" data-take="${id}">TAKE OUT</button></div>`
                   : `<div class="inv-bag-row empty"><span class="ib-name dim">pocket ${i + 1} · empty</span></div>`;
               }).join("")}
@@ -210,9 +210,10 @@ const Game = (() => {
   /* ---------- HUD ---------- */
   function refreshHUD() {
     const st = State.get();
-    document.getElementById("objective-text").innerHTML = OBJECTIVES[st.objective] || "";
+    document.getElementById("objective-text").innerHTML = Investigation.objective() || OBJECTIVES[st.objective] || "";
     const notesBtn = document.getElementById("btn-notes");
-    if (notesBtn) notesBtn.hidden = State.notesList().length === 0;
+    if (notesBtn) notesBtn.hidden = State.notesList().length === 0 && !State.flag("basementPower");
+    document.getElementById("btn-inventory").hidden = !State.flag("hasBag") && st.inventory.length === 0;
     const hintBtn = document.getElementById("btn-hint");
     if (hintBtn) hintBtn.classList.toggle("glow", Confusion.isStuck());
 
@@ -229,7 +230,7 @@ const Game = (() => {
     const bag = State.bagList();
     bar.innerHTML = [...Array(5)].map((_, i) => {
       const id = bag[i];
-      return id
+      return ITEM_DEFS[id]
         ? `<div class="pocket full" data-label="${ITEM_DEFS[id].name} · pocket ${i + 1}" title="${ITEM_DEFS[id].name}">${ITEM_DEFS[id].svg}</div>`
         : `<div class="pocket" data-label="pocket ${i + 1} · empty" title="empty pocket"><span class="pocket-num">${i + 1}</span><span class="pocket-empty"></span></div>`;
     }).join("");
@@ -259,7 +260,8 @@ const Game = (() => {
     Confusion.settle();   // asking for help is progress of a kind
     refreshHUD();
     const obj = State.get().objective;
-    const tiers = HINTS[obj] || ["Look closer at the room you're in.", "Something here can be counted, read, or compared.", "Try everything that looks touched."];
+    const lead = Investigation.objective();
+    const tiers = (lead ? [lead, "Compare the reference and current frames. Only a recorded lead can be confirmed in the room.", Investigation.trapped() ? "Use the bed, hold still, then make for the exit." : "The recorder log in Mission Notes keeps any leads you recorded."] : HINTS[obj]) || ["Look closer at the room you're in.", "Something here can be counted, read, or compared.", "Try everything that looks touched."];
     const el = document.createElement("div");
     el.innerHTML = tiers.map((t, i) => `
       <div class="hint-tier" id="ht${i}">
@@ -285,6 +287,7 @@ const Game = (() => {
     const notes = State.notesList();
     const el = document.createElement("div");
     el.innerHTML = `
+      ${Investigation.journal()}
       ${notes.length
         ? notes.slice(-12).map(n => `<div class="note-row"><span class="note-t">${n.note}</span><span class="note-room">${ROOM_CONFIG[n.room] ? ROOM_CONFIG[n.room].name : n.room}</span></div>`).join("")
         : `<p class="dim">No notes yet. The house has not given you anything worth writing down.</p>`}
@@ -296,6 +299,7 @@ const Game = (() => {
   function openPause() {
     Popups.open({
       title: "PAUSED",
+      pausesClock: true,
       bodyHTML: `<p class="dim" style="text-align:center">The house waits. It's good at that.</p>`,
       buttons: [
         { label: "Resume", cls: "primary" },
@@ -544,11 +548,11 @@ const Game = (() => {
       title: "HOW TO PLAY",
       bodyHTML: `
         <p><b style="color:var(--amber)">Look.</b> Move your cursor around a scene. Anything that matters will answer to it.</p>
-        <p><b style="color:var(--amber)">Click.</b> Inspect, open, count, read. The house explains itself to people who pay attention.</p>
+        <p><b style="color:var(--amber)">Click.</b> Inspect, open, count, read. On a keyboard, Tab selects room objects and Enter inspects them.</p>
         <p><b style="color:var(--amber)">Connect.</b> Every code, symbol and rhythm you need is somewhere in the house, usually pretending to be ordinary.</p>
         <p><b style="color:var(--amber)">Stuck?</b> The <b>?</b> button offers three tiers of hints, from a nudge to nearly-the-answer.</p>
-        <p class="small-note">Press Enter to skip dialogue. The arrow keys move you through doors, up stairs, and down hallways. <b>I</b> opens your satchel, and <b>E</b> uses whatever tool is in your hand. Every key can be rebound in the menu.</p>
-        <p class="small-note">Progress saves automatically. Esc closes windows. There are five optional discoveries for the observant, and one lens for the ones who read the walls.</p>`,
+        <p class="small-note">Press Enter to skip dialogue. The arrow keys move you through doors, up stairs, and down hallways. <b>I</b> opens your satchel, and <b>E</b> uses whatever tool is in your hand. Movement and dialogue keys can be rebound in Settings.</p>
+        <p class="small-note">Progress saves automatically. Esc closes windows. There are six optional discoveries for the observant, and one lens for the ones who read the walls.</p>`,
     });
   }
   function openCredits() {
@@ -566,6 +570,9 @@ const Game = (() => {
   function notebookOpened() {
     State.setFlag("notebookOpen");
     State.addItem("ironKey");
+    State.setFlag("act2");
+    State.setObjective("after_notebook");
+    State.setCheckpoint("The notebook is open. The house noticed.");
     AudioM.dread();
     const el = document.createElement("div");
     el.innerHTML = `
@@ -577,9 +584,6 @@ const Game = (() => {
       title: "THE RED NOTEBOOK",
       bodyEl: el,
       onClose() {
-        State.setFlag("act2");
-        State.setObjective("after_notebook");
-        State.setCheckpoint("The notebook is open. The house noticed.");
         AudioM.flicker();
         Rooms.render();
         Dialogue.say([
@@ -593,6 +597,7 @@ const Game = (() => {
   }
 
   function finalDoorOpened() {
+    if (!Investigation.ready()) return;
     State.setFlag("finalOpen");
     State.setObjective("choice");
     AudioM.creakDoor();
@@ -605,13 +610,21 @@ const Game = (() => {
   /* ---------- endings ---------- */
   function ending(kind) {
     playing = false;
+    State.trackTime(false);
+    State.get().ending = kind;
+    State.save();
     paintFatigue(0);
     Popups.closeAll();
     Dialogue.clear();
-    const secretsFound = State.get().secrets.length;
+    const secretsFound = Object.keys(SECRETS).filter(secret => State.get().secrets.includes(secret)).length;
     const all = Object.keys(SECRETS).length;
     const mins = State.playMinutes();
     const hints = State.get().hintsUsed;
+    const timing = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames", "The Room That Goes Missing", "The Sealed Door", "The Fifth Room"]
+      .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms >= 1000);
+    const pace = timing.length ? `<details class="ending-timing"><summary>Time by chapter</summary>
+      <ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul></details>` : "";
+    HouseTricks.resetTimers();
     AudioM.stopAmbient();
     AudioM.swell();
 
@@ -629,15 +642,23 @@ const Game = (() => {
         the knock, short short long, and a visiting child, laughing on the stairs at 8:17, safe and loved for one perfect evening
         before everything after.<br><br>
         The figure at the edge of the light steps into it. You know the face. You've been carrying it all along.<br><br>
-        You leave the reel turning. Some houses keep evenings the way people keep photographs, and House 17 has only ever had the one.`;
+        You wait until the landing clock ticks to 8:18. In the notebook you write your name beside the date, where somebody once rubbed it out.
+        You leave the reel at the end of its spool.`;
     }
     let secretHTML = "";
-    if (secretsFound === all) {
+    if (kind === "remember" && secretsFound === all) {
       secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. On your way out, the fifth monitor is plugged in.
       CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. On the screen, a car pulls up outside House 17.
       You watch yourself get out of it, and wave.</p>`;
     }
+    endEl.dataset.ending = kind;
     endEl.innerHTML = `
+      <svg class="ending-reel" viewBox="0 0 520 100" aria-hidden="true">
+        <path d="M0 92 Q260 -12 520 92" fill="none" stroke="currentColor" opacity=".22"/>
+        <circle cx="260" cy="48" r="36" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M260 48l-12 18m12-18l${kind === "remember" ? "24 10" : "22 16"}" stroke="currentColor" stroke-width="3"/>
+        <circle cx="260" cy="48" r="3" fill="currentColor"/>
+      </svg>
       <h2>${title}</h2>
       <p class="body">${body}</p>
       <p class="body" style="color:#8f8778">You walk away up the street, counting gates out of habit. Fifteen. Sixteen. Eighteen.<br>
@@ -646,6 +667,7 @@ const Game = (() => {
       <em>Which version did you leave?</em></p>
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
+      ${pace}
       <div class="row">
         <button class="btn primary" id="end-again">Play again</button>
         <button class="btn" id="end-menu">Main menu</button>
@@ -654,7 +676,8 @@ const Game = (() => {
     endEl.classList.remove("hidden");
     document.getElementById("hud").classList.add("hidden");
     Dialogue.hide();
-    State.reset(); // completed runs reset the save; discoveries were shown
+    document.getElementById("menu").classList.add("hidden");
+    Rooms.suspend();
     endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(); });
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
@@ -695,7 +718,7 @@ const Game = (() => {
   }
 
   function houseTick() {
-    if (!playing || blackoutBusy) return;
+    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped()) return;
     Confusion.tick();
     const st = State.get();
     const aware = State.aware() + (State.flag("act2") ? 15 : 0);
@@ -741,15 +764,22 @@ const Game = (() => {
 
   /* ---------- flow ---------- */
   function newGame() {
+    Rooms.suspend();
+    HouseTricks.resetTimers();
     State.reset();
+    State.save();
     startPlay(true);
   }
   function continueGame() {
     if (!State.load()) { newGame(); return; }
+    if (State.get().ending) { ending(State.get().ending); return; }
+    Investigation.recover();
+    HouseTricks.resumeTimers();
     startPlay(false);
   }
   function startPlay(fresh) {
     playing = true;
+    State.trackTime(true);
     lastRoomSeen = State.get().room;
     fatigue = 0; paintFatigue(0);
     document.getElementById("menu").classList.add("hidden");
@@ -757,12 +787,18 @@ const Game = (() => {
     document.getElementById("hud").classList.remove("hidden");
     AudioM.unlockOnGesture();
     AudioM.startAmbient();
+    document.getElementById("scene-holder").classList.remove("arrival");
     Rooms.render();
     refreshHUD();
     if (fresh) {
+      const scene = document.getElementById("scene-holder");
+      if (!Settings.get("reducedMotion") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        scene.classList.add("arrival");
+        scene.querySelector("svg").addEventListener("animationend", () => scene.classList.remove("arrival"), { once: true });
+      }
       Dialogue.say([
-        "House 17. Last house on a street the streetlights gave up on.",
-        "One red notebook, from the upstairs study. In and out. Nothing else.",
+        "M. wrote: one red notebook, upstairs study. The rest of the letter was blank.",
+        "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
     } else {
       Dialogue.say("The house again. It doesn't look surprised to see me.");
@@ -770,6 +806,10 @@ const Game = (() => {
   }
   function toMenu() {
     playing = false;
+    State.trackTime(false);
+    State.save();
+    Rooms.suspend();
+    HouseTricks.resetTimers();
     paintFatigue(0);
     document.getElementById("hud").classList.add("hidden");
     document.getElementById("ending").classList.add("hidden");
@@ -842,6 +882,7 @@ const Game = (() => {
     document.getElementById("btn-hint").addEventListener("click", openHints);
     document.getElementById("btn-menu").addEventListener("click", openPause);
     document.getElementById("btn-notes").addEventListener("click", openNotes);
+    document.getElementById("btn-inventory").addEventListener("click", openInventory);
     document.getElementById("btn-continue").disabled = !State.hasSave();
 
     EVENTS.on("objective", () => { Confusion.onProgress(); refreshHUD(); });
@@ -853,7 +894,7 @@ const Game = (() => {
     if (typeof Fog !== "undefined" && Fog.trackPointer) Fog.trackPointer();
 
     window.addEventListener("keydown", (e) => {
-      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const hudHidden = document.getElementById("hud").classList.contains("hidden");
       if (e.key === Controls.get("hints")) { if (!hudHidden) openHints(); }
       if (e.key === Controls.get("pause")) { if (!hudHidden && Popups.count() === 0) openPause(); }
@@ -861,7 +902,7 @@ const Game = (() => {
       if (e.key === Controls.get("inventory")) {
         if (!hudHidden) {
           e.preventDefault();
-          if (inventoryHandle && Popups.count() > 0) { Popups.close(inventoryHandle); inventoryHandle = null; }
+          if (inventoryHandle && Popups.top() === inventoryHandle) { Popups.close(inventoryHandle); inventoryHandle = null; }
           else if (Popups.count() === 0) openInventory();
         }
       } else if (e.key === Controls.get("tool")) {

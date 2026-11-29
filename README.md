@@ -5,10 +5,10 @@ A complete, hand-crafted browser point-and-click mystery. You were paid to retri
 notebook from a house that has been empty for eleven years. The house disagrees about the
 "empty" part.
 
-- **Playtime:** ~15–25 minutes
-- **Endings:** 2 main endings + 1 secret epilogue (find all 5 optional discoveries)
+- **Playtime:** The current investigation is playable through both endings. The expanded 3–5 hour campaign remains in development. [Campaign plan and pacing model](docs/STORY_BIBLE.md)
+- **Endings:** 2 main endings + 1 secret epilogue (find all six optional discoveries and choose REMEMBER)
 - **Saves:** automatic (localStorage) — close the tab, come back, continue
-- **Controls:** mouse / tap. `Esc` closes windows, `H` hints, `P` pause
+- **Controls:** mouse / tap, or Tab and Enter for room interactions. `Esc` closes windows, `H` opens hints, `I` inventory, `P` pause.
 - **No account, no downloads, no external assets**
 
 ## Run locally
@@ -40,6 +40,7 @@ js/audio.js         AudioManager — every sound synthesized live via WebAudio
 js/core.js          state/save, popup z-manager, custom cursor+ripple, dialogue, stage scaling
 js/rooms.js         6 hand-authored SVG scenes + hotspot system (visual ≠ interaction bounds)
 js/puzzles.js       close-up puzzles (keypad, dial lock, knock door) + all room actions
+js/investigation.js CCTV reports, field evidence, missing-room encounter, master reel
 js/main.js          game controller: HUD, hints, settings, act transitions, endings
 scripts/qa/         Playwright harnesses: shoot.js (full playthrough) & break.js (bug hunter)
 docs/               design, asset sources, known issues, test plan
@@ -53,4 +54,10 @@ npx playwright@1.49.0 install chromium
 node scripts/qa/shoot.js   # plays the ENTIRE game start→ending, screenshots every screen
 node scripts/qa/break.js   # spam clicks, refresh/continue, nested popups, wrong answers, restart
 ```
-Both exit non-zero if any console/page error occurs.
+The browser harnesses exit non-zero on console or page errors. To use system Chromium, set `HOUSE17_CHROMIUM=/usr/bin/chromium`. Run `node scripts/qa/investigation.js` with the same browser setup for focused recorder, recovery, and ending checks. The optional `HOUSE17_QA_LOW_MOTION=1` starts the full and stress harnesses with low scene quality, reduced motion, and fog disabled.
+
+## Basement investigation
+
+After opening the notebook, use its iron key on the hallway hatch and raise the basement breaker. Open any monitor and compare the current and reference frames. File the change by category, then visit the affected object. Mission Notes keeps the report and field evidence. The fourth channel points to a room that can disappear with you inside. Its state and your evidence are saved between sessions.
+
+The ending receipt records time by chapter. It excludes the main menu, pause menu, and background tabs.

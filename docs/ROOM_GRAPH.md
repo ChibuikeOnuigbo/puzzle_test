@@ -120,3 +120,10 @@ house eats the page from its own satchel) → dining room sideboard (pen)
 → child room drawing stack (paper, pen required) OR archive NOV box if
 the room is deleted → satchel view → rewrite from memory. Five rooms,
 one lesson: never let the house hold your words.
+
+
+## Recorder and missing-room route
+
+After the breaker, the recorder compares four viewports. The porch reference stays unchanged. The Hallway photograph is the first case. Confirming it in the Hallway activates the Kitchen clock, and confirming that activates the Study's typewriter. The Study slip opens the encounter at the child's drawings. Other existing rooms and optional investigations remain reachable.
+
+In the child's room, the unavailable doorway becomes a seam while the Retriever searches. The bed provides cover. Moving when exposed advances the pursuit, and the same cover remains reachable. Waiting under the bed makes the seam passable to the landing. The single deletion flag substitutes the dining archive and removes the child doorway at the same time. The wallpaper knock restores both. The player's child-room clues and inventory survive. The main story then returns to the Basement keypad and sealed door.

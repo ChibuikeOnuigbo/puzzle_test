@@ -7,7 +7,8 @@ const Puzzles = (() => {
   /* generic keypad */
   function keypad({ title, prompt, code, onSolve, maxLen }) {
     maxLen = maxLen || code.length;
-    let entry = "";
+    let entry = "", feedbackTimer;
+    let accepted = false;
     const el = document.createElement("div");
     el.innerHTML = `
       <p class="dim" style="text-align:center;margin-bottom:10px">${prompt}</p>
@@ -21,13 +22,20 @@ const Puzzles = (() => {
     const kd = () => el.querySelector("#kd");
     const paint = () => { kd().textContent = entry.length ? entry : "\u00A0"; kd().classList.remove("err", "ok"); };
     el.querySelectorAll(".kbtn").forEach(b => b.addEventListener("click", () => {
+      if (accepted || Popups.top() !== handle) return;
+      clearTimeout(feedbackTimer);
       const k = b.dataset.k;
       AudioM.click();
       if (k === "C") { entry = ""; paint(); return; }
       if (k === "OK") {
         if (entry === code) {
+          accepted = true;
           kd().classList.add("ok"); AudioM.unlock();
-          setTimeout(() => { Popups.close(handle); onSolve(); }, 450);
+          feedbackTimer = setTimeout(() => {
+            if (Popups.top() !== handle) { accepted = false; paint(); return; }
+            Popups.close(handle);
+            onSolve();
+          }, 450);
         } else {
           kd().classList.add("err"); AudioM.error();
           entry = ""; // reset immediately; red display clears on next input
@@ -37,13 +45,13 @@ const Puzzles = (() => {
             "No. But the numbers are in this house somewhere. I am sure of that.",
             "Not that. Guessing feels rude in here.",
           ]));
-          setTimeout(() => paint(), 550);
+          feedbackTimer = setTimeout(paint, 550);
         }
         return;
       }
       if (entry.length < maxLen) { entry += k; kd().classList.remove("err", "ok"); kd().textContent = entry; }
     }));
-    const handle = Popups.open({ title, bodyEl: el });
+    const handle = Popups.open({ title, bodyEl: el, onClose() { clearTimeout(feedbackTimer); } });
     return handle;
   }
 
@@ -80,6 +88,7 @@ const Puzzles = (() => {
       AudioM.click();
     }));
     el.querySelector("#tryOpen").addEventListener("click", () => {
+      if (Popups.top() !== handle) return;
       const chosen = idx.map(i => ORDER[i]);
       if (chosen.join() === PUZZLE_CONFIG.notebook.order.join()) {
         AudioM.unlock();
@@ -114,11 +123,13 @@ const Puzzles = (() => {
       el.querySelector("#kseq").innerHTML = seq.map(t => t === "short" ? "<span>●</span>" : "<span>━</span>").join("");
     };
     el.querySelectorAll(".knock-btn").forEach(b => b.addEventListener("click", () => {
+      if (seq.length >= 3 || Popups.top() !== handle) return;
       const t = b.dataset.t;
       if (t === "short") AudioM.knockShort(); else AudioM.knockLong();
       seq.push(t); paint();
       if (seq.length === 3) {
         setTimeout(() => {
+          if (Popups.top() !== handle) { seq = []; paint(); return; }
           if (seq.join() === PUZZLE_CONFIG.knock.pattern.join()) {
             AudioM.unlock();
             Popups.close(handle);
@@ -335,33 +346,6 @@ const HouseTricks = (() => {
       ]);
       return;
     }
-    /* the child's room can be unwritten from the corridor */
-    if (room === "landing" && State.flag("act2") && State.flag("visitedChild")
-        && !State.flag("roomDeleted_child") && !State.flag("childRestored") && !QA()) {
-      const n = (State.flag("landingAct2") || 0) + 1;
-      State.setFlag("landingAct2", n);
-      if (n === 1) {
-        AudioM.whisperTone();
-        Dialogue.say([
-          "The crayon marks on the small door have changed. There is a new drawing. A house, with one room scratched out in heavy black lines.",
-          "The scratched room has a window and a small bed. I know which room that is. It was not crossed out before.",
-        ]);
-        State.addAware(2);
-        return;
-      }
-      if (n >= 2) {
-        State.setFlag("roomDeleted_child", true);
-        AudioM.dread();
-        Rooms.render();
-        State.addAware(6);
-        Dialogue.say([
-          "The door is gone.",
-          "Not locked. Not boarded. Gone. There is wallpaper where the child's door stood, and the wallpaper is old, faded, as if it had always been there.",
-          "The faint outline of a frame is still pressed into the wall. The house is a bad liar in exactly one way.",
-        ]);
-        return;
-      }
-    }
     /* a false kitchen may be waiting */
     if (room === "kitchen" && State.flag("act2") && !State.flag("falseKitchen") && !QA()) {
       const last = State.flag("lastFalseK") || 0;
@@ -377,7 +361,26 @@ const HouseTricks = (() => {
     }
   }
 
-  return { onEnter };
+  function resetTimers() {
+    clearTimeout(falseTimer);
+    MirrorReturn.stop();
+    clearTapTimers();
+    disarmStoveTimer();
+    disarmClosetTimer();
+    stopAtticTimers();
+    clearTimeout(diningT);
+  }
+  function resumeTimers() {
+    resetTimers();
+    if (State.flag("mirrorShattered")) MirrorReturn.start();
+    if (State.flag("tapOn")) armTapTimers();
+    else if (State.flag("wetFloor") || State.flag("tapMoist")) armEvapTimers();
+    if (State.flag("stoveOn")) armStoveTimer();
+    if (State.flag("closetOpen")) armClosetTimer();
+    if (!State.flag("diningTidied") && State.get().room === "diningroom") armDiningTimer();
+    if (State.get().room === "attic" && !State.flag("atticTruth")) startAtticTimers();
+  }
+  return { onEnter, resetTimers, resumeTimers };
 })();
 
 /* ---------------- room hotspot actions ---------------- */
@@ -619,6 +622,10 @@ const RoomActions = {
       if (State.get().objective === "find_key") { /* stays */ }
     },
     door() {
+      if (State.flag("entered")) {
+        Rooms.goto("hallway");
+        return;
+      }
       if (State.hasItem("houseKey")) {
         State.setFlag("entered");
         State.removeItem("houseKey");
@@ -704,6 +711,7 @@ const RoomActions = {
   hallway: {
     gokitchen() { Rooms.goto("kitchen", State.flag("visitedKitchen") ? null : ["The kitchen. Someone was interrupted here. Years ago, or minutes ago."]); State.setFlag("visitedKitchen"); },
     photo() {
+      if (Investigation.inspect("hallway", "photo")) return;
       if (State.flag("act2")) {
         Puzzles.paperPopup("THE FAMILY PHOTOGRAPH", `
           <p>Four people: parents, a boy, a little girl. In front of this very staircase.</p>
@@ -1031,6 +1039,12 @@ const RoomActions = {
           "This kitchen got the time wrong. It is not my kitchen. I should not be in here.",
         ]);
         State.addAware(2);
+        return;
+      }
+      if (Investigation.inspect("kitchen", "kclock")) return;
+      const minute = Investigation.value("kitchen");
+      if (minute !== 17) {
+        Dialogue.say("8:" + minute + ". The clock has moved. I should compare it with the kitchen recording.");
         return;
       }
       seventeenSense();
@@ -1480,7 +1494,7 @@ const RoomActions = {
     },
     chwall() {
       const n = State.bumpClick("chwall");
-      if (n === 1) {
+      if (n === 1 && Investigation.encounter() !== "escaped") {
         AudioM.distantKnock();
         Dialogue.say([
           "The wall is warm where the door used to be. And from somewhere behind the wallpaper, very faint, a knock answered my hand.",
@@ -1502,16 +1516,19 @@ const RoomActions = {
         el.querySelector("#wseq").innerHTML = seq.map(t => t === "short" ? "<span>●</span>" : "<span>━</span>").join("");
       };
       el.querySelectorAll(".knock-btn").forEach(b => b.addEventListener("click", () => {
+        if (seq.length >= 3 || Popups.top() !== handle) return;
         const t = b.dataset.t;
         if (t === "short") AudioM.knockShort(); else AudioM.knockLong();
         seq.push(t); paint();
         if (seq.length === 3) {
           setTimeout(() => {
+            if (Popups.top() !== handle) { seq = []; paint(); return; }
             if (seq.join() === PUZZLE_CONFIG.knock.pattern.join()) {
               AudioM.unlock();
               Popups.close(handle);
               State.setFlag("roomDeleted_child", false);
               State.setFlag("childRestored", true);
+              Investigation.restored();
               State.addAware(4);
               Rooms.render();
               Dialogue.say([
@@ -1674,8 +1691,9 @@ const RoomActions = {
 
   /* ============ CHILD ROOM ============ */
   childroom: {
-    cback() { Rooms.goto("landing"); },
+    cback() { if (!Investigation.leave()) Rooms.goto("landing"); },
     bed() {
+      if (Investigation.bed()) return;
       State.setFlag("sawCBed");
       Dialogue.say(Dialogue.pick("cbed", [
         "The bed is made with impossible neatness. Hospital corners. On a child's bed.",
@@ -1694,6 +1712,7 @@ const RoomActions = {
       maybeFakeRealization();
     },
     cdrawings() {
+      if (Investigation.maybeDelete()) return;
       if (State.flag("pageEaten") && !State.flag("pageRewritten") && !State.hasItem("paper")) {
         if (State.hasItem("pen")) {
           State.addItem("paper");
@@ -1909,6 +1928,11 @@ const RoomActions = {
       ]));
     },
     type() {
+      if (Investigation.inspect("study", "type")) return;
+      if (Investigation.value("study") !== "NOV 14") {
+        Dialogue.say("The sheet says: THE BED HIDES YOU. I should compare it against the basement reference.");
+        return;
+      }
       Dialogue.say(Dialogue.pick("type", [
         "A page still in the typewriter. One line, typed over and over: “November 14. November 14. November 14.”",
         "The ribbon is worn through in exactly eleven places.",
@@ -1976,29 +2000,10 @@ const RoomActions = {
         Dialogue.say("The breaker hums, warm under my hand. The house drinks quietly.");
       }
     },
-    mon0() {
-      Puzzles.paperPopup("CAM 01: THE PORCH, 6:52", `
-        <p>The porch, in grainy green. Daylight fading. The timestamp reads <b>6:52 PM</b> and never advances.</p>
-        <p>A car pulls up. A child gets out. The child waves at someone the camera can't see.</p>
-        <p class="dim">The feed loops. The child waves forever.</p>`);
-    },
-    mon1() {
-      Puzzles.paperPopup("CAM 02: THE KITCHEN, 7:46", `
-        <p>The kitchen at <b>7:46 PM</b>. The mother sets the table. Four plates. Then, after a pause, she adds a fifth.</p>
-        <p>She looks at the fifth plate for a long time.</p>`);
-    },
-    mon2() {
-      Puzzles.paperPopup("CAM 03: THE HALLWAY, 8:17", `
-        <p>The hallway at <b>8:17 PM</b>. Every light is on. A small figure stands at the foot of the stairs, perfectly still.</p>
-        <p style="color:#a5503c">All the clocks in the frame read 8:17. The feed does not loop. The figure simply stands there. Waiting.</p>
-        <p class="dim">8:17. The house has been showing me this number since the kitchen.</p>`);
-    },
-    mon3() {
-      Puzzles.paperPopup("CAM 04: THE STUDY, 9:03", `
-        <p>The study at <b>9:03 PM</b>. The father feeds papers into the fireplace that the study does not have.</p>
-        <p>He stops. He looks directly into the camera. He mouths two words.</p>
-        <p style="text-align:center;font-style:italic;margin-top:6px">“look again”</p>`);
-    },
+    mon0() { Investigation.openMonitor(0); },
+    mon1() { Investigation.openMonitor(1); },
+    mon2() { Investigation.openMonitor(2); },
+    mon3() { Investigation.openMonitor(3); },
     mon5() {
       if (State.foundSecret("cam05")) {
         AudioM.discover();
@@ -2030,7 +2035,11 @@ const RoomActions = {
       });
     },
     mdoor() {
-      if (State.flag("keypadSolved")) Puzzles.knockDoor();
+      if (State.flag("keypadSolved") && !Investigation.ready()) {
+        Puzzles.paperPopup("THE SEALED DOOR", `<p>A second catch holds it shut. A card in its slot reads: <em>The record is incomplete.</em></p><p>${Investigation.objective() || "Return to the recorder."}</p>`);
+      } else if (State.flag("finalOpen")) {
+        Rooms.goto("memory");
+      } else if (State.flag("keypadSolved")) Puzzles.knockDoor();
       else Dialogue.say(Dialogue.pick("mdoor1", [
         "Sealed steel. The keypad beside it blinks red, politely.",
         "The door is warm. Every locked thing in this house is warm.",
@@ -2048,6 +2057,7 @@ const RoomActions = {
   /* ============ MEMORY ============ */
   memory: {
     machine() {
+      if (Investigation.openReel()) return;
       const el = document.createElement("div");
       el.innerHTML = `
         <p>The master reel. Eleven years of the house's patient reconstruction, wound onto one spool labelled <b>NOV 14</b>.</p>

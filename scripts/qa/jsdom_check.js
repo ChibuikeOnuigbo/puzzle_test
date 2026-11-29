@@ -7,9 +7,9 @@ const css = fs.readFileSync(path.join(root,"css/style.css"), "utf8");
 html = html.replace("</head>", "<style>" + css.replace(/<\/style>/gi, "<\\/style>") + "</style></head>");
 const boot = `<script>
 window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} }));
-window.HTMLCanvasElement.prototype.getContext = window.HTMLCanvasElement.prototype.getContext || (() => null);
+window.HTMLCanvasElement.prototype.getContext = () => null;
 </script>`;
-const files = ["js/config.js","js/audio.js","js/core.js","js/forest-data.js","js/window-data.js","js/roof-data.js","js/moon-data.js","js/bird-data.js","js/birds.js","js/rooms.js","js/puzzles.js","js/fx.js","js/fog.js","js/mirror.js","js/main.js"];
+const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);
@@ -92,6 +92,10 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   ev("Game.openHints()");
   check("opening hints settles the confusion", ev("document.getElementById('btn-hint').classList.contains('glow') === false"));
   ev("Popups.closeAll()");
+
+  ev("State.setRoom('porch'); State.setFlag('entered'); State.removeItem('houseKey'); Rooms.render(); RoomActions.porch.door()");
+  await wait(550);
+  check("an unlocked porch remains enterable after the key is spent", ev("State.get().room") === "hallway");
 
   console.log(fail.length ? "FAILURES: "+fail.join(" | ") : "ALL CHECKS PASSED");
   process.exit(fail.length ? 1 : 0);

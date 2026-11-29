@@ -183,6 +183,8 @@ body.reduced .hud-btn.glow{animation:none;box-shadow:0 0 14px rgba(232,160,76,.5
   box-shadow:0 10px 36px rgba(0,0,0,.55);
   display:flex;align-items:center;gap:24px;
 }
+#stage[data-room="hallway"] #dialogue{left:34px;width:746px;transform:none}
+#stage[data-room="kitchen"] #dialogue{top:62px;bottom:auto;left:263px;width:666px;transform:none;padding:13px 20px}
 #dialogue p{font-size:calc(23px * var(--tx));line-height:1.62;color:var(--paper);font-style:italic;flex:1 1 auto;margin:0;min-height:2.4em}
 .dialogue-keycap{
   flex:0 0 auto;
@@ -351,11 +353,11 @@ body.reduced .kdisplay.err{animation:none}
 .knock-seq span{color:var(--amber);font-size:20px}
 
 /* ---------- ending ---------- */
-#ending{flex-direction:column;text-align:center;padding:40px;z-index:var(--z-ending)}
-#ending h2{font-size:34px;letter-spacing:8px;font-weight:normal;color:var(--amber);margin-bottom:18px}
-#ending .body{max-width:560px;font-style:italic;color:var(--paper);line-height:1.8;font-size:17px;margin-bottom:16px}
-#ending .stats{color:var(--paper-dim);font-size:14px;letter-spacing:1px;margin-bottom:26px;line-height:1.9}
-#ending .row{display:flex;gap:12px}
+#ending{flex-direction:column;justify-content:safe center;text-align:center;padding:28px 32px;z-index:var(--z-ending);overflow-y:auto}
+#ending h2{font-size:34px;letter-spacing:8px;font-weight:normal;color:var(--amber);margin-bottom:14px}
+#ending .body{max-width:690px;font-style:italic;color:var(--paper);line-height:1.55;font-size:17px;margin-bottom:12px}
+#ending .stats{color:var(--paper-dim);font-size:14px;letter-spacing:1px;margin-bottom:14px;line-height:1.55}
+#ending .row{display:flex;gap:12px;flex-shrink:0}
 
 /* ---------- custom cursor ---------- */
 #cursor{position:fixed;left:0;top:0;pointer-events:none;z-index:var(--z-cursor);will-change:transform}
@@ -569,3 +571,83 @@ body.q-low #layer-back rect{shape-rendering:crispEdges}
 body.no-shadows #v_eaveshadow,
 body.no-shadows [id$="-shadow"]{opacity:.12 !important}
 body.no-shadows .fx-light polygon[points]{opacity:.06 !important}
+
+/* Basement recorder, field evidence, and the master reel. */
+.popup-panel.recorder-panel { width: min(640px, 94vw); max-width: 94vw; min-width: 0; }
+.recorder-head, .recorder-channels, .recorder-report form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.recorder-head {
+  justify-content: space-between;
+  color: #bbc9b5;
+  font: 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .09em;
+  margin-bottom: 9px;
+}
+.recorder-channels .btn[aria-pressed="true"] {
+  color: #f1e5c2;
+  border-color: #a58b5b;
+  background: #423727;
+}
+.recorder-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 10px 0 5px;
+  background: #1a211b;
+  border: 3px solid #4a5041;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.recorder-screen svg {
+  display: block;
+  width: 100%;
+  height: clamp(98px, 29vh, 196px);
+  filter: sepia(.17) saturate(.75);
+}
+.recorder-screen::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #0b171522 3px 4px);
+}
+.recorder-description, .recorder-report p, .recorder-map { margin: 6px 0; }
+.recorder-map { border-left: 2px solid #6c795f; padding: 4px 10px; }
+.recorder-report form { margin-top: 10px; }
+.recorder-report select {
+  background: #211c17;
+  color: #f1e5c2;
+  border: 1px solid #82765d;
+  border-radius: 3px;
+  padding: 6px 8px;
+}
+.recorder-report [role="status"] { color: #b5c5ae; }
+.investigation-journal { border-bottom: 1px solid #746147; padding-bottom: 12px; margin-bottom: 12px; }
+.investigation-journal h4 { margin: 9px 0 3px; color: #dcc494; }
+.reel-frame {
+  display: block;
+  width: min(100%, 410px);
+  margin: 0 auto 14px;
+  border: 5px solid #332820;
+  border-radius: 3px;
+  shape-rendering: crispEdges;
+}
+#ending[data-ending="remember"] .ending-reel { color: #dfbd80; }
+#ending[data-ending="erase"] .ending-reel { color: #929aa1; }
+.ending-reel { width: min(92vw, 390px); height: 70px; flex-shrink: 0; }
+#scene-holder.arrival > svg { animation: porch-arrival 1.3s ease-out both; }
+@keyframes porch-arrival { from { opacity: .3; } to { opacity: 1; } }
+body.reduced #scene-holder.arrival > svg { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #scene-holder.arrival > svg { animation: none; }
+}
+
+#hud button[hidden] { display: none; }
+.ending-timing { margin: 0 0 12px; color: #c8b48e; }
+.ending-timing ul { text-align: left; margin-top: 8px; }
+
+.hotspot:focus-visible { outline: none; stroke: #e6c894; stroke-width: 3; stroke-dasharray: 6 4; }
