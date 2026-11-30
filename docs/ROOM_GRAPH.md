@@ -58,3 +58,5 @@ During the Dining Archive sequence, the Staff door, stairs and Linen Room form a
 - The corridor closet supplies the torch for the attic. The attic's dated property print is optional evidence. The false kitchen's clock displays 7:14 instead of the stopped time in the genuine room.
 - The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
 - The Entry 17 side route starts with the loose page and satchel in the Study. After two transitions, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive's NOV box. Rewrite the entry in the satchel view.
+
+Full Survey uses the same 19 locations. Its extra field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. The West Bedroom register, Negative Vault proof and active Signal Test become part of that route. [Video walkthrough and status](../game_walk/PROGRESS.md)

@@ -158,7 +158,7 @@ const State = (() => {
         investigation: {
           checked: Array.isArray(savedInvestigation.checked) ? savedInvestigation.checked.filter(room => ["porch", "kitchen", "hallway", "study"].includes(room)) : [],
           cases,
-          encounter: ["search", "pursuit", "hidden", "clear", "escaped", "restored"].includes(savedInvestigation.encounter) ? savedInvestigation.encounter : "",
+          encounter: ["search", "pursuit", "hidden", "clear", "caught", "escaped", "restored"].includes(savedInvestigation.encounter) ? savedInvestigation.encounter : "",
           reel: Number.isInteger(savedInvestigation.reel) && savedInvestigation.reel >= 0 && savedInvestigation.reel <= 3 ? savedInvestigation.reel : 0,
         },
         notes: (data.notes || []).filter(entry => typeof entry?.note === "string" && typeof entry.room === "string")

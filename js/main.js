@@ -257,7 +257,7 @@ const Game = (() => {
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
   function objective() {
-    return Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+    return Survey.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   function openNotebook(tab, guide) {
@@ -276,6 +276,7 @@ const Game = (() => {
       <div class="mission-tabs" role="group" aria-label="Mission notebook sections">
         <button type="button" class="btn small" data-notebook="notes">Notes</button>
         <button type="button" class="btn small" data-notebook="hints">Hints</button>
+        ${Survey.enabled() ? '<button type="button" class="btn small" data-open-survey>Survey file</button>' : ""}
       </div>
       <section data-notebook-page="notes">
         ${Puzzles.journal()}
@@ -323,6 +324,7 @@ const Game = (() => {
       reveal.setAttribute("aria-disabled", String(revealed === steps.length));
     }
     tabs.forEach(button => button.addEventListener("click", () => showTab(button.dataset.notebook)));
+    el.querySelector("[data-open-survey]")?.addEventListener("click", () => Survey.open());
     reveal.addEventListener("click", () => {
       if (revealed >= steps.length) return;
       steps[revealed++].hidden = false;
@@ -370,7 +372,7 @@ const Game = (() => {
       bodyHTML: `<p>Start over from the porch? Your current progress will be erased.</p>`,
       buttons: [
         { label: "Cancel" },
-        { label: "Yes, restart", cls: "danger", onClick: () => { Popups.closeAll(); newGame(); } },
+        { label: "Yes, restart", cls: "danger", onClick: () => { Popups.closeAll(); newGame(Survey.enabled()); } },
       ],
     });
   }
@@ -718,6 +720,7 @@ const Game = (() => {
       ${Annex.ending(kind)}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
+      ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
       ${pace}
       <div class="row">
         <button class="btn primary" id="end-again">Play again</button>
@@ -730,7 +733,7 @@ const Game = (() => {
     document.getElementById("menu").classList.add("hidden");
     Rooms.suspend();
     endEl.querySelector("h2").focus({ preventScroll: true });
-    endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(); });
+    endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(Survey.enabled()); });
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
   }
@@ -815,10 +818,11 @@ const Game = (() => {
   }
 
   /* ---------- flow ---------- */
-  function newGame() {
+  function newGame(fullSurvey = false) {
     Rooms.suspend();
     HouseTricks.resetTimers();
     State.reset();
+    if (fullSurvey) State.setFlag("fullSurvey");
     State.save();
     startPlay(true);
   }
@@ -850,6 +854,7 @@ const Game = (() => {
         scene.querySelector("svg").addEventListener("animationend", () => scene.classList.remove("arrival"), { once: true });
       }
       Dialogue.say([
+        Survey.enabled() ? "The office needs a full field record. I can file each deduction in the survey file in Mission Notes." : "",
         "The property office sent me for one red notebook. Their street plan jumps from sixteen to eighteen.",
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
@@ -872,7 +877,7 @@ const Game = (() => {
     AudioM.stopAmbient();
     const resume = document.getElementById("btn-continue");
     resume.disabled = !State.hasSave();
-    (resume.disabled ? document.getElementById("btn-new") : resume).focus({ preventScroll: true });
+    (resume.disabled ? document.getElementById("btn-full-survey") : resume).focus({ preventScroll: true });
   }
 
   /* ---------- background-tab thrift: pause every SMIL clock while the
@@ -918,18 +923,20 @@ const Game = (() => {
     wireFatigueEase();
     setInterval(houseTick, 10000);
 
-    document.getElementById("btn-new").addEventListener("click", () => {
+    function startFromMenu(fullSurvey) {
       if (State.hasSave()) {
         Popups.open({
           title: "START OVER?",
           bodyHTML: "<p>A saved visit exists. Starting a new game will erase it.</p>",
           buttons: [
             { label: "Cancel" },
-            { label: "New game", cls: "danger", onClick: () => { Popups.closeAll(); newGame(); } },
+            { label: "New game", cls: "danger", onClick: () => { Popups.closeAll(); newGame(fullSurvey); } },
           ],
         });
-      } else newGame();
-    });
+      } else newGame(fullSurvey);
+    }
+    document.getElementById("btn-new").addEventListener("click", () => startFromMenu(false));
+    document.getElementById("btn-full-survey").addEventListener("click", () => startFromMenu(true));
     document.getElementById("btn-continue").addEventListener("click", continueGame);
     document.getElementById("btn-how").addEventListener("click", openHow);
     document.getElementById("btn-settings").addEventListener("click", openSettings);

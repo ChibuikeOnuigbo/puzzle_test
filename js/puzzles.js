@@ -739,6 +739,7 @@ const RoomActions = {
         return;
       }
       if (State.hasItem("houseKey")) {
+        if (!Survey.guard("delivery")) return;
         State.setFlag("entered");
         State.removeItem("houseKey");
         AudioM.creakDoor();
@@ -1580,6 +1581,7 @@ const RoomActions = {
         Rooms.goto("study", State.flag("visitedStudy") ? null : ["The study. The air is warmer in here. Like a room that was just left."]);
         State.setFlag("visitedStudy");
       } else if (State.hasItem("studyKey")) {
+        if (!Survey.guard("inventory")) return;
         State.setFlag("studyUnlocked");
         State.removeItem("studyKey");
         if (State.get().objective === "study_locked") State.setObjective("find_study");
@@ -1599,6 +1601,7 @@ const RoomActions = {
     },
     chwall() {
       if (SkyArchive.wallBlocked()) return;
+      if (!Survey.guard("archive")) return;
       const n = State.bumpClick("chwall");
       if (n === 1 && Investigation.encounter() !== "escaped") {
         AudioM.distantKnock();
@@ -2086,7 +2089,9 @@ const RoomActions = {
         Puzzles.paperPopup("THE SEALED DOOR", `<p>A second catch holds it shut. A card in its slot reads: <em>The record is incomplete.</em></p><p>${Investigation.objective() || "Return to the recorder."}</p>`);
       } else if (State.flag("finalOpen")) {
         Rooms.goto("memory");
-      } else if (State.flag("keypadSolved")) Puzzles.knockDoor();
+      } else if (State.flag("keypadSolved")) {
+        if (Survey.guard("cut")) Puzzles.knockDoor();
+      }
       else Dialogue.say(Dialogue.pick("mdoor1", [
         "Sealed steel. The keypad beside it blinks red, politely.",
         "The door is warm. Every locked thing in this house is warm.",
@@ -2108,6 +2113,7 @@ const RoomActions = {
   memory: {
     machine() {
       if (Investigation.openReel()) return;
+      if (!Survey.guard("splice")) return;
       const el = document.createElement("div");
       el.innerHTML = `
         <p>The master reel. Eleven years of the house's patient reconstruction, wound onto one spool labelled <b>NOV 14</b>.</p>

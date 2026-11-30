@@ -37,6 +37,7 @@ const ProjectionRun = (() => {
       player: { x: 1.55, y: 5.5, angle: 0 },
       enemies: [enemy(crawler, "crawler", 2), enemy(wraith, "wraith", 3)],
       tuned: [false, false], integrity: 4, status: "running", cooldown: 0, pulseFor: 0, danger: 0,
+      dodgeFor: 0, dodgeCooldown: 0, dodgeX: 0, dodgeY: 0,
       message: "Tune relay A and relay B, then find the exit lamp.",
     };
   }
@@ -122,6 +123,17 @@ const ProjectionRun = (() => {
     return "hit";
   }
 
+  function dodge(s, forward, strafe) {
+    if (s.status !== "running" || s.dodgeCooldown > 0) return;
+    const side = strafe || (forward ? 0 : 1);
+    const norm = Math.hypot(forward, side);
+    const cos = Math.cos(s.player.angle), sin = Math.sin(s.player.angle);
+    s.dodgeX = (cos * forward - sin * side) / norm;
+    s.dodgeY = (sin * forward + cos * side) / norm;
+    s.dodgeFor = .21;
+    s.dodgeCooldown = 1.15;
+  }
+
   function step(s, dt, input) {
     if (s.status !== "running") return;
     dt = Math.min(.045, dt);
@@ -129,11 +141,19 @@ const ProjectionRun = (() => {
     s.cooldown -= dt;
     s.pulseFor = Math.max(0, s.pulseFor - dt);
     s.danger = Math.max(0, s.danger - dt);
+    s.dodgeCooldown = Math.max(0, s.dodgeCooldown - dt);
     player.angle = (player.angle + input.turn * 1.9 * dt + (input.look || 0)) % (Math.PI * 2);
     const cos = Math.cos(player.angle), sin = Math.sin(player.angle);
-    const speed = 2.25 * dt / Math.max(1, Math.hypot(input.forward, input.strafe));
-    walk(player, (cos * input.forward - sin * input.strafe) * speed,
-      (sin * input.forward + cos * input.strafe) * speed, .19);
+    if (input.dodge) dodge(s, input.forward, input.strafe);
+    if (s.dodgeFor > 0) {
+      const distance = 5.6 * Math.min(dt, s.dodgeFor);
+      walk(player, s.dodgeX * distance, s.dodgeY * distance, .19);
+      s.dodgeFor -= dt;
+    } else {
+      const speed = 2.25 * dt / Math.max(1, Math.hypot(input.forward, input.strafe));
+      walk(player, (cos * input.forward - sin * input.strafe) * speed,
+        (sin * input.forward + cos * input.strafe) * speed, .19);
+    }
 
     if (ready(s) && length(player, exit) <= .64 && sees(player, exit)) {
       s.status = "complete";
@@ -174,9 +194,9 @@ const ProjectionRun = (() => {
         e.phase += dt * 2;
       }
     }
-    if (!s.integrity) {
+    if (s.integrity <= 0) {
       s.status = "failed";
-      s.message = "The signal has dropped. Restart the test to try again.";
+      s.message = "The fault ended this exposure. Restart from the booth entrance.";
     }
     return result;
   }
@@ -194,7 +214,7 @@ const ProjectionRun = (() => {
         const moist = kind === 1 && mark ? -14 : 0;
         const bevel = (y % 16 === 2 || brick === 2) && kind < 3 ? 14 : 0;
         const shade = grain + bevel + moist + (seam ? -37 : 0) + (row % 2 ? -5 : 5);
-        for (let c = 0; c < 3; c++) result[(y * 64 + x) * 3 + c] = palettes[kind][c] + shade;
+        for (let c = 0; c < 3; c++) result[(y * 64 + x) * 3 + c] = clamp(palettes[kind][c] + shade, 0, 255);
       }
     }
     return result;
@@ -229,7 +249,11 @@ const ProjectionRun = (() => {
         const surface = tex[floor ? 3 : 4];
         for (let x = 0; x < W; x++, xw += strideX, yw += strideY) {
           const at = (((Math.floor(yw * 64) & 63) * 64) + (Math.floor(xw * 64) & 63)) * 3;
-          pixel((y * W + x) * 4, surface, at, light * lights[x]);
+          const relayLight = floor && Math.max(0, 1.6 - Math.min(
+            (xw - relays[0].x) ** 2 + (yw - relays[0].y) ** 2,
+            (xw - relays[1].x) ** 2 + (yw - relays[1].y) ** 2
+          )) * .12;
+          pixel((y * W + x) * 4, surface, at, (light + relayLight) * lights[x]);
         }
       }
 
@@ -283,15 +307,30 @@ const ProjectionRun = (() => {
         }
         ctx.clip();
         if (target.type) indicator(ctx, target, x, y, scale);
-        else CreatureArt.canvas(ctx, target.kind, x, y, scale, {
-          phase: reduced ? 0 : target.phase, hit: target.hit / .2, down: reduced && target.down ? .94 : target.down,
-          lunge: target.prep ? 1 - target.prep / .41 : 0,
-        });
+        else {
+          ctx.fillStyle = "rgba(7,7,8,.55)";
+          ctx.beginPath();
+          ctx.ellipse(x, y, 35 * scale, 7 * scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          CreatureArt.canvas(ctx, target.kind, x, y, scale, {
+            phase: reduced ? 0 : target.phase, hit: target.hit / .2, down: reduced && target.down ? .94 : target.down,
+            lunge: target.prep ? 1 - target.prep / .41 : 0,
+          });
+        }
         ctx.restore();
       }
 
       instrument(ctx, reduced ? 0 : s.pulseFor);
       if (showPlan) circuit(ctx, s);
+      if (s.status === "failed") {
+        ctx.fillStyle = "rgba(20,10,13,.79)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#e3ae96";
+        ctx.textAlign = "center";
+        ctx.font = "bold 23px monospace";
+        ctx.fillText("SIGNAL LOST", W / 2, H / 2);
+        ctx.textAlign = "start";
+      }
     };
   }
 
@@ -373,7 +412,7 @@ const ProjectionRun = (() => {
   const keys = {
     KeyW: "forward", ArrowUp: "forward", KeyS: "back", ArrowDown: "back",
     KeyA: "strafeleft", KeyD: "straferight", ArrowLeft: "left", ArrowRight: "right",
-    KeyQ: "left", KeyR: "right", Space: "pulse", KeyE: "use",
+    KeyQ: "left", KeyR: "right", Space: "pulse", KeyE: "use", ShiftLeft: "dodge", ShiftRight: "dodge",
   };
 
   function open() {
@@ -382,17 +421,17 @@ const ProjectionRun = (() => {
     body.innerHTML = `
       <p>Tune both relays and reach the exit lamp. Light pulses scatter faults and tune relays from a distance.</p>
       <div class="signal-status">
-        <span data-integrity></span><span data-relays></span>
+        <span data-integrity></span><span data-relays></span><span data-dodge></span>
         <label><input type="checkbox" data-plan checked> Circuit plan</label>
       </div>
       <canvas width="${W}" height="${H}" tabindex="0" aria-label="First-person signal test"></canvas>
       <p class="signal-message" role="status"></p>
       <div class="signal-controls" aria-label="Signal test controls">
-        ${[["forward","Forward"],["back","Back"],["left","Turn left"],["right","Turn right"],["use","Tune"],["pulse","Pulse"]]
+        ${[["forward","Forward"],["back","Back"],["left","Turn left"],["right","Turn right"],["use","Tune"],["pulse","Pulse"],["dodge","Dodge"]]
           .map(([name, label]) => `<button class="btn small" data-control="${name}" type="button">${label}</button>`).join("")}
         <button class="btn small" data-retry hidden type="button">Restart test</button>
       </div>
-      <p class="dim signal-keyboard">WASD to move. Arrow keys or drag to turn. E to tune nearby. Space or tap the picture to pulse.</p>`;
+      <p class="dim signal-keyboard">WASD to move. Arrow keys or drag to turn. E to tune, Space to pulse, Shift to dodge.</p>`;
     const canvas = body.querySelector("canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) {
@@ -407,14 +446,20 @@ const ProjectionRun = (() => {
     const planBox = body.querySelector("[data-plan]");
     const integrity = body.querySelector("[data-integrity]");
     const relayCount = body.querySelector("[data-relays]");
+    const dodgeStatus = body.querySelector("[data-dodge]");
     const message = body.querySelector(".signal-message");
     const keyHeld = new Set(), touchHeld = new Map();
     const listeners = new AbortController();
     const { signal } = listeners;
     const opts = { signal };
-    let s = create(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false;
+    const newRun = () => window.__WALKTHROUGH__ ? create(() => .1) : create();
+    let s = newRun(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false;
+    if (window.__QA__) body.signalSnapshot = () => structuredClone(s);
     const handle = Popups.open({ title: "SIGNAL TEST", bodyEl: body, className: "signal-panel",
       onClose() { cancelAnimationFrame(raf); listeners.abort(); } });
+    const held = name => [...keyHeld].some(key => keys[key] === name) || [...touchHeld.values()].includes(name);
+    const axis = (a, b) => Number(held(a)) - Number(held(b));
+    const quickDodge = () => dodge(s, axis("forward", "back"), axis("straferight", "strafeleft"));
 
     function audio(type) {
       if (type === "tune" || type === "complete") AudioM.unlock();
@@ -425,6 +470,7 @@ const ProjectionRun = (() => {
     function show() {
       integrity.textContent = "Signal " + s.integrity + "/4";
       relayCount.textContent = "Relays " + s.tuned.filter(Boolean).length + "/2";
+      dodgeStatus.textContent = s.dodgeCooldown > 0 ? "Dodge recovering" : "Dodge ready";
       if (message.textContent !== s.message) message.textContent = s.message;
       body.dataset.runState = s.status;
       canvas.classList.toggle("signal-damage", s.danger > 0 && !reduce);
@@ -435,11 +481,9 @@ const ProjectionRun = (() => {
 
     function loop(now) {
       if (Popups.top() === handle) {
-        const held = name => [...keyHeld].some(key => keys[key] === name) || [...touchHeld.values()].includes(name);
-        const axis = (a, b) => Number(held(a)) - Number(held(b));
         const event = started && step(s, last ? (now - last) / 1000 : 0, {
           forward: axis("forward", "back"), strafe: axis("straferight", "strafeleft"),
-          turn: axis("right", "left"), look,
+          turn: axis("right", "left"), dodge: held("dodge"), look,
         });
         look = 0;
         if (event === "complete" && !State.flag("signalRunComplete")) {
@@ -467,6 +511,7 @@ const ProjectionRun = (() => {
       started = true;
       if (name === "use" && !event.repeat) audio(use(s));
       if (name === "pulse" && !event.repeat) audio(pulse(s));
+      if (name === "dodge" && !event.repeat) quickDodge();
       keyHeld.add(event.code);
     }
     window.addEventListener("keydown", keydown, { capture: true, signal });
@@ -504,6 +549,7 @@ const ProjectionRun = (() => {
         if (name === "use") audio(use(s));
         else touchHeld.set(e.pointerId, name);
         if (name === "pulse") audio(pulse(s));
+        if (name === "dodge") quickDodge();
       }, opts);
       for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
         button.addEventListener(event, e => touchHeld.delete(e.pointerId), opts);
@@ -515,12 +561,12 @@ const ProjectionRun = (() => {
         else if (name === "pulse") audio(pulse(s));
         else step(s, .045, {
           forward: Number(name === "forward") - Number(name === "back"),
-          turn: Number(name === "right") - Number(name === "left"), strafe: 0,
+          turn: Number(name === "right") - Number(name === "left"), strafe: 0, dodge: name === "dodge",
         });
       }, opts);
     }
     retry.addEventListener("click", () => {
-      s = create();
+      s = newRun();
       started = false;
       keyHeld.clear();
       touchHeld.clear();

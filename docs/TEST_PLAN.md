@@ -104,3 +104,10 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 
 - The portrait walkthrough tests a near-miss key pickup, a swipe that starts on the door, keyboard panning, and zoom reset across travel and rotation. It solves the kitchen lockbox from the visible counts using touch and selects the photo and lens separately in the Study.
 - It checks that a long dialogue line scrolls at 320 × 568 with large text and leaves the next-line button on screen.
+
+### Full Survey and pixel encounters
+
+- The recording starts at the menu, gathers the visible field records, and files all 21 deductions through the game controls. It includes the erroneous West Door route, both bedroom deductions, the Archive, and the uncropped print.
+- The Spare Bedroom checks the copied canvas and physical cover. A second exposed attempt at the seam is saved as a loss. Retry, cover, and escape resume it without losing earlier evidence.
+- The Signal Test is played through the canvas and ordinary movement controls. The capture schedules a dodge during a visible attack, returns after a fatal exposure, scatters both faults, tunes both relays, and reaches the exit.
+- The media pass checks the split clips with ffprobe. The ending receipt gives the foreground game time separately. [Walkthrough folder](../game_walk/PROGRESS.md)

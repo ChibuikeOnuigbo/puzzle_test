@@ -29,7 +29,7 @@ const Investigation = (() => {
   ];
   const cases = [feeds[2], feeds[1], feeds[3]];
   const categories = ["Stamp", "Time", "Writing"];
-  const encounterStages = ["search", "pursuit", "hidden", "clear", "escaped", "restored"];
+  const trappedStages = ["search", "pursuit", "hidden", "clear", "caught"];
 
   function state() { return State.get().investigation; }
   function progress(room) { return state().cases[room] || ""; }
@@ -44,7 +44,7 @@ const Investigation = (() => {
   }
   function ready() { return state().encounter === "restored" || !!State.flag("finalOpen"); }
   function trapped() {
-    return State.get().room === "childroom" && encounterStages.slice(0, 4).includes(state().encounter);
+    return State.get().room === "childroom" && trappedStages.includes(state().encounter);
   }
   const nextCase = () => cases.find(feed => progress(feed.room) !== "confirmed");
 
@@ -52,7 +52,10 @@ const Investigation = (() => {
     if (State.flag("finalOpen")) return null;
     if (ready()) return State.flag("keypadSolved") ? "Use the return signal on the sealed door" : "Set the time on the keypad beside the sealed door";
     if (!State.flag("basementPower")) return State.flag("basementUnlocked") ? "Power the basement recorder with the breaker" : null;
-    if (trapped()) return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Collector's line of sight";
+    if (trapped()) {
+      if (state().encounter === "caught") return "Return to the moment the room was copied";
+      return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Collector's line of sight";
+    }
     if (state().encounter === "escaped") return SkyArchive.objective() || "Knock the welcome rhythm on the upstairs wallpaper";
     const feed = nextCase();
     if (feed) {
@@ -73,6 +76,7 @@ const Investigation = (() => {
     ] : null;
     if (trapped()) {
       const phase = state().encounter;
+      if (phase === "caught") return ["The previous impression is still available.", "Select the bed or the seam, then choose Retry the escape."];
       if (phase === "clear") return [
         "The footsteps are moving away from the doorway.",
         "The old frame is a seam of light on the right-hand wall.",
@@ -327,6 +331,7 @@ const Investigation = (() => {
 
   function maybeDelete() {
     if (state().encounter || !cases.every(feed => progress(feed.room) === "confirmed")) return false;
+    if (!Survey.guard("reference") || !Survey.guard("west")) return true;
     const body = document.createElement("div");
     body.innerHTML = "<p>The bed in the section drawing stands clear of the floor. Red pencil marks the gap behind its footboard. Whoever surveyed this room wanted that clearance recorded.</p><p>On the next sheet, the doorway stops at the wallpaper. An ink smear trails out of the seam.</p>";
     Popups.open({
@@ -347,6 +352,7 @@ const Investigation = (() => {
 
   function bed() {
     if (!trapped()) return false;
+    if (state().encounter === "caught") { caught(); return true; }
     if (state().encounter === "clear") {
       Dialogue.say("The footsteps are outside now. I can reach the seam where the door was.");
       return true;
@@ -358,9 +364,14 @@ const Investigation = (() => {
       Dialogue.clear();
       Dialogue.say("I slide below the bed rail. It can see the doorway from there. It cannot see me.");
     }
+    const body = document.createElement("div");
+    body.append(PixelRoom.bed());
+    const line = document.createElement("p");
+    line.textContent = "Thin joints stop flexing just beyond the rail. The shadow swings over the floor and holds.";
+    body.append(line);
     Popups.open({
       title: "UNDER THE BED",
-      bodyHTML: "<p>Thin joints stop flexing just beyond the rail. The shadow swings over the floor and holds. Wait until its weight moves away.</p>",
+      bodyEl: body,
       buttons: [{ label: "Hold still", cls: "primary", onClick() {
         state().encounter = "clear";
         State.save();
@@ -374,8 +385,32 @@ const Investigation = (() => {
     return true;
   }
 
+  function caught() {
+    Popups.open({
+      title: "THE COPY CLOSES",
+      bodyHTML: "<p>The Collector reaches the seam first. Its shadow closes over the frame.</p><p>The previous impression still holds. Return to the room before the chase.</p>",
+      buttons: [{ label: "Retry the escape", cls: "primary", onClick() {
+        state().encounter = "search";
+        State.save();
+        Rooms.render();
+        Game.refreshHUD();
+        Dialogue.say("The copy opens at the moment the door went flat. The bed is still within reach.");
+      } }],
+    });
+  }
+
   function leave() {
     if (!trapped()) return false;
+    if (state().encounter === "caught" || state().encounter === "pursuit") {
+      state().encounter = "caught";
+      State.save();
+      Rooms.render();
+      Game.refreshHUD();
+      AudioM.woodCatch();
+      Dialogue.clear();
+      caught();
+      return true;
+    }
     if (state().encounter !== "clear") {
       state().encounter = "pursuit";
       State.save();

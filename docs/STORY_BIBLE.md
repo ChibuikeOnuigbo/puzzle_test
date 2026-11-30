@@ -71,9 +71,15 @@ At the sealed door, the familiar minute answers the keypad and the tape rhythm o
 
 Both endings are playable. REMEMBER with all six discoveries shows the street feed after the storm. The contact print supplies additional evidence in either ending when the inspector took it from the vault. The expanded ending chapter gives time to compare the known whole proof and choose what information the office will receive.
 
+## Full Survey field files
+
+Full Survey follows the longer route through all seven chapters. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three deductions. The West Door file requires resolving the witness and register cases. The Cut Frames file requires both the uncropped proof and a live Signal Test clear. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction.
+
+Standard Visit keeps the shorter route through the same house. The video's chapter times are measured separately from the planning figures below. [Walkthrough and production log](../game_walk/PROGRESS.md)
+
 ## Pacing budget in minutes
 
-The estimates describe the expanded first-play route. The current build contains the playable route and two endings. Each chapter lists where more playable deductions or scenes are planned.
+The estimates describe the expanded first-play route. The current build contains the playable route and two endings. The field files provide a first implementation of the deductions. Each chapter also lists planned physical interactions and scenes.
 
 | Chapter | Exploration and travel | Deductions and attempts | Story and decisions | Main route | Optional |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false } = {}) {
+async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false, walk } = {}) {
   const dismiss = async () => {
     await page.keyboard.press("Escape");
     await page.locator(".popup-overlay").last().waitFor({ state: "hidden" });
@@ -105,21 +105,31 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await dismiss();
   await hit(page, "sback");
   await roomReady("landing");
+  if (walk) await walk.beforeDeletion();
   await hit(page, "gochild");
   await roomReady("childroom");
   await hit(page, "cdrawings");
   await page.getByRole("button", { name: "Look at the doorway" }).click();
   assert.equal(await page.evaluate(() => State.flag("roomDeleted_child")), true);
+  await page.locator(".pixel-room-image").waitFor();
   await shot(page, "21d-retriever");
   await hit(page, "cback");
   assert.equal(await page.evaluate(() => Investigation.encounter()), "pursuit");
   await shot(page, "21d2-pursuit");
+  if (walk) {
+    await hit(page, "cback");
+    assert.equal(await page.evaluate(() => Investigation.encounter()), "caught");
+    await shot(page, "walk-bedroom-caught");
+    await page.getByRole("button", { name: "Retry the escape" }).click();
+    await page.locator(".popup-overlay").last().waitFor({ state: "hidden" });
+  }
   await hit(page, "bed");
   assert.equal(await page.evaluate(() => Investigation.encounter()), "hidden");
   if (await reload("childroom")) {
     assert.equal(await page.evaluate(() => Investigation.encounter()), "hidden");
     await hit(page, "bed");
   }
+  if (walk) await shot(page, "walk-under-bed");
   await page.getByRole("button", { name: "Hold still" }).click();
   await hit(page, "cback");
   await roomReady("landing");
@@ -147,6 +157,11 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   assert.equal(await page.locator("#v_shelves").count(), 1);
   assert.equal(await page.locator('[data-hs="dtable"]').count(), 0);
   await shot(page, "21d3-dining-archive");
+  if (walk) {
+    await hit(page, "shelves");
+    await shot(page, "walk-archive-shelves");
+    await dismiss();
+  }
   await hit(page, "skytray");
   await page.getByRole("button", { name: "Read routing slip" }).click();
   assert.match(await page.locator(".sky-tray [role=status]").innerText(), /Collect all three/);
@@ -156,7 +171,17 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   assert.match(await page.locator("#objective-text").innerText(), /2\/3/);
 
   await travel("serviceentry", "servicepassage");
+  if (walk) {
+    await hit(page, "board");
+    await shot(page, "walk-serving-board");
+    await dismiss();
+  }
   await travel("linen", "linenroom");
+  if (walk) {
+    await hit(page, "cloth");
+    await shot(page, "walk-linen-seam");
+    await dismiss();
+  }
   await travel("backlanding", "gallery");
   await travel("gbath", "bathroom");
   await reload("bathroom");
@@ -199,6 +224,10 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await travel("backlanding", "gallery");
   await travel("gback", "landing");
   await hit(page, "chwall");
+  if (walk) {
+    await walk.fileArchive();
+    await hit(page, "chwall");
+  }
   await knock(page, ["long", "short", "short"]);
   await page.getByRole("status").filter({ hasText: "That rhythm did not fit" }).waitFor();
   assert.equal(await page.evaluate(() => State.flag("roomDeleted_child")), true);

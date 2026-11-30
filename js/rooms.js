@@ -3005,8 +3005,8 @@ const Rooms = (() => {
           <path d="M1156 548V180Q1194 166 1227 183V547" fill="none" stroke="#bfb28a" stroke-width="2" opacity=".56"/>
           <path d="M1156 548L1072 666H1278L1227 547Z" fill="#b5a57b" opacity=".14"/>
         </g>
-        ${encounter !== "clear" ? `<g id="v_retriever" transform="translate(${encounter === "hidden" ? 420 : encounter === "pursuit" ? 830 : 1040},520)">
-          <g transform="scale(${encounter === "pursuit" ? 1.75 : 1.29})">${CreatureArt.svg("crawler", { phase: encounter === "pursuit" ? 2.4 : .6, lunge: encounter === "pursuit" ? .48 : 0 })}</g>
+        ${encounter !== "clear" ? `<g id="v_retriever" transform="translate(${encounter === "caught" ? "793,688" : encounter === "hidden" ? "420,520" : encounter === "pursuit" ? "830,520" : "1040,520"})">
+          <g transform="scale(${encounter === "caught" ? 3.8 : encounter === "pursuit" ? 1.75 : 1.29})">${CreatureArt.svg("crawler", { phase: encounter === "pursuit" ? 2.4 : .6, lunge: encounter === "caught" ? 1 : encounter === "pursuit" ? .48 : 0 })}</g>
           ${Settings.get("reducedMotion") ? "" : `<animateTransform attributeName="transform" additive="sum" type="translate"
             values="${encounter === "pursuit" ? "180 0;0 0" : "14 0;0 0"}" dur=".8s" fill="freeze"/>`}
         </g>` : ""}
@@ -3837,6 +3837,7 @@ const Rooms = (() => {
     stage.dataset.room = room;
     stage.setAttribute("aria-label", ROOM_CONFIG[room].name);
     holder.inert = false;
+    holder.classList.remove("has-pixel-room");
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
     wireRoomInput(holder);
@@ -3850,6 +3851,7 @@ const Rooms = (() => {
     updateNavArrows(holder, room);
     if (typeof FX !== "undefined" && FX.apply) FX.apply(holder, room);
     if (typeof Fog !== "undefined" && Fog.apply) Fog.apply(holder, room);
+    if (Investigation.trapped()) PixelRoom.copy(holder, quality() === "low" ? 8 : 4);
     // the birds live on their own canvas overlay, mounted only on the porch
     // and removed everywhere else so other rooms cost nothing.
     if (typeof Birds !== "undefined" && Birds.mount && Birds.unmount) {
@@ -4025,6 +4027,7 @@ const Rooms = (() => {
         }
         AudioM.click();
         if (typeof Game !== "undefined" && Game.noteClick) Game.noteClick();
+        Survey.observe(room, id);
         const acts = (typeof RoomActions !== "undefined") ? RoomActions : null;
         const fn = acts && acts[room] && acts[room][el.dataset.hs];
         if (fn) fn();

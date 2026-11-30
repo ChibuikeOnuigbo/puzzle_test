@@ -7,22 +7,36 @@ const fs = require("fs");
 const assert = require("node:assert/strict");
 const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
+const recording = process.env.HOUSE17_WALKTHROUGH === "1";
+const routes = recording ? require("../walk/routes") : null;
 
-const OUT = path.join(__dirname, "../../artifacts/visual-qa");
+const OUT = path.join(__dirname, "../../artifacts", recording ? "walkthrough-visuals" : "visual-qa");
 fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  await page.screenshot({ path: path.join(OUT, name + ".png") });
+  if (!recording || /^(walk-under-bed|walk-bedroom-caught|walk-signal-lost|walk-two-relays|21d-retriever|25-ending)$/.test(name)) {
+    await page.screenshot({ path: path.join(OUT, name + ".png") });
+  }
   console.log("shot:", name);
+  if (recording) await page.waitForTimeout(name.startsWith("walk-") ? 1700 : 850);
 }
 async function clickHotspot(page, id) {
-  // hotspots are SVG rects; click their center via bounding box
+  // Some physical objects share the same screen area. Find the visible part of the requested one.
   const el = page.locator(`.hotspot[data-hs="${id}"]`);
   await el.waitFor({ state: "attached", timeout: 5000 });
-  const box = await el.boundingBox();
-  if (!box) throw new Error("no box for hotspot " + id);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const point = await el.evaluate(element => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const fractions = [.5, .25, .75, .1, .9];
+    for (const horizontal of fractions) {
+      for (const vertical of fractions) {
+        const x = left + width * horizontal, y = top + height * vertical;
+        if (document.elementFromPoint(x, y) === element) return [x, y];
+      }
+    }
+    return [left + width / 2, top + height / 2];
+  });
+  await page.mouse.click(...point);
   await page.waitForTimeout(250);
 }
 async function closeTopPopup(page) {
@@ -39,17 +53,21 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(lowMotion => {
+  const capture = recording ? await require("../walk/capture").create(browser) : null;
+  const ctx = capture?.context || await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(({ lowMotion, recording }) => {
     window.__QA__ = true;
-    if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
+    if (recording) {
+      localStorage.setItem("house17_settings_v1", JSON.stringify({ tiredness: false, quality: "high", fog: false }));
+    } else if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
       localStorage.setItem("house17_settings_v1", JSON.stringify({ reducedMotion: true, quality: "low", fog: false }));
     }
-  }, process.env.HOUSE17_QA_LOW_MOTION === "1");
+  }, { lowMotion: process.env.HOUSE17_QA_LOW_MOTION === "1", recording });
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
 
+  if (capture) await capture.start(page);
   await page.goto(URL);
   await page.waitForTimeout(800);
   await shot(page, "01-menu");
@@ -63,7 +81,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.keyboard.press("Escape"); await page.waitForTimeout(250);
 
   // new game
-  await page.click("#btn-new");
+  await page.click(recording ? "#btn-full-survey" : "#btn-new");
   await page.waitForTimeout(900);
   await shot(page, "04-porch");
 
@@ -73,7 +91,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
   await shot(page, "06-key-found");
   await clickHotspot(page, "mat"); await shot(page, "07-secret-drawing"); await closeTopPopup(page);
+  if (recording) {
+    await clickHotspot(page, "plate");
+    await clickHotspot(page, "door");
+    await routes.file(page, "delivery", shot);
+  }
   await clickHotspot(page, "door"); await waitFade(page);
+  capture?.mark(1);
   await shot(page, "08-hallway");
 
   // edge arrows: fast travel along real graph edges
@@ -184,6 +208,10 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click("#nav-right"); await waitFade(page);  // gback: the corridor again
 
   // study: unlocked from the landing, where its door actually is
+  if (recording) {
+    await clickHotspot(page, "gostudy");
+    await routes.file(page, "inventory", shot);
+  }
   await clickHotspot(page, "gostudy"); await page.waitForTimeout(400); // unlock
   await clickHotspot(page, "gostudy"); await waitFade(page);
   await shot(page, "14-study");
@@ -259,9 +287,24 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "udoor");
   await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");
+  capture?.mark(2);
   await clickHotspot(page, "breaker"); await waitFade(page);
   await shot(page, "20-basement-on");
-  await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room));
+  await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room), {
+    walk: capture && {
+      async beforeDeletion() {
+        await routes.journal(page, "reference", shot);
+        capture.mark(3);
+        await routes.westRooms(page, clickHotspot, shot);
+        capture.mark(4);
+      },
+      fileArchive: () => routes.file(page, "archive", shot),
+    },
+  });
+  if (recording) {
+    capture.mark(5);
+    await routes.cutFrames(page, clickHotspot, shot);
+  }
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
   await clickHotspot(page, "keypad"); await page.waitForTimeout(300);
   await keypadEnter(page, "817");
@@ -272,21 +315,36 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click('.knock-btn[data-t="short"]');
   await page.click('.knock-btn[data-t="long"]');
   await page.waitForTimeout(1000); await waitFade(page);
+  capture?.mark(6);
   await shot(page, "23-memory");
 
   // memory + secret check + ending
   await clickHotspot(page, "figure");
   const discoveries = await page.evaluate(() => ({ expected: Object.keys(SECRETS).sort(), found: [...State.get().secrets].sort() }));
   assert.deepEqual(discoveries.found, discoveries.expected);
+  if (recording) {
+    await clickHotspot(page, "drawings");
+    await clickHotspot(page, "smallcam");
+  }
   await clickHotspot(page, "machine"); await page.waitForTimeout(300);
   await shot(page, "24a-reel");
   await runReel(page);
+  if (recording) {
+    await routes.file(page, "splice", shot);
+    await clickHotspot(page, "machine");
+  }
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
   await page.waitForTimeout(900);
   assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
   assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
   await shot(page, "25-ending");
+  if (recording) {
+    assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.deepEqual(errors, []);
+    await page.waitForTimeout(2800);
+    await capture.finish(page);
+  }
 
   // mobile viewport spot-check
   const mp = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
