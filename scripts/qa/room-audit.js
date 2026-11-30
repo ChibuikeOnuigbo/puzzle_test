@@ -8,7 +8,7 @@ const path = require("node:path");
 const { runInNewContext } = require("node:vm");
 
 function verifySignalCircuit() {
-  const modules = ["creature-art", "projection-run"].map(name =>
+  const modules = ["creature-art", "projection-plans", "projection-run"].map(name =>
     fs.readFileSync(path.join(__dirname, "../../js", name + ".js"), "utf8"));
   const sim = runInNewContext(modules.join("\n") + "\nProjectionRun");
   const idle = { forward: 0, turn: 0, strafe: 0 };

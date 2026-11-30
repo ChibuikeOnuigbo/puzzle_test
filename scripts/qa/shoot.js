@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|window-overlay|duplicate-leaf|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|window-overlay|duplicate-leaf|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);

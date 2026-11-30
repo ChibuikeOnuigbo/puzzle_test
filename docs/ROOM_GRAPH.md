@@ -46,7 +46,7 @@ flowchart LR
 | Small Bathroom | Back Landing | Sea tracing for the Dining Archive. Cabinet and cracked mirror retain their physical states. |
 | Attic | Ceiling hatch in Upstairs Corridor | The torch from the closet lights the room. A dated property print gives optional evidence. |
 | Basement | Hallway hatch | The notebook supplies the iron key. Use the breaker to power monitors and the booth latch. |
-| Projection Booth | Basement | Restored power admits the player. The Signal Test and selector run independently. |
+| Projection Booth | Basement | Restored power admits the player. The Signal Test and selector run independently. A cleared test and the contact proof energize the Return Circuit on the wall beside the vault. |
 | Negative Vault | Projection Booth | Sequence Place, Name, Door using the notes from upstairs. The intact left edge and four perforations reveal the uncropped strip. |
 | Splice Room | Sealed Basement door | Return the filed bedroom, match the stopped minute and use the rhythm. Choose what to do with the master reel. |
 
@@ -59,4 +59,4 @@ During the Dining Archive sequence, the Staff door, stairs and Linen Room form a
 - The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
 - The Entry 17 side route starts with the loose page and satchel in the Study. After two transitions, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive's NOV box. Rewrite the entry in the satchel view.
 
-Full Survey uses the same 19 locations. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed, and the West Bedroom register, transmitted-light Negative Vault bench and Signal Test are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
+Full Survey uses the same 19 locations. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)

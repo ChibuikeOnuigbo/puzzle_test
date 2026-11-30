@@ -3,7 +3,7 @@
 ## Current overhaul status
 
 - The playable route reaches both endings. Full Survey has 21 field checks at nine workstations. The planned expansion budgets 203 main-route minutes and 72 optional minutes. The guided video is shorter than three hours, and first-play length remains unverified. [Measured timings](../game_walk/TIMINGS.md) · [Production log](../game_walk/PROGRESS.md)
-- The bedroom encounter advances with the player's actions. The Projection Booth has a separate, live 2.5D encounter with two relays. Leaving or restarting the encounter returns control without losing investigation progress.
+- The bedroom encounter advances with the player's actions. The Projection Booth contains two live 2.5D circuits. Leaving or restarting a circuit preserves investigation progress. The Return Circuit restarts from the same starting lamps.
 - The timing receipt records visible foreground time and pauses with the menu. It includes foreground idle time. First-time player timing and graphics performance on low-end phones still need measurement.
 - A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.

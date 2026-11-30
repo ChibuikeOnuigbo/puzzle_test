@@ -13,7 +13,7 @@
 
 ## Recorded result
 
-The refreshed seven clips total **5 minutes 48.278 seconds** at normal speed. The ending receipt logged **5 minutes 38.121 seconds** in the foreground, all **21** checks, and **REMEMBER** with the Street register dispatch and street-feed epilogue. The earlier guided recording took **5 minutes 33.804 seconds**. The refreshed video falls **2 hours 54 minutes 11.722 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The seven walkthrough clips total **6 minutes 0.667 seconds** at normal speed. The ending receipt logged **5 minutes 50.843 seconds** in the foreground, all **21** checks, and **REMEMBER** with the street-feed epilogue. The Cut Frames runs **1 minute 42.133 seconds**, up **36.800 seconds** from the version with only the Signal Test. The full video falls **2 hours 53 minutes 59.333 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
 ## Playable workstations
 
@@ -26,7 +26,7 @@ Full Survey uses 21 evidence checks across nine workstations in the same 19 loca
 | The Reference Frames | Align three receiver clocks against the audible intake, route the backup, and lift the extra impression off the plate. |
 | The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
 | The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
-| The Cut Frames | Read the uncut strip under transmitted light, set the shutter and relay contacts, and clear the existing 2.5D Signal Test. |
+| The Cut Frames | Read the uncut strip under transmitted light and clear the Signal Test. In the Return Circuit, three shared lamps control the rolling shutter. The starting reading selects one of four relay combinations. |
 | The Splice Room | Trim the test frame, match the whole proof, and send the corrected record to the street register or the sealed evidence sleeve. The choice is reflected on the ending receipt and the unlocked street feed. |
 
 ## Work toward a verified three-hour first play
@@ -36,7 +36,7 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [ ] Give the inspector a second, contradictory delivery to verify against the two intact gates. Reuse the porch and the original route card.
 - [ ] Add a timed sequence of changed reference frames with a paper trail players can cross-check in the rooms. Use a replayable recording so each observation has evidence on demand.
 - [ ] Use the West and Archive tools for a longer follow-up about the operator’s route. Let the player recover the order of the original print transfers from several physical sources.
-- [ ] Add a second projection chamber with a distinct relay circuit and check its exit under keyboard and touch.
+- [x] Add the Return Circuit as a second projection chamber. Verify the shutter and saved exit under keyboard and touch.
 - [ ] Extend the office dispatch into a final playable return to the porch, with a different last clue for each destination.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 

@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { firstCircuit, returnCircuit } = require("./signal");
 
 async function setRange(workbench, name, value) {
   const slider = workbench.locator(`input[name="${name}"]`);
@@ -201,102 +202,6 @@ async function archive(page, hit, shot) {
   await next(work);
 }
 
-async function circuit(page, shot) {
-  const canvas = page.locator(".signal-run canvas");
-  const snapshot = () => page.evaluate(() => document.querySelector(".signal-run").signalSnapshot());
-  const waitFor = (predicate, data, timeout = 9500) => page.waitForFunction(predicate, data, { timeout });
-  const angle = (dx, dy) => Math.atan2(dy, dx);
-
-  async function face(heading) {
-    const { player } = await snapshot();
-    const turn = Math.atan2(Math.sin(heading - player.angle), Math.cos(heading - player.angle));
-    if (Math.abs(turn) < .04) return;
-    const rect = await canvas.boundingBox();
-    const x = turn > 0 ? rect.x + 13 : rect.x + rect.width - 13;
-    const y = rect.y + rect.height * .52;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + turn / .008, y, { steps: 12 });
-    await page.mouse.up();
-    await waitFor(target => {
-      const { angle: current } = document.querySelector(".signal-run").signalSnapshot().player;
-      return Math.abs(Math.atan2(Math.sin(target - current), Math.cos(target - current))) < .065;
-    }, heading, 2000);
-  }
-
-  async function move(x, y) {
-    const { player } = await snapshot();
-    if (Math.hypot(player.x - x, player.y - y) < .13) return;
-    await face(angle(x - player.x, y - player.y));
-    await page.keyboard.down("w");
-    try {
-      await waitFor(([x, y]) => {
-        const { player, status } = document.querySelector(".signal-run").signalSnapshot();
-        return status === "failed" || Math.hypot(player.x - x, player.y - y) < .14;
-      }, [x, y]);
-      assert.notEqual((await snapshot()).status, "failed");
-    } finally {
-      await page.keyboard.up("w");
-    }
-  }
-
-  async function fire() {
-    await waitFor(() => document.querySelector(".signal-run").signalSnapshot().cooldown <= 0);
-    await canvas.focus();
-    await page.keyboard.press("Space");
-  }
-
-  async function defeat(index) {
-    for (let i = 0; i < 7; i++) {
-      await waitFor(() => document.querySelector(".signal-run").signalSnapshot().cooldown <= 0);
-      const { player, enemies } = await snapshot();
-      const target = enemies[index];
-      if (!target.integrity) return;
-      await face(angle(target.x - player.x, target.y - player.y));
-      await fire();
-    }
-    assert.equal((await snapshot()).enemies[index].integrity, 0);
-  }
-
-  await canvas.focus();
-  await shot(page, "walk-signal-entrance");
-  await move(3.45, 5.5);
-  await waitFor(() => document.querySelector(".signal-run").signalSnapshot().enemies[0].prep > 0);
-  await page.keyboard.down("s");
-  await page.keyboard.down("Shift");
-  await waitFor(() => document.querySelector(".signal-run").signalSnapshot().dodgeCooldown > 0);
-  await page.keyboard.up("Shift");
-  await page.keyboard.up("s");
-  await waitFor(() => document.querySelector(".signal-run").signalSnapshot().dodgeFor <= 0);
-  assert.equal((await snapshot()).integrity, 4);
-  await shot(page, "walk-signal-dodge");
-  await page.waitForSelector('.signal-run[data-run-state="failed"]', { timeout: 26000 });
-  await shot(page, "walk-signal-lost");
-  await page.getByRole("button", { name: "Restart test" }).click();
-
-  await fire();
-  await waitFor(() => document.querySelector(".signal-run").signalSnapshot().tuned[0]);
-  await defeat(0);
-  await shot(page, "walk-fault-defeated");
-  await move(1.55, 9.5);
-  await move(8.5, 9.5);
-  await move(8.5, 5.5);
-  await defeat(1);
-  await face(0);
-  await fire();
-  await waitFor(() => document.querySelector(".signal-run").signalSnapshot().tuned.every(Boolean));
-  await shot(page, "walk-two-relays");
-  await move(8.5, 9.5);
-  await move(13.5, 9.5);
-  await face(-Math.PI / 2);
-  await page.keyboard.down("w");
-  await page.waitForSelector('.signal-run[data-run-state="complete"]', { timeout: 12000 });
-  await page.keyboard.up("w");
-  assert.ok(await page.evaluate(() => State.flag("signalRunComplete")));
-  await shot(page, "walk-signal-exit");
-  await close(page);
-}
-
 async function cutFrames(page, hit, shot) {
   await hit(page, "projectionentry");
   await room(page, "projection");
@@ -340,7 +245,10 @@ async function cutFrames(page, hit, shot) {
   await timing.locator("[data-pulse-timing]").click();
   await next(timing);
   await hit(page, "diagnostic");
-  await circuit(page, shot);
+  await firstCircuit(page, shot);
+  await close(page);
+  await hit(page, "returncircuit");
+  await returnCircuit(page, shot);
   await hit(page, "basement");
   await room(page, "basement");
 }

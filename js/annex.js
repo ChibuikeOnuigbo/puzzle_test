@@ -124,6 +124,16 @@ const Annex = (() => {
     });
   }
 
+  function openReturnCircuit() {
+    if (State.flag("signalRunComplete") && State.flag("annexProof")) {
+      ProjectionRun.open("return");
+      return;
+    }
+    Popups.open({ title: "RETURN CIRCUIT", bodyHTML: `<p>The return circuit sends the uncut contact frame to the splice. Three lamps control its shutter.</p>
+      ${State.flag("signalRunComplete") ? "" : "<p>Clear the Signal Test on the left console to energize the circuit.</p>"}
+      ${State.flag("annexProof") ? "" : "<p>Recover the whole contact frame in the Negative Vault to load the return copy.</p>"}` });
+  }
+
   const actions = {
     servicepassage: {
       dining() { travel("diningroom"); },
@@ -141,6 +151,7 @@ const Annex = (() => {
       basement() { travel("basement"); },
       selector: orderFrames,
       diagnostic: ProjectionRun.open,
+      returncircuit: openReturnCircuit,
       timingpanel() { Survey.work("timing"); },
       vault() {
         if (!State.flag("annexVaultOpen")) {
@@ -286,6 +297,8 @@ const Annex = (() => {
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
+      const returnLight = State.flag("signalReturnComplete") ? "#b4c9a1"
+        : State.flag("signalRunComplete") && State.flag("annexProof") ? "#cfaa73" : "#62523f";
       return scene({ wall: "#4d5651", dark: "#282d29", side: "#343a34", floor: "#3b4038", light: "#dcb289" },
         `<path d="M0 78H457v81h170" fill="none" stroke="#272c28" stroke-width="23"/>
         <path d="M0 72H464v79h163" fill="none" stroke="#7c7c66" stroke-width="4"/>
@@ -297,6 +310,18 @@ const Annex = (() => {
           <g id="v_cans">
             <path d="M857 421h91v14H857Z" fill="#5b5544" stroke="#302a24" stroke-width="4"/>
             ${[873, 901, 929].map((x, i) => `<ellipse cx="${x}" cy="${416 - i * 2}" rx="14" ry="8" fill="#5d685e" stroke="#333b34" stroke-width="3"/>`).join("")}
+          </g>
+          <g id="v_returncircuit">
+            <path d="M892 336v32q0 8 9 8h39q10 0 10 10v49" fill="none" stroke="#292d27" stroke-width="5"/>
+            <rect x="872" y="217" width="69" height="120" rx="4" fill="#272b26" opacity=".75"/>
+            <rect x="869" y="213" width="69" height="120" rx="4" fill="#4e554a" stroke="#272c25" stroke-width="3"/>
+            <path d="M873 217h60" stroke="#8d8d75" opacity=".68"/>
+            <rect x="878" y="228" width="51" height="38" rx="2" fill="#303a31" stroke="#756e56"/>
+            <text x="903.5" y="243" fill="#dbbf93" text-anchor="middle" font-family="monospace" font-size="9">RETURN</text>
+            <path d="M885 252h37" stroke="#82775a" opacity=".72"/>
+            <path d="M884 279h37m-37 17h37m-37 17h37" stroke="#323c31" stroke-width="2"/>
+            ${[886, 904, 921].map((x, i) => `<circle cx="${x}" cy="${276 + i * 16}" r="4" fill="${returnLight}" stroke="#2b2b22"/>`).join("")}
+            <path d="M878 326h52" stroke="#252c25" stroke-width="2"/>
           </g>`,
         `<g id="v_diagnostic">
           <path d="M302 503h134l19 13H285Z" fill="#665542" stroke="#241e17" stroke-width="4"/>
@@ -327,7 +352,7 @@ const Annex = (() => {
           <path d="M827 533h77m-70-2v-7m18 7v-9m18 9v-7m18 7v-9" stroke="#bca374" stroke-width="1.5"/>
           <text x="867" y="506" fill="#c4b28b" text-anchor="middle" font-family="monospace" font-size="9">SHUTTER AND RELAYS</text>
         </g>` : ""}`,
-        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"],
+        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
           ...(Survey.enabled() ? [["timingpanel",790,477,148,91,"Adjust the shutter and relay timing panel"]] : [])], hs);
     },
     vault(hs) {
@@ -395,7 +420,11 @@ const Annex = (() => {
     const lead = State.flag("annexProof") ? "I kept the uncropped print stamped VACANT."
       : State.flag("annexVaultOpen") ? "Find the uncut strip in the Negative Vault. Look for four perforations and an intact left edge."
       : "Check the Service Passage and Linen Room. The frame selector is off the powered basement.";
-    return `<section class="investigation-journal"><h3>The cut frames</h3>${fragments.map(key => `<p>${clues[key]}</p>`).join("")}<p class="dim">${lead}</p></section>`;
+    const returnNote = State.flag("signalReturnComplete") ? "The contact frame reached the splice through the Return Circuit."
+      : State.flag("signalRunComplete") && State.flag("annexProof") && !State.flag("finalOpen")
+        ? "The right-hand console in the Projection Booth can send the contact frame through the Return Circuit." : "";
+    return `<section class="investigation-journal"><h3>The cut frames</h3>${fragments.map(key => `<p>${clues[key]}</p>`).join("")}<p class="dim">${lead}</p>
+      ${returnNote ? `<p>${returnNote}</p>` : ""}</section>`;
   }
 
   function ending(kind) {

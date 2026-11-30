@@ -14,7 +14,7 @@ const chapters = [
   ["the-reference-frames", "The Reference Frames", "Compare real room footage, confirm three changes in person, then align the intake at the receiver deck."],
   ["the-west-door", "The West Door", "Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt."],
   ["the-room-that-goes-missing", "The Room That Goes Missing", "Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room."],
-  ["the-cut-frames", "The Cut Frames", "Read the uncut strip under transmitted light, set the relay contacts, and clear the fight after a dodge and a retry."],
+  ["the-cut-frames", "The Cut Frames", "Recover the whole contact print, survive the Signal Test, and light three shared lamps to cross the Return Circuit shutter."],
   ["the-splice-room", "The Splice Room", "Trim the faulty frame and dispatch the whole print. Choose REMEMBER and see the porch on the street feed."],
 ];
 
