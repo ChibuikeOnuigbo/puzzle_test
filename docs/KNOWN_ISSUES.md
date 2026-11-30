@@ -7,26 +7,24 @@
 - The timing receipt records visible foreground time and pauses with the menu. It includes foreground idle time. First-time player timing and graphics performance on low-end phones still need measurement.
 - A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
+- Portrait shows the full room with navigation and inventory outside the scene. Small in-room objects still have smaller hit areas in portrait. The recorder magnifies details in either orientation.
 
 ## Original notes
 
-1. **Portrait phones show a "rotate device" overlay** instead of adapting the layout.
-   The 1280×720 logical stage scales to ~0.3× in portrait, which is unreadable, so we ask
-   for landscape. Landscape phones work (popups render unscaled and stay readable).
-2. **Parallax uses SVG group transforms** on pointermove; on very low-end devices this can
+1. **Parallax uses SVG group transforms** on pointermove; on very low-end devices this can
    cost a few ms per frame. Mitigation: disable "Parallax depth" or enable "Reduced motion"
    in Settings.
-3. **Dialogue queue can lag behind a fast player** — lines queue and each shows ~2s.
+2. **Dialogue queue can lag behind a fast player** — lines queue and each shows ~2s.
    Clicking the dialogue box skips/advances, which QA confirms works, but a speed-runner
    will see narration for a room they already left. Cosmetic.
-4. **Audio requires a user gesture** (browser policy). The first click unlocks the
+3. **Audio requires a user gesture** (browser policy). The first click unlocks the
    AudioContext; anything "played" before that is silently dropped. By design.
-5. **Photograph clocks in the study scene are decorative at scene scale** — the readable
+4. **Photograph clocks in the study scene are decorative at scene scale** — the readable
    times/symbols live in the close-up popups (the designed path). A player who expects to
    read them off the wall art will need one extra click.
-6. **The QA harnesses are timing-sensitive** — `break.js` section 2 clicks randomly, so
+5. **The QA harnesses are timing-sensitive** — `break.js` section 2 clicks randomly, so
    two runs are not byte-identical (this is intentional fuzzing).
-7. **No mid-dialogue save granularity** — a refresh during a fade transition restores the
+6. **No mid-dialogue save granularity** — a refresh during a fade transition restores the
    destination room but drops any unspoken narration lines. State is never lost.
 
 ## Update: birds v4, tree map, eave shadow & lantern (Sep 2026)

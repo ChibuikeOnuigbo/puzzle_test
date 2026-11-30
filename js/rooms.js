@@ -75,29 +75,19 @@ const Rooms = (() => {
     ${[527, 549, 571, 593].map(x => `<g data-inspection-stamp>${surveyMark(x, 284, .61)}</g>`).join("")}
     ${count === 5 ? `<g data-inspection-stamp="test" transform="rotate(-11 503 283)">${surveyMark(503, 283, .79, "#903c32")}</g>` : ""}`;
   const typewriter = line => `
+        <path d="M708 317h104l-3 46h-98Z" fill="#d8c9a8" stroke="#96846b" stroke-width="1.2"/>
+        <path d="M711 343h98" stroke="#b7a587" opacity=".55"/>
         <rect x="700" y="358" width="120" height="44" rx="7" fill="#2e3134"/>
-        <rect x="712" y="346" width="96" height="18" rx="4" fill="#3c4043"/>
-        <rect x="726" y="332" width="68" height="20" fill="#d8c9a8"/>
-        ${[...Array(9)].map((_, i) => `<circle cx="${714 + i * 12}" cy="${390}" r="4" fill="#4a4d50"/>`).join("")}
-        <text x="760" y="345" font-family="monospace" font-size="6" text-anchor="middle" fill="#352922">${line}</text>`;
-  const kitchenClock = minute => clockFace(180, 190, 46, 240 + minute / 2, minute * 6);
-
-  function cameraCrop(room, reference) {
-    const reading = Investigation.value(room, reference);
-    const frames = {
-      porch: ["0 0 320 166", `<rect width="320" height="166" fill="#38423b"/>
-        <path d="M45 130V66L160 19L275 66V130Z" fill="#202a23" stroke="#819180"/>
-        <path d="M45 66L160 19L275 66" fill="none" stroke="#adb9a1" stroke-width="3"/>
-        <path d="M141 130V79H178V130M69 78H106V104H69ZM214 78H251V104H214Z" fill="#687963"/>
-        <path d="M141 130L87 166H224L178 130Z" fill="#4f5e50"/>
-        <path d="M50 128q-31-20-30-49m24 31Q18 90 10 94m247 36q25-18 28-40m-13 28q24-9 36-30" fill="none" stroke="#71806a" stroke-width="2"/>`],
-      hallway: ["450 183 190 147", inspectionPlate(reading)],
-      kitchen: ["110 132 140 116", kitchenClock(reading)],
-      study: ["684 315 152 99", typewriter(reading)],
-    };
-    const [box, art] = frames[room];
-    return `<svg viewBox="${box}" aria-hidden="true"><rect x="-2000" y="-2000" width="4000" height="4000" fill="#282e2a"/>${art}</svg>`;
-  }
+        <rect x="705" y="350" width="111" height="12" rx="4" fill="#3c4043"/>
+        <circle cx="707" cy="355" r="5" fill="#232427"/>
+        <circle cx="814" cy="355" r="5" fill="#232427"/>
+        ${[...Array(9)].map((_, i) => `<circle cx="${714 + i * 12}" cy="390" r="4" fill="#4a4d50"/>`).join("")}
+        <text x="760" y="338" font-family="monospace" font-weight="bold" font-size="10" text-anchor="middle" fill="#352922">${line}</text>`;
+  const kitchenMinuteTrack = Array.from({ length: 60 }, (_, minute) =>
+    `<path d="M180 151v${minute % 5 ? 3 : 6}" transform="rotate(${minute * 6} 180 190)" stroke-width="${minute % 5 ? .85 : 1.5}"/>`
+  ).join("");
+  const kitchenClock = minute => `${clockFace(180, 190, 46, 240 + minute / 2, minute * 6)}
+    <g stroke="#544733">${kitchenMinuteTrack}</g>`;
 
   /* graphics tier (Settings -> Graphics quality): "high" | "medium" | "low".
      Every window view changes with it (see alwaysDo.md). */
@@ -1272,56 +1262,7 @@ const Rooms = (() => {
         <path d="M${cx},584 q0,-7 3,-4 q3,3 0,6 q-2,1 -3,-2 Z" fill="#e8913f"/>
         <circle cx="${cx + 1}" cy="585" r="1.4" fill="#f6d896"/>`).join("")}
       </g>
-      ${State.flag("diningTidied") ? "" : `
-      <!-- the plate gone bad: what the house did not bother keeping -->
-      <g id="v_spoilt" transform="translate(0,18)">
-        <ellipse cx="368" cy="613" rx="36" ry="10" fill="#4a4638"/>
-        <ellipse cx="368" cy="611" rx="36" ry="9.5" fill="#6a6552"/>
-        <ellipse cx="368" cy="610" rx="26" ry="6.8" fill="#57543f"/>
-        <!-- the food itself: collapsed, weeping, wrong coloured -->
-        <path d="M348,606 q12,-12 24,-5 q10,6 7,11 q-16,9 -31,-6 Z" fill="#6d7a4a"/>
-        <path d="M352,604 q6,-7 13,-4 q5,4 2,9 q-9,4 -15,-5 Z" fill="#8a9468" opacity="0.85"/>
-        <path d="M366,605 q4,-6 10,-3 q3,4 0,8 q-7,3 -10,-5 Z" fill="#5d6b3e"/>
-        <path d="M354,610 q4,6 2,10 M372,609 q3,6 1,10" stroke="#4a5232" stroke-width="2" fill="none" opacity="0.8"/>
-        <!-- mould: fuzzy colonies, white rims and green hearts -->
-        <g filter="url(#fxblur2)">
-          <circle cx="356" cy="602" r="4.6" fill="#b8c4a8" opacity="0.75"/>
-          <circle cx="356" cy="602" r="2.4" fill="#7d8a52" opacity="0.9"/>
-          <circle cx="370" cy="600" r="3.6" fill="#c4ccb4" opacity="0.7"/>
-          <circle cx="370" cy="600" r="1.8" fill="#6d7a46" opacity="0.9"/>
-          <circle cx="364" cy="608" r="2.8" fill="#a8b494" opacity="0.7"/>
-          <circle cx="378" cy="606" r="2.2" fill="#b8c4a8" opacity="0.6"/>
-        </g>
-        <circle cx="356" cy="602" r="1" fill="#e8ecdc" opacity="0.9"/>
-        <circle cx="370" cy="600" r="0.8" fill="#e8ecdc" opacity="0.85"/>
-        <circle cx="364" cy="608" r="0.7" fill="#dfe6d0" opacity="0.8"/>
-        <!-- a slime trail over the rim and a stain on the cloth -->
-        <path d="M344,610 q-4,6 -2,12 q2,4 6,2" stroke="#5d6b3e" stroke-width="2.4" fill="none" opacity="0.7"/>
-        <ellipse cx="368" cy="617" rx="30" ry="4.6" fill="#3f4030" opacity="0.5"/>
-        <ellipse cx="392" cy="616" rx="10" ry="3" fill="#4a4632" opacity="0.55"/>
-        <!-- a tipped glass and a dropped fork -->
-        <path d="M420,614 l-4,-14 l8,0 Z" fill="#9fb6c0" opacity="0.5" transform="rotate(28 420 606)"/>
-        <ellipse cx="428" cy="614" rx="7" ry="3" fill="#5a3a34" opacity="0.7"/>
-        <path d="M404,618 l14,3 M406,615 l2,5 M410,616 l2,5 M414,617 l2,5" stroke="#8f9691" stroke-width="1.6" fill="none" opacity="0.8"/>
-        <!-- something small crawled here and died -->
-        <circle cx="400" cy="618" r="5" fill="#5a4030"/>
-        <path d="M400,613 q2,-4 5,-2" stroke="#7a5a40" stroke-width="1.6" fill="none"/>
-        <path d="M396,620 q3,2 6,0 M398,616 l-3,2 M403,621 l2,3" stroke="#3a2a1e" stroke-width="1.2" fill="none" opacity="0.75"/>
       </g>`}
-      </g>
-      <!-- the rubbish the house is still deciding what to do with -->
-      ${State.flag("diningTidied") ? "" : `
-      <g id="v_garbage">
-        <ellipse cx="1120" cy="640" rx="66" ry="10" fill="#0d0a08" opacity="0.45"/>
-        <path d="M1070,640 q0,-44 26,-46 q30,2 24,46 q-24,20 -50,0 Z" fill="#171410"/>
-        <path d="M1076,636 q-2,-34 16,-34 q16,0 12,34 q-16,18 -28,0 Z" fill="#23201c" opacity="0.8"/>
-        <path d="M1078,600 q-6,-8 -2,-14 q6,4 4,14 Z" fill="#171410"/>
-        <path d="M1118,640 q0,-38 22,-40 q26,2 20,40 q-20,18 -42,0 Z" fill="#14110e"/>
-        <path d="M1126,636 q-2,-28 14,-28 q14,0 10,28 q-14,16 -24,0 Z" fill="#1f1c18" opacity="0.85"/>
-        <path d="M1126,600 q-5,-7 -2,-12 q5,3 4,12 Z" fill="#14110e"/>
-        <path d="M1080,600 q2,12 8,22" stroke="#3a3a36" stroke-width="2" fill="none" opacity="0.6"/>
-        <path d="M1128,600 q2,10 6,20" stroke="#2f2f2b" stroke-width="2" fill="none" opacity="0.6"/>
-      </g>`}`}
       <!-- a fireplace, boarded shut: the house does not use it, and has
            made sure nobody else can either -->
       <g id="v_fire">
@@ -1379,8 +1320,6 @@ const Rooms = (() => {
       ${tableHit("dtable", 340, 600, 620, 90, "The table, laid for dinner")}
       ${tableHit("dcake", 592, 578, 120, 66, "A cake under glass")}
       ${tableHit("feast", 452, 572, 320, 72, "Dinner, still warm")}
-      ${State.flag("diningTidied") ? "" : tableHit("spoilt", 336, 572, 116, 64, "A plate gone bad")}
-      ${State.flag("diningTidied") ? "" : hs("garbage", 1048, 540, 160, 112, "Rubbish bags", "v_garbage")}
       ${tableHit("smallchair", moved ? 570 : 820, 548, 96, 140, "A small chair with a cushion")}`}
       ${hs("fire", 18, 312, 196, 216, "A fireplace, boarded shut", "v_fire")}
       ${hs("dback", 1210, 140, 70, 420, "Back to the kitchen", "")}
@@ -1770,8 +1709,8 @@ const Rooms = (() => {
   /* =====================================================================
      PORCH
   ===================================================================== */
-  function svgPorch() {
-    const hasKey = State.hasItem("houseKey");
+  function svgPorch(capture) {
+    const hasKey = !capture && State.hasItem("houseKey");
     const reducedMotion = Settings.get("reducedMotion");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -2212,9 +2151,10 @@ const Rooms = (() => {
   /* =====================================================================
      HALLWAY (hub)
   ===================================================================== */
-  function svgHallway() {
-    const act2 = State.flag("act2");
-    const hallLampOn = State.flag("hallLampOn") === true; // default off
+  function svgHallway(capture) {
+    const flag = name => !capture && State.flag(name);
+    const act2 = flag("act2");
+    const hallLampOn = !!capture || flag("hallLampOn") === true;
     const reducedMotion = Settings.get("reducedMotion");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -2294,7 +2234,7 @@ const Rooms = (() => {
           <line x1="82" y1="266" x2="178" y2="266" stroke="#1a140f" stroke-width="4"/>
           <circle cx="160" cy="250" r="6" fill="#cfd8e0" opacity="0.5"/>
           ${windowBirds("hkwin", { x: 84, y: 236, w: 92, h: 62 }, { count: 2, scale: 0.45, band: [0.1, 0.6] })}
-          ${State.flag("falseKitchen") ? `<rect x="82" y="234" width="96" height="66" fill="#2a1f2e" opacity="0.5"/>` : ""}
+          ${flag("falseKitchen") ? `<rect x="82" y="234" width="96" height="66" fill="#2a1f2e" opacity="0.5"/>` : ""}
           <!-- the kitchen lamp, far off to the left: a slanted shaft, never an oval -->
           <polygon points="96,256 150,242 212,472 58,472" fill="url(#lampglow)" opacity="0.26">
             ${reducedMotion ? "" : `<animate attributeName="opacity" values="0.26;0.18;0.24;0.26" dur="7s" repeatCount="indefinite"/>`}
@@ -2341,9 +2281,9 @@ const Rooms = (() => {
       </g>
       <!-- the original inspection plate, including the live fifth mark -->
       <g id="v_photo">
-        ${inspectionPlate(Investigation.value("hallway"))}
+        ${inspectionPlate(capture?.reading ?? Investigation.value("hallway"))}
       </g>
-      ${State.flag("mirrorBlood") ? `
+      ${flag("mirrorBlood") ? `
       <!-- the wall writes back: STOP, covering a third of the plaster -->
       <g id="v_blood">
         <g filter="url(#mirrorblur)" opacity="0.5">
@@ -2356,9 +2296,9 @@ const Rooms = (() => {
         <ellipse cx="566" cy="330" rx="30" ry="10" fill="#2a130a" opacity="0.7" transform="rotate(10 566 330)"/>
         <path d="M470,426 q30,-8 56,4 q24,12 52,2" stroke="#2a130a" stroke-width="5" fill="none" opacity="0.5"/>
       </g>` : ""}
-      ${State.flag("mirrorMoved") ? `<rect x="660" y="160" width="120" height="196" fill="none" stroke="#5d4f3e" stroke-width="2" stroke-dasharray="5 6" opacity="0.25"/>` : ""}
+      ${flag("mirrorMoved") ? `<rect x="660" y="160" width="120" height="196" fill="none" stroke="#5d4f3e" stroke-width="2" stroke-dasharray="5 6" opacity="0.25"/>` : ""}
       <!-- mirror -->
-      <g id="v_mirror" ${State.flag("mirrorMoved") === 1 ? 'transform="translate(46,-10)"' : State.flag("mirrorMoved") === 2 ? 'transform="translate(-74,-18) rotate(-3 720 256)"' : ""}>
+      <g id="v_mirror" ${flag("mirrorMoved") === 1 ? 'transform="translate(46,-10)"' : flag("mirrorMoved") === 2 ? 'transform="translate(-74,-18) rotate(-3 720 256)"' : ""}>
         <!-- soft wall shadow behind the frame: small and tight, hugging the bottom
              rim so the mirror sits on the wall instead of hanging off it -->
         <ellipse cx="720" cy="346" rx="30" ry="5" fill="#0d0a08" opacity="0.45"/>
@@ -2367,7 +2307,7 @@ const Rooms = (() => {
         <ellipse cx="720" cy="256" rx="64" ry="88" fill="none" stroke="#241a12" stroke-width="16"/>
         <ellipse cx="720" cy="256" rx="64" ry="88" fill="none" stroke="#38251b" stroke-width="10"/>
         <ellipse cx="720" cy="256" rx="58" ry="82" fill="none" stroke="#644431" stroke-width="2.5" opacity="0.6"/>
-        ${State.flag("mirrorShattered") ? `
+        ${flag("mirrorShattered") ? `
         <!-- the hollow behind the glass -->
         <g clip-path="url(#mirrorclip)">
           <ellipse cx="720" cy="256" rx="58" ry="82" fill="#0b0f13"/>
@@ -2407,8 +2347,8 @@ const Rooms = (() => {
           <rect x="662" y="174" width="116" height="164" fill="url(#mirrorreflect)"/>
           <path d="M662,326 L702,204 L730,214 L690,338 Z" fill="url(#mirrorstreak)"/>
           <path d="M700,200 L720,206 L708,330 Z" fill="url(#mirrorstreak)" opacity="0.6"/>
-          ${act2 && !State.flag("mirrorCracked") ? `<text x="720" y="264" text-anchor="middle" font-family="Georgia" font-size="17" fill="#c9bb9b" opacity="0.6" transform="matrix(-1,0,0,1,1440,0)">LOOK AGAIN</text>` : ""}
-          ${State.flag("mirrorCracked") ? `
+          ${act2 && !flag("mirrorCracked") ? `<text x="720" y="264" text-anchor="middle" font-family="Georgia" font-size="17" fill="#c9bb9b" opacity="0.6" transform="matrix(-1,0,0,1,1440,0)">LOOK AGAIN</text>` : ""}
+          ${flag("mirrorCracked") ? `
           <g fill="none" stroke="#0d0e10" stroke-width="2.4" opacity="0.35">
             <path d="M720,256 L695,242 L665,248 L649,229"/>
             <path d="M720,256 L751,273 L769,254 L791,263"/>
@@ -2511,24 +2451,25 @@ const Rooms = (() => {
   /* =====================================================================
      KITCHEN
   ===================================================================== */
-  function svgKitchen() {
-    const act2 = State.flag("act2");
-    const drawerOpen = State.flag("drawerOpen");
-    const boxOpen = State.flag("lockboxOpen");
-    const keyInBox = Puzzles.studyKeyAvailable();
-    const fridgeOpen = State.flag("fridgeOpen");
-    const fridgeMoving = RoomArt.consume("fridge");
-    const tapOn = State.flag("tapOn");
-    const stoveOn = State.flag("stoveOn");
-    const tapOverflow = State.flag("tapOverflow");
-    const wetFloor = State.flag("wetFloor");
-    const tapHouseOff = State.flag("tapHouseOff");
-    const tapFloodFast = State.flag("tapFloodFast");
-    const tapDrained = State.flag("tapDrained");
-    const tapMoist = State.flag("tapMoist");
-    const falseK = State.flag("falseKitchen");
-    const sashOpen = !falseK && State.flag("kitchenSashOpen");
-    const sashMoving = RoomArt.consume("kitchen-sash");
+  function svgKitchen(capture) {
+    const flag = name => !capture && State.flag(name);
+    const act2 = flag("act2");
+    const drawerOpen = flag("drawerOpen");
+    const boxOpen = flag("lockboxOpen");
+    const keyInBox = !capture && Puzzles.studyKeyAvailable();
+    const fridgeOpen = flag("fridgeOpen");
+    const fridgeMoving = !capture && RoomArt.consume("fridge");
+    const tapOn = flag("tapOn");
+    const stoveOn = flag("stoveOn");
+    const tapOverflow = flag("tapOverflow");
+    const wetFloor = flag("wetFloor");
+    const tapHouseOff = flag("tapHouseOff");
+    const tapFloodFast = flag("tapFloodFast");
+    const tapDrained = flag("tapDrained");
+    const tapMoist = flag("tapMoist");
+    const falseK = flag("falseKitchen");
+    const sashOpen = !falseK && flag("kitchenSashOpen");
+    const sashMoving = !capture && RoomArt.consume("kitchen-sash");
     const C = (State.get().counts) || { milk: 3, bread: 1, apples: 4, batteries: 2, code: "3142" };
     const drawerHitH = drawerOpen ? 104 : 56;
     const chairHitX = act2 ? 278 : 214;
@@ -2573,7 +2514,7 @@ const Rooms = (() => {
     <g id="layer-mid">
       <!-- wall clock 8:17 -->
       <!-- the left and right edges are exits handled by the side arrows; no door drawn -->
-      <g id="v_kclock">${falseK ? clockFace(180, 190, 46, 217, 84) : kitchenClock(Investigation.value("kitchen"))}</g>
+      <g id="v_kclock">${falseK ? clockFace(180, 190, 46, 217, 84) : kitchenClock(capture?.reading ?? Investigation.value("kitchen"))}</g>
       <!-- fridge: closed by default, door swings open on click -->
       <g id="v_fridge" data-prop-state="${fridgeOpen ? "open" : "closed"}">
         <ellipse cx="1075" cy="549" rx="96" ry="10" fill="#0d0a08" opacity="0.5"/>
@@ -2590,7 +2531,7 @@ const Rooms = (() => {
           <rect x="1106" y="452" width="36" height="34" rx="3" fill="#8a6a4a" opacity="0.8"/>
           <g id="v_milk">
           ${(() => {
-            const n = C.milk, gone = act2 && State.flag("lockboxOpen");
+            const n = C.milk, gone = act2 && flag("lockboxOpen");
             const sp = n <= 3 ? 42 : (n === 4 ? 33 : 27), w = n <= 3 ? 24 : 18;
             const idxs = [...Array(n).keys()].filter(i => !(gone && i === 1));
             return idxs.map(i => `<g><rect x="${1012 + i * sp}" y="372" width="${w}" height="48" rx="5" fill="#e6e9e4"/><rect x="${1012 + i * sp + (w - 10) / 2}" y="362" width="10" height="14" fill="#e6e9e4"/><rect x="${1012 + i * sp + (w - 10) / 2}" y="360" width="10" height="5" fill="#c9a35f"/></g>`).join("");
@@ -3210,9 +3151,11 @@ const Rooms = (() => {
   /* =====================================================================
      STUDY
   ===================================================================== */
-  function svgStudy() {
-    const lampOn = State.flag("studyLampOn") !== false; // default on
-    const nbOpen = State.flag("notebookOpen");
+  function svgStudy(capture) {
+    const lampOn = !!capture || State.flag("studyLampOn") !== false; // default on
+    const nbOpen = !capture && State.flag("notebookOpen");
+    const satchelPresent = !capture && State.flag("act2") && !State.flag("hasBag");
+    const lensTaken = !capture && State.hasItem("lens");
     const photos = PUZZLE_CONFIG.notebook.photos.map((photo, i) => ({
       ...photo, x: 430 + i * 140, y: [140, 132, 142][i],
     }));
@@ -3268,7 +3211,7 @@ const Rooms = (() => {
         <rect x="404" y="438" width="104" height="30" rx="3" fill="#33261a" stroke="#241a11" stroke-width="2"/>
         <rect x="404" y="476" width="104" height="30" rx="3" fill="#33261a" stroke="#241a11" stroke-width="2"/>
       </g>
-      ${State.flag("act2") && !State.flag("hasBag") ? `
+      ${satchelPresent ? `
       <!-- An inspection kit, pushed into the desk's knee space. -->
       <g id="v_satchel">
         <ellipse cx="618" cy="572" rx="62" ry="8" fill="#0d0a08" opacity="0.4"/>
@@ -3287,7 +3230,7 @@ const Rooms = (() => {
       </g>
       <!-- typewriter -->
       <g id="v_type">
-        ${typewriter(Investigation.value("study"))}
+        ${typewriter(capture?.reading ?? Investigation.value("study"))}
       </g>
       <!-- desk lamp: fixture only; the beam and pool come from the FX light layer -->
       <g id="v_slamp">
@@ -3308,7 +3251,7 @@ const Rooms = (() => {
         <rect x="811" y="376" width="24" height="19" fill="#c9bb9b" transform="rotate(7 823 386)"/>
       </g>
       <!-- a surveyor's lens, forgotten at the edge of the desk -->
-      ${State.hasItem("lens") ? "" : `<g id="v_lens">
+      ${lensTaken ? "" : `<g id="v_lens">
         <ellipse cx="852" cy="404" rx="13" ry="4" fill="#0d0a08" opacity="0.35"/>
         <ellipse cx="852" cy="398" rx="11" ry="11" fill="none" stroke="#8a7148" stroke-width="3"/>
         <ellipse cx="852" cy="398" rx="7.5" ry="7.5" fill="#6a86a8" opacity="0.55"/>
@@ -3327,12 +3270,12 @@ const Rooms = (() => {
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
-      ${hs("type", 690, 322, 140, 88, "A typewriter", "v_type")}
+      ${hs("type", 690, 313, 140, 97, "A typewriter", "v_type")}
       ${hs("oldphoto", 796, 360, 56, 48, "A small framed photo", "v_oldphoto")}
-      ${State.hasItem("lens") ? "" : hs("lens", 830, 382, 44, 34, "A small brass lens", "v_lens")}
+      ${lensTaken ? "" : hs("lens", 830, 382, 44, 34, "A small brass lens", "v_lens")}
       ${hs("swin", 948, 98, 244, 286, "The window", "v_swin")}
       ${hs("drawer1", 396, 430, 120, 84, "Desk drawers", "v_desk")}
-      ${State.flag("act2") && !State.flag("hasBag") ? hs("satchel", 552, 488, 132, 94, "A small satchel under the desk", "v_satchel") : ""}
+      ${satchelPresent ? hs("satchel", 552, 488, 132, 94, "A small satchel under the desk", "v_satchel") : ""}
       ${hs("sback", 0, 160, 60, 400, "Back to the upstairs corridor", "")}
     </g>
     </svg>`;
@@ -3850,6 +3793,39 @@ const Rooms = (() => {
 
   const builders = { frontbedroom: () => bedroomScene(true), westbedroom: () => bedroomScene(false), porch: svgPorch, hallway: svgHallway, kitchen: svgKitchen, study: svgStudy, basement: svgBasement, memory: svgMemory, landing: svgLanding, childroom: svgChildroom, attic: svgAttic, diningroom: svgDining, conservatory: svgConservatory, gallery: svgGallery, bathroom: svgBathroom };
 
+  let frameSequence = 0;
+  function cameraFrame(room, reading) {
+    const template = document.createElement("template");
+    template.innerHTML = builders[room]({ reading });
+    const svg = template.content.firstElementChild;
+    svg.setAttribute("data-recorded-room", room);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.querySelectorAll("#hotspots, [data-roomlabel], animate, animateMotion, animateTransform, set")
+      .forEach(el => el.remove());
+
+    // Isolate SVG references when both frames share the screen.
+    const prefix = `recording-${++frameSequence}-`;
+    const ids = new Map();
+    for (const el of svg.querySelectorAll("[id]")) {
+      const id = prefix + el.id;
+      ids.set(el.id, id);
+      el.id = id;
+    }
+    for (const el of svg.querySelectorAll("*")) {
+      for (const attr of el.attributes) {
+        const value = attr.value;
+        if (value.includes("url(#")) {
+          attr.value = value.replace(/url\(#([^)]+)\)/g, (ref, id) =>
+            ids.has(id) ? `url(#${ids.get(id)})` : ref);
+        } else if (attr.localName === "href" && value.startsWith("#") && ids.has(value.slice(1))) {
+          attr.value = `#${ids.get(value.slice(1))}`;
+        }
+      }
+    }
+    return svg;
+  }
+
   /* ---------- render + wiring ---------- */
   function render() {
     const room = State.get().room;
@@ -4050,5 +4026,5 @@ const Rooms = (() => {
     });
   }
 
-  return { render, goto, suspend, cameraCrop, transitioning: () => moving, _moonState: () => ({ ...moonState }), _moonJump: () => { moonT0 = typeof performance !== "undefined" ? performance.now() : 0; } };
+  return { render, goto, suspend, cameraFrame, transitioning: () => moving, _moonState: () => ({ ...moonState }), _moonJump: () => { moonT0 = typeof performance !== "undefined" ? performance.now() : 0; } };
 })();

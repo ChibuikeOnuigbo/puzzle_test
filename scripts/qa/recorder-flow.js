@@ -5,9 +5,13 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
     await page.keyboard.press("Escape");
     await page.locator(".popup-overlay").last().waitFor({ state: "hidden" });
   };
+  const image = page.locator('[data-view-image="current"]');
+  const currentFrame = image.locator("svg");
+  const referenceFrame = page.locator('[data-view-image="reference"] svg');
+  const description = page.locator(".recorder-description");
+  const fullRoom = "0 0 1280 720";
   const report = async (channel, category) => {
     await page.locator(`[data-channel="${channel}"]`).click();
-    const description = page.locator(".recorder-description");
     const current = await description.textContent();
     await page.locator('[data-frame="reference"]').click();
     assert.notEqual(await description.textContent(), current);
@@ -20,10 +24,38 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await hit(page, "mon2");
   await page.locator("[data-map]").click();
   assert.match(await page.locator(".recorder-map").innerText(), /Basement/);
+  await page.locator("[data-map]").click();
+  assert.equal(await description.isVisible(), false);
   await page.locator('[data-channel="0"]').click();
   await page.selectOption("#recorder-category", "Stamp");
   await page.getByRole("button", { name: "Record anomaly" }).click();
   assert.match(await page.locator("[role=status]").innerText(), /doesn't support/);
+  await page.locator('[data-channel="2"]').click();
+  await page.locator('[data-frame="compare"]').click();
+  assert.equal(await currentFrame.locator("[data-inspection-stamp]").count(), 5);
+  assert.equal(await referenceFrame.locator("[data-inspection-stamp]").count(), 4);
+  assert.match(await currentFrame.locator('[id$="-v_photo"]').getAttribute("id"), /^recording-/);
+  assert.equal(await referenceFrame.locator('[id$="-v_mirror"]').count(), 1);
+  assert.equal(await currentFrame.locator(".hotspot, animate, animateTransform, animateMotion").count(), 0);
+  assert.ok(await page.locator(".recorder-screen").evaluate(screen => {
+    const ids = [...screen.querySelectorAll("[id]")].map(element => element.id);
+    return new Set(ids).size === ids.length;
+  }));
+  await shot(page, "21-recorder-compare");
+  const bounds = await image.boundingBox();
+  await image.click({ position: { x: bounds.width * 545 / 1280, y: bounds.height * 253 / 720 } });
+  const zoomed = await currentFrame.getAttribute("viewBox");
+  assert.notEqual(zoomed, fullRoom);
+  assert.equal(await referenceFrame.getAttribute("viewBox"), zoomed);
+  await shot(page, "21-recorder-detail");
+  await image.press("ArrowRight");
+  assert.notEqual(await currentFrame.getAttribute("viewBox"), zoomed);
+  assert.equal(await currentFrame.getAttribute("viewBox"), await referenceFrame.getAttribute("viewBox"));
+  await page.getByRole("button", { name: "Full room", exact: true }).click();
+  assert.equal(await currentFrame.getAttribute("viewBox"), fullRoom);
+  await page.locator(".recorder-transcript summary").click();
+  assert.match(await description.innerText(), /fifth stamp/);
+  await page.locator(".recorder-transcript summary").click();
   await report(2, "Stamp");
   await shot(page, "21-cam3");
   await dismiss();
@@ -37,9 +69,10 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await roomReady("basement");
 
   await hit(page, "mon1");
-  assert.match(await page.locator(".recorder-description").innerText(), /8:18/);
+  assert.match(await description.textContent(), /8:18/);
+  assert.equal(await currentFrame.locator('[id$="-v_kclock"], [id$="-v_fridge"]').count(), 2);
   await report(1, "Time");
-  assert.match(await page.locator(".recorder-description").innerText(), /8:19/);
+  assert.match(await description.textContent(), /8:19/);
   await shot(page, "21b-cam2-advanced");
   await dismiss();
   await hit(page, "goup");
@@ -57,6 +90,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await roomReady("basement");
 
   await hit(page, "mon3");
+  assert.match(await currentFrame.locator('[id$="-v_type"] text').textContent(), /THE BED HIDES YOU/);
   await report(3, "Writing");
   await shot(page, "21c-cam4-slip");
   await dismiss();

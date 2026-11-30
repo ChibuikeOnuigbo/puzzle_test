@@ -288,7 +288,9 @@ const Popups = (() => {
   let titleCount = 0;
 
   function syncLayers() {
-    stage().inert = stack.length > 0;
+    for (const id of ["stage", "menu", "ending"]) {
+      document.getElementById(id).inert = stack.length > 0;
+    }
     stack.forEach((handle, depth) => {
       const active = depth === stack.length - 1;
       handle.overlay.style.zIndex = BASE_Z + depth * 10;
@@ -648,7 +650,7 @@ const Stage = (() => {
     const st = document.getElementById("stage");
     const s = Math.min(window.innerWidth / GAME_CONFIG.stage.w, window.innerHeight / GAME_CONFIG.stage.h);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
-    st.style.left = "50%"; st.style.top = "50%";
+    st.style.setProperty("--stage-ui", Math.max(s, .8) / s);
   }
   function init() { fit(); window.addEventListener("resize", fit); }
   return { init, fit };

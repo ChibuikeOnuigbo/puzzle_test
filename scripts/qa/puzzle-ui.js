@@ -191,6 +191,7 @@ async function main() {
     assert.match(await page.locator("#objective-text").innerText(), /breaker/);
     await hit(page, "breaker");
     await roomReady("basement");
+    assert.match(await page.locator("#objective-text").innerText(), /Compare the Hallway frames/);
 
     await hit(page, "mon2");
     await page.selectOption("#recorder-category", "Stamp");
@@ -249,6 +250,53 @@ async function main() {
     }));
     await shot(mobile, "06-landscape-keypad");
     await panel.getByRole("button", { name: "Close", exact: true }).tap();
+    await mobile.evaluate(() => {
+      for (const flag of ["act2", "basementUnlocked", "basementPower"]) State.setFlag(flag);
+      State.setRoom("basement");
+      Dialogue.clear();
+      Rooms.render();
+      Game.refreshHUD();
+    });
+    await mobile.locator(roomSpot("mon2")).tap();
+    await panel.getByRole("button", { name: "Compare", exact: true }).tap();
+    const view = panel.locator('[data-view-image="current"]');
+    assert.ok(await panel.evaluate(overlay => {
+      const body = overlay.querySelector(".popup-body").getBoundingClientRect();
+      return [".recorder-image", '[type="submit"]'].every(selector => {
+        const box = overlay.querySelector(selector).getBoundingClientRect();
+        return box.top >= body.top && box.bottom <= body.bottom;
+      });
+    }));
+    await shot(mobile, "07-landscape-recorder");
+    const bounds = await view.boundingBox();
+    await view.tap({ position: { x: bounds.width * 545 / 1280, y: bounds.height * 253 / 720 } });
+    const zoom = (await view.locator("svg").getAttribute("viewBox")).split(" ").map(Number);
+    assert.ok(zoom[2] >= 160 && zoom[2] <= 320);
+    assert.equal(zoom[2] / zoom[3], 16 / 9);
+
+    await mobile.setViewportSize({ width: 390, height: 844 });
+    await panel.getByRole("button", { name: "Full room", exact: true }).tap();
+    await panel.getByRole("button", { name: "Current frame", exact: true }).tap();
+    assert.equal(await view.locator("svg").getAttribute("viewBox"), "0 0 1280 720");
+    assert.ok(await panel.evaluate(overlay => {
+      const body = overlay.querySelector(".popup-body").getBoundingClientRect();
+      return [".recorder-channels", ".recorder-image", '[type="submit"]', "[data-map]"].every(selector => {
+        const box = overlay.querySelector(selector).getBoundingClientRect();
+        return box.top >= body.top && box.bottom <= body.bottom;
+      });
+    }));
+    await shot(mobile, "08-portrait-recorder");
+    await mobile.selectOption("#recorder-category", "Stamp");
+    await panel.getByRole("button", { name: "Record anomaly" }).tap();
+    assert.match(await panel.locator(".recorder-report").innerText(), /Report filed/);
+    await panel.getByRole("button", { name: "Close", exact: true }).tap();
+    const pause = await mobile.locator("#btn-menu").boundingBox();
+    const navigation = await mobile.locator(".nav-arrow:not([hidden])").first().boundingBox();
+    const scene = await mobile.locator("#scene-holder").boundingBox();
+    assert.ok(pause.height >= 44 && pause.y + pause.height < scene.y);
+    assert.ok(navigation.width >= 43.5 && navigation.y + navigation.height < scene.y);
+    await shot(mobile, "09-portrait-room");
+    await mobile.setViewportSize({ width: 844, height: 390 });
     await mobile.locator("#btn-menu").tap();
     await panel.getByRole("button", { name: "Settings", exact: true }).tap();
     await panel.locator("#snext").tap();
@@ -265,11 +313,16 @@ async function main() {
     await panel.getByRole("button", { name: "Erase", exact: true }).tap();
     assert.ok(await mobile.locator("#btn-continue").isDisabled());
     assert.equal(await mobile.locator(".nav-arrow:not([hidden])").count(), 0);
+    await mobile.setViewportSize({ width: 390, height: 844 });
     await mobile.reload();
+    await mobile.locator("#loader").waitFor({ state: "hidden" });
     assert.ok(await mobile.locator("#btn-continue").isDisabled());
+    await shot(mobile, "10-portrait-menu");
+    await mobile.locator("#btn-new").tap();
+    assert.equal(await mobile.locator("#stage").getAttribute("data-room"), "porch");
     await mobile.close();
     assert.deepEqual(errors, []);
-    console.log("PASS: clue-led porch to REMEMBER, focus, feedback, notes across reloads, touch controls, canceled rebinding and save erasure in the test profile.");
+    console.log("PASS: clue-led porch to REMEMBER, focus, feedback, notes across reloads, portrait and landscape touch controls, canceled rebinding and save erasure in the test profile.");
   } finally {
     await browser.close();
   }

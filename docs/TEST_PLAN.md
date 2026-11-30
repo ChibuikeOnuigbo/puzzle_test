@@ -55,7 +55,7 @@ nested popups. Composition, palette, focal points and readability checked per sc
 Run from the checkout over a static server on port 3000. Set `HOUSE17_CHROMIUM=/usr/bin/chromium` if using the cloud image's system browser.
 
 - `npm run check` and `node scripts/qa/jsdom_check2.js` load the app's actual script list. They cover fog, rain scene composition, navigation and inventory plus the authored kitchen flood and room timers.
-- `npm run qa` starts a new run, completes the original puzzles and side route for Entry 17, compares and confirms three cases, recovers from the deleted room, and reaches REMEMBER and the six-discovery epilogue. The final assertion checks the ending and epilogue text. The harness also captures the portrait rotate screen.
+- `npm run qa` starts a new run, completes the original puzzles and side route for Entry 17, compares and confirms three cases, recovers from the deleted room, and reaches REMEMBER and the six-discovery epilogue. The final assertion checks the ending and epilogue text. The harness also captures the portrait main menu.
 - `node scripts/qa/investigation.js` starts from a powered basement checkpoint. It verifies a wrong report, camera map and all channels, the advancing clock across a reload, actual object confirmations, pursuit and cover, archive substitution, the missing doorway on resume, wrong and right knocks, Spare Bedroom evidence retention, the pixel reel resume, both endings and the invalid-room fallback.
 - `node scripts/qa/room-audit.js` measures 23 drawn apertures across 19 registered locations. It tests window and refrigerator motion, a dropped frame, a cabinet crack across refresh, both bedroom puzzles, repeated routing, and keyboard and pointer pulses. The same harness solves a two-relay route in the simulation and verifies that a wall stops movement and pulses.
 - `npm run puzzles:check` verifies the 1,176 stored cases and their unique solutions against regeneration.
@@ -95,3 +95,9 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 - `HOUSE17_CHROMIUM=/usr/bin/chromium HOUSE17_QA_LOW_MOTION=1 npm run qa` reached the secret epilogue from the porch with zero captured errors. It used the service stair on the return to the Dining Archive.
 - `npm run check` passed 35 assertions. `node scripts/qa/jsdom_check2.js` passed 66.
 - A Chromium touch probe filed the correct slip and confirmed the chapter clock recorded time at 844 × 390. The archive tray, restored dining sideboard, sea view, routing slip on the reel case, and mobile close-up were rendered or captured under `artifacts/sky-archive-qa/`.
+
+### Room footage and scaling
+
+- The recorder walkthrough checks full room art, separate reference and current SVGs, the Hallway stamp count, and synchronized zoom and keyboard pan. It opens the transcript on request and files each anomaly through the usual report and field confirmation.
+- `npm run qa:puzzles` checks whether the camera and report controls fit at 844 × 390, then rotates to 390 × 844, files a report by touch, and starts the game from the portrait menu. Captures are in `artifacts/puzzle-ui/`.
+- The stills under `artifacts/recorder-visuals/` cover Porch, Hallway, Kitchen, Study, Dining Room, and the Archive. The DOM checks cover older dining saves with the retired cleanup flags.

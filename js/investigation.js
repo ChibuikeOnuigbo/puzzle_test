@@ -1,7 +1,7 @@
 /* The basement recorder compares a held reference with the physical house. */
 const Investigation = (() => {
   const feeds = [
-    { room: "porch", time: "6:52 PM", reference: "Wind lifts the survey slip at the threshold. The porch light is off, although its reflection is on." },
+    { room: "porch", time: "6:52 PM", reference: "The porch light reaches the top step. The door and both windows are still." },
     {
       room: "kitchen", time: "7:46 PM", target: "kclock", object: "kitchen clock", after: "hallway",
       category: "Time", baseline: 17, changes: [18, 19],
@@ -98,104 +98,205 @@ const Investigation = (() => {
       `Inspect the ${feed.object} in ${ROOM_CONFIG[feed.room].name.toLowerCase()}.`,
     ];
     return [
-      "Open the basement recorder to compare a live view with the held reference.",
-      `Choose Camera 0${feeds.indexOf(feed) + 1} · ${ROOM_CONFIG[feed.room].name.slice(4)}. Look at both frames.`,
+      "Open the basement recorder and use Compare to show both frames.",
+      `Choose Camera 0${feeds.indexOf(feed) + 1} · ${ROOM_CONFIG[feed.room].name.slice(4)}. Select a spot in either frame to look closer.`,
       `File a ${feed.category.toLowerCase()} anomaly on that channel, then follow the lead to the real object.`,
     ];
   }
 
   function openMonitor(index) {
     const shell = document.createElement("div");
+    const { w, h } = GAME_CONFIG.stage;
+    const fullView = [0, 0, w, h];
+    const frames = [["current", "Current frame"], ["reference", "Reference frame"]];
+    const compared = new Set();
+    const captures = new Map();
     let current = index;
-    let reference = false;
-    let feedback = "";
+    let mode = "current";
+    let view = fullView;
     let map = false;
     let category = "";
-    const compared = new Set();
-    function paint() {
+    shell.innerHTML = `
+      <div class="recorder-channels" role="group" aria-label="Camera channels">
+        ${feeds.map((channel, i) => `<button type="button" class="btn small" data-channel="${i}">
+          <span aria-hidden="true">0${i + 1}</span>${ROOM_CONFIG[channel.room].name.slice(4)}
+        </button>`).join("")}
+      </div>
+      <div class="recorder-layout">
+        <div class="recorder-viewer">
+          <div class="recorder-modes" role="group" aria-label="Frame view">
+            ${[...frames, ["compare", "Compare"]].map(([id, label]) =>
+              `<button type="button" class="btn small" data-frame="${id}">${label}</button>`).join("")}
+          </div>
+          <div class="recorder-screen">
+            ${frames.map(([id, label]) => `<figure data-recording="${id}">
+              <figcaption>${label}</figcaption>
+              <button type="button" class="recorder-image" data-view-image="${id}" aria-describedby="recorder-zoom-instructions">
+              </button>
+            </figure>`).join("")}
+          </div>
+          <p id="recorder-zoom-instructions">Select a spot to zoom. Use arrow keys to pan.</p>
+          <button type="button" class="btn small" data-full-room>Full room</button>
+        </div>
+        <aside class="recorder-side" aria-label="Observation log">
+          <p class="recorder-time"></p>
+          <div class="recorder-report"></div>
+          <p class="recorder-feedback" role="status"></p>
+          <details class="recorder-transcript">
+            <summary>Frame transcript</summary>
+            <div class="recorder-description"></div>
+          </details>
+          <button type="button" class="btn small" data-map aria-expanded="false" aria-controls="recorder-map">Camera map</button>
+          <div id="recorder-map" class="recorder-map" hidden>
+            <b>Ground floor</b> · Porch ↔ Hallway ↔ Kitchen<br>
+            <b>Upstairs</b> · Hallway ↑ Upstairs corridor → Study<br>
+            <b>Below</b> · Hallway ↓ Basement recorder
+          </div>
+        </aside>
+      </div>`;
+
+    const screen = shell.querySelector(".recorder-screen");
+    const report = shell.querySelector(".recorder-report");
+    const feedback = shell.querySelector("[role=status]");
+    const resetView = shell.querySelector("[data-full-room]");
+
+    function applyView() {
+      const detail = view !== fullView;
+      resetView.disabled = !detail;
+      screen.classList.toggle("is-zoomed", detail);
+      for (const [id, label] of frames) {
+        const button = screen.querySelector(`[data-view-image="${id}"]`);
+        button.setAttribute("aria-label", (detail ? "Pan " : "Zoom ") + label.toLowerCase());
+        button.firstElementChild?.setAttribute("viewBox", view.join(" "));
+      }
+    }
+
+    function focusAt(x, y, frameWidth) {
+      // Keep a close-up legible when each image takes half a phone screen.
+      const width = Math.max(w / 8, Math.min(w / 4, Math.floor(frameWidth)));
+      const height = width * h / w;
+      view = [
+        Math.round(Math.max(0, Math.min(w - width, x - width / 2))),
+        Math.round(Math.max(0, Math.min(h - height, y - height / 2))),
+        width, height,
+      ];
+      applyView();
+    }
+
+    function drawFrames() {
+      const feed = feeds[current];
+      screen.classList.toggle("comparing", mode === "compare");
+      shell.querySelectorAll("[data-frame]").forEach(btn =>
+        btn.setAttribute("aria-pressed", btn.dataset.frame === mode)
+      );
+      const transcript = shell.querySelector(".recorder-description");
+      transcript.replaceChildren();
+      for (const [id, label] of frames) {
+        const figure = screen.querySelector(`[data-recording="${id}"]`);
+        figure.hidden = mode !== "compare" && mode !== id;
+        if (figure.hidden) continue;
+        const reference = id === "reference";
+        const reading = value(feed.room, reference);
+        const key = [feed.room, id, reading].join("|");
+        if (!captures.has(key)) captures.set(key, Rooms.cameraFrame(feed.room, reading));
+        figure.querySelector("button").replaceChildren(captures.get(key));
+
+        const line = document.createElement("p");
+        const text = !feed.target ? feed.reference
+          : reference || !active(feed) ? feed.baselineText : feed.changedText(reading);
+        line.textContent = mode === "compare" ? label + " — " + text : text;
+        transcript.appendChild(line);
+      }
+      applyView();
+    }
+
+    function drawReport() {
       const feed = feeds[current];
       const status = progress(feed.room);
-      const baseline = reference || !active(feed);
-      const text = feed.target
-        ? baseline ? feed.baselineText : feed.changedText(value(feed.room))
-        : feed.reference;
-      shell.innerHTML = `
-        <div class="recorder-head"><span>SERVICE RECORDER · NOV 14</span><b>Recorded ${feed.time}</b></div>
-        <div class="recorder-channels" aria-label="Camera channels">
-          ${feeds.map((channel, i) => `<button type="button" class="btn small" data-channel="${i}" aria-pressed="${i === current}">0${i + 1} · ${ROOM_CONFIG[channel.room].name.slice(4)}${state().checked.includes(channel.room) ? " ✓" : ""}</button>`).join("")}
-        </div>
-        <div class="recorder-screen">${Rooms.cameraCrop(feed.room, reference)}</div>
-        <p class="recorder-description">${text}</p>
-        <div class="recorder-channels">
-          <button class="btn small" data-frame="current" aria-pressed="${!reference}">Current frame</button>
-          <button class="btn small" data-frame="reference" aria-pressed="${reference}">Reference frame</button>
-          <button class="btn small" data-map aria-expanded="${map}">Camera map</button>
-        </div>
-        ${map ? '<div class="recorder-map"><b>Ground floor</b> · Porch ↔ Hallway ↔ Kitchen<br><b>Upstairs</b> · Hallway ↑ Upstairs corridor → Study<br><b>Below</b> · Hallway ↓ Basement recorder</div>' : ""}
-        <div class="recorder-report">
-          ${status === "confirmed" ? "<p>Evidence confirmed in the field.</p>"
-            : status === "reported" ? `<p>Report filed. ${feed.lead}</p>`
-            : `<form><label for="recorder-category">What changed?</label>
-              <select id="recorder-category" required><option value="">Choose a category</option>${categories.map(option => `<option${category === option ? " selected" : ""}>${option}</option>`).join("")}</select>
-              <button class="btn small primary" type="submit">Record anomaly</button></form>`}
-          <p role="status">${feedback}</p>
-        </div>`;
+      report.innerHTML = status === "confirmed" ? "<p>Evidence confirmed in the field.</p>"
+        : status === "reported" ? `<p tabindex="-1">Report filed. ${feed.lead}</p>`
+        : `<form><label for="recorder-category">What changed?</label>
+          <select id="recorder-category" required><option value="">Select category</option>${categories.map(option => `<option${category === option ? " selected" : ""}>${option}</option>`).join("")}</select>
+          <button class="btn small primary" type="submit">Record anomaly</button></form>`;
     }
-    function markChecked() {
-      const room = feeds[current].room;
-      if (state().checked.includes(room)) return;
-      state().checked.push(room);
-      State.save();
+
+    function selectChannel() {
+      const feed = feeds[current];
+      if (!state().checked.includes(feed.room)) {
+        state().checked.push(feed.room);
+        State.save();
+      }
+      shell.querySelectorAll("[data-channel]").forEach((btn, i) => btn.setAttribute("aria-pressed", i === current));
+      shell.querySelector(".recorder-time").textContent = "Reference · " + feed.time;
+      drawFrames();
+      drawReport();
     }
+
     shell.addEventListener("click", event => {
       const btn = event.target.closest("button");
       if (!btn) return;
       if (btn.hasAttribute("data-channel")) {
         current = Number(btn.dataset.channel);
-        reference = false;
-        feedback = "";
+        mode = "current";
+        view = fullView;
         category = "";
-        markChecked();
+        feedback.textContent = "";
+        selectChannel();
       } else if (btn.dataset.frame) {
-        reference = btn.dataset.frame === "reference";
-        if (reference) compared.add(feeds[current].room);
-        feedback = "";
+        mode = btn.dataset.frame;
+        if (mode !== "current") compared.add(feeds[current].room);
+        feedback.textContent = "";
+        drawFrames();
+      } else if (btn.hasAttribute("data-full-room")) {
+        view = fullView;
+        applyView();
+        shell.querySelector(`[data-frame="${mode}"]`).focus({ preventScroll: true });
+      } else if (btn.dataset.viewImage) {
+        const [x, y, width, height] = view;
+        const bounds = btn.firstElementChild.getBoundingClientRect();
+        const nx = event.detail ? (event.clientX - bounds.left) / bounds.width : .5;
+        const ny = event.detail ? (event.clientY - bounds.top) / bounds.height : .5;
+        focusAt(x + nx * width, y + ny * height, bounds.width);
       } else if (btn.hasAttribute("data-map")) {
         map = !map;
-      } else return;
-      paint();
-      shell.querySelector(btn.hasAttribute("data-channel") ? `[data-channel="${current}"]`
-        : btn.dataset.frame ? `[data-frame="${btn.dataset.frame}"]` : "[data-map]").focus();
-    });
-    shell.addEventListener("change", event => {
-      if (event.target.id === "recorder-category") {
-        category = event.target.value;
-        feedback = "";
-        shell.querySelector("[role=status]").textContent = "";
+        btn.setAttribute("aria-expanded", map);
+        shell.querySelector(".recorder-map").hidden = !map;
       }
     });
-    shell.addEventListener("submit", event => {
+    screen.addEventListener("keydown", event => {
+      const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const step = steps[event.key];
+      if (!step || !event.target.matches("[data-view-image]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const [x, y, width, height] = view;
+      const frameWidth = event.target.firstElementChild.getBoundingClientRect().width;
+      focusAt(x + width * (.5 + step[0] * .4), y + height * (.5 + step[1] * .4), frameWidth);
+    });
+    report.addEventListener("change", event => {
+      category = event.target.value;
+      feedback.textContent = "";
+    });
+    report.addEventListener("submit", event => {
       event.preventDefault();
       const feed = feeds[current];
-      category = shell.querySelector("select").value;
       if (active(feed) && !compared.has(feed.room)) {
-        feedback = "Open the reference frame before filing a report.";
+        feedback.textContent = "Open the reference frame before filing a report.";
       } else if (active(feed) && !progress(feed.room) && category === feed.category) {
         state().cases[feed.room] = "reported";
         State.save();
         AudioM.discover();
-        feedback = "Report saved to your notes.";
-        reference = false;
+        feedback.textContent = "";
+        drawFrames();
+        drawReport();
+        report.querySelector("p").focus();
         Game.refreshHUD();
       } else {
         AudioM.error();
-        feedback = "The comparison doesn't support that report. Switch frames and check again.";
+        feedback.textContent = "The comparison doesn't support that report. Switch frames and check again.";
       }
-      paint();
-      (shell.querySelector("select") || shell.querySelector("[data-frame=current]")).focus();
     });
-    markChecked();
-    paint();
+    selectChannel();
     const title = "BASEMENT RECORDER";
     Popups.open({ title, className: "recorder-panel", bodyEl: shell, ...Game.puzzleGuide({ title, hints }) });
   }

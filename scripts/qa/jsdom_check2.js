@@ -78,7 +78,8 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("State.setFlag('hallLampOn', false); Rooms.render()");
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(60);
   check("dining: no edge door visual", ev("document.querySelectorAll('#v_dback').length") === 0);
-  check("dining: feast + spoilt + garbage rendered", q("#v_feast") && q("#v_spoilt") && q("#v_garbage"));
+  check("dining: feast and empty fifth setting", q("#v_feast") && q("#v_dtable") && q("#v_smallchair"));
+  check("dining: retired props and hotspots are absent", !q("#v_spoilt, #v_garbage, [data-hs=spoilt], [data-hs=garbage]"));
   check("dining: no oval window glow", ev("document.querySelectorAll('#v_dwin ellipse').length") === 0);
   ev("State.setRoom('study'); Rooms.render()"); await wait(60);
   check("study: no edge door visual, hotspot remains", ev("document.querySelectorAll('#v_sback').length===0 && !!document.querySelector('.hotspot[data-hs=sback]')"));
@@ -146,14 +147,10 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   await wait(2020); // ~40s
   check("40s: house put stove out", ev("State.flag('stoveOn')===false && State.flag('stoveHouseOff')===true"));
 
-  // --- dining tidy ---
-  ev("State.setFlag('diningTidied',false); Rooms.goto('diningroom', null)"); await wait(40);
-  check("dining mess present pre-tidy", q("#v_spoilt") && q("#v_garbage"));
-  await wait(950); // ~18s
-  check("18s: house removed mess", ev("State.flag('diningTidied')===true"));
-  ev("Rooms.render()");
-  check("spoilt + garbage removed from scene", ev("document.querySelectorAll('#v_spoilt,#v_garbage').length===0"));
-  check("feast still present", q("#v_feast"));
+  // Old saves can still carry the retired cleanup flags.
+  ev("State.setFlag('diningTidied',true); State.setFlag('diningCatchup',true); Rooms.goto('diningroom', null)"); await wait(40);
+  check("dining: old cleanup flags do not hide the table", q("#v_feast") && q("#v_dtable"));
+  check("dining: old cleanup flags do not play obsolete dialogue", !ev("document.querySelector('#dialogue-text').textContent.includes('rubbish bags')"));
 
   // --- conservatory: new room + persistent flies + manual torch ---
   ev("State.setRoom('conservatory'); Rooms.render()"); await wait(60);
@@ -163,7 +160,7 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("Settings.set('reducedMotion', false)");   // flies rest under reduced motion
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(80);
   const fliesN = ev("document.querySelectorAll('#fx-flies .fx-fly').length");
-  check("dining: a large fly population", fliesN >= 150);
+  check("dining: a modest fly population", fliesN >= 27 && fliesN <= 49);
   ev("State.setFlag('hallLampOn', !State.flag('hallLampOn')); Rooms.render()"); await wait(40);
   check("dining: flies persist through a re-render", ev("document.querySelectorAll('#fx-flies .fx-fly').length") === fliesN);
   ev("State.addItem('torch'); State.setFlag('torchOn', false); State.setRoom('attic'); Rooms.render()"); await wait(40);

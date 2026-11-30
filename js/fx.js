@@ -126,15 +126,11 @@ const FX = (() => {
     ],
   };
 
-  /* Flies are everywhere the house is, small and loyal. The dining room
-     rots, so it keeps three hundred and more of them to itself; every other
-     room keeps its own smaller cloud. Each population is persistent: it is
-     built once per room per session, so switching a light on or off (which
-     re-renders the room) never makes the flies blink out and back in. */
+  /* Fly populations persist as rooms render again. */
   const FLY_ROOMS = { hallway: 0.85, kitchen: 0.9, diningroom: 1.0, attic: 0.7, basement: 0.75, study: 0.5, childroom: 0.4, porch: 0.3, conservatory: 0.55, gallery: 0.5, bathroom: 0.3,
     servicepassage: 1, frontbedroom: .52, westbedroom: .45 };
   const FLY_COUNTS = {
-    diningroom: [150, 190], kitchen: [70, 95], attic: [55, 80], basement: [50, 75],
+    diningroom: [32, 44], kitchen: [70, 95], attic: [55, 80], basement: [50, 75],
     hallway: [40, 64], study: [30, 46], conservatory: [30, 46], childroom: [24, 36], porch: [18, 28], gallery: [24, 36], bathroom: [16, 26],
     servicepassage: [22, 34], frontbedroom: [8, 14], westbedroom: [8, 14],
   };
@@ -146,20 +142,15 @@ const FX = (() => {
     if (flyRoll[room] == null) {
       const r = Math.random();
       flyRoll[room] = room === "diningroom"
-        ? rnd(1.0, 1.25)                       // the rot is always here, in quantity
+        ? rnd(.85, 1.1)
         : r < 0.25 ? rnd(0.08, 0.25) : r < 0.6 ? rnd(0.35, 0.7) : rnd(0.9, 1.4);
     }
     return flyRoll[room];
   }
 
-  /* places flies actually want to be: garbage, spoilt food, open wounds of light */
   const FLY_ATTRACTORS = {
     servicepassage: [{ x: 496, y: 470 }],
-    diningroom: [
-      { x: 228, y: 608, when: () => !State.flag("diningTidied") },  // the plate gone bad
-      { x: 955, y: 596, when: () => !State.flag("diningTidied") },  // the rubbish bags
-      { x: 484, y: 610 },                                            // the laid feast
-    ],
+    diningroom: [{ x: 490, y: 603 }],
     bathroom: [
       { x: 660, y: 450 },    // the warm still water
     ],
@@ -263,7 +254,7 @@ const FX = (() => {
       if (State.flag("mirrorShattered") || State.flag("mirrorCracked")) specs.push({ x: 720, y: 256 });
       if (State.flag("mirrorBlood")) specs.push({ x: 460, y: 300 });
     }
-    (FLY_ATTRACTORS[room] || []).forEach(a => { if (!a.when || a.when()) specs.push({ x: a.x, y: a.y }); });
+    specs.push(...(FLY_ATTRACTORS[room] || []));
     if (!specs.length) specs.push({ x: 640, y: 200 });
     const base = (FLY_COUNTS[room] || [20, 30]);
     const count = Math.max(4, Math.round((base[0] + rnd(0, base[1] - base[0])) * flyMultiplier(room)));
@@ -283,14 +274,10 @@ const FX = (() => {
   function spawnFlies(room) {
     if (!AnimReg.on("roomFlies")) { flies = []; return; }
     const group = svgEl.querySelector("#fx-flies");
-    // a room's flies are built once and kept; only the dining room rebuilds
-    // when its mess is tidied away, since the flies lose their shrine.
-    const sig = room === "diningroom" ? !!State.flag("diningTidied") : 0;
-    if (!flyStore[room] || flyStore[room].sig !== sig) {
-      const present = flyStore[room]?.present ?? Math.random() < (FLY_ROOMS[room] || 0);
-      flyStore[room] = { sig, present, data: present ? buildFlyState(room) : [] };
+    if (!flyStore[room]) {
+      flyStore[room] = Math.random() < (FLY_ROOMS[room] || 0) ? buildFlyState(room) : [];
     }
-    const data = flyStore[room].data;
+    const data = flyStore[room];
     flies = data.map(f => {
       const el = mk("circle", { class: "fx-fly", cx: f.x, cy: f.y, r: f.r, fill: "#0c0a08", opacity: 0.55 }, group);
       el.style.animationDuration = rnd(0.35, 0.95).toFixed(2) + "s";

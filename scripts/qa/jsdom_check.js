@@ -58,10 +58,10 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   check("porch fog keeps mid screen clear", ev("Math.max(...Fog._blobs().filter(b => b.y > 330 && b.y < 520).map(b => b.o), 0)") <= 0.03);
   check("porch floor fog capped at 0.2", ev("Math.max(...Fog._blobs().filter(b => b.y > 560).map(b => b.o), 0)") <= 0.2001);
 
-  // --- persistent flies: >300 in the dining room, surviving re-renders ---
+  // --- persistent flies across dining room renders ---
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(80);
   const flyN = ev("document.querySelectorAll('#fx-flies .fx-fly').length");
-  check("dining room keeps a big fly population", flyN >= 150);
+  check("dining room keeps a modest fly population", flyN >= 27 && flyN <= 49);
   check("fly populations are rolled per room, some scarce some swarming", ev(`(() => { const rs = ["hallway","kitchen","study","attic","basement","childroom","porch","conservatory","gallery"]; const m = rs.map(r => FX._flyMult(r)); return Math.max(...m) / Math.min(...m) >= 2; })()`));
   ev("Rooms.render()"); await wait(30);
   check("flies persist across a re-render", ev("document.querySelectorAll('#fx-flies .fx-fly').length") === flyN);

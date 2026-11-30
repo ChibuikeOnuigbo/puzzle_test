@@ -471,19 +471,6 @@ const HouseTricks = (() => {
       ]);
       return;
     }
-    /* the dining room tidied its mess while the player was elsewhere */
-    if (room === "diningroom") {
-      if (State.flag("diningCatchup")) {
-        State.setFlag("diningCatchup", false);
-        State.addAware(2);
-        Dialogue.say([
-          "The rubbish bags and the spoiled plate are gone. I was only gone a moment. The house has been cleaning while I was away.",
-          "It left the feast and took the rot. I am not sure whether that is hospitality or a warning.",
-        ]);
-        return;
-      }
-      if (!State.flag("diningTidied")) armDiningTimer();
-    }
     /* the house shut the closet while the player was elsewhere */
     if (room === "landing" && State.flag("closetAutoClosed")) {
       State.setFlag("closetAutoClosed", false);
@@ -515,7 +502,6 @@ const HouseTricks = (() => {
     disarmStoveTimer();
     disarmClosetTimer();
     stopAtticTimers();
-    clearTimeout(diningT);
   }
   function resumeTimers() {
     resetTimers();
@@ -524,7 +510,6 @@ const HouseTricks = (() => {
     else if (State.flag("wetFloor") || State.flag("tapMoist")) armEvapTimers();
     if (State.flag("stoveOn")) armStoveTimer();
     if (State.flag("closetOpen")) armClosetTimer();
-    if (!State.flag("diningTidied") && State.get().room === "diningroom") armDiningTimer();
     if (State.get().room === "attic" && !State.flag("atticTruth")) startAtticTimers();
   }
   return { onEnter, resetTimers, resumeTimers };
@@ -533,7 +518,7 @@ const HouseTricks = (() => {
 /* ---------------- room hotspot actions ---------------- */
 /* ---------- shared horror helpers ---------- */
 let tapT0 = null, tapT1 = null, tapT2 = null, tapT2b = null, tapT3 = null, tapT3b = null, tapT4 = null, tapT5 = null;
-let stoveT = null, diningT = null, atticT1 = null, atticT2 = null, closetT = null;
+let stoveT = null, atticT1 = null, atticT2 = null, closetT = null;
 
 const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 function numword(n) { return NUMWORDS[n] || String(n); }
@@ -671,27 +656,6 @@ function armStoveTimer() {
 }
 function disarmStoveTimer() { clearTimeout(stoveT); }
 
-/* the dining room mess: the house is listening, and after a while it tidies */
-function armDiningTimer() {
-  clearTimeout(diningT);
-  diningT = setTimeout(() => {
-    if (State.flag("diningTidied")) return;
-    State.setFlag("diningTidied");
-    State.addAware(2);
-    if (State.get().room === "diningroom") {
-      AudioM.whisperTone();
-      Rooms.render();
-      Dialogue.say([
-        "The rubbish bags and the spoiled plate are gone. Between one blink and the next. No one carried them. They are simply no longer here.",
-        "The house heard me notice them. It has tidied away the parts it is ashamed of, and left the feast exactly as it was.",
-        "The flies do not know what to do with themselves now. I understand the feeling.",
-      ]);
-    } else {
-      State.setFlag("diningCatchup", true);
-    }
-  }, 18000);
-}
-
 /* the house is live: leave the linen closet open and it will quietly shut it */
 function armClosetTimer() {
   clearTimeout(closetT);
@@ -764,7 +728,7 @@ const RoomActions = {
       Puzzles.paperPopup("A NOTE, HANDWRITTEN", `
         <p style="font-style:italic;font-size:17px;line-height:2">
         “Study. Red notebook. <u>Nothing else.</u><br>
-        Don't stay after dark. Don't answer anything.<br>
+        Leave the survey drawings where you find them.<br>
         The key is where the light doesn't reach.<br>
         M.”</p>
         <p class="small-note">The paper is new. The handwriting is shaking.</p>`);
@@ -987,8 +951,8 @@ const RoomActions = {
         ];
       } else if (!State.flag("visitedDining")) {
         msg = [
-          "A dining room. A long table laid with care, and eleven years of dust lying on the care.",
-          "Five chairs. One has been pulled out without leaving a mark on the floor.",
+          "A long table set for dinner. The floor is dusty, but the plates are clean.",
+          "Four chairs for five places. Someone laid out the fifth setting without a plate.",
         ];
       }
       State.setFlag("visitedDining");
@@ -1284,7 +1248,7 @@ const RoomActions = {
         "The table is laid for five. Four plates. The fifth place has a mat, a fork, a cup, and no plate. Everything after the fourth setting looks like it was copied from the wrong shelf.",
         "Nobody has touched this table in eleven years, and nobody has cleared it either. Some dinners refuse to end.",
         "Four plates, five settings. The copies never agree on what was in the room.",
-        "And the meal itself is a study in contradictions. A roast still steaming at one end, and at the other, a plate gone green and wrong. The house keeps some things and lets others rot, and I do not know which is worse.",
+        "Steam still rises from the roast. There is no dust on the tablecloth, even where nobody has set a plate.",
       ]));
     },
     feast() {
@@ -1293,24 +1257,6 @@ const RoomActions = {
         "This dinner is impossible. The roast is warm. I can see the heat in the air above it. Nothing in this house should still be warm.",
         "The house kept the feast at the temperature recorded on the sheet. It lets the mistakes cool.",
       ]));
-    },
-    spoilt() {
-      if (State.flag("diningTidied")) { Dialogue.say("Gone. The house took it while I was not looking. There is nothing there now but a clean plate."); return; }
-      Dialogue.say(Dialogue.pick("spoilt", [
-        "A plate of food gone bad. Green and gray, fuzzed over, collapsed into itself. Whatever this was, the house did not care to keep it.",
-        "The flies are thickest here. They know exactly which plate is theirs. The house has left this one to rot on purpose, I think. A little decay, for contrast.",
-        "Spoiled food, and flies keeping patient watch over it. In a house where a roast stays hot for eleven years, this plate was allowed to die. Why this one?",
-      ]));
-      State.addAware(1);
-    },
-    garbage() {
-      if (State.flag("diningTidied")) { Dialogue.say("Gone. The bags, the smell, the flies, all of it. The house tidies what it is ashamed of."); return; }
-      Dialogue.say(Dialogue.pick("garbage", [
-        "Rubbish bags, tied at the neck, left in the corner. The flies come and go like it is a shrine. Whatever is in there, they consider it important.",
-        "Two black bags. They bulge with something soft, and they are not as old as the rest of this room. Someone has been throwing things away. Recently.",
-        "The house keeps a feast fresh and a plate rotting and a corner full of rubbish, all in the same room. It is either a very good host or a very bad one.",
-      ]));
-      State.addAware(1);
     },
     dcake() {
       if (State.flag("act2")) {
@@ -2090,6 +2036,7 @@ const RoomActions = {
     breaker() {
       if (!State.flag("basementPower")) {
         State.setFlag("basementPower");
+        Game.refreshHUD();
         AudioM.flicker();
         setTimeout(() => AudioM.unlock(), 250);
         Rooms.goto("basement", [
