@@ -526,13 +526,20 @@ const Dialogue = (() => {
     refreshKeycap();
     next();
   }
+  function scheduleNext(delay) {
+    hideTimer = setTimeout(() => {
+      // Keep a scrollable line open until the player chooses Next.
+      if (txt().scrollHeight <= txt().clientHeight) next();
+    }, delay);
+  }
   function next() {
     clearTimeout(hideTimer);
     if (!queue.length) { hide(); return; }
     full = queue.shift(); idx = 0; typing = true;
     box().classList.remove("hidden");
     txt().textContent = "";
-    if (Settings.get("reducedMotion")) { txt().textContent = full; typing = false; hideTimer = setTimeout(() => next(), Math.max(1700, full.length * 34)); return; }
+    txt().scrollTop = 0;
+    if (Settings.get("reducedMotion")) { txt().textContent = full; typing = false; scheduleNext(Math.max(1700, full.length * 34)); return; }
     step();
   }
   function step() {
@@ -542,7 +549,7 @@ const Dialogue = (() => {
       timer = setTimeout(step, GAME_CONFIG.typewriterMs);
     } else {
       typing = false;
-      hideTimer = setTimeout(() => next(), Math.max(1500, full.length * 30));
+      scheduleNext(Math.max(1500, full.length * 30));
     }
   }
   /* advance right now: completes the typewriter and moves to the next line
@@ -564,7 +571,7 @@ const Dialogue = (() => {
     if (advancing) return;           // consume: one advance per pointer event
     advancing = true;
     setTimeout(() => { advancing = false; }, 120);
-    if (typing) { clearTimeout(timer); txt().textContent = full; typing = false; hideTimer = setTimeout(() => next(), Math.max(1400, full.length * 26)); }
+    if (typing) { clearTimeout(timer); txt().textContent = full; typing = false; scheduleNext(Math.max(1400, full.length * 26)); }
     else { clearTimeout(hideTimer); next(); }
   }
   function hide() { box().classList.add("hidden"); }
@@ -572,7 +579,7 @@ const Dialogue = (() => {
   function initEvents() {
     box().addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if (e.target === keycap() || Popups.count()) return;
+      if (e.target === keycap() || Popups.count() || (e.target === txt() && txt().scrollHeight > txt().clientHeight)) return;
       skipOrAdvance(false);
     });
     const k = keycap();
@@ -651,6 +658,7 @@ const Stage = (() => {
     const s = Math.min(window.innerWidth / GAME_CONFIG.stage.w, window.innerHeight / GAME_CONFIG.stage.h);
     st.style.transform = `translate(-50%,-50%) scale(${s})`;
     st.style.setProperty("--stage-ui", Math.max(s, .8) / s);
+    st.style.setProperty("--stage-viewport-height", window.innerHeight / s + "px");
   }
   function init() { fit(); window.addEventListener("resize", fit); }
   return { init, fit };

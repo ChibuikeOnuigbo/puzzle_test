@@ -3833,11 +3833,13 @@ const Rooms = (() => {
     const stage = document.getElementById("stage");
     const previousRoom = stage.dataset.room;
     const focused = holder.contains(document.activeElement) && document.activeElement.dataset.hs;
+    if (previousRoom !== room && stage.classList.contains("room-zoomed")) setRoomZoom(false);
     stage.dataset.room = room;
     stage.setAttribute("aria-label", ROOM_CONFIG[room].name);
     holder.inert = false;
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
+    wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
       (next || stage).focus({ preventScroll: true });
@@ -3861,6 +3863,82 @@ const Rooms = (() => {
       fire: room === "kitchen" && !!State.flag("stoveOn"),
     });
     if (AudioM.dripLoop) AudioM.dripLoop(room === "kitchen" && !!State.flag("tapOverflow"));
+  }
+
+  function setRoomZoom(zoomed) {
+    const stage = document.getElementById("stage");
+    const view = document.getElementById("scene-view");
+    stage.classList.toggle("room-zoomed", zoomed);
+    view.scrollLeft = zoomed ? (view.scrollWidth - view.clientWidth) / 2 : 0;
+    view.scrollTop = zoomed ? (view.scrollHeight - view.clientHeight) / 2 : 0;
+    view.tabIndex = zoomed ? 0 : -1;
+    if (zoomed) view.setAttribute("aria-describedby", "room-zoom-guide");
+    else view.removeAttribute("aria-describedby");
+    document.getElementById("btn-room-zoom").textContent = zoomed ? "Full room" : "Zoom room";
+    document.getElementById("room-zoom-guide").hidden = !zoomed;
+  }
+
+  function nearbyHotspot(holder, x, y) {
+    const visible = holder.parentElement.getBoundingClientRect();
+    const matches = [];
+    for (const spot of holder.querySelectorAll(".hotspot[data-target]")) {
+      const rect = spot.getBoundingClientRect();
+      if (!rect.width || !rect.height || rect.left >= visible.right || rect.right <= visible.left
+        || rect.top >= visible.bottom || rect.bottom <= visible.top) continue;
+      const dx = Math.max(0, rect.left - x, x - rect.right);
+      const dy = Math.max(0, rect.top - y, y - rect.bottom);
+      const distance = Math.hypot(dx, dy);
+      // Measure in screen pixels so the allowance follows the displayed object size.
+      if (distance > 0 && distance <= 12
+        && dx <= Math.max(0, (44 - rect.width) / 2)
+        && dy <= Math.max(0, (44 - rect.height) / 2)) {
+        matches.push({ spot, distance });
+      }
+    }
+    const [first, second] = matches.sort((a, b) => a.distance - b.distance);
+    if (first && (!second || second.distance - first.distance >= 4)) return first.spot;
+  }
+
+  let roomInputBound = false;
+  function wireRoomInput(holder) {
+    if (roomInputBound) return;
+    roomInputBound = true;
+    const view = holder.parentElement;
+    const stage = document.getElementById("stage");
+    const button = document.getElementById("btn-room-zoom");
+    const zoomActive = () => stage.classList.contains("room-zoomed");
+    button.addEventListener("click", () => {
+      if (moving || Popups.count()) return;
+      const zooming = !zoomActive();
+      setRoomZoom(zooming);
+      if (zooming) view.focus({ preventScroll: true });
+    });
+    view.addEventListener("keydown", event => {
+      if (zoomActive() && event.key.startsWith("Arrow")) event.stopPropagation();
+    });
+    window.addEventListener("resize", () => {
+      if (zoomActive() && !button.getClientRects().length) setRoomZoom(false);
+    });
+
+    // Let the browser finish the tap. A native pan or pinch cancels the click.
+    let tap = null;
+    view.addEventListener("pointerdown", event => {
+      tap = event.pointerType === "touch" && event.isPrimary
+        ? { x: event.clientX, y: event.clientY, scene: holder.firstElementChild } : null;
+    });
+    view.addEventListener("pointercancel", () => { tap = null; });
+    view.addEventListener("click", event => {
+      const start = tap;
+      tap = null;
+      if (!start || event.detail === 0 || start.scene !== holder.firstElementChild
+        || moving || Popups.count() || holder.inert || event.target.closest(".hotspot")) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
+      const spot = nearbyHotspot(holder, start.x, start.y);
+      if (!spot) return;
+      event.stopPropagation();
+      spot.focus({ preventScroll: true });
+      spot.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }, true);
   }
 
   /* edge arrows: shown only when that direction is a real, currently
@@ -3961,7 +4039,8 @@ const Rooms = (() => {
     paraBound = true;
     const stage = document.getElementById("stage");
     stage.addEventListener("pointermove", (e) => {
-      if (Settings.get("reducedMotion") || !Settings.get("parallax") || !animOn("parallax") || Popups.count()) return;
+      if (e.pointerType === "touch" || stage.classList.contains("room-zoomed") || !holder.contains(e.target)
+        || Settings.get("reducedMotion") || !Settings.get("parallax") || !animOn("parallax") || Popups.count()) return;
       const r = stage.getBoundingClientRect();
       const nx = (e.clientX - r.left) / r.width - 0.5;
       const ny = (e.clientY - r.top) / r.height - 0.5;
@@ -3981,6 +4060,7 @@ const Rooms = (() => {
   function suspend() {
     cancelFade();
     moving = false;
+    if (document.getElementById("stage").classList.contains("room-zoomed")) setRoomZoom(false);
     document.getElementById("scene-holder").inert = true;
     document.getElementById("nav-left").hidden = true;
     document.getElementById("nav-right").hidden = true;

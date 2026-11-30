@@ -7,7 +7,7 @@
 - The timing receipt records visible foreground time and pauses with the menu. It includes foreground idle time. First-time player timing and graphics performance on low-end phones still need measurement.
 - A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
-- Portrait shows the full room with navigation and inventory outside the scene. Small in-room objects still have smaller hit areas in portrait. The recorder magnifies details in either orientation.
+- Portrait shows the full room with navigation and inventory outside the scene. Closely spaced objects can still require a closer look with **Zoom room**, especially at 320 pixels wide.
 
 ## Original notes
 

@@ -37,7 +37,9 @@
 
   <!-- fixed 1280x720 logical stage, scaled to fit -->
   <div id="stage" tabindex="-1" aria-label="House 17">
-    <div id="scene-holder"></div>
+    <div id="scene-view" role="region" aria-label="Room view" tabindex="-1">
+      <div id="scene-holder"></div>
+    </div>
     <button id="nav-left" class="nav-arrow" aria-label="Go left" hidden>&#8249;</button>
     <button id="nav-right" class="nav-arrow" aria-label="Go right" hidden>&#8250;</button>
 
@@ -49,6 +51,10 @@
         <button class="hud-btn" id="btn-inventory" title="Inventory" data-label="Inventory" aria-label="Inventory" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
         <button class="hud-btn" id="btn-hint" title="Hints" data-label="Hints" aria-label="Hints">?</button>
         <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+      </div>
+      <div id="room-view-tools">
+        <button type="button" class="btn small" id="btn-room-zoom" aria-controls="scene-view">Zoom room</button>
+        <span id="room-zoom-guide" hidden>Swipe or use arrow keys to pan.</span>
       </div>
       <div id="hud-bottom" class="hidden">
         <div id="hand-slot" class="hidden" data-label="In hand"></div>

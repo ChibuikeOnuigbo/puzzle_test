@@ -2,6 +2,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const { mkdirSync } = require("node:fs");
+const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright-core");
 const { recorderFlow, knock, runReel } = require("./recorder-flow");
 
@@ -10,6 +11,42 @@ const out = "artifacts/puzzle-ui";
 const active = ".popup-overlay:not(.closing):not([inert])";
 const roomSpot = id => `#scene-holder .hotspot[data-hs="${id}"]`;
 const words = ["zero", "one", "two", "three", "four", "five", "six"];
+
+async function kitchenCombination(page, inspect, dismiss) {
+  await inspect("list");
+  const order = await page.locator(active).locator(".shopping-list li").allTextContents();
+  assert.equal(new Set(order).size, 4);
+  await dismiss();
+  await inspect("fridge");
+  const sources = {
+    milk: ["milk", "#v_milk > g"],
+    bread: ["bread", '#v_bread > path[fill="#b98d54"]'],
+    apples: ["bowl", "#v_bowl > circle"],
+    batteries: ["drawer", '#v_drawer > rect[fill="#b8b0a0"]'],
+  };
+  const found = new Map();
+  for (const item of order) {
+    const [object, art] = sources[item];
+    await inspect(object);
+    const line = await page.locator("#dialogue-text").innerText();
+    const count = words.indexOf(line.match(/\b(one|two|three|four|five|six)\b/i)[0].toLowerCase());
+    assert.equal(await page.locator(art).count(), count, item + " art should agree with the clue");
+    found.set(item, count);
+  }
+  return order.map(item => found.get(item)).join("");
+}
+
+async function swipe(session, start, dx, dy) {
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+  for (const step of [.08, .21, .38, .54, .71, .88, 1]) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: Math.round(start.x + dx * step), y: Math.round(start.y + dy * step) }],
+    });
+    await delay(20);
+  }
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
 
 async function main() {
   mkdirSync(out, { recursive: true });
@@ -87,27 +124,7 @@ async function main() {
     await travel("godown", "hallway");
     await travel("gokitchen", "kitchen");
 
-    await hit(page, "list");
-    const order = await popup.locator(".shopping-list li").allTextContents();
-    assert.equal(new Set(order).size, 4);
-    await close();
-    await hit(page, "fridge");
-    const sources = {
-      milk: ["milk", "#v_milk > g"],
-      bread: ["bread", '#v_bread > path[fill="#b98d54"]'],
-      apples: ["bowl", "#v_bowl > circle"],
-      batteries: ["drawer", '#v_drawer > rect[fill="#b8b0a0"]'],
-    };
-    const found = new Map();
-    for (const item of order) {
-      const [object, art] = sources[item];
-      await hit(page, object);
-      const line = await page.locator("#dialogue-text").innerText();
-      const count = words.indexOf(line.match(/\b(one|two|three|four|five|six)\b/i)[0].toLowerCase());
-      assert.equal(await page.locator(art).count(), count, item + " art should agree with the clue");
-      found.set(item, count);
-    }
-    const combination = order.map(item => found.get(item)).join("");
+    const combination = await kitchenCombination(page, id => hit(page, id), close);
 
     await hit(page, "lockbox");
     await page.keyboard.press("1");
@@ -320,9 +337,132 @@ async function main() {
     await shot(mobile, "10-portrait-menu");
     await mobile.locator("#btn-new").tap();
     assert.equal(await mobile.locator("#stage").getAttribute("data-room"), "porch");
+    const tap = id => mobile.locator(roomSpot(id)).tap();
+    const closeTouch = async () => {
+      await panel.getByRole("button", { name: "Close", exact: true }).tap();
+      await panel.waitFor({ state: "hidden" });
+    };
+    const roomTouch = name => mobile.waitForFunction(room =>
+      document.getElementById("stage").dataset.room === room
+      && !document.getElementById("fader").classList.contains("on"), name);
+    const roomView = mobile.locator("#scene-view");
+    const zoomRoom = mobile.locator("#btn-room-zoom");
+    const getPan = () => roomView.evaluate(viewport => [viewport.scrollLeft, viewport.scrollTop]);
+
+    await tap("note");
+    assert.match(await panel.innerText(), /where the light doesn't reach/);
+    await closeTouch();
+    const pot = await mobile.locator(roomSpot("pot2")).boundingBox();
+    const nearPot = [pot.x + pot.width + 7, pot.y + pot.height / 2];
+    assert.equal(await mobile.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".hotspot"), nearPot), false);
+    await mobile.mouse.click(...nearPot);
+    assert.equal(await mobile.evaluate(() => State.hasItem("houseKey")), false);
+    await mobile.touchscreen.tap(nearPot[0] + 15, nearPot[1]);
+    assert.equal(await mobile.evaluate(() => State.hasItem("houseKey")), false);
+    await mobile.touchscreen.tap(...nearPot);
+    assert.equal(await mobile.evaluate(() => State.hasItem("houseKey")), true);
+
+    const fullScene = await roomView.boundingBox();
+    await zoomRoom.tap();
+    assert.equal(await zoomRoom.innerText(), "Full room");
+    assert.ok((await roomView.boundingBox()).height > fullScene.height + 60);
+    const enlargedPot = await mobile.locator(roomSpot("pot2")).boundingBox();
+    assert.ok(Math.abs(enlargedPot.width / pot.width - 2) < .01);
+    await shot(mobile, "11-portrait-porch-zoom");
+
+    const initialPan = await getPan();
+    const door = await mobile.locator(roomSpot("door")).boundingBox();
+    const finger = { x: Math.round(door.x + door.width / 2), y: Math.round(door.y + door.height / 2) };
+    const touch = await mobile.context().newCDPSession(mobile);
+    await swipe(touch, finger, -120, 0);
+    await mobile.waitForFunction(left => document.getElementById("scene-view").scrollLeft > left + 100, initialPan[0]);
+    assert.equal(await mobile.evaluate(() => State.get().room), "porch");
+    assert.equal(await mobile.evaluate(() => State.hasItem("houseKey")), true);
+
+    // Recenter before using the door. Its hotspot is still usable at double size.
+    await zoomRoom.tap();
+    await zoomRoom.tap();
+    await tap("door");
+    await roomTouch("hallway");
+    assert.equal(await zoomRoom.innerText(), "Zoom room");
+    assert.deepEqual(await getPan(), [0, 0]);
+    await mobile.locator("#nav-left").tap();
+    await roomTouch("kitchen");
+
+    const touchCombination = await kitchenCombination(mobile, tap, closeTouch);
+    await zoomRoom.tap();
+    const priorPan = await getPan();
+    await roomView.press("ArrowRight");
+    await mobile.waitForFunction(left => document.getElementById("scene-view").scrollLeft > left, priorPan[0]);
+    assert.equal(await mobile.evaluate(() => State.get().room), "kitchen");
+    await tap("lockbox");
+    for (const digit of touchCombination) await panel.locator(`[data-k="${digit}"]`).tap();
+    await panel.getByRole("button", { name: "Submit code" }).tap();
+    await mobile.locator("#v_skey").waitFor({ state: "attached" });
+    assert.equal(await zoomRoom.innerText(), "Full room");
+    assert.ok((await getPan())[0] > 0, "a prop redraw should preserve the close-up");
+    await tap("lockbox");
+    assert.equal(await mobile.evaluate(() => State.hasItem("studyKey")), true);
+    await shot(mobile, "12-portrait-kitchen-zoom");
+    await mobile.setViewportSize({ width: 844, height: 390 });
+    assert.equal(await zoomRoom.isVisible(), false);
+    await mobile.waitForFunction(() => !document.getElementById("stage").classList.contains("room-zoomed"));
+    assert.deepEqual(await getPan(), [0, 0]);
+    await mobile.setViewportSize({ width: 390, height: 844 });
+
+    await mobile.locator("#nav-right").tap();
+    await roomTouch("hallway");
+    await mobile.locator("#nav-right").tap();
+    await roomTouch("landing");
+    await tap("gostudy");
+    await tap("gostudy");
+    await roomTouch("study");
+    await zoomRoom.tap();
+    await tap("oldphoto");
+    assert.match(await panel.innerText(), /THE FIRST INSPECTION PRINT/);
+    assert.equal(await mobile.evaluate(() => State.hasItem("lens")), false);
+    await closeTouch();
+    await tap("lens");
+    assert.equal(await mobile.evaluate(() => State.hasItem("lens")), true);
+    assert.equal(await zoomRoom.innerText(), "Full room");
     await mobile.close();
+
+    const narrow = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    narrow.on("pageerror", error => errors.push(error.message));
+    await narrow.goto(url);
+    await narrow.locator("#loader").waitFor({ state: "hidden" });
+    await narrow.evaluate(() => {
+      Settings.set("reducedMotion", true);
+      Settings.set("textSize", 1.3);
+      Settings.set("fog", false);
+      Game.newGame();
+      State.setRoom("study");
+      State.setFlag("hasBag");
+      Rooms.render();
+      Game.refreshHUD();
+    });
+    await narrow.locator("#btn-room-zoom").tap();
+    await narrow.evaluate(() => Dialogue.say([
+      "The inspection copy shows four stamps along the bottom of the plate. I can make out the pressure marks where each stamp struck the paper. The extra mark sits on the glass with no impression underneath. It only looks like part of the first survey.",
+      "The fifth stamp came later.",
+    ]));
+    const dialogue = narrow.locator("#dialogue-text");
+    const nextLine = narrow.locator("#dialogue-key");
+    const area = await dialogue.boundingBox();
+    const nextRect = await nextLine.boundingBox();
+    assert.ok(nextRect.y + nextRect.height <= 568, "the next-line key should fit above the screen edge");
+    assert.ok(await dialogue.evaluate(text => text.scrollHeight > text.clientHeight));
+    const narrowTouch = await narrow.context().newCDPSession(narrow);
+    await swipe(narrowTouch, { x: Math.round(area.x + area.width / 2), y: Math.round(area.y + area.height * .8) }, 0, -74);
+    await narrow.waitForFunction(() => document.getElementById("dialogue-text").scrollTop > 0);
+    assert.match(await dialogue.innerText(), /four stamps/);
+    await shot(narrow, "13-small-portrait-dialogue");
+    await nextLine.tap();
+    assert.equal(await dialogue.innerText(), "The fifth stamp came later.");
+    assert.equal(await dialogue.evaluate(text => text.scrollTop), 0);
+    await narrow.close();
     assert.deepEqual(errors, []);
-    console.log("PASS: clue-led porch to REMEMBER, focus, feedback, notes across reloads, portrait and landscape touch controls, canceled rebinding and save erasure in the test profile.");
+    console.log("PASS: clue-led porch to REMEMBER, focus, feedback, notes across reloads, portrait taps and room panning, landscape touch controls, canceled rebinding and save erasure in the test profile.");
   } finally {
     await browser.close();
   }

@@ -6,7 +6,7 @@ HOUSE 17 is a browser point-and-click horror mystery with **19 playable location
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
 - Power the basement to enter the Projection Booth. Its optional Signal Test has original 2.5D corridors, two relays and light-pulse combat. Use WASD to move, the arrow keys or a pointer drag to turn, E to tune nearby and Space to pulse. It also has on-screen controls.
-- Click or tap objects, or use Tab and Enter. Esc closes a popup. H opens hints, I opens inventory, and P pauses.
+- Click or tap objects, or use Tab and Enter. In portrait, use **Zoom room** and swipe to look closer. Esc closes a popup. H opens hints, I opens inventory, and P pauses.
 - The current investigation reaches both endings. The expanded campaign has a calculated 3–5 hour target that requires more authored chapters and a first-time playtest. [Story and pacing model](docs/STORY_BIBLE.md)
 
 ## Run locally

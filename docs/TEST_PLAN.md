@@ -101,3 +101,6 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 - The recorder walkthrough checks full room art, separate reference and current SVGs, the Hallway stamp count, and synchronized zoom and keyboard pan. It opens the transcript on request and files each anomaly through the usual report and field confirmation.
 - `npm run qa:puzzles` checks whether the camera and report controls fit at 844 × 390, then rotates to 390 × 844, files a report by touch, and starts the game from the portrait menu. Captures are in `artifacts/puzzle-ui/`.
 - The stills under `artifacts/recorder-visuals/` cover Porch, Hallway, Kitchen, Study, Dining Room, and the Archive. The DOM checks cover older dining saves with the retired cleanup flags.
+
+- The portrait walkthrough tests a near-miss key pickup, a swipe that starts on the door, keyboard panning, and zoom reset across travel and rotation. It solves the kitchen lockbox from the visible counts using touch and selects the photo and lens separately in the Study.
+- It checks that a long dialogue line scrolls at 320 × 568 with large text and leaves the next-line button on screen.

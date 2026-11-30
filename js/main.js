@@ -609,7 +609,7 @@ const Game = (() => {
     Popups.open({
       title: "HOW TO PLAY",
       bodyHTML: `
-        <p><b style="color:var(--amber)">Look.</b> Move your cursor around a scene. Anything that matters will answer to it.</p>
+        <p><b style="color:var(--amber)">Look.</b> Move your cursor around a scene. Anything that matters will answer to it. On a phone in portrait, use <b>Zoom room</b> and swipe to look closer.</p>
         <p><b style="color:var(--amber)">Click.</b> Inspect, open, count, read. On a keyboard, Tab selects room objects and Enter inspects them.</p>
         <p><b style="color:var(--amber)">Connect.</b> Every code, symbol and rhythm you need is somewhere in the house, usually pretending to be ordinary.</p>
         <p><b style="color:var(--amber)">Stuck?</b> The <b>?</b> button offers three tiers of hints, from a nudge to nearly-the-answer.</p>
