@@ -20,7 +20,7 @@ The notebook does not explain the crime. It records procedure in the cramped sho
 
 - It can replace an arrangement with a recorded version when an anchor survives. The anchor can be an image, a line on a plan, or a sound in the tape. Copies keep distinctive errors in trim, alignment, time, or weather.
 - A recorder comparison detects a change. A physical inspection determines what was altered. The recorder can report a fifth stamp the same way it reports a minute-hand change. The unglazed plate reveals that only four stamps ever soaked into the paper.
-- When a room loses its route, its contents stay on file. The Dining Archive holds the plans, outline and objects until the player identifies the right file. The tape's knock opens the filing seam, and the window tracings settle which side of the seam the bedroom belongs on.
+- When a room loses its route, its contents stay on file. The Dining Archive holds the plans, outline and objects until the player identifies the right file. Window tracings link the bed to the missing doorway. The return signal calls the room back through the upstairs wallpaper.
 - The faults in the replay follow light and recent movement. Their outlines borrow the jointed shapes of a damaged impression. Cover below the bed keeps the path out of the recorder's view. The projector's optional Signal Test lets the inspector clear the faults with light pulses on a duplicate frame. The original record stays available to a player who leaves the test.
 - The West Bedroom repeats its wrong destination until the inspector resolves the three statements on the front rail. Both rooms stay attached to the latest checked floor plan in Mission Notes. The normal route downstairs is always usable.
 - An alteration that leaves two compatible scenes should leave physical clues in each. The 8:18 frame matters because its street number survives on a whole strip, in the vacuum of silence just after the time the house refuses to leave.
@@ -53,7 +53,7 @@ The West register puts five strips next to their clock errors. Four will correct
 
 ### 5. The Room That Goes Missing
 
-In the Spare Bedroom, architectural drawings show the clearance under the bed. One plan gains a red line through the door. In the moment that line closes, the handle gives way to a narrow light seam. The fault moves when the inspector tests the room, with a pause at the footboard, where the sightline is low enough to find cover. The knock can open the inner seam once the fault has left. The furniture returns in trays and numbered archive boxes, and the Dining Room is missing the feast.
+In the Spare Bedroom, architectural drawings show the clearance under the bed. One plan gains a red line through the door. In the moment that line closes, the handle gives way to a narrow light seam. The fault moves when the inspector tests the room, with a pause at the footboard, where the sightline is low enough to find cover. The inspector can slip through the seam once the fault has left. The Dining Room is missing the feast. Its new shelves hold numbered archive boxes and trays.
 
 The routing tray accepts three traces from the house's inconsistent skies. Dawn matches the table. Rain matches the bed. The sea matches a jug whose tag has the same broken reflection. The bed file links the missing furniture to the doorway. The player then uses the known knock at the wallpaper on the upstairs corridor. A complete reprise lets the player walk through the restored room and confirm it against the report inside the sideboard.
 

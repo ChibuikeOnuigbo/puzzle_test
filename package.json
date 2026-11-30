@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npx serve -l 3000 .",
     "qa": "node scripts/qa/shoot.js",
+    "qa:puzzles": "node scripts/qa/puzzle-ui.js",
     "check": "node scripts/qa/jsdom_check.js",
     "render": "node scripts/qa/render.mjs",
     "puzzles:generate": "node scripts/gen/logic-database.js",

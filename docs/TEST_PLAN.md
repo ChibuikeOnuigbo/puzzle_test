@@ -1,19 +1,26 @@
 # TEST PLAN & RESULTS
 
-All tests below were **actually executed** with Playwright (chromium, headless) against a
-local server. Harnesses live in `scripts/qa/`. Screenshots in `artifacts/visual-qa/`.
+Browser tests use Chromium through Playwright against a local server. Harnesses live in `scripts/qa/`. The DOM and puzzle library checks also run from the checkout.
+
+## Clue-led playtest and UI checks
+
+- `npm run qa:puzzles` follows the route from the porch to REMEMBER. It derives the kitchen combination from the displayed list and inspected counts, sorts the Study evidence by time, and reads the sealed-door time and knock pattern from the tape. It tries wrong answers and cancels a pending keypad entry before retrying.
+- The same run keeps a partly entered combination through a trip to Mission Notes, checks that keyboard focus stays in the active popup, and verifies that inspecting a clue makes it available after Continue. It uses an 844 × 390 touch viewport with enlarged text to check that the prompt, feedback and keypad stay visible together. Settings tests cancel a pending key rebind and erase a test profile.
+- The investigation and annex tests derive unique matches for the archive tags and the three projection frames. The bedroom audit derives the sole liar from the three visible statements and the test strip from the printed clock errors. Fixtures cover wrong choices, save recovery and both endings.
+- A separate Chromium check compared the four rendered item counts for each of the 144 possible kitchen combinations.
+- Screenshots and logs for the clue-led pass are in `artifacts/puzzle-ui/`.
 
 ## Automated: full playthrough (`shoot.js`) — PASSING, 0 console/page errors
 - menu → settings (page 1, page 2) → new game
 - porch: note popup, wrong pot, correct pot (key), doormat secret, enter house
 - hallway: photo popup, clock secret, locked study feedback
 - kitchen: list, all four counting objects, drawer open, teacup secret,
-  lockbox wrong code (1111) then correct (3142), take study key
+  lockbox wrong code then the correct per-visit combination, take study key
 - study: unlock, all three photos, tape (with knock audio), dated-photo secret,
   notebook dial wrong→correct (☀★☾), act-2 transition
 - hallway act 2 (changed photo, keyhole), basement dark → breaker → monitors,
   CAM 03/CAM 05, keypad 817, knock ●●━, Splice Room, ending (REMEMBER)
-- verified: 5/5 discoveries triggers the secret epilogue
+- all six discoveries trigger the secret epilogue
 - mobile viewport (390×844) menu renders
 
 ## Automated: bug hunter (`break.js`) — PASSING, 0 errors

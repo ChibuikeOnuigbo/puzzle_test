@@ -2,7 +2,7 @@
 
 You are a property inspector sent to recover a red notebook from a vacant house. All four inspection plates agree on one address. At 8:17 PM, a fifth stamp appears outside the frame.
 
-HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes has the floor plan and evidence. Progress saves in the browser.
+HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
 - Power the basement to enter the Projection Booth. Its optional Signal Test has original 2.5D corridors, two relays and light-pulse combat. Use WASD to move, the arrow keys or a pointer drag to turn, E to tune nearby and Space to pulse. It also has on-screen controls.
@@ -39,6 +39,7 @@ npm run check
 node scripts/qa/jsdom_check2.js
 npm run puzzles:check
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa
+HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa:puzzles
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/annex.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/room-audit.js

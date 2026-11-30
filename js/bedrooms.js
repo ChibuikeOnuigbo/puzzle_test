@@ -66,7 +66,12 @@ const Bedrooms = (() => {
         <td>${Math.abs(rate)} min ${rate > 0 ? "fast" : "slow"}</td>
         <td><button class="btn small" type="button" data-test-strip="${strip}" aria-label="Mark strip ${strip} as the test">Test</button></td></tr>`).join("")}</tbody></table>
       <p role="status"></p>`;
-    const handle = Popups.open({ title: "THE VACANCY REGISTER", bodyEl: body, className: "witness-panel" });
+    const title = "THE VACANCY REGISTER";
+    const handle = Popups.open({ title, bodyEl: body, className: "witness-panel", ...Game.puzzleGuide({ title, hints: [
+      "The printed time includes that clock’s error. Work out the actual time for each strip.",
+      "Subtract the error from a fast clock. Add the error to a slow clock.",
+      "Mark the strip whose corrected time is after 8:16 PM. Corrected times equal to the cutoff would still count as inspection time.",
+    ] }) });
     body.addEventListener("click", event => {
       const strip = event.target.closest("[data-test-strip]")?.dataset.testStrip;
       if (!strip || State.flag("vacancyRegister")) return;
@@ -114,7 +119,13 @@ const Bedrooms = (() => {
       Rooms.render();
       Puzzles.paperPopup("THE WEST DOORWAY", "<p>Behind the forged plate, the plan shows the west room in its proper place. There is a thumbprint in the dust where someone tried to pull the whole wall away.</p><p class='dim'>Go to the Back Landing and open the west door again.</p>");
     });
-    const handle = Popups.open({ title: "THE THREE WITNESSES", bodyEl: body, className: "witness-panel" });
+    const title = "THE THREE WITNESSES";
+    const guide = existing ? {} : Game.puzzleGuide({ title, hints: [
+      "The plaque fixes the number of false statements at one.",
+      "Pick a possible liar. Treat the other two statements as true and see whether all three claims agree with that arrangement.",
+      "Repeat the check for each plate. Only one choice makes its own claim false and both other claims true.",
+    ] });
+    const handle = Popups.open({ title, bodyEl: body, className: "witness-panel", ...guide });
   }
 
   function frontFromLanding() {
@@ -175,5 +186,5 @@ const Bedrooms = (() => {
         : State.flag("vacancyRegisterSeen") ? "<p>Correct the five clock readings to identify the strip made after 8:16 PM.</p>" : ""}</section>`;
   }
 
-  return { actions, art, frontFromLanding, westFromGallery, onTravel, journal, caseFile };
+  return { actions, art, frontFromLanding, westFromGallery, onTravel, journal };
 })();

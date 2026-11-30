@@ -3,159 +3,306 @@
 
 /* ---------------- close-up puzzle popups ---------------- */
 const Puzzles = (() => {
+  const enteredStatus = '<p class="puzzle-feedback" role="status"></p>';
+  const timeLabel = minute => "8:" + String(minute).padStart(2, "0");
+  const tapeTime = timeLabel(Number(PUZZLE_CONFIG.keypad817.code.slice(1)));
+  const pattern = PUZZLE_CONFIG.knock.pattern;
+  const playBeat = beat => beat === "short" ? AudioM.knockShort() : AudioM.knockLong();
+  const beatMark = beat => beat === "short" ? "●" : "━";
 
-  /* generic keypad */
-  function keypad({ title, prompt, code, onSolve, maxLen }) {
-    maxLen = maxLen || code.length;
-    let entry = "", feedbackTimer;
-    let accepted = false;
-    const el = document.createElement("div");
-    el.innerHTML = `
-      <p class="dim" style="text-align:center;margin-bottom:10px">${prompt}</p>
-      <div class="kdisplay" id="kd">&nbsp;</div>
-      <div class="keypad">
-        ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="kbtn" data-k="${n}">${n}</button>`).join("")}
-        <button class="kbtn" data-k="C">C</button>
-        <button class="kbtn" data-k="0">0</button>
-        <button class="kbtn" data-k="OK">✓</button>
-      </div>`;
-    const kd = () => el.querySelector("#kd");
-    const paint = () => { kd().textContent = entry.length ? entry : "\u00A0"; kd().classList.remove("err", "ok"); };
-    el.querySelectorAll(".kbtn").forEach(b => b.addEventListener("click", () => {
-      if (accepted || Popups.top() !== handle) return;
-      clearTimeout(feedbackTimer);
-      const k = b.dataset.k;
-      AudioM.click();
-      if (k === "C") { entry = ""; paint(); return; }
-      if (k === "OK") {
-        if (entry === code) {
-          accepted = true;
-          kd().classList.add("ok"); AudioM.unlock();
-          feedbackTimer = setTimeout(() => {
-            if (Popups.top() !== handle) { accepted = false; paint(); return; }
-            Popups.close(handle);
-            onSolve();
-          }, 450);
-        } else {
-          kd().classList.add("err"); AudioM.error();
-          entry = ""; // reset immediately; red display clears on next input
-          Dialogue.say(Dialogue.pick("kp_fail", [
-            "Nothing. The mechanism doesn't even hesitate.",
-            "Wrong. The house seems almost disappointed.",
-            "No. But the numbers are in this house somewhere. I am sure of that.",
-            "Not that. Guessing feels rude in here.",
-          ]));
-          feedbackTimer = setTimeout(paint, 550);
-        }
-        return;
-      }
-      if (entry.length < maxLen) { entry += k; kd().classList.remove("err", "ok"); kd().textContent = entry; }
-    }));
-    const handle = Popups.open({ title, bodyEl: el, onClose() { clearTimeout(feedbackTimer); } });
-    return handle;
+  function writeClue(id) {
+    if (!State.flag("clue_" + id)) State.setFlag("clue_" + id);
   }
 
-  /* symbol dial lock for the notebook */
-  const SYMBOLS = {
-    sun:  `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="#c9a35f"/>${[...Array(8)].map((_,i)=>`<line x1="${20+Math.cos(i*Math.PI/4)*12}" y1="${20+Math.sin(i*Math.PI/4)*12}" x2="${20+Math.cos(i*Math.PI/4)*17}" y2="${20+Math.sin(i*Math.PI/4)*17}" stroke="#c9a35f" stroke-width="2.6"/>`).join("")}</svg>`,
-    star: `<svg viewBox="0 0 40 40"><path d="M20,4 L24,15 L36,15 L26,22 L30,34 L20,26 L10,34 L14,22 L4,15 L16,15 Z" fill="#c9a35f"/></svg>`,
-    moon: `<svg viewBox="0 0 40 40"><path d="M27,4 A15,15 0 1,0 27,36 A12,12 0 1,1 27,4 Z" fill="#c9a35f"/></svg>`,
-  };
-  const ORDER = ["sun", "star", "moon"];
+  function countClue(id) {
+    if (!State.flag("falseKitchen")) writeClue(id);
+  }
+
+  function studyKeyAvailable() {
+    return State.flag("lockboxOpen") && !State.hasItem("studyKey") && !State.flag("studyUnlocked") && !State.flag("tookStudyKey");
+  }
+
+  function journal() {
+    const groups = [];
+    if (State.flag("clue_porch")) {
+      groups.push('<h4>Porch note</h4><p>“The key is where the light doesn’t reach.”</p>');
+    }
+    const order = PUZZLE_CONFIG.lockbox.order;
+    const list = State.flag("sawList");
+    const counts = order.filter(id => State.flag("clue_" + id));
+    if (list || counts.length) {
+      const labels = { milk: "Milk bottles", bread: "Loaves", apples: "Apples", batteries: "Batteries" };
+      groups.push(`<h4>Kitchen inventory</h4>
+        ${list ? `<p>Shopping list order · ${order.map(id => labels[id]).join(" → ")}</p>` : ""}
+        <ul class="notebook-list">${counts.map(id => `<li><strong>${labels[id]}</strong> ${State.get().counts[id]}</li>`).join("")}</ul>`);
+    }
+    const photos = PUZZLE_CONFIG.notebook.photos.filter(photo => State.flag("clue_" + photo.id));
+    if (photos.length) {
+      groups.push(`<h4>Study photographs · ${photos.length}/3</h4><ul class="notebook-list">${photos.map(photo =>
+        `<li>${photo.subject} · <strong>${timeLabel(photo.minute)}</strong> · ${photo.symbol}</li>`).join("")}</ul>`);
+    }
+    if (State.flag("tapePlayed")) {
+      groups.push(`<h4>Study tape</h4><p>Tape 04 is marked <strong>${tapeTime}</strong>. Return signal · <strong>${pattern.join(", ")}</strong>.</p>`);
+    } else if (State.flag("clue_gclock")) {
+      groups.push(`<h4>Hallway clock</h4><p>The hands are stopped at <strong>${tapeTime}</strong>.</p>`);
+    }
+    return groups.length ? `<section class="investigation-journal"><h3>Clues collected</h3>${groups.join("")}</section>` : "";
+  }
+
+  function keypad({ title, prompt, code, onSolve, hints }) {
+    let entry = "", timer;
+    let accepted = false;
+    let rejected = false;
+    const length = code.length;
+    const el = document.createElement("div");
+    el.className = "keypad-lock";
+    el.innerHTML = `
+      <p class="puzzle-prompt">${prompt}</p>
+      <div class="kdisplay" id="kd" aria-live="polite" aria-label="Entered digits">&nbsp;</div>
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="kbtn" data-k="${n}">${n}</button>`).join("")}
+        <button type="button" class="kbtn" data-k="C" aria-label="Clear digits">C</button>
+        <button type="button" class="kbtn" data-k="0">0</button>
+        <button type="button" class="kbtn" data-k="OK" aria-label="Submit code">✓</button>
+      </div>${enteredStatus}`;
+    const display = el.querySelector("#kd");
+    const status = el.querySelector("[role=status]");
+    const paint = () => {
+      display.textContent = entry || "\u00A0";
+      display.classList.remove("err", "ok");
+    };
+
+    function press(key) {
+      if (accepted || Popups.top() !== handle) return;
+      AudioM.click();
+      if (key === "OK") {
+        if (entry.length !== length) {
+          status.textContent = `Enter all ${length} digits to try the lock.`;
+          return;
+        }
+        if (entry !== code) {
+          rejected = true;
+          display.classList.add("err");
+          status.textContent = "The code did not fit. Check the clues and try again.";
+          AudioM.error();
+          return;
+        }
+        accepted = true;
+        rejected = false;
+        display.classList.remove("err");
+        display.classList.add("ok");
+        status.textContent = "Code accepted.";
+        AudioM.unlock();
+        timer = setTimeout(() => {
+          if (Popups.top() !== handle) {
+            accepted = false;
+            status.textContent = "Submit the code when you’re ready.";
+            paint();
+            return;
+          }
+          Popups.close(handle);
+          onSolve();
+        }, 450);
+        return;
+      }
+      if (key === "C") entry = "";
+      else if (key === "Backspace") entry = entry.slice(0, -1);
+      else {
+        if (rejected) entry = "";
+        if (entry.length === length) {
+          status.textContent = "The display is full. Submit or clear the digits.";
+          return;
+        }
+        entry += key;
+      }
+      rejected = false;
+      status.textContent = "";
+      paint();
+    }
+
+    el.addEventListener("click", event => {
+      const key = event.target.closest("[data-k]")?.dataset.k;
+      if (key) press(key);
+    });
+    const handle = Popups.open({
+      title, bodyEl: el, className: "puzzle-panel",
+      ...Game.puzzleGuide({ title, hints }),
+      onClose() { clearTimeout(timer); },
+    });
+    handle.panel.addEventListener("keydown", event => {
+      if (Popups.top() !== handle || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const key = event.key;
+      if (key === "Enter" && event.target === handle.panel) {
+        event.preventDefault();
+        press("OK");
+      } else if (/^\d$/.test(key) || key === "Backspace" || key === "Delete") {
+        event.preventDefault();
+        handle.panel.focus({ preventScroll: true });
+        press(key === "Delete" ? "C" : key);
+      }
+    });
+  }
+
+  /* The notebook opens when the photographs are placed in time order. */
+  const symbols = ["sun", "star", "moon"];
+  const marks = Object.fromEntries(PUZZLE_CONFIG.notebook.photos.map(photo => [photo.symbol, photo.mark]));
+
+  function inspectPhoto(id) {
+    const photo = PUZZLE_CONFIG.notebook.photos.find(candidate => candidate.id === id);
+    writeClue(id);
+    paperPopup("PHOTOGRAPH · " + photo.subject.toUpperCase(), `
+      <p>${photo.scene}</p>
+      <p>The clock reads <strong>${timeLabel(photo.minute)}</strong>.</p>
+      <p class="clue-mark"><span aria-hidden="true">${photo.mark}</span> The stamp is a <strong>${photo.symbol}</strong>.</p>`);
+  }
 
   function notebookDial() {
     const idx = [0, 0, 0];
+    const expected = [...PUZZLE_CONFIG.notebook.photos].sort((a, b) => a.minute - b.minute).map(photo => photo.symbol);
     const el = document.createElement("div");
     el.innerHTML = `
-      <p class="dim" style="text-align:center">Three brass dials. Beneath them, engraved in tiny letters:</p>
-      <p style="text-align:center;font-style:italic;margin-top:4px">“as the evening passed”</p>
+      <p class="puzzle-prompt">Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed”</em></p>
       <div class="dials">
-        ${[0,1,2].map(i => `
-          <div class="dial">
-            <button data-d="${i}" data-dir="-1">▲</button>
-            <div class="face" id="face${i}">${SYMBOLS[ORDER[0]]}</div>
-            <button data-d="${i}" data-dir="1">▼</button>
-          </div>`).join("")}
+        ${idx.map((_, i) => `<div class="dial">
+          <button type="button" data-d="${i}" data-dir="-1" aria-label="Previous symbol on dial ${i + 1}">▲</button>
+          <div class="face" id="face${i}" aria-live="polite"></div>
+          <button type="button" data-d="${i}" data-dir="1" aria-label="Next symbol on dial ${i + 1}">▼</button>
+        </div>`).join("")}
       </div>
-      <div style="text-align:center;margin-top:10px"><button class="btn small primary" id="tryOpen">Try the clasp</button></div>`;
-    el.querySelectorAll("button[data-d]").forEach(b => b.addEventListener("click", () => {
-      const d = +b.dataset.d, dir = +b.dataset.dir;
-      idx[d] = (idx[d] + dir + 3) % 3;
-      const face = el.querySelector("#face" + d);
-      face.innerHTML = SYMBOLS[ORDER[idx[d]]];
-      face.style.transform = "scale(1.12)";
-      setTimeout(() => face.style.transform = "", 130);
-      AudioM.click();
-    }));
-    el.querySelector("#tryOpen").addEventListener("click", () => {
+      <button type="button" class="btn small primary puzzle-submit" id="tryOpen">Try the clasp</button>
+      ${enteredStatus}`;
+    const status = el.querySelector("[role=status]");
+    function show(i) {
+      const symbol = symbols[idx[i]];
+      el.querySelector("#face" + i).innerHTML = `<span aria-hidden="true">${marks[symbol]}</span><small>${symbol}</small>`;
+    }
+    idx.forEach((_, i) => show(i));
+    el.addEventListener("click", event => {
       if (Popups.top() !== handle) return;
-      const chosen = idx.map(i => ORDER[i]);
-      if (chosen.join() === PUZZLE_CONFIG.notebook.order.join()) {
-        AudioM.unlock();
-        Popups.close(handle);
-        Game.notebookOpened();
-      } else {
-        AudioM.error();
-        Dialogue.say(Dialogue.pick("nb_fail", [
-          "The clasp holds. The symbols are tied to the inspection photographs.",
-          "No. Three symbols… I've seen symbols like these somewhere in this room.",
-          "Still locked. “As the evening passed.” Evenings are measured in what, exactly?",
-          "The clasp doesn't move. The photographs above the desk keep drawing my eye.",
-        ]));
+      const control = event.target.closest("[data-d]");
+      if (control) {
+        const i = Number(control.dataset.d);
+        idx[i] = (idx[i] + Number(control.dataset.dir) + symbols.length) % symbols.length;
+        status.textContent = "";
+        show(i);
+        AudioM.click();
+      }
+      if (event.target.id === "tryOpen") {
+        if (idx.every((index, i) => symbols[index] === expected[i])) {
+          AudioM.unlock();
+          Popups.close(handle);
+          Game.notebookOpened();
+        } else {
+          AudioM.error();
+          status.textContent = "The clasp holds. Order the stamps by the time on each photograph.";
+        }
       }
     });
-    const handle = Popups.open({ title: "THE RED NOTEBOOK", bodyEl: el });
+    const title = "THE RED NOTEBOOK";
+    const handle = Popups.open({
+      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: HINTS.open_notebook }),
+    });
   }
 
-  /* knock pattern door */
-  function knockDoor() {
-    let seq = [];
+  function knocks({ title, prompt, onSolve }) {
+    const seq = [];
+    let timer;
     const el = document.createElement("div");
     el.innerHTML = `
-      <p class="dim" style="text-align:center">A brass knocker on a steel door. Someone has scratched beside it:<br><em style="color:#d8c9a8">“knock like he did”</em></p>
-      <div class="knock-seq" id="kseq"></div>
+      <p class="puzzle-prompt">${prompt}</p>
+      <div class="knock-seq" aria-hidden="true"></div>
       <div class="knock-row">
-        <button class="knock-btn" data-t="short">KNOCK</button>
-        <button class="knock-btn" data-t="long">KNOOOCK</button>
+        <button type="button" class="knock-btn" data-t="short">Short knock</button>
+        <button type="button" class="knock-btn" data-t="long">Long knock</button>
       </div>
-      <p class="small-note" style="text-align:center">Three knocks make an attempt.</p>`;
-    const paint = () => {
-      el.querySelector("#kseq").innerHTML = seq.map(t => t === "short" ? "<span>●</span>" : "<span>━</span>").join("");
-    };
-    el.querySelectorAll(".knock-btn").forEach(b => b.addEventListener("click", () => {
-      if (seq.length >= 3 || Popups.top() !== handle) return;
-      const t = b.dataset.t;
-      if (t === "short") AudioM.knockShort(); else AudioM.knockLong();
-      seq.push(t); paint();
-      if (seq.length === 3) {
-        setTimeout(() => {
-          if (Popups.top() !== handle) { seq = []; paint(); return; }
-          if (seq.join() === PUZZLE_CONFIG.knock.pattern.join()) {
-            AudioM.unlock();
-            Popups.close(handle);
-            Game.finalDoorOpened();
-          } else {
-            AudioM.error();
-            seq = []; paint();
-            Dialogue.say(Dialogue.pick("knock_fail", [
-              "Silence. That wasn't the rhythm.",
-              "Nothing. The tape upstairs knew the rhythm. Two of one kind, one of the other.",
-              "The door ignores me. On the tape it went: quick, quick… slow.",
-              "No. I should knock the way the recording ended.",
-            ]));
-          }
-        }, 350);
+      <button type="button" class="btn small puzzle-submit" data-reset-knocks disabled>Clear knocks</button>
+      ${enteredStatus}`;
+    const status = el.querySelector("[role=status]");
+    const drawing = el.querySelector(".knock-seq");
+    const clear = el.querySelector("[data-reset-knocks]");
+    function paint(text) {
+      drawing.innerHTML = pattern.map((_, index) => `<span>${seq[index] ? beatMark(seq[index]) : "·"}</span>`).join("");
+      status.textContent = text;
+      clear.disabled = !seq.length;
+    }
+    paint("Three knocks make an attempt.");
+    el.addEventListener("click", event => {
+      if (Popups.top() !== handle) return;
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button === clear) {
+        clearTimeout(timer);
+        seq.length = 0;
+        paint("Three knocks make an attempt.");
+        el.querySelector("[data-t=short]").focus();
+        return;
       }
-    }));
-    const handle = Popups.open({ title: "THE SEALED DOOR", bodyEl: el });
+      const beat = button.dataset.t;
+      if (!beat || seq.length === pattern.length) return;
+      seq.push(beat);
+      playBeat(beat);
+      paint(seq.join(", "));
+      if (seq.length < pattern.length) return;
+      timer = setTimeout(() => {
+        if (Popups.top() === handle && pattern.every((step, i) => step === seq[i])) {
+          AudioM.unlock();
+          Popups.close(handle);
+          onSolve();
+          return;
+        }
+        const message = Popups.top() === handle
+          ? "That rhythm did not fit. Check the return signal on the Study tape."
+          : "Enter the rhythm again when you’re ready.";
+        if (Popups.top() === handle) AudioM.error();
+        seq.length = 0;
+        paint(message);
+      }, 350);
+    });
+    const handle = Popups.open({
+      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: HINTS.final_door }),
+      onClose() { clearTimeout(timer); },
+    });
   }
 
-  /* paper / photo viewers */
+  function knockDoor() {
+    knocks({
+      title: "THE SEALED DOOR",
+      prompt: "A brass knocker on a steel door. Scratched beside it: <em>“use the return signal.”</em>",
+      onSolve: Game.finalDoorOpened,
+    });
+  }
+
+  function tape() {
+    State.setFlag("tapePlayed");
+    const el = document.createElement("div");
+    el.innerHTML = `
+      <p>The reels turn. Static, then the survey report:</p>
+      <p><em>“Four checks complete. Property vacant. Keep the test stamp clear of the address.”</em></p>
+      <p>The return signal plays on the door.</p>
+      <div class="knock-seq" aria-hidden="true">${pattern.map(step => `<span>${beatMark(step)}</span>`).join("")}</div>
+      <p class="puzzle-prompt" data-tape-knocks>${pattern.join(", ")}</p>
+      <p>The reel label reads <strong>TAPE 04 · ${tapeTime}</strong>.</p>
+      <button type="button" class="btn small puzzle-submit">Replay return signal</button>`;
+    let timers = [];
+    function replay() {
+      timers.forEach(clearTimeout);
+      AudioM.tapeStart();
+      timers = pattern.map((beat, i) => setTimeout(() => {
+        if (Popups.top() === handle) playBeat(beat);
+      }, 700 + i * 480));
+    }
+    const handle = Popups.open({
+      title: "THE TAPE RECORDER", bodyEl: el, className: "puzzle-panel", onClose() { timers.forEach(clearTimeout); },
+    });
+    el.querySelector("button").addEventListener("click", replay);
+    replay();
+  }
+
   function paperPopup(title, html) {
-    Popups.open({ title, bodyHTML: html });
+    return Popups.open({ title, bodyHTML: html });
   }
 
-  return { keypad, notebookDial, knockDoor, paperPopup };
+  return { keypad, notebookDial, knockDoor, knocks, tape, inspectPhoto, writeClue, countClue, studyKeyAvailable, journal, paperPopup };
 })();
 
 /* =====================================================================
@@ -613,6 +760,7 @@ const RoomActions = {
   /* ============ PORCH ============ */
   porch: {
     note() {
+      Puzzles.writeClue("porch");
       Puzzles.paperPopup("A NOTE, HANDWRITTEN", `
         <p style="font-style:italic;font-size:17px;line-height:2">
         “Study. Red notebook. <u>Nothing else.</u><br>
@@ -620,7 +768,6 @@ const RoomActions = {
         The key is where the light doesn't reach.<br>
         M.”</p>
         <p class="small-note">The paper is new. The handwriting is shaking.</p>`);
-      if (State.get().objective === "find_key") { /* stays */ }
     },
     door() {
       if (State.flag("entered")) {
@@ -632,11 +779,10 @@ const RoomActions = {
         State.removeItem("houseKey");
         AudioM.creakDoor();
         State.setObjective("find_study");
-        State.setCheckpoint("Inside House 17. The house has begun its evening.");
         Rooms.goto("hallway", [
           "The door opens before I finish turning the key. As if it was pulled.",
           "Eleven years empty. Then why is there no dust in the air?",
-        ]);
+        ], "Inside House 17. The house has begun its evening.");
       } else {
         Dialogue.say(Dialogue.pick("porch_door", [
           "Locked. The note said the key is “where the light doesn't reach.”",
@@ -719,6 +865,7 @@ const RoomActions = {
         <p class="dim">There is a fifth box, half hidden under the mat. It is empty.</p>`);
     },
     gclock() {
+      Puzzles.writeClue("gclock");
       seventeenSense();
       const n = State.bumpClick("gclock");
       if (n >= 2 && State.foundSecret("gclock")) {
@@ -850,9 +997,8 @@ const RoomActions = {
     list() {
       State.setFlag("sawList");
       Puzzles.paperPopup("THE SHOPPING LIST", `
-        <p style="font-size:17px;line-height:2.1;font-style:italic">
-        milk<br>bread<br>apples<br>batteries</p>
-        <p class="small-note">Written in the same shaking hand as the note on the door. The order is underlined. Twice.</p>`);
+        <ol class="shopping-list">${PUZZLE_CONFIG.lockbox.order.map(item => `<li>${item}</li>`).join("")}</ol>
+        <p class="dim">Follow the order on the paper.</p>`);
     },
     fridge() {
       RoomArt.trigger("fridge");
@@ -885,6 +1031,7 @@ const RoomActions = {
         State.addAware(2);
         return;
       }
+      Puzzles.countClue("milk");
       Dialogue.say(Dialogue.pick("milk", [
         `${capword(C.milk)} bottles of milk, standing in a neat row on the shelf. Fresh. I am not smelling them to check.`,
         `${capword(C.milk)} milk bottles. ${capword(C.milk)}.`,
@@ -953,6 +1100,7 @@ const RoomActions = {
       State.addAware(1);
     },
     bread() {
+      Puzzles.countClue("bread");
       const C = State.get().counts || { bread: 1 };
       Dialogue.say(C.bread === 1 ? Dialogue.pick("bread", [
         "One loaf on the board. Scored on top, never cut. One.",
@@ -965,6 +1113,7 @@ const RoomActions = {
       ]));
     },
     bowl() {
+      Puzzles.countClue("apples");
       const C = State.get().counts || { apples: 4 };
       Dialogue.say(Dialogue.pick("bowl", [
         `${capword(C.apples)} apples in the bowl. Red, polished, arranged. ${capword(C.apples)}.`,
@@ -973,6 +1122,7 @@ const RoomActions = {
       ]));
     },
     drawer() {
+      Puzzles.countClue("batteries");
       const C = State.get().counts || { batteries: 2 };
       if (!State.flag("drawerOpen")) {
         State.setFlag("drawerOpen");
@@ -988,7 +1138,7 @@ const RoomActions = {
     },
     lockbox() {
       if (State.flag("lockboxOpen")) {
-        if (!State.hasItem("studyKey") && !State.flag("studyUnlocked") && !State.flag("tookStudyKey")) {
+        if (Puzzles.studyKeyAvailable()) {
           State.addItem("studyKey");
           State.setFlag("tookStudyKey");
           AudioM.pickup();
@@ -1009,8 +1159,9 @@ const RoomActions = {
       const C = State.get().counts || { milk: 3, bread: 1, apples: 4, batteries: 2, code: "3142" };
       Puzzles.keypad({
         title: "THE STEEL LOCKBOX",
-        prompt: "Four digits. The dial clicks like it wants to be solved.",
+        prompt: "Four digits. An inventory tag is clipped to the lid.",
         code: C.code,
+        hints: HINTS.study_locked,
         onSolve() {
           State.setFlag("lockboxOpen");
           State.setCheckpoint("The lockbox. The house knows I can count now.");
@@ -1507,57 +1658,26 @@ const RoomActions = {
         AudioM.distantKnock();
         Dialogue.say([
           "The wall is warm where the door used to be. And from somewhere behind the wallpaper, very faint, a knock answered my hand.",
-          "Knock like he did. That is what the basement door said. Maybe walls speak the same language.",
+          "The basement door spoke of a return signal. Maybe walls use the same one.",
         ]);
         return;
       }
-      let seq = [];
-      const el = document.createElement("div");
-      el.innerHTML = `
-        <p class="dim" style="text-align:center">A wall where a door used to be. The outline of the frame is still pressed into the wallpaper.<br><em style="color:#d8c9a8">Something behind it is listening.</em></p>
-        <div class="knock-seq" id="wseq"></div>
-        <div class="knock-row">
-          <button class="knock-btn" data-t="short">KNOCK</button>
-          <button class="knock-btn" data-t="long">KNOOOCK</button>
-        </div>
-        <p class="small-note" style="text-align:center">Three knocks make an attempt.</p>`;
-      const paint = () => {
-        el.querySelector("#wseq").innerHTML = seq.map(t => t === "short" ? "<span>●</span>" : "<span>━</span>").join("");
-      };
-      el.querySelectorAll(".knock-btn").forEach(b => b.addEventListener("click", () => {
-        if (seq.length >= 3 || Popups.top() !== handle) return;
-        const t = b.dataset.t;
-        if (t === "short") AudioM.knockShort(); else AudioM.knockLong();
-        seq.push(t); paint();
-        if (seq.length === 3) {
-          setTimeout(() => {
-            if (Popups.top() !== handle) { seq = []; paint(); return; }
-            if (seq.join() === PUZZLE_CONFIG.knock.pattern.join()) {
-              AudioM.unlock();
-              Popups.close(handle);
-              State.setFlag("roomDeleted_child", false);
-              State.setFlag("childRestored", true);
-              Investigation.restored();
-              State.addAware(4);
-              Rooms.render();
-              Dialogue.say([
-                "The wallpaper split along a seam of light, and the seam remembered how to be a door.",
-                "The crayon marks are back. Every one of them, exactly where they were. The room behind it will be exactly as I left it too. The house keeps what it steals.",
-                State.flag("sawArchive") ? "And the shelves downstairs will be gone, and the long table back under its dust. The archive returns what it files. If you know how to ask." : "",
-              ].filter(Boolean));
-            } else {
-              AudioM.error();
-              seq = []; paint();
-              Dialogue.say(Dialogue.pick("wall_fail", [
-                "The wall soaked the knocks up. Wrong rhythm.",
-                "Nothing. The rhythm from the tape. Two of one kind, one of the other.",
-                "The wall waits. On the recording it went: quick, quick… slow.",
-              ]));
-            }
-          }, 350);
-        }
-      }));
-      const handle = Popups.open({ title: "THE WALL THAT WAS A DOOR", bodyEl: el });
+      Puzzles.knocks({
+        title: "THE WALL THAT WAS A DOOR",
+        prompt: "A doorframe is pressed into the wallpaper. Use the return signal from the Study tape.",
+        onSolve() {
+          State.setFlag("roomDeleted_child", false);
+          State.setFlag("childRestored", true);
+          Investigation.restored();
+          State.addAware(4);
+          Rooms.render();
+          Dialogue.say([
+            "The wallpaper splits along a seam of light. The hinges are back.",
+            "Every survey mark is where I left it. The archive has returned the bedroom and its fittings.",
+            State.flag("sawArchive") ? "The dining table should be under its dust again." : "",
+          ]);
+        },
+      });
     },
     gofront() { Bedrooms.frontFromLanding(); },
     gochild() {
@@ -1885,41 +2005,10 @@ const RoomActions = {
       }
       Puzzles.notebookDial();
     },
-    photoA() {
-      Puzzles.paperPopup("PHOTOGRAPH: THE FIREPLACE", `
-        <p>The survey photograph catches a low fire behind the grille.</p>
-        <p>On the mantel above it, a clock reads <b>8:17</b>.</p>
-        <p style="text-align:center;margin-top:10px">In the corner of the frame, inked small: <b style="font-size:22px;color:#c9a35f">☀</b> <span class="dim">(a sun)</span></p>`);
-    },
-    photoB() {
-      Puzzles.paperPopup("PHOTOGRAPH: THE WINDOW SEAT", `
-        <p>The window seat is empty. Its cushion was turned over for the inspection.</p>
-        <p>The clock on the sill reads <b>8:23</b>.</p>
-        <p style="text-align:center;margin-top:10px">In the corner, inked small: <b style="font-size:22px;color:#c9a35f">★</b> <span class="dim">(a star)</span></p>`);
-    },
-    photoC() {
-      Puzzles.paperPopup("PHOTOGRAPH: THE STAIRCASE", `
-        <p>The landing is empty. Every stair nosing holds a fresh chalk mark.</p>
-        <p>The hallway clock in the photograph reads <b>8:31</b>.</p>
-        <p style="text-align:center;margin-top:10px">In the corner, inked small: <b style="font-size:22px;color:#c9a35f">☾</b> <span class="dim">(a moon)</span></p>`);
-    },
-    tape() {
-      State.setFlag("tapePlayed");
-      AudioM.tapeStart();
-      const el = document.createElement("div");
-      el.innerHTML = `
-        <p class="dim">The reels turn. Static, then the recorded survey report:</p>
-        <p style="font-style:italic;margin-top:8px">“Four checks complete. Property vacant. Keep the test stamp clear of the address.”</p>
-        <p class="dim" style="margin-top:8px">A long silence. The return signal plays, using the door as a soundboard:</p>
-        <p style="text-align:center;font-size:22px;letter-spacing:8px;margin-top:6px">● &nbsp;● &nbsp;━</p>
-        <p class="dim" style="text-align:center">short, short, long</p>
-        <p style="font-style:italic;margin-top:8px">“Return by the same hinges. Three knocks. The long one goes last.”</p>
-        <p class="dim">The tape ends. The label reads: <b>TAPE 04: 8:17</b>.</p>`;
-      Popups.open({ title: "THE TAPE RECORDER", bodyEl: el });
-      setTimeout(() => AudioM.knockShort(), 900);
-      setTimeout(() => AudioM.knockShort(), 1400);
-      setTimeout(() => AudioM.knockLong(), 1950);
-    },
+    photoA() { Puzzles.inspectPhoto("photoA"); },
+    photoB() { Puzzles.inspectPhoto("photoB"); },
+    photoC() { Puzzles.inspectPhoto("photoC"); },
+    tape: Puzzles.tape,
     shelf() {
       Dialogue.say(Dialogue.pick("shelf", [
         "Field guides, ledgers, a shelf of diaries with the years scratched off the spines.",
@@ -2033,7 +2122,7 @@ const RoomActions = {
         title: "THE KEYPAD",
         prompt: "Three digits. Scratched above it: “WHEN DID THE HOUSE STOP?”",
         code: PUZZLE_CONFIG.keypad817.code,
-        maxLen: 3,
+        hints: HINTS.basement,
         onSolve() {
           State.setFlag("keypadSolved");
           State.setObjective("final_door");

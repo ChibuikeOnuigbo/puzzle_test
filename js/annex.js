@@ -73,7 +73,12 @@ const Annex = (() => {
       Rooms.render();
       Puzzles.paperPopup("THE FRAME SELECTOR", projectorResult());
     });
-    const handle = Popups.open({ title: "THE FRAME SELECTOR", bodyEl: panel });
+    const title = "THE FRAME SELECTOR";
+    const handle = Popups.open({ title, bodyEl: panel, ...Game.puzzleGuide({ title, hints: [
+      "Each frame belongs in its own slot. Two notes give the relative order.",
+      "Read the chalk serving board in the Service Passage and the stitched seam in the Linen Room.",
+      "The name goes after Place and before Door. Run Place, Name, Door.",
+    ] }) });
   }
 
   function projectorResult() {

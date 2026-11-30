@@ -210,7 +210,7 @@ const Game = (() => {
   /* ---------- HUD ---------- */
   function refreshHUD() {
     const st = State.get();
-    document.getElementById("objective-text").innerHTML = Investigation.objective() || OBJECTIVES[st.objective] || "";
+    document.getElementById("objective-text").innerHTML = objective();
     document.getElementById("btn-notes").hidden = false;
     document.getElementById("btn-inventory").hidden = !State.flag("hasBag") && st.inventory.length === 0;
     const hintBtn = document.getElementById("btn-hint");
@@ -254,47 +254,45 @@ const Game = (() => {
     bar.classList.toggle("hidden", !hasBag);
     barKey.classList.toggle("hidden", !hasBag);
   }
-  /* ---------- hint system ---------- */
-  function openHints() {
-    Confusion.settle();   // asking for help is progress of a kind
-    refreshHUD();
-    const obj = State.get().objective;
-    const lead = Investigation.objective();
-    const tiers = SkyArchive.hints() || (lead ? [lead, "Compare the reference and current frames. Only a recorded lead can be confirmed in the room.", Investigation.trapped() ? "Use the bed, hold still, then make for the exit." : "The recorder log in Mission Notes keeps any leads you recorded."] : HINTS[obj]) || ["Look closer at the room you're in.", "Something here can be counted, read, or compared.", "Try everything that looks touched."];
-    const el = document.createElement("div");
-    el.innerHTML = tiers.map((t, i) => `
-      <div class="hint-tier" id="ht${i}">
-        <button data-i="${i}">reveal hint ${i + 1} of 3 ${i === 0 ? "· a nudge" : i === 1 ? "· a direction" : "· nearly the answer"}</button>
-        <div class="revealed hidden">${t}</div>
-      </div>`).join("") + `<p class="small-note">Hints never cost anything. Curiosity is the whole game.</p>`;
-    el.querySelectorAll("button[data-i]").forEach((b, i) => b.addEventListener("click", () => {
-      // enforce order: tier n needs tier n-1 revealed
-      if (i > 0 && el.querySelector(`#ht${i - 1} .revealed`).classList.contains("hidden")) {
-        Dialogue.say("One hint at a time. Read the earlier one first.");
-        return;
-      }
-      el.querySelector(`#ht${i} .revealed`).classList.remove("hidden");
-      b.classList.add("hidden");
-      State.useHint();
-      AudioM.click();
-    }));
-    Popups.open({ title: "A QUIET WORD", bodyEl: el });
+/* The notebook keeps evidence within reach while a lock or report is open. */
+  let notebookHandle = null;
+  function objective() {
+    return Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
-  /* ---------- mission notes: checkpoints the house let you keep ---------- */
-  function openNotes() {
+  function openNotebook(tab, guide) {
+    if (notebookHandle) {
+      if (Popups.top() === notebookHandle) notebookHandle.showTab(tab, true);
+      return;
+    }
     const notes = State.notesList();
+    const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
+    const tiers = localHints || SkyArchive.hints() || Investigation.hints()
+      || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
+    el.className = "mission-book";
     el.innerHTML = `
-      ${Annex.floorPlan()}
-      ${Investigation.journal()}
-      ${Annex.journal()}
-      ${Bedrooms.journal()}
-      ${SkyArchive.journal()}
-      <div class="note-entries">${notes.length ? "" : '<p class="dim">Clues filed during the investigation will appear here.</p>'}</div>
-      <p class="small-note">You have spoken ${State.monologue()} lines out loud. The house has written down every one of them.</p>`;
+      <div class="mission-lead"><span>Current lead</span><p>${objective()}</p></div>
+      <div class="mission-tabs" role="group" aria-label="Mission notebook sections">
+        <button type="button" class="btn small" data-notebook="notes">Notes</button>
+        <button type="button" class="btn small" data-notebook="hints">Hints</button>
+      </div>
+      <section data-notebook-page="notes">
+        ${Puzzles.journal()}
+        ${Investigation.journal()}
+        ${SkyArchive.journal()}
+        ${Bedrooms.journal()}
+        ${Annex.journal()}
+        ${Annex.floorPlan()}
+        <div class="note-entries">${notes.length ? "<h3>Checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
+      </section>
+      <section data-notebook-page="hints" hidden>
+        ${guide ? `<h3>${guide.title}</h3>` : ""}
+        <ol class="hint-steps" aria-live="polite">${tiers.map(t => `<li class="hint-tier" hidden>${t}</li>`).join("")}</ol>
+        <button type="button" class="btn small primary" data-next-hint></button>
+      </section>`;
     const entries = el.querySelector(".note-entries");
-    for (const note of notes.slice(-12)) {
+    for (const note of notes.slice(-12).reverse()) {
       const row = document.createElement("div");
       row.className = "note-row";
       row.innerHTML = '<span class="note-t"></span><span class="note-room"></span>';
@@ -302,7 +300,54 @@ const Game = (() => {
       row.querySelector(".note-room").textContent = ROOM_CONFIG[note.room]?.name || note.room;
       entries.append(row);
     }
-    Popups.open({ title: "MISSION NOTES", bodyEl: el });
+    const tabs = [...el.querySelectorAll("[data-notebook]")];
+    const pages = [...el.querySelectorAll("[data-notebook-page]")];
+    const steps = [...el.querySelectorAll(".hint-tier")];
+    const reveal = el.querySelector("[data-next-hint]");
+    let revealed = 0;
+
+    function showTab(id, focus = false) {
+      for (const page of pages) page.hidden = page.dataset.notebookPage !== id;
+      for (const button of tabs) {
+        const active = button.dataset.notebook === id;
+        button.setAttribute("aria-pressed", String(active));
+        if (active && focus) button.focus();
+      }
+      if (id === "hints") {
+        Confusion.settle();
+        refreshHUD();
+      }
+    }
+    function paintReveal() {
+      reveal.textContent = revealed < steps.length ? `Reveal hint ${revealed + 1} of ${steps.length}` : "All hints revealed";
+      reveal.setAttribute("aria-disabled", String(revealed === steps.length));
+    }
+    tabs.forEach(button => button.addEventListener("click", () => showTab(button.dataset.notebook)));
+    reveal.addEventListener("click", () => {
+      if (revealed >= steps.length) return;
+      steps[revealed++].hidden = false;
+      State.useHint();
+      AudioM.click();
+      paintReveal();
+      steps[revealed - 1].scrollIntoView?.({ block: "nearest" });
+    });
+    paintReveal();
+    showTab(tab);
+    notebookHandle = Popups.open({
+      title: "MISSION NOTES",
+      className: "mission-panel",
+      bodyEl: el,
+      onClose() { notebookHandle = null; },
+    });
+    notebookHandle.showTab = showTab;
+  }
+
+  function openHints() { openNotebook("hints", Popups.top()?.opts.guide); }
+  function puzzleGuide(guide) {
+    return {
+      guide,
+      buttons: [{ label: "Clues & hints", close: false, onClick: () => openNotebook("notes", guide) }],
+    };
   }
 
   /* ---------- pause menu ---------- */
@@ -361,6 +406,7 @@ const Game = (() => {
 
   function openSettings() {
     let page = 0;
+    let cancelBinding = null;
     const el = document.createElement("div");
 
     const slider = (key, label) => `
@@ -420,7 +466,7 @@ const Game = (() => {
               <button class="btn small" data-tx="1" style="font-size:16px">A</button>
               <button class="btn small" data-tx="1.15" style="font-size:18px">A</button>
             </div></div>
-          <p class="small-note">Reduced motion never freezes anything you need to play — doors, the cursor, puzzles and dialogue keep their motion.</p>
+          <p class="small-note">Reduced motion simplifies room effects. Puzzle controls and clues still work.</p>
         </div>
         <!-- GAME -->
         <div class="spage">
@@ -491,7 +537,7 @@ const Game = (() => {
         bodyHTML: "<p>All progress, all discoveries. The house, however, will still remember you.</p>",
         buttons: [
           { label: "Cancel" },
-          { label: "Erase", cls: "danger", onClick: () => { State.reset(); Popups.closeAll(); toMenu(); } },
+          { label: "Erase", cls: "danger", onClick: () => { Popups.closeAll(); State.reset(); toMenu(false); } },
         ],
       });
     });
@@ -504,14 +550,20 @@ const Game = (() => {
       if (typeof Dialogue !== "undefined") Dialogue.refreshKeycap();
     };
     const bindKey = (btn) => {
+      cancelBinding?.();
       btn.classList.add("capturing");
       btn.querySelector(".keycap").textContent = "press\u2026";
       const handler = (e) => {
-        e.preventDefault(); e.stopPropagation();
+        if (Popups.top() === handle) {
+          e.preventDefault(); e.stopPropagation();
+          if (e.key !== "Escape") Controls.set(btn.dataset.action, e.key);
+        }
+        cancelBinding();
+      };
+      cancelBinding = () => {
         window.removeEventListener("keydown", handler, true);
+        cancelBinding = null;
         btn.classList.remove("capturing");
-        if (e.key === "Escape") { repaintKeys(); return; }
-        Controls.set(btn.dataset.action, e.key);
         repaintKeys();
       };
       window.addEventListener("keydown", handler, true);
@@ -522,7 +574,7 @@ const Game = (() => {
     /* reduced-motion customization: the ambient animation registry */
     el.querySelector("#animcustom").addEventListener("click", () => openAnimCustomize());
 
-    handle = Popups.open({ title: "SETTINGS \u00b7 SOUND", bodyEl: el });
+    handle = Popups.open({ title: "SETTINGS \u00b7 SOUND", bodyEl: el, onClose() { cancelBinding?.(); } });
     paint();
   }
 
@@ -661,7 +713,7 @@ const Game = (() => {
         <path d="M260 48l-12 18m12-18l${kind === "remember" ? "24 10" : "22 16"}" stroke="currentColor" stroke-width="3"/>
         <circle cx="260" cy="48" r="3" fill="currentColor"/>
       </svg>
-      <h2>${title}</h2>
+      <h2 tabindex="-1">${title}</h2>
       <p class="body">${body}</p>
       ${Annex.ending(kind)}
       ${secretHTML}
@@ -677,6 +729,7 @@ const Game = (() => {
     Dialogue.hide();
     document.getElementById("menu").classList.add("hidden");
     Rooms.suspend();
+    endEl.querySelector("h2").focus({ preventScroll: true });
     endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(); });
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
@@ -789,6 +842,7 @@ const Game = (() => {
     document.getElementById("scene-holder").classList.remove("arrival");
     Rooms.render();
     refreshHUD();
+    document.getElementById("stage").focus({ preventScroll: true });
     if (fresh) {
       const scene = document.getElementById("scene-holder");
       if (!Settings.get("reducedMotion") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -803,10 +857,10 @@ const Game = (() => {
       Dialogue.say("The house again. It doesn't look surprised to see me.");
     }
   }
-  function toMenu() {
+  function toMenu(saveProgress = true) {
     playing = false;
     State.trackTime(false);
-    State.save();
+    if (saveProgress) State.save();
     Rooms.suspend();
     HouseTricks.resetTimers();
     paintFatigue(0);
@@ -816,7 +870,9 @@ const Game = (() => {
     document.getElementById("scene-holder").innerHTML = "";
     Dialogue.clear();
     AudioM.stopAmbient();
-    document.getElementById("btn-continue").disabled = !State.hasSave();
+    const resume = document.getElementById("btn-continue");
+    resume.disabled = !State.hasSave();
+    (resume.disabled ? document.getElementById("btn-new") : resume).focus({ preventScroll: true });
   }
 
   /* ---------- background-tab thrift: pause every SMIL clock while the
@@ -880,7 +936,7 @@ const Game = (() => {
     document.getElementById("btn-credits").addEventListener("click", openCredits);
     document.getElementById("btn-hint").addEventListener("click", openHints);
     document.getElementById("btn-menu").addEventListener("click", openPause);
-    document.getElementById("btn-notes").addEventListener("click", openNotes);
+    document.getElementById("btn-notes").addEventListener("click", () => openNotebook("notes"));
     document.getElementById("btn-inventory").addEventListener("click", openInventory);
     document.getElementById("btn-continue").disabled = !State.hasSave();
 
@@ -893,7 +949,8 @@ const Game = (() => {
     if (typeof Fog !== "undefined" && Fog.trackPointer) Fog.trackPointer();
 
     window.addEventListener("keydown", (e) => {
-      if (e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey
+        || e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const hudHidden = document.getElementById("hud").classList.contains("hidden");
       if (e.key === Controls.get("hints")) { if (!hudHidden) openHints(); }
       if (e.key === Controls.get("pause")) { if (!hudHidden && Popups.count() === 0) openPause(); }
@@ -927,7 +984,7 @@ const Game = (() => {
     });
   }
 
-  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, ending, refreshHUD, openSettings, openHints, openInventory, useSelected, noteClick: () => Confusion.onWastedClick() };
+  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, useSelected, noteClick: () => Confusion.onWastedClick() };
 })();
 
 document.addEventListener("DOMContentLoaded", Game.boot);

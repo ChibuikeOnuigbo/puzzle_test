@@ -187,7 +187,15 @@ async function main() {
 
     await hit("witnesses");
     await shot("witness-plates");
-    const forged = await page.evaluate(() => Bedrooms.caseFile().forged.id);
+    const statements = await page.locator(".witness-cards > div").allTextContents();
+    const claims = statements.map(statement => {
+      const [, speaker, target, claim] = statement.match(/(Brass|Oak|Glass)\s*The (Brass|Oak|Glass) frame (tells the truth|is lying)/);
+      return { speaker, target, honest: claim === "tells the truth" };
+    });
+    const candidates = claims.map(claim => claim.speaker).filter(liar => claims.every(({ speaker, target, honest }) =>
+      (speaker !== liar) === ((target !== liar) === honest)));
+    assert.equal(candidates.length, 1);
+    const forged = candidates[0].toLowerCase();
     const pick = id => page.locator(`[data-forged="${id}"]`).click();
     await pick(forged !== "brass" ? "brass" : "glass");
     assert.match(await page.locator(".witness-board [role=status]").innerText(), /snaps back/);
@@ -203,7 +211,9 @@ async function main() {
       const [, strip, hour, minute, rate, direction] = line.match(/([A-E])\s*(\d+):(\d+) PM\s*(\d+) min (fast|slow)/);
       return { strip, actual: +hour * 60 + +minute + (direction === "slow" ? +rate : -rate) };
     });
-    const answer = records.find(record => record.actual > 8 * 60 + 16);
+    const matching = records.filter(record => record.actual > 8 * 60 + 16);
+    assert.equal(matching.length, 1);
+    const answer = matching[0];
     const choose = id => page.locator(`[data-test-strip="${id}"]`).click();
     await choose(records.find(record => record !== answer).strip);
     assert.match(await page.locator(".vacancy-register [role=status]").innerText(), /Corrected time/);

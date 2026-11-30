@@ -56,5 +56,5 @@ During the Dining Archive sequence, the Staff door, stairs and Linen Room form a
 
 - The recorder opens Hallway, Kitchen and Study cases in that order. Follow each report to its room and check the plate, clock or ribbon at the source before the next case.
 - The corridor closet supplies the torch for the attic. The attic's dated property print is optional evidence. The false kitchen's clock displays 7:14 instead of the stopped time in the genuine room.
-- The notebook's tape supplies one rhythm for three destinations. Use it at the bedroom seam, the restored route through wallpaper, and the sealed basement door.
+- The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
 - The Entry 17 side route starts with the loose page and satchel in the Study. After two transitions, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive's NOV box. Rewrite the entry in the satchel view.

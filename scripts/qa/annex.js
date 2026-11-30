@@ -107,17 +107,27 @@ async function main() {
     await hit("vault");
     assert.equal(await page.evaluate(() => State.get().room), "projection");
     await hit("selector");
-    assert.match(await page.locator(".annex-clues").innerText(), /place goes before the name.*name goes before the door/is);
+    const instructions = await page.locator(".annex-clues").innerText();
+    const before = Array.from(instructions.matchAll(/\b(place|name|door) goes before the (place|name|door)/gi), ([, earlier, later]) => [earlier, later]);
+    assert.equal(before.length, 2);
     const select = page.locator(".annex-order select");
+    const frames = (await select.first().locator('option:not([value=""])').allTextContents()).map(frame => frame.trim());
+    const orders = frames.flatMap(a => frames.filter(b => a !== b).map(b => [a, b, frames.find(c => a !== c && b !== c)]));
+    const solutions = orders.filter(order => {
+      const names = order.map(name => name.toLowerCase());
+      return before.every(([earlier, later]) => names.indexOf(earlier) < names.indexOf(later));
+    });
+    assert.equal(solutions.length, 1);
+    const [solution] = solutions;
     const enter = async values => {
       for (const [index, value] of values.entries()) await select.nth(index).selectOption(value);
       await page.getByRole("button", { name: "Run the frames" }).click();
     };
-    await enter(["Place", "Place", "Door"]);
+    await enter([solution[0], solution[0], solution[2]]);
     assert.match(await page.locator("[role=status]").innerText(), /once/);
-    await enter(["Door", "Name", "Place"]);
+    await enter([...solution].reverse());
     assert.match(await page.locator("[role=status]").innerText(), /shutter holds/);
-    await enter(["Place", "Name", "Door"]);
+    await enter(solution);
     assert.match(await page.locator(".popup-overlay").last().innerText(), /four perforations/i);
     await close();
     await reload("projection");

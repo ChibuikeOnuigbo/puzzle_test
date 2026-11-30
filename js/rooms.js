@@ -2515,6 +2515,7 @@ const Rooms = (() => {
     const act2 = State.flag("act2");
     const drawerOpen = State.flag("drawerOpen");
     const boxOpen = State.flag("lockboxOpen");
+    const keyInBox = Puzzles.studyKeyAvailable();
     const fridgeOpen = State.flag("fridgeOpen");
     const fridgeMoving = RoomArt.consume("fridge");
     const tapOn = State.flag("tapOn");
@@ -2795,7 +2796,7 @@ const Rooms = (() => {
       <g id="v_lockbox">
         <rect x="780" y="384" width="118" height="52" rx="5" fill="url(#metalg)" stroke="#22262a" stroke-width="3"/>
         ${boxOpen
-          ? `<rect x="780" y="352" width="118" height="34" rx="5" fill="#3a3e42" transform="rotate(-24 780 386)"/><rect x="792" y="396" width="94" height="30" fill="#15181b"/>${State.hasItem("studyKey") ? "" : `<g id="v_skey"><circle cx="826" cy="412" r="8" fill="none" stroke="#c9a35f" stroke-width="4"/><rect x="832" y="409" width="26" height="5" fill="#c9a35f"/><rect x="850" y="413" width="4" height="6" fill="#c9a35f"/><rect x="843" y="413" width="4" height="5" fill="#c9a35f"/></g>`}`
+          ? `<rect x="780" y="352" width="118" height="34" rx="5" fill="#3a3e42" transform="rotate(-24 780 386)"/><rect x="792" y="396" width="94" height="30" fill="#15181b"/>${keyInBox ? `<g id="v_skey"><circle cx="826" cy="412" r="8" fill="none" stroke="#c9a35f" stroke-width="4"/><rect x="832" y="409" width="26" height="5" fill="#c9a35f"/><rect x="850" y="413" width="4" height="6" fill="#c9a35f"/><rect x="843" y="413" width="4" height="5" fill="#c9a35f"/></g>` : ""}`
           : `<rect x="826" y="400" width="26" height="18" rx="2" fill="#15181b"/><circle cx="839" cy="407" r="3.4" fill="#c9a35f"/>`}
       </g>
       <!-- chairs sit BEHIND the table: drawn first, table covers them -->
@@ -3212,6 +3213,14 @@ const Rooms = (() => {
   function svgStudy() {
     const lampOn = State.flag("studyLampOn") !== false; // default on
     const nbOpen = State.flag("notebookOpen");
+    const photos = PUZZLE_CONFIG.notebook.photos.map((photo, i) => ({
+      ...photo, x: 430 + i * 140, y: [140, 132, 142][i],
+    }));
+    const scenes = {
+      photoC: '<path d="M7 63H48V53h9V44h9V35h9V26h9V63Z" fill="#4b524e"/><path d="m15 53 48-36h20M22 48v15m15-26v26m15-38v28" fill="none" stroke="#726d57" stroke-width="2"/>',
+      photoA: '<path d="M9 33h60v6H9ZM13 39h51v23H13Z" fill="#695040"/><path d="M23 61V43h31v18Z" fill="#382e28"/><path d="M35 61q-10-8 3-13 0 5 5 7 4-3 3-6 10 7 6 12" fill="#a06944"/>',
+      photoB: '<path d="M12 10h45v41H12Z" fill="#52605c"/><path d="M34 11v39m-22-21h45" stroke="#9a9a7d" stroke-width="2"/><path d="M11 49h48l16 9H7Z" fill="#766452"/><path d="M8 58h68v7H8Z" fill="#57483b"/>',
+    };
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <g id="layer-back">
@@ -3242,27 +3251,15 @@ const Rooms = (() => {
           return `<rect x="${80 + i * 24}" y="${yb}" width="20" height="${h}" fill="${cols[(i + r) % 6]}" ${tilt}/>`;
         }).join("")).join("")}
       </g>
-      <!-- three photographs above desk -->
-      <g id="v_photoA">
-        <rect x="430" y="140" width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
-        <rect x="440" y="149" width="90" height="68" fill="#c9bb9b"/>
-        ${surveyMark(470, 194, 1.2, "#5a4a3a")}
-        <rect x="500" y="164" width="22" height="34" fill="#6b3f33"/>
-        ${clockFace(514, 158, 8, 248, 102)}
-      </g>
-      <g id="v_photoB">
-        <rect x="570" y="132" width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
-        <rect x="580" y="141" width="90" height="68" fill="#c9bb9b"/>
-        ${surveyMark(636, 186, 1.1, "#6b5544")}
-        <rect x="590" y="150" width="26" height="30" fill="#39434c"/>
-        ${clockFace(600, 192, 8, 251, 138)}
-      </g>
-      <g id="v_photoC">
-        <rect x="710" y="142" width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
-        <rect x="720" y="151" width="90" height="68" fill="#c9bb9b"/>
-        ${surveyMark(765, 195, 1.2, "#4a5568")}
-        ${clockFace(800, 164, 8, 255, 186)}
-      </g>
+      <!-- The photographs are hung out of time order. -->
+      ${photos.map(({ id, x, y, minute, mark }) => `<g id="v_${id}" transform="translate(${x} ${y})">
+        <rect width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
+        <rect x="10" y="9" width="90" height="68" fill="#b6a787"/>
+        <g transform="translate(10 9)">${scenes[id]}</g>
+        ${clockFace(84, 24, 9, 240 + minute / 2, minute * 6)}
+        <path d="M75 52h21v20H75Z" fill="#27221b"/>
+        <text x="85.5" y="66" text-anchor="middle" font-size="12" fill="#e6c087">${mark}</text>
+      </g>`).join("")}
       <!-- desk -->
       <g id="v_desk">
         <rect x="380" y="400" width="480" height="24" fill="#4a3826"/>
@@ -3326,9 +3323,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${hs("notebook", 548, 348, 122, 62, "The red notebook", "v_notebook")}
-      ${hs("photoA", 418, 128, 134, 110, "Photograph: the fireplace", "v_photoA")}
-      ${hs("photoB", 558, 120, 134, 110, "Photograph: the window seat", "v_photoB")}
-      ${hs("photoC", 698, 130, 134, 110, "Photograph: the staircase", "v_photoC")}
+      ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase(), "v_" + id)).join("")}
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
@@ -3859,9 +3854,18 @@ const Rooms = (() => {
   function render() {
     const room = State.get().room;
     const holder = document.getElementById("scene-holder");
-    document.getElementById("stage").dataset.room = room;
+    const stage = document.getElementById("stage");
+    const previousRoom = stage.dataset.room;
+    const focused = holder.contains(document.activeElement) && document.activeElement.dataset.hs;
+    stage.dataset.room = room;
+    stage.setAttribute("aria-label", ROOM_CONFIG[room].name);
+    holder.inert = false;
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
+    if (focused && !Popups.count()) {
+      const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
+      (next || stage).focus({ preventScroll: true });
+    }
     wireParallax(holder);
     if (room === "attic") wireTorch(holder);
     startMoonCycle();
@@ -3892,17 +3896,12 @@ const Rooms = (() => {
       const btn = document.getElementById(id);
       if (!btn) return;
       const hsId = Investigation.trapped() && dir === "right" ? "cback" : map[dir];
-      const exists = hsId && holder.querySelector(`.hotspot[data-hs="${hsId}"]`);
-      btn.hidden = !exists;
-      if (room === "childroom" && dir === "right") {
-        const label = Investigation.trapped() ? "The seam in the wall" : "Back to the upstairs corridor";
-        btn.title = label;
-        btn.setAttribute("aria-label", label);
-      } else {
-        btn.title = dir === "left" ? "Go left" : "Go right";
-        btn.setAttribute("aria-label", btn.title);
-      }
-      btn.dataset.hs = exists ? hsId : "";
+      const target = hsId && holder.querySelector(`.hotspot[data-hs="${hsId}"]`);
+      const label = target?.dataset.label || (dir === "left" ? "Go left" : "Go right");
+      btn.hidden = !target;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.dataset.hs = target ? hsId : "";
     });
     if (!navBound) {
       navBound = true;
@@ -4006,6 +4005,9 @@ const Rooms = (() => {
   function suspend() {
     cancelFade();
     moving = false;
+    document.getElementById("scene-holder").inert = true;
+    document.getElementById("nav-left").hidden = true;
+    document.getElementById("nav-right").hidden = true;
     if (moonRaf) cancelAnimationFrame(moonRaf);
     moonRaf = null;
     if (typeof FX !== "undefined") FX.teardown();
@@ -4015,7 +4017,7 @@ const Rooms = (() => {
     AudioM.dripLoop(false);
   }
 
-  function goto(room, msg) {
+  function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
     moving = true;
@@ -4024,6 +4026,8 @@ const Rooms = (() => {
       moving = false;
       if (from === "attic" && room !== from) stopAtticTimers();
       State.setRoom(room);
+      if (checkpoint) State.setCheckpoint(checkpoint);
+      if (from !== room) document.querySelectorAll(".mission-toast").forEach(toast => toast.remove());
       Bedrooms.onTravel(from, room);
       RoomArt.clearMotion();
       Annex.visit(room);

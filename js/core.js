@@ -85,7 +85,7 @@ const State = (() => {
     // and the lockbox code is the counts in shopping list order
     counts: (() => {
       const c = { milk: rnd(2, 5), bread: rnd(1, 3), apples: rnd(3, 6), batteries: rnd(2, 4) };
-      c.code = "" + c.milk + c.bread + c.apples + c.batteries;
+      c.code = PUZZLE_CONFIG.lockbox.order.map(id => c[id]).join("");
       return c;
     })(),
     // the house remembers what you said, and what you did
@@ -281,30 +281,63 @@ const State = (() => {
 /* ---------------- Popup manager (strict z-stacking) ---------------- */
 const Popups = (() => {
   const root = () => document.getElementById("popup-root");
+  const stage = () => document.getElementById("stage");
   const stack = [];
   const BASE_Z = 1000;
+  const tabbable = 'button, input, select, textarea, a[href], summary, [tabindex]';
+  let titleCount = 0;
+
+  function syncLayers() {
+    stage().inert = stack.length > 0;
+    stack.forEach((handle, depth) => {
+      const active = depth === stack.length - 1;
+      handle.overlay.style.zIndex = BASE_Z + depth * 10;
+      handle.overlay.inert = !active;
+      handle.panel.setAttribute("aria-modal", active ? "true" : "false");
+    });
+  }
+
+  function usable(element) {
+    return element?.isConnected && !element.matches(":disabled") && !element.closest("[inert], [hidden], .hidden");
+  }
+
+  function restoreFocus(opener, next) {
+    let target = opener.element;
+    if (!target?.isConnected && opener.hotspot && opener.room === stage().dataset.room) {
+      target = [...stage().querySelectorAll(".hotspot")].find(el => el.dataset.hs === opener.hotspot);
+    }
+    if (next) target = usable(target) && next.panel.contains(target) ? target : next.panel;
+    else if (!usable(target) || target === document.body) target = stage();
+    target?.focus({ preventScroll: true });
+  }
 
   function open(opts) {
     // opts: {title, bodyHTML|bodyEl, buttons:[{label,cls,onClick,close}], closable=true, className, onClose, noHead}
     const overlay = document.createElement("div");
     overlay.className = "popup-overlay";
-    overlay.style.zIndex = BASE_Z + stack.length * 10;
 
     const panel = document.createElement("div");
     panel.className = "popup-panel" + (opts.className ? " " + opts.className : "");
+    panel.setAttribute("role", "dialog");
+    panel.tabIndex = -1;
 
     if (!opts.noHead) {
       const head = document.createElement("div");
       head.className = "popup-head";
-      head.innerHTML = `<h2>${opts.title || ""}</h2>`;
+      const title = document.createElement("h2");
+      title.id = "popup-title-" + ++titleCount;
+      title.textContent = opts.title || "";
+      head.appendChild(title);
+      panel.setAttribute("aria-labelledby", title.id);
       if (opts.closable !== false) {
         const x = document.createElement("button");
+        x.type = "button";
         x.className = "popup-close"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
         x.addEventListener("click", () => close(handle));
         head.appendChild(x);
       }
       panel.appendChild(head);
-    }
+    } else panel.setAttribute("aria-label", opts.title || "House 17");
 
     const body = document.createElement("div");
     body.className = "popup-body";
@@ -317,6 +350,7 @@ const Popups = (() => {
       foot.className = "popup-foot";
       opts.buttons.forEach(b => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "btn small" + (b.cls ? " " + b.cls : "");
         btn.textContent = b.label;
         btn.addEventListener("click", () => {
@@ -335,10 +369,14 @@ const Popups = (() => {
     });
     panel.addEventListener("pointerdown", e => e.stopPropagation());
 
+    const element = document.activeElement;
+    const opener = { element, room: stage().dataset.room, hotspot: element?.matches(".hotspot") ? element.dataset.hs : null };
     root().appendChild(overlay);
-    const handle = { overlay, panel, body, opts };
+    const handle = { overlay, panel, body, opts, opener };
     if (opts.pausesClock) State.logTime();
     stack.push(handle);
+    syncLayers();
+    panel.focus({ preventScroll: true });
     AudioM.open();
     return handle;
   }
@@ -347,19 +385,41 @@ const Popups = (() => {
     const i = stack.indexOf(handle);
     if (i < 0) return;
     if (handle.opts.pausesClock) State.logTime();
+    const wasTop = top() === handle;
+    for (const child of stack.slice(i + 1)) {
+      if (handle.overlay.contains(child.opener.element)) child.opener = handle.opener;
+    }
     stack.splice(i, 1);
-    stack.forEach((entry, depth) => { entry.overlay.style.zIndex = BASE_Z + depth * 10; });
     handle.overlay.inert = true;
     handle.overlay.classList.add("closing");
+    syncLayers();
+    const next = top();
     AudioM.close();
     setTimeout(() => handle.overlay.remove(), Settings.get("reducedMotion") ? 0 : 160);
     if (handle.opts.onClose) handle.opts.onClose();
+    if (wasTop && top() === next) restoreFocus(handle.opener, next);
   }
   function top() { return stack[stack.length - 1] || null; }
   function closeTop() { const t = top(); if (t && t.opts.closable !== false) close(t); }
-  function closeAll() { [...stack].forEach(close); }
+  function closeAll() { [...stack].reverse().forEach(close); }
 
-  window.addEventListener("keydown", e => { if (e.key === "Escape") closeTop(); });
+  window.addEventListener("keydown", event => {
+    const handle = top();
+    if (!handle || event.defaultPrevented) return;
+    if (event.key === "Escape" && !event.repeat) {
+      event.preventDefault();
+      closeTop();
+    } else if (event.key === "Tab") {
+      const items = [...handle.panel.querySelectorAll(tabbable)].filter(el =>
+        el.tabIndex >= 0 && usable(el) && el.getClientRects().length);
+      const at = items.indexOf(document.activeElement);
+      if (at === -1 || (event.shiftKey ? at === 0 : at === items.length - 1)) {
+        event.preventDefault();
+        const target = (event.shiftKey ? items.at(-1) : items[0]) || handle.panel;
+        target.focus();
+      }
+    }
+  });
   return { open, close, closeTop, closeAll, top, count: () => stack.length,
     clockPaused: () => stack.some(handle => handle.opts.pausesClock) };
 })();
@@ -449,7 +509,7 @@ const Dialogue = (() => {
     if (!k) return;
     const key = (typeof Controls !== "undefined" ? Controls.get("skip") : "Enter");
     k.textContent = (typeof Controls !== "undefined" ? Controls.label(key) : "Enter");
-    k.setAttribute("aria-label", "Skip with " + key);
+    k.setAttribute("aria-label", "Next line (" + Controls.label(key) + ")");
   }
 
   function say(lines) {
@@ -508,13 +568,22 @@ const Dialogue = (() => {
   function hide() { box().classList.add("hidden"); }
   function clear() { queue = []; clearTimeout(timer); clearTimeout(hideTimer); typing = false; hide(); }
   function initEvents() {
-    box().addEventListener("pointerdown", (e) => { e.stopPropagation(); if (Popups.count() > 0) return; skipOrAdvance(false); });
+    box().addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (e.target === keycap() || Popups.count()) return;
+      skipOrAdvance(false);
+    });
     const k = keycap();
-    if (k) k.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (Popups.count() > 0) return; skipOrAdvance(true); });
+    if (k) k.addEventListener("click", () => {
+      if (Popups.count()) return;
+      skipOrAdvance(true);
+      if (box().classList.contains("hidden")) document.getElementById("stage").focus({ preventScroll: true });
+    });
     refreshKeycap();
     window.addEventListener("keydown", (e) => {
       const key = (typeof Controls !== "undefined" ? Controls.get("skip") : "Enter");
-      if (e.key !== key) return;
+      if (e.key !== key || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey
+        || e.target?.closest?.('button, input, select, textarea, summary, a[href], [role="button"], [contenteditable]')) return;
       if (box().classList.contains("hidden")) return;
       if (Popups.count() > 0) return;
       e.preventDefault();

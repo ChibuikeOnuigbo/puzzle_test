@@ -40,8 +40,14 @@ const ROOM_CONFIG = {
 
 /* Puzzle answers & data — one source of truth */
 const PUZZLE_CONFIG = {
-  lockbox: {},                                   // code is per run: State.get().counts.code (milk, bread, apples, batteries)
-  notebook: { order: ["sun", "star", "moon"] },  // 8:17 sun, 8:23 star, 8:31 moon
+  lockbox: { order: ["milk", "bread", "apples", "batteries"] },
+  notebook: {
+    photos: [
+      { id: "photoC", subject: "The staircase", scene: "The landing is empty. Every stair nosing holds a fresh chalk mark.", minute: 31, symbol: "moon", mark: "☾" },
+      { id: "photoA", subject: "The fireplace", scene: "The survey photograph catches a low fire behind the grille.", minute: 17, symbol: "sun", mark: "☀︎" },
+      { id: "photoB", subject: "The window seat", scene: "The window seat is empty. Its cushion was turned over for the inspection.", minute: 23, symbol: "star", mark: "★" },
+    ],
+  },
   keypad817: { code: "817" },
   knock: { pattern: ["short", "short", "long"] },
   potIndex: 2, // the pot outside the porch light's reach (0-based, rightmost)
@@ -143,7 +149,7 @@ const HINTS = {
   ],
   page_gone: [
     "You read the page before the satchel took it. The words are still yours. You need something to write with, and something blank to write on.",
-    "A pen sleeps where the napkins sleep. The dining room sideboard, through the kitchen.",
+    "Look in the dining room sideboard for a pen. This side investigation can wait while you follow the recorder.",
     "Blank paper waits at the bottom of the plan stack in the spare bedroom. If that room is gone, the archive downstairs has filed its things. Then open the satchel and rewrite the page.",
   ],
   after_notebook: [
@@ -152,9 +158,9 @@ const HINTS = {
     "Click the floor hatch in the hallway while the iron key is in your possession.",
   ],
   basement: [
-    "Each monitor is stuck at a different time. The house kept different stages of the same inspection.",
-    "The keypad asks when the house stopped. One time appears again and again: on clocks, on tape labels, in photographs.",
-    "Enter 8 1 7.",
+    "The keypad asks when the house stopped. Match the time that keeps recurring in the evidence.",
+    "Check the Study tape label or the grandfather clock in the Hallway. Enter the time without the colon.",
+    "Enter 817. The recorder and Spare Bedroom investigation release the separate catch on the steel door.",
   ],
   final_door: [
     "You have heard this door's language before, on the tape upstairs.",

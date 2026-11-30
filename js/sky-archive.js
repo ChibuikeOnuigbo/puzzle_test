@@ -182,7 +182,8 @@ const SkyArchive = (() => {
       }
     });
     paint();
-    const handle = Popups.open({ title: "WHERE THINGS GO", className: "sky-tray-panel", bodyEl: body });
+    const title = "WHERE THINGS GO";
+    const handle = Popups.open({ title, className: "sky-tray-panel", bodyEl: body, ...Game.puzzleGuide({ title, hints: hints() }) });
   }
 
   function wallBlocked() {

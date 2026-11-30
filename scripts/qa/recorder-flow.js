@@ -132,20 +132,27 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await travel("service", "servicepassage");
   await travel("dining", "diningroom");
   await hit(page, "skytray");
+  const marks = await page.locator("[data-sky-slot] > span").allTextContents();
+  const tracings = await page.locator("[data-sky-trace]").evaluateAll(cards => cards.map(card =>
+    ({ id: card.dataset.skyTrace, detail: card.querySelector("span").textContent.toLowerCase() })));
+  const matches = marks.map(mark => tracings.filter(trace => trace.detail.includes(mark.split(" · ")[0].toLowerCase())));
+  assert.ok(matches.every(matchesForTag => matchesForTag.length === 1));
+  const solution = matches.map(([trace]) => trace.id);
+  assert.equal(new Set(solution).size, 3);
   const fit = async (index, trace) => {
     await page.locator(`[data-sky-slot="${index}"]`).click();
     await page.locator(`[data-sky-trace="${trace}"]`).click();
   };
-  await fit(0, "sea");
-  await fit(1, "dawn");
-  await fit(2, "rain");
+  await fit(0, solution[0]);
+  await fit(1, solution[2]);
+  await fit(2, solution[1]);
   await page.getByRole("button", { name: "Read routing slip" }).click();
   assert.match(await page.locator(".sky-tray [role=status]").innerText(), /1 of 3 tags fit/);
   if (await reload("diningroom")) await hit(page, "skytray");
   assert.match(await page.locator('[data-sky-slot="0"]').innerText(), /Sea tracing/);
   assert.match(await page.locator('[data-sky-slot="1"]').innerText(), /Dawn tracing/);
-  await fit(1, "rain");
-  await fit(2, "dawn");
+  await fit(1, solution[1]);
+  await fit(2, solution[2]);
   await shot(page, "21d4-sky-tray");
   await page.getByRole("button", { name: "Read routing slip" }).click();
   assert.match(await page.locator(".popup-overlay").last().innerText(), /RAIN · BED · UPSTAIRS CORRIDOR/);
@@ -159,7 +166,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await travel("gback", "landing");
   await hit(page, "chwall");
   await knock(page, ["long", "short", "short"]);
-  await page.waitForFunction(() => !document.querySelector("#wseq").textContent);
+  await page.getByRole("status").filter({ hasText: "That rhythm did not fit" }).waitFor();
   assert.equal(await page.evaluate(() => State.flag("roomDeleted_child")), true);
   await knock(page);
   await page.waitForFunction(() => Investigation.ready());

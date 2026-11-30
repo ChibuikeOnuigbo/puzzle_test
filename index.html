@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOUSE 17: a small mystery about a house that remembers</title>
-<meta name="description" content="A free browser point and click mystery. You were asked to retrieve one notebook from a house that has been empty for eleven years. The house disagrees about the 'empty' part. 20 minutes. No downloads.">
+<meta name="description" content="A free point-and-click mystery. Investigate the missing address, follow the evidence across House 17, and decide what to do with the master recording.">
 <meta property="og:title" content="HOUSE 17">
 <meta property="og:description" content="Retrieve one notebook from a house that has been rehearsing the same evening for eleven years.">
 <meta property="og:type" content="website">
@@ -36,7 +36,7 @@
   </div>
 
   <!-- fixed 1280x720 logical stage, scaled to fit -->
-  <div id="stage">
+  <div id="stage" tabindex="-1" aria-label="House 17">
     <div id="scene-holder"></div>
     <button id="nav-left" class="nav-arrow" aria-label="Go left" hidden>&#8249;</button>
     <button id="nav-right" class="nav-arrow" aria-label="Go right" hidden>&#8250;</button>
@@ -45,10 +45,10 @@
     <div id="hud" class="hidden">
       <div id="objective"><span id="objective-text"></span></div>
       <div id="hud-left">
-        <button class="hud-btn" id="btn-notes" title="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button class="hud-btn" id="btn-notes" title="Mission notes" aria-label="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
         <button class="hud-btn" id="btn-inventory" title="Inventory" data-label="Inventory" aria-label="Inventory" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-        <button class="hud-btn" id="btn-hint" title="Hint" data-label="A quiet word">?</button>
-        <button class="hud-btn" id="btn-menu" title="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+        <button class="hud-btn" id="btn-hint" title="Hints" data-label="Hints" aria-label="Hints">?</button>
+        <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
       </div>
       <div id="hud-bottom" class="hidden">
         <div id="hand-slot" class="hidden" data-label="In hand"></div>
@@ -58,7 +58,7 @@
     </div>
 
     <!-- dialogue -->
-    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><div id="dialogue-key" class="dialogue-keycap" title="Skip">Enter</div></div>
+    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><button type="button" id="dialogue-key" class="dialogue-keycap" title="Next line">Enter</button></div>
 
     <!-- main menu -->
     <div id="menu" class="screen">

@@ -3,7 +3,7 @@ const Investigation = (() => {
   const feeds = [
     { room: "porch", time: "6:52 PM", reference: "Wind lifts the survey slip at the threshold. The porch light is off, although its reflection is on." },
     {
-      room: "kitchen", time: "7:46 PM", target: "kclock", after: "hallway",
+      room: "kitchen", time: "7:46 PM", target: "kclock", object: "kitchen clock", after: "hallway",
       category: "Time", baseline: 17, changes: [18, 19],
       baselineText: "The kitchen clock reads 8:17.", changedText: minute => "The kitchen clock reads 8:" + minute + ".",
       lead: "Upstairs from the recorder, through the hall. Inspect the clock in the kitchen.",
@@ -11,7 +11,7 @@ const Investigation = (() => {
       evidence: "There is a nick in the minute hand, at the tip. It is the same clock. Someone tried to push it past 8:17, then scratched a warning on the back: 'Leave the door in the drawing.'",
     },
     {
-      room: "hallway", time: "8:17 PM", target: "photo",
+      room: "hallway", time: "8:17 PM", target: "photo", object: "inspection plate",
       category: "Stamp", baseline: 4, changes: [5],
       baselineText: "Four inspection stamps sit inside the plate.", changedText: () => "A fifth stamp touches the left edge of the plate.",
       lead: "Go up to the hallway. Look behind the inspection plate.",
@@ -19,7 +19,7 @@ const Investigation = (() => {
       evidence: "The extra stamp lifts away with the glass. The four original marks are inked into the paper. Under the mat, a note reads: 'Any stamp beyond this edge is part of the machine's test.'",
     },
     {
-      room: "study", time: "9:03 PM", target: "type", after: "kitchen",
+      room: "study", time: "9:03 PM", target: "type", object: "typewriter", after: "kitchen",
       category: "Writing", baseline: "NOV 14", changes: ["THE BED HIDES YOU"],
       baselineText: "The study slip says NOV 14.", changedText: line => "The slip says " + line + ".",
       lead: "Go to the study off the upstairs corridor. Read the typewriter slip.",
@@ -46,12 +46,15 @@ const Investigation = (() => {
   function trapped() {
     return State.get().room === "childroom" && encounterStages.slice(0, 4).includes(state().encounter);
   }
+  const nextCase = () => cases.find(feed => progress(feed.room) !== "confirmed");
 
   function objective() {
-    if (ready() || !State.flag("basementPower")) return null;
+    if (State.flag("finalOpen")) return null;
+    if (ready()) return State.flag("keypadSolved") ? "Use the return signal on the sealed door" : "Set the time on the keypad beside the sealed door";
+    if (!State.flag("basementPower")) return State.flag("basementUnlocked") ? "Power the basement recorder with the breaker" : null;
     if (trapped()) return state().encounter === "clear" ? "Slip out to the upstairs corridor" : "Stay out of the Collector's line of sight";
     if (state().encounter === "escaped") return SkyArchive.objective() || "Knock the welcome rhythm on the upstairs wallpaper";
-    const feed = cases.find(entry => progress(entry.room) !== "confirmed");
+    const feed = nextCase();
     if (feed) {
       return progress(feed.room) === "reported" ? feed.lead
         : "Compare the " + ROOM_CONFIG[feed.room].name.slice(4) + " frames at the basement recorder";
@@ -60,12 +63,54 @@ const Investigation = (() => {
     return "Check the plans in the spare bedroom";
   }
 
+  function hints() {
+    if (State.flag("finalOpen")) return null;
+    if (ready()) return State.flag("keypadSolved") ? HINTS.final_door : HINTS.basement;
+    if (!State.flag("basementPower")) return State.flag("basementUnlocked") ? [
+      "The recorder needs power before the screens can show you anything.",
+      "Look at the box on the basement wall above the boiler.",
+      "Throw the breaker on the left side of the Basement, then use the monitors.",
+    ] : null;
+    if (trapped()) {
+      const phase = state().encounter;
+      if (phase === "clear") return [
+        "The footsteps are moving away from the doorway.",
+        "The old frame is a seam of light on the right-hand wall.",
+        "Click the seam or use the right arrow to slip out to the Upstairs Corridor.",
+      ];
+      return [
+        "The section drawing showed a gap below the bed rail.",
+        "Get under the bed before trying the seam in the wall.",
+        phase === "hidden" ? "Select the bed again if the close-up is closed. Choose Hold still, then use the seam."
+          : "Select the bed and choose Hold still. Once the footsteps recede, use the seam.",
+      ];
+    }
+    if (state().encounter === "escaped" || State.flag("roomDeleted_child")) return HINTS.final_door;
+    const feed = nextCase();
+    if (!feed) return [
+      "The Study ribbon described a room whose doorway could be crossed out.",
+      "Look for the Spare Bedroom off the Upstairs Corridor.",
+      "Inspect the plans taped to the Spare Bedroom wall, then choose Look at the doorway.",
+    ];
+    if (progress(feed.room) === "reported") return [
+      "Your observation is filed. Check the object in person to confirm the report.",
+      feed.lead,
+      `Inspect the ${feed.object} in ${ROOM_CONFIG[feed.room].name.toLowerCase()}.`,
+    ];
+    return [
+      "Open the basement recorder to compare a live view with the held reference.",
+      `Choose Camera 0${feeds.indexOf(feed) + 1} · ${ROOM_CONFIG[feed.room].name.slice(4)}. Look at both frames.`,
+      `File a ${feed.category.toLowerCase()} anomaly on that channel, then follow the lead to the real object.`,
+    ];
+  }
+
   function openMonitor(index) {
     const shell = document.createElement("div");
     let current = index;
     let reference = false;
     let feedback = "";
     let map = false;
+    let category = "";
     const compared = new Set();
     function paint() {
       const feed = feeds[current];
@@ -75,7 +120,7 @@ const Investigation = (() => {
         ? baseline ? feed.baselineText : feed.changedText(value(feed.room))
         : feed.reference;
       shell.innerHTML = `
-        <div class="recorder-head"><span>SERVICE RECORDER · NOV 14</span><b>${feed.time}</b></div>
+        <div class="recorder-head"><span>SERVICE RECORDER · NOV 14</span><b>Recorded ${feed.time}</b></div>
         <div class="recorder-channels" aria-label="Camera channels">
           ${feeds.map((channel, i) => `<button type="button" class="btn small" data-channel="${i}" aria-pressed="${i === current}">0${i + 1} · ${ROOM_CONFIG[channel.room].name.slice(4)}${state().checked.includes(channel.room) ? " ✓" : ""}</button>`).join("")}
         </div>
@@ -91,7 +136,7 @@ const Investigation = (() => {
           ${status === "confirmed" ? "<p>Evidence confirmed in the field.</p>"
             : status === "reported" ? `<p>Report filed. ${feed.lead}</p>`
             : `<form><label for="recorder-category">What changed?</label>
-              <select id="recorder-category" required><option value="">Choose a category</option>${categories.map(category => `<option>${category}</option>`).join("")}</select>
+              <select id="recorder-category" required><option value="">Choose a category</option>${categories.map(option => `<option${category === option ? " selected" : ""}>${option}</option>`).join("")}</select>
               <button class="btn small primary" type="submit">Record anomaly</button></form>`}
           <p role="status">${feedback}</p>
         </div>`;
@@ -109,10 +154,12 @@ const Investigation = (() => {
         current = Number(btn.dataset.channel);
         reference = false;
         feedback = "";
+        category = "";
         markChecked();
       } else if (btn.dataset.frame) {
         reference = btn.dataset.frame === "reference";
         if (reference) compared.add(feeds[current].room);
+        feedback = "";
       } else if (btn.hasAttribute("data-map")) {
         map = !map;
       } else return;
@@ -120,10 +167,17 @@ const Investigation = (() => {
       shell.querySelector(btn.hasAttribute("data-channel") ? `[data-channel="${current}"]`
         : btn.dataset.frame ? `[data-frame="${btn.dataset.frame}"]` : "[data-map]").focus();
     });
+    shell.addEventListener("change", event => {
+      if (event.target.id === "recorder-category") {
+        category = event.target.value;
+        feedback = "";
+        shell.querySelector("[role=status]").textContent = "";
+      }
+    });
     shell.addEventListener("submit", event => {
       event.preventDefault();
       const feed = feeds[current];
-      const category = shell.querySelector("select").value;
+      category = shell.querySelector("select").value;
       if (active(feed) && !compared.has(feed.room)) {
         feedback = "Open the reference frame before filing a report.";
       } else if (active(feed) && !progress(feed.room) && category === feed.category) {
@@ -142,7 +196,8 @@ const Investigation = (() => {
     });
     markChecked();
     paint();
-    Popups.open({ title: "BASEMENT RECORDER", className: "recorder-panel", bodyEl: shell });
+    const title = "BASEMENT RECORDER";
+    Popups.open({ title, className: "recorder-panel", bodyEl: shell, ...Game.puzzleGuide({ title, hints }) });
   }
 
   function inspect(room, target) {
@@ -292,6 +347,6 @@ const Investigation = (() => {
     return true;
   }
 
-  return { value, active, progress, openMonitor, inspect, journal, ready, objective,
+  return { value, active, progress, openMonitor, inspect, journal, ready, objective, hints,
     maybeDelete, trapped, bed, leave, restored, recover, openReel, encounter: () => state().encounter };
 })();
