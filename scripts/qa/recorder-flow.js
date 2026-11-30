@@ -219,15 +219,12 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await hit(page, "skytray");
   assert.match(await page.locator(".popup-head").innerText(), /THE BED'S ROUTING SLIP/);
   await dismiss();
+  if (walk) await walk.archiveBench();
   await travel("serviceentry", "servicepassage");
   await travel("linen", "linenroom");
   await travel("backlanding", "gallery");
   await travel("gback", "landing");
   await hit(page, "chwall");
-  if (walk) {
-    await walk.fileArchive();
-    await hit(page, "chwall");
-  }
   await knock(page, ["long", "short", "short"]);
   await page.getByRole("status").filter({ hasText: "That rhythm did not fit" }).waitFor();
   assert.equal(await page.evaluate(() => State.flag("roomDeleted_child")), true);

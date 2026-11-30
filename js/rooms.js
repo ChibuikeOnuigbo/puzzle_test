@@ -1129,6 +1129,12 @@ const Rooms = (() => {
         <circle cx="657" cy="348" r="7" fill="#c9a35f"/>
         <rect x="655" y="332" width="4" height="16" fill="#c9a35f"/>
       </g>
+      ${Survey.enabled() ? `<g id="v_intakeledger">
+        <path d="M430 496h82l9 29h-93Z" fill="#2b2118" opacity=".86"/>
+        <path d="M435 489h71l12 31-76 3Z" fill="#79513c" stroke="#3c3024" stroke-width="2"/>
+        <path d="M442 492h55l10 21-57 2Z" fill="#bd9c6f" stroke="#8a6b48"/>
+        <path d="M451 499h41m-38 5h39m-37 5h33" stroke="#695037" stroke-width=".9"/>
+      </g>` : ""}
       ${SkyArchive.trayArt()}` : `
       <!-- the long table, laid for five, plates for four -->
       <g transform="translate(${settingOffset} 0)">
@@ -1300,12 +1306,18 @@ const Rooms = (() => {
         <ellipse cx="1042" cy="398" rx="26" ry="7" fill="#cfc4a8"/>
         <ellipse cx="1042" cy="392" rx="26" ry="7" fill="#cfc4a8"/>
         <ellipse cx="1130" cy="396" rx="18" ry="6" fill="#8f9691"/>
+        ${Survey.enabled() && !archive ? `<g id="v_servingslip" transform="rotate(-7 1091 393)">
+          <path d="M1066 391l42-8 11 13-49 6Z" fill="#272016" opacity=".75"/>
+          <path d="M1067 389l42-8 7 12-45 6Z" fill="#c8ae80" stroke="#745b3d"/>
+          <path d="M1073 390l28-5m-25 8 35-6m-34 8 21-4" stroke="#644e36" stroke-width=".8"/>
+        </g>` : ""}
       </g>
     </g>
     <g id="layer-mid"></g>
     <g id="layer-front"></g>
     <g id="hotspots">
       ${Annex.entranceHotspot("diningroom", hs)}
+      ${Survey.enabled() && !archive ? hs("servingslip", 1061, 369, 63, 38, "Read the serving slip on the sideboard", "v_servingslip") : ""}
       ${hs("dwin", 98, 65, 244, 250, "The window", "v_dwin")}
       ${fallen ? hs("portrait", 692, 509, 157, 44, "The broken picture on the floor", "v_portrait") : hs("portrait", 688, 104, 120, 150, flipped ? "The loose picture frame" : "A picture, hung facing the wall", "v_portrait")}
       ${hs("marks", 1186, 220, 40, 250, "Pencil marks on the doorframe", "v_marks")}
@@ -1314,6 +1326,7 @@ const Rooms = (() => {
       ${State.flag("sbOpen") && SkyArchive.letterAvailable() ? hs("letter", 1122, 458, 50, 38, "An envelope", "") : ""}
       ${archive ? `
       ${hs("shelves", 380, 270, 464, 150, "Shelves of labeled boxes", "v_shelves")}
+      ${Survey.enabled() ? hs("intakeledger", 417, 482, 102, 47, "Open the archive intake ledger", "v_intakeledger") : ""}
       ${hs("mbox2", 608, 324, 98, 84, "A music box, out of place", "v_mbox2")}
       ${Investigation.encounter() === "escaped" ? hs("skytray", 529, 443, 279, 71, "The archive routing tray", "v_skytray") : ""}
       ${hs("chalk", 186, 587, 661, 105, "A chalk outline on the floor", "v_chalk")}` : `
@@ -2718,6 +2731,16 @@ const Rooms = (() => {
           }).join("");
         })()}
       </g>
+      ${Survey.enabled() && !falseK ? `<g id="v_scale">
+        <ellipse cx="474" cy="437" rx="41" ry="7" fill="#211a15" opacity=".62"/>
+        <path d="M441 404h65l10 29h-85Z" fill="url(#metalg)" stroke="#2e3027" stroke-width="2"/>
+        <ellipse cx="473" cy="419" rx="16" ry="13" fill="#c1b092" stroke="#77745f" stroke-width="1.8"/>
+        <path d="M473 418l-8-5m1 12h14" stroke="#645e44" stroke-width="1.5"/>
+        <circle cx="473" cy="419" r="2" fill="#7b5443"/>
+        <path d="M438 401h73l-7 6h-63Z" fill="#6b7166" stroke="#303b33"/>
+        <ellipse cx="474" cy="401" rx="38" ry="6" fill="#888979" stroke="#4d5548"/>
+        <path d="M440 401q34 5 68 0" stroke="#a3a08a" fill="none"/>
+      </g>` : ""}
       <!-- drawer with batteries (opens) -->
       <g id="v_drawer">
         <rect x="420" y="466" width="150" height="40" rx="3" fill="#3a2c1e" stroke="#241a11" stroke-width="3"/>
@@ -2829,6 +2852,7 @@ const Rooms = (() => {
       ${hs("godining", 0, 156, 66, 406, "Through to the dining room", "")}
       ${hs("tap", 552, 392, 176, 64, "The tap", "v_tap")}
       ${hs("bread", 276, 392, 120, 56, "The bread board", "v_bread")}
+      ${Survey.enabled() && !falseK ? hs("scale", 426, 377, 95, 66, "Weigh at the counter scale", "v_scale") : ""}
       ${hs("bowl", 392, 556, 158, 64, "A bowl of apples", "v_bowl")}
       ${hs("drawer", 408, 458, 174, drawerHitH, "A kitchen drawer", "v_drawer")}
       ${hs("lockbox", 766, 344, 146, 100, "A small steel lockbox", "v_lockbox")}
@@ -3318,6 +3342,16 @@ const Rooms = (() => {
       <!-- monitor desk -->
       <rect x="330" y="400" width="560" height="20" fill="#3f2f20"/>
       <rect x="350" y="420" width="18" height="160" fill="#2c211a"/><rect x="852" y="420" width="18" height="160" fill="#2c211a"/>
+      ${Survey.enabled() ? `<g id="v_receiver">
+        <path d="M499 415v57m229-57v57" stroke="#222822" stroke-width="7"/>
+        <path d="M491 437h242l-8 34H499Z" fill="#1e2621" stroke="#664c35" stroke-width="2"/>
+        <rect x="502" y="432" width="218" height="31" rx="4" fill="#545d50" stroke="#292d27" stroke-width="2"/>
+        <path d="M510 436h196" stroke="#96917a" opacity=".45"/>
+        <rect x="510" y="438" width="110" height="16" rx="2" fill="#20342a" stroke="#303d31"/>
+        <path d="M516 448h20l4-6 5 10 5-4h17l6-7 4 10h33" stroke="${power ? "#87a77e" : "#3c4938"}" opacity=".82" fill="none"/>
+        ${[634, 653, 672].map(x => `<circle cx="${x}" cy="447" r="5" fill="#333c31" stroke="#7b7c63"/><path d="M${x} 447l3-3" stroke="#b1ad8e"/>`).join("")}
+        <circle cx="706" cy="447" r="3" fill="${power ? "#9bb67c" : "#3d4837"}"/>
+      </g>` : ""}
       <!-- 4 CRT monitors -->
       ${[
         { x: 350, cam: "01", t: "6:52", room: "PORCH" },
@@ -3415,6 +3449,7 @@ const Rooms = (() => {
         ${hs("mon1", 474, 278, 144, 126, "CAM 02 · 7:46", "v_mon1")}
         ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
+        ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57, "Adjust the recorder's receiver deck", "v_receiver") : ""}
         ${hs("mon5", 906, 528, 150, 118, "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
         ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
@@ -3777,6 +3812,12 @@ const Rooms = (() => {
           <path d="M500 486l12-18v54l-12 19Z" fill="#3f352c" stroke="#2d251f" stroke-width="3"/>
           <path d="M355 501h139m-112 5h16m56 0h16" stroke="#9c805c" fill="none" stroke-width="2"/>
           <path d="M409 496h22v20h-22Z" fill="#594d3b" stroke="#a1875d"/><path d="M421 503v7" stroke="#201c17" stroke-width="3"/>
+          ${Survey.enabled() ? `<g id="v_surveyfolio">
+            <path d="M377 473l77-2 17 13-95-1Z" fill="#291f18" opacity=".78"/>
+            <path d="M376 474l11-14h62l17 18-87 4Z" fill="#916344" stroke="#45362a"/>
+            <path d="M385 474l9-10h50l14 12Z" fill="#cbb594" stroke="#857254"/>
+            <path d="M396 468h36m-39 4 52-1" stroke="#726047" stroke-width=".85"/>
+          </g>` : ""}
         </g>`}
         ${RoomArt.bed("bed", { x: front ? 353 : 925, y: 473, scale: front ? 1.04 : 1.085, width: front ? 1 : 1.26, mirror: !front, wood: oak,
           linen: front ? "#c5b597" : "#b6b4a8", blanket: front ? "#727656" : "#4d6461", throwColor: front ? "#80534c" : "#86734d" })}
@@ -3785,6 +3826,7 @@ const Rooms = (() => {
       <g id="hotspots">
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
         ${hs(front ? "witnesses" : "register", 347, 141, 397, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
+        ${!front && Survey.enabled() ? hs("surveyfolio", 364, 448, 108, 42, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
         ${hs("bed", front ? 349 : 457, 318, front ? 474 : 464, 330, "Inspect the bed", "v_bed")}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}
       </g>

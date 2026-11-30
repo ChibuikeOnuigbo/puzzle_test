@@ -4,7 +4,7 @@ You are a property inspector sent to recover a red notebook from a vacant house.
 
 HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
 
-Choose **Full Survey** for 21 field deductions and the complete West Door, vault, and Signal Test route. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
+Choose **Full Survey** for 21 evidence checks at nine interactive workstations and the complete West Door, vault, and Signal Test route. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
 - Power the basement to enter the Projection Booth. The Signal Test is required on Full Survey and optional on Standard Visit. It has original 2.5D corridors, two relays and light-pulse combat. Use WASD to move, the arrow keys or a pointer drag to turn, E to tune nearby, Space to pulse, and Shift to dodge. It also has on-screen controls.
@@ -31,6 +31,7 @@ The project is a static site with no build step. Vercel can serve the repository
 | js/investigation.js, js/sky-archive.js | CCTV, field evidence, room deletion, routing tray and reel |
 | js/annex.js | Service stair, optional proof, projection booth and floor plan |
 | js/creature-art.js, js/projection-run.js | Original creatures and optional first-person test |
+| js/survey.js, js/survey-*.js | Full Survey workstations and filed evidence |
 | data/puzzle-library.jsonl | 1,176 solver-checked puzzle variants for authoring |
 | scripts/qa | Browser playthrough, stress and visual checks |
 

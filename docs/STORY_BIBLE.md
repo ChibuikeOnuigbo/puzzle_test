@@ -31,11 +31,11 @@ The notebook does not explain the crime. It records procedure in the cramped sho
 
 The player traces a rain-soaked delivery route and finds an extra carbon box on a route card where the number ought to be. Its pressure mark is visible under the porch lamp. Three address numbers, the one note still on its nail, and a street guide establish that the missing number is a gap with an actual size. The player selects the right pot from the light cue and pockets a brass key cold enough to have stayed outside.
 
-The gate, doormat, note and pot are playable. The longer version adds a reconstructable route card with two legitimate ways to read the pressure mark. The clerk's stamp ends the first chapter on the same door the player opened, so the discovery immediately affects the object used to gain entry.
+On Full Survey, the doormat opens a foldout route card. The inspector fits the brass address plate, slides the two frontage stops, and uses a ruler past the lamp boundary. The middle leaf has pressure marks where the neighbouring gates left ink. Light from the left edge of the fold reveals the clerk’s receipt, and the confirmed dispatch admits the inspector through the porch door.
 
 ### 2. Four in the Frame
 
-The inspector has to determine which objects were used as a fixed count in the kitchen demonstration. The shopping list specifies a count order. A refrigerator door can be opened, a drawer moved, and the counter walked from room to room with the new counts in the notebook. The harder receipt case would split goods into used samples and items placed for the inventory. The dining sideboard can verify why the fifth setting was tin.
+The inspector has to determine which objects were used as a fixed count in the kitchen demonstration. The shopping list specifies a count order. The old receipt also lets the inspector rebuild the reserve tray on the scale and weigh food alone by taring the empty dish. On the sideboard, the serving slip records a fifth stand made of tin. The sound of each setting explains why the dish there escaped the office recording.
 
 At the upstairs corridor the study is locked. The kitchen lockbox opens it. In the study, three pictures contain the same clock at different minutes with one symbol per picture. Their ordered symbols open the notebook. The recorder tape and the fourth, undecorated surface of the notebook give the player a way to check the machine's beats. The iron key becomes the first reliable way back through a route the house has altered.
 
@@ -43,13 +43,13 @@ At the upstairs corridor the study is locked. The kitchen lockbox opens it. In t
 
 Four station channels share one baseline plate per view. The porch is the control. The hallway shows a new stamp. The kitchen clock advances on a reported feed, and its physical minute hand shows a second advance. The Study's typewriter leaves a second line on the ribbon that never appears on the feed. Checking the paper answers why the same piece of equipment can be a reliable machine for a false instruction.
 
-The basement comparison and the three confirmations are playable. Production work adds a damaged call sheet that makes the arrival minute ambiguous until the inspector corrects two receiver clocks and orders their start times. A wrong report has to be cheap to retry. The reward is a reversal in the field, such as the same window seal lining up across two frames that looked identical at low quality.
+The receiver deck plays the shared intake call and aligns the fast and slow tracks on the same minute. The Study's return belongs to the intake while the backup print belongs in its sleeve. Raising the inspection glass lets the inspector watch the false impression lift off the page. This check ties the physical mark to the anomaly on the monitor.
 
 ### 4. The West Door
 
 The inspector walks through a door labelled WEST and emerges under three plates hanging over an unfamiliar bed. The plates describe one another in short sentences. The brass rail only accepts the single false one, with different assigned roles on a new save. The route has the same two turns after a failed attempt. Once the rail is right it stops at a different, physically believable room. Its two pillow dents are from folded linen and the path seen through the glass curves away in the other direction.
 
-The West register puts five strips next to their clock errors. Four will correct to times inside the field window. The remaining strip belongs to the test just after cutoff. Its position varies by visit and its corrected time is always 8:17 PM. Both bedroom puzzles are playable. The longer chapter uses an extra linen inventory and a rotated surveillance print so players must verify that the window on one side of the landing really does face the path from its own end.
+The West register puts five strips next to their clock errors. Four will correct to times inside the field window. The remaining strip belongs to the test just after cutoff. Its position varies by visit and its corrected time is always 8:17 PM. The folio pairs a north-up plan with a tracing cut from the window’s frame. The inspector must set both against the same square drain. A tailor’s bolt and a report sleeve let the inspector verify what belongs in the room and what belongs outside the original record.
 
 ### 5. The Room That Goes Missing
 
@@ -57,29 +57,29 @@ In the Spare Bedroom, architectural drawings show the clearance under the bed. O
 
 The routing tray accepts three traces from the house's inconsistent skies. Dawn matches the table. Rain matches the bed. The sea matches a jug whose tag has the same broken reflection. The bed file links the missing furniture to the doorway. The player then uses the known knock at the wallpaper on the upstairs corridor. A complete reprise lets the player walk through the restored room and confirm it against the report inside the sideboard.
 
-The deletion, cover, tape escape, window tracings, tray and restored route are playable. The longer version adds a brief manual archive sort with one false duplicate and a clear confirmation as each piece goes into place. The archived room still has one safe exit throughout.
+At the intake desk, a clearance jig checks the brace that just let the inspector hide. Two copies of the Rain tracing have the same face and the same weight. The original has raised rings on the back. The duplicate only shows printed circles. A foldout route card closes the investigation by returning the inspector through the Staff Door, the linen stair, and the Back Landing. That path remains usable throughout the archive sequence.
 
 ### 6. The Cut Frames
 
 On the service stair a board says how to serve the lines of a reel. A note in a linen seam puts the next two frames in order. Power downstairs opens the booth. The projector accepts three independent frames and sends an uncropped contact strip into the Negative Vault. Three strips are visible under the safelight. The genuine strip has four perforations and a complete left edge. Holding it over the cramped print restores the missing address. The optional Signal Test models what a copying fault does to light. It puts two relays behind real corners and asks the player to run the route to its lit exit.
 
-The service route, lit booth, ordered selector, vault proof and Signal Test are playable. Further production can put a replacement lens on a bench and let the player verify the contact strip using transmitted light, without gating the story on a timed encounter. A parity-lamp strip and a cut-film order are two strong candidates for authored cases here.
+The Negative Vault’s transmitted-light bench lets the inspector compare the clipped corner and the missing perforation before aligning the whole print at the registration pin. The booth timing console sets the Door exposure and the two delayed contacts. They are checked separately from the practical Signal Test. The story’s next planned action sequence uses a second circuit in the booth.
 
 ### 7. The Splice Room
 
 At the sealed door, the familiar minute answers the keypad and the tape rhythm opens the latch. In the Splice Room, one low lamp shines on a bench and a camera. Four impressions lead to one verified address. A fifth impression feeds a mistake back into the copying head. The recording stops just short of a frame with an intact address. The inspector can commit the corrected frame by choosing REMEMBER. The proof restores the gate and the office can file an accurate report. ERASE burns the faulty strip through the master. The clock moves again and the inspector leaves with a blank red notebook, while the street keeps the gap.
 
-Both endings are playable. REMEMBER with all six discoveries shows the street feed after the storm. The contact print supplies additional evidence in either ending when the inspector took it from the vault. The expanded ending chapter gives time to compare the known whole proof and choose what information the office will receive.
+On Full Survey, the inspector sets the cutting head to the first frame of the test and lays the recovered contact print over the splice. A full minute of good film advances the counter to 8:18. The office can publish the verified address or keep the print in a sealed sleeve. REMEMBER shows the receipt, and all six discoveries reveal the corresponding street feed. ERASE leaves the dispatch waiting in the slot.
 
 ## Full Survey field files
 
-Full Survey follows the longer route through all seven chapters. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three deductions. The West Door file requires resolving the witness and register cases. The Cut Frames file requires both the uncropped proof and a live Signal Test clear. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction.
+Full Survey follows the longer route through all seven chapters. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The West Door file requires resolving the witness and register cases. The Cut Frames file requires both the uncropped proof and a live Signal Test clear. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction.
 
 Standard Visit keeps the shorter route through the same house. The video's chapter times are measured separately from the planning figures below. [Walkthrough and production log](../game_walk/PROGRESS.md)
 
 ## Pacing budget in minutes
 
-The estimates describe the expanded first-play route. The current build contains the playable route and two endings. The field files provide a first implementation of the deductions. Each chapter also lists planned physical interactions and scenes.
+The estimates are production targets for the expanded first-play route. The current build has the tools, field checks and two endings. The next stages need more authored scenes and first-time timing before the figures can be used as release playtime.
 
 | Chapter | Exploration and travel | Deductions and attempts | Story and decisions | Main route | Optional |
 | --- | ---: | ---: | ---: | ---: | ---: |

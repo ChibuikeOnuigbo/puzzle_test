@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-under-bed|walk-bedroom-caught|walk-signal-lost|walk-two-relays|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|window-overlay|duplicate-leaf|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -94,7 +94,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   if (recording) {
     await clickHotspot(page, "plate");
     await clickHotspot(page, "door");
-    await routes.file(page, "delivery", shot);
+    await page.locator('[data-survey-station="route"]').click();
+    await routes.delivery(page, shot);
   }
   await clickHotspot(page, "door"); await waitFade(page);
   capture?.mark(1);
@@ -134,11 +135,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "drawer");
   await clickHotspot(page, "cup");
   assert.ok(await page.evaluate(() => State.get().secrets.includes("teacup")), "The teacup discovery did not register");
+  if (recording) await routes.kitchen(page, clickHotspot, shot);
 
   // dining room: lore wing + arrow return
   await clickHotspot(page, "godining"); await waitFade(page);
   await shot(page, "11d-dining");
   await clickHotspot(page, "dtable");
+  if (recording) await routes.service(page, clickHotspot, shot);
   await clickHotspot(page, "dcake");
   await clickHotspot(page, "marks");
   await clickHotspot(page, "portrait"); await clickHotspot(page, "portrait"); await page.waitForTimeout(300);
@@ -208,10 +211,6 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click("#nav-right"); await waitFade(page);  // gback: the corridor again
 
   // study: unlocked from the landing, where its door actually is
-  if (recording) {
-    await clickHotspot(page, "gostudy");
-    await routes.file(page, "inventory", shot);
-  }
   await clickHotspot(page, "gostudy"); await page.waitForTimeout(400); // unlock
   await clickHotspot(page, "gostudy"); await waitFade(page);
   await shot(page, "14-study");
@@ -293,12 +292,12 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room), {
     walk: capture && {
       async beforeDeletion() {
-        await routes.journal(page, "reference", shot);
+        await routes.receiver(page, clickHotspot, shot);
         capture.mark(3);
         await routes.westRooms(page, clickHotspot, shot);
         capture.mark(4);
       },
-      fileArchive: () => routes.file(page, "archive", shot),
+      archiveBench: () => routes.archive(page, clickHotspot, shot),
     },
   });
   if (recording) {
@@ -330,7 +329,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "24a-reel");
   await runReel(page);
   if (recording) {
-    await routes.file(page, "splice", shot);
+    await routes.splicer(page, shot);
     await clickHotspot(page, "machine");
   }
   await shot(page, "24-choice");
@@ -341,6 +340,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "25-ending");
   if (recording) {
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
+    assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), "17");
     assert.deepEqual(errors, []);
     await page.waitForTimeout(2800);
     await capture.finish(page);

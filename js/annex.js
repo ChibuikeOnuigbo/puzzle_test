@@ -95,6 +95,14 @@ const Annex = (() => {
     </g>`;
   }
 
+  function recoverContact() {
+    if (State.flag("annexProof")) return;
+    State.setFlag("annexProof");
+    State.setCheckpoint("Recovered the uncropped print marked VACANT.");
+    AudioM.discover();
+    Rooms.render();
+  }
+
   function inspectStrip(id) {
     const strip = film.find(candidate => candidate.id === id);
     const detail = strip.left ? "The left edge is intact." : "The upper-left corner has been clipped.";
@@ -110,12 +118,7 @@ const Annex = (() => {
           Puzzles.paperPopup("UNDER THE LAMP", "<p>The ink line ends before the address. This copy won't give it back.</p><p class='dim'>The projector called for four perforations and an intact left edge.</p>");
           return;
         }
-        if (!State.flag("annexProof")) {
-          State.setFlag("annexProof");
-          State.setCheckpoint("Recovered the uncropped print marked VACANT.");
-          AudioM.discover();
-          Rooms.render();
-        }
+        recoverContact();
         Puzzles.paperPopup("THE UNCROPPED FRAME", "<p>The caption reads <em>Property 17 · Vacant.</em> The original stamp has pressed a shallow square into the reverse.</p><p>The cropped copy starts exactly where the street number ends. I can lay this strip over it and read the address again.</p><p>The spare print establishes that number 17 was a real address before the faulty resurvey.</p>");
       } }],
     });
@@ -138,6 +141,7 @@ const Annex = (() => {
       basement() { travel("basement"); },
       selector: orderFrames,
       diagnostic: ProjectionRun.open,
+      timingpanel() { Survey.work("timing"); },
       vault() {
         if (!State.flag("annexVaultOpen")) {
           Dialogue.say("The shutter follows the frame selector. There are three slots on its face.");
@@ -151,6 +155,7 @@ const Annex = (() => {
       projection() { travel("projection"); },
       family() { inspectStrip("family"); },
       contact() { inspectStrip("contact"); },
+      loupe() { Survey.work("loupe"); },
       trial() { inspectStrip("trial"); },
       ledger() { Puzzles.paperPopup("THE DUPLICATE LOG", "<p>Master goes in the reel. Copy stays under the lamp. If one is covered, use the other.</p><p>Below that, in a smaller hand: <em>Return the numbered print to its envelope after the test.</em></p>"); },
     },
@@ -313,8 +318,17 @@ const Annex = (() => {
           <path d="M570 467v31m-15-15h31m70-15v24m-12-12h24" stroke="#888270" stroke-width="4"/>
           ${[554,624,694].map((x, i) => `<rect x="${x - 27}" y="535" width="55" height="25" rx="2" fill="${open ? "#af8b5e" : "#222b25"}" stroke="#8d8671" stroke-width="2"/><text x="${x}" y="553" font-size="12" text-anchor="middle" fill="#e7d6b2">${open ? frames[i] : "—"}</text>`).join("")}
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
-        </g>`,
-        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,"Run the optional Signal Test"]], hs);
+        </g>
+        ${Survey.enabled() ? `<g id="v_timingpanel">
+          <path d="M802 552h132l12 18H791Z" fill="#705c46" stroke="#2c271f" stroke-width="3"/>
+          <path d="M804 569v52m125-52v52" stroke="#3c3328" stroke-width="11"/>
+          <path d="M805 552v-38l18-24h90l15 24v38Z" fill="#484b3c" stroke="#252721" stroke-width="3"/>
+          <path d="M820 519h91v20H820Z" fill="#272e27" stroke="#918160"/>
+          <path d="M827 533h77m-70-2v-7m18 7v-9m18 9v-7m18 7v-9" stroke="#bca374" stroke-width="1.5"/>
+          <text x="867" y="506" fill="#c4b28b" text-anchor="middle" font-family="monospace" font-size="9">SHUTTER AND RELAYS</text>
+        </g>` : ""}`,
+        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"],
+          ...(Survey.enabled() ? [["timingpanel",790,477,148,91,"Adjust the shutter and relay timing panel"]] : [])], hs);
     },
     vault(hs) {
       return scene({ wall: "#67504d", dark: "#332725", side: "#392a29", floor: "#463631", light: "#d99170" },
@@ -333,8 +347,18 @@ const Annex = (() => {
         <path d="M485 623v41m530-41v41" stroke="#352d28" stroke-width="14"/>
         <path d="M498 545L548 470H953l48 75Z" fill="#b99881" stroke="#675246" stroke-width="6"/>
         ${film.map((strip, index) => `<g id="v_${strip.id}">${filmArt(strip, 515 + index * 158, 473)}</g>`).join("")}
+        ${Survey.enabled() ? `<g id="v_loupe">
+          <path d="M341 566h140l12 16H331Z" fill="#725847" stroke="#2c231d" stroke-width="3"/>
+          <path d="M346 582v37m129-37v37" stroke="#44342b" stroke-width="10"/>
+          <path d="M348 557l17-46h98l17 46Z" fill="#635044" stroke="#332920" stroke-width="3"/>
+          <path d="M358 548l16-27h77l15 27Z" fill="#ad875e" stroke="#d3a278" opacity=".78"/>
+          <path d="M393 526v20m40-20v20" stroke="#d9b996" stroke-width="2"/>
+          <ellipse cx="416" cy="528" rx="24" ry="11" fill="none" stroke="#4a483b" stroke-width="6"/>
+          <path d="M437 528l28 12" stroke="#4a483b" stroke-width="7" stroke-linecap="round"/>
+        </g>` : ""}
         ${State.flag("annexProof") ? '<path d="M753 382l21 39-68 37-16-41Z" fill="#d6ae90" stroke="#856453" stroke-width="3"/>' : ""}`,
-        [["projection",146,167,142,340,"Return to the Projection Booth"], ["family",514,471,149,85,"Inspect the cropped print"], ["contact",672,471,149,85,"Inspect the contact strip"], ["trial",830,471,149,85,"Inspect the exposure trial"], ["ledger",376,375,111,111,"Read the duplicate log"]], hs);
+        [["projection",146,167,142,340,"Return to the Projection Booth"], ["family",514,471,149,85,"Inspect the cropped print"], ["contact",672,471,149,85,"Inspect the contact strip"], ["trial",830,471,149,85,"Inspect the exposure trial"], ["ledger",376,375,111,111,"Read the duplicate log"],
+          ...(Survey.enabled() ? [["loupe",332,499,157,74,"Use the transmitted-light film bench"]] : [])], hs);
     },
   };
 
@@ -382,5 +406,6 @@ const Annex = (() => {
     return `<p class="body annex-ending">${text}</p>`;
   }
 
-  return { actions, rooms, entranceArt, entranceHotspot, openEntrance, visit, floorPlan, journal, ending };
+  return { actions, rooms, entranceArt, entranceHotspot, openEntrance, visit, floorPlan, journal, ending,
+    negatives: film, filmArt, recoverContact };
 })();

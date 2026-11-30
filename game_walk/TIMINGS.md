@@ -4,25 +4,25 @@ A continuous Chromium playthrough on Full Survey. The recording uses known solut
 
 | Chapter | Video | Duration |
 | --- | --- | ---: |
-| The Delivery | [Video](videos/01-the-delivery.mp4) | 0:00:27.870 |
-| Four in the Frame | [Video](videos/02-four-in-the-frame.mp4) | 0:01:55.267 |
-| The Reference Frames | [Video](videos/03-the-reference-frames.mp4) | 0:00:30.600 |
-| The West Door | [Video](videos/04-the-west-door.mp4) | 0:00:24.667 |
-| The Room That Goes Missing | [Video](videos/05-the-room-that-goes-missing.mp4) | 0:00:48.933 |
-| The Cut Frames | [Video](videos/06-the-cut-frames.mp4) | 0:01:07.800 |
-| The Splice Room | [Video](videos/07-the-splice-room.mp4) | 0:00:18.667 |
-| **Total** | **7 clips** | **0:05:33.804** |
+| The Delivery | [Video](videos/01-the-delivery.mp4) | 0:00:27.345 |
+| Four in the Frame | [Video](videos/02-four-in-the-frame.mp4) | 0:02:00.800 |
+| The Reference Frames | [Video](videos/03-the-reference-frames.mp4) | 0:00:39.133 |
+| The West Door | [Video](videos/04-the-west-door.mp4) | 0:00:23.333 |
+| The Room That Goes Missing | [Video](videos/05-the-room-that-goes-missing.mp4) | 0:00:55.267 |
+| The Cut Frames | [Video](videos/06-the-cut-frames.mp4) | 0:01:05.333 |
+| The Splice Room | [Video](videos/07-the-splice-room.mp4) | 0:00:17.067 |
+| **Total** | **7 clips** | **0:05:48.278** |
 
-The exported video durations sum to **333.80 seconds**. The ending receipt logged **0:05:23.604** of foreground game time and **21** filed cases. The ending was **REMEMBER**.
+The exported video durations sum to **348.28 seconds**. The ending receipt logged **0:05:38.121** of foreground game time and **21** filed cases. The ending was **REMEMBER**.
 
-The video is **2:54:26.196 short of three hours**. This guided run measures a solved route. First-play duration still needs blind timing.
+The video is **2:54:11.722 short of three hours**. This guided run measures a solved route. First-play duration still needs blind timing.
 
 ## What each clip covers
 
-- **The Delivery.** Inspect the porch, find the key in the unlit pot, and file the missing frontage and carbon receipt.
-- **Four in the Frame.** Count kitchen stock, check the quiet place setting, open the Study, and follow the notebook and return tape.
-- **The Reference Frames.** Power the recorder. Compare the real room views and confirm the changed plate, clock, and ribbon in person.
-- **The West Door.** Walk the repeated route. Identify the false witness, compare the windows, and correct the register.
-- **The Room That Goes Missing.** See the doorway disappear. Fail the direct escape, retry, hide under the bed, and return the room through the archive.
-- **The Cut Frames.** Order the film, recover the uncropped strip, and play the Signal Test through a dodge, a loss, a retry, both faults, and both relays.
-- **The Splice Room.** Follow the master reel, file the final deductions, and reach REMEMBER and the street-feed epilogue.
+- **The Delivery.** Fit the frontage stops, follow the porch light, and reveal the missing carbon receipt.
+- **Four in the Frame.** Weigh the reserve tray, tare the empty dish, test the tin setting, and open the Study notebook.
+- **The Reference Frames.** Compare real room footage, confirm three changes in person, then align the intake at the receiver deck.
+- **The West Door.** Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt.
+- **The Room That Goes Missing.** Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room.
+- **The Cut Frames.** Read the uncut strip under transmitted light, set the relay contacts, and clear the fight after a dodge and a retry.
+- **The Splice Room.** Trim the faulty frame and dispatch the whole print. Choose REMEMBER and see the porch on the street feed.

@@ -2,48 +2,110 @@
 
 const assert = require("node:assert/strict");
 
-const answers = {
-  delivery: [[17, 380], ["C", 115], [19, "M"]],
-  inventory: [[2, 3], [1125, 300], ["Stew", 5]],
-  reference: [[17, 17], [17, 19], [4, "Glass"]],
-  west: [["Clockwise", "Below"], [220, 160], [17, 4]],
-  archive: [[38, 33], [130, 185], ["Service Passage", "Linen Room", "Back Landing"]],
-  cut: [["Contact strip", 4], [30, 2.5], [24, 36]],
-  splice: [[48, 4], [18, 720], ["Porch", 17]],
-};
-async function file(page, id, shot) {
-  const sheet = page.locator(`[data-survey-file="${id}"]`);
-  await sheet.waitFor();
-  assert.doesNotMatch(await sheet.innerText(), /Collect the field records/);
-  for (const [i, fields] of answers[id].entries()) {
-    const form = sheet.locator(`form[data-survey-case="${i}"]`);
-    await form.waitFor();
-    if (i === 0) await page.waitForTimeout(3200);
-    if (id === "delivery" && i === 0) {
-      await form.locator('[name="field0"]').fill("18");
-      await form.locator('[name="field1"]').fill("380");
-      await form.getByRole("button", { name: "File deduction" }).click();
-      assert.match(await sheet.getByRole("status").innerText(), /disagree/);
-      await shot(page, "survey-wrong-deduction");
-    }
-    for (const [index, answer] of fields.entries()) {
-      const field = form.locator(`[name="field${index}"]`);
-      if (typeof answer === "number") await field.fill(String(answer));
-      else await field.selectOption(answer);
-    }
-    await page.waitForTimeout(675);
-    await form.getByRole("button", { name: "File deduction" }).click();
-    await page.waitForTimeout(850);
-    await sheet.locator("[data-survey-next]").click();
-  }
-  await sheet.waitFor({ state: "hidden" });
+async function setRange(workbench, name, value) {
+  const slider = workbench.locator(`input[name="${name}"]`);
+  const { min, max, step } = await slider.evaluate(input => ({ min: +input.min, max: +input.max, step: +input.step || 1 }));
+  const fromMin = (value - min) / step;
+  const fromMax = (max - value) / step;
+  await slider.press(fromMin <= fromMax ? "Home" : "End");
+  for (let i = 0; i < Math.min(fromMin, fromMax); i++) await slider.press(fromMin <= fromMax ? "ArrowRight" : "ArrowLeft");
+  assert.equal(Number(await slider.inputValue()), value);
 }
 
-async function journal(page, id, shot) {
-  await page.locator("#btn-notes").click();
-  await page.locator("[data-open-survey]").click();
-  await file(page, id, shot);
-  await close(page);
+function bench(page, id) { return page.locator(`[data-workbench="${id}"]`); }
+
+async function next(workbench, readySelector) {
+  await workbench.locator("[data-work-next]").click();
+  if (readySelector) await workbench.locator(readySelector).first().waitFor();
+  else await workbench.waitFor({ state: "hidden" });
+}
+
+async function delivery(page, shot) {
+  const work = bench(page, "route");
+  await work.locator('select[name="plate"]').selectOption("18");
+  await work.locator("[data-check-route]").click();
+  assert.match(await work.locator(".work-response").innerText(), /street order/);
+  await work.locator('select[name="plate"]').selectOption("17");
+  await setRange(work, "left", 40);
+  await setRange(work, "right", 60);
+  assert.match(await work.getByRole("img").getAttribute("aria-label"), /380 centimetres/);
+  await shot(page, "walk-route-stops");
+  await work.locator("[data-check-route]").click();
+  await next(work, "[data-pot]");
+  await work.locator('[data-pot="C"]').click();
+  await setRange(work, "offset", 115);
+  await shot(page, "walk-route-lamp");
+  await work.locator("[data-check-pot]").click();
+  await next(work, '[name="light"]');
+  await work.locator('[name="light"]').selectOption("left");
+  assert.match(await work.getByRole("status").innerText(), /6:19/);
+  await work.locator('[name="mark"]').selectOption("M");
+  await work.locator('[name="minute"]').fill("19");
+  await shot(page, "walk-route-carbon");
+  await work.locator("[data-check-carbon]").click();
+  await next(work);
+}
+
+async function kitchen(page, hit, shot) {
+  await hit(page, "scale");
+  const work = bench(page, "scale");
+  for (let i = 0; i < 2; i++) await work.locator('[data-bottle="1"]').click();
+  for (let i = 0; i < 3; i++) await work.locator('[data-roll="1"]').click();
+  await shot(page, "walk-loaded-scale");
+  await work.locator("[data-check-reserve]").click();
+  await next(work, "[data-weigh]");
+  await work.locator("[data-weigh]").click();
+  assert.match(await work.locator(".work-response").innerText(), /1,125 g/);
+  await work.locator('[data-pan="dish"]').click();
+  await work.locator("[data-lid]").click();
+  await work.locator("[data-food]").click();
+  await work.locator("[data-zero]").click();
+  await work.locator("[data-food]").click();
+  assert.match(await work.locator("output").innerText(), /^300 g/);
+  await shot(page, "walk-tare-dish");
+  await work.locator("[data-weigh]").click();
+  await next(work);
+}
+
+async function service(page, hit, shot) {
+  await hit(page, "servingslip");
+  const work = bench(page, "service");
+  await work.locator('[data-meal="Stew"]').click();
+  await work.locator('[data-setting="3"]').click();
+  assert.match(await work.getByRole("status").innerText(), /porcelain rings/);
+  await work.locator('[data-setting="5"]').click();
+  await shot(page, "walk-tin-setting");
+  await work.locator("[data-log-service]").click();
+  await next(work);
+}
+
+async function receiver(page, hit, shot) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  await travel("godown", "hallway");
+  await travel("udoor", "basement");
+  await hit(page, "receiver");
+  const work = bench(page, "receiver");
+  await work.locator("[data-play-call]").click();
+  await setRange(work, "hall", -2);
+  await setRange(work, "kitchen", 3);
+  await shot(page, "walk-intake-aligned");
+  await work.locator("[data-register-call]").click();
+  await next(work, '[name="study"]');
+  await setRange(work, "study", 1);
+  await setRange(work, "backup", 19);
+  await work.locator("select").selectOption("Case sleeve");
+  await shot(page, "walk-return-print");
+  await work.locator("[data-file-return]").click();
+  await next(work, "[data-glass]");
+  await work.locator("[data-glass]").click();
+  assert.match(await work.getByRole("img").getAttribute("aria-label"), /rises with the glass/);
+  await work.locator('[name="stamps"]').selectOption("4");
+  await work.locator('[name="surface"]').selectOption("Glass");
+  await shot(page, "walk-lift-inspection-glass");
+  await work.locator("[data-log-plate]").click();
+  await next(work);
+  await travel("goup", "hallway");
+  await travel("goup", "landing");
 }
 
 async function close(page) {
@@ -93,9 +155,50 @@ async function westRooms(page, hit, shot) {
   await shot(page, "walk-register");
   await page.locator(`[data-test-strip="${late[0].strip}"]`).click();
   await close(page);
-  await journal(page, "west", shot);
+  await hit(page, "surveyfolio");
+  const work = bench(page, "folio");
+  await work.locator("[data-overlay]").click();
+  await work.locator('[data-turn="1"]').click();
+  await shot(page, "walk-window-overlay");
+  await work.locator("[data-check-window]").click();
+  await next(work, "[data-cut-linen]");
+  for (const cut of ["sheet", "slip", "slip", "seam"]) await work.locator(`[data-cut-linen="${cut}"]`).click();
+  assert.match(await work.locator("output").innerText(), /160 cm/);
+  await shot(page, "walk-linen-bolt");
+  await work.locator("[data-check-linen]").click();
+  await next(work, '[name="corrected"]');
+  await work.locator('[name="corrected"]').selectOption("17");
+  await work.locator('[name="reports"]').selectOption("4");
+  await work.locator("[data-log-register]").click();
+  await next(work);
   await travel("roomreturn", "gallery");
   await travel("gback", "landing");
+}
+
+async function archive(page, hit, shot) {
+  await hit(page, "intakeledger");
+  const work = bench(page, "archive");
+  await setRange(work, "rail", 38);
+  await setRange(work, "equipment", 33);
+  await shot(page, "walk-archive-clearance");
+  await work.locator("[data-check-clearance]").click();
+  await next(work, "[data-leaf]");
+  await work.locator('[data-leaf="trace"]').click();
+  await work.locator("[data-reverse-leaf]").click();
+  assert.match(await work.getByRole("img").getAttribute("aria-label"), /smooth ink circles/);
+  await shot(page, "walk-duplicate-leaf");
+  await work.locator('[data-sorting-slot="copy"]').click();
+  for (const [leaf, slot] of [["dawn", "light"], ["rain", "heavy"]]) {
+    await work.locator(`[data-leaf="${leaf}"]`).click();
+    await work.locator("[data-unframe]").click();
+    await work.locator(`[data-sorting-slot="${slot}"]`).click();
+  }
+  await work.locator("[data-commit-sort]").click();
+  await next(work, "[data-route-tag]");
+  for (const index of [0, 1, 2]) await work.locator(`[data-route-tag="${index}"]`).click();
+  await shot(page, "walk-return-route");
+  await work.locator("[data-approve-route]").click();
+  await next(work);
 }
 
 async function circuit(page, shot) {
@@ -209,21 +312,58 @@ async function cutFrames(page, hit, shot) {
   await hit(page, "ledger");
   await shot(page, "walk-duplicate-log");
   await close(page);
-  await hit(page, "family");
-  await page.getByRole("button", { name: "Read under the lamp" }).click();
+  await hit(page, "loupe");
+  const loupe = bench(page, "loupe");
+  await loupe.locator('[data-negative="family"]').click();
+  await loupe.locator("[data-lamp]").click();
+  await loupe.locator("[data-check-negative]").click();
+  assert.match(await loupe.locator(".work-response").innerText(), /fails one/);
   await shot(page, "walk-cropped-strip");
-  await close(page);
-  await hit(page, "contact");
-  await page.getByRole("button", { name: "Read under the lamp" }).click();
+  await loupe.locator('[data-negative="contact"]').click();
+  for (let i = 0; i < 2; i++) await loupe.locator('[data-slide-negative="1"]').click();
+  assert.match(await loupe.getByRole("img").getAttribute("aria-label"), /Property 17, vacant/);
   await shot(page, "walk-uncropped-strip");
-  await close(page);
+  await loupe.locator("[data-check-negative]").click();
+  await next(loupe);
   await hit(page, "projection");
   await room(page, "projection");
+  await hit(page, "timingpanel");
+  const timing = bench(page, "timing");
+  await setRange(timing, "segment", 30);
+  await timing.locator("select").selectOption("2.5");
+  await shot(page, "walk-shutter-hold");
+  await timing.locator("[data-run-shutter]").click();
+  await next(timing, "[data-pulse-timing]");
+  await setRange(timing, "relay", 24);
+  await setRange(timing, "gate", 36);
+  await shot(page, "walk-relay-timing");
+  await timing.locator("[data-pulse-timing]").click();
+  await next(timing);
   await hit(page, "diagnostic");
   await circuit(page, shot);
-  await journal(page, "cut", shot);
   await hit(page, "basement");
   await room(page, "basement");
 }
 
-module.exports = { file, journal, westRooms, cutFrames };
+async function splicer(page, shot) {
+  await page.locator('[data-survey-station="splicer"]').click();
+  const work = bench(page, "splicer");
+  await setRange(work, "cut", 48);
+  await shot(page, "walk-trim-frame");
+  await work.locator("[data-set-trim]").click();
+  await next(work, "[data-contact-overlay]");
+  await work.locator("[data-contact-overlay]").click();
+  await work.locator('[name="minute"]').selectOption("18");
+  await work.locator('[name="advance"]').fill("720");
+  await shot(page, "walk-whole-print");
+  await work.locator("[data-check-proof]").click();
+  await next(work, '[name="origin"]');
+  await work.locator('[name="origin"]').selectOption("Porch");
+  await work.locator('[name="address"]').fill("17");
+  await work.locator('[data-destination="register"]').click();
+  await shot(page, "walk-sealed-dispatch");
+  await work.locator("[data-seal-dispatch]").click();
+  await next(work);
+}
+
+module.exports = { delivery, kitchen, service, receiver, westRooms, archive, cutFrames, splicer };

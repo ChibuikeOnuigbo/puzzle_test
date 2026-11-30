@@ -9,13 +9,13 @@ const viewport = { width: 1280, height: 800 };
 const fps = 15;
 const destination = path.resolve("game_walk/videos");
 const chapters = [
-  ["the-delivery", "The Delivery", "Inspect the porch, find the key in the unlit pot, and file the missing frontage and carbon receipt."],
-  ["four-in-the-frame", "Four in the Frame", "Count kitchen stock, check the quiet place setting, open the Study, and follow the notebook and return tape."],
-  ["the-reference-frames", "The Reference Frames", "Power the recorder. Compare the real room views and confirm the changed plate, clock, and ribbon in person."],
-  ["the-west-door", "The West Door", "Walk the repeated route. Identify the false witness, compare the windows, and correct the register."],
-  ["the-room-that-goes-missing", "The Room That Goes Missing", "See the doorway disappear. Fail the direct escape, retry, hide under the bed, and return the room through the archive."],
-  ["the-cut-frames", "The Cut Frames", "Order the film, recover the uncropped strip, and play the Signal Test through a dodge, a loss, a retry, both faults, and both relays."],
-  ["the-splice-room", "The Splice Room", "Follow the master reel, file the final deductions, and reach REMEMBER and the street-feed epilogue."],
+  ["the-delivery", "The Delivery", "Fit the frontage stops, follow the porch light, and reveal the missing carbon receipt."],
+  ["four-in-the-frame", "Four in the Frame", "Weigh the reserve tray, tare the empty dish, test the tin setting, and open the Study notebook."],
+  ["the-reference-frames", "The Reference Frames", "Compare real room footage, confirm three changes in person, then align the intake at the receiver deck."],
+  ["the-west-door", "The West Door", "Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt."],
+  ["the-room-that-goes-missing", "The Room That Goes Missing", "Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room."],
+  ["the-cut-frames", "The Cut Frames", "Read the uncut strip under transmitted light, set the relay contacts, and clear the fight after a dodge and a retry."],
+  ["the-splice-room", "The Splice Room", "Trim the faulty frame and dispatch the whole print. Choose REMEMBER and see the porch on the street feed."],
 ];
 
 function duration(file) {

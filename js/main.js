@@ -702,10 +702,14 @@ const Game = (() => {
       body = `You let the corrected reel play past the splice. The first four stamps hold. At 8:18 the copying head lifts away from the paper.<br><br>
         You take the red notebook back through a hallway that finally keeps its own length. At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.`;
     }
+    const dispatch = Survey.enabled() ? SurveySplice.receipt(kind) : "";
     let secretHTML = "";
     if (kind === "remember" && secretsFound === all) {
       secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. On your way out, the fifth monitor is plugged in.
-      CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. A printer on the far side of the glass stamps the address once. The number stays legible after the monitor goes dark.</p>`;
+      CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. ${dispatch
+        ? "The office rings once on the receiver. The monitor lights up again."
+        : "A printer on the far side of the glass stamps the address once. The number stays legible after the monitor goes dark."}</p>
+      ${dispatch ? '<figure class="ending-street-feed"><div data-street-frame></div><figcaption>CAM 05 · STREET · 6:52 PM</figcaption></figure>' : ""}`;
     }
     endEl.dataset.ending = kind;
     endEl.innerHTML = `
@@ -717,7 +721,7 @@ const Game = (() => {
       </svg>
       <h2 tabindex="-1">${title}</h2>
       <p class="body">${body}</p>
-      ${Annex.ending(kind)}
+      ${dispatch ? `<p class="body annex-ending" data-dispatch-receipt>${dispatch}</p>` : Annex.ending(kind)}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
@@ -727,6 +731,15 @@ const Game = (() => {
         <button class="btn" id="end-menu">Main menu</button>
         <button class="btn" id="end-credits">Credits</button>
       </div>`;
+    const street = endEl.querySelector("[data-street-frame]");
+    if (street) {
+      const frame = Rooms.cameraFrame("porch");
+      frame.setAttribute("viewBox", "350 150 580 350");
+      if (State.flag("dispatchDestination") === "sleeve") {
+        frame.querySelector('[id$="-v_numplate"] text').textContent = "—";
+      }
+      street.appendChild(frame);
+    }
     endEl.classList.remove("hidden");
     document.getElementById("hud").classList.add("hidden");
     Dialogue.hide();
@@ -854,7 +867,7 @@ const Game = (() => {
         scene.querySelector("svg").addEventListener("animationend", () => scene.classList.remove("arrival"), { once: true });
       }
       Dialogue.say([
-        Survey.enabled() ? "The office needs a full field record. I can file each deduction in the survey file in Mission Notes." : "",
+        Survey.enabled() ? "The office needs a full field record. Mission Notes points to the tools that can verify each entry." : "",
         "The property office sent me for one red notebook. Their street plan jumps from sixteen to eighteen.",
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);

@@ -786,9 +786,13 @@ const RoomActions = {
       Rooms.render();
     },
     mat() {
-      if (State.foundSecret("drawing")) {
+      const first = State.foundSecret("drawing");
+      if (first) {
         AudioM.discover();
         toast("Discovery · A survey slip");
+      }
+      if (Survey.work("route")) return;
+      if (first) {
         Puzzles.paperPopup("UNDER THE DOORMAT", `
           <p>A carbon slip folded under the braid. The street plan jumps from <b>16</b> to <b>18</b>, but somebody drew the outline of a house in the gap.</p>
           <p class="dim">Four inspection stamps, and a blank box labelled <em>test impression</em>.</p>`);
@@ -933,6 +937,7 @@ const RoomActions = {
 
   /* ============ KITCHEN ============ */
   kitchen: {
+    scale() { Survey.work("scale"); },
     goback() {
       const wasFalse = State.flag("falseKitchen");
       Rooms.goto("hallway", wasFalse ? [
@@ -1252,6 +1257,7 @@ const RoomActions = {
         "Steam still rises from the roast. There is no dust on the tablecloth, even where nobody has set a plate.",
       ]));
     },
+    servingslip() { Survey.work("service"); },
     feast() {
       Dialogue.say(Dialogue.pick("feast", [
         "A roast, still steaming. Greens that look picked this morning. Bread with the crust just split. Eleven years, and this food is ready to serve.",
@@ -1405,6 +1411,7 @@ const RoomActions = {
       State.addAware(1);
     },
     skytray() { SkyArchive.open(); },
+    intakeledger() { Survey.work("archive"); },
     mbox2() {
       if (SkyArchive.capture("rain")) return;
       Dialogue.say(Dialogue.pick("mbox2", [
@@ -2054,6 +2061,7 @@ const RoomActions = {
     mon1() { Investigation.openMonitor(1); },
     mon2() { Investigation.openMonitor(2); },
     mon3() { Investigation.openMonitor(3); },
+    receiver() { Survey.work("receiver"); },
     mon5() {
       if (State.foundSecret("cam05")) {
         AudioM.discover();
@@ -2145,6 +2153,7 @@ const RoomActions = {
       Dialogue.say("A red tally light. The lens is pointed at the splice, waiting for the corrected frame to reach it.");
     },
     bed() {
+      if (Survey.work("splicer")) return;
       Dialogue.say("A low film inspection bench. The lamp above it has bleached a rectangle into the wood.");
     },
 

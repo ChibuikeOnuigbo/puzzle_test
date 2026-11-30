@@ -107,7 +107,8 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 
 ### Full Survey and pixel encounters
 
-- The recording starts at the menu, gathers the visible field records, and files all 21 deductions through the game controls. It includes the erroneous West Door route, both bedroom deductions, the Archive, and the uncropped print.
+- The recording gathers visible records and uses the nine workstations to file all 21 checks. Verify actual slider travel, the stable tare, the clock alignment, paper rotation, a failed negative check, and the register dispatch at the ending.
+- Open a workbench before collecting its records and verify it names the missing objects. File one check, then Continue after a reload and verify the next check is ready. Inspect wrong placements, corrected feedback, portrait overflow, and keyboard range control.
 - The Spare Bedroom checks the copied canvas and physical cover. A second exposed attempt at the seam is saved as a loss. Retry, cover, and escape resume it without losing earlier evidence.
 - The Signal Test is played through the canvas and ordinary movement controls. The capture schedules a dodge during a visible attack, returns after a fatal exposure, scatters both faults, tunes both relays, and reaches the exit.
 - The media pass checks the split clips with ffprobe. The ending receipt gives the foreground game time separately. [Walkthrough folder](../game_walk/PROGRESS.md)

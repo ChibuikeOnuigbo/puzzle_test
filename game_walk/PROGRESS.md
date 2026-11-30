@@ -13,29 +13,32 @@
 
 ## Recorded result
 
-The seven clips total **5 minutes 33.804 seconds** at normal speed. The receipt logged **5 minutes 23.604 seconds** in the foreground, all **21** cases, and the **REMEMBER** ending with the street-feed epilogue. The video falls **2 hours 54 minutes 26.196 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The refreshed seven clips total **5 minutes 48.278 seconds** at normal speed. The ending receipt logged **5 minutes 38.121 seconds** in the foreground, all **21** checks, and **REMEMBER** with the Street register dispatch and street-feed epilogue. The earlier guided recording took **5 minutes 33.804 seconds**. The refreshed video falls **2 hours 54 minutes 11.722 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
-## Starting point
+## Playable workstations
 
-The existing route reaches two endings across 19 locations. It already has three recorder reports, an action-led bedroom escape, the Dining Archive, two bedroom deductions, and a two-relay projection test. The story bible allocates 203 minutes for an expanded first play. That figure is a planning budget. The walkthrough ledger will record measured video and play time separately.
+Full Survey uses 21 evidence checks across nine workstations in the same 19 locations. Completed checks keep their previous save flags. An unfinished route gives the next check at the relevant instrument.
 
-## Implemented in this pass
-
-- Full Survey uses the existing house graph and adds seven field files. Each file has three deductions checked against records gathered at physical objects. The route includes the West Bedroom register, uncropped vault strip, and a successful Signal Test.
-- The actual Spare Bedroom changes from vector art to a dithered pixel copy when its doorway vanishes. The Collector can catch a second attempt at the seam. Retry returns to the point of deletion, and the view below the bed gives a separate glimpse of the search.
-- The Signal Test uses wall collision for both movement and dodging. Faults can end an exposure. Retrying returns the player to the booth entrance, with their house investigation intact.
+| Chapter | Playable checks |
+| --- | --- |
+| The Delivery | Rebuild the frontage with brass stops, measure past the porch lamp, and light a pressed carbon leaf from the side. |
+| Four in the Frame | Rebuild and weigh the reserve tray, tare the empty dish, and reproduce the quiet dinner setting from the serving slip. |
+| The Reference Frames | Align three receiver clocks against the audible intake, route the backup, and lift the extra impression off the plate. |
+| The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
+| The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
+| The Cut Frames | Read the uncut strip under transmitted light, set the shutter and relay contacts, and clear the existing 2.5D Signal Test. |
+| The Splice Room | Trim the test frame, match the whole proof, and send the corrected record to the street register or the sealed evidence sleeve. The choice is reflected on the ending receipt and the unlocked street feed. |
 
 ## Work toward a verified three-hour first play
 
-The planned first-play budget is 203 minutes. Use the measured run in this folder to check the route and media. Time unfamiliar players separately with the chapter receipt, include time spent reading clues and exclude time away from the game, and track which clues led to retries. A solved walkthrough and a blind first play measure different things.
+The story bible budgets 203 main-route minutes for the complete expansion. Time unfamiliar players with the chapter receipt. Include reading and deduction time, exclude breaks, and note which clue led to each retry. The solved recording measures the verified route at normal speed. [Pacing budget](../docs/STORY_BIBLE.md#pacing-budget-in-minutes)
 
-1. Make the Delivery calculations playable on the actual route card. Let the player compare the carbon impression with the two intact gates in a close-up.
-2. Give the kitchen a scale and movable reserve tray. Let the original serving slip settle the tin-setting question in the Dining Room.
-3. Run the receiver correction against a sequence of frames and a recorded call, then have the player go back to the matching device.
-4. Make the rotated West print and the linen cut lengths manipulable alongside the witness rail and register.
-5. Give the Archive a second physical sorting pass with a verifiable duplicate. Retain the Staff exit and the bedroom retry in every arrangement.
-6. Add a film bench with transmitted light and a second projection chamber with a distinct relay circuit. Check an exit route under keyboard and touch.
-7. Use the whole contact print at the splice and add a dispatch decision whose consequence appears in the final street feed.
+- [ ] Give the inspector a second, contradictory delivery to verify against the two intact gates. Reuse the porch and the original route card.
+- [ ] Add a timed sequence of changed reference frames with a paper trail players can cross-check in the rooms. Use a replayable recording so each observation has evidence on demand.
+- [ ] Use the West and Archive tools for a longer follow-up about the operator’s route. Let the player recover the order of the original print transfers from several physical sources.
+- [ ] Add a second projection chamber with a distinct relay circuit and check its exit under keyboard and touch.
+- [ ] Extend the office dispatch into a final playable return to the porch, with a different last clue for each destination.
+- [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording
 

@@ -4,6 +4,34 @@ const Survey = (() => {
   const seen = ([room, spot]) => State.flag("survey-source-" + room + "-" + spot);
   const filed = (file, index) => State.flag("survey-case-" + file.id + "-" + index);
   const caseCount = () => SURVEY_FILES.reduce((total, file) => total + file.cases.length, 0);
+  const stations = {
+    route: { file: "delivery", cases: [0, 1, 2], records: [0, 1, 2], room: "porch",
+      title: "Route card", place: "the doormat", setup: SurveyDelivery },
+    scale: { file: "inventory", cases: [0, 1], records: [0, 1], room: "kitchen",
+      title: "Counter scale", place: "the scale beside the bread board", setup: SurveyKitchen.scale,
+      available: () => !State.flag("falseKitchen") },
+    service: { file: "inventory", cases: [2], records: [2], room: "diningroom",
+      title: "Service slip", place: "the slip on the sideboard", setup: SurveyKitchen.service,
+      available: () => !State.flag("roomDeleted_child") },
+    receiver: { file: "reference", cases: [0, 1, 2], records: [0, 1, 2], room: "basement",
+      title: "Receiver deck", place: "the receiver below the recorder", setup: SurveyReceiver,
+      available: () => State.flag("basementPower") },
+    folio: { file: "west", cases: [0, 1, 2], records: [0, 1, 2], room: "westbedroom",
+      title: "Window and linen folio", place: "the folio on the bedside chest", setup: SurveyWest },
+    archive: { file: "archive", cases: [0, 1, 2], records: [0, 1, 2], room: "diningroom",
+      title: "Archive intake desk", place: "the intake ledger below the archive shelves", setup: SurveyArchive,
+      available: () => State.flag("roomDeleted_child") },
+    loupe: { file: "cut", cases: [0], records: [0, 2], room: "vault",
+      title: "Transmitted-light bench", place: "the loupe to the left of the film table", setup: SurveyFilm.loupe },
+    timing: { file: "cut", cases: [1, 2], records: [0, 1], room: "projection",
+      title: "Shutter and relay timing", place: "the timing console beside the frame selector", setup: SurveyFilm.console },
+    splicer: { file: "splice", cases: [0, 1, 2], records: [0, 1, 2], room: "memory",
+      title: "Splicing bench", place: "the film bench under the camera", setup: SurveySplice.setup },
+  };
+  const stationFor = (file, index) => Object.entries(stations).find(([, station]) =>
+    station.file === file.id && station.cases.includes(index));
+  const accessible = station => State.get().room === station.room && !Investigation.trapped()
+    && (!station.available || station.available());
 
   function observe(room, spot) {
     if (!enabled() || (room === "kitchen" && State.flag("falseKitchen"))) return;
@@ -12,6 +40,7 @@ const Survey = (() => {
     if (!source || seen(source)) return;
     State.setFlag("survey-source-" + room + "-" + spot);
     toast("Filed · " + source[2]);
+    if (State.flag("surveyGate")) Game.refreshHUD();
   }
 
   const needs = {
@@ -27,13 +56,34 @@ const Survey = (() => {
   const totalFiled = () => SURVEY_FILES.reduce((total, file) =>
     total + file.cases.filter((_, i) => filed(file, i)).length, 0);
 
+  function record(file, index) {
+    if (filed(file, index)) return;
+    State.setFlag("survey-case-" + file.id + "-" + index);
+    State.logEvent("survey", file.cases[index][0]);
+    if (done(file)) State.setCheckpoint(file.title + " · field sheet filed");
+    AudioM.discover();
+    Game.refreshHUD();
+  }
+
+  function recordsMarkup(records) {
+    return `<ul class="survey-records">${records.map(source => {
+      const [room, , label, evidence] = source;
+      return `<li><b>${label}</b> <span class="dim">${ROOM_CONFIG[room].name}</span>
+        <p>${seen(source) ? evidence : "Inspect the object in this room to file its record."}</p></li>`;
+    }).join("")}</ul>`;
+  }
+
   function objective() {
     if (!enabled() || !State.flag("surveyGate")) return null;
     const file = SURVEY_FILES.find(entry => entry.id === State.flag("surveyGate"));
     if (!file || done(file)) return null;
     const source = missing(file)[0];
     if (source) return "Inspect " + source[2].toLowerCase() + " in " + ROOM_CONFIG[source[0]].name;
-    if (file.cases.some((_, i) => !filed(file, i))) return "File the " + file.title + " sheet in Mission Notes";
+    const next = file.cases.findIndex((_, i) => !filed(file, i));
+    if (next >= 0) {
+      const [, station] = stationFor(file, next);
+      return `Check ${station.place} in ${ROOM_CONFIG[station.room].name}`;
+    }
     return outstanding(file)[0]?.[1];
   }
 
@@ -55,73 +105,92 @@ const Survey = (() => {
     const body = document.createElement("div");
     body.className = "survey-sheet";
     body.dataset.surveyFile = file.id;
-    const sources = file.sources.map(source => {
-      const [room, , label, evidence] = source;
-      const collected = seen(source);
-      return `<li><b>${label}</b> <span class="dim">${ROOM_CONFIG[room].name}</span>
-        <p>${collected ? evidence : "Inspect the object in this room to file its record."}</p></li>`;
-    }).join("");
+    const index = file.cases.findIndex((_, i) => !filed(file, i));
+    const [id, station] = index < 0 ? [] : stationFor(file, index);
     const checks = outstanding(file).map(([, label]) => `<li>${label}</li>`).join("");
     body.innerHTML = `
       <p class="survey-progress">Filed ${totalFiled()} of ${caseCount()} survey cases</p>
       <div class="survey-grid">
-        <div><h3>Field records</h3><ul class="survey-records">${sources}</ul></div>
-        <div class="survey-cases"></div>
+        <div><h3>Field records</h3>${recordsMarkup(file.sources)}</div>
+        <div class="survey-cases">${station ? `<h3>${file.cases[index][0]}</h3><p>${file.cases[index][1]}</p>
+          <p>Use ${station.place} in ${ROOM_CONFIG[station.room].name}.</p>
+          ${accessible(station) ? `<button type="button" class="btn small primary" data-survey-station="${id}">Open ${station.title.toLowerCase()}</button>` : ""}`
+          : "<h3>Casework complete</h3><p>The deductions are in the file. Return to the room once the field checks are complete.</p>"}
+        </div>
       </div>
       ${checks ? `<h3>Field checks</h3><ul class="survey-checks">${checks}</ul>` : ""}`;
-    const host = body.querySelector(".survey-cases");
-
-    function paint() {
-      const index = file.cases.findIndex((_, i) => !filed(file, i));
-      body.querySelector(".survey-progress").textContent = `Filed ${totalFiled()} of ${caseCount()} survey cases`;
-      if (index < 0) {
-        host.innerHTML = "<h3>Casework complete</h3><p>The deductions are in the file. Finish any field checks below, then return to the room.</p>";
-        return;
-      }
-      const [name, prompt, fields, answers, result] = file.cases[index];
-      host.innerHTML = `<h3>${name}</h3><p>${prompt}</p>
-        ${missing(file).length ? '<p class="dim">Collect the field records before filing this case.</p>' : `
-        <form data-survey-case="${index}">
-          ${fields.map(([label, options], i) => options
-            ? `<label>${label}<select name="field${i}" required><option value="">Select</option>${options.map(option => `<option>${option}</option>`).join("")}</select></label>`
-            : `<label>${label}<input name="field${i}" type="number" step="any" required></label>`).join("")}
-          <button type="submit" class="btn small primary">File deduction</button>
-        </form><p role="status" class="survey-feedback"></p>`}`;
-      const form = host.querySelector("form");
-      if (!form) return;
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        const values = new FormData(form);
-        const matches = fields.every(([, options], i) => {
-          const value = values.get("field" + i);
-          return options ? value === answers[i] : value !== "" && Number(value) === Number(answers[i]);
-        });
-        if (!matches) {
-          host.querySelector("[role=status]").textContent = "These entries disagree with the field records. Check both parts before filing.";
-          AudioM.error();
-          return;
-        }
-        if (filed(file, index)) return;
-        State.setFlag("survey-case-" + file.id + "-" + index);
-        State.logEvent("survey", name);
-        if (done(file)) State.setCheckpoint(file.title + " · field sheet filed");
-        AudioM.discover();
-        Game.refreshHUD();
-        body.querySelector(".survey-progress").textContent = `Filed ${totalFiled()} of ${caseCount()} survey cases`;
-        host.innerHTML = `<h3>${name}</h3><p role="status">${result}</p>
-          <button type="button" class="btn small primary" data-survey-next>${index === file.cases.length - 1 ? "Finish sheet" : "Next case"}</button>`;
-        const next = host.querySelector("[data-survey-next]");
-        next.addEventListener("click", () => {
-          if (index === file.cases.length - 1) Popups.close(handle);
-          else paint();
-        });
-        next.focus({ preventScroll: true });
-      });
-    }
-
     const handle = Popups.open({ title: file.title, bodyEl: body, className: "survey-panel" });
-    paint();
+    body.querySelector("[data-survey-station]")?.addEventListener("click", () => {
+      Popups.close(handle);
+      work(id);
+    });
   }
 
-  return { enabled, observe, guard, open, objective, totalFiled, caseCount };
+  function work(id) {
+    const station = stations[id];
+    if (!enabled() || !accessible(station)) return false;
+    const closeLabel = Popups.count() ? "Close the workbench" : "Back to the room";
+    const file = SURVEY_FILES.find(candidate => candidate.id === station.file);
+    const records = station.records.map(i => file.sources[i]);
+    const body = document.createElement("div");
+    body.className = "survey-workbench";
+    body.dataset.workbench = id;
+    body.innerHTML = `<div class="work-area"></div>
+      <details class="work-records"><summary>Relevant field records</summary>${recordsMarkup(records)}</details>`;
+    const area = body.querySelector(".work-area");
+
+    function paint() {
+      const index = station.cases.find(i => !filed(file, i));
+      if (index === undefined) {
+        area.innerHTML = `<h3>Filed in ${file.title}</h3><ul class="work-results">${station.cases.map(i =>
+          `<li><b>${file.cases[i][0]}</b><p>${file.cases[i][2]}</p></li>`).join("")}</ul>`;
+        return;
+      }
+      const [name, prompt, result] = file.cases[index];
+      area.innerHTML = `<h3 tabindex="-1">${name}</h3><p class="work-prompt">${prompt}</p>
+        <div class="work-illustration"></div><div class="work-controls"></div><p class="work-response" role="status"></p>`;
+      const art = area.querySelector(".work-illustration");
+      const controls = area.querySelector(".work-controls");
+      const status = area.querySelector("[role=status]");
+      const missingRecords = records.filter(record => !seen(record));
+      function respond(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("work-error", isError);
+        if (isError) AudioM.error();
+      }
+      function clearError() {
+        if (status.classList.contains("work-error")) respond("");
+      }
+      controls.addEventListener("input", clearError, true);
+      controls.addEventListener("click", clearError, true);
+      function finish() {
+        if (missingRecords.length || filed(file, index)) return;
+        record(file, index);
+        respond(result);
+        const more = station.cases.some(i => !filed(file, i));
+        controls.innerHTML = `<button class="btn small primary" data-work-next type="button">${more ? "Next check" : closeLabel}</button>`;
+        const next = controls.querySelector("button");
+        next.addEventListener("click", () => {
+          if (!more) Popups.close(handle);
+          else {
+            paint();
+            area.querySelector("h3").focus();
+          }
+        });
+        next.focus();
+      }
+      station.setup({ index, art, controls, respond, finish });
+      if (missingRecords.length) {
+        controls.replaceChildren();
+        body.querySelector("details").open = true;
+        respond("Find the missing field records before working here.");
+      }
+    }
+
+    const handle = Popups.open({ title: station.title, bodyEl: body, className: "work-panel" });
+    paint();
+    return true;
+  }
+
+  return { enabled, observe, guard, open, work, objective, totalFiled, caseCount };
 })();

@@ -79,6 +79,12 @@ const AudioM = (() => {
     knockLong() { noiseBurst(0.16, 0.22, 170, 0, 1.4); tone(70, "sine", 0.3, 0.18); },
     flicker(){ noiseBurst(0.2, 0.05, 3000, 0, 0.6); tone(58, "sawtooth", 0.22, 0.03); },
     tapeStart(){ noiseBurst(0.4, 0.05, 900, 0, 0.5); tone(50, "sine", 0.4, 0.03); },
+    receiverCall() {
+      noiseBurst(.86, .05, 1080);
+      tone(414, "triangle", .09, .07, .10);
+      tone(414, "triangle", .09, .07, .28);
+      tone(337, "triangle", .28, .07, .47);
+    },
     discover(){ tone(392, "sine", 0.3, 0.07); tone(494, "sine", 0.32, 0.06, 0.12); tone(587, "sine", 0.5, 0.06, 0.24); },
     dread()   { tone(66, "sine", 1.6, 0.09, 0, null, 55); tone(69, "sine", 1.6, 0.07, 0.05, null, 58); },
     swell()   { tone(196, "sine", 2.2, 0.06); tone(247, "sine", 2.2, 0.05, 0.15); tone(294, "sine", 2.4, 0.05, 0.3); },
