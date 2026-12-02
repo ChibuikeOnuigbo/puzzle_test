@@ -389,7 +389,7 @@ const HouseTricks = (() => {
     if (room === "diningroom" && !State.flag("roomDeleted_child") && !State.flag("smallChairMoved")) {
       State.setFlag("smallChairMoved", true); AudioM.creakDoor(); Rooms.render();
       State.setFlag("trickCount", tc); State.addAware(2);
-      trickLine("The small chair is at the head of the table now. It was at the side, at the setting with no plate. Nothing else has moved.", tc);
+      trickLine("The small chair is at the head of the table now. It was at the side beside the tin stand. The other settings have stayed put.", tc);
       return true;
     }
     if (room === "childroom") {
@@ -726,13 +726,9 @@ const RoomActions = {
   porch: {
     note() {
       Puzzles.writeClue("porch");
-      Puzzles.paperPopup("A NOTE, HANDWRITTEN", `
-        <p style="font-style:italic;font-size:17px;line-height:2">
-        “Study. Red notebook. <u>Nothing else.</u><br>
-        Leave the survey drawings where you find them.<br>
-        The key is where the light doesn't reach.<br>
-        M.”</p>
-        <p class="small-note">The paper is new. The handwriting is shaking.</p>`);
+      Puzzles.paperPopup("PROPERTY OFFICE · FIELD REQUEST", `
+        <p>Recover the red notebook from the Study.${Survey.enabled() ? " Verify the original property records before the street register is amended." : ""}</p>
+        <p class="small-note">A note copied from the old route card reads, “The key is where the light doesn't reach.”</p>`);
     },
     door() {
       if (State.flag("entered")) {
@@ -814,7 +810,7 @@ const RoomActions = {
     plate() {
       Dialogue.say(Dialogue.pick("plate", [
         "Seventeen. The brass is polished. Someone still cares about this one detail.",
-        "House 17. The other houses on this street don't have numbers at all. I just noticed that.",
+        "The brass 17 sits between gates 16 and 18. I can see exactly where the office plan skipped this house.",
       ]));
     },
     win() {
@@ -969,7 +965,7 @@ const RoomActions = {
       } else if (!State.flag("visitedDining")) {
         msg = [
           "A long table set for dinner. The floor is dusty, but the plates are clean.",
-          "Four chairs for five places. Someone laid out the fifth setting without a plate.",
+          "Four china settings and a low tin stand at the fifth place.",
         ];
       }
       State.setFlag("visitedDining");
@@ -1263,7 +1259,7 @@ const RoomActions = {
     },
     dtable() {
       Dialogue.say(Dialogue.pick("dtable", [
-        "The table is laid for five. Four plates. The fifth place has a mat, a fork, a cup, and no plate. Everything after the fourth setting looks like it was copied from the wrong shelf.",
+        "The table is laid for five. The fifth place has a fork, a cup, and a flat tin stand where a china plate would go.",
         "Nobody has touched this table in eleven years, and nobody has cleared it either. Some dinners refuse to end.",
         "Four plates, five settings. The copies never agree on what was in the room.",
         "Steam still rises from the roast. There is no dust on the tablecloth, even where nobody has set a plate.",
@@ -1364,7 +1360,7 @@ const RoomActions = {
           return;
         }
         Dialogue.say(OfficeReport.available()
-          ? "Mara’s address is still written on the carbon in the drawer."
+          ? "The carbon in the drawer still carries the address of House 17."
           : SkyArchive.letterAvailable()
           ? ["The drawer slides out. Folded napkins, a spare ring, and the inspection report that was never posted.",
              "The envelope was not in here the first time. Or I could not see it yet. With this house, both are true."]
@@ -1514,6 +1510,9 @@ const RoomActions = {
   /* ============ CONSERVATORY ============ */
   conservatory: {
     cback() { Rooms.goto("gallery"); },
+    "demo-sleeve"() { DemoRecords.sleeve(); },
+    "demo-regulator"() { DemoRecords.regulator(); },
+    "demo-stylus"() { DemoRecords.stylus(); },
     gramophone() {
       if (State.foundSecret("gramophone")) {
         AudioM.discover();
@@ -1718,7 +1717,7 @@ const RoomActions = {
       State.addAware(2);
       Dialogue.say(Dialogue.pick("lwin", [
         "Daylight. Warm, honest, afternoon daylight. Every other window in this house says night.",
-        "I checked the porch an hour ago. It was night. This window disagrees, and it sounds very sure of itself.",
+        "It was dark when I stood on the porch. Here the sun is still up.",
         "Is it actually night? I realize I no longer know which window is telling the truth.",
         "The sun through this glass casts no light into the corridor. The daylight stops at the sill.",
       ]));
@@ -1817,18 +1816,20 @@ const RoomActions = {
       maybeFakeRealization();
     },
     cdrawings() {
-      if (OfficeReport.impression()) return;
       if (Investigation.maybeDelete()) return;
-      if (State.flag("pageEaten") && !State.flag("pageRewritten") && !State.hasItem("paper")) {
-        if (State.hasItem("pen")) {
-          State.addItem("paper");
-          AudioM.pickup();
-          Dialogue.say([
-            "At the bottom of the drawing stack: one blank sheet. It has no survey stamp.",
-            "Pen. Paper. Now somewhere the house is not looking over my shoulder, and I write.",
-          ]);
-          return;
+      const needsPaper = State.flag("pageEaten") && !State.flag("pageRewritten") && !State.hasItem("paper");
+      if (needsPaper && State.hasItem("pen")) {
+        State.addItem("paper");
+        AudioM.pickup();
+        if (OfficeReport.impression()) {
+          toast("Picked up · Blank paper");
+        } else {
+          Dialogue.say("At the bottom of the drawing stack, one blank sheet. I can rewrite Entry 17 with this and the pen.");
         }
+        return;
+      }
+      if (OfficeReport.impression()) return;
+      if (needsPaper) {
         Dialogue.say("Blank paper at the bottom of the drawing stack. No use to me until I find something to write with.");
         return;
       }
@@ -1955,7 +1956,7 @@ const RoomActions = {
       Puzzles.paperPopup("A LOOSE PAGE", `
         <p class="dim">It was pinned under the satchel. The notebook's handwriting, but hurried:</p>
         <p style="font-style:italic;line-height:2">Entry 17. It knows when I count. It waits for the numbers.</p>
-        <p style="font-style:italic;line-height:2">The door under the house answers to what he taped. Two quick, one slow.</p>
+        <p style="font-style:italic;line-height:2">The door under the house answers to the Study tape. Two quick, one slow.</p>
         <p style="font-style:italic;line-height:2">Paper is safe. Paper has no voice for it to hear. Unless it holds the paper. Never let it hold the paper.</p>`);
       State.bagPut("notePage");
       State.setFlag("pageInBag");
@@ -1983,6 +1984,10 @@ const RoomActions = {
     photoB() { Puzzles.inspectPhoto("photoB"); },
     photoC() { Puzzles.inspectPhoto("photoC"); },
     tape: Puzzles.tape,
+    "demo-leader"() { DemoRecords.leaderRack(); },
+    "demo-capstan"() { DemoRecords.capstan(); },
+    "demo-run"() { DemoRecords.runTape(); },
+    "demo-card"() { DemoRecords.calibration(); },
     shelf() {
       Dialogue.say(Dialogue.pick("shelf", [
         "Field guides, ledgers, a shelf of diaries with the years scratched off the spines.",

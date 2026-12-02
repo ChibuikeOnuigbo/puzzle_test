@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const fs = require("node:fs");
+const { turnFrame } = require("../walk/routes");
 
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
@@ -107,11 +108,11 @@ async function main() {
     await hit("vault");
     assert.equal(await page.evaluate(() => State.get().room), "projection");
     await hit("selector");
-    const instructions = await page.locator(".annex-clues").innerText();
+    const instructions = (await page.locator(".annex-clue").allTextContents()).join(" ");
     const before = Array.from(instructions.matchAll(/\b(place|name|door) goes before the (place|name|door)/gi), ([, earlier, later]) => [earlier, later]);
     assert.equal(before.length, 2);
-    const select = page.locator(".annex-order select");
-    const frames = (await select.first().locator('option:not([value=""])').allTextContents()).map(frame => frame.trim());
+    await close();
+    const frames = ["Door", "Place", "Name"];
     const orders = frames.flatMap(a => frames.filter(b => a !== b).map(b => [a, b, frames.find(c => a !== c && b !== c)]));
     const solutions = orders.filter(order => {
       const names = order.map(name => name.toLowerCase());
@@ -120,16 +121,19 @@ async function main() {
     assert.equal(solutions.length, 1);
     const [solution] = solutions;
     const enter = async values => {
-      for (const [index, value] of values.entries()) await select.nth(index).selectOption(value);
-      await page.getByRole("button", { name: "Run the frames" }).click();
+      for (const [index, value] of values.entries()) await turnFrame(page, (_tab, id) => hit(id), index, value);
+      await hit("selector-run");
     };
     await enter([solution[0], solution[0], solution[2]]);
-    assert.match(await page.locator("[role=status]").innerText(), /once/);
+    await page.waitForFunction(() => document.querySelector("#dialogue-text").textContent.includes("each frame once"));
+    await reload("projection");
+    assert.match(await hotspot("selector-1").getAttribute("aria-label"), /Place$/);
+    assert.match(await hotspot("selector-2").getAttribute("aria-label"), /Place$/);
     await enter([...solution].reverse());
-    assert.match(await page.locator("[role=status]").innerText(), /shutter holds/);
+    await page.waitForFunction(() => document.querySelector("#dialogue-text").textContent.includes("shutter holds"));
     await enter(solution);
-    assert.match(await page.locator(".popup-overlay").last().innerText(), /four perforations/i);
-    await close();
+    await page.getByText("CONTACT · 4 HOLES · LEFT EDGE INTACT", { exact: true }).waitFor();
+    assert.equal(await page.locator(".popup-overlay").count(), 0);
     await reload("projection");
     assert.equal(await hotspot("vault").getAttribute("aria-label"), "Enter the Negative Vault");
     await travel("vault", "vault");

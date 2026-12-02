@@ -393,16 +393,24 @@ async function transferTrail(page, hit, shot, resume = async () => {}) {
   return { order, width: full, opening: safe, climb: steps * rise, tape: steps * (rise + tread) };
 }
 
+async function turnFrame(page, hit, index, frame) {
+  const id = `selector-${index + 1}`;
+  const slot = page.locator(`.hotspot[data-hs="${id}"]`);
+  for (let turn = 0; turn < 4; turn++) {
+    if ((await slot.getAttribute("aria-label")).endsWith(`. ${frame}`)) return;
+    await hit(page, id);
+  }
+  throw new Error(`Frame slot ${index + 1} did not reach ${frame}.`);
+}
+
 async function cutFrames(page, hit, shot) {
   await hit(page, "projectionentry");
   await room(page, "projection");
   await hit(page, "cans");
-  await hit(page, "selector");
-  const slots = page.locator(".annex-order select");
-  for (const [index, frame] of ["Place", "Name", "Door"].entries()) await slots.nth(index).selectOption(frame);
-  await page.getByRole("button", { name: "Run the frames" }).click();
+  for (const [index, frame] of ["Place", "Name", "Door"].entries()) await turnFrame(page, hit, index, frame);
+  await hit(page, "selector-run");
+  await page.getByText("CONTACT · 4 HOLES · LEFT EDGE INTACT", { exact: true }).waitFor();
   await shot(page, "walk-selector");
-  await close(page);
   await hit(page, "vault");
   await room(page, "vault");
   await hit(page, "ledger");
@@ -626,4 +634,4 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   return file;
 }
 
-module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, cutFrames, officeReport, splicer, secondDelivery };
+module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, secondDelivery };

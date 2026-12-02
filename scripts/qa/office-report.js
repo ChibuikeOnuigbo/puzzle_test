@@ -135,6 +135,33 @@ async function legacy(browser) {
   }
 }
 
+async function lateEntryRewrite(browser) {
+  const { context, page, hit, resume, errors } = await fixture(browser, { code: "3123" });
+  try {
+    await page.evaluate(() => {
+      for (const flag of ["report-letter", "pageEaten", "hasBag"]) State.setFlag(flag);
+      State.addItem("pen");
+      State.setRoom("childroom");
+      Rooms.render();
+      Game.refreshHUD();
+    });
+    await hit(page, "cdrawings");
+    await page.getByRole("heading", { name: "THE WITNESS IMPRESSION" }).waitFor();
+    assert.equal(await page.evaluate(() => State.hasItem("paper") && State.flag("report-impression")), true);
+    await page.keyboard.press("Escape");
+    await resume("childroom");
+    assert.equal(await page.evaluate(() => OfficeReport.checks()), 2);
+    await page.getByRole("button", { name: "Inventory", exact: true }).click();
+    await page.getByRole("button", { name: /rewrite the page from memory/i }).click();
+    await page.getByRole("heading", { name: "THE PAGE, REWRITTEN" }).waitFor();
+    assert.equal(await page.evaluate(() => State.hasItem("page17")), true);
+    assert.deepEqual(errors, []);
+    console.log("PASS: restored drawings give the witness impression and Entry 17 paper in one visit, and the rewrite works after Continue");
+  } finally {
+    await context.close();
+  }
+}
+
 async function main() {
   mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
@@ -142,6 +169,7 @@ async function main() {
     for (const [index, edition] of editions.entries()) await testEdition(browser, edition, index);
     await transport(browser);
     await legacy(browser);
+    await lateEntryRewrite(browser);
   } finally {
     await browser.close();
   }

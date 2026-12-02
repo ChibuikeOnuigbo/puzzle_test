@@ -44,7 +44,8 @@ const Survey = (() => {
   }
 
   const needs = {
-    reference: [["referenceReplayComplete", "Play the second pass at the basement receiver, collect the three camera tags, and file the aligned times."]],
+    reference: [["demo-filed", "Reconstruct the demonstration record at the Conservatory gramophone and Study tape."],
+      ["referenceReplayComplete", "Play the second pass at the basement receiver, collect the three camera tags, and file the aligned times."]],
     west: [["portraitSorted", "Resolve the three witness plates in the Front Bedroom."],
       ["vacancyRegister", "Correct the Vacancy Register in the West Bedroom."]],
     cut: [["annexProof", "Recover the uncropped contact strip from the Negative Vault."],
@@ -54,6 +55,7 @@ const Survey = (() => {
       ["signalReturnComplete", "Light all three lamps and cross the shutter in the Return Circuit."]],
   };
   const outstanding = file => (needs[file.id] || []).filter(([flag]) => !State.flag(flag)
+    && !(flag === "demo-filed" && !DemoRecords.pending())
     && !(flag === "referenceReplayComplete" && !ReferenceReplay.pending())
     && !(flag === "operator-order" && !OperatorTrail.pending())
     && !(flag === "report-filed" && !OfficeReport.pending())
@@ -126,6 +128,7 @@ const Survey = (() => {
           ${accessible(station) ? `<button type="button" class="btn small primary" data-survey-station="${id}">Open ${station.title.toLowerCase()}</button>` : ""}`
           : replayPending ? `<h3>Second-pass cassette</h3><p>${ReferenceReplay.objective()}.</p>
             ${State.get().room === "basement" ? '<button type="button" class="btn small primary" data-open-intake>Open the replay deck</button>' : ""}`
+            : checks ? "<h3>Field checks pending</h3><p>Check the listed fixtures before returning to this door.</p>"
             : "<h3>Casework complete</h3><p>The deductions are in the file. Return to the room once the field checks are complete.</p>"}
         </div>
       </div>

@@ -76,7 +76,7 @@ const SURVEY_FILES = [
     sources: [
       ["linenroom", "cloth", "Folded selector notice", "The uncropped master has a complete left edge and four holes. The inspector placed three exposures in the selector. Place lasted 24 frames. Name lasted 36 frames. The whole test reel lasted 90 frames."],
       ["projection", "cans", "Booth timer and relay card", "Process at 12 frames per second. Relay A writes its mark first. Relay B writes its mark two seconds after A. The gate lamp tests the state one second after B."],
-      ["vault", "ledger", "The duplicate log", "The test copy is missing one perforation. Its stamp is still legible. The replacement family print has four holes and a cropped left edge. The contact strip is independent of both."],
+      ["vault", "ledger", "The duplicate log", "The test copy is missing one perforation. Its stamp is still legible. The cropped property print has four holes and a trimmed left edge. The contact strip is independent of both."],
     ],
     cases: [
       ["Uncut stock", "Identify the complete print and record the number of its perforations.", "The contact strip alone has both the complete edge and all four holes."],

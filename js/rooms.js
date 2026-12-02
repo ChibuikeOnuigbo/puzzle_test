@@ -1219,11 +1219,18 @@ const Rooms = (() => {
         <rect x="${x - 45}" y="628" width="3.6" height="17" rx="1.8" fill="#9aa0a6"/>
         <rect x="${x + 41}" y="628" width="3.6" height="17" rx="1.8" fill="#9aa0a6"/>
         <ellipse cx="${x + 34}" cy="620" rx="6" ry="3" fill="#b8c4c9" opacity="0.7"/>`).join("")}
-        <!-- the fifth setting: mat, fork, cup. no plate -->
-        <rect x="906" y="630" width="52" height="14" rx="3" fill="#6b5544"/>
-        <path d="M918,628 l0,-10 M926,628 l0,-10" stroke="#8f9691" stroke-width="2"/>
-        <ellipse cx="946" cy="628" rx="9" ry="5" fill="#cfc4a8"/>
-        <ellipse cx="946" cy="626.6" rx="7" ry="3.6" fill="#8a7f6c"/>
+        <!-- The fifth setting has a padded tin stand for the stew dish. -->
+        <path d="M906 627H953L958 647H900Z" fill="#6b5544"/>
+        <g id="v_tin-stand">
+          <ellipse cx="929" cy="639" rx="23" ry="7" fill="#453c30" opacity=".8"/>
+          <path d="M909 634v4q20 9 40 0v-4Z" fill="#515853" stroke="#41433d" stroke-width="1.2"/>
+          <ellipse cx="929" cy="634" rx="21" ry="6.5" fill="#89928b" stroke="#5b635d" stroke-width="1.3"/>
+          <ellipse cx="929" cy="634" rx="16" ry="4.1" fill="#626759"/>
+          <path d="M913 632q16-5 32 0" fill="none" stroke="#c3bfa5" stroke-width="1.1"/>
+        </g>
+        <path d="M894 642v-12m5 12v-12" stroke="#8f9691" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="950" cy="621" rx="9" ry="5" fill="#cfc4a8"/>
+        <ellipse cx="950" cy="619.6" rx="7" ry="3.6" fill="#8a7f6c"/>
       </g>
       <g id="v_dcake" transform="translate(0,24)">
         <ellipse cx="640" cy="612" rx="54" ry="12" fill="#8a7454"/>
@@ -1592,6 +1599,7 @@ const Rooms = (() => {
         <rect x="1148" y="566" width="8" height="10" rx="3" fill="#5d4a35"/>
         ${reduced ? "" : `<circle cx="1120" cy="556" r="38" fill="none" stroke="#8a7148" stroke-width="1.4" opacity="0.35"><animate attributeName="opacity" values="0.35;0.12;0.35" dur="7s" repeatCount="indefinite"/></circle>`}
       </g>
+      ${DemoRecords.gramophoneArt()}
       <!-- a watering can, left where someone set it down -->
       <g id="v_wcan">
         <ellipse cx="560" cy="662" rx="24" ry="5" fill="#0a120f" opacity="0.5"/>
@@ -1615,8 +1623,9 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="hotspots">
-      ${hs("cback", 0, 150, 60, 430, "Back to the dining room", "")}
+      ${hs("cback", 0, 150, 60, 430, "Return to the Back Landing", "")}
       ${hs("gramophone", 1080, 500, 150, 120, "A gramophone", "v_gramophone")}
+      ${DemoRecords.gramophoneHotspots(hs)}
       ${hs("bench", 460, 540, 360, 130, "A wrought iron bench", "v_bench")}
       ${hs("planterL", 50, 420, 210, 110, "Ferns in a wooden planter", "v_planterL")}
       ${hs("planterR", 1020, 420, 210, 110, "Ferns in a wooden planter", "v_planterR")}
@@ -3295,6 +3304,7 @@ const Rooms = (() => {
         <circle cx="1000" cy="414" r="13" fill="#22262a" stroke="#8a8378" stroke-width="3"/>
         <rect x="962" y="428" width="24" height="8" rx="2" fill="#a5503c"/>
       </g>
+      ${capture ? "" : DemoRecords.studyArt()}
       <!-- small framed photo on desk (secret) -->
       <g id="v_oldphoto">
         <rect x="806" y="372" width="34" height="28" fill="#221a12" stroke="#4a3826" stroke-width="3" transform="rotate(7 823 386)"/>
@@ -3318,6 +3328,7 @@ const Rooms = (() => {
       ${hs("notebook", 548, 348, 122, 62, "The red notebook", "v_notebook")}
       ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase(), "v_" + id)).join("")}
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
+      ${capture ? "" : DemoRecords.studyHotspots(hs)}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
       ${hs("type", 690, 313, 140, 97, !capture && OfficeReport.carbonReady() ? "Align the torn carbon at the typewriter" : "A typewriter", "v_type")}

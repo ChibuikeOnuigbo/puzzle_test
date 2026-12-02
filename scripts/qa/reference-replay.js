@@ -34,6 +34,8 @@ async function fixture(browser, { code, mobile = false, legacy = false }) {
     }
     State.get().counts.code = code;
     State.get().investigation.cases = { hallway: "confirmed", kitchen: "confirmed", study: "confirmed" };
+    if (legacy) delete State.get().flags.demonstrationRequired;
+    else State.setFlag("demo-filed");
     if (legacy) delete State.get().flags.referenceReplayRequired;
     State.setRoom("childroom");
     Rooms.render();

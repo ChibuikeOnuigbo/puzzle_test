@@ -22,8 +22,10 @@ For a near-front-on door, the audit divides the clear width by the height on the
 - The hallway inspection plate, corridor frames and study photos show architectural marks. The fifth stamp is red and lies outside the print's edge. The old occupant reveal has been replaced by a survey and a copying fault.
 - The Front, West and Spare Bedrooms share the projected floor model for bed rails, legs and shadows. The wider West bed faces the opposite way and has two pillows and a survey trunk. All three bedroom windows paint a layered garden behind clipped birds, wind and rain. Water on the glass is drawn after the moving exterior.
 - The refrigerator, bathroom cabinet and kitchen and front-bedroom sashes each turn on a visible hinge. Repeated cabinet use cracks the glass. A loose dining frame drops onto the floor and leaves shards. The terminal prop states survive refresh. The cabinet and picture have separate wood and glass impact sounds.
+- The fifth dining place has a metal stand with a distinct rim among the four china settings. In the restored Spare Bedroom, a single look at the plans can recover both the blank rewrite sheet and the report’s witness marks when both are ready.
 - The Service Passage lamp lights its own stair and trolley. Fly populations persist as a prop is opened or as the scene redraws. Room lights, rainfall and flies can be adjusted independently in the ambient animation controls.
-- The Projection Booth's Signal Test renders a 384 × 216 raster with textured floor, ceiling and walls, depth-tested original creatures, a two-relay route and a restart. The same collision model blocks a pulse through a wall.
+- The Conservatory and Study expose the demonstration’s speed dial, stylus, tape leader, capstan, and run key as room controls. The paper sleeves and cards remain readable on demand. The Projection Booth’s three slot drums preview the mounted frames on the wall before the inspector pulls RUN.
+- Both first-person circuits render a 384 × 216 raster with distance shading, local light constrained by walls, and textured floor, ceiling and walls. A missed pulse sparks where it stops. The rising shutter exposes the passage from the floor up while actors remain clipped to the visible opening. The same wall grid blocks movement and shots.
 
 ## Verification
 

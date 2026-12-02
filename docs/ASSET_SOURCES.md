@@ -9,6 +9,9 @@
 | [Doom source release](https://github.com/id-Software/DOOM) | Official release archive and the wall segment, BSP and masked-sprite render code were studied for depth ordering and distance lighting. Signal Test uses an original grid map and raycaster. | Source release GPL-2.0 |
 | [Forgotten Hill](https://www.forgotten-hill.com/our-games/) | Fall and Disillusion reference the use of repeated fixtures, environmental clue staging and tight point-and-click views. | Public game and publisher pages |
 | [Kritsana](https://debuz.itch.io/kritsana) | Surveillance reference for observing, checking a second view, and committing an anomaly report. | Public demo page |
+| [Simon Tatham’s Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | Trace physical signals, keep instrument settings reversible, and give feedback when an observed result fails. | Source release under an MIT-style license |
+| [Project Euler archive](https://projecteuler.net/archives) | Use short statements to define clear numerical constraints. The demonstration record requires units and order for all three readings. | Public problem archive |
+| [CMU Puzzle Hunt archive](https://puzzlehunt.club.cc.cmu.edu/archive/) | Lead from a recognizable pattern to a checkable result, then use that result on a different object. | Public archive |
 | [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) | Reference for soft highlights on wood, worn ceramic and damp surfaces. | CC0 libraries |
 | [Abandoned House](https://elbolilloduro.itch.io/abandoned-house) and [House](https://elbolilloduro.itch.io/house) | Reference for an open approach to a door and scale between furniture and building openings. | CC0 packs |
 | [Game Detectives Wiki](https://wiki.gamedetectives.net/index.php?title=Main_Page) and [ARGNet](https://www.argn.com/) | Research into reconstructing clues from recordings and comparing independent sources. | Public reference sites |
@@ -16,6 +19,16 @@
 All shipping scenes are drawn in the browser. The generated bedroom atlas is JavaScript data that the SVG renderer paints as paths. The supplied Monster Forge file, third-party games, levels, models, images, and sounds are used as references only.
 
 Six of the eight supplied visual and game reference pages returned HTTP 200 during the recheck. Game UI Database and Behance returned HTTP 403.
+
+## Engine and interaction study
+
+The follow-up reached 19 of 23 unique page or source-archive URLs. Three URLs returned HTTP 404 and the individual CMU 2025 hunt returned HTTP 403. The CMU archive loaded, and all four sampled publisher screenshots loaded.
+
+Doom’s original code shows how to combine distance and local light in a wall column, clip sprites at openings, and animate a door through its actual passage. House 17 uses those ideas in an original grid raycaster with separate light pools, a lifted shutter with visible depth underneath, and pulse impacts placed on surfaces. The official source archive was unpacked locally for reference. [Wall rendering](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/r_segs.c) · [Sprite rendering](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/r_things.c) · [Doors](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/p_doors.c)
+
+Forgotten Hill’s public walkthrough and publisher screenshots show how an object can carry a visual clue and accept a later action in the same view. House 17 uses the gramophone, tape rack, and projector as room controls. The original clues remain on their paper sleeve, rack card, service board, and linen seam. [Dark Mechanics walkthrough](https://www.forgotten-hill.com/videos/dark-mechanics-official-walkthrough/) · [Disillusion publisher page](https://fm-studio.itch.io/forgotten-hill-disillusion) · [Pico publisher page](https://fm-studio.itch.io/forgotten-hill-pico)
+
+Net gives live feedback on a connected network. Black Box checks an answer against observable results and shows a beam that fails. The unpacked puzzle collection gave useful references for reversible settings and specific failure messages. House 17’s calibration uses its own recordings, measurements, and solutions. [Net](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/net.html) · [Black Box](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/blackbox.html)
 
 ## Puzzle authoring library
 

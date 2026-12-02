@@ -10,7 +10,7 @@ The operator, Mara Hale, catches the mistake and uses the service circuit to mak
 
 ## Present-day delivery
 
-Eleven years later, the office asks a new property inspector to collect a red notebook. On the street, a streetlamp lights numbers 16 and 18. Water runs between their gates. The inspector follows an older plan to a third gate, with an intact bulb lighting only its own steps. Under the pot outside the lamp's reach lies the key. If the inspector looks under the mat, a survey slip shows a frame edge neatly cut off. The porch door opens with the small weight of an ordinary lock.
+Eleven years later, the office asks a new property inspector to collect a red notebook. Its field request repeats a key instruction from the old route card. On the street, a streetlamp lights numbers 16 and 18. Water runs between their gates. The inspector follows an older plan to a third gate, with an intact bulb lighting only its own steps. Under the pot outside the lamp's reach lies the key. If the inspector looks under the mat, a survey slip shows a frame edge neatly cut off. The porch door opens with the small weight of an ordinary lock.
 
 The hallway repeats the gap on the street plan. A clock reads 8:17. The inspection plate has space for four marks. The kitchen contains food arranged by type and a shopping list. The ingredients seem like leftovers from a demonstration, with too much precision in their placement and the same cold bottle every time the refrigerator opens. The dining table is a countable full-size model of the serve-test plan. The extra place is tin. Someone could set it down without making a sound that would register on the reel.
 
@@ -38,6 +38,8 @@ On Full Survey, the doormat opens a foldout route card. The inspector fits the b
 The inspector has to determine which objects were used as a fixed count in the kitchen demonstration. The shopping list specifies a count order. The old receipt also lets the inspector rebuild the reserve tray on the scale and weigh food alone by taring the empty dish. On the sideboard, the serving slip records a fifth stand made of tin. The sound of each setting explains why the dish there escaped the office recording.
 
 At the upstairs corridor the study is locked. The kitchen lockbox opens it. In the study, three pictures contain the same clock at different minutes with one symbol per picture. Their ordered symbols open the notebook. The recorder tape and the fourth, undecorated surface of the notebook give the player a way to check the machine's beats. The iron key becomes the first reliable way back through a route the house has altered.
+
+The Conservatory held the inspection’s calibration recording. Mara's sleeve measures the gramophone's revolutions over ten seconds. At the matching speed the stylus exposes three contact groups. The Study rack holds three candidates, each with measured spans and a notch marking the start. The inspector matches span divided by capstan speed to elapsed time for each of the three contacts. The original at 8:16 establishes four vacant inspections and an intact plate reading 17. Mara has kept that reference separate from the training impressions.
 
 ### 3. The Reference Frames
 
@@ -71,7 +73,7 @@ The Dining Room has its table again. The book on the sideboard holds the Archive
 
 ### 7. The Cut Frames
 
-On the service stair a board says how to serve the lines of a reel. A note in a linen seam puts the next two frames in order. Power downstairs opens the booth. The projector accepts three independent frames and sends an uncropped contact strip into the Negative Vault. Three strips are visible under the safelight. The genuine strip has four perforations and a complete left edge. Holding it over the cramped print restores the missing address. The Signal Test models what a copying fault does to light. The inspector tunes two relays and runs the route to its lit exit.
+On the service stair a board says how to serve the lines of a reel. A note in a linen seam puts the next two frames in order. Power downstairs opens the booth. Three drums on the projector let the inspector seat each frame and see the selection on the wall. Running the correct order opens the vault shutter and projects the specification for the original strip. Three strips are visible under the safelight. The genuine strip has four perforations and a complete left edge. Holding it over the cropped print restores the missing address. The Signal Test models what a copying fault does to light. The inspector tunes two relays and runs the route to its lit exit.
 
 The Negative Vault’s transmitted-light bench lets the inspector compare the clipped corner and the missing perforation before aligning the whole print at the registration pin. The booth timing console sets the Door exposure and the two delayed contacts. Once the test is clear and the whole print is available, the Return Circuit feeds that print through a second exposure. Its three relays share three lamps across the copying floor. The inspector reads the starting lamps and works the necessary switches by hand. The shutter winds up when the full register is lit, opening the path for the inspector and the contact frame to reach the splice.
 

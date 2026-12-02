@@ -16,6 +16,8 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 3. Inspect the dining table, then use the serving slip on the sideboard. Put **stew** on the tin stand at **place 5**. The china rings when you set a dish down on it.
 4. Use the study key at the upstairs lock. Open the three photographs and order their stamps by clock time. Their order is **sun, star, moon**. Open the notebook for the iron key. Read the tape and keep the **short, short, long** return signal.
 5. For Entry 17, take the Study satchel and file the loose page. After two room changes, recover a pen from the dining sideboard and blank paper from the bedroom plans. Rewrite the page in the satchel.
+6. In the Conservatory, read the demonstration sleeve at the gramophone. Multiply the turns counted in ten seconds by six for revolutions per minute. Turn the regulator to that speed and lower the calibration needle. The sleeve now has a readable rubbing of the three tick groups.
+7. In the Study, read the calibration card beside the tape rack. Each tick is **¼ second**. For each leader, divide the first length by the first group's time to find the matching speed. Check the second and third groups at that same speed. For example, lengths of **6, 12, 18 cm** and groups of **2, 4, 6 ticks** give **12 cm/s**. Seat the one leader that matches every group, set the capstan, and press the recorder’s green run key. New visits may have different readings.
 
 ## 3. The Reference Frames
 
@@ -54,7 +56,7 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 
 ## 7. The Cut Frames
 
-1. Enter the Projection Booth from the powered basement. Inspect the film cans. Set the selector to **Place, Name, Door** using the serving board and the linen seam.
+1. Enter the Projection Booth from the powered basement. Inspect the film cans. Turn the three drums to **Place, Name, Door** using the serving board and the linen seam. Each change previews the seated frame on the wall. Pull **RUN** to raise the vault shutter.
 2. Enter the Negative Vault and inspect the duplicate log. At the transmitted-light bench, mount the **Contact strip**. It alone has a complete left edge and **four holes**. Switch on the lamp and slide the strip **two steps right** until the address appears at the registration pin. Read the numbered frame.
 3. Back in the Projection Booth, use the timing console beside the selector. Set Door to **30 frames** with a hold of **2.5 seconds**. Set the B contact to frame **24** and the gate contact to frame **36**.
 4. Enter the Signal Test. Use WASD to move, the arrow keys or a drag to turn, **Space** to shoot light pulses, **E** to tune nearby, and **Shift** to dodge. Touch controls are on the panel.

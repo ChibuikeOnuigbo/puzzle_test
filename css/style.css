@@ -876,25 +876,7 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 
 .hotspot:focus-visible { outline: none; stroke: #e6c894; stroke-width: 3; stroke-dasharray: 6 4; }
 
-.annex-slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  margin: 16px 0;
-}
-.annex-slots label {
-  display: grid;
-  gap: 4px;
-}
-.annex-slots select {
-  padding: 7px 9px;
-  color: #e5d4b1;
-  background: #201b16;
-  border: 1px solid #897254;
-  border-radius: 3px;
-}
-.annex-order [role="status"], .annex-clues { color: #ccc295; }
-.annex-order [role="status"]:empty, .annex-clues:empty { display: none; }
+.annex-clue { color: #ccc295; }
 .annex-film {
   display: block;
   width: min(100%, 300px);

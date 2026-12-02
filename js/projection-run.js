@@ -3,6 +3,7 @@
 const ProjectionRun = (() => {
   const W = 384, H = 216, center = H / 2, lens = .72, eye = .59;
   const focal = W / (2 * lens);
+  const reticle = 12, pulseRange = 7;
   const enamel = new Uint8Array([163, 127, 81, 63, 53, 37, 181, 150, 96]);
   const shutterMetal = new Uint8Array([89, 109, 106, 142, 153, 139, 168, 120, 76]);
   const allLamps = 0b111;
@@ -26,7 +27,7 @@ const ProjectionRun = (() => {
     return {
       circuit, player: { ...start }, enemies, tuned: relays.map(() => false), integrity,
       ...(returning ? { initialLamps: initialLamps[seed % initialLamps.length], shutter: 0 } : {}),
-      status: "running", cooldown: 0, pulseFor: 0, danger: 0,
+      status: "running", cooldown: 0, pulseFor: 0, impact: null, danger: 0,
       dodgeFor: 0, dodgeCooldown: 0, dodgeX: 0, dodgeY: 0,
       message: returning ? "Check the starting lamps and the relay card before leaving the booth." : "Tune relay A and relay B, then find the exit lamp.",
     };
@@ -111,20 +112,25 @@ const ProjectionRun = (() => {
     if (s.status !== "running" || s.cooldown > 0) return;
     const { player } = s;
     const { plan, relays, shutter } = layout(s);
+    const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
     s.cooldown = .46;
     s.pulseFor = .11;
-    const wall = ray(player.x, player.y, Math.cos(player.angle), Math.sin(player.angle), plan, s.shutter === 1).depth;
+    const wall = ray(player.x, player.y, dx, dy, plan, s.shutter === 1).depth;
     const targets = [...s.enemies.filter(enemy => enemy.integrity > 0),
       ...(shutter ? [] : relays.flatMap((relay, i) => s.tuned[i] ? [] : [{ ...relay, idx: i }]))];
     const hits = targets.map(target => ({ target, ...aim(player, target) })).filter(({ target, side, depth }) => {
       const radius = target.radius ?? CreatureArt.metrics[target.kind].radius;
-      const hitHeight = eye - depth * 12 / focal;
+      const hitHeight = eye - depth * reticle / focal;
       const withinHeight = target.idx === undefined ? hitHeight < CreatureArt.metrics[target.kind].height : hitHeight > .17;
-      return depth > 0 && depth < Math.min(7, wall + .025) && Math.abs(side) < radius
+      return depth > 0 && depth < Math.min(pulseRange, wall + .025) && Math.abs(side) < radius
         && withinHeight && sees(s, player, target);
     }).sort((a, b) => a.depth - b.depth);
+    const distance = hits.length ? hits[0].depth : wall;
+    const hit = hits[0]?.target;
+    const stoppingPoint = Math.max(.05, distance - (hit ? .06 : .025));
+    if (distance <= pulseRange) s.impact = { x: player.x + dx * stoppingPoint, y: player.y + dy * stoppingPoint,
+      height: eye - distance * reticle / focal, remaining: .36, target: hit?.kind || (hit ? "relay" : "wall") };
     if (!hits.length) return "pulse";
-    const hit = hits[0].target;
     if (hit.idx !== undefined) return tune(s, hit.idx);
     hit.integrity--;
     hit.prep = 0;
@@ -154,6 +160,7 @@ const ProjectionRun = (() => {
     if (shutter) s.shutter = clamp(s.shutter + (clear ? 1.8 : -2.6) * dt, 0, 1);
     s.cooldown -= dt;
     s.pulseFor = Math.max(0, s.pulseFor - dt);
+    if (s.impact && (s.impact.remaining -= dt) <= 0) s.impact = null;
     s.danger = Math.max(0, s.danger - dt);
     s.dodgeCooldown = Math.max(0, s.dodgeCooldown - dt);
     player.angle = (player.angle + input.turn * 1.9 * dt + (input.look || 0)) % (Math.PI * 2);
@@ -223,25 +230,57 @@ const ProjectionRun = (() => {
         const grain = ((Math.imul(x + 41, 374761393) ^ Math.imul(y + kind * 13, 668265263)) >>> 24) % 17 - 8;
         const row = y >> 4;
         const brick = (x + (row % 2) * 16) & 31;
-        const seam = kind < 3 ? y % 16 < 2 || brick < 2 : (x & 31) < 1 || (y & 31) < 1;
+        const seam = kind < 3 ? y % 16 < 2 || brick < 2 : x < 2 || y < 2;
         const mark = ((x * 7 + y + 11) % 67 < 6) || (((x * 9) & 31) < 3 && y > 34);
         const moist = kind === 1 && mark ? -14 : 0;
         const bevel = (y % 16 === 2 || brick === 2) && kind < 3 ? 14 : 0;
-        const shade = grain + bevel + moist + (seam ? -37 : 0) + (row % 2 ? -5 : 5);
+        const tread = kind === 3 && ((x + y) & 15) < 2 && y > 4 ? 8 : 0;
+        const rib = kind === 4 && (x % 16 < 3 || y > 58) ? -15 : 0;
+        const shade = grain + bevel + moist + tread + rib + (seam ? -37 : 0) + (row % 2 ? -5 : 5);
         for (let c = 0; c < 3; c++) result[(y * 64 + x) * 3 + c] = clamp(palette[c] + shade, 0, 255);
       }
     }
     return result;
   }
 
-  function makePainter(ctx, { plan, relays, exit, fixtures, palette, shutter }) {
+  function bakeLights(plan, lamps) {
+    const resolution = 8;
+    const width = plan[0].length * resolution;
+    const height = plan.length * resolution;
+    const values = new Float32Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (plan[Math.floor(y / resolution)][Math.floor(x / resolution)] !== ".") continue;
+        const wx = (x + .5) / resolution, wy = (y + .5) / resolution;
+        let strength = 0;
+        for (const [lx, ly] of lamps) {
+          const dx = lx - wx, dy = ly - wy, d = Math.hypot(dx, dy);
+          if (d > 2.6 || (d > .01 && ray(wx, wy, dx / d, dy / d, plan).depth < d)) continue;
+          strength = Math.max(strength, (2.6 - d) * .155);
+        }
+        values[y * width + x] = Math.round(strength * 32) / 32;
+      }
+    }
+    return (x, y) => x >= 0 && x < width / resolution && y >= 0 && y < height / resolution
+      ? values[Math.floor(y * resolution) * width + Math.floor(x * resolution)] : 0;
+  }
+
+  function makePainter(ctx, { plan, relays, exit, fixtures, palette, lights: lamps, shutter }) {
     const tex = palette.map((colors, i) => texture(i, colors));
+    const pool = bakeLights(plan, lamps);
     const base = ctx.createImageData(W, H);
     const rgba = base.data;
     const z = new Float32Array(W);
-    const lights = new Float32Array(W);
+    const gateDepth = new Float32Array(W);
+    const gateEdge = new Int16Array(W);
+    const vignette = new Float32Array(W);
+    const beam = new Float32Array(W);
     for (let i = 0; i < rgba.length; i += 4) rgba[i + 3] = 255;
-    for (let x = 0; x < W; x++) lights[x] = 1 - .34 * ((x - W / 2) / (W / 2)) ** 2;
+    for (let x = 0; x < W; x++) {
+      const offAxis = ((x - W / 2) / (W / 2)) ** 2;
+      vignette[x] = 1 - .32 * offAxis;
+      beam[x] = Math.max(0, 1 - offAxis * 6);
+    }
     const pixel = (i, sample, at, light) => {
       rgba[i] = 9 + sample[at] * light;
       rgba[i + 1] = 11 + sample[at + 1] * light;
@@ -254,43 +293,42 @@ const ProjectionRun = (() => {
       const shutterOpen = s.shutter === 1;
       const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
       const lx = -dy * lens, ly = dx * lens;
-      const flash = reduced ? 0 : s.pulseFor * 2;
+      const flash = reduced ? 0 : s.pulseFor * 2.6;
       // Paired floor and ceiling rays share a vanishing line.
       for (let y = 0; y < H; y++) {
         const floor = y >= center;
         const depth = focal * (floor ? eye : 1.14 - eye) / (Math.abs(y - center + .5));
         const strideX = 2 * lx * depth / W, strideY = 2 * ly * depth / W;
         let xw = player.x + (dx - lx) * depth, yw = player.y + (dy - ly) * depth;
-        const light = .49 / (1 + depth * .58) + flash * .48;
+        const light = .50 / (1 + depth * .47);
         const surface = tex[floor ? 3 : 4];
         for (let x = 0; x < W; x++, xw += strideX, yw += strideY) {
           const at = (((Math.floor(yw * 64) & 63) * 64) + (Math.floor(xw * 64) & 63)) * 3;
-          let near = 1.6;
-          if (floor) {
-            for (const relay of relays) near = Math.min(near, (xw - relay.x) ** 2 + (yw - relay.y) ** 2);
-          }
-          pixel((y * W + x) * 4, surface, at, (light + (1.6 - near) * .12) * lights[x]);
+          const local = pool(xw, yw) / (1 + depth * .26);
+          pixel((y * W + x) * 4, surface, at, (light + local * (floor ? .78 : .96) + flash * beam[x] * .33) * vignette[x]);
         }
       }
 
-      for (let x = 0; x < W; x++) {
-        const k = 2 * (x + .5) / W - 1;
-        const hit = ray(player.x, player.y, dx + lx * k, dy + ly * k, plan, shutterOpen);
+      function wallColumn(x, hit, rx, ry) {
         const distance = Math.max(.07, hit.depth);
-        z[x] = distance;
         const tile = (hit.tx * 3 + hit.ty * 7) % 9;
         const surface = tex[tile < 2 ? 2 : tile < 4 ? 1 : 0];
         const bottom = center + eye * focal / distance;
         const top = center - (1.14 - eye) * focal / distance;
-        const light = ((hit.side ? .65 : .83) / (1 + distance * .55) + flash) * lights[x];
+        // Sample the lit side of the impact plane. The wall cells themselves have no illumination samples.
+        const face = Math.max(0, hit.depth - .022);
+        const local = pool(player.x + rx * face, player.y + ry * face) / (1 + distance * .22);
+        const light = ((hit.side ? .69 : .88) / (1 + distance * .53) + local + flash * beam[x]) * vignette[x];
         const u = clamp(Math.floor((hit.flip ? 1 - hit.u : hit.u) * 64), 0, 63);
         const plate = u > 16 && u < 47 && fixtures.has(hit.tx + "," + hit.ty);
-        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, bottom); y++) {
+        const gate = hit.tile === "+";
+        const edge = gate ? bottom - (bottom - top) * s.shutter : bottom;
+        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, edge); y++) {
           const v = clamp(Math.floor((y - top) / (bottom - top) * 64), 0, 63);
           const index = (y * W + x) * 4;
-          if (hit.tile === "+") {
+          if (gate) {
             // The slats wind toward the lintel while the safety catch holds.
-            const slat = (v + (reduced ? 0 : Math.floor(s.shutter * 31))) % 8;
+            const slat = (v + Math.floor(s.shutter * 64)) % 8;
             const track = u < 5 || u > 58;
             pixel(index, shutterMetal, track ? 6 : slat === 1 ? 3 : 0,
               light * (slat === 0 && !track ? .46 : 1.03));
@@ -298,7 +336,29 @@ const ProjectionRun = (() => {
             const inset = u > 20 && u < 43 && v > 13 && v < 19;
             const bar = inset && (u < 24 || u > 39 || v === 15 || v === 17);
             pixel(index, enamel, bar ? 6 : inset ? 3 : 0, light * (bar ? 1.55 : .99));
-          } else pixel(index, surface, (v * 64 + u) * 3, light * (v > 54 ? .77 : 1));
+          } else {
+            const trim = v > 54 ? .70 : v < 5 ? .74 : v === 53 ? 1.18 : 1;
+            pixel(index, surface, (v * 64 + u) * 3, light * trim);
+          }
+        }
+        return edge;
+      }
+
+      for (let x = 0; x < W; x++) {
+        const k = 2 * (x + .5) / W - 1;
+        const rx = dx + lx * k, ry = dy + ly * k;
+        const hit = ray(player.x, player.y, rx, ry, plan, shutterOpen);
+        gateDepth[x] = Infinity;
+        if (hit.tile === "+" && s.shutter > 0) {
+          // Paint the visible passage first, then hang the slats over its upper opening.
+          const beyond = ray(player.x, player.y, rx, ry, plan, true);
+          wallColumn(x, beyond, rx, ry);
+          z[x] = Math.max(.07, beyond.depth);
+          gateDepth[x] = hit.depth;
+          gateEdge[x] = clamp(Math.ceil(wallColumn(x, hit, rx, ry)), 0, H);
+        } else {
+          wallColumn(x, hit, rx, ry);
+          z[x] = Math.max(.07, hit.depth);
         }
       }
       ctx.putImageData(base, 0, 0);
@@ -306,6 +366,7 @@ const ProjectionRun = (() => {
       const props = [...relays.map((relay, i) => ({ ...relay, lit: s.tuned[i], type: "relay" })),
         { ...exit, lit: clear && (!shutter || shutterOpen), type: "exit" },
         ...s.enemies.filter(enemy => enemy.down < 1)];
+      if (s.impact) props.push({ ...s.impact, type: "impact" });
       const sprites = props.map(target => ({ target, ...aim(player, target) })).filter(p => p.depth > .12)
         .sort((a, b) => b.depth - a.depth);
       for (const { target, depth, side } of sprites) {
@@ -318,22 +379,16 @@ const ProjectionRun = (() => {
         ctx.save();
         // Clip individual sprite columns to the same walls used for pulse hits.
         ctx.beginPath();
-        let start = -1;
-        for (let col = left; col <= right; col++) {
-          if (col < right && z[col] > depth) {
-            if (start < 0) start = col;
-          } else if (start >= 0) {
-            ctx.rect(start, 0, col - start, H);
-            start = -1;
-          }
+        for (let col = left; col < right; col++) {
+          if (z[col] <= depth) continue;
+          const top = gateDepth[col] < depth ? gateEdge[col] : 0;
+          ctx.rect(col, top, 1, H - top);
         }
         ctx.clip();
-        if (target.type) indicator(ctx, target, x, y, scale);
+        if (target.type === "impact") impactMark(ctx, target, x, y - target.height * focal / depth, reduced);
+        else if (target.type) indicator(ctx, target, x, y, scale);
         else {
-          ctx.fillStyle = "rgba(7,7,8,.55)";
-          ctx.beginPath();
-          ctx.ellipse(x, y, 35 * scale, 7 * scale, 0, 0, Math.PI * 2);
-          ctx.fill();
+          if (target.prep > 0) warning(ctx, target, x, y, scale);
           CreatureArt.canvas(ctx, target.kind, x, y, scale, {
             phase: reduced ? 0 : target.phase, hit: target.hit / .2, down: reduced && target.down ? .94 : target.down,
             lunge: target.prep ? 1 - target.prep / .41 : 0,
@@ -342,7 +397,7 @@ const ProjectionRun = (() => {
         ctx.restore();
       }
 
-      instrument(ctx, reduced ? 0 : s.pulseFor);
+      instrument(ctx, s, reduced);
       if (showPlan) circuit(ctx, s, clear);
       if (s.status === "failed") {
         ctx.fillStyle = "rgba(20,10,13,.79)";
@@ -354,6 +409,34 @@ const ProjectionRun = (() => {
         ctx.textAlign = "start";
       }
     };
+  }
+
+  function impactMark(ctx, impact, x, y, reduced) {
+    const fade = impact.remaining / .36;
+    const reach = reduced ? 3 : 3 + (1 - fade) * 8;
+    ctx.globalAlpha = reduced ? .85 : fade;
+    ctx.strokeStyle = impact.target === "wall" ? "#e6bb80" : "#f6e7a9";
+    ctx.beginPath();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [.7, .7], [-.7, .7]]) {
+      ctx.moveTo(x + dx * 2, y + dy * 2);
+      ctx.lineTo(x + dx * reach, y + dy * reach);
+    }
+    ctx.stroke();
+  }
+
+  function warning(ctx, enemy, x, y, scale) {
+    const span = (enemy.kind === "crawler" ? 62 : 42) * scale;
+    ctx.strokeStyle = "#cfa67e";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    const rise = Math.max(2, 7 * scale);
+    ctx.moveTo(x - span, y - rise);
+    ctx.lineTo(x - span, y);
+    ctx.lineTo(x - span + Math.min(span * .4, 10), y);
+    ctx.moveTo(x + span, y - rise);
+    ctx.lineTo(x + span, y);
+    ctx.lineTo(x + span - Math.min(span * .4, 10), y);
+    ctx.stroke();
   }
 
   function indicator(ctx, target, x, y, scale) {
@@ -384,9 +467,10 @@ const ProjectionRun = (() => {
     ctx.restore();
   }
 
-  function instrument(ctx, firing) {
+  function instrument(ctx, s, reduced) {
+    const firing = s.pulseFor > 0;
     ctx.save();
-    ctx.translate(0, firing ? 5 : 0);
+    ctx.translate(0, firing && !reduced ? 5 : 0);
     const panel = (color, points) => {
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -397,13 +481,18 @@ const ProjectionRun = (() => {
     panel("#151816", [[295,216],[307,181],[335,166],[366,169],[383,185],[384,216]]);
     panel("#5c584a", [[312,188],[338,172],[364,175],[378,190],[364,204],[332,205]]);
     panel("#2d3631", [[331,181],[359,179],[367,187],[354,195],[330,193]]);
-    panel(firing ? "#e7d4af" : "#9caa88", [[334,184],[358,182],[362,186],[355,190],[332,189]]);
+    panel(firing ? "#e7d4af" : s.cooldown > 0 ? "#836b48" : "#a5bb8a", [[334,184],[358,182],[362,186],[355,190],[332,189]]);
+    const charge = 1 - clamp(s.cooldown / .46, 0, 1);
+    ctx.fillStyle = "#38392e";
+    ctx.fillRect(339, 198, 22, 3);
+    ctx.fillStyle = "#b8bd87";
+    ctx.fillRect(339, 198, Math.floor(22 * charge), 3);
     ctx.restore();
-    ctx.fillStyle = "#d8c8a5";
-    ctx.fillRect(W / 2 - 5, center + 12, 3, 1);
-    ctx.fillRect(W / 2 + 3, center + 12, 3, 1);
-    ctx.fillRect(W / 2, center + 9, 1, 3);
-    ctx.fillRect(W / 2, center + 14, 1, 3);
+    ctx.fillStyle = s.cooldown > 0 ? "#a28e75" : "#eee0bb";
+    ctx.fillRect(W / 2 - 5, center + reticle, 3, 1);
+    ctx.fillRect(W / 2 + 3, center + reticle, 3, 1);
+    ctx.fillRect(W / 2, center + reticle - 3, 1, 3);
+    ctx.fillRect(W / 2, center + reticle + 2, 1, 3);
   }
 
   function circuit(ctx, s, clear) {
@@ -507,6 +596,16 @@ const ProjectionRun = (() => {
       if (type === "hurt") AudioM.woodCatch();
     }
 
+    function onStep(event) {
+      if (event === "complete" && !State.flag(route.flag)) {
+        State.setFlag(route.flag);
+        State.setCheckpoint(route.checkpoint);
+        Game.refreshHUD();
+        Rooms.render();
+      }
+      audio(event);
+    }
+
     function show() {
       integrity.textContent = "Signal " + s.integrity + "/" + route.integrity;
       if (returning) {
@@ -537,14 +636,8 @@ const ProjectionRun = (() => {
           turn: axis("right", "left"), dodge: held("dodge"), look,
         });
         look = 0;
-        if (event === "complete" && !State.flag(route.flag)) {
-          State.setFlag(route.flag);
-          State.setCheckpoint(route.checkpoint);
-          Game.refreshHUD();
-          Rooms.render();
-        }
+        onStep(event);
         if (held("pulse")) audio(pulse(s));
-        audio(event);
         if (now - lastPaint >= 29) {
           show();
           paint(s, planBox.checked, reduce);
@@ -612,10 +705,10 @@ const ProjectionRun = (() => {
         started = true;
         if (name === "use") audio(use(s));
         else if (name === "pulse") audio(pulse(s));
-        else step(s, .045, {
+        else onStep(step(s, .045, {
           forward: Number(name === "forward") - Number(name === "back"),
           turn: Number(name === "right") - Number(name === "left"), strafe: 0, dodge: name === "dodge",
-        });
+        }));
       }, opts);
     }
     retry.addEventListener("click", () => {

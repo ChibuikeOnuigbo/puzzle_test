@@ -193,7 +193,7 @@ const Game = (() => {
         Popups.closeAll();
         Puzzles.paperPopup("THE PAGE, REWRITTEN", `
           <p style="font-style:italic;line-height:2">Entry 17. It knows when I count. It waits for the numbers.</p>
-          <p style="font-style:italic;line-height:2">The door under the house answers to what he taped. Two quick, one slow.</p>
+          <p style="font-style:italic;line-height:2">The door under the house answers to the Study tape. Two quick, one slow.</p>
           <p style="font-style:italic;line-height:2">Paper is safe. Paper has no voice for it to hear. Unless it holds the paper. Never let it hold the paper.</p>
           <p class="small-note">My handwriting is shakier than the original. The words are the same. I checked them against my memory twice, and my memory is the one thing in this house I locked the door of.</p>`);
         Dialogue.say([
@@ -257,7 +257,8 @@ const Game = (() => {
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
   function objective() {
-    return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || ReferenceReplay.objective() || Survey.objective()
+    return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+      || ReferenceReplay.objective() || Survey.objective()
       || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
@@ -268,7 +269,8 @@ const Game = (() => {
     }
     const notes = State.notesList();
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || ReferenceReplay.objective();
+    const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
+      || DemoRecords.objective() || ReferenceReplay.objective();
     const tiers = localHints || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
@@ -284,6 +286,7 @@ const Game = (() => {
         ${ReturnDelivery.journal()}
         ${OfficeReport.journal()}
         ${OperatorTrail.journal()}
+        ${DemoRecords.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
@@ -739,6 +742,7 @@ const Game = (() => {
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
+      ${DemoRecords.checks() ? `<p class="stats">Demonstration checks filed · ${DemoRecords.checks()} of 4</p>` : ""}
       ${ReferenceReplay.checks() ? `<p class="stats">Second-pass checks filed · ${ReferenceReplay.checks()} of 4</p>` : ""}
       ${OperatorTrail.checks() ? `<p class="stats">Transfer checks filed · ${OperatorTrail.checks()} of 5</p>` : ""}
       ${OfficeReport.checks() ? `<p class="stats">Report checks filed · ${OfficeReport.checks()} of 5</p>` : ""}
@@ -855,6 +859,7 @@ const Game = (() => {
     State.reset();
     if (fullSurvey) {
       State.setFlag("fullSurvey");
+      State.setFlag("demonstrationRequired");
       State.setFlag("referenceReplayRequired");
       State.setFlag("operatorTrailRequired");
       State.setFlag("officeReportRequired");

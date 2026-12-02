@@ -2,7 +2,8 @@
 const Annex = (() => {
   const serviceSteps = 8;
   const frames = ["Place", "Name", "Door"];
-  const frameOptions = ["Door", "Place", "Name"];
+  const frameOptions = ["Empty", "Door", "Place", "Name"];
+  const slotCenters = [537, 624, 711];
   const frameArt = [
     '<path d="M15 87h84M30 87v22m56-22v22M32 66h45m-44 7h36" fill="none" stroke="#d0ac84" stroke-width="3"/><ellipse cx="55" cy="74" rx="17" ry="5" fill="#d0ac84"/><path d="M79 63h11v11H79Z" fill="#c79269"/>',
     '<path d="M27 26h62v76H27Z" fill="#ccb18b"/><path d="M36 45h40m-40 14h43M38 84q8-25 13-3l5 7 15-13 6 5" fill="none" stroke="#6e4c3a" stroke-width="3"/>',
@@ -38,48 +39,48 @@ const Annex = (() => {
     Puzzles.paperPopup(title, `<p>${text}</p><p><strong>${clues[id]}</strong></p>`);
   }
 
-  function orderFrames() {
+  function selectorHelp() {
     if (State.flag("annexVaultOpen")) {
       Puzzles.paperPopup("THE FRAME SELECTOR", projectorResult());
       return;
     }
-    const panel = document.createElement("div");
-    panel.innerHTML = `
-      <p>The cut list needs three frames in the order used that night.</p>
-      <p class="dim">The notes on the serving board and the linen seam give the order. A shutter lifts when the order is right.</p>
-      <p class="annex-clues">${Object.keys(clues).filter(key => State.flag("annex_" + key)).map(key => clues[key]).join("<br>")}</p>
-      <form class="annex-order">
-        <div class="annex-slots">${["First", "Second", "Third"].map(position =>
-          `<label>${position}<select required><option value="">Choose frame</option>${frameOptions.map(frame => `<option>${frame}</option>`).join("")}</select></label>`).join("")}</div>
-        <button class="btn primary small" type="submit">Run the frames</button>
-        <p role="status"></p>
-      </form>`;
-    panel.querySelector("form").addEventListener("submit", event => {
-      event.preventDefault();
-      const order = Array.from(panel.querySelectorAll("select"), select => select.value);
-      const status = panel.querySelector("[role=status]");
-      if (new Set(order).size !== frames.length) {
-        status.textContent = "Use each frame once.";
-        return;
-      }
-      if (!frames.every((frame, index) => frame === order[index])) {
-        AudioM.error();
-        status.textContent = "The shutter holds. The serving board and the linen seam give two halves of the order.";
-        return;
-      }
-      State.setFlag("annexVaultOpen");
-      State.setCheckpoint("The projection booth opened the negative vault.");
-      AudioM.unlock();
-      Popups.close(handle);
-      Rooms.render();
-      Puzzles.paperPopup("THE FRAME SELECTOR", projectorResult());
-    });
-    const title = "THE FRAME SELECTOR";
-    const handle = Popups.open({ title, bodyEl: panel, ...Game.puzzleGuide({ title, hints: [
-      "Each frame belongs in its own slot. Two notes give the relative order.",
-      "Read the chalk serving board in the Service Passage and the stitched seam in the Linen Room.",
-      "The name goes after Place and before Door. Run Place, Name, Door.",
-    ] }) });
+    const notes = Object.keys(clues).filter(key => State.flag("annex_" + key));
+    Puzzles.paperPopup("SELECTOR INSTRUCTIONS", `<p>Turn the three slot drums to load the frames. The wall shows which frames are seated. Pull RUN to test the order.</p>
+      <p class="dim">The serving board and the linen seam give the cut order.</p>
+      ${notes.map(key => `<p class="annex-clue">${clues[key]}</p>`).join("")}`);
+  }
+
+  function selectorSlots() {
+    if (State.flag("annexVaultOpen")) return frames;
+    const saved = State.flag("annexFrameSlots");
+    return slotCenters.map((_, index) => frameOptions[saved?.[index]] || frameOptions[0]);
+  }
+
+  function turnSlot(index) {
+    const slots = selectorSlots().map(frame => frameOptions.indexOf(frame));
+    slots[index] = (slots[index] + 1) % frameOptions.length;
+    State.setFlag("annexFrameSlots", slots);
+    AudioM.woodCatch();
+    Rooms.render();
+  }
+
+  function runSelector() {
+    const order = selectorSlots();
+    if (order.includes("Empty") || new Set(order).size !== frames.length) {
+      AudioM.error();
+      Dialogue.say("Seat each frame once. The feed wheel kicked back.");
+      return;
+    }
+    if (!frames.every((frame, index) => frame === order[index])) {
+      AudioM.error();
+      Dialogue.say("The shutter holds. The serving board and linen seam give the cut order.");
+      return;
+    }
+    State.setFlag("annexVaultOpen");
+    State.setCheckpoint("The selector opened the vault. Load the contact print with four holes and an intact left edge.");
+    AudioM.unlock();
+    Rooms.render();
+    Dialogue.say("The shutter lifted. The wall specifies four perforations and an intact left edge.");
   }
 
   function projectorResult() {
@@ -152,7 +153,11 @@ const Annex = (() => {
     },
     projection: {
       basement() { travel("basement"); },
-      selector: orderFrames,
+      selector: selectorHelp,
+      "selector-1"() { turnSlot(0); },
+      "selector-2"() { turnSlot(1); },
+      "selector-3"() { turnSlot(2); },
+      "selector-run": runSelector,
       diagnostic: ProjectionRun.open,
       returncircuit: openReturnCircuit,
       timingpanel() { Survey.work("timing"); },
@@ -305,6 +310,7 @@ const Annex = (() => {
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
+      const order = selectorSlots();
       const returnLight = State.flag("signalReturnComplete") ? "#b4c9a1"
         : State.flag("signalRunComplete") && State.flag("annexProof") ? "#cfaa73" : "#62523f";
       return scene({ wall: "#4d5651", dark: "#282d29", side: "#343a34", floor: "#3b4038", light: "#dcb289" },
@@ -312,7 +318,9 @@ const Annex = (() => {
         <path d="M0 72H464v79h163" fill="none" stroke="#7c7c66" stroke-width="4"/>
         <rect x="348" y="163" width="504" height="263" fill="#231f1b" stroke="#796a50" stroke-width="11"/>
         <rect x="366" y="181" width="468" height="225" fill="${open ? "#bc9d75" : "#696051"}"/>
-        ${open ? [0, 1, 2].map(i => `<g transform="translate(${401 + i * 139} 216)"><rect width="116" height="132" fill="#5f4c3b"/>${frameArt[i]}<text x="57" y="121" fill="#edcf9e" text-anchor="middle" font-size="12">${frames[i]}</text></g>`).join("") : `<path d="M439 294H764" stroke="#a48e6b" stroke-width="1" opacity=".5"/>`}`,
+        ${order.map((frame, index) => `<g transform="translate(${401 + index * 139} 216)"><rect width="116" height="132" fill="#5f4c3b"/>
+          ${frameArt[frames.indexOf(frame)] || '<path d="M34 66h48" stroke="#9a8665"/>'}<text x="57" y="121" fill="#edcf9e" text-anchor="middle" font-size="15">${frame}</text></g>`).join("")}
+        ${open ? '<text x="600" y="380" text-anchor="middle" fill="#392c20" font-size="18" font-family="monospace">CONTACT · 4 HOLES · LEFT EDGE INTACT</text>' : ""}`,
         `${door("basement", 151, 164, 130, 343, "STAIRS", "#515d53")}
           ${door("vault", 960, 150, 165, 358, "VAULT", "#57504d", open)}
           <g id="v_cans">
@@ -344,12 +352,17 @@ const Annex = (() => {
           <ellipse cx="588" cy="660" rx="237" ry="24" fill="#181b17" opacity=".73"/>
           <path d="M423 591h386l-17 24H436Z" fill="#6b5a45" stroke="#221b14" stroke-width="6"/>
           <path d="M457 614v42m319-42v42" stroke="#514435" stroke-width="15"/>
-          <path d="M492 495l41-62h178l46 62v94H492Z" fill="#434a42" stroke="#191a16" stroke-width="8"/>
-          <path d="M494 509h261" stroke="#89917b" stroke-width="2"/>
+          <path d="M473 495l60-62h178l64 62v98H473Z" fill="#434a42" stroke="#191a16" stroke-width="8"/>
+          <path d="M477 509h294" stroke="#89917b" stroke-width="2"/>
           <circle cx="572" cy="483" r="37" fill="#242822" stroke="#a29170" stroke-width="6"/>
           <circle cx="657" cy="480" r="27" fill="#252823" stroke="#a29170" stroke-width="5"/>
           <path d="M570 467v31m-15-15h31m70-15v24m-12-12h24" stroke="#888270" stroke-width="4"/>
-          ${[554,624,694].map((x, i) => `<rect x="${x - 27}" y="535" width="55" height="25" rx="2" fill="${open ? "#af8b5e" : "#222b25"}" stroke="#8d8671" stroke-width="2"/><text x="${x}" y="553" font-size="12" text-anchor="middle" fill="#e7d6b2">${open ? frames[i] : "—"}</text>`).join("")}
+          ${slotCenters.map((x, index) => `<g id="v_selector-${index + 1}" font-family="monospace" text-anchor="middle">
+            <rect x="${x - 38}" y="518" width="76" height="42" rx="4" fill="${open ? "#8d7350" : "#252d26"}" stroke="#a29776" stroke-width="2"/>
+            <text x="${x}" y="535" fill="#bbad8b" font-size="10">${index + 1}</text>
+            <text x="${x}" y="552" fill="#efe2c1" font-size="16">${order[index]}</text></g>`).join("")}
+          <g id="v_selector-run"><rect x="560" y="566" width="128" height="22" rx="4" fill="${open ? "#65774d" : "#735040"}" stroke="#b49f7c"/>
+            <text x="624" y="582" font-size="13" text-anchor="middle" fill="#f3dfb9" font-family="monospace">${open ? "SHUTTER OPEN" : "RUN"}</text></g>
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
         </g>
         ${Survey.enabled() ? `<g id="v_timingpanel">
@@ -360,7 +373,8 @@ const Annex = (() => {
           <path d="M827 533h77m-70-2v-7m18 7v-9m18 9v-7m18 7v-9" stroke="#bca374" stroke-width="1.5"/>
           <text x="867" y="506" fill="#c4b28b" text-anchor="middle" font-family="monospace" font-size="9">SHUTTER AND RELAYS</text>
         </g>` : ""}`,
-        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",483,428,283,162,"Set the selector's three frames"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
+        [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",486,427,275,85,"Read the frame selector plate"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
+          ...(open ? [] : [...slotCenters.map((x, index) => [`selector-${index + 1}`, x - 41, 513, 82, 50, `Turn frame slot ${index + 1}. ${order[index]}`]), ["selector-run", 550, 564, 148, 31, "Run the loaded frames"]]),
           ...(Survey.enabled() ? [["timingpanel",790,477,148,91,"Adjust the shutter and relay timing panel"]] : [])], hs);
     },
     vault(hs) {

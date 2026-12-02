@@ -13,21 +13,21 @@
 
 ## Recorded result
 
-The ten walkthrough clips total **6 minutes 58.740 seconds** at normal speed. The ending receipt logged **6 minutes 49.129 seconds** in the foreground and **38** filed checks, including the five checks of Mara’s report. The run reached **REMEMBER** at the public register. The Unsent Report lasts **29.533 seconds** in the solved recording. The full video falls **2 hours 53 minutes 1.260 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The ten walkthrough clips total **7 minutes 31.213 seconds** at normal speed. The ending receipt logged **7 minutes 21.347 seconds** in the foreground and **42** filed checks, including all four demonstration checks. The run reached **REMEMBER** at the public register. Four in the Frame shows the disc and tape calibration. The Cut Frames shows the two rebuilt circuits, a dodge, a failed exposure, and a successful retry. The full video falls **2 hours 52 minutes 28.787 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
 ## Playable workstations
 
-Full Survey uses 21 evidence checks across nine workstations in 19 locations. The second pass adds four checks, the transfer book adds five, and Mara’s unsent report adds five after the Return Circuit. Playing the corrected master adds three closing checks on the way back to the porch. New Full Survey runs file the second pass before the bedroom changes, the transfer dispatch before entering the booth, and the report before entering the Splice Room. Earlier Full Survey saves can follow these trails before opening the sealed door.
+Full Survey uses 21 evidence checks across nine workstations in 19 locations. The demonstration and second pass add four checks each. The transfer book and Mara’s unsent report add five each. Playing the corrected master adds three closing checks on the way back to the porch. New Full Survey runs file the demonstration and second pass before the bedroom changes, the transfer dispatch before entering the booth, and the report before entering the Splice Room. Earlier Full Survey saves can follow these trails before opening the sealed door.
 
 | Chapter | Playable checks |
 | --- | --- |
 | The Delivery | Rebuild the frontage with brass stops, measure past the porch lamp, and light a pressed carbon leaf from the side. |
-| Four in the Frame | Rebuild and weigh the reserve tray, tare the empty dish, and reproduce the quiet dinner setting from the serving slip. |
+| Four in the Frame | Rebuild and weigh the reserve tray, tare the dish, and reproduce the quiet dinner setting. Use the Conservatory gramophone and Study tape to match three contact lengths at one speed. |
 | The Reference Frames | Align the initial receiver call and lift the extra impression off the plate. Replay four exposures from each of three rooms, retrieve the three calibration tags, and pin the corrected times to identify the origin of the copy. |
 | The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
 | The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
 | The Transfer Book | Fit Mara Hale’s carrier, gather the blotting and linen records, check the eight-step stair tally, and file six original transfers in the reconstructed order. |
-| The Cut Frames | Read the uncut strip under transmitted light and clear the Signal Test. In the Return Circuit, three shared lamps control the rolling shutter. The starting reading selects one of four relay combinations. |
+| The Cut Frames | Set the physical frame drums and preview their exposures on the projection wall. Read the uncut strip and clear the Signal Test. In the Return Circuit, three shared lamps control the rolling shutter. The starting reading selects one of four relay combinations. |
 | The Unsent Report | Recover the letter and witness contact, align the Study carbon on two pins, identify the matching office reel by sound or printed strip, and reproduce the filing error. The alignment and pulse sequence vary between visits. |
 | The Splice Room | Trim the test frame, match the whole proof, and send the corrected record to the street register or the sealed evidence sleeve. |
 | The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, and either align the public plate or authenticate the sealed impression. The two receipts reveal different parts of Mara Hale’s instructions. |
@@ -42,7 +42,8 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [x] Add the Return Circuit as a second projection chamber. Verify the shutter and saved exit under keyboard and touch.
 - [x] Extend the office dispatch into a final playable return to the porch, with a different last clue for each destination.
 - [x] Develop Mara’s unsent report into an investigation across the restored room, Study, and original office recordings. Give the inspector evidence to reconstruct why the office lost the address before committing the reel.
-- [ ] Recover the earlier demonstration records through the Conservatory gramophone and Study tape. Use audible clues with readable transcripts to show what the surveyors measured before the mistaken filing.
+- [x] Recover the earlier demonstration records through the Conservatory gramophone and Study tape. Use audible clues with readable transcripts to show what the surveyors measured before the mistaken filing.
+- [x] Put the frame selector controls in the Projection Booth and improve both first-person circuits. Verify shutter depth, a completed run after Continue, pulse collision and touch controls.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording

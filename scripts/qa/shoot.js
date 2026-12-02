@@ -9,13 +9,14 @@ const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
 const recording = process.env.HOUSE17_WALKTHROUGH === "1";
 const routes = recording ? require("../walk/routes") : null;
+const demonstration = recording ? require("../walk/demo-records") : null;
 
 const OUT = path.join(__dirname, "../../artifacts", recording ? "walkthrough-visuals" : "visual-qa");
 fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|demo-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -200,6 +201,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "13i-conservatory");
   await clickHotspot(page, "gramophone"); await page.waitForTimeout(300);
   await shot(page, "13i2-gramophone"); await closeTopPopup(page);
+  const demonstrated = await demonstration?.collectDisc(page, clickHotspot, shot);
   await page.click("#nav-left"); await waitFade(page);   // back to the gallery
   await clickHotspot(page, "gbath"); await waitFade(page);
   await shot(page, "13j-bathroom");
@@ -218,6 +220,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "photoB"); await closeTopPopup(page);
   await clickHotspot(page, "photoC"); await closeTopPopup(page);
   await clickHotspot(page, "tape"); await shot(page, "15-tape"); await closeTopPopup(page);
+  if (demonstration) await demonstration.restoreLeader(page, clickHotspot, shot, demonstrated.ticks);
   await clickHotspot(page, "oldphoto"); await closeTopPopup(page);
   await clickHotspot(page, "notebook"); await page.waitForTimeout(300);
   await shot(page, "16-dial");
@@ -351,6 +354,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "25-ending");
   if (recording) {
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.match(await page.locator("#ending").innerText(), /Demonstration checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Transfer checks filed · 5 of 5/);
     assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
