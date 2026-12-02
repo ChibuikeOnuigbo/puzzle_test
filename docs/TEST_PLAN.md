@@ -99,11 +99,13 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 ### Room footage and scaling
 
 - The recorder walkthrough checks full room art, separate reference and current SVGs, the Hallway stamp count, and synchronized zoom and keyboard pan. It opens the transcript on request and files each anomaly through the usual report and field confirmation.
+- `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/reference-replay.js` verifies the three cassette orders, checks for one altered exposure on each channel, rejects a normal frame and uncorrected seconds, then files the calibrated ledger. It tests touch navigation at 390 × 844, the new-run bedroom requirement, Continue, and older Full Survey saves.
+- A focused Chromium layout pass checked the three channel tabs and the playback and ledger controls at 1280 × 800, 390 × 844, and 844 × 390. At 320 × 568 with large text, the ledger remained reachable by scrolling the popup. Room stills and camera captures are under `artifacts/reference-replay/`.
 - `npm run qa:puzzles` checks whether the camera and report controls fit at 844 × 390, then rotates to 390 × 844, files a report by touch, and starts the game from the portrait menu. Captures are in `artifacts/puzzle-ui/`.
 - The stills under `artifacts/recorder-visuals/` cover Porch, Hallway, Kitchen, Study, Dining Room, and the Archive. The DOM checks cover older dining saves with the retired cleanup flags.
 
 - The portrait walkthrough tests a near-miss key pickup, a swipe that starts on the door, keyboard panning, and zoom reset across travel and rotation. It solves the kitchen lockbox from the visible counts using touch and selects the photo and lens separately in the Study.
-- It checks that a long dialogue line scrolls at 320 × 568 with large text and leaves the next-line button on screen.
+- It checks that a long dialogue line scrolls at 320 × 568 with large text and that the next-line button advances one line after a swipe.
 
 ### Full Survey and pixel encounters
 

@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|window-overlay|duplicate-leaf|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -345,6 +345,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "25-ending");
   if (recording) {
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Closing checks filed · 3 of 3/);
     assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
     assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);

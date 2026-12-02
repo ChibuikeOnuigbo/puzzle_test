@@ -4,25 +4,25 @@ A continuous Chromium playthrough on Full Survey. The recording uses known solut
 
 | Chapter | Video | Duration |
 | --- | --- | ---: |
-| The Delivery | [Video](videos/01-the-delivery.mp4) | 0:00:28.467 |
-| Four in the Frame | [Video](videos/02-four-in-the-frame.mp4) | 0:02:07.133 |
-| The Reference Frames | [Video](videos/03-the-reference-frames.mp4) | 0:00:35.669 |
-| The West Door | [Video](videos/04-the-west-door.mp4) | 0:00:25.019 |
-| The Room That Goes Missing | [Video](videos/05-the-room-that-goes-missing.mp4) | 0:00:55.933 |
-| The Cut Frames | [Video](videos/06-the-cut-frames.mp4) | 0:01:45.333 |
-| The Splice Room | [Video](videos/07-the-splice-room.mp4) | 0:00:12.267 |
-| The Second Delivery | [Video](videos/08-the-second-delivery.mp4) | 0:00:25.933 |
-| **Total** | **8 clips** | **0:06:55.755** |
+| The Delivery | [Video](videos/01-the-delivery.mp4) | 0:00:22.933 |
+| Four in the Frame | [Video](videos/02-four-in-the-frame.mp4) | 0:01:46.067 |
+| The Reference Frames | [Video](videos/03-the-reference-frames.mp4) | 0:00:56.672 |
+| The West Door | [Video](videos/04-the-west-door.mp4) | 0:00:18.867 |
+| The Room That Goes Missing | [Video](videos/05-the-room-that-goes-missing.mp4) | 0:00:40.800 |
+| The Cut Frames | [Video](videos/06-the-cut-frames.mp4) | 0:01:38.000 |
+| The Splice Room | [Video](videos/07-the-splice-room.mp4) | 0:00:11.733 |
+| The Second Delivery | [Video](videos/08-the-second-delivery.mp4) | 0:00:24.067 |
+| **Total** | **8 clips** | **0:06:19.139** |
 
-The exported video durations sum to **415.755 seconds**. The ending receipt logged **0:06:45.567** of foreground game time, **21** filed cases, and **3** closing checks. The ending was **REMEMBER** at the public register.
+The exported video durations sum to **379.139 seconds**. The ending receipt logged **0:06:08.899** of foreground game time, **21** filed cases, **4** second-pass checks, and **3** closing checks. The ending was **REMEMBER** at the public register.
 
-The video is **2:53:04.245 short of three hours**. This guided run measures a solved route. First-play duration still needs blind timing.
+The video is **2:53:40.861 short of three hours**. This guided run measures a solved route. First-play duration still needs blind timing.
 
 ## What each clip covers
 
 - **The Delivery.** Fit the frontage stops, follow the porch light, and reveal the missing carbon receipt.
 - **Four in the Frame.** Weigh the reserve tray, tare the empty dish, test the tin setting, and open the Study notebook.
-- **The Reference Frames.** Compare real room footage, confirm three changes in person, then align the intake at the receiver deck.
+- **The Reference Frames.** Compare the room footage, replay three changing scenes, collect the camera tags, and align the second pass.
 - **The West Door.** Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt.
 - **The Room That Goes Missing.** Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room.
 - **The Cut Frames.** Recover the whole contact print, survive the Signal Test, and light three shared lamps to cross the Return Circuit shutter.

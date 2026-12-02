@@ -584,10 +584,20 @@ const Dialogue = (() => {
       skipOrAdvance(false);
     });
     const k = keycap();
-    if (k) k.addEventListener("click", () => {
+    function advanceFromButton() {
       if (Popups.count()) return;
       skipOrAdvance(true);
       if (box().classList.contains("hidden")) document.getElementById("stage").focus({ preventScroll: true });
+    }
+    // A tap can end a scroll fling without generating a click.
+    k?.addEventListener("pointerup", event => {
+      if (event.pointerType === "touch" && event.isPrimary && document.elementFromPoint(event.clientX, event.clientY) === k) {
+        advanceFromButton();
+      }
+    });
+    k?.addEventListener("click", event => {
+      if (event.detail && (event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents)) return;
+      advanceFromButton();
     });
     refreshKeycap();
     window.addEventListener("keydown", (e) => {

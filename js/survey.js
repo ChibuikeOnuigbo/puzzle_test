@@ -44,6 +44,7 @@ const Survey = (() => {
   }
 
   const needs = {
+    reference: [["referenceReplayComplete", "Play the second pass at the basement receiver, collect the three camera tags, and file the aligned times."]],
     west: [["portraitSorted", "Resolve the three witness plates in the Front Bedroom."],
       ["vacancyRegister", "Correct the Vacancy Register in the West Bedroom."]],
     cut: [["annexProof", "Recover the uncropped contact strip from the Negative Vault."],
@@ -51,6 +52,7 @@ const Survey = (() => {
       ["signalReturnComplete", "Light all three lamps and cross the shutter in the Return Circuit."]],
   };
   const outstanding = file => (needs[file.id] || []).filter(([flag]) => !State.flag(flag)
+    && !(flag === "referenceReplayComplete" && !ReferenceReplay.pending())
     && !(flag === "signalReturnComplete" && State.flag("finalOpen")));
   const missing = file => file.sources.filter(source => !seen(source));
   const done = file => file.cases.every((_, i) => filed(file, i)) && !outstanding(file).length;
@@ -109,6 +111,7 @@ const Survey = (() => {
     body.dataset.surveyFile = file.id;
     const index = file.cases.findIndex((_, i) => !filed(file, i));
     const [id, station] = index < 0 ? [] : stationFor(file, index);
+    const replayPending = file.id === "reference" && ReferenceReplay.pending();
     const checks = outstanding(file).map(([, label]) => `<li>${label}</li>`).join("");
     body.innerHTML = `
       <p class="survey-progress">Filed ${totalFiled()} of ${caseCount()} survey cases</p>
@@ -117,7 +120,9 @@ const Survey = (() => {
         <div class="survey-cases">${station ? `<h3>${file.cases[index][0]}</h3><p>${file.cases[index][1]}</p>
           <p>Use ${station.place} in ${ROOM_CONFIG[station.room].name}.</p>
           ${accessible(station) ? `<button type="button" class="btn small primary" data-survey-station="${id}">Open ${station.title.toLowerCase()}</button>` : ""}`
-          : "<h3>Casework complete</h3><p>The deductions are in the file. Return to the room once the field checks are complete.</p>"}
+          : replayPending ? `<h3>Second-pass cassette</h3><p>${ReferenceReplay.objective()}.</p>
+            ${State.get().room === "basement" ? '<button type="button" class="btn small primary" data-open-intake>Open the replay deck</button>' : ""}`
+            : "<h3>Casework complete</h3><p>The deductions are in the file. Return to the room once the field checks are complete.</p>"}
         </div>
       </div>
       ${checks ? `<h3>Field checks</h3><ul class="survey-checks">${checks}</ul>` : ""}`;
@@ -125,6 +130,10 @@ const Survey = (() => {
     body.querySelector("[data-survey-station]")?.addEventListener("click", () => {
       Popups.close(handle);
       work(id);
+    });
+    body.querySelector("[data-open-intake]")?.addEventListener("click", () => {
+      Popups.close(handle);
+      ReferenceReplay.open();
     });
   }
 

@@ -828,6 +828,7 @@ const RoomActions = {
 
   /* ============ HALLWAY ============ */
   hallway: {
+    "intake-tag"() { ReferenceReplay.inspect("hallway"); },
     gokitchen() { Rooms.goto("kitchen", State.flag("visitedKitchen") ? null : ["The kitchen. Someone was interrupted here. Years ago, or minutes ago."]); State.setFlag("visitedKitchen"); },
     photo() {
       if (Investigation.inspect("hallway", "photo")) return;
@@ -946,6 +947,7 @@ const RoomActions = {
 
   /* ============ KITCHEN ============ */
   kitchen: {
+    "intake-tag"() { ReferenceReplay.inspect("kitchen"); },
     scale() { Survey.work("scale"); },
     goback() {
       const wasFalse = State.flag("falseKitchen");
@@ -1936,6 +1938,7 @@ const RoomActions = {
 
   /* ============ STUDY ============ */
   study: {
+    "intake-tag"() { ReferenceReplay.inspect("study"); },
     sback() { Rooms.goto("landing"); },
     satchel() {
       State.setFlag("hasBag");
@@ -2070,7 +2073,7 @@ const RoomActions = {
     mon1() { Investigation.openMonitor(1); },
     mon2() { Investigation.openMonitor(2); },
     mon3() { Investigation.openMonitor(3); },
-    receiver() { Survey.work("receiver"); },
+    receiver() { if (!ReferenceReplay.open()) Survey.work("receiver"); },
     mon5() {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }
       if (State.foundSecret("cam05")) {

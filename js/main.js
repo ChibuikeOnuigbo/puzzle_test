@@ -257,7 +257,8 @@ const Game = (() => {
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
   function objective() {
-    return ReturnDelivery.objective() || Survey.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+    return ReturnDelivery.objective() || ReferenceReplay.objective() || Survey.objective()
+      || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   function openNotebook(tab, guide) {
@@ -267,8 +268,8 @@ const Game = (() => {
     }
     const notes = State.notesList();
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const returnLead = ReturnDelivery.objective();
-    const tiers = localHints || (returnLead && [returnLead]) || SkyArchive.hints() || Investigation.hints()
+    const currentLead = ReturnDelivery.objective() || ReferenceReplay.objective();
+    const tiers = localHints || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -281,6 +282,7 @@ const Game = (() => {
       </div>
       <section data-notebook-page="notes">
         ${ReturnDelivery.journal()}
+        ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
         ${SkyArchive.journal()}
@@ -735,6 +737,7 @@ const Game = (() => {
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
+      ${ReferenceReplay.checks() ? `<p class="stats">Second-pass checks filed · ${ReferenceReplay.checks()} of 4</p>` : ""}
       ${delivery ? `<p class="stats">Closing checks filed · ${ReturnDelivery.progress()} of 3</p>` : ""}
       ${pace}
       <div class="row">
@@ -846,7 +849,10 @@ const Game = (() => {
     Rooms.suspend();
     HouseTricks.resetTimers();
     State.reset();
-    if (fullSurvey) State.setFlag("fullSurvey");
+    if (fullSurvey) {
+      State.setFlag("fullSurvey");
+      State.setFlag("referenceReplayRequired");
+    }
     State.save();
     startPlay(true);
   }

@@ -105,8 +105,100 @@ async function receiver(page, hit, shot) {
   await shot(page, "walk-lift-inspection-glass");
   await work.locator("[data-log-plate]").click();
   await next(work);
+  await referenceReplay(page, hit, shot);
   await travel("goup", "hallway");
   await travel("goup", "landing");
+}
+
+async function referenceReplay(page, hit, shot, resume = async () => {}) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  const read = async name => {
+    await hit(page, "intake-tag");
+    const ink = page.locator("[data-camera-bias]");
+    const bias = Number(await ink.getAttribute("data-camera-bias"));
+    await shot(page, "walk-intake-tag-" + name);
+    await close(page);
+    return bias;
+  };
+  await hit(page, "receiver");
+  const cassette = page.locator(".intake-replay");
+  const mark = cassette.locator("[data-mark-intake]");
+  const status = cassette.locator("[data-intake-status]");
+  const deck = cassette.locator("[data-intake-align]");
+  await deck.click();
+  assert.match(await page.locator(".popup-body").last().innerText(), /Flag an exposure on Hallway, Kitchen, Study/);
+  await close(page);
+  await mark.click();
+  assert.match(await status.innerText(), /Review all four exposures/);
+  const records = new Map();
+  for (const [track, prop, changed] of [["hallway", "stable", "dark"], ["kitchen", "fridge", "open"], ["study", "type", "dropped"]]) {
+    await cassette.locator(`[data-intake-track="${track}"]`).click();
+    const frames = cassette.locator("[data-intake-frame]");
+    if (track === "hallway") {
+      await cassette.locator("[data-intake-play]").click();
+      await frames.last().and(cassette.locator('[aria-pressed="true"]')).waitFor();
+      await mark.click();
+      assert.match(await status.innerText(), /change is elsewhere/);
+      await cassette.locator("[data-intake-zoom]").click();
+      await frames.first().click();
+      assert.equal(await status.textContent(), "");
+    }
+    const renderedProp = cassette.locator(`svg [id$="-v_${prop}"]`);
+    const anomalies = [];
+    for (let index = 0; index < 4; index++) {
+      const button = frames.nth(index);
+      await button.click();
+      if (await renderedProp.getAttribute("data-prop-state") === changed) anomalies.push(index);
+    }
+    assert.equal(anomalies.length, 1);
+    const exposure = frames.nth(anomalies[0]);
+    await exposure.click();
+    const reading = Number((await exposure.innerText()).slice(-2));
+    await shot(page, "walk-intake-" + track);
+    await mark.click();
+    assert.match(await status.innerText(), /filed/);
+    records.set(track, { reading });
+  }
+  await deck.click();
+  assert.match(await page.locator(".popup-body").last().innerText(), /tag beside the refrigerator/);
+  await close(page);
+  await close(page);
+
+  await travel("goup", "hallway");
+  records.get("hallway").bias = await read("hallway");
+  await resume("hallway");
+  await travel("gokitchen", "kitchen");
+  records.get("kitchen").bias = await read("kitchen");
+  await travel("goback", "hallway");
+  await travel("goup", "landing");
+  await travel("gostudy", "study");
+  records.get("study").bias = await read("study");
+  await travel("sback", "landing");
+  await travel("godown", "hallway");
+  await travel("udoor", "basement");
+  await hit(page, "receiver");
+  await deck.click();
+  const ledger = page.locator("[data-intake-ledger]");
+  const response = page.locator(".work-response").last();
+  const submit = ledger.getByRole("button", { name: "File the transfer times" });
+  const pin = name => ledger.locator(`input[name="${name}"]`);
+  const origin = ledger.locator("[name=origin]");
+  for (const [name, { reading }] of records) await pin(name).fill(String(reading));
+  await origin.selectOption("hallway");
+  await submit.click();
+  assert.match(await response.innerText(), /Check the Hallway counter/);
+  const corrected = [...records].map(([name, { reading, bias }]) => [name, reading - bias]).sort((a, b) => a[1] - b[1]);
+  for (const [name, seconds] of corrected) await pin(name).fill(String(seconds));
+  await origin.selectOption(corrected.at(-1)[0]);
+  await submit.click();
+  assert.match(await response.innerText(), /pins from left to right/);
+  await origin.selectOption(corrected[0][0]);
+  await shot(page, "walk-intake-ledger");
+  await submit.click();
+  await page.getByRole("heading", { name: "SECOND PASS · FILED" }).waitFor();
+  await shot(page, "walk-intake-filed");
+  await close(page);
+  return corrected;
 }
 
 async function close(page) {
@@ -343,4 +435,4 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   return file;
 }
 
-module.exports = { delivery, kitchen, service, receiver, westRooms, archive, cutFrames, splicer, secondDelivery };
+module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, cutFrames, splicer, secondDelivery };

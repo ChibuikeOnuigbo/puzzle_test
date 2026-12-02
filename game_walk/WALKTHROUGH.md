@@ -24,6 +24,9 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 3. Compare Camera 04. Report **Writing** and read the Study ribbon in person. The Porch feed stays useful as a control.
 4. Go back to the receiver deck below the four screens. Play the intake and apply **−2 minutes** to the Hallway and **+3 minutes** to the Kitchen. Both return to **8:17 PM**. Apply **+1 minute** to the Study and set the Kitchen backup to **8:19 PM**. Send the backup to the **Case sleeve**.
 5. Lift the receiver’s inspection glass. **Four** genuine impressions stay on the paper. The fifth rises with the **glass**.
+6. Open the receiver again to load the **second-pass cassette**. Review all four exposures per channel with **Replay strip** or the timestamp buttons. Flag the **dark hallway lamp**, the **open refrigerator**, and the **sheet that has fallen onto the Study desk**. The **Close-up** and optional frame transcript stay available on each channel.
+7. Read the three original calibration tags in the rooms. The Hallway tag is under the lamp, the Kitchen tag is beside the refrigerator, and the Study tag is clipped to the desk drawer. Mission Notes preserves each marked timestamp and tag.
+8. Return to the receiver and open the **Alignment ledger**. After 8:17, subtract **5 seconds** from the Hallway reading, add **4 seconds** to the Kitchen reading, and subtract **2 seconds** from the Study reading. Choose the channel with the earliest corrected second. A new survey can play a different order.
 
 ## 4. The West Door
 
@@ -34,7 +37,7 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 
 ## 5. The Room That Goes Missing
 
-1. Inspect the Spare Bedroom elevation plans after confirming the recorder cases and filing the West proof. Look at the doorway. The room changes into a pixel copy and the door becomes a seam.
+1. Inspect the Spare Bedroom elevation plans after confirming the recorder cases, filing the second pass, and filing the West proof. Look at the doorway. The room changes into a pixel copy and the door becomes a seam.
 2. An exposed exit attempt starts the pursuit. Trying again can end the attempt. **Retry the escape** returns to the copied room. Select the gap under the bed, choose **Hold still**, and then leave through the seam.
 3. Downstairs, inspect the archive shelves and routing tray. Collect Dawn from the dining window, Rain from the archived music box, and Sea from the bathroom window beyond the Back Landing.
 4. Match **Sea to Jug**, **Rain to Bed**, and **Dawn to Table**. Read the routing slip. Inspect the serving board in the Service Passage and the folded cloth upstairs on this route.

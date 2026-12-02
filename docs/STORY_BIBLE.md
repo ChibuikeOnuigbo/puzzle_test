@@ -45,6 +45,8 @@ Four station channels share one baseline plate per view. The porch is the contro
 
 The receiver deck plays the shared intake call and aligns the fast and slow tracks on the same minute. The Study's return belongs to the intake while the backup print belongs in its sleeve. Raising the inspection glass lets the inspector watch the false impression lift off the page. This check ties the physical mark to the anomaly on the monitor.
 
+The receiver holds four sampled exposures per camera from a second pass. The hallway lamp cuts out, the refrigerator stands open for one exposure, and the typewriter sheet falls flat onto the Study desk. Every change has a local timestamp. Handwritten tags at the lamp, refrigerator, and desk give each counter's error in seconds. The player aligns the three marked times on the office clock and finds which room the copy reached first. Mara Hale's recovered note sends the inspector to the west room plates before the route can be overwritten again.
+
 ### 4. The West Door
 
 The inspector walks through a door labelled WEST and emerges under three plates hanging over an unfamiliar bed. The plates describe one another in short sentences. The brass rail only accepts the single false one, with different assigned roles on a new save. The route has the same two turns after a failed attempt. Once the rail is right it stops at a different, physically believable room. Its two pillow dents are from folded linen and the path seen through the glass curves away in the other direction.
@@ -79,7 +81,7 @@ For the public register, the inspector brings the contact strip to street scale 
 
 ## Full Survey field files
 
-Full Survey follows the longer route through all eight chapters when the inspector keeps the master. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The West Door file requires resolving the witness and register cases. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction. The porch return has a separate set of three checks.
+Full Survey follows the longer route through all eight chapters when the inspector keeps the master. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The second-pass cassette has three field confirmations and an alignment check. The West Door file requires resolving the witness and register cases. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction. The porch return has a separate set of three checks.
 
 Standard Visit keeps the shorter route through the same house. The video's chapter times are measured separately from the planning figures below. [Walkthrough and production log](../game_walk/PROGRESS.md)
 

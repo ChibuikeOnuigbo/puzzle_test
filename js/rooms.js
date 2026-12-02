@@ -74,15 +74,19 @@ const Rooms = (() => {
     <path d="M496 275h105M496 293h105" stroke="#7b705b" stroke-width="1" opacity=".57"/>
     ${[527, 549, 571, 593].map(x => `<g data-inspection-stamp>${surveyMark(x, 284, .61)}</g>`).join("")}
     ${count === 5 ? `<g data-inspection-stamp="test" transform="rotate(-11 503 283)">${surveyMark(503, 283, .79, "#903c32")}</g>` : ""}`;
-  const typewriter = line => `
-        <path d="M708 317h104l-3 46h-98Z" fill="#d8c9a8" stroke="#96846b" stroke-width="1.2"/>
+  function typewriter(line, dropped) {
+    const paper = `<path d="M708 317h104l-3 46h-98Z" fill="#d8c9a8" stroke="#96846b" stroke-width="1.2"/>
         <path d="M711 343h98" stroke="#b7a587" opacity=".55"/>
+        <text x="760" y="338" font-family="monospace" font-weight="bold" font-size="10" text-anchor="middle" fill="#352922">${line}</text>`;
+    return `${dropped ? "" : paper}
         <rect x="700" y="358" width="120" height="44" rx="7" fill="#2e3134"/>
         <rect x="705" y="350" width="111" height="12" rx="4" fill="#3c4043"/>
         <circle cx="707" cy="355" r="5" fill="#232427"/>
         <circle cx="814" cy="355" r="5" fill="#232427"/>
         ${[...Array(9)].map((_, i) => `<circle cx="${714 + i * 12}" cy="390" r="4" fill="#4a4d50"/>`).join("")}
-        <text x="760" y="338" font-family="monospace" font-weight="bold" font-size="10" text-anchor="middle" fill="#352922">${line}</text>`;
+        ${dropped ? `<g transform="rotate(-7 770 406) translate(9 401) scale(1 .44) translate(0 -317)">
+          <path d="M707 323h110v45H707Z" fill="#241c13" opacity=".55"/>${paper}</g>` : ""}`;
+  }
   const kitchenMinuteTrack = Array.from({ length: 60 }, (_, minute) =>
     `<path d="M180 151v${minute % 5 ? 3 : 6}" transform="rotate(${minute * 6} 180 190)" stroke-width="${minute % 5 ? .85 : 1.5}"/>`
   ).join("");
@@ -2171,7 +2175,7 @@ const Rooms = (() => {
   function svgHallway(capture) {
     const flag = name => !capture && State.flag(name);
     const act2 = flag("act2");
-    const hallLampOn = !!capture || flag("hallLampOn") === true;
+    const hallLampOn = capture ? !capture.intake?.changed : flag("hallLampOn") === true;
     const reducedMotion = Settings.get("reducedMotion");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -2391,11 +2395,12 @@ const Rooms = (() => {
         </g>`}
       </g>
       <!-- side table + lamp -->
-      <g id="v_stable">
+      <g id="v_stable" data-prop-state="${hallLampOn ? "lit" : "dark"}">
         <rect x="660" y="420" width="120" height="12" fill="#3f2f20"/><rect x="672" y="432" width="10" height="70" fill="#33261a"/><rect x="758" y="432" width="10" height="70" fill="#33261a"/>
         <path d="M700,372 L740,372 L732,398 L708,398 Z" fill="${hallLampOn ? "#c9a35f" : "#4a3d2c"}" opacity="0.9"/>
         <rect x="717" y="398" width="6" height="22" fill="#2c241c"/>
       </g>
+      ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
       <!-- staircase pushed further right so its foot clears the hatch; the flight runs off the frame edge -->
       <g id="v_stairs">
         <ellipse cx="1122" cy="566" rx="212" ry="7" fill="#0d0a08" opacity="0.35"/>
@@ -2461,6 +2466,7 @@ const Rooms = (() => {
       ${hs("rack", 384, 322, 84, 190, "A coat that stayed", "v_rack")}
       ${hs("leave", 0, 140, 44, 380, !capture && ReturnDelivery.active() ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "A small lamp", "v_stable")}
+      ${capture ? "" : ReferenceReplay.fieldHotspot("hallway", hs)}
     </g>
     </svg>`;
   }
@@ -2474,7 +2480,7 @@ const Rooms = (() => {
     const drawerOpen = flag("drawerOpen");
     const boxOpen = flag("lockboxOpen");
     const keyInBox = !capture && Puzzles.studyKeyAvailable();
-    const fridgeOpen = flag("fridgeOpen");
+    const fridgeOpen = capture?.intake?.changed ?? flag("fridgeOpen");
     const fridgeMoving = !capture && RoomArt.consume("fridge");
     const tapOn = flag("tapOn");
     const stoveOn = flag("stoveOn");
@@ -2844,6 +2850,7 @@ const Rooms = (() => {
           <animate attributeName="opacity" values="0.8;0.3;0.8" dur="3s" repeatCount="indefinite"/>
         </path>
       </g>
+      ${capture || falseK ? "" : ReferenceReplay.fieldTag("kitchen")}
       <!-- the right edge exit is the side arrow; no door drawn -->
     </g>
     <g id="layer-front">${falseK ? `<rect width="1280" height="720" fill="#4a2a3a" opacity="0.08"/>` : ""}</g>
@@ -2866,6 +2873,7 @@ const Rooms = (() => {
       ${hs("chair1", chairHitX, 528, 116, 178, "A chair", "v_chair1")}
       ${wetFloor ? hs("puddle", 600, 624, 300, 60, "Water on the floor", "v_puddle") : ""}
       ${hs("goback", 1204, 160, 76, 400, "Back to the hallway", "")}
+      ${capture || falseK ? "" : ReferenceReplay.fieldHotspot("kitchen", hs)}
     </g>
     </svg>`;
   }
@@ -3184,6 +3192,7 @@ const Rooms = (() => {
     const nbOpen = !capture && State.flag("notebookOpen");
     const satchelPresent = !capture && State.flag("act2") && !State.flag("hasBag");
     const lensTaken = !capture && State.hasItem("lens");
+    const droppedSheet = capture?.intake?.changed;
     const photos = PUZZLE_CONFIG.notebook.photos.map((photo, i) => ({
       ...photo, x: 430 + i * 140, y: [140, 132, 142][i],
     }));
@@ -3257,9 +3266,10 @@ const Rooms = (() => {
         ${nbOpen ? "" : `<rect x="640" y="374" width="12" height="16" rx="2" fill="#c9a35f" transform="rotate(-5 646 382)"/>`}
       </g>
       <!-- typewriter -->
-      <g id="v_type">
-        ${typewriter(capture?.reading ?? Investigation.value("study"))}
+      <g id="v_type" data-prop-state="${droppedSheet ? "dropped" : "upright"}">
+        ${typewriter(capture?.reading ?? Investigation.value("study"), droppedSheet)}
       </g>
+      ${capture ? "" : ReferenceReplay.fieldTag("study")}
       <!-- desk lamp: fixture only; the beam and pool come from the FX light layer -->
       <g id="v_slamp">
         <rect x="452" y="380" width="8" height="22" fill="#2c241c"/>
@@ -3305,6 +3315,7 @@ const Rooms = (() => {
       ${hs("drawer1", 396, 430, 120, 84, "Desk drawers", "v_desk")}
       ${satchelPresent ? hs("satchel", 552, 488, 132, 94, "A small satchel under the desk", "v_satchel") : ""}
       ${hs("sback", 0, 160, 60, 400, "Back to the upstairs corridor", "")}
+      ${capture ? "" : ReferenceReplay.fieldHotspot("study", hs)}
     </g>
     </svg>`;
   }
@@ -3356,6 +3367,7 @@ const Rooms = (() => {
         <path d="M516 448h20l4-6 5 10 5-4h17l6-7 4 10h33" stroke="${power ? "#87a77e" : "#3c4938"}" opacity=".82" fill="none"/>
         ${[634, 653, 672].map(x => `<circle cx="${x}" cy="447" r="5" fill="#333c31" stroke="#7b7c63"/><path d="M${x} 447l3-3" stroke="#b1ad8e"/>`).join("")}
         <circle cx="706" cy="447" r="3" fill="${power ? "#9bb67c" : "#3d4837"}"/>
+        ${power && ReferenceReplay.pending() ? '<path d="M679 437h17v18h-17Z" fill="#b99b62"/><path d="M685 441v10m5-10v10" stroke="#3a3024" stroke-width="2"/>' : ""}
       </g>` : ""}
       <!-- 4 CRT monitors -->
       ${[
@@ -3460,7 +3472,8 @@ const Rooms = (() => {
         ${hs("mon1", 474, 278, 144, 126, "CAM 02 · 7:46", "v_mon1")}
         ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
-        ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57, "Adjust the recorder's receiver deck", "v_receiver") : ""}
+        ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
+          ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
         ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
@@ -3852,9 +3865,9 @@ const Rooms = (() => {
   const builders = { frontbedroom: () => bedroomScene(true), westbedroom: () => bedroomScene(false), porch: svgPorch, hallway: svgHallway, kitchen: svgKitchen, study: svgStudy, basement: svgBasement, memory: svgMemory, landing: svgLanding, childroom: svgChildroom, attic: svgAttic, diningroom: svgDining, conservatory: svgConservatory, gallery: svgGallery, bathroom: svgBathroom };
 
   let frameSequence = 0;
-  function cameraFrame(room, reading) {
+  function cameraFrame(room, reading, intake) {
     const template = document.createElement("template");
-    template.innerHTML = builders[room]({ reading });
+    template.innerHTML = builders[room]({ reading, intake });
     const svg = template.content.firstElementChild;
     svg.setAttribute("data-recorded-room", room);
     svg.setAttribute("aria-hidden", "true");

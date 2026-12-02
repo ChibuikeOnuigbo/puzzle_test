@@ -458,6 +458,7 @@ async function main() {
     assert.match(await dialogue.innerText(), /four stamps/);
     await shot(narrow, "13-small-portrait-dialogue");
     await nextLine.tap();
+    assert.ok(await dialogue.isVisible());
     assert.equal(await dialogue.innerText(), "The fifth stamp came later.");
     assert.equal(await dialogue.evaluate(text => text.scrollTop), 0);
     await narrow.close();
