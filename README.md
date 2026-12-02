@@ -4,7 +4,7 @@ You are a property inspector sent to recover a red notebook from a vacant house.
 
 HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
 
-Choose **Full Survey** for 21 evidence checks at nine interactive workstations, the West Door and vault investigations, and both live Projection Booth circuits. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
+Choose **Full Survey** for 21 evidence checks at nine interactive workstations, the West Door and vault investigations, and both live Projection Booth circuits. Play the corrected reel to investigate a second delivery on the porch and file one of two receipts. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
 - Power the basement to enter the Projection Booth. Clear the Signal Test and recover the contact print to launch the Return Circuit. The return shutter opens when all three lamps are lit. Both circuits are required on Full Survey and optional on Standard Visit. Use WASD to move, the arrow keys or a drag to turn, E to work a nearby relay, Space to pulse, and Shift to dodge. Both circuits have on-screen controls.
@@ -33,6 +33,7 @@ The project is a static site with no build step. Vercel can serve the repository
 | js/creature-art.js, js/projection-run.js | Original creatures, rendering and first-person controls |
 | js/projection-plans.js | Floor plans, equipment and starting readings for both exposures |
 | js/survey.js, js/survey-*.js | Full Survey workstations and filed evidence |
+| js/return-delivery.js | Street footage and the closing gate and dispatch checks |
 | data/puzzle-library.jsonl | 1,176 solver-checked puzzle variants for authoring |
 | scripts/qa | Browser playthrough, stress and visual checks |
 
@@ -48,6 +49,7 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/annex.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/room-audit.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-circuit.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-delivery.js
 ~~~
 
 [Room graph](docs/ROOM_GRAPH.md) · [Art and research sources](docs/ASSET_SOURCES.md) · [Room audit](docs/REWORK_AUDIT.md) · [Test plan](docs/TEST_PLAN.md)

@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Cut Frames",
-  "The Sealed Door", "The Splice Room"];
+  "The Sealed Door", "The Splice Room", "The Second Delivery"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -216,5 +216,5 @@ const NAV_ARROWS = {
   childroom:  { right: "cback" },
   attic:      { right: "aback" },
   basement:   { left: "goup" },
-  memory:     {},
+  memory:     { left: "returnbasement" },
 };

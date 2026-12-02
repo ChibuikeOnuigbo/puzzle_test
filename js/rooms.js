@@ -1724,6 +1724,7 @@ const Rooms = (() => {
   ===================================================================== */
   function svgPorch(capture) {
     const hasKey = !capture && State.hasItem("houseKey");
+    const returnView = capture ? capture.reading === "second-delivery" : ReturnDelivery.active();
     const reducedMotion = Settings.get("reducedMotion");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -2126,6 +2127,7 @@ const Rooms = (() => {
         ${vecTree(13, 1248, 722, 600, { bare: true, swayDur: 11, swayAmt: 0.55, lean: -0.06 })}
       </g>
       ${typeof Birds !== "undefined" ? Birds.part("front") : ""}
+      ${returnView ? ReturnDelivery.porchArt(!!capture) : ""}
       ${reducedMotion ? "" : `
       <!-- wind: streaks so faint they are more felt than seen -->
       <g id="v_wind" pointer-events="none" opacity="0.06">
@@ -2153,7 +2155,9 @@ const Rooms = (() => {
       ${hs("pot0", 340, 496, 70, 70, "A flowerpot in the lamplight", "v_pot0")}
       ${hs("pot1", 424, 490, 70, 76, "A flowerpot in the lamplight", "v_pot1")}
       ${hs("pot2", 846, 492, 70, 74, "A flowerpot in the dark", "v_pot2")}
-      ${hs("mat", 566, 548, 148, 36, "The doormat", "v_mat")}
+      ${hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
+      ${returnView && !capture ? hs("returngate16", 157, 506, 166, 125, "Read the gate 16 survey tag", "v_returngate16") +
+        hs("returngate18", 964, 506, 166, 125, "Read the gate 18 survey tag", "v_returngate18") : ""}
       ${hs("plight", 450, 244, 64, 126, "The porch light", "v_plight")}
       ${hs("plate", 606, 208, 68, 40, "The number plate", "v_door")}
       ${hs("win", 890, 200, 140, 168, "An upstairs window", "v_win2")}
@@ -2455,7 +2459,7 @@ const Rooms = (() => {
       ${hs("udoor", 824, 574, 250, 100, act2 ? "A hatch in the floor" : "An outline in the floorboards", "v_udoor")}
       ${hs("goup", 938, 230, 342, 338, "Up the stairs", "v_stairs")}
       ${hs("rack", 384, 322, 84, 190, "A coat that stayed", "v_rack")}
-      ${hs("leave", 0, 140, 44, 380, "The way out", "")}
+      ${hs("leave", 0, 140, 44, 380, !capture && ReturnDelivery.active() ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "A small lamp", "v_stable")}
     </g>
     </svg>`;
@@ -3311,6 +3315,7 @@ const Rooms = (() => {
   function svgBasement() {
     const power = State.flag("basementPower");
     const kpOk = State.flag("keypadSolved");
+    const returning = ReturnDelivery.active();
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <defs><linearGradient id="doorlight" x1="0" y1="0" x2="1" y2="0">
@@ -3375,9 +3380,15 @@ const Rooms = (() => {
       <!-- fifth monitor, unplugged, on floor -->
       <g id="v_mon5">
         <rect x="920" y="540" width="110" height="92" rx="8" fill="#33363a" stroke="#202326" stroke-width="4" transform="rotate(-6 975 586)"/>
-        <rect x="930" y="550" width="88" height="64" rx="3" fill="#0d0f0e" transform="rotate(-6 975 586)"/>
+        <rect x="930" y="550" width="88" height="64" rx="3" fill="${returning ? "#20352e" : "#0d0f0e"}" transform="rotate(-6 975 586)"/>
+        ${returning ? `<g transform="rotate(-6 975 586)">
+          <path d="M943 580l19-10 19 10v17h-38Z" fill="#748272" opacity=".72"/><path d="M938 595h71" stroke="#8b9d82" opacity=".6"/>
+          <text x="940" y="563" font-family="monospace" font-size="9" fill="#b6cda3">CAM 05</text>
+          <text x="1009" y="604" text-anchor="end" font-family="monospace" font-size="9" fill="#c0cfa4">6:52</text>
+        </g><path d="M985 634q75 19 96-24q17-19 10-64" stroke="#22262a" stroke-width="5" fill="none"/>
+        <rect x="1084" y="535" width="15" height="17" rx="2" fill="#3e4640" stroke="#252a25"/>` : `
         <path d="M985,634 q40,18 66,4" stroke="#22262a" stroke-width="5" fill="none"/>
-        <rect x="1048" y="630" width="16" height="10" fill="#22262a"/>
+        <rect x="1048" y="630" width="16" height="10" fill="#22262a"/>`}
       </g>
       <!-- breaker box -->
       <g id="v_breaker">
@@ -3450,7 +3461,7 @@ const Rooms = (() => {
         ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
         ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57, "Adjust the recorder's receiver deck", "v_receiver") : ""}
-        ${hs("mon5", 906, 528, 150, 118, "A fifth monitor, unplugged", "v_mon5")}
+        ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
         ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
         ${hs("boiler", 58, 208, 176, 326, "The boiler", "v_boiler")}
@@ -3464,6 +3475,8 @@ const Rooms = (() => {
      MEMORY (fifth room)
   ===================================================================== */
   function svgMemory() {
+    const returning = ReturnDelivery.active();
+    const exit = { x: 352, y: 145, width: 139, height: 355 };
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <defs><filter id="blurf2"><feGaussianBlur stdDeviation="5"/></filter></defs>
@@ -3482,6 +3495,8 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="layer-mid">
+      ${returning ? `${RoomArt.door("returnbasement", exit, { label: "BASEMENT", color: "#505754", ajar: true })}
+      <path d="M353 500h116l34 41H313Z" fill="#89a59a" opacity=".13"/>` : ""}
       <g id="v_bed">
         <path d="M94 416H317l23 24H78Z" fill="#514238" stroke="#2b211b" stroke-width="4"/>
         <path d="M78 440h262v14H78ZM95 454h13v89H95Zm216 0h13v89h-13Z" fill="#463429" stroke="#2b211b" stroke-width="2"/>
@@ -3523,6 +3538,7 @@ const Rooms = (() => {
     </g>
     <g id="layer-front"></g>
     <g id="hotspots">
+      ${returning ? RoomArt.doorHit(hs, "returnbasement", exit, "Go back to the basement") : ""}
       ${hs("machine", 520, 330, 260, 122, "The master recording", "v_machine")}
       ${hs("figure", 990, 330, 130, 170, "An extra stamp in the light", "v_figure")}
       ${hs("drawings", 866, 168, 210, 100, "Notes on each side of the film", "v_drawings")}
@@ -3989,7 +4005,7 @@ const Rooms = (() => {
      existing exit of this room (deleted doors take the arrow with them) */
   let navBound = false;
   function updateNavArrows(holder, room) {
-    const map = (typeof NAV_ARROWS !== "undefined" && NAV_ARROWS[room]) || {};
+    const map = room === "hallway" && ReturnDelivery.active() ? { left: "leave", right: "goup" } : NAV_ARROWS[room] || {};
     [["left", "nav-left"], ["right", "nav-right"]].forEach(([dir, id]) => {
       const btn = document.getElementById(id);
       if (!btn) return;
@@ -4139,7 +4155,7 @@ const Rooms = (() => {
       /* the house gets one chance to act every time a room is entered */
       if (typeof HouseTricks !== "undefined") HouseTricks.onEnter(room);
       /* the shattered mirror, if the house has quietly put it back, is noticed now */
-      if (room === "hallway" && State.flag("mirrorReturned") && !State.flag("mirrorReturnSeen")) {
+      if (room === "hallway" && !ReturnDelivery.active() && State.flag("mirrorReturned") && !State.flag("mirrorReturnSeen")) {
         State.setFlag("mirrorReturnSeen");
         const lines = (typeof Mirror !== "undefined" && Mirror.returnLines) ? Mirror.returnLines() : [
           "What? No. I broke this mirror.",

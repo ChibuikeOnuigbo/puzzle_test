@@ -257,7 +257,7 @@ const Game = (() => {
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
   function objective() {
-    return Survey.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+    return ReturnDelivery.objective() || Survey.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   function openNotebook(tab, guide) {
@@ -267,7 +267,8 @@ const Game = (() => {
     }
     const notes = State.notesList();
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const tiers = localHints || SkyArchive.hints() || Investigation.hints()
+    const returnLead = ReturnDelivery.objective();
+    const tiers = localHints || (returnLead && [returnLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -279,6 +280,7 @@ const Game = (() => {
         ${Survey.enabled() ? '<button type="button" class="btn small" data-open-survey>Survey file</button>' : ""}
       </div>
       <section data-notebook-page="notes">
+        ${ReturnDelivery.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
         ${SkyArchive.journal()}
@@ -671,6 +673,12 @@ const Game = (() => {
   }
 
   /* ---------- endings ---------- */
+  function remember() {
+    if (!ReturnDelivery.start()) { ending("remember"); return; }
+    fatigue = 0;
+    paintFatigue(0);
+  }
+
   function ending(kind) {
     playing = false;
     State.trackTime(false);
@@ -703,6 +711,7 @@ const Game = (() => {
         You take the red notebook back through a hallway that finally keeps its own length. At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.`;
     }
     const dispatch = Survey.enabled() ? SurveySplice.receipt(kind) : "";
+    const delivery = kind === "remember" ? ReturnDelivery.receipt() : "";
     let secretHTML = "";
     if (kind === "remember" && secretsFound === all) {
       secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. On your way out, the fifth monitor is plugged in.
@@ -722,9 +731,11 @@ const Game = (() => {
       <h2 tabindex="-1">${title}</h2>
       <p class="body">${body}</p>
       ${dispatch ? `<p class="body annex-ending" data-dispatch-receipt>${dispatch}</p>` : Annex.ending(kind)}
+      ${delivery ? `<p class="body annex-ending" data-return-receipt>${delivery}</p>` : ""}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
+      ${delivery ? `<p class="stats">Closing checks filed · ${ReturnDelivery.progress()} of 3</p>` : ""}
       ${pace}
       <div class="row">
         <button class="btn primary" id="end-again">Play again</button>
@@ -733,7 +744,7 @@ const Game = (() => {
       </div>`;
     const street = endEl.querySelector("[data-street-frame]");
     if (street) {
-      const frame = Rooms.cameraFrame("porch");
+      const frame = Rooms.cameraFrame("porch", delivery ? "second-delivery" : undefined);
       frame.setAttribute("viewBox", "350 150 580 350");
       if (State.flag("dispatchDestination") === "sleeve") {
         frame.querySelector('[id$="-v_numplate"] text').textContent = "—";
@@ -786,7 +797,7 @@ const Game = (() => {
   }
 
   function houseTick() {
-    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped()) return;
+    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped() || ReturnDelivery.active()) return;
     Confusion.tick();
     const st = State.get();
     const aware = State.aware() + (State.flag("act2") ? 15 : 0);
@@ -843,7 +854,7 @@ const Game = (() => {
     if (!State.load()) { newGame(); return; }
     if (State.get().ending) { ending(State.get().ending); return; }
     Investigation.recover();
-    HouseTricks.resumeTimers();
+    if (!ReturnDelivery.active()) HouseTricks.resumeTimers();
     startPlay(false);
   }
   function startPlay(fresh) {
@@ -872,7 +883,7 @@ const Game = (() => {
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
     } else {
-      Dialogue.say("The house again. It doesn't look surprised to see me.");
+      Dialogue.say(ReturnDelivery.active() ? "The reel is still running. The office is waiting for my receipt." : "The house again. It doesn't look surprised to see me.");
     }
   }
   function toMenu(saveProgress = true) {
@@ -1004,7 +1015,7 @@ const Game = (() => {
     });
   }
 
-  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, useSelected, noteClick: () => Confusion.onWastedClick() };
+  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, remember, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, useSelected, noteClick: () => Confusion.onWastedClick() };
 })();
 
 document.addEventListener("DOMContentLoaded", Game.boot);

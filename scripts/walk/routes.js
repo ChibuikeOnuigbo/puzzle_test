@@ -274,4 +274,73 @@ async function splicer(page, shot) {
   await next(work);
 }
 
-module.exports = { delivery, kitchen, service, receiver, westRooms, archive, cutFrames, splicer };
+async function secondDelivery(page, hit, shot, destination = "register") {
+  await hit(page, "returnbasement");
+  await room(page, "basement");
+  await hit(page, "mon5");
+  const feed = page.locator(".return-replay");
+  const streetPlate = feed.locator('[id$="-v_numplate"] text');
+  assert.equal(await streetPlate.textContent(), "17");
+  await feed.locator("[data-mark-copy]").click();
+  assert.match(await feed.getByRole("status").innerText(), /Compare all three exposures/);
+  await feed.locator("[data-return-replay]").click();
+  await feed.locator('[data-return-frame="2"][aria-pressed="true"]').waitFor();
+  assert.equal(await streetPlate.textContent(), "17");
+  await feed.locator('[id$="-v_secondpacket"]').waitFor();
+  await shot(page, "walk-return-envelope");
+  await feed.locator('[data-return-frame="1"]').click();
+  await feed.locator("[data-return-zoom]").click();
+  assert.equal(await streetPlate.textContent(), "18");
+  await feed.locator('[id$="-v_secondpacket"]').waitFor({ state: "hidden" });
+  await shot(page, "walk-return-copy");
+  await feed.locator("[data-mark-copy]").click();
+  assert.match(await feed.getByRole("status").innerText(), /6:51 PM is the copied exposure/);
+  await close(page);
+
+  await hit(page, "goup");
+  await room(page, "hallway");
+  await hit(page, "leave");
+  await room(page, "porch");
+  await shot(page, "walk-return-porch");
+  for (const [gate, width] of [[16, 480], [18, 510]]) {
+    await hit(page, "returngate" + gate);
+    assert.match(await page.locator(".popup-body").last().innerText(), new RegExp(`${width} cm inward`));
+    await close(page);
+  }
+  await hit(page, "mat");
+  const docket = page.locator('[data-return-work="dockets"]');
+  await setRange(docket, "west", 480);
+  await setRange(docket, "east", 960);
+  await docket.getByRole("button", { name: /470 \/ 950 cm/ }).click();
+  await docket.locator("[data-verify-delivery]").click();
+  assert.match(await docket.locator(".work-response").innerText(), /correct width and still be shifted/);
+  await docket.getByRole("button", { name: /480 \/ 960 cm/ }).click();
+  await shot(page, "walk-return-docket");
+  await docket.locator("[data-verify-delivery]").click();
+
+  const proof = page.locator(`[data-return-work="${destination}"]`);
+  if (destination === "register") {
+    await proof.locator("[data-verify-plate]").click();
+    assert.match(await proof.locator(".work-response").innerText(), /overall length/);
+    await proof.locator('[name="print-scale"]').selectOption("150");
+    await setRange(proof, "carrier", -30);
+    await shot(page, "walk-return-proof");
+    await proof.locator("[data-verify-plate]").click();
+  } else {
+    await proof.locator('[data-return-seal="1"]').click();
+    await proof.locator("[data-return-flip]").click();
+    await proof.locator("[data-verify-sleeve]").click();
+    assert.match(await proof.locator(".work-response").innerText(), /smooth marks are printed/);
+    await proof.locator('[data-return-seal="2"]').click();
+    await proof.locator("[data-return-flip]").click();
+    await shot(page, "walk-return-sleeve");
+    await proof.locator("[data-verify-sleeve]").click();
+  }
+  const file = page.getByRole("button", { name: destination === "register" ? "File the public receipt" : "Return the sealed sleeve" });
+  await file.waitFor();
+  assert.match(await page.locator(".popup-body").last().innerText(), /Mara Hale/);
+  await shot(page, "walk-return-receipt");
+  return file;
+}
+
+module.exports = { delivery, kitchen, service, receiver, westRooms, archive, cutFrames, splicer, secondDelivery };

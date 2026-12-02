@@ -1,5 +1,7 @@
 /* The clerk's foldout card, brass ruler and carbon leaves. */
 const SurveyDelivery = (() => {
+  const frontagePlan = { length: 1470, westGate: 480, eastGate: 510 };
+
   function paper(contents, label) {
     return `<svg viewBox="0 0 660 226" role="img" aria-label="${label}">
       <defs><linearGradient id="route-paper" x2=".8" y2="1">
@@ -13,6 +15,13 @@ const SurveyDelivery = (() => {
     </svg>`;
   }
 
+  function gate(a, b, number) {
+    return `<path d="M${a} 131v-43h${b - a}v43z" fill="#8c7e61" stroke="#483d2c" stroke-width="2"/>
+      ${Array.from({ length: 9 }, (_, i) => `<path d="M${a + (b - a) * (i + 1) / 10} 90v39" stroke="#473d2d" opacity=".82"/>`).join("")}
+      <rect x="${(a + b) / 2 - 21}" y="94" width="42" height="25" rx="2" fill="#3f3528" stroke="#b59b6a"/>
+      <text x="${(a + b) / 2}" y="112" fill="#f1d7a1">${number}</text>`;
+  }
+
   function frontage({ art, controls, respond, finish }) {
     controls.innerHTML = `<div class="work-inputs">
       <label>Brass address plate<select name="plate"><option value="">Choose a plate</option><option>16</option><option>17</option><option>18</option><option>71</option></select></label>
@@ -22,24 +31,22 @@ const SurveyDelivery = (() => {
     const plate = controls.querySelector("select");
     const left = controls.querySelector('[name="left"]');
     const right = controls.querySelector('[name="right"]');
-    const x = cm => 34 + 592 * cm / 1470;
-    const first = x(480), last = x(960);
+    const { length, westGate, eastGate } = frontagePlan;
+    const innerEast = length - eastGate;
+    const x = cm => 34 + 592 * cm / length;
+    const first = x(westGate), last = x(innerEast);
     const gaugeTicks = Array.from({ length: 15 }, (_, i) => `<path d="M${x(i * 100)} 162v${i % 5 ? 7 : 13}"/>`).join("");
-    const gate = (a, b, number) => `<path d="M${a} 131v-43h${b - a}v43z" fill="#8c7e61" stroke="#483d2c" stroke-width="2"/>
-      ${Array.from({ length: 9 }, (_, i) => `<path d="M${a + (b - a) * (i + 1) / 10} 90v39" stroke="#473d2d" opacity=".82"/>`).join("")}
-      <rect x="${(a + b) / 2 - 21}" y="94" width="42" height="25" rx="2" fill="#3f3528" stroke="#b59b6a"/>
-      <text x="${(a + b) / 2}" y="112" fill="#f1d7a1">${number}</text>`;
     function draw() {
       const a = Number(left.value), b = Number(right.value);
-      const usable = 480 - a - b;
+      const usable = innerEast - westGate - a - b;
       controls.querySelector('[name="leftReading"]').textContent = a + " cm";
       controls.querySelector('[name="rightReading"]').textContent = b + " cm";
       art.innerHTML = paper(`<g text-anchor="middle" font-family="Georgia" font-size="19" fill="#3b3022">
         <text x="330" y="53">November delivery line</text>
-        ${gate(x(0), first, 16)}${gate(last, x(1470), 18)}
+        ${gate(x(0), first, 16)}${gate(last, x(length), 18)}
         <path d="M${first} 132V84H${last}v48" fill="#ad9570" fill-opacity=".40" stroke="#806244" stroke-dasharray="5 4"/>
-        <path d="M${x(480 + a)} 131V96H${x(960 - b)}v35Z" fill="#665340" fill-opacity=".64" stroke="#463826"/>
-        <path d="M${x(480 + a)} 100v58m${x(960 - b) - x(480 + a)}-58v58" stroke="#7d452d" stroke-width="4"/>
+        <path d="M${x(westGate + a)} 131V96H${x(innerEast - b)}v35Z" fill="#665340" fill-opacity=".64" stroke="#463826"/>
+        <path d="M${x(westGate + a)} 100v58m${x(innerEast - b) - x(westGate + a)}-58v58" stroke="#7d452d" stroke-width="4"/>
         <text x="${(first + last) / 2}" y="119" fill="#f3deae">${plate.value || "—"}</text>
         <path d="M34 164H626" stroke="#463a28" stroke-width="2"/>
         <g stroke="#55442d">${gaugeTicks}</g>
@@ -138,5 +145,5 @@ const SurveyDelivery = (() => {
     draw();
   }
 
-  return context => [frontage, lamp, carbon][context.index](context);
+  return { setup: context => [frontage, lamp, carbon][context.index](context), frontagePlan, paper, gate };
 })();

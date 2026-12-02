@@ -104,6 +104,7 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
+    if (st.flags.returnDelivery) return "The Second Delivery";
     if (st.room === "frontbedroom" || st.room === "westbedroom") return "The West Door";
     if (st.room === "projection" || st.room === "vault") return "The Cut Frames";
     if (st.flags.finalOpen) return "The Splice Room";

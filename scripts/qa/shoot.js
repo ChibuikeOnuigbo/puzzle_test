@@ -334,13 +334,20 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   }
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
+  if (recording) {
+    capture.mark(7);
+    const receipt = await routes.secondDelivery(page, clickHotspot, shot);
+    await receipt.click();
+  }
   await page.waitForTimeout(900);
   assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
   assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
   await shot(page, "25-ending");
   if (recording) {
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.match(await page.locator("#ending").innerText(), /Closing checks filed · 3 of 3/);
     assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
+    assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);
     assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), "17");
     assert.deepEqual(errors, []);
     await page.waitForTimeout(2800);

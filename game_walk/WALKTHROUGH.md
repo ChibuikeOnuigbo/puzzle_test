@@ -58,6 +58,14 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 1. Enter **817** at the steel door and knock **short, short, long**. In the Splice Room, inspect the figure, routing drawing, and small camera. Follow the three reel frames to the decision.
 2. On the splicing bench, set the cutting head to frame **48**, at **4 seconds**. Lay the whole contact print over the master, set the corrected minute to **8:18 PM**, and advance **720 frames** at 12 frames per second.
 3. Seal a dispatch from **Porch**, address **17**. The **Street register** publishes the restored number. The **Sealed evidence sleeve** keeps the whole print for the office and masks the number on the public view.
-4. Return to the master. **REMEMBER** runs the corrected reel. **ERASE** burns the master. The video dispatches the print to the street register and chooses REMEMBER with the six discoveries and uncropped proof.
+4. Return to the master. **ERASE** burns the master and ends the visit. **PLAY** runs the corrected reel and opens the steel door back to the basement. The video dispatches the print to the street register and continues with the six discoveries and uncropped proof.
+
+### 8. The Second Delivery
+
+1. Walk through the open steel door and use the low monitor marked **CAM 05** in the basement. Compare all three images, then flag **6:51 PM**. The brass plate changes to 18 for one exposure. It reads 17 again when the envelope appears at 6:52.
+2. Climb the hatch and take the hallway's **Step back onto the porch** arrow. Read both gate tags. The left inside post is **480 cm** from the west end. The right inside post is **1,470 − 510 = 960 cm** from the same end.
+3. Open the delivery at the mat. Set the posts to **480 cm** and **960 cm**, and choose the slip with those two readings. The slip that reads 470 and 950 has the same span and sits 10 cm too far west.
+4. For the **Street register**, set the 98 mm strip to **1:150** because 1,470 cm is 14,700 mm. Shift the carrier **−30 cm** to seat both end marks. File the public receipt.
+5. For the **Sealed evidence sleeve**, add the gate punches by position. The combined groups read **3 / 3 / 1**. Turn **Seal C** over and verify the raised impressions. Return the sealed sleeve. The public camera masks the number on this route.
 
 [Chapter player](index.html) · [Measured durations](TIMINGS.md) · [Production log](PROGRESS.md)

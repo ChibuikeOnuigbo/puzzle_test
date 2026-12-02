@@ -25,7 +25,7 @@ The notebook does not explain the crime. It records procedure in the cramped sho
 - The West Bedroom repeats its wrong destination until the inspector resolves the three statements on the front rail. Both rooms stay attached to the latest checked floor plan in Mission Notes. The normal route downstairs is always usable.
 - An alteration that leaves two compatible scenes should leave physical clues in each. The 8:18 frame matters because its street number survives on a whole strip, in the vacuum of silence just after the time the house refuses to leave.
 
-## Seven chapters for the expanded campaign
+## Eight chapters for the expanded campaign
 
 ### 1. The Delivery
 
@@ -69,11 +69,17 @@ The Negative Vault’s transmitted-light bench lets the inspector compare the cl
 
 At the sealed door, the familiar minute answers the keypad and the tape rhythm opens the latch. In the Splice Room, one low lamp shines on a bench and a camera. Four impressions lead to one verified address. A fifth impression feeds a mistake back into the copying head. The recording stops just short of a frame with an intact address. The inspector can commit the corrected frame by choosing REMEMBER. The proof restores the gate and the office can file an accurate report. ERASE burns the faulty strip through the master. The clock moves again and the inspector leaves with a blank red notebook, while the street keeps the gap.
 
-On Full Survey, the inspector sets the cutting head to the first frame of the test and lays the recovered contact print over the splice. A full minute of good film advances the counter to 8:18. The office can publish the verified address or keep the print in a sealed sleeve. REMEMBER shows the receipt, and all six discoveries reveal the corresponding street feed. ERASE leaves the dispatch waiting in the slot.
+On Full Survey, the inspector sets the cutting head to the first frame of the test and lays the recovered contact print over the splice. A full minute of good film advances the counter to 8:18. The office can publish the verified address or keep the print in a sealed sleeve. Playing the corrected master opens the steel door back to the basement. ERASE leaves the dispatch waiting in the slot.
+
+### 8. The Second Delivery
+
+The basement receiver rings once. The street monitor that sat unplugged on the floor now carries three exposures from tomorrow evening. The plate reads 17 in the first frame and 18 in the second. The third frame restores 17 and shows a new envelope on the mat. At the threshold, the envelope itself still claims 18. The two outside tags place it on the old route to 17. One competing slip has the right span with both ends shifted.
+
+For the public register, the inspector brings the contact strip to street scale and seats it on the two end posts. The clean margin carries surveyor Mara Hale’s signed request to put the number back. For the evidence sleeve, the two gate tags provide the combined custody punch pattern. The inspector turns over the seals and finds the original by its raised paper and the instruction to return the evidence to the window archive. Returning either receipt ends the visit. All six discoveries unlock the corresponding street feed, with the plate masked for the sealed return.
 
 ## Full Survey field files
 
-Full Survey follows the longer route through all seven chapters. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The West Door file requires resolving the witness and register cases. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction.
+Full Survey follows the longer route through all eight chapters when the inspector keeps the master. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The West Door file requires resolving the witness and register cases. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction. The porch return has a separate set of three checks.
 
 Standard Visit keeps the shorter route through the same house. The video's chapter times are measured separately from the planning figures below. [Walkthrough and production log](../game_walk/PROGRESS.md)
 
@@ -89,11 +95,12 @@ The estimates are production targets for the expanded first-play route. The curr
 | The West Door | 8 | 18 | 6 | 32 | 11 |
 | The Room That Goes Missing | 6 | 13 | 7 | 26 | 10 |
 | The Cut Frames | 9 | 19 | 7 | 35 | 16 |
-| The Splice Room | 7 | 11 | 11 | 29 | 9 |
+| The Splice Room | 4 | 6 | 6 | 16 | 4 |
+| The Second Delivery | 3 | 5 | 5 | 13 | 5 |
 | **Total** | **53** | **102** | **48** | **203** | **72** |
 
 The baseline is $53 + 102 + 48 = 203$ minutes, or 3h 23m. At 80% of the planned deduction time the main route is $53 + (0.8 × 102) + 48 = 182.6$ minutes. At 120%, with all optional work, the total is $53 + (1.2 × 102) + 48 + 72 = 295.4$ minutes. The target band is about **3h 03m to 4h 55m**.
 
-The ending receipt records visible play time, hints used, and chapter splits in the local save. The West Door and Cut Frames have their own timing entries. Hidden tabs and the pause menu suspend counting. A first-time playtest should record which clues were read, failed attempts per puzzle, and completed side routes. Record active minutes separately from foreground idle time. Compare the 25th, 50th and 75th percentiles with the budget before assigning a release playtime.
+The ending receipt records visible play time, hints used, and chapter splits in the local save. The Second Delivery clock starts when the player chooses to play the master. Hidden tabs and the pause menu suspend counting. A first-time playtest should record which clues were read, failed attempts per puzzle, and completed side routes. Record active minutes separately from foreground idle time. Compare the 25th, 50th and 75th percentiles with the budget before assigning a release playtime.
 
 The authoring library contains 1,176 generated cases across seven mechanics. Use its verified constraints when editing the timed chapters, then give each selected case a visible prop, a reason to exist in that room, and a response for a reasonable wrong answer. [Puzzle library](../data/puzzle-library.jsonl)

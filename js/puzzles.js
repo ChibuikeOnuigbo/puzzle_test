@@ -426,6 +426,7 @@ const HouseTricks = (() => {
   }
 
   function onEnter(room) {
+    if (ReturnDelivery.active()) return;
     /* unrecorded nudges first: they never compete with the house's own lines */
     MiniMissions.onRoom(room);
     /* the satchel is the house's pocket: paper stored in it gets eaten */
@@ -786,6 +787,7 @@ const RoomActions = {
       Rooms.render();
     },
     mat() {
+      if (ReturnDelivery.active()) { ReturnDelivery.openCard(); return; }
       const first = State.foundSecret("drawing");
       if (first) {
         AudioM.discover();
@@ -800,6 +802,8 @@ const RoomActions = {
         Dialogue.say("A square of clean tile where the survey slip was.");
       }
     },
+    returngate16() { ReturnDelivery.inspectGate(16); },
+    returngate18() { ReturnDelivery.inspectGate(18); },
     plight() {
       Dialogue.say(Dialogue.pick("plight", [
         "The porch light hums. It draws a neat circle of light, and leaves the rest alone.",
@@ -898,6 +902,11 @@ const RoomActions = {
       ]));
     },
     leave() {
+      if (ReturnDelivery.active()) {
+        AudioM.creakDoor();
+        Rooms.goto("porch", "The rain is thinner. By the original route card, a new envelope has landed with the wrong number on it.");
+        return;
+      }
       if (State.flag("act2")) {
         Dialogue.say(Dialogue.pick("leave2", [
           "I could leave right now. But I'd be leaving with the wrong half of the story.",
@@ -2040,7 +2049,7 @@ const RoomActions = {
   basement: {
     projectionentry() { Annex.openEntrance("basement"); },
     goup() {
-      if (State.flag("finalOpen")) { Dialogue.say("No. It's ahead of me now, not behind."); return; }
+      if (State.flag("finalOpen") && !ReturnDelivery.active()) { Dialogue.say("No. It's ahead of me now, not behind."); return; }
       Rooms.goto("hallway");
     },
     breaker() {
@@ -2063,6 +2072,7 @@ const RoomActions = {
     mon3() { Investigation.openMonitor(3); },
     receiver() { Survey.work("receiver"); },
     mon5() {
+      if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }
       if (State.foundSecret("cam05")) {
         AudioM.discover();
         toast("Discovery · CAM 05");
@@ -2119,7 +2129,16 @@ const RoomActions = {
 
   /* ============ MEMORY ============ */
   memory: {
+    returnbasement() {
+      if (!ReturnDelivery.active()) return;
+      AudioM.creakDoor();
+      Rooms.goto("basement", "The fifth monitor is plugged in. A mark on the screen says it has three exposures waiting.");
+    },
     machine() {
+      if (ReturnDelivery.active()) {
+        Dialogue.say("The reel keeps going past 8:18. I can leave it running now.");
+        return;
+      }
       if (Investigation.openReel()) return;
       if (!Survey.guard("splice")) return;
       const el = document.createElement("div");
@@ -2133,7 +2152,7 @@ const RoomActions = {
         bodyEl: el,
         buttons: [
           { label: "ERASE the evening", cls: "danger", onClick: () => Game.ending("erase") },
-          { label: "PLAY: remember it", cls: "primary", onClick: () => Game.ending("remember") },
+          { label: "PLAY: remember it", cls: "primary", onClick: () => Game.remember() },
         ],
       });
     },

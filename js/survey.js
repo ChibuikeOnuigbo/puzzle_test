@@ -6,7 +6,7 @@ const Survey = (() => {
   const caseCount = () => SURVEY_FILES.reduce((total, file) => total + file.cases.length, 0);
   const stations = {
     route: { file: "delivery", cases: [0, 1, 2], records: [0, 1, 2], room: "porch",
-      title: "Route card", place: "the doormat", setup: SurveyDelivery },
+      title: "Route card", place: "the doormat", setup: SurveyDelivery.setup },
     scale: { file: "inventory", cases: [0, 1], records: [0, 1], room: "kitchen",
       title: "Counter scale", place: "the scale beside the bread board", setup: SurveyKitchen.scale,
       available: () => !State.flag("falseKitchen") },

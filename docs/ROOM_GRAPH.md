@@ -52,6 +52,8 @@ flowchart LR
 
 During the Dining Archive sequence, the Staff door, stairs and Linen Room form an intact route between the archive and Back Landing. The bedroom remains absent until the tracing tray identifies its file and the player knocks through the wallpaper.
 
+After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags and the delivered envelope are on the porch.
+
 ## Cross-room deductions
 
 - The recorder opens Hallway, Kitchen and Study cases in that order. Follow each report to its room and check the plate, clock or ribbon at the source before the next case.
