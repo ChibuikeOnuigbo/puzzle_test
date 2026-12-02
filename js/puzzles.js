@@ -1363,7 +1363,9 @@ const RoomActions = {
           ]);
           return;
         }
-        Dialogue.say(SkyArchive.letterAvailable()
+        Dialogue.say(OfficeReport.available()
+          ? "Mara’s address is still written on the carbon in the drawer."
+          : SkyArchive.letterAvailable()
           ? ["The drawer slides out. Folded napkins, a spare ring, and the inspection report that was never posted.",
              "The envelope was not in here the first time. Or I could not see it yet. With this house, both are true."]
           : Dialogue.pick("sbO", [
@@ -1390,6 +1392,7 @@ const RoomActions = {
       ]);
     },
     letter() {
+      if (OfficeReport.letter()) return;
       State.setFlag("tookLetter");
       AudioM.discover();
       Rooms.render();
@@ -1814,6 +1817,7 @@ const RoomActions = {
       maybeFakeRealization();
     },
     cdrawings() {
+      if (OfficeReport.impression()) return;
       if (Investigation.maybeDelete()) return;
       if (State.flag("pageEaten") && !State.flag("pageRewritten") && !State.hasItem("paper")) {
         if (State.hasItem("pen")) {
@@ -1998,6 +2002,7 @@ const RoomActions = {
       ]));
     },
     type() {
+      if (OfficeReport.study()) return;
       if (Investigation.inspect("study", "type")) return;
       if (Investigation.value("study") !== "NOV 14") {
         Dialogue.say("The sheet says: THE BED HIDES YOU. I should compare it against the basement reference.");
@@ -2076,6 +2081,7 @@ const RoomActions = {
     mon2() { Investigation.openMonitor(2); },
     mon3() { Investigation.openMonitor(3); },
     receiver() { if (!ReferenceReplay.open()) Survey.work("receiver"); },
+    "office-line"() { OfficeReport.deck(); },
     mon5() {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }
       if (State.foundSecret("cam05")) {

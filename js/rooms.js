@@ -1053,6 +1053,8 @@ const Rooms = (() => {
     const act2 = State.flag("act2");
     const archive = State.flag("roomDeleted_child");
     const sbOpen = State.flag("sbOpen");
+    const officeLetter = OfficeReport.available();
+    const showLetter = officeLetter || SkyArchive.letterAvailable();
     const flipped = State.flag("portraitFlipped");
     const fallen = State.flag("portraitFallen");
     const dropping = fallen && RoomArt.consume("dining-frame");
@@ -1304,7 +1306,9 @@ const Rooms = (() => {
         <rect x="1020" y="466" width="60" height="20" fill="#cfc4a8" opacity="0.9"/>
         <circle cx="1108" cy="476" r="9" fill="none" stroke="#c9a35f" stroke-width="4"/>
         ${State.flag("pageEaten") && !State.hasItem("pen") && !State.flag("pageRewritten") ? `<g id="v_pen"><rect x="1024" y="486" width="52" height="6" rx="3" fill="#c9a35f" transform="rotate(-8 1050 489)"/><polygon points="1074,480 1084,483 1074,487" fill="#8a7148" transform="rotate(-8 1050 489)"/></g>` : ""}
-        ${SkyArchive.letterAvailable() ? `<rect x="1128" y="466" width="38" height="24" fill="#d8c9a8"/><path d="M1128,466 l19,13 l19,-13" stroke="#8a7148" stroke-width="2" fill="none"/>` : ""}` : ""}
+        ${showLetter ? `<g id="v_report-letter"><rect x="1128" y="466" width="38" height="24" fill="#d8c9a8"/>
+          <path d="M1128,466 l19,13 l19,-13" stroke="#8a7148" stroke-width="2" fill="none"/>
+          ${officeLetter ? '<path d="M1148 471h13" stroke="#7f5141" stroke-width="2"/>' : ""}</g>` : ""}` : ""}
         <rect x="1008" y="524" width="12" height="30" fill="#241a11"/>
         <rect x="1160" y="524" width="12" height="30" fill="#241a11"/>
         <ellipse cx="1042" cy="398" rx="26" ry="7" fill="#cfc4a8"/>
@@ -1328,7 +1332,7 @@ const Rooms = (() => {
       ${hs("marks", 1186, 220, 40, 250, "Pencil marks on the doorframe", "v_marks")}
       ${State.flag("sbOpen") && State.flag("pageEaten") && !State.hasItem("pen") && !State.flag("pageRewritten") ? hs("pen", 1016, 478, 74, 22, "A fountain pen", "v_pen") : ""}
       ${hs("sideboard", 990, 392, 200, 165, "The sideboard", "v_sideboard")}
-      ${State.flag("sbOpen") && SkyArchive.letterAvailable() ? hs("letter", 1122, 458, 50, 38, "An envelope", "") : ""}
+      ${sbOpen && showLetter ? hs("letter", 1122, 458, 50, 38, officeLetter ? "Read Mara’s unsent report" : "An envelope", "v_report-letter") : ""}
       ${archive ? `
       ${hs("shelves", 380, 270, 464, 150, "Shelves of labeled boxes", "v_shelves")}
       ${Survey.enabled() ? hs("intakeledger", 417, 482, 102, 47, "Open the archive intake ledger", "v_intakeledger") : ""}
@@ -3068,6 +3072,10 @@ const Rooms = (() => {
         ${[0, 1, 2, 3, act2 ? -1 : 4].filter(i => i >= 0).map(i => surveyMark(673 + i * 12, 252, .36, "#4a5568")).join("")}
         ${surveyMark(793, 197, 1.2, "#725c49")}
         ${act2 ? surveyMark(788, 236, .61, "#963d32") : '<path d="M771 225h48m-48 9h32m-32 9h40" stroke="#93866a" stroke-width="1.6"/>'}
+        ${OfficeReport.bedroomReady() ? `<path d="M740 244h88v22h-88Z" fill="#34281c" opacity=".58"/>
+          <path d="M738 242h88v21h-88Z" fill="#bcaa85" stroke="#795f46" stroke-width="1.3"/>
+          <path d="M742 245v-7l7-2" fill="none" stroke="#95836a" stroke-width="2"/>
+          <path d="M750 253h9m6 0h18m6 0h13m4 0h13" stroke="#6e513d" stroke-width="2.4"/>` : ""}
       </g>
       <!-- music box on the dresser -->
       <g id="v_musicbox">
@@ -3089,7 +3097,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${hs("blocks", 588, 550, 104, 96, "Numbered survey weights", "v_blocks")}
-      ${hs("cdrawings", 548, 148, 300, 164, "Elevation plans taped to the wall", "v_cdrawings")}
+      ${hs("cdrawings", 548, 148, 300, 164, OfficeReport.bedroomReady() ? "Read the witness impression on the restored plans" : "Elevation plans taped to the wall", "v_cdrawings")}
       ${hs("musicbox", 928, 380, 104, 60, "A small music box", "v_musicbox")}
       ${hs("cbooks", 58, 120, 224, 80, "A shelf of books", "v_cbooks")}
       ${hs("bed", 127, 320, 411, 346, Investigation.trapped() ? "The gap underneath the bed" : "The bed", "v_bed")}
@@ -3270,6 +3278,8 @@ const Rooms = (() => {
       <!-- typewriter -->
       <g id="v_type" data-prop-state="${droppedSheet ? "dropped" : "upright"}">
         ${typewriter(capture?.reading ?? Investigation.value("study"), droppedSheet)}
+        ${!capture && OfficeReport.carbonReady() ? `<path d="M684 371l31 4 2 13-26-2Z" fill="#81918a" stroke="#514e41"/>
+          <path d="M691 379l19 3" stroke="#b8b395" stroke-width="1.3"/>` : ""}
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("study")}
       <!-- desk lamp: fixture only; the beam and pool come from the FX light layer -->
@@ -3310,7 +3320,7 @@ const Rooms = (() => {
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
-      ${hs("type", 690, 313, 140, 97, "A typewriter", "v_type")}
+      ${hs("type", 690, 313, 140, 97, !capture && OfficeReport.carbonReady() ? "Align the torn carbon at the typewriter" : "A typewriter", "v_type")}
       ${hs("oldphoto", 796, 360, 56, 48, "A small framed photo", "v_oldphoto")}
       ${lensTaken ? "" : hs("lens", 830, 382, 44, 34, "A small brass lens", "v_lens")}
       ${hs("swin", 948, 98, 244, 286, "The window", "v_swin")}
@@ -3371,6 +3381,7 @@ const Rooms = (() => {
         <circle cx="706" cy="447" r="3" fill="${power ? "#9bb67c" : "#3d4837"}"/>
         ${power && ReferenceReplay.pending() ? '<path d="M679 437h17v18h-17Z" fill="#b99b62"/><path d="M685 441v10m5-10v10" stroke="#3a3024" stroke-width="2"/>' : ""}
       </g>` : ""}
+      ${power && OfficeReport.available() ? OfficeReport.deckArt() : ""}
       <!-- 4 CRT monitors -->
       ${[
         { x: 350, cam: "01", t: "6:52", room: "PORCH" },
@@ -3476,6 +3487,7 @@ const Rooms = (() => {
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
         ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
           ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
+        ${OfficeReport.available() ? hs("office-line", 385, 421, 111, 78, "Play the original office recordings", "v_office-line") : ""}
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
         ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}

@@ -16,6 +16,7 @@ const chapters = [
   ["the-room-that-goes-missing", "The Room That Goes Missing", "Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room."],
   ["the-transfer-book", "The Transfer Book", "Fit the West Bedroom carrier, work out the service stair tally, and file Mara Hale’s six transfers."],
   ["the-cut-frames", "The Cut Frames", "Recover the whole contact print, survive the Signal Test, and light three shared lamps to cross the Return Circuit shutter."],
+  ["the-unsent-report", "The Unsent Report", "Read Mara’s letter, align the Study carbon, match the recorded pressure trace, and reproduce the filing error."],
   ["the-splice-room", "The Splice Room", "Trim the faulty frame, dispatch the whole print, and play the master reel."],
   ["the-second-delivery", "The Second Delivery", "Replay the street footage, compare both gate tags, and file the public proof from the porch."],
 ];
@@ -149,7 +150,8 @@ async function create(browser) {
     pending.push(final);
     const receipt = await page.evaluate(async () => ({
       time: State.get().playMs, splits: State.get().chapterMs, ending: State.get().ending, cases: Survey.totalFiled(),
-      referenceChecks: ReferenceReplay.checks(), transferChecks: OperatorTrail.checks(), closingChecks: ReturnDelivery.progress(),
+      referenceChecks: ReferenceReplay.checks(), transferChecks: OperatorTrail.checks(),
+      reportChecks: OfficeReport.checks(), closingChecks: ReturnDelivery.progress(),
       audioStartedAt: window.__walkAudio?.startedAt, audio: await window.__walkAudio?.stop(),
     }));
     await context.close();
@@ -190,7 +192,7 @@ async function create(browser) {
       ...clips.map(clip => `| ${clip.title} | [Video](videos/${clip.filename}) | ${clock(clip.seconds)} |`),
       `| **Total** | **${clips.length} clips** | **${clock(sum)}** |`,
       "",
-      `The exported video durations sum to **${sum.toFixed(3)} seconds**. The ending receipt logged **${clock(receipt.time / 1000)}** of foreground game time, **${receipt.cases}** filed cases, **${receipt.referenceChecks}** second-pass checks, **${receipt.transferChecks}** transfer checks, and **${receipt.closingChecks}** closing checks. The ending was **${receipt.ending.toUpperCase()}** at the public register.`,
+      `The exported video durations sum to **${sum.toFixed(3)} seconds**. The ending receipt logged **${clock(receipt.time / 1000)}** of foreground game time, **${receipt.cases}** filed cases, **${receipt.referenceChecks}** second-pass checks, **${receipt.transferChecks}** transfer checks, **${receipt.reportChecks}** report checks, and **${receipt.closingChecks}** closing checks. The ending was **${receipt.ending.toUpperCase()}** at the public register.`,
       "",
       remaining ? `The video is **${clock(remaining)} short of three hours**. This guided run measures a solved route. First-play duration still needs blind timing.`
         : "The video reaches three hours. First-play duration is a separate measurement.",
@@ -205,7 +207,7 @@ async function create(browser) {
       foregroundGameSeconds: receipt.time / 1000, chapterSeconds: Object.fromEntries(
         Object.entries(receipt.splits).map(([title, ms]) => [title, ms / 1000])),
       cases: receipt.cases, referenceChecks: receipt.referenceChecks, transferChecks: receipt.transferChecks,
-      closingChecks: receipt.closingChecks, ending: receipt.ending, audio: !!receipt.audio,
+      reportChecks: receipt.reportChecks, closingChecks: receipt.closingChecks, ending: receipt.ending, audio: !!receipt.audio,
     }, null, 2) + "\n");
     writeFileSync(path.resolve("game_walk/playlist.js"), "const HOUSE17_VIDEO = " + JSON.stringify({ clips, totalSeconds: sum }, null, 2) + ";\n");
     rmSync(scratch, { recursive: true, force: true });

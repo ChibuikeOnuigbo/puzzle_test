@@ -444,6 +444,98 @@ async function cutFrames(page, hit, shot) {
   await room(page, "basement");
 }
 
+async function officeReport(page, hit, shot, resume = async () => {}) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  const work = id => page.locator(`[data-report-work="${id}"]`);
+  await travel("goup", "hallway");
+  await travel("gokitchen", "kitchen");
+  await travel("godining", "diningroom");
+  if (!await page.locator('.hotspot[data-hs="letter"]').count()) await hit(page, "sideboard");
+  await hit(page, "letter");
+  await page.getByRole("heading", { name: "MARA’S UNSENT REPORT" }).waitFor();
+  await shot(page, "walk-report-letter");
+  await close(page);
+  await travel("dback", "kitchen");
+  await travel("goback", "hallway");
+  await travel("goup", "landing");
+  await travel("gochild", "childroom");
+  await hit(page, "cdrawings");
+  const beats = await page.locator("[data-witness-beats]").getAttribute("data-witness-beats");
+  await shot(page, "walk-report-impression");
+  await close(page);
+  await travel("cback", "landing");
+  await travel("gostudy", "study");
+  await resume("study");
+  await hit(page, "type");
+  const carbon = work("carbon");
+  const seat = carbon.getByRole("button", { name: "Seat the carbon" });
+  await seat.click();
+  assert.match(await carbon.locator(".work-response").innerText(), /wrong edge/);
+  await carbon.locator("[data-report-flip]").click();
+  const reading = await carbon.locator("[data-report-pin-readings]").innerText();
+  const first = reading.match(/Circle guide (\d+), (\d+)\. Carbon (-?\d+), (-?\d+)\./);
+  assert.ok(first);
+  const [across, down] = [+first[1] - +first[3], +first[2] - +first[4]];
+  await seat.click();
+  assert.match(await carbon.locator(".work-response").innerText(), /marks are apart/);
+  await setRange(carbon, "across", across);
+  await setRange(carbon, "down", down);
+  assert.match(await carbon.locator("[data-report-pin-readings]").innerText(), /Triangle guide 9, 6\. Carbon 9, 6/);
+  await shot(page, "walk-report-carbon");
+  await seat.click();
+  await page.getByRole("heading", { name: "THE ORIGINAL GUIDE INSTRUCTIONS" }).waitFor();
+  await close(page);
+  await travel("sback", "landing");
+  await travel("godown", "hallway");
+  await travel("udoor", "basement");
+
+  await hit(page, "office-line");
+  const reels = work("reels");
+  const transport = reels.getByRole("button", { name: "Play line", exact: true });
+  const log = reels.getByRole("button", { name: "File this line" });
+  await log.click();
+  assert.match(await reels.getByRole("status").innerText(), /Compare all three/);
+  const matches = [];
+  const select = name => reels.locator(`[data-report-reel="${name}"]`).click();
+  for (const name of ["A", "B", "C"]) {
+    await select(name);
+    if (name === "A") {
+      await transport.click();
+      await transport.waitFor();
+    } else await reels.locator("[data-report-print]").click();
+    const pulse = await reels.locator("[data-line-beats]").getAttribute("data-line-beats");
+    assert.equal(pulse.split(",").length, 4);
+    if (pulse === beats) matches.push(name);
+  }
+  assert.equal(matches.length, 1);
+  await select(matches[0] === "A" ? "B" : "A");
+  await log.click();
+  assert.match(await reels.getByRole("status").innerText(), /pressure marks disagree/);
+  await select(matches[0]);
+  await shot(page, "walk-report-recording");
+  await log.click();
+  const report = work("route");
+  const proof = report.locator("[data-report-proof]");
+  const submit = report.getByRole("button", { name: "File the reconstruction" });
+  await report.locator('[name="feed"]').selectOption("training");
+  await report.locator('[name="guide"]').selectOption("mask");
+  await proof.click();
+  assert.match(await report.getByRole("img").getAttribute("aria-label"), /Waiting in Hold/);
+  await submit.click();
+  assert.match(await report.getByRole("status").innerText(), /stayed at Hold/);
+  await report.locator('[name="out"]').selectOption("file");
+  await submit.click();
+  assert.match(await report.getByRole("status").innerText(), /Run a proof/);
+  await proof.click();
+  assert.match(await report.getByRole("img").getAttribute("aria-label"), /address blank/);
+  await shot(page, "walk-report-proof");
+  await submit.click();
+  await page.getByRole("heading", { name: "THE LOST ADDRESS" }).waitFor();
+  await shot(page, "walk-report-receipt");
+  await close(page);
+  return { across, down, reel: matches[0], beats };
+}
+
 async function splicer(page, shot) {
   await page.locator('[data-survey-station="splicer"]').click();
   const work = bench(page, "splicer");
@@ -534,4 +626,4 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   return file;
 }
 
-module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, cutFrames, splicer, secondDelivery };
+module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, cutFrames, officeReport, splicer, secondDelivery };

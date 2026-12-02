@@ -85,6 +85,7 @@ const AudioM = (() => {
       tone(414, "triangle", .09, .07, .28);
       tone(337, "triangle", .28, .07, .47);
     },
+    reportPulse(units) { tone(386, "triangle", units * .104, .12); },
     discover(){ tone(392, "sine", 0.3, 0.07); tone(494, "sine", 0.32, 0.06, 0.12); tone(587, "sine", 0.5, 0.06, 0.24); },
     dread()   { tone(66, "sine", 1.6, 0.09, 0, null, 55); tone(69, "sine", 1.6, 0.07, 0.05, null, 58); },
     swell()   { tone(196, "sine", 2.2, 0.06); tone(247, "sine", 2.2, 0.05, 0.15); tone(294, "sine", 2.4, 0.05, 0.3); },

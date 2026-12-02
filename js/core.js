@@ -105,6 +105,9 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (st.flags.returnDelivery) return "The Second Delivery";
+    if ((st.flags.officeReportRequired || st.flags["report-letter"]) &&
+        st.investigation.encounter === "restored" && st.flags.annexProof && st.flags.signalReturnComplete &&
+        !st.flags["report-filed"] && !st.flags.finalOpen) return "The Unsent Report";
     if ((st.flags.operatorTrailRequired || st.flags["operator-carrier"]) && st.investigation.encounter === "restored" &&
         !st.flags["operator-order"] && !st.flags.finalOpen) return "The Transfer Book";
     if (st.room === "frontbedroom" || st.room === "westbedroom") return "The West Door";

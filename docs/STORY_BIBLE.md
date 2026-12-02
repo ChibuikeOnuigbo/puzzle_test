@@ -6,7 +6,7 @@ At the end of the old street stands an empty furnished demonstration house. The 
 
 An experimental copier sits between the projector and the central register. Its ordinary work is to reproduce a plan with all its registration marks intact. Anything beyond the trim line belongs to a test strip. The test at 8:17 PM prints a fifth mark over the outer edge of the paper while the binder is still taking the original impressions. The copier calls the valid address a duplicate. An office procedure links that address to each inspection image, so the correction travels through the whole building. A hatch follows the basement. Cabinets, dishes, and beds disappear together if the room that contains them goes out of register.
 
-The operator catches the mistake and uses the service circuit to make an uncropped contact print. The front-bedroom plates hold the location of the West Bedroom, but the false plate replaces the west route with the front route. The operator leaves a checkable contradiction on the rail and records all five readings on a clock-correction sheet. The projector keeps running while the operator is carrying the proof away. It repeats the last minute before the corrected frame reaches the cutter. The office receives four reports, a blank address field, and an envelope it cannot deliver. Number 17 stays where the camera and the register disagree.
+The operator, Mara Hale, catches the mistake and uses the service circuit to make an uncropped contact print. The front-bedroom plates hold the location of the West Bedroom, but the false plate replaces the west route with the front route. Mara leaves a contradiction on the rail and records all five readings on a clock-correction sheet. The projector keeps running while she carries the proof away. It repeats the last minute before the corrected frame reaches the cutter. The training line normally masks the address on a sample, and the office sends that sample to the Hold tray. At 8:17, the training copy went into the live file with all four reports still marked VACANT. Number 17 stays where the camera and the register disagree. Mara's report of the fault stays in the sideboard, in an envelope the office cannot deliver.
 
 ## Present-day delivery
 
@@ -25,7 +25,7 @@ The notebook does not explain the crime. It records procedure in the cramped sho
 - The West Bedroom repeats its wrong destination until the inspector resolves the three statements on the front rail. Both rooms stay attached to the latest checked floor plan in Mission Notes. The normal route downstairs is always usable.
 - An alteration that leaves two compatible scenes should leave physical clues in each. The 8:18 frame matters because its street number survives on a whole strip, in the vacuum of silence just after the time the house refuses to leave.
 
-## Nine chapters for the expanded campaign
+## Ten chapters for the expanded campaign
 
 ### 1. The Delivery
 
@@ -75,13 +75,19 @@ On the service stair a board says how to serve the lines of a reel. A note in a 
 
 The Negative Vault’s transmitted-light bench lets the inspector compare the clipped corner and the missing perforation before aligning the whole print at the registration pin. The booth timing console sets the Door exposure and the two delayed contacts. Once the test is clear and the whole print is available, the Return Circuit feeds that print through a second exposure. Its three relays share three lamps across the copying floor. The inspector reads the starting lamps and works the necessary switches by hand. The shutter winds up when the full register is lit, opening the path for the inspector and the contact frame to reach the splice.
 
-### 8. The Splice Room
+### 8. The Unsent Report
+
+Once the Return Circuit is clear, the inspector can trace the address error back through the house. Mara's letter in the dining sideboard records the stamps that the office kept. Her witness card on the restored bedroom plans holds the four beats from the printing contact. The Study carbon exposes the filing diagram when its notched edge and both pins line up.
+
+Three reels carry the same minute stamp. The inspector hears each reel or lifts its printed strip to compare the lengths of the four pulses. The matching recording catches the click of the training line patched to the live file. On the basement workbench, reproducing that route leaves a blank address, a training mark, and four legible VACANT stamps on the same sheet. Filing Mara's report releases the route to the master.
+
+### 9. The Splice Room
 
 At the sealed door, the familiar minute answers the keypad and the tape rhythm opens the latch. In the Splice Room, one low lamp shines on a bench and a camera. Four impressions lead to one verified address. A fifth impression feeds a mistake back into the copying head. The recording stops just short of a frame with an intact address. The inspector can commit the corrected frame by choosing REMEMBER. The proof restores the gate and the office can file an accurate report. ERASE burns the faulty strip through the master. The clock moves again and the inspector leaves with a blank red notebook, while the street keeps the gap.
 
 On Full Survey, the inspector sets the cutting head to the first frame of the test and lays the recovered contact print over the splice. A full minute of good film advances the counter to 8:18. The office can publish the verified address or keep the print in a sealed sleeve. Playing the corrected master opens the steel door back to the basement. ERASE leaves the dispatch waiting in the slot.
 
-### 9. The Second Delivery
+### 10. The Second Delivery
 
 The basement receiver rings once. The street monitor that sat unplugged on the floor now carries three exposures from tomorrow evening. The plate reads 17 in the first frame and 18 in the second. The third frame restores 17 and shows a new envelope on the mat. At the threshold, the envelope itself still claims 18. The two outside tags place it on the old route to 17. One competing slip has the right span with both ends shifted.
 
@@ -89,7 +95,7 @@ For the public register, the inspector brings the contact strip to street scale 
 
 ## Full Survey field files
 
-Full Survey follows the longer route through all nine chapters when the inspector keeps the master. Players collect field records by inspecting actual objects, including the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. Each file has three checks across the nine workstations. The second-pass cassette has three field confirmations and an alignment check. The West Door file requires resolving the witness and register cases. Its folio begins the five Transfer Book checks after the bedroom returns. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The bedroom's copied rendering and close-up under the bed mark the transition from surveying the house to being inside its reproduction. The porch return has a separate set of three checks.
+Full Survey follows ten chapters when the inspector keeps the master. Players collect field records by inspecting objects such as the porch plate, dinner setting, typewriter, West Bedroom window, archive shelves, and duplicate log. The nine workstations hold 21 checks. The second-pass cassette has three field confirmations and an alignment check. The West Door file requires resolving the witness and register cases. Its folio begins the five Transfer Book checks after the bedroom returns. The Cut Frames file requires the uncropped proof and a successful run through the Signal Test and Return Circuit. The five unsent-report checks reconstruct the office error before the inspector opens the sealed door. The porch return has a separate set of three checks.
 
 Standard Visit keeps the shorter route through the same house. The video's chapter times are measured separately from the planning figures below. [Walkthrough and production log](../game_walk/PROGRESS.md)
 
@@ -105,8 +111,9 @@ The estimates are production targets for the expanded first-play route. The curr
 | The West Door | 7 | 16 | 5 | 28 | 9 |
 | The Room That Goes Missing | 4 | 9 | 5 | 18 | 8 |
 | The Transfer Book | 3 | 6 | 3 | 12 | 4 |
-| The Cut Frames | 9 | 19 | 7 | 35 | 16 |
-| The Splice Room | 4 | 6 | 6 | 16 | 4 |
+| The Cut Frames | 7 | 16 | 5 | 28 | 13 |
+| The Unsent Report | 3 | 5 | 4 | 12 | 4 |
+| The Splice Room | 3 | 4 | 4 | 11 | 3 |
 | The Second Delivery | 3 | 5 | 5 | 13 | 5 |
 | **Total** | **53** | **102** | **48** | **203** | **72** |
 

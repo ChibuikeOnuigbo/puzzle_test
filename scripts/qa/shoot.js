@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -307,6 +307,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   if (recording) {
     capture.mark(6);
     await routes.cutFrames(page, clickHotspot, shot);
+    capture.mark(7);
+    await routes.officeReport(page, clickHotspot, shot);
   }
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
   await clickHotspot(page, "keypad"); await page.waitForTimeout(300);
@@ -318,7 +320,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click('.knock-btn[data-t="short"]');
   await page.click('.knock-btn[data-t="long"]');
   await page.waitForTimeout(1000); await waitFade(page);
-  capture?.mark(7);
+  capture?.mark(8);
   await shot(page, "23-memory");
 
   // memory + secret check + ending
@@ -339,7 +341,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
   if (recording) {
-    capture.mark(8);
+    capture.mark(9);
     const receipt = await routes.secondDelivery(page, clickHotspot, shot);
     await receipt.click();
   }
@@ -351,6 +353,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
     assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Transfer checks filed · 5 of 5/);
+    assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
     assert.match(await page.locator("#ending").innerText(), /Closing checks filed · 3 of 3/);
     assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
     assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);

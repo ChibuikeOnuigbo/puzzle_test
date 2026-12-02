@@ -63,14 +63,22 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 7. A is along the first corridor, B is in the northwest pocket, and C is partway down the east passage. The starting lamps determine which relays to flip. With lamps **2 and 3** already on, flip **A, B, and C**. With **only 2** on, flip **A and B**. With **none** on, flip **A and C**. With **1 and 3** on, flip **B and C**.
 8. Cross the raised shutter in the northern branch. Choose **Return to the booth**, then go to the basement.
 
-## 8. The Splice Room
+## 8. The Unsent Report
+
+1. After the Return Circuit, go upstairs through the Hallway and Kitchen to the Dining Room. Open Mara Hale’s letter on the sideboard. If you read it earlier, the sideboard holds a retained copy. The four VACANT reports arrived, but the envelope had no address.
+2. Revisit the restored Spare Bedroom and inspect the elevation plans. The witness contact clipped to the plans gives the order of the four beats. A held contact lasts three times as long as a short contact. Keep the order in Mission Notes.
+3. At the Study typewriter, open the office carbon. Turn its notch left. Slide the carbon across and down until both pins share their printed coordinates with the fixed clips. Read the filing instructions that appear. The pin positions can vary between visits.
+4. Back in the basement, use the **Office line recorder** to the left of the receiver. Play the reels or select **Read printed strip** for each one. Compare all four beats with the witness contact and mark the reel with the matching sequence.
+5. At the same workbench, run a filing proof with **Training**, **Mask address**, and **File**. The sample reaches the file with four VACANT stamps and an empty address field. File the report to release the sealed door.
+
+## 9. The Splice Room
 
 1. Enter **817** at the steel door and knock **short, short, long**. In the Splice Room, inspect the figure, routing drawing, and small camera. Follow the three reel frames to the decision.
 2. On the splicing bench, set the cutting head to frame **48**, at **4 seconds**. Lay the whole contact print over the master, set the corrected minute to **8:18 PM**, and advance **720 frames** at 12 frames per second.
 3. Seal a dispatch from **Porch**, address **17**. The **Street register** publishes the restored number. The **Sealed evidence sleeve** keeps the whole print for the office and masks the number on the public view.
 4. Return to the master. **ERASE** burns the master and ends the visit. **PLAY** runs the corrected reel and opens the steel door back to the basement. The video dispatches the print to the street register and continues with the six discoveries and uncropped proof.
 
-## 9. The Second Delivery
+## 10. The Second Delivery
 
 1. Walk through the open steel door and use the low monitor marked **CAM 05** in the basement. Compare all three images, then flag **6:51 PM**. The brass plate changes to 18 for one exposure. It reads 17 again when the envelope appears at 6:52.
 2. Climb the hatch and take the hallway's **Step back onto the porch** arrow. Read both gate tags. The left inside post is **480 cm** from the west end. The right inside post is **1,470 − 510 = 960 cm** from the same end.

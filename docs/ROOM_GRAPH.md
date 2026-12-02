@@ -54,6 +54,8 @@ During the Dining Archive sequence, the Staff door, stairs and Linen Room form a
 
 The restored bedroom opens the Transfer Book investigation on new Full Survey runs. Revisit the West Bedroom from the Back Landing. The bathroom washstand, Linen Room shelf, and Service Passage tally supply the clues for the book on the restored dining sideboard. Its dispatch clears the Projection Booth latch once the basement has power.
 
+After the Return Circuit, read Mara Hale’s letter in the Dining Room and the witness contact on the restored Spare Bedroom plans. The Study carbon and the basement office line recorder let you reconstruct the filing error. The filed report releases the Splice Room on new Full Survey runs.
+
 After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags and the delivered envelope are on the porch.
 
 ## Cross-room deductions
