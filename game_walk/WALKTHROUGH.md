@@ -57,10 +57,10 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 ## 7. The Cut Frames
 
 1. Enter the Projection Booth from the powered basement. Inspect the film cans. Turn the three drums to **Place, Name, Door** using the serving board and the linen seam. Each change previews the seated frame on the wall. Pull **RUN** to raise the vault shutter.
-2. Enter the Negative Vault and inspect the duplicate log. At the transmitted-light bench, mount the **Contact strip**. It alone has a complete left edge and **four holes**. Switch on the lamp and slide the strip **two steps right** until the address appears at the registration pin. Read the numbered frame.
+2. Enter the Negative Vault and inspect the duplicate log. At the light box below the film trays, use **MOUNT** or tap the **Contact strip** in its tray. The original has a complete left edge and **four holes**. Switch on **LAMP** and use the right feed **twice** to align the edge with the register pin. Press **READ FRAME** when the address appears. The loupe opens enlarged controls if you need a closer view.
 3. Back in the Projection Booth, use the timing console beside the selector. Set Door to **30 frames** with a hold of **2.5 seconds**. Set the B contact to frame **24** and the gate contact to frame **36**.
 4. Enter the Signal Test. Use WASD to move, the arrow keys or a drag to turn, **Space** to shoot light pulses, **E** to tune nearby, and **Shift** to dodge. Touch controls are on the panel.
-5. The map shows the solid walls and both relays. A pulse can tune A from the entry corridor. Aim at the faults before they close the distance. When an attack begins, dodge backward or through a clear opening. If the exposure fails, choose **Restart test**. Reach relay B via the south corridor and central turn, then follow the lit exit up the far right passage.
+5. The map shows the solid walls and both relays. A pulse can tune A from the entry corridor. Faults can hear pulses through open corridors and search the position where they last saw or heard you. Watch the strike cue, then dodge backward or through a clear opening. If the exposure fails, choose **Restart test**. Reach relay B via the south corridor and central turn, then follow the lit exit up the far right passage.
 6. In the booth, open the **Return Circuit** panel on the right wall. A flips lamps **1 and 2**, B flips **2 and 3**, and C flips **3**. Use **E** or **Tune** within reach of a relay. One use reverses its lamps, and a second use reverses them back. Light all three at the same time to raise the shutter.
 7. A is along the first corridor, B is in the northwest pocket, and C is partway down the east passage. The starting lamps determine which relays to flip. With lamps **2 and 3** already on, flip **A, B, and C**. With **only 2** on, flip **A and B**. With **none** on, flip **A and C**. With **1 and 3** on, flip **B and C**.
 8. Cross the raised shutter in the northern branch. Choose **Return to the booth**, then go to the basement.
@@ -76,9 +76,10 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 ## 9. The Splice Room
 
 1. Enter **817** at the steel door and knock **short, short, long**. In the Splice Room, inspect the figure, routing drawing, and small camera. Follow the three reel frames to the decision.
-2. On the splicing bench, set the cutting head to frame **48**, at **4 seconds**. Lay the whole contact print over the master, set the corrected minute to **8:18 PM**, and advance **720 frames** at 12 frames per second.
-3. Seal a dispatch from **Porch**, address **17**. The **Street register** publishes the restored number. The **Sealed evidence sleeve** keeps the whole print for the office and masks the number on the public view.
-4. Return to the master. **ERASE** burns the master and ends the visit. **PLAY** runs the corrected reel and opens the steel door back to the basement. The video dispatches the print to the street register and continues with the six discoveries and uncropped proof.
+2. Close the survey sheet and use the controls on the splicing bench. The 12-frame leader and four 9-frame impressions make the first test frame **48**, at **4 seconds**. From frame 35, press **+12** and **+1**, then mark the cut.
+3. Fit the whole contact print. One minute at 12 frames per second is **720 frames**. Set the gear to **60 frames per turn** and the crank stop to **12 turns**. Run the proof when the counter reads **8:18:00**.
+4. Inspect the bench for the dispatch envelope. Seal it from **Porch**, address **17**. The **Street register** publishes the restored number. The **Sealed evidence sleeve** keeps the whole print for the office and masks the number on the public view.
+5. Return to the master. **ERASE** burns the master and ends the visit. **PLAY** runs the corrected reel and opens the steel door back to the basement. The video dispatches the print to the street register and continues with the six discoveries and uncropped proof.
 
 ## 10. The Second Delivery
 

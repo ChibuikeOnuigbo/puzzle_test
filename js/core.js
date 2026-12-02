@@ -100,6 +100,7 @@ const State = (() => {
   });
   let st = fresh();
   let lastTick = Date.now();
+  let clockVisible = !document.hidden;
 
   let tracking = false;
   let timedChapter = "The Delivery";
@@ -123,7 +124,7 @@ const State = (() => {
   }
   function tick() {
     const now = Date.now();
-    if (tracking && !document.hidden && (typeof Popups === "undefined" || !Popups.clockPaused())) {
+    if (tracking && clockVisible && (typeof Popups === "undefined" || !Popups.clockPaused())) {
       const elapsed = Math.max(0, now - lastTick);
       st.playMs += elapsed;
       st.chapterMs[timedChapter] = (st.chapterMs[timedChapter] || 0) + elapsed;
@@ -131,7 +132,11 @@ const State = (() => {
     timedChapter = chapter();
     lastTick = now;
   }
-  document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
+  document.addEventListener("visibilitychange", () => {
+    if (tracking) save();
+    clockVisible = !document.hidden;
+  });
+  window.addEventListener("pagehide", () => { if (tracking) save(); });
   setInterval(tick, 5000);
 
   function save() {
@@ -195,6 +200,7 @@ const State = (() => {
     try { return !!parseSave(localStorage.getItem(GAME_CONFIG.saveKey)); } catch (e) { return false; }
   }
   function reset() {
+    tracking = false;
     st = fresh(); lastTick = Date.now(); timedChapter = chapter();
     try { localStorage.removeItem(GAME_CONFIG.saveKey); } catch (e) {}
   }

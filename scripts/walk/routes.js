@@ -416,19 +416,18 @@ async function cutFrames(page, hit, shot) {
   await hit(page, "ledger");
   await shot(page, "walk-duplicate-log");
   await close(page);
-  await hit(page, "loupe");
-  const loupe = bench(page, "loupe");
-  await loupe.locator('[data-negative="family"]').click();
-  await loupe.locator("[data-lamp]").click();
-  await loupe.locator("[data-check-negative]").click();
-  assert.match(await loupe.locator(".work-response").innerText(), /fails one/);
+  const loupe = page.locator("#v_loupe");
+  await hit(page, "loupe-load");
+  await hit(page, "loupe-lamp");
+  await hit(page, "loupe-read");
+  assert.equal(await loupe.getAttribute("data-reading"), "clipped");
   await shot(page, "walk-cropped-strip");
-  await loupe.locator('[data-negative="contact"]').click();
-  for (let i = 0; i < 2; i++) await loupe.locator('[data-slide-negative="1"]').click();
-  assert.match(await loupe.getByRole("img").getAttribute("aria-label"), /Property 17, vacant/);
+  await hit(page, "loupe-load");
+  for (let i = 0; i < 2; i++) await hit(page, "loupe-right");
+  assert.equal(await loupe.getAttribute("data-reading"), "ready");
   await shot(page, "walk-uncropped-strip");
-  await loupe.locator("[data-check-negative]").click();
-  await next(loupe);
+  await hit(page, "loupe-read");
+  assert.equal(await loupe.getAttribute("data-reading"), "filed");
   await hit(page, "projection");
   await room(page, "projection");
   await hit(page, "timingpanel");
@@ -544,19 +543,27 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   return { across, down, reel: matches[0], beats };
 }
 
-async function splicer(page, shot) {
-  await page.locator('[data-survey-station="splicer"]').click();
-  const work = bench(page, "splicer");
-  await setRange(work, "cut", 48);
+async function splicer(page, hit, shot) {
+  await page.locator('[data-survey-file="splice"]').waitFor();
+  await close(page);
+  const rig = page.locator("#v_splice-rig");
+  assert.equal(await rig.getAttribute("data-splice-phase"), "trim");
+  await hit(page, "splice-forward");
+  await hit(page, "splice-fine-forward");
+  assert.equal(await rig.getAttribute("data-cut-frame"), "48");
   await shot(page, "walk-trim-frame");
-  await work.locator("[data-set-trim]").click();
-  await next(work, "[data-contact-overlay]");
-  await work.locator("[data-contact-overlay]").click();
-  await work.locator('[name="minute"]').selectOption("18");
-  await work.locator('[name="advance"]').fill("720");
+  await hit(page, "splice-mark");
+  assert.equal(await rig.getAttribute("data-splice-phase"), "proof");
+  await hit(page, "splice-fit");
+  await hit(page, "splice-gear");
+  await hit(page, "splice-gear");
+  await hit(page, "splice-turns");
+  assert.equal(await rig.getAttribute("data-advance"), "720");
   await shot(page, "walk-whole-print");
-  await work.locator("[data-check-proof]").click();
-  await next(work, '[name="origin"]');
+  await hit(page, "splice-run");
+  assert.equal(await rig.getAttribute("data-splice-phase"), "filed");
+  await hit(page, "bed");
+  const work = bench(page, "splicer");
   await work.locator('[name="origin"]').selectOption("Porch");
   await work.locator('[name="address"]').fill("17");
   await work.locator('[data-destination="register"]').click();

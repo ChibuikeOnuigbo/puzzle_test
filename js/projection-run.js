@@ -4,6 +4,11 @@ const ProjectionRun = (() => {
   const W = 384, H = 216, center = H / 2, lens = .72, eye = .59;
   const focal = W / (2 * lens);
   const reticle = 12, pulseRange = 7;
+  const floorSteps = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const faultMotion = {
+    crawler: { pace: 1.24, stride: 11, recovery: 1.15, recall: 2.6 },
+    wraith: { pace: 1.01, stride: 6, recovery: 1.4, recall: 3.7 },
+  };
   const enamel = new Uint8Array([163, 127, 81, 63, 53, 37, 181, 150, 96]);
   const shutterMetal = new Uint8Array([89, 109, 106, 142, 153, 139, 168, 120, 76]);
   const allLamps = 0b111;
@@ -21,13 +26,13 @@ const ProjectionRun = (() => {
     const places = faults.map(({ chance, positions }) => positions[variant() < chance ? 0 : 1]);
     const enemies = faults.map(({ kind, integrity }, i) => {
       const [x, y] = places[i];
-      return { x, y, kind, integrity, phase: variant() * 5, hit: 0, down: 0, prep: 0, wait: .6 + variant() * .6 };
+      return { x, y, kind, integrity, phase: variant() * 5, hit: 0, down: 0, prep: 0, wait: .6 + variant() * .6, trail: null };
     });
     const returning = circuit === "return";
     return {
       circuit, player: { ...start }, enemies, tuned: relays.map(() => false), integrity,
       ...(returning ? { initialLamps: initialLamps[seed % initialLamps.length], shutter: 0 } : {}),
-      status: "running", cooldown: 0, pulseFor: 0, impact: null, danger: 0,
+      status: "running", cooldown: 0, pulseFor: 0, impact: null, danger: 0, cue: null, feedbackFor: 0,
       dodgeFor: 0, dodgeCooldown: 0, dodgeX: 0, dodgeY: 0,
       message: returning ? "Check the starting lamps and the relay card before leaving the booth." : "Tune relay A and relay B, then find the exit lamp.",
     };
@@ -78,16 +83,102 @@ const ProjectionRun = (() => {
     return { depth: dx * cos + dy * sin, side: dy * cos - dx * sin };
   }
 
+  const floorIndex = (point, width) => Math.floor(point.y) * width + Math.floor(point.x);
+
+  // The same grid routes a searching fault and limits which faults hear a pulse.
+  function floorPaths(s, source, reach = Infinity) {
+    const { plan } = layout(s);
+    const width = plan[0].length;
+    const open = s.shutter === 1;
+    const origin = floorIndex(source, width);
+    const steps = new Int16Array(width * plan.length).fill(-1);
+    const queue = [[origin, 0]];
+    steps[origin] = origin;
+    for (let i = 0; i < queue.length; i++) {
+      const [index, distance] = queue[i];
+      if (distance >= reach) continue;
+      const x = index % width, y = Math.floor(index / width);
+      for (const [dx, dy] of floorSteps) {
+        const next = (y + dy) * width + x + dx;
+        if (steps[next] === -1 && isFloor(plan[y + dy]?.[x + dx], open)) {
+          steps[next] = index;
+          queue.push([next, distance + 1]);
+        }
+      }
+    }
+    return steps;
+  }
+
+  const spotsPlayer = (s, enemy) => length(s.player, enemy) < 7 && sees(s, enemy, s.player);
+
+  function markCue(s, kind, enemy) {
+    if (kind !== "strike" && (s.cue?.kind === "strike" || s.danger > 0)) return;
+    const { depth, side } = aim(s.player, enemy);
+    const direction = depth < -Math.abs(side) ? "behind you" : depth > Math.abs(side) ? "ahead"
+      : side < 0 ? "to your left" : "to your right";
+    const text = kind === "echo" ? "A scrape answers the pulse around the bend."
+      : kind === "strike" ? `A fault braces to strike ${direction}.` : `A fault stirs ${direction}.`;
+    s.cue = { kind, text, enemy, remaining: kind === "strike" ? .75 : 2.1 };
+  }
+
+  function remember(e, source, remaining) {
+    e.trail = { x: source.x, y: source.y, remaining, route: null };
+  }
+
+  function hearPulse(s) {
+    const listeners = s.enemies.filter(enemy => enemy.integrity && length(s.player, enemy) <= 5 && !spotsPlayer(s, enemy));
+    if (!listeners.length) return;
+    const width = layout(s).plan[0].length;
+    const paths = floorPaths(s, s.player, 4);
+    for (const enemy of listeners) {
+      if (paths[floorIndex(enemy, width)] === -1) continue;
+      if (!enemy.trail) markCue(s, "echo", enemy);
+      remember(enemy, s.player, faultMotion[enemy.kind].recall);
+    }
+  }
+
+  function pursue(s, enemy, target, dt, speedFactor = 1) {
+    const remaining = length(enemy, target);
+    if (remaining < .025) return;
+    const { pace, stride } = faultMotion[enemy.kind];
+    const speed = Math.min(remaining, pace * speedFactor * dt) / remaining;
+    walk(s, enemy, (target.x - enemy.x) * speed, (target.y - enemy.y) * speed, .16);
+    enemy.phase += dt * stride;
+  }
+
+  function search(s, enemy, dt) {
+    const { trail } = enemy;
+    const width = layout(s).plan[0].length;
+    const index = floorIndex(enemy, width);
+    if (index === floorIndex(trail, width)) {
+      pursue(s, enemy, trail, dt, .72);
+      return;
+    }
+    const open = s.shutter === 1;
+    if (!trail.route || trail.open !== open) {
+      trail.route = floorPaths(s, trail);
+      trail.open = open;
+    }
+    const next = trail.route[index];
+    if (next < 0) return;
+    pursue(s, enemy, { x: next % width + .5, y: Math.floor(next / width) + .5 }, dt, .72);
+  }
+
+  function feedback(s, message) {
+    s.message = message;
+    s.feedbackFor = .95;
+  }
+
   function tune(s, idx) {
     const relay = layout(s).relays[idx];
     if (s.circuit === "return") {
       s.tuned[idx] = !s.tuned[idx];
       const lights = lampNumbers(relay.mask).join(" and ");
-      s.message = `Relay ${relay.label} flipped ${lights}. ${ready(s) ? "All three lamps are lit. The shutter is rising." : "Check which lamps are still out."}`;
+      feedback(s, `Relay ${relay.label} flipped ${lights}. ${ready(s) ? "All three lamps are lit. The shutter is rising." : "Check which lamps are still out."}`);
       return ready(s) ? "shutter" : "tune";
     }
     s.tuned[idx] = true;
-    s.message = ready(s) ? "Both relays tuned. The exit lamp is green." : "Relay " + relay.label + " is tuned.";
+    feedback(s, ready(s) ? "Both relays tuned. The exit lamp is green." : "Relay " + relay.label + " is tuned.");
     return "tune";
   }
 
@@ -98,14 +189,14 @@ const ProjectionRun = (() => {
       && length(s.player, relay) < .96 && sees(s, s.player, relay));
     if (idx >= 0) return tune(s, idx);
     if (shutter) {
-      if (ready(s)) s.message = "All three lamps are lit. Follow the corridor to the shutter.";
-      else if (length(s.player, shutter) < 1.5) s.message = "The shutter needs all three lamps lit at the same time.";
-      else s.message = "Step within reach of relay A, B or C and use Tune. The relay card shows what each one flips.";
+      if (ready(s)) feedback(s, "All three lamps are lit. Follow the corridor to the shutter.");
+      else if (length(s.player, shutter) < 1.5) feedback(s, "The shutter needs all three lamps lit at the same time.");
+      else feedback(s, "Step within reach of relay A, B or C and use Tune. The relay card shows what each one flips.");
       return;
     }
-    if (ready(s)) s.message = "Both relays are tuned. Walk to the exit lamp.";
-    else if (length(s.player, exit) < .9) s.message = "The exit needs both relays.";
-    else s.message = "Move close to a relay or aim the projector and pulse.";
+    if (ready(s)) feedback(s, "Both relays are tuned. Walk to the exit lamp.");
+    else if (length(s.player, exit) < .9) feedback(s, "The exit needs both relays.");
+    else feedback(s, "Move close to a relay or aim the projector and pulse.");
   }
 
   function pulse(s) {
@@ -116,6 +207,7 @@ const ProjectionRun = (() => {
     s.cooldown = .46;
     s.pulseFor = .11;
     const wall = ray(player.x, player.y, dx, dy, plan, s.shutter === 1).depth;
+    hearPulse(s);
     const targets = [...s.enemies.filter(enemy => enemy.integrity > 0),
       ...(shutter ? [] : relays.flatMap((relay, i) => s.tuned[i] ? [] : [{ ...relay, idx: i }]))];
     const hits = targets.map(target => ({ target, ...aim(player, target) })).filter(({ target, side, depth }) => {
@@ -134,9 +226,10 @@ const ProjectionRun = (() => {
     if (hit.idx !== undefined) return tune(s, hit.idx);
     hit.integrity--;
     hit.prep = 0;
+    if (s.cue?.enemy === hit) s.cue = null;
     hit.hit = .2;
     hit.wait = .46;
-    s.message = hit.integrity ? "The fault recoils." : "The fault drops out of the print.";
+    feedback(s, hit.integrity ? "The fault recoils." : "The fault drops out of the print.");
     return "hit";
   }
 
@@ -160,7 +253,9 @@ const ProjectionRun = (() => {
     if (shutter) s.shutter = clamp(s.shutter + (clear ? 1.8 : -2.6) * dt, 0, 1);
     s.cooldown -= dt;
     s.pulseFor = Math.max(0, s.pulseFor - dt);
+    s.feedbackFor = Math.max(0, s.feedbackFor - dt);
     if (s.impact && (s.impact.remaining -= dt) <= 0) s.impact = null;
+    if (s.cue && (s.cue.remaining -= dt) <= 0) s.cue = null;
     s.danger = Math.max(0, s.danger - dt);
     s.dodgeCooldown = Math.max(0, s.dodgeCooldown - dt);
     player.angle = (player.angle + input.turn * 1.9 * dt + (input.look || 0)) % (Math.PI * 2);
@@ -190,27 +285,31 @@ const ProjectionRun = (() => {
         continue;
       }
       const d = length(player, e);
-      const visible = d < 7 && sees(s, e, player);
+      const visible = spotsPlayer(s, e);
+      if (visible) {
+        if (!e.trail) markCue(s, "notice", e);
+        remember(e, player, faultMotion[e.kind].recall);
+      } else if (e.trail && (e.trail.remaining -= dt) <= 0) e.trail = null;
       e.wait -= dt;
       if (e.prep > 0) {
         e.prep -= dt;
         if (e.prep <= 0) {
-          e.wait = e.kind === "crawler" ? 1.15 : 1.4;
+          e.wait = faultMotion[e.kind].recovery;
           if (d < .94 && visible && s.danger <= 0) {
             s.integrity--;
             s.danger = .64;
-            s.message = "The picture jolts. The fault got too close.";
+            s.cue = null;
+            feedback(s, "The picture jolts. The fault got too close.");
             result = "hurt";
           }
         }
       } else if (visible && e.wait <= 0 && !e.hit) {
         if (d < .73) {
           e.prep = .41;
-        } else {
-          const speed = (e.kind === "crawler" ? 1.24 : 1.01) * dt / d;
-          walk(s, e, (player.x - e.x) * speed, (player.y - e.y) * speed, .16);
-          e.phase += dt * (e.kind === "crawler" ? 11 : 6);
-        }
+          markCue(s, "strike", e);
+        } else pursue(s, e, player, dt);
+      } else if (e.trail && e.wait <= 0 && !e.hit) {
+        search(s, e, dt);
       } else {
         e.phase += dt * 2;
       }
@@ -581,7 +680,7 @@ const ProjectionRun = (() => {
     const opts = { signal };
     const seed = Number(State.get().counts?.code) || 0;
     const newRun = () => window.__WALKTHROUGH__ ? create(() => .1, circuitId) : create(Math.random, circuitId, seed);
-    let s = newRun(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false;
+    let s = newRun(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false, lastCue = null;
     if (window.__QA__) body.signalSnapshot = () => structuredClone(returning ? { ...s, lamps: lampMask(s) } : s);
     const handle = Popups.open({ title: route.title, bodyEl: body, className: "signal-panel",
       onClose() { cancelAnimationFrame(raf); listeners.abort(); } });
@@ -604,6 +703,11 @@ const ProjectionRun = (() => {
         Rooms.render();
       }
       audio(event);
+      if (s.cue && s.cue !== lastCue) {
+        lastCue = s.cue;
+        if (s.cue.kind === "strike") AudioM.woodCatch();
+        else AudioM.flicker();
+      }
     }
 
     function show() {
@@ -621,7 +725,9 @@ const ProjectionRun = (() => {
         finish.hidden = s.status !== "complete";
       } else relayCount.textContent = "Relays " + s.tuned.filter(Boolean).length + "/2";
       dodgeStatus.textContent = s.dodgeCooldown > 0 ? "Dodge recovering" : "Dodge ready";
-      if (message.textContent !== s.message) message.textContent = s.message;
+      const showCue = s.cue && s.status === "running" && (s.feedbackFor === 0 || s.cue.kind === "strike");
+      const caption = showCue ? s.cue.text : s.message;
+      if (message.textContent !== caption) message.textContent = caption;
       body.dataset.runState = s.status;
       canvas.classList.toggle("signal-damage", s.danger > 0 && !reduce);
       shotButton.classList.toggle("signal-charge", s.cooldown > 0);

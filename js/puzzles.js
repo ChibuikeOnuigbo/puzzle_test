@@ -2173,24 +2173,36 @@ const RoomActions = {
       });
     },
     figure() {
+      if (Survey.enabled()) return Dialogue.say("An extra stamp in the light. The genuine evidence card specifies the front gate of house 17 as the origin.");
       Dialogue.say(Dialogue.pick("figure", [
         "A square of light at the edge of the wall. The copier is trying to print a stamp where there is no page.",
         "Every pass stops just short of the same corner. The test impression is holding the reel at 8:17.",
       ]));
     },
     drawings() {
+      if (Survey.enabled()) return Dialogue.say("The routing diagram shows a 12-frame leader and four genuine impressions of 9 frames each. The bad impression begins on the next frame.");
       Dialogue.say(Dialogue.pick("mdraw", [
         "A routing diagram. Four checked prints feed one corrected reel. A fifth path loops from the output straight back into the cutter.",
         "Four registration holes and one stamp in the margin. The margin never belonged to the property record.",
       ]));
     },
     smallcam() {
+      if (Survey.enabled()) return Dialogue.say("The counter starts at zero and runs at 12 frames per second. The corrected confirmation comes a full minute after 8:17.");
       Dialogue.say("A red tally light. The lens is pointed at the splice, waiting for the corrected frame to reach it.");
     },
     bed() {
       if (Survey.work("splicer")) return;
       Dialogue.say("A low film inspection bench. The lamp above it has bleached a rectangle into the wood.");
     },
+    "splice-back"() { SurveySplice.moveHead(-12); },
+    "splice-fine-back"() { SurveySplice.moveHead(-1); },
+    "splice-fine-forward"() { SurveySplice.moveHead(1); },
+    "splice-forward"() { SurveySplice.moveHead(12); },
+    "splice-mark"() { SurveySplice.mark(); },
+    "splice-fit"() { SurveySplice.fit(); },
+    "splice-gear"() { SurveySplice.gear(); },
+    "splice-turns"() { SurveySplice.turns(); },
+    "splice-run"() { SurveySplice.run(); },
 
   },
 };

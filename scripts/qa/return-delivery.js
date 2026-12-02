@@ -76,6 +76,9 @@ async function branch(browser, destination, mobile) {
     await ending.waitFor();
     assert.equal(await ending.getAttribute("data-ending"), "remember");
     assert.match(await ending.innerText(), /Closing checks filed · 3 of 3/);
+    assert.match(await ending.locator("p.body").first().innerText(), destination === "register"
+      ? /brass 17 is cold/ : /close the evidence sleeve on the original impression/);
+    assert.match(await ending.innerText(), /office keeps a copy of the street return/);
     const receipt = await ending.locator("[data-return-receipt]").innerText();
     assert.match(receipt, destination === "register" ? /signature is legible/ : /custody note reached the window archive/);
     const plate = ending.locator('[data-street-frame] [id$="-v_numplate"] text');

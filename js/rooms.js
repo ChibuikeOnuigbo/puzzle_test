@@ -3514,6 +3514,8 @@ const Rooms = (() => {
   ===================================================================== */
   function svgMemory() {
     const returning = ReturnDelivery.active();
+    const fieldSurvey = Survey.enabled();
+    const spliceRig = SurveySplice.sceneArt();
     const exit = { x: 352, y: 145, width: 139, height: 355 };
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -3540,6 +3542,7 @@ const Rooms = (() => {
         <path d="M78 440h262v14H78ZM95 454h13v89H95Zm216 0h13v89h-13Z" fill="#463429" stroke="#2b211b" stroke-width="2"/>
         <path d="M126 426h111l8 7H119Z" fill="#a48d70" opacity=".6"/>
         <path d="M127 429h111" stroke="#2a2625" stroke-dasharray="2 4" stroke-width="2.6"/>
+        ${spliceRig}
       </g>
       <!-- table with reel machine -->
       <g id="v_machine">
@@ -3566,12 +3569,16 @@ const Rooms = (() => {
         <rect x="975" y="190" width="80" height="60" fill="#d8c9a8" transform="rotate(3 1015 220)"/>
         <path d="M900,225 l14,-18 l14,18 Z M932,225 h-46" stroke="#6b5b45" stroke-width="2.5" fill="none" transform="rotate(-4 920 210)"/>
         ${[0,1,2,3,4].map(i => surveyMark(988 + i * 12, 222, .39, i === 4 ? "#973e3a" : "#6b5b45")).join("")}
+        ${fieldSurvey ? `<text x="918" y="202" text-anchor="middle" font-family="monospace" font-size="9" fill="#594b38" transform="rotate(-4 920 210)">LEADER 12</text>
+        <text x="1015" y="205" text-anchor="middle" font-family="monospace" font-size="9" fill="#594b38" transform="rotate(3 1015 220)">9 FR/PRINT</text>` : ""}
       </g>
       <!-- small camera in corner -->
       <g id="v_smallcam">
         <rect x="180" y="120" width="44" height="28" rx="5" fill="#3c4043" transform="rotate(18 202 134)"/>
         <circle cx="222" cy="142" r="7" fill="#15181b" stroke="#8a8378" stroke-width="2"/>
         <circle cx="222" cy="142" r="2.4" fill="#a5503c"><animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite"/></circle>
+        ${fieldSurvey ? `<path d="M177 153v11h44v-11Z" fill="#514637" stroke="#857153"/>
+        <text x="199" y="161" text-anchor="middle" font-family="monospace" font-size="7" fill="#ecce9d">12 FPS</text>` : ""}
       </g>
     </g>
     <g id="layer-front"></g>
@@ -3581,7 +3588,9 @@ const Rooms = (() => {
       ${hs("figure", 990, 330, 130, 170, "An extra stamp in the light", "v_figure")}
       ${hs("drawings", 866, 168, 210, 100, "Notes on each side of the film", "v_drawings")}
       ${hs("smallcam", 168, 106, 76, 60, "A small camera. It is on.", "v_smallcam")}
-      ${hs("bed", 78, 410, 271, 137, "The film inspection bench", "v_bed")}
+      ${hs("bed", 78, spliceRig ? 332 : 410, 271, spliceRig ? 62 : 137,
+        spliceRig ? "Look closer at the film controls or the dispatch envelope" : "The film inspection bench", "v_bed")}
+      ${SurveySplice.sceneHotspots(hs)}
     </g>
     </svg>`;
   }

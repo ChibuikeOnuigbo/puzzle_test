@@ -26,6 +26,8 @@ For a near-front-on door, the audit divides the clear width by the height on the
 - The Service Passage lamp lights its own stair and trolley. Fly populations persist as a prop is opened or as the scene redraws. Room lights, rainfall and flies can be adjusted independently in the ambient animation controls.
 - The Conservatory and Study expose the demonstration’s speed dial, stylus, tape leader, capstan, and run key as room controls. The paper sleeves and cards remain readable on demand. The Projection Booth’s three slot drums preview the mounted frames on the wall before the inspector pulls RUN.
 - Both first-person circuits render a 384 × 216 raster with distance shading, local light constrained by walls, and textured floor, ceiling and walls. A missed pulse sparks where it stops. The rising shutter exposes the passage from the floor up while actors remain clipped to the visible opening. The same wall grid blocks movement and shots.
+- Faults listen for pulses along open corridors and briefly search the last place they saw or heard the inspector. Their notices and strike cues are both audible and captioned. Closed shutters block pulse sound from reaching the other side.
+- The Negative Vault and Splice Room benches expose their working parts in the room view. The vault lamp, carriage and register display show why a clipped or misaligned strip fails. The splicing bench shows the moving cutting head, seated print, gear and frame counter.
 
 ## Verification
 

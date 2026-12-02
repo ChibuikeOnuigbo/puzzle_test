@@ -270,7 +270,7 @@ const Game = (() => {
     const notes = State.notesList();
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
-      || DemoRecords.objective() || ReferenceReplay.objective();
+      || DemoRecords.objective() || ReferenceReplay.objective() || Survey.objective();
     const tiers = localHints || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
@@ -686,6 +686,19 @@ const Game = (() => {
     paintFatigue(0);
   }
 
+  function downloadTiming(receipt) {
+    const data = new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "house-17-playtest.json";
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function ending(kind) {
     playing = false;
     State.trackTime(false);
@@ -699,14 +712,17 @@ const Game = (() => {
     const mins = State.playMinutes();
     const hints = State.get().hintsUsed;
     const timing = CHAPTER_TIMINGS
-      .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms >= 1000);
-    const pace = timing.length ? `<details class="ending-timing"><summary>Time by chapter</summary>
-      <ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul></details>` : "";
+      .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms > 0);
+    const pace = `<details class="ending-timing"><summary>Time by chapter</summary>
+      ${timing.length ? `<ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul>` : ""}
+      <button class="btn small" type="button" id="end-timing">Download timing receipt</button></details>`;
     HouseTricks.resetTimers();
     AudioM.stopAmbient();
     AudioM.swell();
 
     const endEl = document.getElementById("ending");
+    const destination = State.flag("dispatchDestination");
+    const delivery = kind === "remember" ? ReturnDelivery.receipt() : "";
     let title, body;
     if (kind === "erase") {
       title = "THE EVENING, LOST";
@@ -714,14 +730,17 @@ const Game = (() => {
         You leave with a red notebook full of blank pages. The inspection office will ask for its proof. On the street there is a gap between gates sixteen and eighteen, wide enough for a house.`;
     } else {
       title = "THE EVENING, KEPT";
+      const street = destination === "sleeve" && delivery
+        ? "At the gate you close the evidence sleeve on the original impression. The porch stays where the survey put it."
+        : "At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.";
       body = `You let the corrected reel play past the splice. The first four stamps hold. At 8:18 the copying head lifts away from the paper.<br><br>
-        You take the red notebook back through a hallway that finally keeps its own length. At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.`;
+        You take the red notebook back through a hallway that finally keeps its own length. ${street}`;
     }
     const dispatch = Survey.enabled() ? SurveySplice.receipt(kind) : "";
-    const delivery = kind === "remember" ? ReturnDelivery.receipt() : "";
     let secretHTML = "";
     if (kind === "remember" && secretsFound === all) {
-      secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. On your way out, the fifth monitor is plugged in.
+      const release = delivery ? "The office keeps a copy of the street return." : "On your way out, the fifth monitor is plugged in.";
+      secretHTML = `<p class="body" style="color:#9ec7a8;font-size:15px">EPILOGUE. ${release}
       CAM 05: STREET. The timestamp reads <b>tomorrow, 6:52 PM</b>. ${dispatch
         ? "The office rings once on the receiver. The monitor lights up again."
         : "A printer on the far side of the glass stamps the address once. The number stays legible after the monitor goes dark."}</p>
@@ -771,6 +790,20 @@ const Game = (() => {
     endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(Survey.enabled()); });
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
+    endEl.querySelector("#end-timing").addEventListener("click", () => downloadTiming({
+      format: 1,
+      mode: Survey.enabled() ? "full-survey" : "standard-visit",
+      ending: kind,
+      destination: dispatch ? destination : null,
+      foregroundMilliseconds: State.get().playMs,
+      chapterMilliseconds: Object.fromEntries(timing),
+      hintsUsed: hints,
+      discoveries: secretsFound,
+      checksFiled: {
+        survey: Survey.totalFiled(), demonstration: DemoRecords.checks(), referenceReplay: ReferenceReplay.checks(),
+        transfers: OperatorTrail.checks(), report: OfficeReport.checks(), closing: ReturnDelivery.progress(),
+      },
+    }));
   }
 
   /* ---------- the living house: scheduled sounds + tiredness ---------- */

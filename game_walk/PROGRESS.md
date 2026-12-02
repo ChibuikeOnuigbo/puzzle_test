@@ -13,7 +13,7 @@
 
 ## Recorded result
 
-The ten walkthrough clips total **7 minutes 31.213 seconds** at normal speed. The ending receipt logged **7 minutes 21.347 seconds** in the foreground and **42** filed checks, including all four demonstration checks. The run reached **REMEMBER** at the public register. Four in the Frame shows the disc and tape calibration. The Cut Frames shows the two rebuilt circuits, a dodge, a failed exposure, and a successful retry. The full video falls **2 hours 52 minutes 28.787 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The ten walkthrough clips total **443.0125 seconds**, or about **7 minutes 23 seconds**, at normal speed. The ending receipt logged **7 minutes 12.999 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The Cut Frames shows the light box, a dodge, a failed exposure, and a successful retry. The Splice Room shows the cutting head and geared proof. The full video falls **10,356.9875 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
 ## Playable workstations
 
@@ -27,9 +27,9 @@ Full Survey uses 21 evidence checks across nine workstations in 19 locations. Th
 | The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
 | The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
 | The Transfer Book | Fit Mara Hale’s carrier, gather the blotting and linen records, check the eight-step stair tally, and file six original transfers in the reconstructed order. |
-| The Cut Frames | Set the physical frame drums and preview their exposures on the projection wall. Read the uncut strip and clear the Signal Test. In the Return Circuit, three shared lamps control the rolling shutter. The starting reading selects one of four relay combinations. |
+| The Cut Frames | Set the frame drums, then mount and align the strip on the light box. Faults in the circuits can hear a pulse and search its source. The Return Circuit’s starting lamps select one of four relay combinations. |
 | The Unsent Report | Recover the letter and witness contact, align the Study carbon on two pins, identify the matching office reel by sound or printed strip, and reproduce the filing error. The alignment and pulse sequence vary between visits. |
-| The Splice Room | Trim the test frame, match the whole proof, and send the corrected record to the street register or the sealed evidence sleeve. |
+| The Splice Room | Move the cutting head in 12- and single-frame steps. Fit the whole print, choose the gear and hand-crank turns, then send the corrected record to the street register or the sealed evidence sleeve. |
 | The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, and either align the public plate or authenticate the sealed impression. The two receipts reveal different parts of Mara Hale’s instructions. |
 
 ## Work toward a verified three-hour first play
@@ -44,6 +44,9 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [x] Develop Mara’s unsent report into an investigation across the restored room, Study, and original office recordings. Give the inspector evidence to reconstruct why the office lost the address before committing the reel.
 - [x] Recover the earlier demonstration records through the Conservatory gramophone and Study tape. Use audible clues with readable transcripts to show what the surveyors measured before the mistaken filing.
 - [x] Put the frame selector controls in the Projection Booth and improve both first-person circuits. Verify shutter depth, a completed run after Continue, pulse collision and touch controls.
+- [x] Put the lamp, mount and carriage on the Negative Vault light box, and move trim and proof onto the Splice Room bench.
+- [x] Add a downloadable timing receipt with chapter splits, hints and check counts. Save foreground time when the tab is hidden or the page is left.
+- [ ] Give the sealed delivery a physical custody drawer in the Dining Room so Mara’s original reaches the window archive through a player action.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording

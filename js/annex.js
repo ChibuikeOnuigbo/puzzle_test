@@ -79,6 +79,7 @@ const Annex = (() => {
     State.setFlag("annexVaultOpen");
     State.setCheckpoint("The selector opened the vault. Load the contact print with four holes and an intact left edge.");
     AudioM.unlock();
+    Game.refreshHUD();
     Rooms.render();
     Dialogue.say("The shutter lifted. The wall specifies four perforations and an intact left edge.");
   }
@@ -102,6 +103,7 @@ const Annex = (() => {
     State.setFlag("annexProof");
     State.setCheckpoint("Recovered the uncropped print marked VACANT.");
     AudioM.discover();
+    Game.refreshHUD();
     Rooms.render();
   }
 
@@ -172,10 +174,15 @@ const Annex = (() => {
     },
     vault: {
       projection() { travel("projection"); },
-      family() { inspectStrip("family"); },
-      contact() { inspectStrip("contact"); },
+      family() { if (Survey.enabled()) SurveyFilm.mount("family"); else inspectStrip("family"); },
+      contact() { if (Survey.enabled()) SurveyFilm.mount("contact"); else inspectStrip("contact"); },
       loupe() { Survey.work("loupe"); },
-      trial() { inspectStrip("trial"); },
+      "loupe-load"() { SurveyFilm.loadNext(); },
+      "loupe-lamp"() { SurveyFilm.switchLight(); },
+      "loupe-left"() { SurveyFilm.feed(-1, Dialogue.say); },
+      "loupe-right"() { SurveyFilm.feed(1, Dialogue.say); },
+      "loupe-read"() { SurveyFilm.readScene(); },
+      trial() { if (Survey.enabled()) SurveyFilm.mount("trial"); else inspectStrip("trial"); },
       ledger() { Puzzles.paperPopup("THE DUPLICATE LOG", "<p>Master goes in the reel. Copy stays under the lamp. If one is covered, use the other.</p><p>Below that, in a smaller hand: <em>Return the numbered print to its envelope after the test.</em></p>"); },
     },
   };
@@ -378,6 +385,9 @@ const Annex = (() => {
           ...(Survey.enabled() ? [["timingpanel",790,477,148,91,"Adjust the shutter and relay timing panel"]] : [])], hs);
     },
     vault(hs) {
+      const survey = Survey.enabled();
+      const mounted = survey ? SurveyFilm.mountedId() : null;
+      const holders = film.map((strip, index) => ({ strip, x: (survey ? 546 : 515) + index * (survey ? 153 : 158) }));
       return scene({ wall: "#67504d", dark: "#332725", side: "#392a29", floor: "#463631", light: "#d99170" },
         `<path d="M334 121H1114V488H334Z" fill="#3c3533" stroke="#302827" stroke-width="13"/>
         <path d="M340 216H1111M340 316H1111M340 416H1111" stroke="#73605b" stroke-width="10"/>
@@ -393,19 +403,18 @@ const Annex = (() => {
         <path d="M475 570h570v39H475Z" fill="#a68269" opacity=".3"/>
         <path d="M485 623v41m530-41v41" stroke="#352d28" stroke-width="14"/>
         <path d="M498 545L548 470H953l48 75Z" fill="#b99881" stroke="#675246" stroke-width="6"/>
-        ${film.map((strip, index) => `<g id="v_${strip.id}">${filmArt(strip, 515 + index * 158, 473)}</g>`).join("")}
-        ${Survey.enabled() ? `<g id="v_loupe">
-          <path d="M341 566h140l12 16H331Z" fill="#725847" stroke="#2c231d" stroke-width="3"/>
-          <path d="M346 582v37m129-37v37" stroke="#44342b" stroke-width="10"/>
-          <path d="M348 557l17-46h98l17 46Z" fill="#635044" stroke="#332920" stroke-width="3"/>
-          <path d="M358 548l16-27h77l15 27Z" fill="#ad875e" stroke="#d3a278" opacity=".78"/>
-          <path d="M393 526v20m40-20v20" stroke="#d9b996" stroke-width="2"/>
-          <ellipse cx="416" cy="528" rx="24" ry="11" fill="none" stroke="#4a483b" stroke-width="6"/>
-          <path d="M437 528l28 12" stroke="#4a483b" stroke-width="7" stroke-linecap="round"/>
-        </g>` : ""}
+        ${holders.map(({ strip, x }) => `<g id="v_${strip.id}">${survey
+          ? `<g transform="translate(${x} 452)">
+            <path d="M0 0h126v69H0Z" fill="#796253" stroke="#48362c" stroke-width="3"/>
+            ${mounted === strip.id ? '<path d="M12 9h103v44H12Z" fill="#43352e" stroke="#aa8967" stroke-dasharray="3 3"/><text x="63" y="35" text-anchor="middle" fill="#d9bf99" font-size="10" font-family="monospace">ON THE GLASS</text>' : `<g transform="translate(10 5) scale(.73 .62)">${filmArt(strip)}</g>`}
+            <text x="63" y="64" text-anchor="middle" fill="#ecd1ac" font-size="11" font-family="Georgia">${strip.title}</text></g>`
+          : filmArt(strip, x, 473)}</g>`).join("")}
+        ${survey ? SurveyFilm.loupeArt() : ""}
         ${State.flag("annexProof") ? '<path d="M753 382l21 39-68 37-16-41Z" fill="#d6ae90" stroke="#856453" stroke-width="3"/>' : ""}`,
-        [["projection",146,167,142,340,"Return to the Projection Booth"], ["family",514,471,149,85,"Inspect the cropped print"], ["contact",672,471,149,85,"Inspect the contact strip"], ["trial",830,471,149,85,"Inspect the exposure trial"], ["ledger",376,375,111,111,"Read the duplicate log"],
-          ...(Survey.enabled() ? [["loupe",332,499,157,74,"Use the transmitted-light film bench"]] : [])], hs);
+        [["projection",146,167,142,340,"Return to the Projection Booth"], ["ledger",376,375,111,111,"Read the duplicate log"],
+          ...holders.map(({ strip, x }) => [strip.id, x, survey ? 448 : 471, survey ? 127 : 149, survey ? 74 : 85,
+            `${survey ? "Mount" : "Inspect"} the ${strip.title.toLowerCase()}`]),
+          ...(survey ? SurveyFilm.loupeSpots() : [])], hs);
     },
   };
 

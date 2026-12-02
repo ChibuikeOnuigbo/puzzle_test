@@ -10,6 +10,7 @@ Choose **Full Survey** to recover the original demonstration on the Conservatory
 - Power the basement to enter the Projection Booth. Clear the Signal Test and recover the contact print to launch the Return Circuit. The return shutter opens when all three lamps are lit. Both circuits are required on Full Survey and optional on Standard Visit. Use WASD to move, the arrow keys or a drag to turn, E to work a nearby relay, Space to pulse, and Shift to dodge. Both circuits have on-screen controls.
 - Click or tap objects, or use Tab and Enter. In portrait, use **Zoom room** and swipe to look closer. Esc closes a popup. H opens hints, I opens inventory, and P pauses.
 - Both routes reach the ending decision. The expanded campaign targets 3–5 hours. A first-time playtest still needs to verify that duration. [Measured video time](game_walk/TIMINGS.md) · [Story and pacing model](docs/STORY_BIBLE.md)
+- At the ending, expand **Time by chapter** to download a local JSON playtest receipt with the chapter times, ending and check counts.
 
 ## Run locally
 
@@ -54,6 +55,10 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/annex.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/room-audit.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-circuit.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/projection-render.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/projection-encounter.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/vault-bench.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/splice-controls.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/playtest-receipt.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-delivery.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/reference-replay.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/operator-trail.js

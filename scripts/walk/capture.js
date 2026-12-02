@@ -15,9 +15,9 @@ const chapters = [
   ["the-west-door", "The West Door", "Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt."],
   ["the-room-that-goes-missing", "The Room That Goes Missing", "Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room."],
   ["the-transfer-book", "The Transfer Book", "Fit the West Bedroom carrier, work out the service stair tally, and file Mara Hale’s six transfers."],
-  ["the-cut-frames", "The Cut Frames", "Recover the whole contact print, survive the Signal Test, and light three shared lamps to cross the Return Circuit shutter."],
+  ["the-cut-frames", "The Cut Frames", "Align the whole contact print on the light box, survive the searching faults, and raise the Return Circuit shutter."],
   ["the-unsent-report", "The Unsent Report", "Read Mara’s letter, align the Study carbon, match the recorded pressure trace, and reproduce the filing error."],
-  ["the-splice-room", "The Splice Room", "Trim the faulty frame, dispatch the whole print, and play the master reel."],
+  ["the-splice-room", "The Splice Room", "Mark the cut at the bench, set the gear and crank stop, and dispatch the proof before playing the master reel."],
   ["the-second-delivery", "The Second Delivery", "Replay the street footage, compare both gate tags, and file the public proof from the porch."],
 ];
 

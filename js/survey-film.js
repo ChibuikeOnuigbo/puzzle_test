@@ -1,7 +1,160 @@
 /* Transmitted-light inspection and measured shutter timings. */
 const SurveyFilm = (() => {
+  const home = -2;
+  const housing = { x: 500, y: 523 };
+  const keys = [
+    { id: "load", x: 18, width: 82, text: "MOUNT" },
+    { id: "lamp", x: 109, width: 78, text: "LAMP" },
+    { id: "left", x: 196, width: 72, text: "◀ FEED" },
+    { id: "right", x: 277, width: 72, text: "FEED ▶" },
+    { id: "read", x: 358, width: 124, text: "READ FRAME" },
+  ];
+
+  function loupeState() {
+    const saved = State.flag("vaultLoupe");
+    return {
+      mounted: Annex.negatives.find(strip => strip.id === saved?.stock) || null,
+      light: saved?.light === true,
+      shift: Number.isInteger(saved?.shift) && Math.abs(saved.shift) <= 3 ? saved.shift : home,
+    };
+  }
+
+  function changeLoupe(changes) {
+    const state = { ...loupeState(), ...changes };
+    State.setFlag("vaultLoupe", { stock: state.mounted?.id ?? null, light: state.light, shift: state.shift });
+    Rooms.render();
+  }
+
+  function mount(id) {
+    const mounted = Annex.negatives.find(strip => strip.id === id) || null;
+    changeLoupe({ mounted, shift: home });
+    AudioM.open();
+  }
+
+  function loadNext() {
+    const strips = [null, ...Annex.negatives.map(strip => strip.id)];
+    const index = strips.indexOf(loupeState().mounted?.id ?? null);
+    mount(strips[(index + 1) % strips.length]);
+  }
+
+  function switchLight() {
+    changeLoupe({ light: !loupeState().light });
+    AudioM.click();
+  }
+
+  function feed(step, respond) {
+    const { mounted, shift } = loupeState();
+    if (!mounted) return respond("Mount a strip before moving the carriage.");
+    changeLoupe({ shift: Math.max(-3, Math.min(3, shift + step)) });
+    AudioM.woodCatch();
+  }
+
+  function reading({ mounted, shift, light }) {
+    if (!mounted) return "empty";
+    if (!light) return "unlit";
+    if (!mounted.left) return "clipped";
+    if (mounted.holes !== 4) return "perforations";
+    if (shift !== 0) return "offset";
+    return State.flag("survey-case-cut-0") ? "filed" : "ready";
+  }
+
+  const readProblems = {
+    empty: "Lay a strip on the glass.",
+    unlit: "Switch on the lamp beneath the strip.",
+    clipped: "The left edge is clipped. The caption is gone.",
+    perforations: "Only three perforations. This exposure was a test.",
+    offset: "Move the print until its edge touches the left register pin.",
+  };
+  const display = {
+    empty: "NO STRIP", unlit: "LAMP OFF", clipped: "EDGE CLIPPED", perforations: "THREE HOLES",
+    offset: "ALIGN LEFT EDGE", ready: "CAPTION IN REGISTER", filed: "CONTACT FILED",
+  };
+
+  function verify(respond, confirm) {
+    const problem = readProblems[reading(loupeState())];
+    if (problem) return respond(problem, true);
+    confirm();
+  }
+
+  function keepProof() {
+    const existing = State.flag("annexProof");
+    Annex.recoverContact();
+    if (existing) Rooms.render();
+  }
+
+  function readScene() {
+    verify((message, error) => {
+      if (error) AudioM.error();
+      Dialogue.say(message);
+    }, () => {
+      const receipt = Survey.completeStation("loupe", 0);
+      if (receipt?.missing?.length) {
+        Dialogue.say(`The caption is clear. I still need to file ${receipt.missing.join(" and ")} before taking the strip.`);
+      } else if (receipt?.result) {
+        keepProof();
+        Dialogue.say("Property 17 · Vacant. The left edge has kept the address. I took the uncropped contact strip.");
+      }
+    });
+  }
+
+  function loupeLabel(state) {
+    const { mounted, shift, light } = state;
+    const status = reading(state);
+    if (!mounted) return "Transmitted-light bench, empty carriage.";
+    if (!light) return `Transmitted-light bench, ${mounted.title} mounted. The lamp is off.`;
+    const edge = mounted.left ? "intact" : "clipped";
+    const caption = ["ready", "filed"].includes(status) ? " Property 17, vacant." : "";
+    return `Transmitted-light bench, ${mounted.title}. ${mounted.holes} perforations, left edge ${edge}. Offset ${shift}.${caption}`;
+  }
+
+  function lightBench(state, scene = false) {
+    const { mounted, light, shift } = state;
+    const status = reading(state);
+    const caption = status === "ready" || status === "filed";
+    const sceneId = id => scene ? `id="v_loupe-${id}"` : "";
+    return `<path d="M21 0H479L500 72V119H0V72Z" fill="#554132" stroke="#28211c" stroke-width="5"/>
+      <path d="M29 8H472L484 69H16Z" fill="#6f5844" stroke="#352a23" stroke-width="2"/>
+      <path d="M126 13H377L387 65H116Z" fill="${light ? "#fed79b" : "#2c2a25"}" stroke="#b0986d" stroke-width="2"/>
+      ${light ? '<path d="M131 16H372L378 58H125Z" fill="#ffe7b3" opacity=".44"/><path d="M120 65h264l11 7H108Z" fill="#e7bd8b" opacity=".22"/>' : ""}
+      <path d="M125 20H377M121 60H383" stroke="${light ? "#954e31" : "#6f5a46"}" stroke-width="2"/>
+      ${mounted ? `<g transform="translate(${150 + shift * 8} 15) scale(1.35 .60)" opacity="${light ? 1 : .59}">${Annex.filmArt(mounted)}</g>` : ""}
+      ${caption ? '<rect x="170" y="26" width="168" height="25" rx="2" fill="#202621"/><text x="254" y="42" fill="#ffe1a0" text-anchor="middle" font-size="13" font-family="Georgia">PROPERTY 17 · VACANT</text>' : ""}
+      <path d="M150 13v13m-4-8h8M150 53v12m-4-6h8" stroke="${light ? "#704022" : "#a99166"}" stroke-width="2"/>
+      <g ${sceneId("glass")}>
+        <ellipse cx="66" cy="26" rx="26" ry="12" fill="#52635a" stroke="#231f1a" stroke-width="4"/>
+        <path d="M43 29q18-12 42-6" stroke="#d5bd91" stroke-width="2" fill="none"/>
+        <path d="M88 30l14 9" stroke="#302821" stroke-width="7" stroke-linecap="round"/>
+        <text x="65" y="54" fill="#dfc8a2" text-anchor="middle" font-size="12" font-family="monospace">LOUPE</text>
+      </g>
+      <rect x="396" y="16" width="74" height="18" rx="2" fill="#312922" stroke="#977854"/>
+      <text x="433" y="29" fill="#e8cba0" text-anchor="middle" font-size="10" font-family="monospace">OFFSET ${shift}</text>
+      <text x="433" y="51" fill="${caption ? "#d7e2a9" : "#ecd2a8"}" text-anchor="middle" font-size="8" font-family="monospace">${display[status]}</text>
+      ${keys.map(({ id, x, width, text }) => `<g ${sceneId(id)}><rect x="${x}" y="81" width="${width}" height="27" rx="3"
+        fill="${id === "lamp" && light ? "#875b34" : id === "read" && caption ? "#4a5f42" : "#383732"}" stroke="#ae916b" stroke-width="1.2"/>
+        <text x="${x + width / 2}" y="99" text-anchor="middle" fill="#f1d6a9" font-size="11" font-family="monospace">${text}</text></g>`).join("")}`;
+  }
+
+  function loupeArt() {
+    const state = loupeState();
+    const { mounted, light, shift } = state;
+    return `<g id="v_loupe" transform="translate(${housing.x} ${housing.y})" role="img" aria-label="${loupeLabel(state)}"
+      data-negative="${mounted?.id ?? ""}" data-lit="${light}" data-offset="${shift}" data-reading="${reading(state)}">${lightBench(state, true)}</g>`;
+  }
+
+  function loupeSpots() {
+    const { mounted, light, shift } = loupeState();
+    const labels = {
+      load: `Turn the mount selector. ${mounted?.title || "Empty carriage"}`,
+      lamp: `Switch ${light ? "off" : "on"} the transmitted light`,
+      left: `Feed the negative left. Offset ${shift}`,
+      right: `Feed the negative right. Offset ${shift}`,
+      read: "Read and file the frame at the register pin",
+    };
+    return [["loupe", housing.x + 18, housing.y + 3, 91, 65, "View the light bench under the loupe"],
+      ...keys.map(({ id, x, width }) => [`loupe-${id}`, housing.x + x, housing.y + 75, width, 45, labels[id]])];
+  }
+
   function loupe({ art, controls, respond, finish }) {
-    let mounted = null, light = false, shift = -2;
     controls.innerHTML = `<fieldset><legend>Mount a negative</legend><div class="work-options">
       ${Annex.negatives.map(negative => `<button class="btn small" type="button" data-negative="${negative.id}" aria-pressed="false">${negative.title}</button>`).join("")}</div></fieldset>
       <div class="work-options"><button class="btn small" type="button" data-lamp aria-pressed="false">Switch on the transmitted light</button>
@@ -10,44 +163,27 @@ const SurveyFilm = (() => {
       <button class="btn small primary" type="button" data-check-negative>Read the numbered frame</button>`;
     const lamp = controls.querySelector("[data-lamp]");
     function draw() {
-      const whole = mounted?.left && mounted.holes === 4;
-      const readable = whole && light && shift === 0;
+      const state = loupeState();
+      const { mounted, light } = state;
       lamp.setAttribute("aria-pressed", String(light));
       lamp.textContent = light ? "Switch off the transmitted light" : "Switch on the transmitted light";
       controls.querySelectorAll("[data-negative]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.negative === mounted?.id)));
-      art.innerHTML = `<svg viewBox="0 0 660 218" role="img" aria-label="Loupe on the negative bench. ${mounted
-        ? `${mounted.title}. ${light ? `${mounted.holes} perforations. Left edge ${mounted.left ? "intact" : "clipped"}. Slide offset ${shift}.` : "The light is off."}` : "No negative is mounted."}${readable ? " Property 17, vacant." : ""}">
-        <defs><radialGradient id="bench-lamp"><stop stop-color="#ffe1a6"/><stop offset=".65" stop-color="#c79059"/><stop offset="1" stop-color="#57382d"/></radialGradient></defs>
-        <rect width="660" height="218" fill="#372826"/><path d="M0 197h660M0 51h660" stroke="#5b3a2c"/>
-        <path d="M57 43h544l17 139H42Z" fill="#614639" stroke="#211b17" stroke-width="5"/>
-        <path d="M102 58h456l15 109H86Z" fill="${light ? "url(#bench-lamp)" : "#262522"}" stroke="#8a6f4f" stroke-width="2"/>
-        <path d="M175 64v86m310-86v86" stroke="#e4c199" stroke-dasharray="4 4" opacity=".43"/>
-        ${mounted ? `<g transform="translate(${184 + shift * 23} 65) scale(2 .98)" opacity="${light ? 1 : .59}">${Annex.filmArt(mounted)}</g>` : ""}
-        <path d="M185 157v-11m-5 0h10m295 11v-11m-5 0h10" fill="none" stroke="#e0b587" stroke-width="2"/>
-        <text x="330" y="196" text-anchor="middle" font-size="16" font-family="Georgia" fill="#ead1ab">${readable ? "PROPERTY 17 · VACANT" : "Align the left edge with the register pin"}</text>
-        <circle cx="578" cy="148" r="8" fill="${light ? "#f2bc71" : "#64513d"}" stroke="#3a2d25" stroke-width="2"/>
-      </svg>`;
+      art.innerHTML = `<svg viewBox="-7 -7 514 134" role="img" aria-label="${loupeLabel(state)}">${lightBench(state)}</svg>`;
     }
     controls.querySelectorAll("[data-negative]").forEach(button => button.addEventListener("click", () => {
-      mounted = Annex.negatives.find(negative => negative.id === button.dataset.negative);
-      shift = -2;
-      AudioM.open();
+      mount(button.dataset.negative);
       draw();
     }));
     controls.querySelectorAll("[data-slide-negative]").forEach(button => button.addEventListener("click", () => {
-      if (!mounted) return respond("Mount a strip before moving the carriage.");
-      shift = Math.max(-3, Math.min(3, shift + Number(button.dataset.slideNegative)));
-      AudioM.woodCatch();
+      feed(Number(button.dataset.slideNegative), respond);
       draw();
     }));
-    lamp.addEventListener("click", () => { light = !light; AudioM.click(); draw(); });
-    controls.querySelector("[data-check-negative]").addEventListener("click", () => {
-      if (!light || !mounted) return respond("Lay a strip on the glass and switch on the lamp beneath it.", true);
-      if (!mounted.left || mounted.holes !== 4) return respond("This print fails one of the two physical checks. Look for four holes and a whole edge.", true);
-      if (shift !== 0) return respond("Move the print until its edge touches the left register pin.", true);
-      Annex.recoverContact();
+    lamp.addEventListener("click", () => { switchLight(); draw(); });
+    controls.querySelector("[data-check-negative]").addEventListener("click", () => verify(respond, () => {
       finish();
-    });
+      keepProof();
+      draw();
+    }));
     draw();
   }
 
@@ -133,5 +269,7 @@ const SurveyFilm = (() => {
     draw();
   }
 
-  return { loupe, console: context => (context.index === 1 ? shutter : relay)(context), transportArt };
+  return { loupe, loupeArt, loupeSpots, mount, loadNext, switchLight, feed, readScene,
+    mountedId: () => loupeState().mounted?.id,
+    console: context => (context.index === 1 ? shutter : relay)(context), transportArt };
 })();

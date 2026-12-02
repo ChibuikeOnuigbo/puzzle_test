@@ -161,8 +161,22 @@ async function main() {
     await page.reload();
     await page.locator("#btn-continue").click();
     assert.match(await page.locator("#ending .annex-ending").innerText(), /full address/);
+
+    await page.evaluate(() => {
+      Game.newGame(true);
+      for (const flag of ["entered", "basementPower", "operator-order"]) State.setFlag(flag);
+      State.get().investigation.encounter = "restored";
+      State.setRoom("basement");
+      Rooms.render();
+      Game.refreshHUD();
+    });
+    const lead = page.locator("#objective-text");
+    assert.match(await lead.innerText(), /frame drums in the Projection Booth/);
+    await travel("projectionentry", "projection");
+    await enter(solution);
+    assert.match(await lead.innerText(), /original strip at the Negative Vault light box/);
     assert.deepEqual(errors, []);
-    console.log("PASS: 19 locations, annex doorways and return routes, room and puzzle reloads, wrong choices, proof and ending coda. Zero browser errors.");
+    console.log("PASS: 19 locations, annex return routes, room and puzzle reloads, wrong choices, proof, ending coda and the Full Survey booth lead. Zero browser errors.");
   } finally {
     await browser.close();
   }
