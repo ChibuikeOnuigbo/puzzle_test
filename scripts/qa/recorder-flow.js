@@ -233,7 +233,11 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await roomReady("landing");
   assert.equal(await page.locator('[data-hs="gochild"]').count(), 1);
   await shot(page, "21e-restored");
-  if (checkLetter) {
+  if (walk?.transferTrail) {
+    await walk.transferTrail();
+    await travel("dback", "kitchen");
+    await travel("goback", "hallway");
+  } else if (checkLetter) {
     await travel("gogallery", "gallery");
     await travel("linenentry", "linenroom");
     await travel("service", "servicepassage");

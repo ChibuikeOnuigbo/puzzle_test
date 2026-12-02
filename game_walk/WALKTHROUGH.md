@@ -45,7 +45,14 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 6. Mark the return route through **Service Passage**, **Linen Room**, and **Back Landing**.
 7. Return to the impression in the upstairs wallpaper. Knock **short, short, long** to restore the Spare Bedroom.
 
-## 6. The Cut Frames
+## 6. The Transfer Book
+
+1. From the restored bedroom door, turn left to the Back Landing and re-enter the West Bedroom. Open the folio on the bedside chest. Double the **1:2** drawing measurement to get the full board width. Add **10 mm** for 5 mm of clearance at each edge, then select the smallest carrier that meets that minimum.
+2. Read the blotting stub on the bathroom washstand and the transfer tag on the Linen Room shelf. The tag gives the rise and tread measurements for one service stair step.
+3. Take the linen stairs down and use the tally card beside the steps. Count **eight** rises and treads. Multiply the rise by eight for the vertical climb and multiply the sum of rise and tread by eight for the tape. A stair with an 18 cm rise and a 26 cm tread gives **144 cm** and **352 cm**.
+4. Enter the restored Dining Room through the Staff door and open the transfer book on the sideboard. Place the **West Bedroom** first and the **Dining Room** last. Use the three recovered notes to order the four middle stamps. The relative clues and measurements can vary with the visit. File the original dispatch, then go down to the basement.
+
+## 7. The Cut Frames
 
 1. Enter the Projection Booth from the powered basement. Inspect the film cans. Set the selector to **Place, Name, Door** using the serving board and the linen seam.
 2. Enter the Negative Vault and inspect the duplicate log. At the transmitted-light bench, mount the **Contact strip**. It alone has a complete left edge and **four holes**. Switch on the lamp and slide the strip **two steps right** until the address appears at the registration pin. Read the numbered frame.
@@ -56,14 +63,14 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 7. A is along the first corridor, B is in the northwest pocket, and C is partway down the east passage. The starting lamps determine which relays to flip. With lamps **2 and 3** already on, flip **A, B, and C**. With **only 2** on, flip **A and B**. With **none** on, flip **A and C**. With **1 and 3** on, flip **B and C**.
 8. Cross the raised shutter in the northern branch. Choose **Return to the booth**, then go to the basement.
 
-## 7. The Splice Room
+## 8. The Splice Room
 
 1. Enter **817** at the steel door and knock **short, short, long**. In the Splice Room, inspect the figure, routing drawing, and small camera. Follow the three reel frames to the decision.
 2. On the splicing bench, set the cutting head to frame **48**, at **4 seconds**. Lay the whole contact print over the master, set the corrected minute to **8:18 PM**, and advance **720 frames** at 12 frames per second.
 3. Seal a dispatch from **Porch**, address **17**. The **Street register** publishes the restored number. The **Sealed evidence sleeve** keeps the whole print for the office and masks the number on the public view.
 4. Return to the master. **ERASE** burns the master and ends the visit. **PLAY** runs the corrected reel and opens the steel door back to the basement. The video dispatches the print to the street register and continues with the six discoveries and uncropped proof.
 
-### 8. The Second Delivery
+## 9. The Second Delivery
 
 1. Walk through the open steel door and use the low monitor marked **CAM 05** in the basement. Compare all three images, then flag **6:51 PM**. The brass plate changes to 18 for one exposure. It reads 17 again when the envelope appears at 6:52.
 2. Climb the hatch and take the hallway's **Step back onto the porch** arrow. Read both gate tags. The left inside post is **480 cm** from the west end. The right inside post is **1,470 − 510 = 960 cm** from the same end.

@@ -1315,6 +1315,7 @@ const Rooms = (() => {
           <path d="M1067 389l42-8 7 12-45 6Z" fill="#c8ae80" stroke="#745b3d"/>
           <path d="M1073 390l28-5m-25 8 35-6m-34 8 21-4" stroke="#644e36" stroke-width=".8"/>
         </g>` : ""}
+        ${archive ? "" : OperatorTrail.artwork("diningroom")}
       </g>
     </g>
     <g id="layer-mid"></g>
@@ -1340,6 +1341,7 @@ const Rooms = (() => {
       ${tableHit("smallchair", moved ? 570 : 820, 548, 96, 140, "A small chair with a cushion")}`}
       ${hs("fire", 18, 312, 196, 216, "A fireplace, boarded shut", "v_fire")}
       ${hs("dback", 1210, 140, 70, 420, "Back to the kitchen", "")}
+      ${archive ? "" : OperatorTrail.spots("diningroom").map(spot => hs(...spot, "v_transfer-book")).join("")}
     </g>
     </svg>`;
   }
@@ -3697,6 +3699,7 @@ const Rooms = (() => {
         <path d="M240,414 l22,0 l-3,6 l-16,0 Z" fill="#7d848a"/>
         <path d="M268,424 q12,4 10,16 q-2,10 -10,12" stroke="#8f969b" stroke-width="4" fill="none"/>
         <path d="M246,420 q-4,16 2,34" stroke="#c9cdd0" stroke-width="2" fill="none" opacity="0.4"/>
+        ${OperatorTrail.artwork("bathroom")}
       </g>
       <!-- a mirror cabinet, door ajar: the mirror gives back the room -->
       <g id="v_bcab" data-prop-state="${cabinetClosed ? "closed" : "open"}" transform="translate(24 0)">
@@ -3742,6 +3745,7 @@ const Rooms = (() => {
       ${hs("bcab", 166, 200, 182, 172, cabinetClosed ? "Open the bathroom cabinet" : "Shut the bathroom cabinet", "v_bcab")}
       ${hs("btowel", 940, 366, 168, 140, "A grey towel on a rail", "v_btowel")}
       ${hs("bmat", 516, 636, 288, 50, "A bath mat, wrung out", "v_bmat")}
+      ${OperatorTrail.spots("bathroom").map(spot => hs(...spot, "v_transfer-book")).join("")}
     </g>
     </svg>`;
   }

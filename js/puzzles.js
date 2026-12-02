@@ -1237,6 +1237,7 @@ const RoomActions = {
 
   /* ============ DINING ROOM / ARCHIVE ============ */
   diningroom: {
+    "transfer-book"() { OperatorTrail.inspect("diningroom"); },
     serviceentry() { Annex.openEntrance("diningroom"); },
     dback() { Rooms.goto("kitchen", null); },
     fire() {
@@ -1442,6 +1443,7 @@ const RoomActions = {
 
   /* ============ THE SMALL BATHROOM ============ */
   bathroom: {
+    "transfer-book"() { OperatorTrail.inspect("bathroom"); },
     bback() { Rooms.goto("gallery", null); },
     bbath() {
       State.addAware(2);

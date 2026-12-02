@@ -257,7 +257,7 @@ const Game = (() => {
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
   function objective() {
-    return ReturnDelivery.objective() || ReferenceReplay.objective() || Survey.objective()
+    return ReturnDelivery.objective() || OperatorTrail.objective() || ReferenceReplay.objective() || Survey.objective()
       || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
@@ -268,7 +268,7 @@ const Game = (() => {
     }
     const notes = State.notesList();
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const currentLead = ReturnDelivery.objective() || ReferenceReplay.objective();
+    const currentLead = ReturnDelivery.objective() || OperatorTrail.objective() || ReferenceReplay.objective();
     const tiers = localHints || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
@@ -282,6 +282,7 @@ const Game = (() => {
       </div>
       <section data-notebook-page="notes">
         ${ReturnDelivery.journal()}
+        ${OperatorTrail.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
@@ -738,6 +739,7 @@ const Game = (() => {
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
       ${ReferenceReplay.checks() ? `<p class="stats">Second-pass checks filed · ${ReferenceReplay.checks()} of 4</p>` : ""}
+      ${OperatorTrail.checks() ? `<p class="stats">Transfer checks filed · ${OperatorTrail.checks()} of 5</p>` : ""}
       ${delivery ? `<p class="stats">Closing checks filed · ${ReturnDelivery.progress()} of 3</p>` : ""}
       ${pace}
       <div class="row">
@@ -852,6 +854,7 @@ const Game = (() => {
     if (fullSurvey) {
       State.setFlag("fullSurvey");
       State.setFlag("referenceReplayRequired");
+      State.setFlag("operatorTrailRequired");
     }
     State.save();
     startPlay(true);

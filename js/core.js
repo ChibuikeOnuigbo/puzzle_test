@@ -105,6 +105,8 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (st.flags.returnDelivery) return "The Second Delivery";
+    if ((st.flags.operatorTrailRequired || st.flags["operator-carrier"]) && st.investigation.encounter === "restored" &&
+        !st.flags["operator-order"] && !st.flags.finalOpen) return "The Transfer Book";
     if (st.room === "frontbedroom" || st.room === "westbedroom") return "The West Door";
     if (st.room === "projection" || st.room === "vault") return "The Cut Frames";
     if (st.flags.finalOpen) return "The Splice Room";

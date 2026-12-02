@@ -13,11 +13,11 @@
 
 ## Recorded result
 
-The eight walkthrough clips total **6 minutes 19.139 seconds** at normal speed. The ending receipt logged **6 minutes 8.899 seconds** in the foreground, all **21** field cases, all **4** second-pass checks, all **3** closing checks, and **REMEMBER** at the public register. The Reference Frames now runs **56.672 seconds**, up **21.003 seconds** from the previous recording. Other chapters moved faster in this run. The full video falls **2 hours 53 minutes 40.861 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The nine walkthrough clips total **6 minutes 37.067 seconds** at normal speed. The ending receipt logged **6 minutes 27.363 seconds** in the foreground, all **21** field cases, all **4** second-pass checks, all **5** transfer checks, all **3** closing checks, and **REMEMBER** at the public register. The Transfer Book lasts **22.533 seconds** in the solved recording. The full video falls **2 hours 53 minutes 22.933 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
 ## Playable workstations
 
-Full Survey uses 21 evidence checks across nine workstations in the same 19 locations. The second pass adds four checks at the receiver. Playing the corrected master adds three closing checks on the way back to the porch. Existing Full Survey saves can play the second pass from the receiver before reaching the Splice Room. New Full Survey runs file it before the bedroom changes.
+Full Survey uses 21 evidence checks across nine workstations in the same 19 locations. The second pass adds four checks at the receiver. The transfer book adds five checks after the bedroom is restored. Playing the corrected master adds three closing checks on the way back to the porch. New Full Survey runs file the second pass before the bedroom changes. Once the bedroom returns, the transfer dispatch clears the way to the booth. Earlier Full Survey saves can play the new checks from the receiver and West folio.
 
 | Chapter | Playable checks |
 | --- | --- |
@@ -26,6 +26,7 @@ Full Survey uses 21 evidence checks across nine workstations in the same 19 loca
 | The Reference Frames | Align the initial receiver call and lift the extra impression off the plate. Replay four exposures from each of three rooms, retrieve the three calibration tags, and pin the corrected times to identify the origin of the copy. |
 | The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
 | The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
+| The Transfer Book | Fit Mara Hale’s carrier, gather the blotting and linen records, check the eight-step stair tally, and file six original transfers in the reconstructed order. |
 | The Cut Frames | Read the uncut strip under transmitted light and clear the Signal Test. In the Return Circuit, three shared lamps control the rolling shutter. The starting reading selects one of four relay combinations. |
 | The Splice Room | Trim the test frame, match the whole proof, and send the corrected record to the street register or the sealed evidence sleeve. |
 | The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, and either align the public plate or authenticate the sealed impression. The two receipts reveal different parts of Mara Hale’s instructions. |
@@ -36,9 +37,10 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 
 - [x] Give the inspector a second, contradictory delivery to verify against the two intact gates. Reuse the porch and the original route card.
 - [x] Add a timed sequence of changed reference frames with a paper trail players can cross-check in the rooms. The exposure order varies by save and each reading stays available on demand.
-- [ ] Use the West and Archive tools for a longer follow-up about the operator’s route. Let the player recover the order of the original print transfers from several physical sources.
+- [x] Use the West and Archive tools to recover the operator’s six original transfers. Three sets of measurements and witness notes vary the route.
 - [x] Add the Return Circuit as a second projection chamber. Verify the shutter and saved exit under keyboard and touch.
 - [x] Extend the office dispatch into a final playable return to the porch, with a different last clue for each destination.
+- [ ] Develop Mara’s unsent report into an investigation across the restored room, Study, and original office recordings. Give the inspector evidence to reconstruct why the office lost the address before committing the reel.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording

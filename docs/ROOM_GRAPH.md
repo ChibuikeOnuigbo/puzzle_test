@@ -52,6 +52,8 @@ flowchart LR
 
 During the Dining Archive sequence, the Staff door, stairs and Linen Room form an intact route between the archive and Back Landing. The bedroom remains absent until the tracing tray identifies its file and the player knocks through the wallpaper.
 
+The restored bedroom opens the Transfer Book investigation on new Full Survey runs. Revisit the West Bedroom from the Back Landing. The bathroom washstand, Linen Room shelf, and Service Passage tally supply the clues for the book on the restored dining sideboard. Its dispatch clears the Projection Booth latch once the basement has power.
+
 After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags and the delivered envelope are on the porch.
 
 ## Cross-room deductions

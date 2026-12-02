@@ -48,11 +48,13 @@ const Survey = (() => {
     west: [["portraitSorted", "Resolve the three witness plates in the Front Bedroom."],
       ["vacancyRegister", "Correct the Vacancy Register in the West Bedroom."]],
     cut: [["annexProof", "Recover the uncropped contact strip from the Negative Vault."],
+      ["operator-order", "Reconstruct Mara Hale’s route and file the stamp order in the transfer book."],
       ["signalRunComplete", "Tune both relays and reach the exit lamp in the Signal Test."],
       ["signalReturnComplete", "Light all three lamps and cross the shutter in the Return Circuit."]],
   };
   const outstanding = file => (needs[file.id] || []).filter(([flag]) => !State.flag(flag)
     && !(flag === "referenceReplayComplete" && !ReferenceReplay.pending())
+    && !(flag === "operator-order" && !OperatorTrail.pending())
     && !(flag === "signalReturnComplete" && State.flag("finalOpen")));
   const missing = file => file.sources.filter(source => !seen(source));
   const done = file => file.cases.every((_, i) => filed(file, i)) && !outstanding(file).length;

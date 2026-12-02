@@ -169,7 +169,7 @@ const Bedrooms = (() => {
     },
     westbedroom: {
       roomreturn() { Rooms.goto("gallery"); },
-      surveyfolio() { Survey.work("folio"); },
+      surveyfolio() { if (!OperatorTrail.openWest()) Survey.work("folio"); },
       bed() { Dialogue.say("A double bed with a narrow fold down the middle. The mattress has never taken anyone's shape."); },
       roomwindow() {
         Dialogue.say("Same wall, same stand of trees. From this end of the house the path bends the other way.");

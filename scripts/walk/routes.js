@@ -294,6 +294,105 @@ async function archive(page, hit, shot) {
   await next(work);
 }
 
+function permute(options) {
+  if (!options.length) return [[]];
+  return options.flatMap(option => permute(options.filter(value => value !== option)).map(rest => [option, ...rest]));
+}
+
+async function transferTrail(page, hit, shot, resume = async () => {}) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  const work = id => page.locator(`[data-operator-work="${id}"]`);
+  const readNote = () => page.locator(".popup-overlay:not(.closing) [data-transfer-relation]").evaluate(note => ({
+    ...note.dataset,
+  }));
+
+  await travel("gogallery", "gallery");
+  await travel("gowest", "westbedroom");
+  await hit(page, "surveyfolio");
+  const fit = work("carrier");
+  const sketch = Number(await fit.locator("[data-board-sketch]").innerText().then(text => text.split(" ")[0]));
+  const full = sketch * 2;
+  const openings = (await fit.locator('select[name="carrier"] option').evaluateAll(options =>
+    options.filter(option => option.value).map(option => Number(option.value)))).sort((a, b) => a - b);
+  const [safe] = openings.filter(width => (width - full) / 2 >= 5);
+  await fit.locator('[name="board"]').fill(String(sketch));
+  await fit.locator('[name="carrier"]').selectOption(String(safe));
+  const seat = fit.getByRole("button", { name: "Seat the board" });
+  await seat.click();
+  assert.match(await fit.getByRole("status").innerText(), /half-scale/);
+  await fit.locator('[name="board"]').fill(String(full));
+  await fit.locator('[name="carrier"]').selectOption(String(openings[0]));
+  await seat.click();
+  assert.match(await fit.getByRole("status").innerText(), /too little clearance/);
+  await fit.locator('[name="carrier"]').selectOption(String(safe));
+  await shot(page, "walk-transfer-carrier");
+  await seat.click();
+  await page.getByRole("heading", { name: "INSIDE THE CARRIER" }).waitFor();
+  await close(page);
+
+  await travel("roomreturn", "gallery");
+  await travel("gbath", "bathroom");
+  await hit(page, "transfer-book");
+  await page.getByRole("heading", { name: "THE BLOTTING STUB" }).waitFor();
+  const bath = await readNote();
+  await shot(page, "walk-transfer-blotter");
+  await close(page);
+  await travel("bback", "gallery");
+  await travel("linenentry", "linenroom");
+  await hit(page, "transfer-book");
+  const linen = await readNote();
+  const rise = Number(await page.locator("[data-step-rise]").getAttribute("data-step-rise"));
+  const tread = Number(await page.locator("[data-step-tread]").getAttribute("data-step-tread"));
+  await shot(page, "walk-transfer-linen");
+  await close(page);
+  await resume("linenroom");
+  await travel("service", "servicepassage");
+  const steps = await page.locator("[data-service-step]").count();
+  assert.equal(steps, 8);
+  await hit(page, "transfer-book");
+  const stairs = work("stair");
+  assert.equal(await stairs.locator("[data-transfer-tread]").count(), steps);
+  await stairs.locator("input[name=climb]").fill(String(steps * rise));
+  const tape = stairs.locator("input[name=tape]");
+  await tape.fill(String(steps * tread));
+  const verify = stairs.getByRole("button", { name: "Verify the tally" });
+  await verify.click();
+  assert.match(await stairs.getByRole("status").innerText(), /both faces/);
+  await tape.fill(String(steps * (rise + tread)));
+  await stairs.getByRole("button", { name: "Trace the tape" }).click();
+  await shot(page, "walk-transfer-stair");
+  await verify.click();
+  await page.getByRole("heading", { name: "THE STAIR TALLY MATCHES" }).waitFor();
+  const staff = await readNote();
+  await close(page);
+
+  await travel("dining", "diningroom");
+  await hit(page, "transfer-book");
+  const book = work("book");
+  await book.getByText("Read the recovered notes", { exact: true }).click();
+  const middles = ["bathroom", "linenroom", "gallery", "servicepassage"];
+  const valid = permute(middles).filter(order => [bath, linen, staff].every(({ left, right, transferRelation }) => {
+    const distance = order.indexOf(right) - order.indexOf(left);
+    return transferRelation === "next" ? distance === 1 : distance > 0;
+  }));
+  assert.equal(valid.length, 1);
+  const order = ["westbedroom", ...valid[0], "diningroom"];
+  const submit = book.getByRole("button", { name: "File the transfer order" });
+  const stamp = name => book.locator(`[data-transfer-stamp="${name}"]`);
+  for (const name of ["westbedroom", ...valid[0].slice().reverse(), "diningroom"]) await stamp(name).click();
+  await submit.click();
+  assert.match(await book.getByRole("status").innerText(), /Check the note from/);
+  await book.getByRole("button", { name: "Clear all stamps" }).click();
+  assert.equal(await book.getByRole("status").textContent(), "");
+  for (const name of order) await stamp(name).click();
+  await shot(page, "walk-transfer-book");
+  await submit.click();
+  await page.getByRole("heading", { name: "THE ORIGINAL DISPATCH" }).waitFor();
+  await shot(page, "walk-transfer-dispatch");
+  await close(page);
+  return { order, width: full, opening: safe, climb: steps * rise, tape: steps * (rise + tread) };
+}
+
 async function cutFrames(page, hit, shot) {
   await hit(page, "projectionentry");
   await room(page, "projection");
@@ -435,4 +534,4 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   return file;
 }
 
-module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, cutFrames, splicer, secondDelivery };
+module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, cutFrames, splicer, secondDelivery };

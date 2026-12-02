@@ -1,5 +1,6 @@
 /* The service route used to carry prints between storeys. */
 const Annex = (() => {
+  const serviceSteps = 8;
   const frames = ["Place", "Name", "Door"];
   const frameOptions = ["Door", "Place", "Name"];
   const frameArt = [
@@ -137,11 +138,13 @@ const Annex = (() => {
   const actions = {
     servicepassage: {
       dining() { travel("diningroom"); },
-      linen() { travel("linenroom", "The stair only climbs eight steps. It brings me up a floor all the same."); },
+      linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
+      "transfer-book"() { OperatorTrail.inspect("servicepassage"); },
       board() { readClue("place", "THE SERVING BOARD", "A slate with four rows of chalk. Someone fitted a fifth row between the edge and the frame. Under it, two notes in the same hand."); },
       trolley() { Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
     linenroom: {
+      "transfer-book"() { OperatorTrail.inspect("linenroom"); },
       service() { travel("servicepassage"); },
       backlanding() { travel("gallery"); },
       cloth() { readClue("door", "THE STITCHED SEAM", "A handsewn label hides inside the fold. Whoever put it there must have known someone would search the seams."); },
@@ -179,6 +182,11 @@ const Annex = (() => {
   };
 
   function openEntrance(room) {
+    if (room === "basement" && OperatorTrail.pending()) {
+      Puzzles.paperPopup("THE REEL CABINET", `<p>The operator left a direction on the latch. <em>Find the dispatch that identifies the original before you touch the cutter.</em></p>
+        <p>${OperatorTrail.objective()}.</p>`);
+      return;
+    }
     if (room !== "basement" || State.flag("basementPower")) {
       const entry = entrances[room];
       travel(entry.dest, entry.arrival);
@@ -197,7 +205,7 @@ const Annex = (() => {
       { diningroom: "STAFF", gallery: "LINEN", basement: "REELS" }[room], entry.color);
     if (room !== "basement") return leaf;
     return leaf + `<circle cx="${entry.x + entry.width - 14}" cy="${entry.y + 55}" r="4"
-      fill="${State.flag("basementPower") ? "#b0c089" : "#5c4c3e"}" stroke="#23221d" stroke-width="2"/>`;
+      fill="${!State.flag("basementPower") ? "#5c4c3e" : OperatorTrail.pending() ? "#c49c60" : "#b0c089"}" stroke="#23221d" stroke-width="2"/>`;
   }
 
   function entranceHotspot(room, hs) {
@@ -244,10 +252,10 @@ const Annex = (() => {
         `${door("dining", 150, 174, 135, 333, "DINING", "#6a4833")}
         <g id="v_linen">
           <path d="M744 505L854 253H993L1020 505Z" fill="#604a38" stroke="#241c18" stroke-width="1"/>
-          ${Array.from({ length: 8 }, (_, i) => {
+          ${Array.from({ length: serviceSteps }, (_, i) => {
             const y = 493 - i * 34;
             const left = 751 + i * 14, right = 1018 - i * 4;
-            return `<path d="M${left} ${y}H${right}v14H${left - 7}Z" fill="${i % 2 ? "#815d42" : "#6b4f3b"}" stroke="#241c18" stroke-width="3"/>`;
+            return `<path data-service-step="" d="M${left} ${y}H${right}v14H${left - 7}Z" fill="${i % 2 ? "#815d42" : "#6b4f3b"}" stroke="#241c18" stroke-width="3"/>`;
           }).join("")}
           <path d="M727 456L834 214h134M992 453l-43-234" fill="none" stroke="#ad8862" stroke-width="5"/>
           <rect x="860" y="192" width="105" height="55" fill="#615043"/>
@@ -267,8 +275,8 @@ const Annex = (() => {
           <path d="M390 539h212" stroke="#795b40" stroke-width="7"/>
           ${[424,467,510,553].map(x => `<ellipse cx="${x}" cy="474" rx="18" ry="5" fill="#c4af91" stroke="#79664e" stroke-width="2"/>`).join("")}
           <ellipse cx="591" cy="474" rx="17" ry="5" fill="#929b94" stroke="#4f5a56" stroke-width="2"/>
-        </g>`,
-        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"]], hs);
+        </g>${OperatorTrail.artwork("servicepassage")}`,
+        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"], ...OperatorTrail.spots("servicepassage")], hs);
     },
     linenroom(hs) {
       return scene({ wall: "#555851", dark: "#2a2c29", side: "#333b37", floor: "#48433a", light: "#d9bd89" },
@@ -292,8 +300,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"]], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom")], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
@@ -399,7 +407,7 @@ const Annex = (() => {
     const blocked = {
       childroom: State.flag("roomDeleted_child") && "door missing",
       basement: !State.flag("basementUnlocked") && "hatch locked",
-      projection: !State.flag("basementPower") && "needs power",
+      projection: OperatorTrail.pending() ? "dispatch pending" : !State.flag("basementPower") && "needs power",
       vault: !State.flag("annexVaultOpen") && "shutter closed",
       westbedroom: !State.flag("portraitSorted") && "door repeats",
     };
@@ -436,5 +444,5 @@ const Annex = (() => {
   }
 
   return { actions, rooms, entranceArt, entranceHotspot, openEntrance, visit, floorPlan, journal, ending,
-    negatives: film, filmArt, recoverContact };
+    negatives: film, filmArt, recoverContact, serviceSteps };
 })();
