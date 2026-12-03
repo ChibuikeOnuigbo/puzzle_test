@@ -161,6 +161,7 @@ body.touch .hand-action kbd{display:none}
   .pocket{width:calc(45px * var(--stage-ui))}
   #hand-slot{width:calc(90px * var(--stage-ui))}
   #hand-slot svg{display:none}
+  .hand-tool-name{font-size:.84em}
 }
 
 .inv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

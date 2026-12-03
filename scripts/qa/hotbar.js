@@ -162,6 +162,7 @@ async function phone(browser) {
     assert.equal(await page.evaluate(() => Flashlight.reading().on), true);
     assert.equal(await page.locator("[data-flashlight-reading]").isVisible(), true);
     assert.equal(await page.locator("#hand-slot .hand-tool-name").innerText(), "Flashlight");
+    assert.equal(await page.locator("#hand-slot .hand-tool-name").evaluate(el => el.scrollWidth <= el.clientWidth), true);
     assert.equal(await page.locator("#hand-slot kbd").isVisible(), false);
     const rowFits = async () => {
       const row = await page.locator("#hud-bottom").boundingBox();
