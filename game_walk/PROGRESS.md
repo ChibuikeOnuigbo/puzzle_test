@@ -14,9 +14,9 @@
 
 ## Recorded result
 
-The ten public-register clips total **8 minutes 15.605 seconds** at normal speed. The ending receipt logged **8 minutes 5.866 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The full recording falls **2 hours 51 minutes 44.395 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The ten public-register clips total **7 minutes 42.403 seconds** at normal speed. The ending receipt logged **7 minutes 32.679 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The full recording falls **2 hours 52 minutes 17.597 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
-The **34.467-second** alternate clip starts at the saved dispatch choice in the Splice Room. It authenticates the sleeve, visits the Dining Room, and files all five closing checks by latching the window archive drawer. Its duration is measured independently of the public run. [Alternate clip](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)
+The **33.667-second** alternate clip starts at the saved dispatch choice in the Splice Room. It authenticates the sleeve, visits the Dining Room, and files all five closing checks by latching the window archive drawer. Its duration is measured independently of the public run. [Alternate clip](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)
 
 ## Playable workstations
 
@@ -54,6 +54,7 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [x] Put the public plate scale and carriage on the porch, and refresh room-specific guidance as each room appears.
 - [x] Move shutter and relay timing to the Projection Booth’s room controls.
 - [x] Test the six equipment slots, optional backpack, flashlight battery, and mouse aiming in the projection circuits.
+- [x] Light the corridor turns and the opening under the Return Circuit shutter. Verify that both faults show a visible windup at attack distance.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording

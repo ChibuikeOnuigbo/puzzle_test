@@ -39,17 +39,19 @@ async function main() {
 
     await page.evaluate(() => {
       const route = PROJECTION_PLANS.return;
-      route.start = { x: 11.5, y: 3.7, angle: -Math.PI / 2 };
+      route.start = { x: 11.5, y: 4.35, angle: -Math.PI / 2 };
       route.initialLamps = [7];
       route.faults = [];
       ProjectionRun.open("return");
-      const sample = y => {
+      const sample = (y, x = 126, width = 104) => {
         const canvas = document.querySelector(".signal-run canvas");
-        const pixels = canvas.getContext("2d").getImageData(126, y, 104, 1).data;
+        const pixels = canvas.getContext("2d").getImageData(x, y, width, 1).data;
         return Array.from(pixels);
       };
       const run = document.querySelector(".signal-run");
-      window.readShutter = () => ({ closedTop: sample(56), gap: sample(160), raised: run.signalSnapshot().shutter });
+      window.readShutter = () => ({
+        closedTop: sample(56), gap: sample(182), jamb: sample(83, 100, 1), raised: run.signalSnapshot().shutter,
+      });
     });
     const canvas = page.locator(".signal-run canvas");
     await canvas.waitFor();
@@ -69,8 +71,43 @@ async function main() {
     const difference = (a, b) => a.reduce((sum, channel, i) => sum + Math.abs(channel - b[i]), 0);
     assert.ok(difference(partial.gap, open.gap) < difference(partial.gap, closed.gap) * .4);
     assert.ok(difference(partial.closedTop, closed.closedTop) < difference(partial.closedTop, open.closedTop) * .4);
+    for (const { jamb: [red, , blue] } of [closed, partial, open]) {
+      assert.ok(red - blue > 18, "The copper shutter guide remains in place as the opening rises");
+    }
+    console.log("PASS the raised edge reveals the passage while its fixed metal guides remain visible.");
+
+    for (const kind of ["crawler", "wraith"]) {
+      await page.keyboard.press("Escape");
+      await canvas.waitFor({ state: "hidden" });
+      await page.evaluate(kind => {
+        const route = PROJECTION_PLANS.signal;
+        route.start = { x: 3.45, y: 5.49, angle: 0 };
+        route.faults = [{ kind, integrity: 2, chance: 1, positions: [[4.14, 5.49]] }];
+        ProjectionRun.open();
+        window.readThreat = () => {
+          const run = document.querySelector(".signal-run");
+          const view = run.querySelector("canvas");
+          const rgba = view.getContext("2d").getImageData(63, 5, 258, 161).data;
+          let warm = 0;
+          for (let i = 0; i < rgba.length; i += 4) {
+            if (rgba[i] > 136 && rgba[i] - rgba[i + 1] > 34 && rgba[i + 1] - rgba[i + 2] > 14) warm++;
+          }
+          return { warm, prep: run.signalSnapshot().enemies[0].prep };
+        };
+      }, kind);
+      await canvas.waitFor();
+      await canvas.screenshot({ path: `${output}/${kind}-waiting.png` });
+      const quiet = await page.evaluate(() => window.readThreat());
+      await canvas.press("e");
+      const threat = await page.waitForFunction(warm => {
+        const snapshot = window.readThreat();
+        return snapshot.prep > 0 && snapshot.warm > warm + 100 && snapshot;
+      }, quiet.warm);
+      assert.ok((await threat.jsonValue()).warm > quiet.warm + 100);
+      await canvas.screenshot({ path: `${output}/${kind}-strike.png` });
+      console.log(`PASS the ${kind} strike is visible on the creature at its actual attack distance.`);
+    }
     assert.deepEqual(errors, []);
-    console.log("PASS the raised edge reveals the room below the slats before the upper part clears.");
   } finally {
     await browser.close();
   }

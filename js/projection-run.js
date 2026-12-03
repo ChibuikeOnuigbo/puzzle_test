@@ -1,7 +1,7 @@
 
 /* The booth's 2.5D exposures. World units are one floor tile. */
 const ProjectionRun = (() => {
-  const W = 384, H = 216, center = H / 2, eye = .59;
+  const W = 384, H = 216, center = H / 2, eye = .59, wallHeight = 1.14;
   const wideLens = .72, aimLens = .52, pulseDrop = .045, pulseRange = 7;
   const floorSteps = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const faultMotion = {
@@ -45,6 +45,7 @@ const ProjectionRun = (() => {
     const ix = Math.abs(1 / dx), iy = Math.abs(1 / dy);
     let nextX = (sx < 0 ? x - tx : tx + 1 - x) * ix;
     let nextY = (sy < 0 ? y - ty : ty + 1 - y) * iy;
+    let opening;
     if (!Number.isFinite(nextX)) nextX = Infinity;
     if (!Number.isFinite(nextY)) nextY = Infinity;
     while (true) {
@@ -53,9 +54,12 @@ const ProjectionRun = (() => {
       if (side === 0) { tx += sx; nextX += ix; }
       else { ty += sy; nextY += iy; }
       const tile = plan[ty]?.[tx];
-      if (!isFloor(tile, shutterOpen)) {
+      const floor = isFloor(tile, shutterOpen);
+      if (!floor || tile === "+") {
         const along = side === 0 ? y + depth * dy : x + depth * dx;
-        return { depth, side, u: along - Math.floor(along), tx, ty, tile, flip: side === 0 ? sx < 0 : sy > 0 };
+        const u = along - Math.floor(along);
+        if (!floor) return { depth, side, u, tx, ty, tile, opening, flip: side === 0 ? sx < 0 : sy > 0 };
+        opening ??= { depth, side, u };
       }
     }
   }
@@ -341,19 +345,19 @@ const ProjectionRun = (() => {
     return result;
   }
 
-  function bakeLights(plan, lamps) {
+  function bakeLights(plan, lamps, shutterOpen = false) {
     const resolution = 8;
     const width = plan[0].length * resolution;
     const height = plan.length * resolution;
     const values = new Float32Array(width * height);
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        if (plan[Math.floor(y / resolution)][Math.floor(x / resolution)] !== ".") continue;
+        if (!isFloor(plan[Math.floor(y / resolution)][Math.floor(x / resolution)], shutterOpen)) continue;
         const wx = (x + .5) / resolution, wy = (y + .5) / resolution;
         let strength = 0;
         for (const [lx, ly] of lamps) {
           const dx = lx - wx, dy = ly - wy, d = Math.hypot(dx, dy);
-          if (d > 2.6 || (d > .01 && ray(wx, wy, dx / d, dy / d, plan).depth < d)) continue;
+          if (d > 2.6 || (d > .01 && ray(wx, wy, dx / d, dy / d, plan, shutterOpen).depth < d)) continue;
           strength = Math.max(strength, (2.6 - d) * .155);
         }
         values[y * width + x] = Math.round(strength * 32) / 32;
@@ -365,7 +369,8 @@ const ProjectionRun = (() => {
 
   function makePainter(ctx, { plan, relays, exit, fixtures, palette, lights: lamps, shutter }) {
     const tex = palette.map((colors, i) => texture(i, colors));
-    const pool = bakeLights(plan, lamps);
+    const roomLight = bakeLights(plan, lamps);
+    const passageLight = shutter ? bakeLights(plan, lamps, true) : roomLight;
     const base = ctx.createImageData(W, H);
     const rgba = base.data;
     const z = new Float32Array(W);
@@ -391,13 +396,14 @@ const ProjectionRun = (() => {
       const focal = W / (2 * lens);
       const clear = ready(s);
       const shutterOpen = s.shutter === 1;
+      const pool = s.shutter > 0 ? passageLight : roomLight;
       const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
       const lx = -dy * lens, ly = dx * lens;
       const flash = reduced ? 0 : s.pulseFor * 2.6;
       // Paired floor and ceiling rays share a vanishing line.
       for (let y = 0; y < H; y++) {
         const floor = y >= center;
-        const depth = focal * (floor ? eye : 1.14 - eye) / (Math.abs(y - center + .5));
+        const depth = focal * (floor ? eye : wallHeight - eye) / Math.abs(y - center + .5);
         const strideX = 2 * lx * depth / W, strideY = 2 * ly * depth / W;
         let xw = player.x + (dx - lx) * depth, yw = player.y + (dy - ly) * depth;
         const light = .50 / (1 + depth * .47);
@@ -409,39 +415,68 @@ const ProjectionRun = (() => {
         }
       }
 
+      function faceLight(x, hit, rx, ry, distance) {
+        // Wall cells themselves have no light samples. Read from the facing floor tile.
+        const face = Math.max(0, hit.depth - .022);
+        const local = pool(player.x + rx * face, player.y + ry * face) / (1 + distance * .22);
+        return ((hit.side ? .69 : .88) / (1 + distance * .53) + local + flash * beam[x]) * vignette[x];
+      }
+
       function wallColumn(x, hit, rx, ry) {
         const distance = Math.max(.07, hit.depth);
         const tile = (hit.tx * 3 + hit.ty * 7) % 9;
         const surface = tex[tile < 2 ? 2 : tile < 4 ? 1 : 0];
         const bottom = center + eye * focal / distance;
-        const top = center - (1.14 - eye) * focal / distance;
-        // Sample the lit side of the impact plane. The wall cells themselves have no illumination samples.
-        const face = Math.max(0, hit.depth - .022);
-        const local = pool(player.x + rx * face, player.y + ry * face) / (1 + distance * .22);
-        const light = ((hit.side ? .69 : .88) / (1 + distance * .53) + local + flash * beam[x]) * vignette[x];
+        const top = center - (wallHeight - eye) * focal / distance;
+        const light = faceLight(x, hit, rx, ry, distance);
         const u = clamp(Math.floor((hit.flip ? 1 - hit.u : hit.u) * 64), 0, 63);
         const plate = u > 16 && u < 47 && fixtures.has(hit.tx + "," + hit.ty);
-        const gate = hit.tile === "+";
-        const edge = gate ? bottom - (bottom - top) * s.shutter : bottom;
-        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, edge); y++) {
+        const corner = Math.min(hit.u, 1 - hit.u);
+        const end = hit.u < .5 ? -1 : 1;
+        const endX = hit.tx + (hit.side ? end : 0), endY = hit.ty + (hit.side ? 0 : end);
+        const turned = corner < .057 && isFloor(plan[endY]?.[endX], shutterOpen);
+        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, bottom); y++) {
           const v = clamp(Math.floor((y - top) / (bottom - top) * 64), 0, 63);
           const index = (y * W + x) * 4;
-          if (gate) {
-            // The slats wind toward the lintel while the safety catch holds.
-            const slat = (v + Math.floor(s.shutter * 64)) % 8;
-            const track = u < 5 || u > 58;
-            pixel(index, shutterMetal, track ? 6 : slat === 1 ? 3 : 0,
-              light * (slat === 0 && !track ? .46 : 1.03));
-          } else if (plate && v > 11 && v < 21) {
+          if (plate && v > 11 && v < 21) {
             const inset = u > 20 && u < 43 && v > 13 && v < 19;
             const bar = inset && (u < 24 || u > 39 || v === 15 || v === 17);
             pixel(index, enamel, bar ? 6 : inset ? 3 : 0, light * (bar ? 1.55 : .99));
           } else {
             const trim = v > 54 ? .70 : v < 5 ? .74 : v === 53 ? 1.18 : 1;
-            pixel(index, surface, (v * 64 + u) * 3, light * trim);
+            // An exposed stone corner catches light where a passage turns away.
+            const bevel = turned && v > 5 && v < 54 ? (corner < .019 ? 1.63 : 1.16) : 1;
+            pixel(index, surface, (v * 64 + u) * 3, light * trim * bevel);
           }
         }
-        return edge;
+      }
+
+      function gateColumn(x, opening, rx, ry) {
+        const distance = Math.max(.07, opening.depth);
+        const height = wallHeight * focal / distance;
+        const top = center - (wallHeight - eye) * focal / distance;
+        const light = faceLight(x, opening, rx, ry, distance);
+        const jamb = Math.min(opening.u, 1 - opening.u);
+        const rail = jamb < .067;
+        const lowerSlat = 1 - s.shutter;
+        const edge = top + height * (rail ? 1 : Math.max(.082, lowerSlat));
+        const stop = clamp(Math.ceil(edge), 0, H);
+        // The raised slats roll behind the fixed lintel and the side guides remain in place.
+        for (let y = Math.max(0, Math.ceil(top)); y < stop; y++) {
+          const v = (y - top) / height;
+          const slat = Math.floor((v + s.shutter) * 64) % 8;
+          let color = slat === 1 ? 3 : 0;
+          let shade = slat === 0 ? .46 : 1.03;
+          if (rail || v < .082) {
+            color = jamb < .018 || (v > .067 && v < .082) ? 3 : 6;
+            shade = rail && jamb > .047 ? .58 : 1.12;
+          } else if (lowerSlat - v < .02) {
+            color = 3;
+          }
+          pixel((y * W + x) * 4, shutterMetal, color, light * shade);
+        }
+        gateDepth[x] = opening.depth;
+        gateEdge[x] = rail ? H : stop;
       }
 
       for (let x = 0; x < W; x++) {
@@ -449,17 +484,12 @@ const ProjectionRun = (() => {
         const rx = dx + lx * k, ry = dy + ly * k;
         const hit = ray(player.x, player.y, rx, ry, plan, shutterOpen);
         gateDepth[x] = Infinity;
-        if (hit.tile === "+" && s.shutter > 0) {
-          // Paint the visible passage first, then hang the slats over its upper opening.
-          const beyond = ray(player.x, player.y, rx, ry, plan, true);
-          wallColumn(x, beyond, rx, ry);
-          z[x] = Math.max(.07, beyond.depth);
-          gateDepth[x] = hit.depth;
-          gateEdge[x] = clamp(Math.ceil(wallColumn(x, hit, rx, ry)), 0, H);
-        } else {
-          wallColumn(x, hit, rx, ry);
-          z[x] = Math.max(.07, hit.depth);
-        }
+        const lowered = hit.tile === "+";
+        const behind = lowered && s.shutter > 0 ? ray(player.x, player.y, rx, ry, plan, true) : hit;
+        if (behind.tile !== "+") wallColumn(x, behind, rx, ry);
+        z[x] = Math.max(.07, behind.depth);
+        const opening = lowered ? hit : hit.opening;
+        if (opening) gateColumn(x, opening, rx, ry);
       }
       ctx.putImageData(base, 0, 0);
 
@@ -488,10 +518,11 @@ const ProjectionRun = (() => {
         if (target.type === "impact") impactMark(ctx, target, x, y - target.height * focal / depth, reduced);
         else if (target.type) indicator(ctx, target, x, y, scale);
         else {
-          if (target.prep > 0) warning(ctx, target, x, y, scale);
+          const strike = target.prep > 0;
           CreatureArt.canvas(ctx, target.kind, x, y, scale, {
             phase: reduced ? 0 : target.phase, hit: target.hit / .2, down: reduced && target.down ? .94 : target.down,
-            lunge: target.prep ? 1 - target.prep / .41 : 0,
+            lunge: strike ? reduced ? .64 : 1 - target.prep / .41 : 0,
+            strike, light: Math.min(1, .59 + .36 / (1 + depth * .55) + pool(target.x, target.y) * .38),
           });
         }
         ctx.restore();
@@ -521,21 +552,6 @@ const ProjectionRun = (() => {
       ctx.moveTo(x + dx * 2, y + dy * 2);
       ctx.lineTo(x + dx * reach, y + dy * reach);
     }
-    ctx.stroke();
-  }
-
-  function warning(ctx, enemy, x, y, scale) {
-    const span = (enemy.kind === "crawler" ? 62 : 42) * scale;
-    ctx.strokeStyle = "#cfa67e";
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    const rise = Math.max(2, 7 * scale);
-    ctx.moveTo(x - span, y - rise);
-    ctx.lineTo(x - span, y);
-    ctx.lineTo(x - span + Math.min(span * .4, 10), y);
-    ctx.moveTo(x + span, y - rise);
-    ctx.lineTo(x + span, y);
-    ctx.lineTo(x + span - Math.min(span * .4, 10), y);
     ctx.stroke();
   }
 
