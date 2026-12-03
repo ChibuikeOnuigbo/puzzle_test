@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
-  "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery"];
+  "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {

@@ -543,7 +543,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   return { across, down, reel: matches[0], beats };
 }
 
-async function splicer(page, hit, shot) {
+async function splicer(page, hit, shot, beforeDispatch) {
   await page.locator('[data-survey-file="splice"]').waitFor();
   await close(page);
   const rig = page.locator("#v_splice-rig");
@@ -562,11 +562,16 @@ async function splicer(page, hit, shot) {
   await shot(page, "walk-whole-print");
   await hit(page, "splice-run");
   assert.equal(await rig.getAttribute("data-splice-phase"), "filed");
+  await beforeDispatch?.();
   await hit(page, "bed");
+  await sealDispatch(page, shot, "register");
+}
+
+async function sealDispatch(page, shot, destination) {
   const work = bench(page, "splicer");
   await work.locator('[name="origin"]').selectOption("Porch");
   await work.locator('[name="address"]').fill("17");
-  await work.locator('[data-destination="register"]').click();
+  await work.locator(`[data-destination="${destination}"]`).click();
   await shot(page, "walk-sealed-dispatch");
   await work.locator("[data-seal-dispatch]").click();
   await next(work);
@@ -575,6 +580,7 @@ async function splicer(page, hit, shot) {
 async function secondDelivery(page, hit, shot, destination = "register") {
   await hit(page, "returnbasement");
   await room(page, "basement");
+  assert.match(await page.locator("#objective-text").innerText(), /Review CAM 05/);
   await hit(page, "mon5");
   const feed = page.locator(".return-replay");
   const streetPlate = feed.locator('[id$="-v_numplate"] text');
@@ -599,6 +605,7 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   await room(page, "hallway");
   await hit(page, "leave");
   await room(page, "porch");
+  assert.match(await page.locator("#objective-text").innerText(), /survey tag at gate 16/);
   await shot(page, "walk-return-porch");
   for (const [gate, width] of [[16, 480], [18, 510]]) {
     await hit(page, "returngate" + gate);
@@ -616,15 +623,24 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   await shot(page, "walk-return-docket");
   await docket.locator("[data-verify-delivery]").click();
 
-  const proof = page.locator(`[data-return-work="${destination}"]`);
   if (destination === "register") {
-    await proof.locator("[data-verify-plate]").click();
-    assert.match(await proof.locator(".work-response").innerText(), /overall length/);
-    await proof.locator('[name="print-scale"]').selectOption("150");
-    await setRange(proof, "carrier", -30);
+    const carrier = page.locator("#v_street-carrier");
+    await carrier.waitFor();
+    await hit(page, "carrier-guide");
+    assert.match(await page.locator(".popup-body").last().innerText(), /98 mm/);
+    await close(page);
+    await hit(page, "carrier-pin");
+    assert.equal(await page.evaluate(() => ReturnDelivery.progress()), 2);
+    await hit(page, "carrier-scale");
+    assert.equal(await carrier.getAttribute("data-scale"), "150");
+    await hit(page, "carrier-pin");
+    assert.equal(await page.evaluate(() => ReturnDelivery.progress()), 2);
+    for (let i = 0; i < 3; i++) await hit(page, "carrier-west");
+    assert.equal(await carrier.getAttribute("data-shift"), "-30");
     await shot(page, "walk-return-proof");
-    await proof.locator("[data-verify-plate]").click();
+    await hit(page, "carrier-pin");
   } else {
+    const proof = page.locator('[data-return-work="sleeve"]');
     await proof.locator('[data-return-seal="1"]').click();
     await proof.locator("[data-return-flip]").click();
     await proof.locator("[data-verify-sleeve]").click();
@@ -634,11 +650,51 @@ async function secondDelivery(page, hit, shot, destination = "register") {
     await shot(page, "walk-return-sleeve");
     await proof.locator("[data-verify-sleeve]").click();
   }
-  const file = page.getByRole("button", { name: destination === "register" ? "File the public receipt" : "Return the sealed sleeve" });
+  const file = page.getByRole("button", { name: destination === "register" ? "File the public receipt" : "Take the sealed sleeve" });
   await file.waitFor();
   assert.match(await page.locator(".popup-body").last().innerText(), /Mara Hale/);
   await shot(page, "walk-return-receipt");
   return file;
 }
 
-module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, secondDelivery };
+async function finishCustody(page, hit, shot, take, afterSeating) {
+  const card = page.locator(".popup-overlay:not(.closing) .popup-body").last();
+  const width = Number(await card.locator("[data-custody-width]").getAttribute("data-custody-width"));
+  const pins = (await card.locator("[data-custody-pins]").getAttribute("data-custody-pins")).split(",").map(Number);
+  const windowSide = pins.map(pin => width - pin).reverse().join(",");
+  await take.click();
+  assert.match(await page.locator("#objective-text").innerText(), /Dining Room/);
+  for (const [id, name] of [["door", "hallway"], ["gokitchen", "kitchen"], ["godining", "diningroom"]]) {
+    const arrow = page.locator(`.nav-arrow[data-hs="${id}"]:not([hidden])`);
+    if (await arrow.count()) await arrow.click();
+    else await hit(page, id);
+    await room(page, name);
+  }
+  await hit(page, "custody-index");
+  const rails = await card.locator("[data-custody-option]").evaluateAll(rows => rows.map(row => ({
+    name: row.dataset.custodyOption, pins: row.dataset.custodyPins,
+  })));
+  const matches = rails.filter(rail => rail.pins === windowSide);
+  assert.equal(matches.length, 1);
+  await shot(page, "walk-custody-index");
+  await close(page);
+
+  const drawer = page.locator("#v_custody-drawer");
+  for (let i = 0; i < rails.length && await drawer.getAttribute("data-custody-rail") !== matches[0].name; i++) {
+    await hit(page, "custody-rail");
+  }
+  assert.equal(await drawer.getAttribute("data-custody-rail"), matches[0].name);
+  await hit(page, "custody-test");
+  assert.equal(await drawer.getAttribute("data-custody-phase"), "open");
+  await hit(page, "custody-turn");
+  assert.equal(await drawer.getAttribute("data-custody-facing"), "window");
+  await hit(page, "custody-test");
+  assert.equal(await drawer.getAttribute("data-custody-phase"), "seated");
+  assert.equal(await page.evaluate(() => ReturnDelivery.progress()), 4);
+  await shot(page, "walk-custody-seated");
+  await afterSeating?.();
+  await hit(page, "custody-close");
+  await page.locator('#ending[data-ending="remember"]').waitFor();
+}
+
+module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

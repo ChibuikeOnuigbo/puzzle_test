@@ -18,7 +18,7 @@ const ReturnDelivery = (() => {
       title: "The sealed evidence sleeve",
       result: "Mara Hale’s name is pressed on the inside of the seal. Her custody note sends the original to the window archive. The address will travel with that proof, inside the sleeve.",
       receipt: "Mara Hale’s custody note reached the window archive with the original impression.",
-      file: "Return the sealed sleeve",
+      file: "Take the sealed sleeve",
     },
   };
   const destination = () => State.flag("dispatchDestination");
@@ -29,7 +29,9 @@ const ReturnDelivery = (() => {
   };
   const marked = () => State.flag("returnFrameFiled") === true;
   const corrected = () => State.flag("returnDocketFiled") === true;
-  const progress = () => Number(marked()) + Number(corrected()) + Number(!!accepted());
+  const progress = () => Number(marked()) + Number(corrected()) + Number(!!accepted())
+    + Number(WindowCustody.seated()) + Number(WindowCustody.filed());
+  const target = () => destination() === "sleeve" && (active() || WindowCustody.filed()) ? 5 : 3;
   const missingGates = () => Object.keys(gates).filter(number => !State.flag(gates[number].flag));
 
   function start() {
@@ -52,6 +54,8 @@ const ReturnDelivery = (() => {
 
   function objective() {
     if (!active()) return null;
+    const custody = WindowCustody.lead();
+    if (custody) return custody;
     const room = State.get().room;
     if (room === "memory") return "Take the open steel door back to the basement";
     if (room === "basement") return marked() ? "Climb the hatch and return to the porch" : "Review CAM 05 on the low monitor";
@@ -59,18 +63,20 @@ const ReturnDelivery = (() => {
     if (!marked()) return "Check the street recording on the basement’s low monitor";
     const [gate] = missingGates();
     if (gate) return `Read the survey tag at gate ${gate}`;
-    if (accepted()) return "Return the verified delivery at the doormat";
+    if (accepted()) return destination() === "sleeve" ? "Take the verified sleeve from the doormat" : "File the public receipt at the doormat";
+    if (StreetCarrier.active()) return "Align and pin the street plate on the porch carrier";
     return corrected() ? "Check the dispatch proof at the doormat" : "Compare the new delivery with both gate tags at the doormat";
   }
 
   function journal() {
     if (!active()) return "";
     return `<section class="investigation-journal"><h3>The second delivery</h3>
-      <p>${progress()} of 3 closing checks filed</p>
+      <p>${progress()} of ${target()} closing checks filed</p>
       ${marked() ? "<p>CAM 05 showed a copied 18 at 6:51 PM. The original plate read 17 when the envelope arrived at 6:52.</p>" : ""}
       ${Object.entries(gates).filter(([, gate]) => State.flag(gate.flag)).map(([id, gate]) =>
         `<p>Gate ${id} · ${gate.width} cm from the ${gate.end} end post. Three punch groups read ${gate.punches.join(" / ")}.</p>`).join("")}
       ${corrected() ? `<p>The two inside posts read ${westGate} cm and ${eastInner} cm from the west end. The delivery belongs to the gap between them.</p>` : ""}
+      ${WindowCustody.journal()}
     </section>`;
   }
 
@@ -165,12 +171,12 @@ const ReturnDelivery = (() => {
       <text x="0" y="-58" text-anchor="middle" fill="#eed6a5" font-family="Georgia" font-size="19">${id}</text>
     </g>`;
     return `${tag(16, 241, -3)}${tag(18, 1048, 3)}
-      <g id="v_secondpacket" transform="rotate(-9 650 562)">
+      ${camera || !WindowCustody.carried() ? `<g id="v_secondpacket" transform="${!camera && registerReady() ? "translate(145 -27) " : ""}rotate(-9 650 562)">
         <path d="M612 552h80l9 23h-93Z" fill="#171917" opacity=".59"/>
         <path d="M610 547h79l7 24h-90Z" fill="#cfb48b" stroke="#6f5b47" stroke-width="1.6"/>
         <path d="M610 548l40 14 39-14" fill="none" stroke="#9d815f"/>
         <circle cx="651" cy="562" r="4.2" fill="${!camera && corrected() ? "#52745a" : "#955247"}"/>
-      </g>`;
+      </g>` : ""}`;
   }
 
   function inspectGate(number) {
@@ -269,7 +275,7 @@ const ReturnDelivery = (() => {
           Game.refreshHUD();
           AudioM.discover();
           close();
-          openCard();
+          if (destination() !== "register") openCard();
         });
         draw();
       });
@@ -280,43 +286,19 @@ const ReturnDelivery = (() => {
     State.setCheckpoint("Verified the final dispatch · " + dispatches[kind].title.toLowerCase());
     AudioM.discover();
     Game.refreshHUD();
-    close();
+    close?.();
+    if (kind === "register") Rooms.render();
     openCard();
   }
 
+  const registerReady = () => active() && destination() === "register" && marked() && corrected() && !accepted() && !missingGates().length;
+
+  function fileCarrier(close) {
+    if (State.get().room === "porch" && registerReady() && StreetCarrier.aligned()) fileProof("register", close);
+  }
+
   function publicPlate() {
-    const film = 98, offset = 30;
-    openBench(dispatches.register.title, "register",
-      `Fit the ${film} mm contact strip over the full ${length.toLocaleString("en-US")} cm street line. The carrier sits ${offset} cm east of the west post. Scale the strip and bring both of its end marks onto the street posts.`,
-      ["Use one unit before calculating the scale.", "1,470 cm is 14,700 mm. The film is 98 mm long.", "Choose 1:150 and move the carrier 30 cm west."],
-      (art, controls, respond, close) => {
-        controls.innerHTML = `<div class="work-inputs two"><label>Print scale<select name="print-scale"><option value="120">1:120</option><option value="150">1:150</option><option value="180">1:180</option></select></label>
-        <label>Carrier shift <output>0 cm</output><input name="carrier" type="range" min="-60" max="60" step="10" value="0"></label></div>
-        <button class="btn primary small" type="button" data-verify-plate>Pin the street plate</button>`;
-        const scale = controls.querySelector("select");
-        const shift = controls.querySelector("input");
-        const printLength = () => film * Number(scale.value) / 10;
-        const firstPin = () => offset + Number(shift.value);
-        function draw() {
-          const start = firstPin(), end = start + printLength();
-          controls.querySelector("output").textContent = shift.value + " cm";
-          art.innerHTML = SurveyDelivery.paper(`<defs><clipPath id="return-paper-edge"><rect x="24" y="61" width="610" height="111"/></clipPath></defs>
-            <g text-anchor="middle" font-family="Georgia" fill="#483827"><text x="330" y="52" font-size="22">Registration proof · property office</text>
-            ${SurveyDelivery.gate(xAt(0), xAt(westGate), 16)}${SurveyDelivery.gate(xAt(eastInner), xAt(length), 18)}
-            <g clip-path="url(#return-paper-edge)"><path d="M${xAt(start)} 72H${xAt(end)}v85H${xAt(start)}Z" fill="#5e7363" fill-opacity=".32" stroke="#445e51" stroke-width="2"/>
-            ${[start, end].map(pin => `<circle cx="${xAt(pin)}" cy="147" r="5" fill="#e8d2a5" stroke="#465e4f" stroke-width="2"/>`).join("")}</g>
-            <path d="M34 146l-6 10h12Zm592 0 6 10h-12Z" fill="#674936"/>
-            <text x="330" y="193" font-size="17">${printLength().toLocaleString("en-US")} cm on the street</text></g>`,
-            `Street plate carrier from ${start} to ${end} centimetres. Original posts from zero to ${length}.`);
-        }
-        controls.addEventListener("input", draw);
-        controls.querySelector("button").addEventListener("click", () => {
-          if (printLength() !== length) return respond("The prints disagree on overall length. Convert the measured street line to millimetres before choosing the scale.", true);
-          if (firstPin() !== 0) return respond("The print is long enough. Bring its left end to the west post to seat both pins.", true);
-          fileProof("register", close);
-        });
-        draw();
-      });
+    openBench(dispatches.register.title, "register", StreetCarrier.instructions(), StreetCarrier.hints, StreetCarrier.closeUp);
   }
 
   function sealedSleeve() {
@@ -366,6 +348,15 @@ const ReturnDelivery = (() => {
     if (!active()) return;
     const proof = accepted();
     if (proof) {
+      if (proof === dispatches.sleeve) {
+        if (WindowCustody.carried()) {
+          Puzzles.paperPopup("MARA’S CUSTODY NOTE", WindowCustody.note());
+        } else {
+          Popups.open({ title: "RETURN RECEIPT", bodyHTML: `<h3>${proof.title}</h3><p>${proof.result}</p>${WindowCustody.note()}`,
+            buttons: [{ label: proof.file, cls: "primary", onClick: WindowCustody.take }] });
+        }
+        return;
+      }
       Popups.open({ title: "RETURN RECEIPT", bodyHTML: `<h3>${proof.title}</h3><p>${proof.result}</p>`,
         buttons: [{ label: proof.file, cls: "primary", onClick: () => Game.ending("remember") }] });
       return;
@@ -380,6 +371,6 @@ const ReturnDelivery = (() => {
     else sealedSleeve();
   }
 
-  return { start, active, objective, journal, streetFeed, porchArt, inspectGate, openCard, progress,
+  return { start, active, objective, journal, streetFeed, porchArt, inspectGate, openCard, progress, target, registerReady, fileCarrier,
     receipt: () => accepted()?.receipt || "" };
 })();

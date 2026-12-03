@@ -730,9 +730,12 @@ const Game = (() => {
         You leave with a red notebook full of blank pages. The inspection office will ask for its proof. On the street there is a gap between gates sixteen and eighteen, wide enough for a house.`;
     } else {
       title = "THE EVENING, KEPT";
-      const street = destination === "sleeve" && delivery
-        ? "At the gate you close the evidence sleeve on the original impression. The porch stays where the survey put it."
-        : "At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.";
+      let street = "At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.";
+      if (destination === "sleeve" && delivery) {
+        street = State.flag("windowCustodyFiled")
+          ? "In the Dining Room you latch the original in the window archive. Later, the porch is still where the survey put it."
+          : "At the gate you close the evidence sleeve on the original impression. The porch stays where the survey put it.";
+      }
       body = `You let the corrected reel play past the splice. The first four stamps hold. At 8:18 the copying head lifts away from the paper.<br><br>
         You take the red notebook back through a hallway that finally keeps its own length. ${street}`;
     }
@@ -765,7 +768,7 @@ const Game = (() => {
       ${ReferenceReplay.checks() ? `<p class="stats">Second-pass checks filed · ${ReferenceReplay.checks()} of 4</p>` : ""}
       ${OperatorTrail.checks() ? `<p class="stats">Transfer checks filed · ${OperatorTrail.checks()} of 5</p>` : ""}
       ${OfficeReport.checks() ? `<p class="stats">Report checks filed · ${OfficeReport.checks()} of 5</p>` : ""}
-      ${delivery ? `<p class="stats">Closing checks filed · ${ReturnDelivery.progress()} of 3</p>` : ""}
+      ${delivery ? `<p class="stats">Closing checks filed · ${ReturnDelivery.progress()} of ${ReturnDelivery.target()}</p>` : ""}
       ${pace}
       <div class="row">
         <button class="btn primary" id="end-again">Play again</button>

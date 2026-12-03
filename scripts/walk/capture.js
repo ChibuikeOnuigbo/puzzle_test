@@ -7,7 +7,6 @@ const path = require("node:path");
 
 const viewport = { width: 1280, height: 800 };
 const fps = 15;
-const destination = path.resolve("game_walk/videos");
 const chapters = [
   ["the-delivery", "The Delivery", "Fit the frontage stops, follow the porch light, and reveal the missing carbon receipt."],
   ["four-in-the-frame", "Four in the Frame", "Weigh the reserve tray, test the tin setting, recover the original demonstration record, and open the Study notebook."],
@@ -18,8 +17,9 @@ const chapters = [
   ["the-cut-frames", "The Cut Frames", "Align the whole contact print on the light box, survive the searching faults, and raise the Return Circuit shutter."],
   ["the-unsent-report", "The Unsent Report", "Read Mara’s letter, align the Study carbon, match the recorded pressure trace, and reproduce the filing error."],
   ["the-splice-room", "The Splice Room", "Mark the cut at the bench, set the gear and crank stop, and dispatch the proof before playing the master reel."],
-  ["the-second-delivery", "The Second Delivery", "Replay the street footage, compare both gate tags, and file the public proof from the porch."],
+  ["the-second-delivery", "The Second Delivery", "Replay the street footage, compare both gate tags, and pin the public plate on the porch carrier."],
 ];
+const sealedChapter = ["sealed-window-archive", "The Window Archive", "Choose the sealed dispatch, verify the raised seal, and latch Mara’s original in the matching archive rail."];
 
 function duration(file) {
   const result = execFileSync(process.env.HOUSE17_FFPROBE || "ffprobe",
@@ -77,9 +77,11 @@ function segment(file, startedAt) {
   return { startedAt, file, advance, close };
 }
 
-async function create(browser) {
+async function create(browser, { storageState, alternate = false } = {}) {
   const scratch = mkdtempSync(path.join(tmpdir(), "house17-walkthrough-"));
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, storageState });
+  const track = alternate ? [sealedChapter] : chapters;
+  const destination = path.resolve(alternate ? "game_walk/alternates" : "game_walk/videos");
   await context.addInitScript(() => {
     window.__WALKTHROUGH__ = true;
     // Record the game's actual master bus before the browser audio device.
@@ -138,11 +140,11 @@ async function create(browser) {
     previous.catch(() => {});
     pending.push(previous);
     newSegment(index, at);
-    console.log("chapter:", chapters[index][1]);
+    console.log("chapter:", track[index][1]);
   }
 
   async function finish(page) {
-    if (segments.length !== chapters.length) throw new Error("The recorded route has missing chapter marks.");
+    if (segments.length !== track.length) throw new Error("The recorded route has missing chapter marks.");
     await recording.send("Page.stopScreencast");
     const stop = Date.now();
     const final = current.close(stop, lastFrame);
@@ -159,12 +161,12 @@ async function create(browser) {
     const audioPath = path.join(scratch, "audio.webm");
     if (receipt.audio) writeFileSync(audioPath, Buffer.from(receipt.audio, "base64"));
     const clips = [];
-    for (const [i, [slug, title, note]] of chapters.entries()) {
+    for (const [i, [slug, title, note]] of track.entries()) {
       const { file, startedAt } = segments[i];
       const length = duration(file);
       const end = segments[i + 1]?.startedAt ?? stop;
       if (Math.abs(length - (end - startedAt) / 1000) > .16) throw new Error("Capture clock drift in " + title);
-      const filename = String(i + 1).padStart(2, "0") + "-" + slug + ".mp4";
+      const filename = (alternate ? "" : String(i + 1).padStart(2, "0") + "-") + slug + ".mp4";
       const readyFile = path.join(scratch, filename);
       const offset = (startedAt - receipt.audioStartedAt) / 1000;
       const audioArgs = !receipt.audio ? [] : [
@@ -180,6 +182,15 @@ async function create(browser) {
     }
     mkdirSync(destination, { recursive: true });
     for (const clip of clips) copyFileSync(path.join(scratch, clip.filename), path.join(destination, clip.filename));
+    rmSync(scratch, { recursive: true, force: true });
+    if (alternate) {
+      const [clip] = clips;
+      writeFileSync(path.join(destination, "timings.json"), JSON.stringify({ ...clip,
+        startsAt: "The Splice Room · pre-dispatch save", closingChecks: receipt.closingChecks,
+        ending: receipt.ending, audio: !!receipt.audio,
+      }, null, 2) + "\n");
+      return clip;
+    }
     const sum = clips.reduce((acc, clip) => acc + clip.seconds, 0);
     const remaining = Math.max(0, 180 * 60 - sum);
     writeFileSync(path.resolve("game_walk/TIMINGS.md"), [
@@ -201,6 +212,8 @@ async function create(browser) {
       "",
       ...clips.map(clip => `- **${clip.title}.** ${clip.note}`),
       "",
+      "The alternate ending starts at the saved dispatch choice in the Splice Room. [Window Archive video](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)",
+      "",
     ].join("\n"));
     writeFileSync(path.resolve("game_walk/timings.json"), JSON.stringify({
       clips, totalSeconds: sum, targetSeconds: 10800, remainingSeconds: remaining,
@@ -210,7 +223,6 @@ async function create(browser) {
       reportChecks: receipt.reportChecks, closingChecks: receipt.closingChecks, ending: receipt.ending, audio: !!receipt.audio,
     }, null, 2) + "\n");
     writeFileSync(path.resolve("game_walk/playlist.js"), "const HOUSE17_VIDEO = " + JSON.stringify({ clips, totalSeconds: sum }, null, 2) + ";\n");
-    rmSync(scratch, { recursive: true, force: true });
     console.log("Measured total:", clock(sum));
   }
 

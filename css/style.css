@@ -204,6 +204,9 @@ body.reduced .hud-btn.glow{animation:none;box-shadow:0 0 14px rgba(232,160,76,.5
 }
 #stage[data-room="hallway"] #dialogue{left:34px;width:746px;transform:none}
 #stage[data-room="kitchen"] #dialogue{top:calc(20px + 54px * var(--stage-ui));bottom:auto;left:263px;width:666px;transform:none}
+@media (orientation:landscape){
+  #stage[data-room="porch"]:has(#v_street-carrier) #dialogue{top:calc(68px * var(--stage-ui));bottom:auto}
+}
 #dialogue p{font-size:calc(22px * var(--stage-ui) * var(--tx));line-height:1.45;color:var(--paper);font-style:italic;flex:1 1 auto;margin:0}
 .dialogue-keycap{
   flex:0 0 auto;

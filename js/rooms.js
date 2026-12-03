@@ -1328,6 +1328,7 @@ const Rooms = (() => {
         </g>` : ""}
         ${archive ? "" : OperatorTrail.artwork("diningroom")}
       </g>
+      ${WindowCustody.art()}
     </g>
     <g id="layer-mid"></g>
     <g id="layer-front"></g>
@@ -1352,6 +1353,7 @@ const Rooms = (() => {
       ${tableHit("smallchair", moved ? 570 : 820, 548, 96, 140, "A small chair with a cushion")}`}
       ${hs("fire", 18, 312, 196, 216, "A fireplace, boarded shut", "v_fire")}
       ${hs("dback", 1210, 140, 70, 420, "Back to the kitchen", "")}
+      ${WindowCustody.hotspots(hs)}
       ${archive ? "" : OperatorTrail.spots("diningroom").map(spot => hs(...spot, "v_transfer-book")).join("")}
     </g>
     </svg>`;
@@ -1744,6 +1746,7 @@ const Rooms = (() => {
   function svgPorch(capture) {
     const hasKey = !capture && State.hasItem("houseKey");
     const returnView = capture ? capture.reading === "second-delivery" : ReturnDelivery.active();
+    const carrier = !capture && StreetCarrier.active();
     const reducedMotion = Settings.get("reducedMotion");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
@@ -2147,6 +2150,7 @@ const Rooms = (() => {
       </g>
       ${typeof Birds !== "undefined" ? Birds.part("front") : ""}
       ${returnView ? ReturnDelivery.porchArt(!!capture) : ""}
+      ${!capture ? StreetCarrier.art() : ""}
       ${reducedMotion ? "" : `
       <!-- wind: streaks so faint they are more felt than seen -->
       <g id="v_wind" pointer-events="none" opacity="0.06">
@@ -2174,9 +2178,11 @@ const Rooms = (() => {
       ${hs("pot0", 340, 496, 70, 70, "A flowerpot in the lamplight", "v_pot0")}
       ${hs("pot1", 424, 490, 70, 76, "A flowerpot in the lamplight", "v_pot1")}
       ${hs("pot2", 846, 492, 70, 74, "A flowerpot in the dark", "v_pot2")}
-      ${hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
+      ${carrier ? hs("mat", 740, 506, 105, 40, "Open the enlarged street proof from the envelope", "v_secondpacket")
+        : hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
       ${returnView && !capture ? hs("returngate16", 157, 506, 166, 125, "Read the gate 16 survey tag", "v_returngate16") +
         hs("returngate18", 964, 506, 166, 125, "Read the gate 18 survey tag", "v_returngate18") : ""}
+      ${!capture ? StreetCarrier.hotspots(hs) : ""}
       ${hs("plight", 450, 244, 64, 126, "The porch light", "v_plight")}
       ${hs("plate", 606, 208, 68, 40, "The number plate", "v_door")}
       ${hs("win", 890, 200, 140, 168, "An upstairs window", "v_win2")}
@@ -4212,6 +4218,7 @@ const Rooms = (() => {
         ];
         Dialogue.say(lines);
       }
+      Game.refreshHUD();
       AudioM.randomCreak();
     });
   }

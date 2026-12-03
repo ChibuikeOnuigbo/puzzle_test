@@ -5,6 +5,7 @@
 ## Deliverables
 
 - [x] Record a continuous Full Survey playthrough from the menu to the ending and split it into chapters.
+- [x] Record the sealed ending from the saved dispatch choice in the Splice Room.
 - [x] Capture the bedroom deletion, hiding under the bed, escape, archive restoration, and both failure and recovery in the pixel encounter.
 - [x] Add trackable field cases that use details in the nineteen existing locations.
 - [x] Record the running time of each clip and sum the clips at normal speed.
@@ -13,11 +14,13 @@
 
 ## Recorded result
 
-The ten walkthrough clips total **443.0125 seconds**, or about **7 minutes 23 seconds**, at normal speed. The ending receipt logged **7 minutes 12.999 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The Cut Frames shows the light box, a dodge, a failed exposure, and a successful retry. The Splice Room shows the cutting head and geared proof. The full video falls **10,356.9875 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The ten public-register clips total **7 minutes 25.684 seconds** at normal speed. The ending receipt logged **7 minutes 15.659 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The full recording falls **2 hours 52 minutes 34.316 seconds** short of three hours. [Measured timings](TIMINGS.md)
+
+The **32.600-second** alternate clip starts at the saved dispatch choice in the Splice Room. It authenticates the sleeve, visits the Dining Room, and files all five closing checks by latching the window archive drawer. Its duration is measured independently of the public run. [Alternate clip](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)
 
 ## Playable workstations
 
-Full Survey uses 21 evidence checks across nine workstations in 19 locations. The demonstration and second pass add four checks each. The transfer book and Mara’s unsent report add five each. Playing the corrected master adds three closing checks on the way back to the porch. New Full Survey runs file the demonstration and second pass before the bedroom changes, the transfer dispatch before entering the booth, and the report before entering the Splice Room. Earlier Full Survey saves can follow these trails before opening the sealed door.
+Full Survey uses 21 evidence checks across nine workstations in 19 locations. The demonstration and second pass add four checks each. The transfer book and Mara’s unsent report add five each. Playing the corrected master adds three checks on the public route or five on the sealed route. New Full Survey runs file the demonstration and second pass before the bedroom changes, the transfer dispatch before entering the booth, and the report before entering the Splice Room. Earlier Full Survey saves can follow these trails before opening the sealed door.
 
 | Chapter | Playable checks |
 | --- | --- |
@@ -30,7 +33,8 @@ Full Survey uses 21 evidence checks across nine workstations in 19 locations. Th
 | The Cut Frames | Set the frame drums, then mount and align the strip on the light box. Faults in the circuits can hear a pulse and search its source. The Return Circuit’s starting lamps select one of four relay combinations. |
 | The Unsent Report | Recover the letter and witness contact, align the Study carbon on two pins, identify the matching office reel by sound or printed strip, and reproduce the filing error. The alignment and pulse sequence vary between visits. |
 | The Splice Room | Move the cutting head in 12- and single-frame steps. Fit the whole print, choose the gear and hand-crank turns, then send the corrected record to the street register or the sealed evidence sleeve. |
-| The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, and either align the public plate or authenticate the sealed impression. The two receipts reveal different parts of Mara Hale’s instructions. |
+| The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, then pin the public plate with the porch carrier or authenticate the sealed impression. |
+| The Window Archive | Carry the verified sleeve to the Dining Room, match its three pins to a rail measured from the opposite edge, and close the archive drawer. |
 
 ## Work toward a verified three-hour first play
 
@@ -46,12 +50,13 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [x] Put the frame selector controls in the Projection Booth and improve both first-person circuits. Verify shutter depth, a completed run after Continue, pulse collision and touch controls.
 - [x] Put the lamp, mount and carriage on the Negative Vault light box, and move trim and proof onto the Splice Room bench.
 - [x] Add a downloadable timing receipt with chapter splits, hints and check counts. Save foreground time when the tab is hidden or the page is left.
-- [ ] Give the sealed delivery a physical custody drawer in the Dining Room so Mara’s original reaches the window archive through a player action.
+- [x] Give the sealed delivery a physical custody drawer in the Dining Room so Mara’s original reaches the window archive through a player action.
+- [x] Put the public plate scale and carriage on the porch, and refresh room-specific guidance as each room appears.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording
 
-Run the game on port 3000. The recorder uses Chromium, Playwright, ffmpeg and ffprobe. It drives the ordinary game controls, uses known solutions and repeatable creature placement, and turns fog and tiredness off for the recording.
+Run the game on port 3000. The recorder uses Chromium, Playwright, ffmpeg and ffprobe. It drives the ordinary game controls, uses known solutions and repeatable creature placement, and turns fog and tiredness off for the recording. The public run saves just before dispatch. The recorder resumes that save for the alternate clip in `alternates/`.
 
 ~~~sh
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run walkthrough

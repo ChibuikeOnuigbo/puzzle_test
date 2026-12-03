@@ -56,7 +56,7 @@ The restored bedroom opens the Transfer Book investigation on new Full Survey ru
 
 After the Return Circuit, read Mara Hale’s letter in the Dining Room and the witness contact on the restored Spare Bedroom plans. The Study carbon and the basement office line recorder let you reconstruct the filing error. The filed report releases the Splice Room on new Full Survey runs.
 
-After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags and the delivered envelope are on the porch.
+After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags, the delivered envelope and the public plate carrier are on the porch. For sealed custody, carry the authenticated sleeve through the Hallway and Kitchen to the Window Archive drawer in the restored Dining Room.
 
 ## Cross-room deductions
 

@@ -800,6 +800,11 @@ const RoomActions = {
     },
     returngate16() { ReturnDelivery.inspectGate(16); },
     returngate18() { ReturnDelivery.inspectGate(18); },
+    "carrier-guide"() { StreetCarrier.inspect(); },
+    "carrier-scale"() { StreetCarrier.cycle(); },
+    "carrier-west"() { StreetCarrier.west(); },
+    "carrier-east"() { StreetCarrier.east(); },
+    "carrier-pin"() { StreetCarrier.pin(); },
     plight() {
       Dialogue.say(Dialogue.pick("plight", [
         "The porch light hums. It draws a neat circle of light, and leaves the rest alone.",
@@ -1233,6 +1238,11 @@ const RoomActions = {
 
   /* ============ DINING ROOM / ARCHIVE ============ */
   diningroom: {
+    "custody-index"() { WindowCustody.readIndex(); },
+    "custody-rail"() { WindowCustody.rotateRail(); },
+    "custody-turn"() { WindowCustody.turnCarrier(); },
+    "custody-test"() { WindowCustody.seat(); },
+    "custody-close"() { WindowCustody.closeDrawer(); },
     "transfer-book"() { OperatorTrail.inspect("diningroom"); },
     serviceentry() { Annex.openEntrance("diningroom"); },
     dback() { Rooms.goto("kitchen", null); },

@@ -86,7 +86,12 @@ This guide contains solutions. Start **Full Survey** at the menu. Inspect the ob
 1. Walk through the open steel door and use the low monitor marked **CAM 05** in the basement. Compare all three images, then flag **6:51 PM**. The brass plate changes to 18 for one exposure. It reads 17 again when the envelope appears at 6:52.
 2. Climb the hatch and take the hallway's **Step back onto the porch** arrow. Read both gate tags. The left inside post is **480 cm** from the west end. The right inside post is **1,470 − 510 = 960 cm** from the same end.
 3. Open the delivery at the mat. Set the posts to **480 cm** and **960 cm**, and choose the slip with those two readings. The slip that reads 470 and 950 has the same span and sits 10 cm too far west.
-4. For the **Street register**, set the 98 mm strip to **1:150** because 1,470 cm is 14,700 mm. Shift the carrier **−30 cm** to seat both end marks. File the public receipt.
-5. For the **Sealed evidence sleeve**, add the gate punches by position. The combined groups read **3 / 3 / 1**. Turn **Seal C** over and verify the raised impressions. Return the sealed sleeve. The public camera masks the number on this route.
+4. For the **Street register**, use the carrier on the porch. The 98 mm strip scales to **1:150** because 1,470 cm is 14,700 mm. Shift it west **three steps of 10 cm** to seat both end marks, then pin it and file the public receipt. The doormat also opens enlarged carrier controls.
+5. For the **Sealed evidence sleeve**, add the gate punches by position. The combined groups read **3 / 3 / 1**. Turn **Seal C** over and verify the raised impressions. Read Mara’s note and take the sleeve inside through the Hallway and Kitchen to the Dining Room.
+
+## Alternate ending. The Window Archive
+
+1. Read the rail index beside the Dining Room sideboard. The sleeve begins at the marked seam, and the archive index begins at the opposite edge. Subtract each pin from the sleeve width, then reverse the resulting order. A **72 mm** sleeve with pins at **8 / 22 / 55 mm** gives **17 / 50 / 64 mm** from the window. Measurements vary by visit.
+2. Set the drawer to the rail whose three marks match, turn the carrier toward the window, then seat the sleeve. Close the drawer to record custody. The public camera masks the number on this route. [Alternate ending video](alternates/sealed-window-archive.mp4)
 
 [Chapter player](index.html) · [Measured durations](TIMINGS.md) · [Production log](PROGRESS.md)

@@ -4,7 +4,7 @@ You are a property inspector sent to recover a red notebook from a vacant house.
 
 HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
 
-Choose **Full Survey** to recover the original demonstration on the Conservatory gramophone and Study tape, investigate the camera changes, and trace Mara Hale’s transfers from the West Bedroom to the Dining Room. Work the Projection Booth’s three physical frame drums, clear both live circuits, then reconstruct Mara’s unsent report. Play the corrected reel to investigate a second delivery on the porch. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
+Choose **Full Survey** to recover the original demonstration on the Conservatory gramophone and Study tape, investigate the camera changes, and trace Mara Hale’s transfers from the West Bedroom to the Dining Room. Work the Projection Booth’s frame drums, clear both live circuits, then reconstruct Mara’s unsent report. Play the corrected reel and either pin the public plate on the porch or deliver the authenticated sleeve to the Window Archive. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
 - Power the basement to enter the Projection Booth. Clear the Signal Test and recover the contact print to launch the Return Circuit. The return shutter opens when all three lamps are lit. Both circuits are required on Full Survey and optional on Standard Visit. Use WASD to move, the arrow keys or a drag to turn, E to work a nearby relay, Space to pulse, and Shift to dodge. Both circuits have on-screen controls.
@@ -39,6 +39,7 @@ The project is a static site with no build step. Vercel can serve the repository
 | js/projection-plans.js | Floor plans, equipment and starting readings for both exposures |
 | js/survey.js, js/survey-*.js | Full Survey workstations and filed evidence |
 | js/return-delivery.js | Street footage and the closing gate and dispatch checks |
+| js/street-carrier.js, js/window-custody.js | Porch scale carrier and Dining Room archive drawer |
 | data/puzzle-library.jsonl | 1,176 solver-checked puzzle variants for authoring |
 | scripts/qa | Browser playthrough, stress and visual checks |
 
@@ -60,6 +61,8 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/vault-bench.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/splice-controls.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/playtest-receipt.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-delivery.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/street-carrier.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/window-custody.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/reference-replay.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/operator-trail.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/office-report.js
