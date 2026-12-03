@@ -18,6 +18,8 @@
 
 All shipping scenes are drawn in the browser. The generated bedroom atlas is JavaScript data that the SVG renderer paints as paths. The supplied Monster Forge file, third-party games, levels, models, images, and sounds are used as references only.
 
+The game research finder maintains the play links, download origins and license records for the expanded reference set. [Research finder](../research/README.md)
+
 Six of the eight supplied visual and game reference pages returned HTTP 200 during the recheck. Game UI Database and Behance returned HTTP 403.
 
 ## Engine and interaction study
