@@ -19,3 +19,9 @@ The official source release identifies the engine as GPL-2.0 and distributes it 
 The original Doom v1.9 shareware package was downloaded from the FU Berlin idgames mirror to `artifacts/reference-play/doom-data/doom19s.zip`. It is 2,450,688 bytes and its SHA-256 is `cacf0142b31ca1af00796b4a0339e07992ac5f21bc3f81e7532fe1b5e1b486e6`, matching the checksum documented by Dwasm. The archive is kept intact for local study. Use Cloudflare’s verified **Play Solo** option for browser play. [Original shareware archive](https://ftp.fu-berlin.de/pc/games/idgames/idstuff/doom/doom19s.zip) · [Archive description](https://ftp.fu-berlin.de/pc/games/idgames/idstuff/doom/doom19s.txt) · [Published checksum](https://github.com/GMH-Code/Dwasm#playing-the-shareware-version-of-doom)
 
 An unrelated emulator URL displayed a registered-version startup message. The play check continued with Cloudflare’s shareware player, and the catalog uses that playable source.
+
+## Offline archive test
+
+The downloaded MIT Backdoors ZIP contains `index.html`, `game.js` and `styles.css`. I served those files from a separate localhost directory and blocked external requests in Chromium. The game started, accepted turn and movement input, switched its flashlight, and drained charge with the light on. The narrow lit patch made the next opening readable while the rest of the passage stayed dark. The browser test used the downloaded commit `9bf652d64e5c`. [Source and license](https://github.com/x213212/backdoors/tree/9bf652d64e5c850503a96e6b08e03d9f65c1ee8e)
+
+The follow-up examines route landmarks, spatial reorientation, and clues presented through a fictional desktop. [New browser play notes](FOLLOWUP_PLAY.md)

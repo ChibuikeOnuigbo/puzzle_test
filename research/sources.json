@@ -227,6 +227,78 @@
       "study": "Study route recognition through room acoustics, lighting pools, and repeated architecture with minimal UI."
     },
     {
+      "id": "the-open-house",
+      "name": "The Open House",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "first-person",
+        "browser"
+      ],
+      "home": "https://corpsepile.itch.io/the-open-house",
+      "play": "https://html-classic.itch.zone/html/2049913/The%20Open%20House%20WebGL/index.html",
+      "study": "Compare consecutive viewpoints in an ordinary-looking house and see how a small change unsettles an otherwise familiar route."
+    },
+    {
+      "id": "last-seen-online",
+      "name": "last seen online",
+      "type": "game",
+      "tags": [
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://qwook.itch.io/last-seen-online",
+      "play": "https://html-classic.itch.zone/html/19480086-2047391/index.html?v=1790871920",
+      "study": "Examine how the fictional desktop lets players cross-reference clues while keeping the investigation inside the scene."
+    },
+    {
+      "id": "flesh-blood-and-concrete",
+      "name": "Flesh, Blood, & Concrete",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "exploration",
+        "browser"
+      ],
+      "home": "https://waxwing0.itch.io/fbc",
+      "play": "https://html-classic.itch.zone/html/8062890/www/index.html?v=1782253915",
+      "study": "Observe how furnishings and floor patterns help players remember routes through recurring apartment layouts."
+    },
+    {
+      "id": "holonomy",
+      "name": "Holonomy",
+      "type": "game",
+      "tags": [
+        "3d",
+        "puzzle",
+        "spatial",
+        "browser"
+      ],
+      "home": "https://fuzzyzilla.itch.io/holonomy",
+      "play": "https://html-classic.itch.zone/html/7959084/Holonomy%20Web/index.html",
+      "license": "GPL-2.0",
+      "repository": "Fuzzyzilla/Holonomy",
+      "study": "Compare visual anchors when successive route choices can change the player's orientation."
+    },
+    {
+      "id": "rotten-machines",
+      "name": "Rotten Machines",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "driving",
+        "browser"
+      ],
+      "home": "https://kenforest.itch.io/rotten-machines",
+      "play": "https://html-classic.itch.zone/html/20020749/index.html?v=1792927460",
+      "study": "Watch the near and far edges of the route under a restricted beam and see which shapes remain identifiable during movement."
+    },
+    {
       "id": "kenney-3d-platformer",
       "name": "Kenney 3D Platformer Starter Kit",
       "type": "engine",

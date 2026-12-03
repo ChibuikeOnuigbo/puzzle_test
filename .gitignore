@@ -1,5 +1,6 @@
 node_modules/
 artifacts/
+__pycache__/
 
 # AI image-search reference downloads (not game assets; birds are procedural)
 image-search/

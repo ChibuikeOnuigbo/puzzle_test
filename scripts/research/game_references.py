@@ -4,7 +4,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from hashlib import sha256
 from http.client import HTTPException
 import json
 from pathlib import Path
@@ -13,6 +12,8 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+
+from archive_index import file_sha256, write_archive_index
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -132,12 +133,8 @@ def file_suffix(url):
 
 
 def file_record(path, output, url):
-    with path.open("rb") as stored:
-        checksum = sha256()
-        for block in iter(lambda: stored.read(256 * 1024), b""):
-            checksum.update(block)
     return {"file": path.relative_to(output).as_posix(), "url": url, "bytes": path.stat().st_size,
-            "sha256": checksum.hexdigest()}
+            "sha256": file_sha256(path)}
 
 
 def download(url, name, suffix, output, limit):
@@ -206,6 +203,8 @@ def write_report(output, catalog):
     access = catalog["access"]
     lines = ["# Game research catalog", "", f"Generated {catalog['generated']}.", "",
              f"Reached **{access['reached']} of {access['total']}** distinct reference home pages ({access['percent']:.1f}%)."]
+    if any("archive" in source for section in ("curated", "discovered") for source in catalog[section]):
+        lines += ["", "[Local game files and launch candidates](archive-index.md)"]
     if access["stopped"]:
         lines += ["", f"The {MIN_REACH}% access requirement was missed. Discovery and downloads were paused."]
     for heading, items in (("Curated references", catalog["curated"]), ("GitHub discoveries", catalog["discovered"])):
@@ -243,10 +242,23 @@ def main():
     discovery = parser.add_mutually_exclusive_group()
     discovery.add_argument("--per-query", type=int, choices=range(1, 21), default=4, metavar="1–20")
     discovery.add_argument("--known-only", action="store_true", help="skip GitHub discovery")
-    parser.add_argument("--no-download", action="store_true", help="write an index of links without downloading files")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--no-download", action="store_true", help="write an index of links without downloading files")
+    mode.add_argument("--inspect-local", action="store_true", help="index existing downloads without accessing the internet")
     parser.add_argument("--max-file-mib", type=int, default=30)
     parser.add_argument("--max-total-mib", type=int, default=140)
     args = parser.parse_args()
+    if args.inspect_local:
+        catalog_file = args.output / "catalog.json"
+        try:
+            catalog = json.loads(catalog_file.read_text(encoding="utf-8")) if catalog_file.is_file() else {}
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        items = write_archive_index(args.output, catalog)
+        errors = sum("error" in item for item in items)
+        print(f"Indexed {len(items)} local files. File errors: {errors}.")
+        print(args.output / "archive-index.md")
+        return 1 if errors else 0
     if args.max_file_mib < 1 or args.max_total_mib < 1:
         parser.error("size limits must be positive")
     try:
@@ -294,6 +306,10 @@ def main():
     catalog = {"generated": datetime.now(timezone.utc).isoformat(), "access": access,
                "curated": curated, "discovered": discovered, "searches": searches}
     write_report(args.output, catalog)
+    if not stopped and not args.no_download:
+        indexed = write_archive_index(args.output, catalog)
+        errors = sum("error" in item for item in indexed)
+        print(f"Indexed {len(indexed)} local files. File errors: {errors}.")
     print(f"Reached {reached}/{len(homes)} reference pages ({percent:.1f}%).")
     print(f"Indexed {len(curated)} curated references and {len(discovered)} discoveries. Saved {downloaded} files.")
     print(args.output / "report.md")
