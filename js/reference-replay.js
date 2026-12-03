@@ -54,6 +54,7 @@ const ReferenceReplay = (() => {
         ${marked(track) ? timeStamp(marked(track)) + " marked." : ""}
         ${read(track) ? "The counter runs " + offset(track) + "." : "Read the tag " + track.place + "."}</p>`).join("")}
       ${complete() ? `<p>Start of the copy · ${tracks.find(track => track.room === takeOrders[take()][0]).name}.</p>` : ""}
+      ${contactFiled() ? `<p>CAM 03 appendix filed · ${contactFiled().name}.</p>` : ""}
     </section>`;
   }
 
@@ -98,6 +99,137 @@ const ReferenceReplay = (() => {
       <p>${track.record}</p><p>Against the office clock, this camera is <b data-camera-bias="${track.bias}">${offset(track)}</b>.</p>`);
   }
 
+  // Optional appendix. These flags don't count towards the four required checks.
+  const contactZones = [
+    { id: "door", name: "Kitchen doorway", x: 156, y: 493, area: [4, 23, 15, 47] },
+    { id: "table", name: "Side table", x: 584, y: 499, area: [38, 45, 15, 30] },
+    { id: "stairs", name: "Foot of the stairs", x: 932, y: 560, area: [65, 51, 17, 33] },
+  ];
+  const contactTimes = ["8:18:10", "8:18:12", "8:18:14", "8:18:16"];
+  const contactFiled = () => contactZones.find(zone => State.flag("hallContactFiled") === zone.id);
+
+  function filed(showNote = false) {
+    const body = document.createElement("div");
+    body.innerHTML = `${journal()}
+      ${showNote ? "<p>The last pin makes an earlier note legible. Mara Hale wrote that the copy reached the west door ahead of her. She left the next check on the back of the room plates.</p>" : ""}
+      <section class="investigation-journal">
+        <h3>After the light returns</h3>
+        <p>Mara set this hallway strip aside. The relay can explain the lamp, but not everything left on the tape. This appendix is optional.</p>
+        <button type="button" class="btn small" data-open-contact>${contactFiled() ? "Review filed appendix" : "Inspect the discarded CAM 03 strip"}</button>
+      </section>`;
+    Popups.open({ title: "SECOND PASS · FILED", bodyEl: body });
+    body.querySelector("[data-open-contact]").addEventListener("click", contactSheet);
+  }
+
+  function contactSheet() {
+    const zone = contactFiled() || contactZones[take()];
+    const body = document.createElement("div");
+    body.className = "intake-replay contact-sheet";
+    body.innerHTML = `<div class="recorder-layout">
+      <div class="intake-viewer">
+        <div class="return-feed intake-screen">
+          <div data-return-image></div><span data-return-time></span>
+          <div class="contact-zones" role="group" aria-label="Report location">
+            ${contactZones.map(({ id, name, area: [left, top, width, height] }) =>
+              `<button type="button" class="contact-zone" data-contact-area="${id}" aria-label="${name}" aria-pressed="false"
+              style="left:${left}%;top:${top}%;width:${width}%;height:${height}%"></button>`).join("")}
+          </div>
+        </div>
+        <div class="intake-frames" role="group" aria-label="Exposure times">
+          ${contactTimes.map((time, i) => `<button type="button" class="btn small" data-contact-frame="${i}" aria-pressed="false">${time}</button>`).join("")}
+        </div>
+      </div>
+      <aside class="recorder-side recorder-report" aria-label="Hallway contact report">
+        <p>Mara: “Compare the first lit frame with the last two. A bad relay explains a dark lamp. If something stays after the light returns, mark where.”</p>
+        <details class="recorder-transcript"><summary>Frame transcript</summary><p data-contact-transcript></p></details>
+        <form data-contact-report>
+          <label>Location<select name="location" required>
+            <option value="">Choose a place</option>
+            ${contactZones.map(area => `<option value="${area.id}">${area.name}</option>`).join("")}
+          </select></label>
+          <button type="submit" class="btn small primary">File the sighting</button>
+        </form>
+        <p class="recorder-feedback" data-contact-status role="status"></p>
+      </aside></div>`;
+    const still = body.querySelector("[data-return-image]");
+    const stamp = body.querySelector("[data-return-time]");
+    const transcript = body.querySelector("[data-contact-transcript]");
+    const status = body.querySelector("[data-contact-status]");
+    const form = body.querySelector("form");
+    const location = form.elements.location;
+    const frameButtons = [...body.querySelectorAll("[data-contact-frame]")];
+    const zoneButtons = [...body.querySelectorAll("[data-contact-area]")];
+    const visited = new Set();
+    const frames = new Map();
+    const description = [
+      "The lamp is on. The kitchen doorway, side table and stairs are clear.",
+      "The lamp goes out. Nothing enters the hall.",
+      `The lamp is back on. A hunched figure stands by the ${zone.name.toLowerCase()}.`,
+      `The light holds. The figure remains by the ${zone.name.toLowerCase()}.`,
+    ];
+    let current = 0;
+    let solved = !!contactFiled();
+
+    function markSelection() {
+      zoneButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.contactArea === location.value)));
+      if (!solved) status.textContent = "";
+    }
+    function draw(index) {
+      current = index;
+      visited.add(index);
+      if (!frames.has(index)) {
+        const frame = Rooms.cameraFrame("hallway", 4, { changed: index === 1 });
+        if (index >= 2) frame.insertAdjacentHTML("beforeend", `<g data-contact-figure transform="translate(${zone.x} ${zone.y}) scale(.88)">${CreatureArt.svg("wraith", { phase: index === 2 ? 1.3 : 1.55 })}</g>`);
+        frames.set(index, frame);
+      }
+      still.replaceChildren(frames.get(index));
+      const time = contactTimes[index];
+      stamp.textContent = `CAM 03 · ${time}`;
+      transcript.textContent = `${time}. ${description[index]}`;
+      frameButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+      if (!solved) status.textContent = "";
+    }
+    function seal() {
+      location.value = zone.id;
+      location.disabled = true;
+      form.querySelector("button").disabled = true;
+      zoneButtons.forEach(button => { button.disabled = true; });
+      markSelection();
+      status.textContent = `Filed: ${zone.name}. The lamp recovered; the figure remained. Mara never signed this strip.`;
+    }
+
+    frameButtons.forEach((button, i) => button.addEventListener("click", () => draw(i)));
+    zoneButtons.forEach(button => button.addEventListener("click", () => {
+      location.value = button.dataset.contactArea;
+      markSelection();
+    }));
+    location.addEventListener("change", markSelection);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (solved) return;
+      if (visited.size < contactTimes.length) {
+        status.textContent = "Review all four exposures before filing.";
+      } else if (current === 1) {
+        status.textContent = "That is the relay fault. Pick a frame after the light returns.";
+      } else if (current === 0) {
+        status.textContent = "This is the clear reference frame. Look at the exposures after the lamp recovers.";
+      } else if (location.value !== zone.id) {
+        status.textContent = "Nothing remains at the marked spot. Compare the two lit frames after the outage.";
+      } else {
+        solved = true;
+        State.setFlag("hallContactFiled", zone.id);
+        State.logEvent("survey", "Filed the CAM 03 contact appendix");
+        AudioM.discover();
+        seal();
+        return;
+      }
+      AudioM.error();
+    });
+    draw(solved ? 3 : 0);
+    if (solved) seal();
+    Popups.open({ title: "CAM 03 · AFTER THE LIGHT RETURNS", bodyEl: body, className: "recorder-panel" });
+  }
+
   function open() {
     if (!available()) return false;
     if (!awake()) {
@@ -106,7 +238,7 @@ const ReferenceReplay = (() => {
       Game.refreshHUD();
     }
     if (complete()) {
-      Puzzles.paperPopup("SECOND PASS · FILED", journal());
+      filed();
       return true;
     }
     playback();
@@ -285,8 +417,7 @@ const ReferenceReplay = (() => {
       AudioM.discover();
       Game.refreshHUD();
       Popups.closeAll();
-      Puzzles.paperPopup("SECOND PASS · FILED", `${journal()}
-        <p>The last pin makes an earlier note legible. Mara Hale wrote that the copy reached the west door ahead of her. She left the next check on the back of the room plates.</p>`);
+      filed(true);
     });
     draw();
     const title = "ALIGNMENT LEDGER";

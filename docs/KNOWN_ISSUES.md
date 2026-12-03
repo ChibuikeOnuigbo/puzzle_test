@@ -10,6 +10,8 @@
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
 - Portrait shows the full room with navigation and inventory outside the scene. Closely spaced objects can still require a closer look with **Zoom room**, especially at 320 pixels wide.
 
+- After filing the second-pass cassette, the basement receiver offers an optional CAM 03 appendix. Compare four stills and file the location of the figure that persists after the lamp recovers. It does not alter required check counts or endings.
+
 ## Original notes
 
 1. **Parallax uses SVG group transforms** on pointermove; on very low-end devices this can
