@@ -239,12 +239,69 @@ const Game = (() => {
       || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
+  const checkpointRoom = note => ROOM_CONFIG[note.room]?.name || note.room || "Unknown room";
+  function checkpointRow(note, tag = "div") {
+    const row = document.createElement(tag);
+    row.className = "note-row";
+    row.innerHTML = '<span class="note-t"></span><span class="note-room"></span>';
+    row.querySelector(".note-t").textContent = note.note;
+    row.querySelector(".note-room").textContent = checkpointRoom(note);
+    return row;
+  }
+
+  function wireCheckpointArchive(el, notes) {
+    const byNewest = notes.slice().reverse();
+    const roomNames = [...new Set(byNewest.map(checkpointRoom))].sort((a, b) => a.localeCompare(b));
+    const query = el.querySelector("[data-checkpoint-search]");
+    const room = el.querySelector("[data-checkpoint-room]");
+    const status = el.querySelector("[data-checkpoint-status]");
+    const list = el.querySelector("[data-checkpoint-results]");
+    const more = el.querySelector("[data-checkpoint-more]");
+    const pageSize = 12;
+    let limit = pageSize;
+    for (const name of roomNames) {
+      const option = document.createElement("option");
+      option.value = option.textContent = name;
+      room.append(option);
+    }
+
+    function paint(keepPlace = false) {
+      const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const matches = byNewest.filter(note => {
+        const place = checkpointRoom(note);
+        const haystack = `${note.note} ${place}`.toLowerCase();
+        return (!room.value || room.value === place) && words.every(word => haystack.includes(word));
+      });
+      const visible = matches.slice(0, limit);
+      list.replaceChildren(...visible.map(note => checkpointRow(note, "li")));
+      status.textContent = !notes.length ? "Clues you inspect will appear here."
+        : !matches.length ? "No checkpoints match. Try a different search or choose All rooms."
+        : visible.length < matches.length ? `Showing ${visible.length} of ${matches.length} checkpoints. Newest first.`
+        : `${matches.length} ${matches.length === 1 ? "checkpoint" : "checkpoints"}. Newest first.`;
+      more.hidden = visible.length >= matches.length;
+      if (keepPlace) {
+        // Moving focus to the first newly displayed note makes the expanded
+        // section immediately available to keyboard and screen-reader users.
+        const firstNew = list.children[limit - pageSize];
+        if (firstNew) {
+          firstNew.tabIndex = -1;
+          firstNew.focus();
+        }
+      }
+    }
+    const reset = () => { limit = pageSize; paint(); };
+    query.addEventListener("input", reset);
+    room.addEventListener("change", reset);
+    more.addEventListener("click", () => { limit += pageSize; paint(true); });
+    paint();
+  }
+
   function openNotebook(tab, guide) {
     if (notebookHandle) {
       if (Popups.top() === notebookHandle) notebookHandle.showTab(tab, true);
       return;
     }
-    const notes = State.notesList();
+    const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || DemoRecords.objective() || ReferenceReplay.objective() || Survey.objective();
@@ -256,6 +313,7 @@ const Game = (() => {
       <div class="mission-lead"><span>Current lead</span><p>${objective()}</p></div>
       <div class="mission-tabs" role="group" aria-label="Mission notebook sections">
         <button type="button" class="btn small" data-notebook="notes">Notes</button>
+        <button type="button" class="btn small" data-notebook="checkpoints">Checkpoints</button>
         <button type="button" class="btn small" data-notebook="hints">Hints</button>
         ${Survey.enabled() ? '<button type="button" class="btn small" data-open-survey>Survey file</button>' : ""}
       </div>
@@ -271,7 +329,17 @@ const Game = (() => {
         ${Bedrooms.journal()}
         ${Annex.journal()}
         ${Annex.floorPlan()}
-        <div class="note-entries">${notes.length ? "<h3>Checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
+        <div class="note-entries">${notes.length ? "<h3>Recent checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
+      </section>
+      <section data-notebook-page="checkpoints" hidden aria-label="Checkpoint archive">
+        <p>Find clues already saved on this visit. The newest entries come first.</p>
+        <div class="checkpoint-filters">
+          <label>Search checkpoints<input type="search" data-checkpoint-search placeholder="A clue or a room name"></label>
+          <label>Room<select data-checkpoint-room><option value="">All rooms</option></select></label>
+        </div>
+        <p class="checkpoint-status" data-checkpoint-status role="status"></p>
+        <ol class="checkpoint-results" data-checkpoint-results></ol>
+        <button type="button" class="btn small" data-checkpoint-more hidden>Show older checkpoints</button>
       </section>
       <section data-notebook-page="hints" hidden>
         ${guide ? `<h3>${guide.title}</h3>` : ""}
@@ -279,14 +347,8 @@ const Game = (() => {
         <button type="button" class="btn small primary" data-next-hint></button>
       </section>`;
     const entries = el.querySelector(".note-entries");
-    for (const note of notes.slice(-12).reverse()) {
-      const row = document.createElement("div");
-      row.className = "note-row";
-      row.innerHTML = '<span class="note-t"></span><span class="note-room"></span>';
-      row.querySelector(".note-t").textContent = note.note;
-      row.querySelector(".note-room").textContent = ROOM_CONFIG[note.room]?.name || note.room;
-      entries.append(row);
-    }
+    notes.slice(-12).reverse().forEach(note => entries.append(checkpointRow(note)));
+    wireCheckpointArchive(el, notes);
     const tabs = [...el.querySelectorAll("[data-notebook]")];
     const pages = [...el.querySelectorAll("[data-notebook-page]")];
     const steps = [...el.querySelectorAll(".hint-tier")];
