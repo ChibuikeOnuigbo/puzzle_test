@@ -41,14 +41,18 @@ const Settings = (() => {
    KEYBOARD_KEYS is the gamified list of every key on the keyboard, so the
    settings "Controls" page can render and validate any binding. */
 const Controls = (() => {
+  const reserved = key => typeof key === "string" && /^[1-6]$/.test(key);
   function all() {
-    return { ...DEFAULT_KEYS, ...(Settings.get("keys") || {}) };
+    const keys = Object.entries(Settings.get("keys") || {}).filter(([, key]) => !reserved(key));
+    return { ...DEFAULT_KEYS, ...Object.fromEntries(keys) };
   }
   function get(action) { return all()[action] || DEFAULT_KEYS[action]; }
   function set(action, key) {
+    if (reserved(key)) return false;
     const keys = { ...(Settings.get("keys") || {}) };
     keys[action] = key;
     Settings.set("keys", keys);
+    return true;
   }
   function reset() { Settings.set("keys", {}); }
   function glyph(key) {
@@ -62,17 +66,19 @@ const Controls = (() => {
     if (g.length === 1) return g.toUpperCase();
     return g;
   }
-  return { all, get, set, reset, glyph, label };
+  return { all, get, set, reset, glyph, label, reserved };
 })();
 
 /* ---------------- Game state + save ---------------- */
 const State = (() => {
+  const quickSize = 6, bagSize = 5;
   const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const fresh = () => ({
     room: "porch",
     objective: "find_key",
     flags: {},            // arbitrary boolean/int flags
     inventory: [],        // item ids
+    quickSlots: Array(quickSize).fill(null),
     secrets: [],          // found secret ids
     hintsUsed: 0,
     startedAt: Date.now(),
@@ -143,6 +149,34 @@ const State = (() => {
     tick();
     try { localStorage.setItem(GAME_CONFIG.saveKey, JSON.stringify(st)); } catch (e) {}
   }
+  function arrangeQuickSlots() {
+    const available = new Set(st.inventory);
+    const slots = Array.from({ length: quickSize }, (_, index) => {
+      const id = st.quickSlots?.[index];
+      return available.delete(id) ? id : null;
+    });
+    for (const id of available) {
+      const empty = slots.indexOf(null);
+      if (empty < 0) break;
+      slots[empty] = id;
+    }
+    st.quickSlots = slots;
+    if (!slots.includes(st.selected)) st.selected = null;
+  }
+
+  function inventoryChanged(id) {
+    arrangeQuickSlots();
+    save();
+    EVENTS.emit("inventory", id);
+  }
+
+  const ownsItem = id => st.inventory.includes(id) || st.bag.includes(id);
+
+  function updatePageStorage(stowed) {
+    st.flags.pageInBag = stowed;
+    st.flags.bagRooms = 0;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(GAME_CONFIG.saveKey);
@@ -177,6 +211,21 @@ const State = (() => {
         chapterMs,
         ending: ["erase", "remember"].includes(data.ending) ? data.ending : null,
       };
+      st.inventory = [...new Set(st.inventory.filter(id => typeof id === "string" && id))];
+      st.bag = [...new Set(st.bag.filter(id => typeof id === "string" && id && !st.inventory.includes(id)))];
+      if (st.bag.length && !st.flags.hasBag) {
+        st.inventory.push(...st.bag);
+        st.bag = [];
+      }
+      if (st.flags.pageEaten && !st.flags.pageRewritten && st.inventory.includes("notePage")) {
+        st.flags.pageEaten = false;
+        if (st.objective === "page_gone") st.objective = st.flags.prevObj || "after_notebook";
+      } else if (st.flags.pageEaten) {
+        st.inventory = st.inventory.filter(id => id !== "notePage");
+        st.bag = st.bag.filter(id => id !== "notePage");
+      }
+      if (st.flags.pageInBag !== st.bag.includes("notePage")) updatePageStorage(st.bag.includes("notePage"));
+      arrangeQuickSlots();
       lastTick = Date.now();
       timedChapter = chapter();
       return true;
@@ -191,6 +240,7 @@ const State = (() => {
     for (const field of ["inventory", "bag", "secrets", "notes", "speechLog", "chronicle"]) {
       if (Object.hasOwn(data, field) && !Array.isArray(data[field])) return null;
     }
+    if (!Array.isArray(data.quickSlots)) delete data.quickSlots;
     if (Object.hasOwn(data, "playMs") && (!Number.isFinite(data.playMs) || data.playMs < 0)) return null;
     if (data.counts && (!/^[0-9]{4}$/.test(data.counts.code) ||
         ["milk", "bread", "apples", "batteries"].some(key => !Number.isInteger(data.counts[key])))) return null;
@@ -212,22 +262,24 @@ const State = (() => {
     addAware(n = 1) { st.flags.aware = (st.flags.aware || 0) + n; save(); },
     aware() { return st.flags.aware || 0; },
     addItem(id) {
-      if (!st.inventory.includes(id)) {
+      if (ownsItem(id)) return;
+      if (st.inventory.length >= quickSize && st.flags.hasBag && st.bag.length < bagSize && !["page17", "notePage"].includes(id)) {
+        st.bag.push(id);
+        toast("Stowed in backpack");
+      } else {
         st.inventory.push(id);
-        if (!st.collected) st.collected = {};
-        st.collected[id] = Date.now();
-        if (!st.selected) st.selected = id;   // one thing in hand, by default
-        save();
-        EVENTS.emit("inventory", id);
+        if (!st.selected) st.selected = id;
       }
+      st.collected[id] = Date.now();
+      inventoryChanged(id);
     },
     removeItem(id) {
       st.inventory = st.inventory.filter(i => i !== id);
-      if (st.selected === id) st.selected = st.inventory.length ? st.inventory[st.inventory.length - 1] : null;
-      save();
-      EVENTS.emit("inventory", null);
+      st.bag = st.bag.filter(i => i !== id);
+      if (id === "notePage") updatePageStorage(false);
+      inventoryChanged(null);
     },
-    hasItem: id => st.inventory.includes(id),
+    hasItem: ownsItem,
     setObjective(o) { st.objective = o; save(); EVENTS.emit("objective", o); },
     setRoom(r) { st.room = r; save(); },
     foundSecret(id) {
@@ -235,12 +287,34 @@ const State = (() => {
       st.secrets.push(id); save(); EVENTS.emit("secret", id); return true;
     },
     bumpClick(id) { st.clickCounts[id] = (st.clickCounts[id] || 0) + 1; return st.clickCounts[id]; },
-    /* the satchel: five pockets, and the house's own rules about paper */
-    bagList: () => st.bag || (st.bag = []),
-    bagPut(id) { if (!st.bag) st.bag = []; if (st.bag.length >= 5 || st.bag.includes(id)) return false; st.bag.push(id); save(); return true; },
-    bagTake(id) { if (!st.bag) return; st.bag = st.bag.filter(i => i !== id); save(); },
-    /* selected tool: one thing in hand, used with E or a double click */
-    select(id) { st.selected = id; save(); },
+    bagList: () => st.bag.slice(),
+    stowItem(id) {
+      if (!st.flags.hasBag || st.bag.length >= bagSize || !st.inventory.includes(id) || id === "page17") return false;
+      st.inventory = st.inventory.filter(item => item !== id);
+      st.bag.push(id);
+      if (id === "notePage") updatePageStorage(true);
+      inventoryChanged(id);
+      return true;
+    },
+    retrieveItem(id) {
+      if (!st.bag.includes(id) || st.inventory.length >= quickSize) return false;
+      st.bag = st.bag.filter(item => item !== id);
+      st.inventory.push(id);
+      if (id === "notePage") updatePageStorage(false);
+      inventoryChanged(id);
+      return true;
+    },
+    quickList: () => st.quickSlots.slice(),
+    bagCapacity: bagSize,
+    select(id) {
+      if (id !== null && !st.quickSlots.includes(id)) return false;
+      if (id !== st.selected) {
+        st.selected = id;
+        save();
+        EVENTS.emit("inventory", id);
+      }
+      return true;
+    },
     selected: () => st.selected,
     collectedAt: id => (st.collected && st.collected[id]) || null,
     useHint() { st.hintsUsed++; save(); },

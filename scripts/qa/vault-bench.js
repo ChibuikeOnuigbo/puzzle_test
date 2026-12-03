@@ -27,6 +27,7 @@ async function fixture(browser, { mobile = false, oldProof = false } = {}) {
       State.setFlag("annexProof");
       State.setFlag("survey-source-vault-ledger");
     }
+    State.addItem("torch");
     State.setRoom("vault");
     Rooms.render();
     Game.refreshHUD();
@@ -52,6 +53,11 @@ async function fixture(browser, { mobile = false, oldProof = false } = {}) {
 async function playScene(browser) {
   const { context, page, hit, hotspot, art, read, stock, offset, line, filed, close, resume, errors } = await fixture(browser);
   try {
+    await page.evaluate(() => Dialogue.say("A safelight burns over three strips. The one I need is the only strip they didn't cut."));
+    assert.equal(await hotspot("loupe-load").evaluate(key => {
+      const { x, y, width, height } = key.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2) === key;
+    }), true, "The entry narration leaves the mount selector clickable with equipment carried");
     assert.equal(await read(), "empty");
     await hit("loupe-read");
     assert.match(await line(), /Lay a strip/);

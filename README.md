@@ -7,8 +7,9 @@ HOUSE 17 is a browser point-and-click horror mystery with **19 playable location
 Choose **Full Survey** to recover the original demonstration on the Conservatory gramophone and Study tape, investigate the camera changes, and trace Mara Hale’s transfers from the West Bedroom to the Dining Room. Work the Projection Booth’s frame drums, clear both live circuits, then reconstruct Mara’s unsent report. Play the corrected reel and either pin the public plate on the porch or deliver the authenticated sleeve to the Window Archive. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
 
 - Walk through the West door to start the repeating route. Read the three plates in the Front Bedroom to fix it. The West Bedroom has a second puzzle in the Vacancy Register.
-- Power the basement to enter the Projection Booth. Clear the Signal Test and recover the contact print to launch the Return Circuit. The return shutter opens when all three lamps are lit. Both circuits are required on Full Survey and optional on Standard Visit. Use WASD to move, the arrow keys or a drag to turn, E to work a nearby relay, Space to pulse, and Shift to dodge. Both circuits have on-screen controls.
-- Click or tap objects, or use Tab and Enter. In portrait, use **Zoom room** and swipe to look closer. Esc closes a popup. H opens hints, I opens inventory, and P pauses.
+- Power the basement to enter the Projection Booth. Set the shutter and relay timing on the booth’s drums. In the two live circuits, use WASD to move, arrows or a drag to turn, **left click** or **Space** to pulse, **hold right click** to aim, **E** to tune, and **Shift** to dodge. Both circuits have on-screen controls.
+- Use **1–6** or tap a quick slot to equip an item. Select it again to lower it. **E** or **Use** works the held item. Find the optional satchel under the Study desk to unlock the backpack panel with **I**. The flashlight and a spare set of batteries are in the upstairs closet.
+- Click or tap objects, or use Tab and Enter. In portrait, use **Zoom room** and swipe to look closer. Esc closes a popup. H opens hints and P pauses.
 - Both routes reach the ending decision. The expanded campaign targets 3–5 hours. A first-time playtest still needs to verify that duration. [Measured video time](game_walk/TIMINGS.md) · [Story and pacing model](docs/STORY_BIBLE.md)
 - At the ending, expand **Time by chapter** to download a local JSON playtest receipt with the chapter times, ending and check counts.
 
@@ -28,6 +29,7 @@ The project is a static site with no build step. Vercel can serve the repository
 | File | Purpose |
 | --- | --- |
 | js/rooms.js, js/room-art.js | Vector rooms, physical props, door geometry and garden windows |
+| js/flashlight.js | Saved cell charge, switch, beam and spare batteries |
 | js/bedrooms.js | False door, three witness plates and register deduction |
 | js/investigation.js, js/sky-archive.js | CCTV, field evidence, room deletion, routing tray and reel |
 | js/reference-replay.js | Second-pass CCTV, physical calibration tags and the timing ledger |
@@ -51,12 +53,16 @@ node scripts/qa/jsdom_check2.js
 npm run puzzles:check
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa:puzzles
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/hotbar.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/flashlight.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/annex.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/timing-console.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/room-audit.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/return-circuit.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/projection-render.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/projection-encounter.js
+HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/projection-mouse.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/vault-bench.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/splice-controls.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/playtest-receipt.js
@@ -70,3 +76,5 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/demo-records.js
 ~~~
 
 [Room graph](docs/ROOM_GRAPH.md) · [Art and research sources](docs/ASSET_SOURCES.md) · [Room audit](docs/REWORK_AUDIT.md) · [Test plan](docs/TEST_PLAN.md)
+
+Run `npm run research:games` to find public game references and save licensed downloads. [Game research guide](research/README.md)

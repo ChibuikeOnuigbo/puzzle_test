@@ -44,7 +44,7 @@ flowchart LR
 | West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |
 | Conservatory | Back Landing | Gramophone and a recorded pane of sky. |
 | Small Bathroom | Back Landing | Sea tracing for the Dining Archive. Cabinet and cracked mirror retain their physical states. |
-| Attic | Ceiling hatch in Upstairs Corridor | The torch from the closet lights the room. A dated property print gives optional evidence. |
+| Attic | Ceiling hatch in Upstairs Corridor | The closet flashlight lights the room. A dated property print gives optional evidence. |
 | Basement | Hallway hatch | The notebook supplies the iron key. Use the breaker to power monitors and the booth latch. |
 | Projection Booth | Basement | Restored power admits the player. Turn the selector’s three drums and pull RUN to unlock the vault. A cleared Signal Test and the contact proof energize the Return Circuit beside the vault. |
 | Negative Vault | Projection Booth | Sequence Place, Name, Door using the notes from upstairs. The intact left edge and four perforations reveal the uncropped strip. |
@@ -62,9 +62,9 @@ After a Full Survey dispatch, playing the master opens the return path from the 
 
 - The recorder opens Hallway, Kitchen and Study cases in that order. Follow each report to its room and check the plate, clock or ribbon at the source before the next case.
 - The receiver's second pass sends the inspector to those three rooms for calibration tags. Each camera exposes the changed prop once. Take the tags back to the receiver to align the local event times.
-- The corridor closet supplies the torch for the attic. The attic's dated property print is optional evidence. The false kitchen's clock displays 7:14 instead of the stopped time in the genuine room.
+- The corridor closet supplies the flashlight and spare batteries. The attic’s hatch remains usable in the dark. The false kitchen’s clock displays 7:14 instead of the stopped time in the genuine room.
 - The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
-- The Entry 17 side route starts with the loose page and satchel in the Study. After two transitions, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive's NOV box. Rewrite the entry in the satchel view.
+- Entry 17 starts when the inspector chooses to stow the Study page in the satchel. After two transitions with the page stowed, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive’s NOV box. Use the pen or paper to rewrite the entry.
 
 Full Survey uses the same 19 locations. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
 

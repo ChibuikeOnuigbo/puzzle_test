@@ -150,7 +150,9 @@ const Annex = (() => {
       "transfer-book"() { OperatorTrail.inspect("linenroom"); },
       service() { travel("servicepassage"); },
       backlanding() { travel("gallery"); },
-      cloth() { readClue("door", "THE STITCHED SEAM", "A handsewn label hides inside the fold. Whoever put it there must have known someone would search the seams."); },
+      cloth() { readClue("door", "THE STITCHED SEAM", "A handsewn label hides inside the fold." + (Survey.enabled()
+        ? " The stitched timing reads Place 24 frames, Name 36 frames, total 90 frames."
+        : " Whoever put it there must have known someone would search the seams.")); },
       iron() { Dialogue.say("The iron is cold. Its cord has been cut in the same place twice."); },
     },
     projection: {
@@ -163,6 +165,9 @@ const Annex = (() => {
       diagnostic: ProjectionRun.open,
       returncircuit: openReturnCircuit,
       timingpanel() { Survey.work("timing"); },
+      "timing-drum-1"() { SurveyFilm.adjustTiming(0); },
+      "timing-drum-2"() { SurveyFilm.adjustTiming(1); },
+      "timing-test"() { SurveyFilm.testTiming(); },
       vault() {
         if (!State.flag("annexVaultOpen")) {
           Dialogue.say("The shutter follows the frame selector. There are three slots on its face.");
@@ -170,7 +175,12 @@ const Annex = (() => {
         }
         travel("vault", "A safelight burns over three strips. The one I need is the only strip they didn't cut.");
       },
-      cans() { Dialogue.say("Each tin has a date and one instruction. NOV 14 is the only date with the instruction KEEP TWO COPIES."); },
+      cans() {
+        Dialogue.say(Survey.enabled()
+          ? ["The NOV 14 tin reads KEEP TWO COPIES. Projection runs at twelve frames per second.",
+            "Relay A fires at the start. B follows two seconds later. The gate checks one second after B."]
+          : "Each tin has a date and one instruction. NOV 14 is the only date with the instruction KEEP TWO COPIES.");
+      },
     },
     vault: {
       projection() { travel("projection"); },
@@ -372,17 +382,10 @@ const Annex = (() => {
             <text x="624" y="582" font-size="13" text-anchor="middle" fill="#f3dfb9" font-family="monospace">${open ? "SHUTTER OPEN" : "RUN"}</text></g>
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
         </g>
-        ${Survey.enabled() ? `<g id="v_timingpanel">
-          <path d="M802 552h132l12 18H791Z" fill="#705c46" stroke="#2c271f" stroke-width="3"/>
-          <path d="M804 569v52m125-52v52" stroke="#3c3328" stroke-width="11"/>
-          <path d="M805 552v-38l18-24h90l15 24v38Z" fill="#484b3c" stroke="#252721" stroke-width="3"/>
-          <path d="M820 519h91v20H820Z" fill="#272e27" stroke="#918160"/>
-          <path d="M827 533h77m-70-2v-7m18 7v-9m18 9v-7m18 7v-9" stroke="#bca374" stroke-width="1.5"/>
-          <text x="867" y="506" fill="#c4b28b" text-anchor="middle" font-family="monospace" font-size="9">SHUTTER AND RELAYS</text>
-        </g>` : ""}`,
+        ${Survey.enabled() ? SurveyFilm.timingArt() : ""}`,
         [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",486,427,275,85,"Read the frame selector plate"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
           ...(open ? [] : [...slotCenters.map((x, index) => [`selector-${index + 1}`, x - 41, 513, 82, 50, `Turn frame slot ${index + 1}. ${order[index]}`]), ["selector-run", 550, 564, 148, 31, "Run the loaded frames"]]),
-          ...(Survey.enabled() ? [["timingpanel",790,477,148,91,"Adjust the shutter and relay timing panel"]] : [])], hs);
+          ...(Survey.enabled() ? SurveyFilm.timingSpots() : [])], hs);
     },
     vault(hs) {
       const survey = Survey.enabled();

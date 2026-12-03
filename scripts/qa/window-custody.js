@@ -9,6 +9,7 @@ const output = "artifacts/window-custody";
 
 async function visit(browser, code, viewport, touch) {
   const page = await browser.newPage({ viewport, hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
+  const portrait = viewport.width < viewport.height;
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -35,6 +36,8 @@ async function visit(browser, code, viewport, touch) {
       Settings.set("fog", false);
       Settings.set("reducedMotion", true);
       Settings.set("quality", "low");
+      Settings.set("textSize", 1.4);
+      State.addItem("torch");
       State.get().counts.code = code;
       for (const flag of ["entered", "act2", "visitedUp", "visitedKitchen", "finalOpen", "returnDelivery", "returnFrameFiled",
         "returnDocketFiled", "returnGate16", "returnGate18"]) State.setFlag(flag);
@@ -58,7 +61,7 @@ async function visit(browser, code, viewport, touch) {
       await waitRoom(room);
     }
     assert.equal(await page.evaluate(() => ReturnDelivery.progress()), 3);
-    if (touch) await page.getByRole("button", { name: "Zoom room" }).tap();
+    if (portrait) await page.getByRole("button", { name: "Zoom room" }).tap();
     await press("custody-test", true);
     assert.equal(await page.evaluate(() => WindowCustody.seated()), false);
     await press("custody-index", true);
@@ -82,6 +85,12 @@ async function visit(browser, code, viewport, touch) {
     await pick(wrongRail);
     await press("custody-test", true);
     assert.equal(await drawer.getAttribute("data-custody-phase"), "open");
+    if (!portrait) {
+      assert.equal(await page.locator('.hotspot[data-hs="custody-rail"]').evaluate(key => {
+        const { x, y, width, height } = key.getBoundingClientRect();
+        return document.elementFromPoint(x + width / 2, y + height / 2) === key;
+      }), true, "Narration at enlarged text leaves the drawer controls clickable with equipment carried");
+    }
     await press("custody-close", true);
     assert.equal(await page.evaluate(() => State.get().ending), null);
     await pick(solution[0].name);
@@ -91,7 +100,7 @@ async function visit(browser, code, viewport, touch) {
     await page.screenshot({ path: `${output}/seated-${code}.png` });
     await reload("diningroom");
     assert.equal(await drawer.getAttribute("data-custody-phase"), "seated");
-    if (touch) await page.getByRole("button", { name: "Zoom room" }).tap();
+    if (portrait) await page.getByRole("button", { name: "Zoom room" }).tap();
     await press("custody-close", true);
     const ending = page.locator('#ending[data-ending="remember"]');
     await ending.waitFor();
@@ -111,6 +120,7 @@ async function main() {
     await visit(browser, 3123, { width: 1280, height: 800 }, false);
     await visit(browser, 3124, { width: 390, height: 844 }, true);
     await visit(browser, 3125, { width: 320, height: 568 }, true);
+    await visit(browser, 3123, { width: 844, height: 390 }, true);
   } finally {
     await browser.close();
   }

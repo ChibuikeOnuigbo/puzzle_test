@@ -79,10 +79,11 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   check("E uses the selected tool", ev("State.flag('torchOn') === true"));
   ev("State.setFlag('torchOn', false)");
 
-  // --- inventory: 5 pockets bottom centre + hand slot ---
-  ev("State.setFlag('hasBag', true); State.bagPut('pen'); Game.refreshHUD()");
-  check("pocket bar has exactly 5 slots", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 5);
-  check("hand slot shows the selected item", ev("document.getElementById('hand-slot').classList.contains('hidden') === false"));
+  // --- six quick slots and optional backpack ---
+  check("backpack stays hidden until picked up", ev("document.getElementById('btn-inventory').hidden === true"));
+  ev("State.setFlag('hasBag', true); State.addItem('pen'); State.stowItem('pen')");
+  check("quick bar has exactly 6 slots", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
+  check("hand slot can use the selected item", ev("document.getElementById('hand-slot').disabled === false"));
   ev("Game.openInventory()"); await wait(30);
   check("full inventory opens (I)", ev("document.querySelectorAll('.popup-panel').length >= 1 && document.querySelectorAll('.inv-tool').length >= 1"));
   ev("Popups.closeAll()");

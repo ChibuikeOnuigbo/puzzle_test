@@ -248,27 +248,28 @@ const Mirror = (() => {
   }
 
   function hiddenRoom() {
+    const lit = Flashlight.reading().on;
     AudioM.footsteps(6);
     const el = document.createElement("div");
     el.innerHTML = `
-      <p>Your torch is on. The hand flinches back from the beam, and the hollow opens wide, and the hallway tilts, and you are through.</p>
-      <p class="congrats">Congratulations. You found the room behind the mirror. The house did not plan for you to find it. It planned for you to be eaten.</p>
+      <p>${lit ? "The hand flinches from the beam. You catch the edge of the opening before the hallway tilts." : "You catch the cool edge of the frame by touch. The hand reaches past your shoulder as the hallway tilts."}</p>
       <p class="dim">Footsteps, soft and bare, somewhere off in the dark. They are not coming toward you. They are waiting for you to follow.</p>
-      <p class="dim">Solve the room to leave. The torch is the only honest thing in here.</p>`;
+      <p class="dim">The opening is still within reach.</p>`;
     Popups.open({
       title: "THE HIDDEN ROOM",
       bodyEl: el,
       buttons: [
-        { label: "Shine the torch at the hand", cls: "primary", close: false, onClick: (h) => { Popups.close(h); escapeStep1(); } },
+        { label: lit ? "Shine the flashlight at the hand" : "Pull yourself past the hand", cls: "primary", close: false, onClick: (h) => { Popups.close(h); escapeStep1(); } },
       ],
     });
   }
 
   function escapeStep1() {
-    AudioM.flicker();
+    const lit = Flashlight.reading().on;
+    AudioM.woodCatch();
     const el = document.createElement("div");
     el.innerHTML = `
-      <p>The beam lands on the hand and it lets go, melting back into the wall like a shadow under a door.</p>
+      <p>${lit ? "The beam lands on the hand. It loosens its grip and slides back into the wall." : "The frame holds your weight. The hand scrapes the wood and slides back into the wall."}</p>
       <p class="dim">The footsteps stop. Then they start again, three knocks' worth of steps. Short, short, long. The room knows the password.</p>
       <p class="dim">A small chest sits under the empty frame. Its lid is set with three notches, waiting to be knocked.</p>`;
     Popups.open({

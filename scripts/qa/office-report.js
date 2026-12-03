@@ -151,8 +151,8 @@ async function lateEntryRewrite(browser) {
     await page.keyboard.press("Escape");
     await resume("childroom");
     assert.equal(await page.evaluate(() => OfficeReport.checks()), 2);
-    await page.getByRole("button", { name: "Inventory", exact: true }).click();
-    await page.getByRole("button", { name: /rewrite the page from memory/i }).click();
+    await page.getByRole("button", { name: "Backpack", exact: true }).click();
+    await page.getByRole("button", { name: "Rewrite Entry 17", exact: true }).click();
     await page.getByRole("heading", { name: "THE PAGE, REWRITTEN" }).waitFor();
     assert.equal(await page.evaluate(() => State.hasItem("page17")), true);
     assert.deepEqual(errors, []);

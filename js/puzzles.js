@@ -430,12 +430,11 @@ const HouseTricks = (() => {
     /* unrecorded nudges first: they never compete with the house's own lines */
     MiniMissions.onRoom(room);
     /* the satchel is the house's pocket: paper stored in it gets eaten */
-    if (State.flag("pageInBag")) {
+    if (State.bagList().includes("notePage") && !State.flag("pageEaten")) {
       const n = (State.flag("bagRooms") || 0) + 1;
       State.setFlag("bagRooms", n);
       if (n >= 2) {
-        State.setFlag("pageInBag", false);
-        State.bagTake("notePage");
+        State.removeItem("notePage");
         State.setFlag("pageEaten", true);
         State.setFlag("prevObj", State.get().objective);
         State.setObjective("page_gone");
@@ -502,7 +501,6 @@ const HouseTricks = (() => {
     clearTapTimers();
     disarmStoveTimer();
     disarmClosetTimer();
-    stopAtticTimers();
   }
   function resumeTimers() {
     resetTimers();
@@ -511,7 +509,6 @@ const HouseTricks = (() => {
     else if (State.flag("wetFloor") || State.flag("tapMoist")) armEvapTimers();
     if (State.flag("stoveOn")) armStoveTimer();
     if (State.flag("closetOpen")) armClosetTimer();
-    if (State.get().room === "attic" && !State.flag("atticTruth")) startAtticTimers();
   }
   return { onEnter, resetTimers, resumeTimers };
 })();
@@ -519,7 +516,7 @@ const HouseTricks = (() => {
 /* ---------------- room hotspot actions ---------------- */
 /* ---------- shared horror helpers ---------- */
 let tapT0 = null, tapT1 = null, tapT2 = null, tapT2b = null, tapT3 = null, tapT3b = null, tapT4 = null, tapT5 = null;
-let stoveT = null, atticT1 = null, atticT2 = null, closetT = null;
+let stoveT = null, closetT = null;
 
 const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 function numword(n) { return NUMWORDS[n] || String(n); }
@@ -678,25 +675,6 @@ function armClosetTimer() {
   }, 45000);
 }
 function disarmClosetTimer() { clearTimeout(closetT); }
-
-function stopAtticTimers() { clearTimeout(atticT1); clearTimeout(atticT2); }
-function startAtticTimers() {
-  stopAtticTimers();
-  atticT1 = setTimeout(() => {
-    if (State.get().room !== "attic" || State.flag("atticTruth")) return;
-    AudioM.flicker();
-    Dialogue.say("The torch stutters. It does not like this room. I should be quick.");
-  }, 55000);
-  atticT2 = setTimeout(() => {
-    if (State.get().room !== "attic" || State.flag("atticTruth")) return;
-    AudioM.dread();
-    State.addAware(8);
-    Rooms.goto("landing", [
-      "The torch died for four full seconds.",
-      "When it came back I was on the corridor floor, facing the stairs. I did not climb down.",
-    ]);
-  }, 80000);
-}
 
 /* the house notices the player noticing seventeen */
 function seventeenSense() {
@@ -1677,7 +1655,8 @@ const RoomActions = {
         armClosetTimer();
         Dialogue.say([
           "Sheets and blankets, folded once and never touched again. Cobwebs in the corners, and a small spider, very still, minding its own business.",
-          "Something metal glints on the bottom shelf.",
+          State.hasItem("torch") ? "" : "A steel flashlight lies on the bottom shelf.",
+          State.flag("flashlightSpareTaken") || State.hasItem("battery") ? "" : "Two sealed spare cells sit on the shelf above it.",
         ]);
         Rooms.render();
       } else {
@@ -1695,13 +1674,19 @@ const RoomActions = {
     torch() {
       if (State.hasItem("torch")) return;
       State.addItem("torch");
+      if (!State.hasItem("torch")) return;
       AudioM.pickup();
-      toast("Taken · A heavy steel torch");
-      Dialogue.say([
-        "A torch, heavy as a hammer. The battery should be dead after eleven years.",
-        "I thumb the switch. It works. Of course it works. Everything in this house works.",
-        "It is off now, and it will stay off until I decide the dark has earned a light. That much, at least, is mine to choose.",
-      ]);
+      toast("Taken · Flashlight");
+      Dialogue.say("The old cells still have a little charge. The switch is off.");
+      Rooms.render();
+    },
+    "flashlight-battery"() {
+      if (!State.flag("closetOpen") || State.flag("flashlightSpareTaken") || State.hasItem("battery")) return;
+      State.addItem("battery");
+      if (!State.hasItem("battery")) return;
+      State.setFlag("flashlightSpareTaken");
+      AudioM.pickup();
+      toast("Taken · Sealed spare batteries");
       Rooms.render();
     },
     ahatch() {
@@ -1709,7 +1694,7 @@ const RoomActions = {
         Dialogue.say(Dialogue.pick("ahatchNo", [
           "I pull the cord. The hatch folds down onto solid black. The air that falls out is colder than the corridor.",
           "There is a ladder and there is darkness and I am not putting one inside the other without a light.",
-          "Not without a torch. The dark up there is the kind that has a texture.",
+          "Take the flashlight from the closet first.",
         ]));
         return;
       }
@@ -1717,11 +1702,11 @@ const RoomActions = {
       State.setFlag("visitedAttic");
       Rooms.goto("attic", first ? [
         "Up the ladder. The dark closes over me like water, and it does not part on its own.",
-        "The torch is heavy in my hand, and it is off. The house will not light it for me. I have to choose the light myself.",
-        "Something up here is arranged. Not stored. Arranged.",
+        Flashlight.reading().on ? "The beam picks out the trunk. It sits directly beneath the window." : "Light from the corridor still reaches the ladder.",
       ] : ["Up the ladder again. The dark has not moved."]);
-      startAtticTimers();
-      try { mission("Pitch dark. Use the torch in your hand: press " + Controls.label(Controls.get("tool")) + "."); } catch (e) {}
+      if (!Flashlight.reading().on && Flashlight.reading().remaining > 0) {
+        try { mission("Equip the flashlight and press " + Controls.label(Controls.get("tool")) + " to switch it on."); } catch (e) {}
+      }
     },
     lwin() {
       State.addAware(2);
@@ -1898,19 +1883,17 @@ const RoomActions = {
   /* ============ ATTIC ============ */
   attic: {
     aback() {
-      stopAtticTimers();
       Rooms.goto("landing", ["Down the ladder. The corridor light feels like surfacing."]);
     },
     trunk() {
       if (!State.flag("atticTruth")) {
         State.setFlag("atticTruth");
-        stopAtticTimers();
         State.addAware(10);
         State.setCheckpoint("The fifth chair. The house's secret photograph.");
         AudioM.open();
         AudioM.discover();
         Puzzles.paperPopup("PHOTOGRAPH: THE KITCHEN TABLE", `
-          <p>Inside the trunk, one photograph, face down.</p>
+          <p>${Flashlight.reading().on ? "Inside the trunk, one photograph, face down." : "I find one photograph by touch and hold it over the hatch to see the print."}</p>
           <p>The kitchen. The table laid for dinner. <b>Five chairs.</b></p>
           <p>Four edges are clear. The fifth chair drags across the exposure, though the rest of the frame is perfectly still.</p>
           <p class="small-note">On the back, in pencil: tally marks. Seventeen of them. Then the pencil pressed hard enough to tear.</p>`);
@@ -1958,24 +1941,13 @@ const RoomActions = {
     "intake-tag"() { ReferenceReplay.inspect("study"); },
     sback() { Rooms.goto("landing"); },
     satchel() {
+      if (State.flag("hasBag")) return;
       State.setFlag("hasBag");
+      State.addItem("notePage");
       AudioM.pickup();
       Rooms.render();
-      if (typeof Game !== "undefined") Game.refreshHUD();
-      toast("The satchel · press I to open it");
-      Puzzles.paperPopup("A LOOSE PAGE", `
-        <p class="dim">It was pinned under the satchel. The notebook's handwriting, but hurried:</p>
-        <p style="font-style:italic;line-height:2">Entry 17. It knows when I count. It waits for the numbers.</p>
-        <p style="font-style:italic;line-height:2">The door under the house answers to the Study tape. Two quick, one slow.</p>
-        <p style="font-style:italic;line-height:2">Paper is safe. Paper has no voice for it to hear. Unless it holds the paper. Never let it hold the paper.</p>`);
-      State.bagPut("notePage");
-      State.setFlag("pageInBag");
-      State.setFlag("bagRooms", 0);
-      Dialogue.say([
-        "An inspection satchel. Five pockets, five buckles, the leather kept soft by a house that keeps everything.",
-        "And a loose page from the notebook, pinned underneath it. Entry seventeen.",
-        "The page goes straight into the satchel. Safest place in the house for it.",
-      ]);
+      toast(`Backpack found · ${Controls.label(Controls.get("inventory"))}`);
+      Game.openLoosePage();
     },
     notebook() {
       if (State.flag("notebookOpen")) {

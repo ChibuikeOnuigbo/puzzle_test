@@ -1,9 +1,8 @@
 
 /* The booth's 2.5D exposures. World units are one floor tile. */
 const ProjectionRun = (() => {
-  const W = 384, H = 216, center = H / 2, lens = .72, eye = .59;
-  const focal = W / (2 * lens);
-  const reticle = 12, pulseRange = 7;
+  const W = 384, H = 216, center = H / 2, eye = .59;
+  const wideLens = .72, aimLens = .52, pulseDrop = .045, pulseRange = 7;
   const floorSteps = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const faultMotion = {
     crawler: { pace: 1.24, stride: 11, recovery: 1.15, recall: 2.6 },
@@ -32,7 +31,7 @@ const ProjectionRun = (() => {
     return {
       circuit, player: { ...start }, enemies, tuned: relays.map(() => false), integrity,
       ...(returning ? { initialLamps: initialLamps[seed % initialLamps.length], shutter: 0 } : {}),
-      status: "running", cooldown: 0, pulseFor: 0, impact: null, danger: 0, cue: null, feedbackFor: 0,
+      status: "running", aiming: false, cooldown: 0, pulseFor: 0, impact: null, danger: 0, cue: null, feedbackFor: 0,
       dodgeFor: 0, dodgeCooldown: 0, dodgeX: 0, dodgeY: 0,
       message: returning ? "Check the starting lamps and the relay card before leaving the booth." : "Tune relay A and relay B, then find the exit lamp.",
     };
@@ -212,7 +211,7 @@ const ProjectionRun = (() => {
       ...(shutter ? [] : relays.flatMap((relay, i) => s.tuned[i] ? [] : [{ ...relay, idx: i }]))];
     const hits = targets.map(target => ({ target, ...aim(player, target) })).filter(({ target, side, depth }) => {
       const radius = target.radius ?? CreatureArt.metrics[target.kind].radius;
-      const hitHeight = eye - depth * reticle / focal;
+      const hitHeight = eye - depth * pulseDrop;
       const withinHeight = target.idx === undefined ? hitHeight < CreatureArt.metrics[target.kind].height : hitHeight > .17;
       return depth > 0 && depth < Math.min(pulseRange, wall + .025) && Math.abs(side) < radius
         && withinHeight && sees(s, player, target);
@@ -221,7 +220,7 @@ const ProjectionRun = (() => {
     const hit = hits[0]?.target;
     const stoppingPoint = Math.max(.05, distance - (hit ? .06 : .025));
     if (distance <= pulseRange) s.impact = { x: player.x + dx * stoppingPoint, y: player.y + dy * stoppingPoint,
-      height: eye - distance * reticle / focal, remaining: .36, target: hit?.kind || (hit ? "relay" : "wall") };
+      height: eye - distance * pulseDrop, remaining: .36, target: hit?.kind || (hit ? "relay" : "wall") };
     if (!hits.length) return "pulse";
     if (hit.idx !== undefined) return tune(s, hit.idx);
     hit.integrity--;
@@ -388,6 +387,8 @@ const ProjectionRun = (() => {
 
     return (s, showPlan, reduced) => {
       const { player } = s;
+      const lens = s.aiming ? aimLens : wideLens;
+      const focal = W / (2 * lens);
       const clear = ready(s);
       const shutterOpen = s.shutter === 1;
       const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
@@ -496,7 +497,7 @@ const ProjectionRun = (() => {
         ctx.restore();
       }
 
-      instrument(ctx, s, reduced);
+      instrument(ctx, s, reduced, center + Math.round(focal * pulseDrop));
       if (showPlan) circuit(ctx, s, clear);
       if (s.status === "failed") {
         ctx.fillStyle = "rgba(20,10,13,.79)";
@@ -566,7 +567,7 @@ const ProjectionRun = (() => {
     ctx.restore();
   }
 
-  function instrument(ctx, s, reduced) {
+  function instrument(ctx, s, reduced, reticleY) {
     const firing = s.pulseFor > 0;
     ctx.save();
     ctx.translate(0, firing && !reduced ? 5 : 0);
@@ -587,11 +588,12 @@ const ProjectionRun = (() => {
     ctx.fillStyle = "#b8bd87";
     ctx.fillRect(339, 198, Math.floor(22 * charge), 3);
     ctx.restore();
-    ctx.fillStyle = s.cooldown > 0 ? "#a28e75" : "#eee0bb";
-    ctx.fillRect(W / 2 - 5, center + reticle, 3, 1);
-    ctx.fillRect(W / 2 + 3, center + reticle, 3, 1);
-    ctx.fillRect(W / 2, center + reticle - 3, 1, 3);
-    ctx.fillRect(W / 2, center + reticle + 2, 1, 3);
+    ctx.fillStyle = s.cooldown > 0 ? "#a28e75" : s.aiming ? "#fff2c9" : "#eee0bb";
+    const mark = s.aiming ? 5 : 3;
+    ctx.fillRect(W / 2 - mark - 2, reticleY, mark, 1);
+    ctx.fillRect(W / 2 + 3, reticleY, mark, 1);
+    ctx.fillRect(W / 2, reticleY - mark, 1, mark);
+    ctx.fillRect(W / 2, reticleY + 2, 1, mark);
   }
 
   function circuit(ctx, s, clear) {
@@ -655,7 +657,7 @@ const ProjectionRun = (() => {
         <button class="btn small" data-retry hidden type="button">Restart test</button>
         ${returning ? '<button class="btn small primary" data-finish-return hidden type="button">Return to the booth</button>' : ""}
       </div>
-      <p class="dim signal-keyboard">WASD to move. Arrow keys or drag to turn. E to tune, Space to pulse, Shift to dodge.</p>`;
+      <p class="dim signal-keyboard">WASD moves, arrows or drag turn. E tunes, Shift dodges. Left click or Space pulses. Hold right click to aim.</p>`;
     const canvas = body.querySelector("canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) {
@@ -680,7 +682,8 @@ const ProjectionRun = (() => {
     const opts = { signal };
     const seed = Number(State.get().counts?.code) || 0;
     const newRun = () => window.__WALKTHROUGH__ ? create(() => .1, circuitId) : create(Math.random, circuitId, seed);
-    let s = newRun(), raf = 0, last = 0, lastPaint = 0, pointer = null, look = 0, started = false, lastCue = null;
+    let s = newRun(), raf = 0, last = 0, lastPaint = 0, look = 0, started = false, lastCue = null;
+    let mouseDrag = null, aimX = null, touchDrag = null;
     if (window.__QA__) body.signalSnapshot = () => structuredClone(returning ? { ...s, lamps: lampMask(s) } : s);
     const handle = Popups.open({ title: route.title, bodyEl: body, className: "signal-panel",
       onClose() { cancelAnimationFrame(raf); listeners.abort(); } });
@@ -693,6 +696,33 @@ const ProjectionRun = (() => {
       if (type === "shutter") AudioM.creakDoor();
       if (type === "hit" || type === "pulse") AudioM.signalPulse();
       if (type === "hurt") AudioM.woodCatch();
+    }
+
+    function fire() {
+      s.player.angle = (s.player.angle + look) % (Math.PI * 2);
+      look = 0;
+      audio(pulse(s));
+    }
+
+    function releaseAim() {
+      aimX = null;
+      s.aiming = false;
+    }
+
+    function releaseInput() {
+      keyHeld.clear();
+      touchHeld.clear();
+      mouseDrag = touchDrag = null;
+      look = 0;
+      releaseAim();
+    }
+
+    const beginDrag = x => ({ start: x, x, turned: false });
+    function drag(gesture, x) {
+      if (!gesture.turned && Math.abs(x - gesture.start) < 5) return;
+      look += (x - gesture.x) * .008;
+      gesture.turned = true;
+      gesture.x = x;
     }
 
     function onStep(event) {
@@ -729,6 +759,7 @@ const ProjectionRun = (() => {
       const caption = showCue ? s.cue.text : s.message;
       if (message.textContent !== caption) message.textContent = caption;
       body.dataset.runState = s.status;
+      body.dataset.aiming = String(s.aiming);
       canvas.classList.toggle("signal-damage", s.danger > 0 && !reduce);
       shotButton.classList.toggle("signal-charge", s.cooldown > 0);
       retry.hidden = s.status !== "failed";
@@ -743,7 +774,8 @@ const ProjectionRun = (() => {
         });
         look = 0;
         onStep(event);
-        if (held("pulse")) audio(pulse(s));
+        if (held("pulse")) fire();
+        if (s.aiming && s.status !== "running") releaseAim();
         if (now - lastPaint >= 29) {
           show();
           paint(s, planBox.checked, reduce);
@@ -762,35 +794,68 @@ const ProjectionRun = (() => {
       event.stopPropagation();
       started = true;
       if (name === "use" && !event.repeat) audio(use(s));
-      if (name === "pulse" && !event.repeat) audio(pulse(s));
+      if (name === "pulse" && !event.repeat) fire();
       if (name === "dodge" && !event.repeat) quickDodge();
       keyHeld.add(event.code);
     }
     window.addEventListener("keydown", keydown, { capture: true, signal });
     window.addEventListener("keyup", e => keyHeld.delete(e.code), opts);
-    window.addEventListener("blur", () => { keyHeld.clear(); touchHeld.clear(); pointer = null; }, opts);
+    window.addEventListener("blur", releaseInput, opts);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) releaseInput(); }, opts);
+
+    // Mouse events report a second button press even when another button is held.
+    body.addEventListener("contextmenu", event => event.preventDefault(), opts);
+    canvas.addEventListener("mousedown", event => {
+      if (s.status !== "running" || (event.button !== 0 && event.button !== 2)) return;
+      event.preventDefault();
+      canvas.focus({ preventScroll: true });
+      started = true;
+      if (event.button === 2) {
+        mouseDrag = null;
+        aimX = event.clientX;
+        s.aiming = true;
+      } else if (s.aiming) fire();
+      else mouseDrag = beginDrag(event.clientX);
+    }, opts);
+    window.addEventListener("mousemove", event => {
+      if (aimX !== null) {
+        if (!(event.buttons & 2)) releaseAim();
+        else {
+          look += (event.clientX - aimX) * .008 * aimLens / wideLens;
+          aimX = event.clientX;
+        }
+      } else if (mouseDrag) {
+        if (event.buttons & 1) drag(mouseDrag, event.clientX);
+        else mouseDrag = null;
+      }
+    }, opts);
+    window.addEventListener("mouseup", event => {
+      if (event.button === 2) releaseAim();
+      if (event.button !== 0 || !mouseDrag) return;
+      const shouldFire = !mouseDrag.turned && Popups.top() === handle;
+      mouseDrag = null;
+      if (shouldFire) fire();
+    }, opts);
 
     canvas.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || pointer) return;
+      if (event.pointerType === "mouse" || event.button !== 0 || touchDrag || s.status !== "running") return;
+      event.preventDefault();
       started = true;
-      pointer = { id: event.pointerId, start: event.clientX, x: event.clientX, turned: false };
+      touchDrag = { ...beginDrag(event.clientX), id: event.pointerId };
       canvas.setPointerCapture(event.pointerId);
     }, opts);
     canvas.addEventListener("pointermove", event => {
-      if (event.pointerId !== pointer?.id) return;
-      const diff = event.clientX - pointer.x;
-      if (pointer.turned || Math.abs(event.clientX - pointer.start) >= 5) {
-        pointer.turned = true;
-        look += diff * .008;
-        pointer.x = event.clientX;
-      }
+      if (event.pointerId === touchDrag?.id) drag(touchDrag, event.clientX);
     }, opts);
     canvas.addEventListener("pointerup", event => {
-      if (event.pointerId !== pointer?.id) return;
-      if (!pointer.turned) audio(pulse(s));
-      pointer = null;
+      if (event.pointerId !== touchDrag?.id) return;
+      const shouldFire = !touchDrag.turned && Popups.top() === handle;
+      touchDrag = null;
+      if (shouldFire) fire();
     }, opts);
-    canvas.addEventListener("lostpointercapture", () => { pointer = null; }, opts);
+    canvas.addEventListener("lostpointercapture", event => {
+      if (event.pointerId === touchDrag?.id) touchDrag = null;
+    }, opts);
     for (const button of buttons) {
       const name = button.dataset.control;
       button.addEventListener("pointerdown", e => {
@@ -800,7 +865,7 @@ const ProjectionRun = (() => {
         button.setPointerCapture(e.pointerId);
         if (name === "use") audio(use(s));
         else touchHeld.set(e.pointerId, name);
-        if (name === "pulse") audio(pulse(s));
+        if (name === "pulse") fire();
         if (name === "dodge") quickDodge();
       }, opts);
       for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
@@ -810,7 +875,7 @@ const ProjectionRun = (() => {
         if (e.detail) return;
         started = true;
         if (name === "use") audio(use(s));
-        else if (name === "pulse") audio(pulse(s));
+        else if (name === "pulse") fire();
         else onStep(step(s, .045, {
           forward: Number(name === "forward") - Number(name === "back"),
           turn: Number(name === "right") - Number(name === "left"), strafe: 0, dodge: name === "dodge",
@@ -820,10 +885,7 @@ const ProjectionRun = (() => {
     retry.addEventListener("click", () => {
       s = newRun();
       started = false;
-      keyHeld.clear();
-      touchHeld.clear();
-      pointer = null;
-      look = 0;
+      releaseInput();
       canvas.focus({ preventScroll: true });
     }, opts);
     finish?.addEventListener("click", () => Popups.close(handle), opts);

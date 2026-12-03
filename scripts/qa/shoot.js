@@ -173,6 +173,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "closet");        // opens, reveals torch
   await page.waitForTimeout(300);
   await clickHotspot(page, "torch");         // take torch
+  await clickHotspot(page, "flashlight-battery");
   await page.waitForTimeout(300);
   await shot(page, "13c-closet-torch");
   await clickHotspot(page, "gochild"); await waitFade(page);
@@ -186,10 +187,19 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "cback"); await waitFade(page);
   await clickHotspot(page, "ahatch"); await waitFade(page); // now with torch
   await shot(page, "13f-attic-dark");
+  const flashlightSlot = page.locator('button[data-quick-item="torch"]');
+  if (await flashlightSlot.getAttribute("aria-pressed") !== "true") {
+    await page.keyboard.press(await flashlightSlot.getAttribute("data-quick-slot"));
+  }
+  await page.keyboard.press("e");
+  await page.waitForFunction(() => Flashlight.reading().on);
+  await shot(page, "13f2-attic-flashlight");
   await clickHotspot(page, "tally");
   await clickHotspot(page, "fifthchair");
   await clickHotspot(page, "trunk"); await page.waitForTimeout(300);
   await shot(page, "13g-attic-photo"); await closeTopPopup(page);
+  await page.keyboard.press("e");
+  await page.waitForFunction(() => !Flashlight.reading().on);
   await clickHotspot(page, "aback"); await waitFade(page);
 
   // THE BACK LANDING: the left arrow, and the two doors that make no sense
@@ -231,9 +241,10 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "17-notebook-open"); await closeTopPopup(page);
   await page.waitForTimeout(600);
 
-  // THE SATCHEL QUEST: forced note storage -> the house eats it -> pen -> paper -> rewrite
+  // Optional Entry 17: choose to stow the note and see what the house does with it.
   await clickHotspot(page, "satchel"); await page.waitForTimeout(400);
-  await shot(page, "17b-loose-page"); await closeTopPopup(page);
+  await shot(page, "17b-loose-page");
+  await page.locator("[data-stow-note]").click();
   await clickHotspot(page, "sback"); await waitFade(page);   // transition 1
   await clickHotspot(page, "godown"); await waitFade(page);  // transition 2: page eaten
   await page.waitForTimeout(500);

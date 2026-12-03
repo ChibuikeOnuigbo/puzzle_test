@@ -213,12 +213,104 @@ const SurveyFilm = (() => {
     </svg>`;
   }
 
+  const timingKeys = {
+    door: { label: "Door span", unit: "frames", options: [20, 24, 30, 36, 42] },
+    hold: { label: "Shutter hold", unit: "s", options: [2, 2.5, 3, 3.6] },
+    relay: { label: "Relay B", unit: "frames", options: [18, 24, 30, 36, 42] },
+    gate: { label: "Gate contact", unit: "frames", options: [30, 36, 42, 48] },
+  };
+
+  function timingSettings() {
+    const saved = State.flag("boothTiming");
+    const settings = Object.fromEntries(Object.entries(timingKeys).map(([key, { options }]) =>
+      [key, options.includes(saved?.[key]) ? saved[key] : options[0]]));
+    if (State.flag("survey-case-cut-1")) Object.assign(settings, { door: 30, hold: 2.5 });
+    if (State.flag("survey-case-cut-2")) Object.assign(settings, { relay: 24, gate: 36 });
+    return settings;
+  }
+
+  function timingPhase() {
+    return !State.flag("survey-case-cut-1") ? 1 : !State.flag("survey-case-cut-2") ? 2 : 0;
+  }
+
+  function timingError(index, { door, hold, relay, gate }) {
+    if (index === 1 && door !== 30) return "The Door span must fill the rest of the 90-frame reel after Place and Name.";
+    if (index === 1 && hold !== 2.5) return "Each second advances twelve frames. Match the hold to the Door span.";
+    if (index === 2 && (relay !== 24 || gate !== 36)) return "A starts at zero. B follows two seconds later, then the gate checks one second after B.";
+  }
+
+  function adjustTiming(position) {
+    const phase = timingPhase();
+    if (!phase) return;
+    const key = (phase === 1 ? ["door", "hold"] : ["relay", "gate"])[position];
+    const settings = timingSettings(), { options } = timingKeys[key];
+    const next = options[(options.indexOf(settings[key]) + 1) % options.length];
+    State.setFlag("boothTiming", { ...settings, [key]: next });
+    AudioM.woodCatch();
+    Rooms.render();
+  }
+
+  function testTiming() {
+    const phase = timingPhase();
+    if (!phase) return;
+    const error = timingError(phase, timingSettings());
+    if (error) { AudioM.error(); Dialogue.say(error); return; }
+    const filed = Survey.completeStation("timing", phase);
+    if (filed?.missing) { Dialogue.say("Read the " + filed.missing.join(" and ") + " before filing this check."); return; }
+    if (!filed?.result) return;
+    if (phase === 1) AudioM.tapeStart();
+    else AudioM.signalPulse();
+    Dialogue.say(phase === 1 ? "The shutter stops at frame 90. The relay contacts can be tested now."
+      : "Both contacts reached the gate in time. The timing is on file.");
+    Rooms.render();
+  }
+
+  function timingArt() {
+    const phase = timingPhase(), settings = timingSettings();
+    const { door, hold, relay, gate } = settings;
+    const keys = phase === 1 ? ["door", "hold"] : ["relay", "gate"];
+    const base = phase === 1 ? 90 : 48;
+    const xAt = f => 15 + 215 * f / base;
+    const markers = phase === 1 ? [24, 60, Math.min(90, 60 + door)] : [0, relay, gate];
+    return `<g id="v_timingpanel" transform="translate(789 503)" role="img" aria-label="${phase ? `${timingKeys[keys[0]].label} ${settings[keys[0]]} ${timingKeys[keys[0]].unit}, ${timingKeys[keys[1]].label} ${settings[keys[1]]} ${timingKeys[keys[1]].unit}` : "Shutter and relay timing filed"}"
+      data-phase="${phase}" data-door="${door}" data-hold="${hold}" data-relay="${relay}" data-gate="${gate}">
+      <ellipse cx="117" cy="153" rx="121" ry="13" fill="#191912" opacity=".66"/>
+      <path d="M10 102v49m223-49v49" stroke="#49372b" stroke-width="10"/>
+      <path d="M3 0H243L247 104H0Z" fill="#434b3d" stroke="#252721" stroke-width="4"/>
+      <path d="M7 4H238" stroke="#a09b7c" opacity=".75"/>
+      <rect x="11" y="11" width="222" height="36" rx="3" fill="#292f25" stroke="#8e835d"/>
+      <text x="122" y="25" text-anchor="middle" font-family="monospace" font-size="11" fill="#e7ce9f">${phase === 1 ? "SHUTTER TRANSPORT · 12 FPS" : phase === 2 ? "REGISTRATION CONTACTS" : "TIMING FILED"}</text>
+      <path d="M15 38H230" stroke="#9a8263" stroke-dasharray="5 3"/>
+      ${markers.map((f, i) => `<path d="M${xAt(f)} 30v13" stroke="${["#acba90", "#dbb276", "#ddd1a0"][i]}" stroke-width="3"/>`).join("")}
+      ${phase ? keys.map((key, i) => {
+        const x = 12 + i * 116;
+        return `<g id="v_timing-drum-${i + 1}"><rect x="${x}" y="52" width="108" height="23" rx="4" fill="#66634c" stroke="#a29470"/>
+          <text x="${x + 54}" y="67" text-anchor="middle" font-family="monospace" font-size="10" fill="#efdab3">${timingKeys[key].label.toUpperCase()} ${settings[key]}${key === "hold" ? "S" : "F"}</text></g>`;
+      }).join("") : ""}
+      <g id="v_timing-test"><rect x="45" y="81" width="153" height="18" rx="3" fill="${phase ? "#6b5744" : "#536a44"}" stroke="#bcaa7d"/>
+        <text x="122" y="94" text-anchor="middle" font-family="monospace" font-size="11" fill="#f2dbb5">${phase ? "TEST" : "FILED"}</text></g>
+    </g>`;
+  }
+
+  function timingSpots() {
+    const phase = timingPhase();
+    const spots = [["timingpanel", 795, 490, 228, 61, "Inspect the timing panel close up"]];
+    if (!phase) return spots;
+    const keys = phase === 1 ? ["door", "hold"] : ["relay", "gate"], settings = timingSettings();
+    return [...spots, ...keys.map((key, i) => [`timing-drum-${i + 1}`, 797 + i * 116, 552, 111, 28,
+      `Turn ${timingKeys[key].label}. ${settings[key]} ${timingKeys[key].unit}.`]),
+      ["timing-test", 829, 580, 164, 31, phase === 1 ? "Test the shutter timing" : "Send the relay test pulse"]];
+  }
+
   function shutter({ art, controls, respond, finish }) {
+    const start = timingSettings();
     controls.innerHTML = `<div class="work-inputs two">
-      <label>Door segment <output>20 frames</output><input name="segment" type="range" min="12" max="46" value="20"></label>
+      <label>Door segment <output></output><input name="segment" type="range" min="12" max="46" value="${start.door}"></label>
       <label>Shutter hold at 12 fps<select name="seconds"><option value="">Choose a hold</option><option value="2">2 seconds</option><option value="2.5">2.5 seconds</option><option value="3">3 seconds</option><option value="3.6">3.6 seconds</option></select></label>
       </div><button class="btn small primary" type="button" data-run-shutter>Run the shutter</button>`;
     const slider = controls.querySelector("input");
+    const hold = controls.querySelector("select");
+    hold.value = String(start.hold);
     function draw() {
       const duration = Number(slider.value);
       controls.querySelector("output").textContent = duration + " frames";
@@ -228,18 +320,21 @@ const SurveyFilm = (() => {
     }
     slider.addEventListener("input", draw);
     controls.querySelector("button").addEventListener("click", () => {
-      if (Number(slider.value) !== 30) return respond("Set Door to fill the rest of the ninety-frame reel after Place and Name.", true);
-      if (controls.querySelector("select").value !== "2.5") return respond("Each second advances twelve frames. Set the hold to match the Door segment.", true);
+      const error = timingError(1, { door: Number(slider.value), hold: Number(hold.value) });
+      if (error) return respond(error, true);
+      State.setFlag("boothTiming", { ...timingSettings(), door: 30, hold: 2.5 });
       AudioM.tapeStart();
       finish();
+      Rooms.render();
     });
     draw();
   }
 
   function relay({ art, controls, respond, finish }) {
+    const start = timingSettings();
     controls.innerHTML = `<div class="work-inputs two">
-      <label>Relay B contact <output name="relay">18 frames</output><input type="range" name="relay" min="0" max="48" step="2" value="18"></label>
-      <label>Gate contact <output name="gate">30 frames</output><input type="range" name="gate" min="0" max="48" step="2" value="30"></label>
+      <label>Relay B contact <output name="relay"></output><input type="range" name="relay" min="0" max="48" step="2" value="${start.relay}"></label>
+      <label>Gate contact <output name="gate"></output><input type="range" name="gate" min="0" max="48" step="2" value="${start.gate}"></label>
       </div><button type="button" class="btn small primary" data-pulse-timing>Send the test pulse</button>`;
     const relay = controls.querySelector('input[name="relay"]');
     const gate = controls.querySelector('input[name="gate"]');
@@ -262,14 +357,18 @@ const SurveyFilm = (() => {
     }
     controls.addEventListener("input", draw);
     controls.querySelector("button").addEventListener("click", () => {
-      if (Number(relay.value) !== 24 || Number(gate.value) !== 36) return respond("A starts at zero. B follows two seconds later, and the gate tests the state after another second.", true);
+      const error = timingError(2, { relay: Number(relay.value), gate: Number(gate.value) });
+      if (error) return respond(error, true);
+      State.setFlag("boothTiming", { ...timingSettings(), relay: 24, gate: 36 });
       AudioM.signalPulse();
       finish();
+      Rooms.render();
     });
     draw();
   }
 
   return { loupe, loupeArt, loupeSpots, mount, loadNext, switchLight, feed, readScene,
     mountedId: () => loupeState().mounted?.id,
-    console: context => (context.index === 1 ? shutter : relay)(context), transportArt };
+    console: context => (context.index === 1 ? shutter : relay)(context), transportArt,
+    timingArt, timingSpots, adjustTiming, testTiming };
 })();

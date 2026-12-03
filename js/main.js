@@ -8,7 +8,8 @@ const Game = (() => {
     houseKey: { name: "House key", svg: `<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="7" fill="none" stroke="#c9a35f" stroke-width="3.4"/><rect x="18" y="18" width="18" height="4" fill="#c9a35f"/><rect x="30" y="22" width="3" height="5" fill="#c9a35f"/><rect x="25" y="22" width="3" height="4" fill="#c9a35f"/></svg>` },
     studyKey: { name: "Study key", svg: `<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="6" fill="none" stroke="#e8a04c" stroke-width="3"/><rect x="17" y="18.4" width="17" height="3.4" fill="#e8a04c"/><rect x="29" y="21" width="2.6" height="5" fill="#e8a04c"/></svg>` },
     ironKey: { name: "Iron key", svg: `<svg viewBox="0 0 40 40"><circle cx="11" cy="20" r="7" fill="none" stroke="#8f9691" stroke-width="4"/><rect x="17" y="18" width="19" height="4.6" fill="#8f9691"/><rect x="31" y="22" width="3.4" height="6" fill="#8f9691"/><rect x="25" y="22" width="3.4" height="5" fill="#8f9691"/></svg>` },
-    torch: { name: "Torch", svg: `<svg viewBox="0 0 40 40"><rect x="6" y="16" width="20" height="8" rx="3" fill="#8f9691"/><rect x="24" y="13" width="8" height="14" rx="2" fill="#6b7370"/><circle cx="34" cy="20" r="4" fill="#e8c87a"/></svg>` },
+    torch: { name: "Flashlight", svg: `<svg viewBox="0 0 40 40"><rect x="6" y="16" width="20" height="8" rx="3" fill="#8f9691"/><rect x="24" y="13" width="8" height="14" rx="2" fill="#6b7370"/><circle cx="34" cy="20" r="4" fill="#e8c87a"/></svg>` },
+    battery: { name: "Spare batteries", svg: `<svg viewBox="0 0 40 40"><rect x="9" y="10" width="10" height="23" rx="2" fill="#a98552"/><rect x="22" y="10" width="10" height="23" rx="2" fill="#a98552"/><path d="M12 7h4v4h-4zm13 0h4v4h-4z" fill="#d1c3a7"/><path d="M10 16h8m5 0h8" stroke="#3a3b31" stroke-width="3"/></svg>` },
     pen: { name: "Fountain pen", svg: `<svg viewBox="0 0 40 40"><rect x="6" y="18" width="22" height="5" rx="2.5" fill="#c9a35f" transform="rotate(-18 17 20)"/><polygon points="28,13 35,16 28,19" fill="#8a7148" transform="rotate(-18 17 20)"/></svg>` },
     paper: { name: "Blank sheet", svg: `<svg viewBox="0 0 40 40"><rect x="10" y="7" width="20" height="26" fill="#ded4bb"/><rect x="10" y="7" width="20" height="26" fill="none" stroke="#8f8778" stroke-width="1.4"/></svg>` },
     page17: { name: "The rewritten page", svg: `<svg viewBox="0 0 40 40"><rect x="10" y="7" width="20" height="26" fill="#ded4bb"/><path d="M13,13 h14 M13,18 h14 M13,23 h9" stroke="#5d4a35" stroke-width="1.6"/><text x="24" y="30" font-size="9" fill="#8a3a2c" font-family="Georgia">17</text></svg>` },
@@ -17,74 +18,43 @@ const Game = (() => {
     shard: { name: "A sliver of black glass", svg: `<svg viewBox="0 0 40 40"><polygon points="20,4 32,16 24,34 12,22" fill="#1a2730" stroke="#c9d8e6" stroke-width="1.2"/><polygon points="20,4 24,12 16,14" fill="#3a5266" opacity="0.8"/></svg>` },
   };
 
-  /* where each item was collected, and what it is for. Shown in full under
-     every tool in the inventory, exactly as the house would like you to
-     forget. */
-  const ITEM_META = {
-    houseKey: { found: "Under the third flowerpot, out of the porch light's reach.", does: "Opens the front door. After that it is spent, and the house keeps it." },
-    studyKey: { found: "Inside the steel lockbox in the kitchen.", does: "Unlocks the study upstairs. Small, brass, warm." },
-    ironKey: { found: "In the hollow back cover of the red notebook.", does: "Opens the hatch lying flat in the hallway floor." },
-    torch: { found: "On the bottom shelf of the linen closet.", does: "A light you switch on yourself. The house will not do it for you. Use it in the attic dark." },
-    pen: { found: "In the sideboard drawer, after the page was eaten.", does: "Rewrites what the house swallowed, once you hold paper too." },
-    paper: { found: "At the bottom of the spare bedroom's plans, or filed in the archive.", does: "A blank sheet. The most dangerous thing in this house, according to the house." },
-    page17: { found: "Rewritten from memory, in your own hand.", does: "Entry 17. It stays in your coat, never in the satchel." },
-    notePage: { found: "Pinned under the satchel in the study.", does: "The loose page. Keep it out of the satchel if you want to keep it." },
-    lens: { found: "At the edge of the desk in the study.", does: "Reads the room labels the house writes on its own walls. Use it to switch them on and off." },
-    shard: { found: "A sliver of black glass from the broken mirror.", does: "A gift, and a warning. It has no use. It is a thing you keep, not a thing you use." },
+  const keyLocks = {
+    houseKey: ["porch", "door", "The house key fits the front door on the porch."],
+    studyKey: ["landing", "gostudy", "The study key fits the door off the upstairs landing."],
+    ironKey: ["hallway", "udoor", "The iron key fits the basement hatch in the hallway floor."],
   };
 
-  /* ---------------- the selected tool + the E key ----------------
-     One thing is in hand at a time. Double clicking an icon (or pressing E)
-     uses the tool in hand. Keys are never "used": they spend themselves the
-     moment a lock wants them. */
   const toolUse = (id) => {
+    if (Object.hasOwn(keyLocks, id)) {
+      const [room, lock, hint] = keyLocks[id];
+      if (State.get().room === room) RoomActions[room][lock]();
+      else Dialogue.say(hint);
+      return;
+    }
     switch (id) {
-      case "torch": {
-        const on = !!State.flag("torchOn");
-        State.setFlag("torchOn", !on);
-        AudioM.click();
-        if (State.get().room === "attic") Rooms.render();
-        Dialogue.say(on
-          ? Dialogue.pick("torchOff", ["I click the torch off. The dark closes the distance at once, polite about it.", "Off. The dark up here does not wait to be invited back."])
-          : Dialogue.pick("torchOn", ["I click the torch on. The dark steps back a little, but only a little. It does not go far.", "On. The beam is steady. The batteries are not the ones from the drawer."]));
-        refreshHUD();
-        return true;
-      }
+      case "torch": Flashlight.toggle(); break;
+      case "battery": Flashlight.reload(); break;
       case "lens": {
         const on = Settings.get("labelsOn");
         if (typeof FX !== "undefined") FX.labelsOn(!on);
         AudioM.click();
-        Dialogue.say(on
-          ? Dialogue.pick("lensOff", ["The little labels sink back into the walls. The house pretends it never wrote them.", "I lower the lens. The walls go back to being walls."])
-          : Dialogue.pick("lensOn", ["I raise the lens. The house has been labeling its rooms the whole time.", "Through the brass, the tiny names come up out of the plaster like a watermark."]));
-        refreshHUD();
-        return true;
+        Dialogue.say(on ? "The room labels sink back into the walls." : "The surveyor’s lens brings the room labels into view.");
+        break;
       }
-      default: {
-        const d = ITEM_DEFS[id];
-        const name = d ? d.name : "it";
-        Dialogue.say(Dialogue.pick("use_" + id, [
-          `I turn ${name.toLowerCase()} over in my hand. It is not a tool with a switch. It is a key with a lock somewhere in this house.`,
-          `${name} has no use on its own. It wants the thing it was made to fit.`,
-          `Not here. ${name} is patient. I have to be too.`,
-        ]));
-        return false;
-      }
+      case "pen":
+      case "paper":
+        if (canRewrite()) rewritePage();
+        else Dialogue.say(id === "pen" ? "I need a blank sheet to rewrite Entry 17." : "I need a pen to rewrite Entry 17.");
+        break;
+      case "notePage": openLoosePage(); break;
+      case "page17": showEntry(true); break;
+      case "shard": Dialogue.say("The shard still reflects a corner of the mirror I broke."); break;
     }
   };
 
-  function selectTool(id) {
-    State.select(id);
-    refreshHUD();
-  }
-
   function useSelected() {
     const id = State.selected();
-    if (!id) {
-      Dialogue.say("My hands are empty. Or the house would rather I think so.");
-      return;
-    }
-    toolUse(id);
+    if (id && State.quickList().includes(id) && !Rooms.transitioning()) toolUse(id);
   }
 
   /* ---------------- confusion: the hint button knows when you are lost ----------------
@@ -110,149 +80,151 @@ const Game = (() => {
     return { tick, onProgress, onWastedClick, settle, level, isStuck };
   })();
 
-  /* ---------- the full inventory: satchel left, tools right ---------- */
-  function minsAgo(ts) {
-    const m = Math.max(1, Math.round((Date.now() - ts) / 60000));
-    return m === 1 ? "a minute ago" : m + " minutes ago";
+  function canRewrite() {
+    return State.flag("pageEaten") && !State.flag("pageRewritten") && State.hasItem("pen") && State.hasItem("paper");
+  }
+
+  function showEntry(rewritten) {
+    const body = document.createElement("div");
+    body.innerHTML = `
+      <p>Entry 17. It knows when I count. It waits for the numbers.</p>
+      <p>The door under the house answers to the Study tape. Two quick, one slow.</p>
+      <p>Paper is safe. Paper has no voice for it to hear. Unless it holds the paper. Never let it hold the paper.</p>
+      ${rewritten ? '<p class="small-note">Copied from memory in my own hand.</p>' : ""}`;
+    if (!rewritten && State.flag("hasBag") && State.hasItem("notePage") && !State.bagList().includes("notePage")) {
+      body.insertAdjacentHTML("beforeend", '<button class="btn small" type="button" data-stow-note>Stow the loose page</button>');
+    }
+    const handle = Popups.open({ title: rewritten ? "THE PAGE, REWRITTEN" : "A LOOSE PAGE", bodyEl: body });
+    body.querySelector("[data-stow-note]")?.addEventListener("click", () => {
+      if (!State.stowItem("notePage")) { toast("Backpack is full"); return; }
+      AudioM.close();
+      Popups.close(handle);
+    });
+  }
+
+  function openLoosePage() { showEntry(false); }
+
+  function rewritePage() {
+    if (!canRewrite()) return;
+    State.removeItem("pen");
+    State.removeItem("paper");
+    State.addItem("page17");
+    State.setFlag("pageRewritten");
+    if (State.get().objective === "page_gone") State.setObjective(State.flag("prevObj") || "after_notebook");
+    State.addAware(3);
+    AudioM.discover();
+    if (inventoryHandle) Popups.close(inventoryHandle);
+    showEntry(true);
+    Dialogue.say("Entry 17 is in my coat pocket, where the house can’t take it again.");
+    refreshHUD();
+  }
+
+  function chooseQuick(slot) {
+    const id = State.quickList()[slot - 1];
+    equip(id && id !== State.selected() ? id : null);
+  }
+
+  function equip(id) {
+    if (State.selected() === "torch" && id !== "torch") Flashlight.stow();
+    State.select(id);
   }
 
   function openInventory() {
+    if (!State.flag("hasBag") || Popups.count()) return;
     const el = document.createElement("div");
-    const paint = () => {
-      const bag = State.bagList();
-      const carried = State.get().inventory.filter(i => ITEM_DEFS[i]);
-      const sel = State.selected();
+    let handle;
+    function paint(focus) {
+      const quick = State.quickList();
+      const carried = State.get().inventory.filter(id => Object.hasOwn(ITEM_DEFS, id));
+      const bag = State.bagList().filter(id => Object.hasOwn(ITEM_DEFS, id));
+      const selected = State.selected();
       el.innerHTML = `
         <div class="inv-grid">
-          <div class="inv-pane">
-            <h3>THE SATCHEL</h3>
-            <div class="inv-satchel">
-              ${[...Array(5)].map((_, i) => {
-                const id = bag[i];
-                return ITEM_DEFS[id]
-                  ? `<div class="inv-bag-row">${ITEM_DEFS[id].svg}<span class="ib-name">${ITEM_DEFS[id].name}<span class="dim"><br>pocket ${i + 1} · stored</span></span><button class="bag-btn" data-take="${id}">TAKE OUT</button></div>`
-                  : `<div class="inv-bag-row empty"><span class="ib-name dim">pocket ${i + 1} · empty</span></div>`;
-              }).join("")}
-              ${State.flag("pageEaten") ? `<p class="small-note" style="color:#a5503c">One pocket holds an ink stain shaped like a paragraph.</p>` : ""}
-              ${carried.filter(i => i !== "page17").length
-                ? `<p class="small-note" style="margin:2px 0 6px">Stow away:</p>` + carried.filter(i => i !== "page17").map(id => `<button class="bag-btn" data-put="${id}">STOW · ${ITEM_DEFS[id].name}</button>`).join("")
-                : ""}
-              ${State.hasItem("page17") ? `<p class="small-note" style="color:#d8c9a8">The rewritten page stays in my coat. Not in anything the house has held.</p>` : ""}
-              ${State.flag("pageEaten") && !State.flag("pageRewritten") && State.hasItem("pen") && State.hasItem("paper")
-                ? `<button class="bag-btn bag-rewrite" id="rewriteBtn">REWRITE THE PAGE FROM MEMORY</button>` : ""}
-            </div>
-          </div>
-          <div class="inv-pane">
-            <h3>IN HAND</h3>
-            ${carried.length
-              ? carried.map(id => {
-                  const d = ITEM_DEFS[id];
-                  const meta = ITEM_META[id] || {};
-                  const took = State.collectedAt(id);
-                  return `
-                  <div class="inv-tool${sel === id ? " selected" : ""}" data-sel="${id}">
-                    ${d.svg}
-                    <div class="it-body">
-                      <div class="it-name">${d.name}</div>
-                      <div class="it-found">${took ? "Taken " + minsAgo(took) + " · " : ""}${meta.found || ""}</div>
-                      <div class="it-does">${meta.does || ""}</div>
-                    </div>
-                    <button class="it-use" data-use="${id}">USE</button>
-                  </div>`;
-                }).join("")
-              : `<p class="inv-empty">Nothing in hand. The house will provide, whether I ask it to or not.</p>`}
-            <p class="inv-foot-note">Click a tool to hold it. Press <b>${Controls.label(Controls.get("tool"))}</b> to use it, or double click its icon. <b>${Controls.label(Controls.get("inventory"))}</b> opens and closes the satchel.</p>
-          </div>
-        </div>`;
-      el.querySelectorAll("[data-take]").forEach(b => b.addEventListener("click", () => {
-        State.bagTake(b.dataset.take); State.addItem(b.dataset.take); AudioM.pickup(); paint();
-      }));
-      el.querySelectorAll("[data-put]").forEach(b => b.addEventListener("click", () => {
-        const id = b.dataset.put;
-        if (!State.bagPut(id)) { AudioM.error(); toast("The satchel is full"); return; }
-        State.removeItem(id); AudioM.close(); paint();
-      }));
-      const markSel = (id) => {
-        el.querySelectorAll(".inv-tool").forEach(r => r.classList.toggle("selected", r.dataset.sel === id));
-      };
-      el.querySelectorAll("[data-sel]").forEach(row => {
-        row.addEventListener("click", (e) => { if (e.target.closest(".it-use")) return; selectTool(row.dataset.sel); markSel(row.dataset.sel); });
-        row.addEventListener("dblclick", (e) => { e.preventDefault(); selectTool(row.dataset.sel); toolUse(row.dataset.sel); markSel(row.dataset.sel); });
-      });
-      el.querySelectorAll("[data-use]").forEach(b => b.addEventListener("click", () => {
-        const id = b.dataset.use; selectTool(id); toolUse(id); markSel(id);
-      }));
-      const rw = el.querySelector("#rewriteBtn");
-      if (rw) rw.addEventListener("click", () => {
-        State.removeItem("pen"); State.removeItem("paper");
-        State.addItem("page17");
-        State.setFlag("pageRewritten");
-        if (State.get().objective === "page_gone") State.setObjective(State.flag("prevObj") || "after_notebook");
-        State.addAware(3);
-        AudioM.discover();
-        Popups.closeAll();
-        Puzzles.paperPopup("THE PAGE, REWRITTEN", `
-          <p style="font-style:italic;line-height:2">Entry 17. It knows when I count. It waits for the numbers.</p>
-          <p style="font-style:italic;line-height:2">The door under the house answers to the Study tape. Two quick, one slow.</p>
-          <p style="font-style:italic;line-height:2">Paper is safe. Paper has no voice for it to hear. Unless it holds the paper. Never let it hold the paper.</p>
-          <p class="small-note">My handwriting is shakier than the original. The words are the same. I checked them against my memory twice, and my memory is the one thing in this house I locked the door of.</p>`);
-        Dialogue.say([
-          "Rewritten. Every line of it, from memory, in borrowed ink.",
-          "This copy goes in my coat pocket. The satchel can carry keys and torches. It does not get my words again.",
-        ]);
-        refreshHUD();
-      });
-    };
+          <section>
+            <h3>Quick slots</h3>
+            ${carried.map(id => `<div class="inv-tool${id === selected ? " selected" : ""}">
+              ${ITEM_DEFS[id].svg}<span>${quick.includes(id) ? (quick.indexOf(id) + 1) + " · " : ""}${ITEM_DEFS[id].name}</span>
+              ${quick.includes(id) ? `<button class="btn small" type="button" data-sel="${id}" aria-label="${id === selected ? "Put away" : "Equip"} ${ITEM_DEFS[id].name}">${id === selected ? "Put away" : "Equip"}</button>` : ""}
+              ${id !== "page17" ? `<button class="btn small" type="button" data-put="${id}" aria-label="Stow ${ITEM_DEFS[id].name}">Stow</button>` : ""}
+            </div>`).join("") || '<p class="inv-empty">Empty</p>'}
+          </section>
+          <section>
+            <h3>Backpack <span>${bag.length}/${State.bagCapacity}</span></h3>
+            ${bag.map(id => `<div class="inv-tool">${ITEM_DEFS[id].svg}<span>${ITEM_DEFS[id].name}</span>
+              <button class="btn small" type="button" data-take="${id}" aria-label="Take out ${ITEM_DEFS[id].name}">Take out</button>
+            </div>`).join("") || '<p class="inv-empty">Empty</p>'}
+          </section>
+        </div>
+        <p class="inv-response" role="status"></p>
+        ${canRewrite() ? '<button class="btn small primary" type="button" id="rewriteBtn">Rewrite Entry 17</button>' : ""}`;
+      if (focus) (el.querySelector(focus) || el.querySelector("button") || handle.panel).focus();
+    }
+
+    el.addEventListener("click", event => {
+      const action = event.target.closest("button");
+      if (!action) return;
+      const { sel, put, take } = action.dataset;
+      if (sel) {
+        equip(sel === State.selected() ? null : sel);
+        Popups.close(handle);
+      } else if (put) {
+        if (!State.stowItem(put)) {
+          el.querySelector(".inv-response").textContent = "Backpack is full.";
+          return;
+        }
+        if (put === "torch") Flashlight.stow();
+        AudioM.close();
+        paint(`[data-take="${put}"]`);
+      } else if (take) {
+        if (!State.retrieveItem(take)) {
+          el.querySelector(".inv-response").textContent = "Stow an item to free a quick slot.";
+          return;
+        }
+        equip(take);
+        AudioM.pickup();
+        paint(`[data-sel="${take}"]`);
+      } else if (action.id === "rewriteBtn") rewritePage();
+    });
+
     paint();
-    inventoryHandle = Popups.open({ title: "THE SATCHEL", bodyEl: el, onClose() { inventoryHandle = null; } });
+    handle = Popups.open({ title: "BACKPACK", bodyEl: el, className: "backpack-panel", onClose() { inventoryHandle = null; } });
+    inventoryHandle = handle;
+    handle.refreshItems = paint;
   }
 
   /* ---------- HUD ---------- */
   function refreshHUD() {
-    const st = State.get();
     document.getElementById("objective-text").innerHTML = objective();
     document.getElementById("btn-notes").hidden = false;
-    document.getElementById("btn-inventory").hidden = !State.flag("hasBag") && st.inventory.length === 0;
-    const hintBtn = document.getElementById("btn-hint");
-    if (hintBtn) hintBtn.classList.toggle("glow", Confusion.isStuck());
+    const hasBag = !!State.flag("hasBag");
+    document.getElementById("btn-inventory").hidden = !hasBag;
+    document.getElementById("btn-hint").classList.toggle("glow", Confusion.isStuck());
 
     const bottom = document.getElementById("hud-bottom");
     const bar = document.getElementById("pocket-bar");
     const hand = document.getElementById("hand-slot");
-    const barKey = document.getElementById("bar-key");
-    if (!bottom) return;
-    const hasBag = !!State.flag("hasBag");
-    const sel = State.selected();
-    const carried = st.inventory;
-
-    /* the satchel's five pockets, bottom centre */
-    const bag = State.bagList();
-    bar.innerHTML = [...Array(5)].map((_, i) => {
-      const id = bag[i];
-      return ITEM_DEFS[id]
-        ? `<div class="pocket full" data-label="${ITEM_DEFS[id].name} · pocket ${i + 1}" title="${ITEM_DEFS[id].name}">${ITEM_DEFS[id].svg}</div>`
-        : `<div class="pocket" data-label="pocket ${i + 1} · empty" title="empty pocket"><span class="pocket-num">${i + 1}</span><span class="pocket-empty"></span></div>`;
+    const selected = State.selected();
+    const slots = State.quickList();
+    const focus = bar.contains(document.activeElement) && document.activeElement.dataset.quickSlot;
+    bar.innerHTML = slots.map((id, index) => {
+      const item = Object.hasOwn(ITEM_DEFS, id) && ITEM_DEFS[id];
+      const number = index + 1;
+      const name = item ? item.name : "Empty";
+      return `<button class="pocket${item ? " full" : ""}" type="button" data-quick-slot="${number}" data-quick-item="${item ? id : ""}"
+        aria-label="Slot ${number} · ${name}" aria-pressed="${!!item && selected === id}" title="${name}">
+        <span class="pocket-num">${number}</span>${item ? item.svg : ""}
+      </button>`;
     }).join("");
-    bar.querySelectorAll(".pocket").forEach(p => p.addEventListener("click", openInventory));
+    if (focus) bar.querySelector(`[data-quick-slot="${focus}"]`)?.focus({ preventScroll: true });
 
-    /* the item in hand: click uses it, I opens the satchel to choose */
-    if (sel && ITEM_DEFS[sel] && carried.includes(sel)) {
-      hand.classList.remove("hidden");
-      hand.innerHTML = ITEM_DEFS[sel].svg;
-      hand.dataset.label = "In hand: " + ITEM_DEFS[sel].name;
-      hand.title = "Use " + ITEM_DEFS[sel].name + " (" + Controls.label(Controls.get("tool")) + ")";
-      hand.onclick = () => { useSelected(); };
-      hand.ondblclick = null;
-    } else {
-      hand.classList.add("hidden");
-      hand.innerHTML = "";
-      hand.onclick = null;
-    }
-
-    const showBar = hasBag || carried.length > 0;
-    bottom.classList.toggle("hidden", !showBar);
-    bar.classList.toggle("hidden", !hasBag);
-    barKey.classList.toggle("hidden", !hasBag);
+    const equipped = Object.hasOwn(ITEM_DEFS, selected) && ITEM_DEFS[selected];
+    hand.disabled = !equipped;
+    hand.setAttribute("aria-label", equipped ? "Use " + equipped.name : "No item equipped");
+    const key = Controls.label(Controls.get("tool"));
+    hand.title = equipped ? `Use ${equipped.name} (${key})` : "No item equipped";
+    hand.innerHTML = `${equipped ? equipped.svg : ""}<span class="hand-action">Use <kbd>${key}</kbd>
+      ${selected === "torch" ? `<span data-flashlight-reading>${Flashlight.label()}</span>` : ""}</span>`;
+    bottom.classList.toggle("hidden", !hasBag && !slots.some(Boolean));
   }
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
@@ -403,13 +375,14 @@ const Game = (() => {
     { id: "right", name: "Right direction" },
     { id: "hints", name: "Hints" },
     { id: "pause", name: "Pause menu" },
-    { id: "labels", name: "Room labels" },
+    { id: "inventory", name: "Backpack" },
+    { id: "tool", name: "Use equipped item" },
   ];
 
   /* Settings — grouped sections with an info popup on each. */
   const SETTINGS_PAGES = [
     { id: "sound",    title: "SOUND",    info: "Every sound in HOUSE 17 is synthesised live in your browser — nothing was recorded. Master, effects and ambience are mixed separately." },
-    { id: "controls", title: "CONTROLS", info: "Click any action, then press the key you want it bound to. Escape cancels. Every key on the keyboard is available." },
+    { id: "controls", title: "CONTROLS", info: "Pick an action and press its new key. Escape cancels. Number keys 1–6 select quick slots." },
     { id: "graphics", title: "GRAPHICS", info: "Graphics quality trades painterly detail (shadows, blur, texture) for a flatter, faster 2D look. Fog is the house's own weather; switching it off removes every wisp." },
     { id: "motion",   title: "MOTION",   info: "Reduced motion stills the night. Choose Customize to switch individual ambient animations on or off — puzzles and doors always keep moving." },
     { id: "game",     title: "GAME",     info: "Text and helper options, plus save data. Turning tiredness off means the night never weighs on you." },
@@ -452,7 +425,7 @@ const Game = (() => {
               <button class="btn small keybind" data-action="${a.id}"><span class="keycap">${Controls.label(Controls.get(a.id))}</span></button>
             </div>`).join("")}
           <div class="set-row"><label>Restore default keys</label><button class="btn small" id="resetkeys">Reset</button></div>
-          <p class="small-note">Click a key to rebind it. Press the new key, or Escape to cancel. Every key on the keyboard is on the table.</p>
+          <p class="small-note">Pick an action and press its new key. Escape cancels. Number keys 1–6 select quick slots.</p>
         </div>
         <!-- GRAPHICS -->
         <div class="spage">
@@ -624,7 +597,7 @@ const Game = (() => {
         <p><b style="color:var(--amber)">Click.</b> Inspect, open, count, read. On a keyboard, Tab selects room objects and Enter inspects them.</p>
         <p><b style="color:var(--amber)">Connect.</b> Every code, symbol and rhythm you need is somewhere in the house, usually pretending to be ordinary.</p>
         <p><b style="color:var(--amber)">Stuck?</b> The <b>?</b> button offers three tiers of hints, from a nudge to nearly-the-answer.</p>
-        <p class="small-note">Press Enter to skip dialogue. The arrow keys move you through doors, up stairs, and down hallways. <b>I</b> opens your satchel, and <b>E</b> uses whatever tool is in your hand. Movement and dialogue keys can be rebound in Settings.</p>
+        <p class="small-note">Press Enter to skip dialogue or use the arrow keys to move. Press <b>1–6</b> or tap a quick slot to equip its item. Select it again to put it away. Press <b>E</b> or tap <b>Use</b> to use it. <b>I</b> opens the backpack once you find it.</p>
         <p class="small-note">Progress saves automatically. Esc closes windows. There are six optional discoveries for the observant, and one lens for the ones who read the walls.</p>`,
     });
   }
@@ -906,6 +879,7 @@ const Game = (() => {
   function continueGame() {
     if (!State.load()) { newGame(); return; }
     if (State.get().ending) { ending(State.get().ending); return; }
+    if (State.selected() !== "torch") Flashlight.stow({ redraw: false });
     Investigation.recover();
     if (!ReturnDelivery.active()) HouseTricks.resumeTimers();
     startPlay(false);
@@ -1022,6 +996,11 @@ const Game = (() => {
     document.getElementById("btn-menu").addEventListener("click", openPause);
     document.getElementById("btn-notes").addEventListener("click", () => openNotebook("notes"));
     document.getElementById("btn-inventory").addEventListener("click", openInventory);
+    document.getElementById("pocket-bar").addEventListener("click", event => {
+      const slot = event.target.closest("[data-quick-slot]");
+      if (slot) chooseQuick(Number(slot.dataset.quickSlot));
+    });
+    document.getElementById("hand-slot").addEventListener("click", useSelected);
     document.getElementById("btn-continue").disabled = !State.hasSave();
 
     EVENTS.on("objective", () => { Confusion.onProgress(); refreshHUD(); });
@@ -1036,17 +1015,27 @@ const Game = (() => {
       if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey
         || e.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const hudHidden = document.getElementById("hud").classList.contains("hidden");
+      const inBackpack = inventoryHandle && Popups.top() === inventoryHandle;
+      if (!hudHidden && (!Popups.count() || inBackpack) && Controls.reserved(e.key)) {
+        e.preventDefault();
+        chooseQuick(Number(e.key));
+        if (inBackpack) inventoryHandle.refreshItems();
+        return;
+      }
       if (e.key === Controls.get("hints")) { if (!hudHidden) openHints(); }
       if (e.key === Controls.get("pause")) { if (!hudHidden && Popups.count() === 0) openPause(); }
-      if (e.key === Controls.get("labels")) { if (!hudHidden && State.hasItem("lens")) { if (typeof FX !== "undefined") FX.labelsOn(!Settings.get("labelsOn")); refreshHUD(); } }
       if (e.key === Controls.get("inventory")) {
         if (!hudHidden) {
           e.preventDefault();
-          if (inventoryHandle && Popups.top() === inventoryHandle) { Popups.close(inventoryHandle); inventoryHandle = null; }
+          if (inBackpack) Popups.close(inventoryHandle);
           else if (Popups.count() === 0) openInventory();
         }
       } else if (e.key === Controls.get("tool")) {
-        if (!hudHidden && Popups.count() === 0) { e.preventDefault(); useSelected(); }
+        if (!hudHidden && (!Popups.count() || inBackpack)) {
+          e.preventDefault();
+          if (inBackpack) Popups.close(inventoryHandle);
+          useSelected();
+        }
       }
       if (!hudHidden && Popups.count() === 0) {
         if (e.key === Controls.get("left")) {
@@ -1068,7 +1057,7 @@ const Game = (() => {
     });
   }
 
-  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, remember, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, useSelected, noteClick: () => Confusion.onWastedClick() };
+  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, remember, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, openLoosePage, useSelected, noteClick: () => Confusion.onWastedClick() };
 })();
 
 document.addEventListener("DOMContentLoaded", Game.boot);

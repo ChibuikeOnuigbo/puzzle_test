@@ -9,12 +9,12 @@ const viewport = { width: 1280, height: 800 };
 const fps = 15;
 const chapters = [
   ["the-delivery", "The Delivery", "Fit the frontage stops, follow the porch light, and reveal the missing carbon receipt."],
-  ["four-in-the-frame", "Four in the Frame", "Weigh the reserve tray, test the tin setting, recover the original demonstration record, and open the Study notebook."],
+  ["four-in-the-frame", "Four in the Frame", "Weigh the reserve tray, test the tin setting, and use the flashlight to recover the attic photograph. Then open the Study notebook."],
   ["the-reference-frames", "The Reference Frames", "Compare the room footage, replay three changing scenes, collect the camera tags, and align the second pass."],
   ["the-west-door", "The West Door", "Escape the repeating door, correct the register, align the window tracing, and lay out the linen bolt."],
   ["the-room-that-goes-missing", "The Room That Goes Missing", "Get caught, retry, hide under the bed, and escape. Sort the genuine archive leaves and restore the room."],
   ["the-transfer-book", "The Transfer Book", "Fit the West Bedroom carrier, work out the service stair tally, and file Mara Hale’s six transfers."],
-  ["the-cut-frames", "The Cut Frames", "Align the whole contact print on the light box, survive the searching faults, and raise the Return Circuit shutter."],
+  ["the-cut-frames", "The Cut Frames", "Set the booth timing drums, align the contact print on the light box, survive the searching faults, and raise the Return Circuit shutter."],
   ["the-unsent-report", "The Unsent Report", "Read Mara’s letter, align the Study carbon, match the recorded pressure trace, and reproduce the filing error."],
   ["the-splice-room", "The Splice Room", "Mark the cut at the bench, set the gear and crank stop, and dispatch the proof before playing the master reel."],
   ["the-second-delivery", "The Second Delivery", "Replay the street footage, compare both gate tags, and pin the public plate on the porch carrier."],

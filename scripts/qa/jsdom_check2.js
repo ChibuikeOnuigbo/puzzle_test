@@ -167,8 +167,8 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   check("attic: torch never automatic", ev("document.querySelector('#scene-holder #layer-front rect').getAttribute('mask') === null"));
   ev("Game.useSelected()");
   check("attic: E switches the torch on", ev("State.flag('torchOn') === true"));
-  ev("State.setFlag('torchOn', false); State.setRoom('hallway'); State.setFlag('hasBag', true); State.bagPut('shard'); Game.refreshHUD()");
-  check("inventory: five pockets bottom centre", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 5);
+  ev("State.setFlag('torchOn', false); State.setRoom('hallway'); State.setFlag('hasBag', true); State.addItem('shard'); State.stowItem('shard')");
+  check("inventory: six quick slots bottom centre", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
   check("inventory: no top-left or top-right icon clutter", ev("document.getElementById('hud-right') === null && document.getElementById('inventory') === null"));
 
   // --- no oval light glows remain anywhere ---

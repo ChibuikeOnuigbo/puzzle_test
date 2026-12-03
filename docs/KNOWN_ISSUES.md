@@ -6,6 +6,7 @@
 - The bedroom encounter advances with the player's actions. The Projection Booth contains two live 2.5D circuits. Leaving or restarting a circuit preserves investigation progress. The Return Circuit restarts from the same starting lamps.
 - The downloadable timing receipt records foreground time up to a tab switch, page exit, or pause. It includes foreground idle time. First-time player timing and graphics performance on low-end phones still need measurement.
 - A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
+- The six quick slots and selected item save with the run. The backpack opens after pickup. The flashlight drains during foreground play, with a dimming beam and brief low-charge dips. Reduced motion keeps the dim beam steady.
 - The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
 - Portrait shows the full room with navigation and inventory outside the scene. Closely spaced objects can still require a closer look with **Zoom room**, especially at 320 pixels wide.
 
@@ -150,10 +151,8 @@ Verified: shoot.js (39 shots incl. dining + arrow travel) 0 errors, break.js 0 e
 
 ## V6 — The satchel: inventory with an appetite (2026-09-02)
 
-- BAG/POUCH SHIPPED: a child's school satchel, physical object under the study desk (appears in act 2). Five pockets, capacity enforced. HUD bag icon opens the satchel view: five slots, TAKE OUT / PUT IN for carried items (torch, keys, pen, paper).
-- THE RULE, taught by force: on pickup the character finds Entry 17 (a loose notebook page, the player reads it in full) and stores it in the satchel as part of the mission. Two room transitions later the page is GONE, replaced by an ink stain shaped like a paragraph. Objective changes to page_gone with three hint tiers.
-- THE LONG CHAIN: pen is in the dining room sideboard drawer (appears only during the quest); blank paper is at the bottom of the child room drawing stack, pen required first; if the child room has been deleted, the paper is filed in the archive NOV box instead (no soft lock). With pen and paper, the satchel view offers REWRITE THE PAGE FROM MEMORY: consumes both, yields the rewritten page (kept in the coat, refused by the bag), restores the previous objective.
-- Lore: the satchel is the boy's (letter: your boy left his coat). Paper stored in anything the house has held gets eaten. Entry 17 doubles as a second source for the knock rhythm.
+- The inspection satchel is under the Study desk. The player can carry Entry 17 or stow it. Two room transitions with the page still stowed leave an ink stain in its place.
+- Find the pen in the Dining Room sideboard and blank paper in the Spare Bedroom plans or Archive NOV box. Use either writing tool with both available to rewrite Entry 17 and recover the knock rhythm.
 - Bonus fix: torch now has an inventory icon (it previously had no ITEM_DEFS entry and never displayed).
 - Old saves heal: bag array merges in on load.
 

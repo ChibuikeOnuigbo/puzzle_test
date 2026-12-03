@@ -1868,7 +1868,8 @@ const Fog = (() => {
       if (hole) {
         const hx = parseFloat(hole.getAttribute("cx"));
         const hy = parseFloat(hole.getAttribute("cy"));
-        if (!isNaN(hx) && !isNaN(hy)) beam = { x: hx, y: hy, r: 190 };
+        const radius = Number(hole.getAttribute("r")) * Number(hole.getAttribute("opacity"));
+        if (!isNaN(hx) && !isNaN(hy) && radius > 0) beam = { x: hx, y: hy, r: radius };
       }
     }
 

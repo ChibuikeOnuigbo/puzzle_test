@@ -2906,6 +2906,7 @@ const Rooms = (() => {
   function svgLanding() {
     const act2 = State.flag("act2");
     const hasTorch = State.hasItem("torch");
+    const spareCells = !State.flag("flashlightSpareTaken") && !State.hasItem("battery");
     const closetOpen = State.flag("closetOpen");
     const closetMoving = RoomArt.consume("landing-closet");
     const childGone = State.flag("roomDeleted_child");
@@ -2985,6 +2986,12 @@ const Rooms = (() => {
           <rect x="964" y="330" width="92" height="10" fill="#33261a"/>
           <rect x="970" y="200" width="80" height="38" rx="4" fill="#8f8778" opacity="0.85"/>
           <rect x="970" y="252" width="80" height="34" rx="4" fill="#7a7264" opacity="0.8"/>
+          ${spareCells ? `<g id="v_flashlight-battery">
+            <path d="M976 305h68l7 18h-78Z" fill="#493728" stroke="#211913" stroke-width="2"/>
+            <rect x="978" y="300" width="68" height="19" rx="2" fill="#ada278" stroke="#685b44"/>
+            <path d="M984 304h23v10h-23Zm28 0h23v10h-23Z" fill="#5e6557"/>
+            <path d="M1007 307h3v4h-3Zm28 0h3v4h-3Z" fill="#c9bc92"/>
+          </g>` : ""}
           ${hasTorch ? "" : `<g id="v_torch"><rect x="986" y="346" width="52" height="14" rx="7" fill="#565b60"/><circle cx="1040" cy="353" r="9" fill="#3a3e42"/><circle cx="1042" cy="353" r="4" fill="#c9a35f" opacity="0.7"/></g>`}
         ` : ""}
         ${[1, -1].map(side => RoomArt.hinge(side === 1 ? 951 : 1069, 181, closetOpen, closetMoving, [-.30, side * .11], `
@@ -3023,7 +3030,8 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${childGone ? hs("chwall", 139, 140, 175, 360, "A wall that remembers being a door", "v_cdoor") : hs("gochild", 139, 140, 175, 360, "The Spare Bedroom door", "v_cdoor")}
-      ${State.flag("closetOpen") && !hasTorch ? hs("torch", 975, 335, 84, 36, "Something metal", "v_torch") : ""}
+      ${closetOpen && !hasTorch ? hs("torch", 975, 335, 84, 36, "Take the flashlight", "v_torch") : ""}
+      ${closetOpen && spareCells ? hs("flashlight-battery", 967, 289, 92, 44, "Take the sealed flashlight batteries", "v_flashlight-battery") : ""}
       ${hs("closet", 938, 168, 144, 335, "The linen closet", "v_closet")}
       ${hs("ahatch", 348, 0, 214, 170, "A hatch in the ceiling", "v_ahatch")}
       ${hs("lwin", 528, 118, 244, 204, "The window", "v_lwin")}
@@ -3128,7 +3136,7 @@ const Rooms = (() => {
   ===================================================================== */
   function svgAttic() {
     const trunkOpen = State.flag("atticTruth");
-    const torchOn = State.hasItem("torch") && State.flag("torchOn") === true;
+    const light = Flashlight.reading();
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <defs>
@@ -3137,7 +3145,7 @@ const Rooms = (() => {
       </radialGradient>
       <mask id="torchmask">
         <rect width="1280" height="720" fill="#ffffff"/>
-        <circle id="torch-hole" cx="640" cy="400" r="190" fill="url(#torchfade)"/>
+        <circle id="torch-hole" data-radius="192" cx="640" cy="400" r="192" fill="url(#torchfade)" opacity="${Flashlight.strength(light)}"/>
       </mask>
     </defs>
     <g id="layer-back">
@@ -3190,13 +3198,13 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="layer-front">
-      ${torchOn ? `
-      <!-- torch on: the dark with the beam cut out of it -->
-      <rect width="1280" height="720" fill="#040302" opacity="0.965" mask="url(#torchmask)"/>
-      <rect width="1280" height="720" fill="#040302" opacity="0"><animate attributeName="opacity" values="0;0;0.12;0" dur="6s" repeatCount="indefinite"/></rect>` : `
-      <!-- torch off: total dark, save one coin of moonlight at the window -->
-      <rect width="1280" height="720" fill="#040302" opacity="0.99"/>
-      <circle cx="640" cy="180" r="46" fill="#a8c8da" opacity="0.07" filter="url(#fxblur8)"/>`}
+      <rect width="1280" height="720" fill="#040302" opacity="${light.on ? ".965" : ".99"}" ${light.on ? 'mask="url(#torchmask)"' : ""}/>
+      <circle cx="640" cy="180" r="45" fill="#a8c8da" opacity=".10"/>
+      <g id="v_aback">
+        <path d="M1188 578h69l15 70h-122Z" fill="#877451" opacity=".32"/>
+        <path d="M1151 648h120l-7 8h-119Z" fill="#211c13" stroke="#776047" stroke-width="2"/>
+        <path d="M1172 647h80m-73-13h65m-58-13h52" stroke="#a89670" stroke-width="2" opacity=".70"/>
+      </g>
     </g>
     <g id="hotspots">
       ${hs("trunk", 466, 430, 250, 200, "An old trunk", "v_trunk")}
@@ -3204,7 +3212,7 @@ const Rooms = (() => {
       ${hs("tally", 344, 280, 190, 60, "Marks on the beam", "v_tally")}
       ${hs("boxes", 138, 368, 320, 240, "Stacked boxes", "v_boxes")}
       ${hs("awin", 586, 128, 110, 110, "A round window", "v_boxes")}
-      ${hs("aback", 1150, 400, 130, 320, "Climb back down", "")}
+      ${hs("aback", 1150, 400, 130, 320, "Climb back down", "v_aback")}
     </g>
     </svg>`;
   }
@@ -3959,7 +3967,7 @@ const Rooms = (() => {
       (next || stage).focus({ preventScroll: true });
     }
     wireParallax(holder);
-    if (room === "attic") wireTorch(holder);
+    wireTorch(holder, room);
     startMoonCycle();
     updateNavArrows(holder, room);
     if (typeof FX !== "undefined" && FX.apply) FX.apply(holder, room);
@@ -4088,16 +4096,41 @@ const Rooms = (() => {
     }
   }
 
-  /* torch beam follows the pointer in the attic */
-  function wireTorch(holder) {
+  let torchAim = { room: "", x: 640, y: 400 };
+
+  function wireTorch(holder, room) {
     const svg = holder.querySelector("svg");
-    const hole = holder.querySelector("#torch-hole");
+    if (torchAim.room !== room) torchAim = { room, x: 640, y: 400 };
+    if (room !== "attic" && Flashlight.reading().on) {
+      svg?.querySelector("#layer-front")?.insertAdjacentHTML("beforeend", `<g pointer-events="none" style="mix-blend-mode:screen">
+        <defs><radialGradient id="flashlight-wash"><stop stop-color="#e1bd76" stop-opacity=".34"/>
+          <stop offset=".65" stop-color="#d3a762" stop-opacity=".15"/><stop offset="1" stop-color="#c9a474" stop-opacity="0"/></radialGradient></defs>
+        <circle id="torch-hole" data-radius="178" cx="640" cy="400" r="178" fill="url(#flashlight-wash)"/>
+      </g>`);
+    }
+    const hole = svg?.querySelector("#torch-hole");
     if (!svg || !hole) return;
-    svg.addEventListener("pointermove", (e) => {
+    function point(x, y) {
+      torchAim.x = Math.max(0, Math.min(1280, Math.round(x)));
+      torchAim.y = Math.max(0, Math.min(720, Math.round(y)));
+      hole.setAttribute("cx", torchAim.x);
+      hole.setAttribute("cy", torchAim.y);
+    }
+    point(torchAim.x, torchAim.y);
+    Flashlight.paint();
+    function pointAtPointer(e) {
       const r = svg.getBoundingClientRect();
-      hole.setAttribute("cx", Math.round((e.clientX - r.left) / r.width * 1280));
-      hole.setAttribute("cy", Math.round((e.clientY - r.top) / r.height * 720));
-    }, { passive: true });
+      if (r.width && r.height) point((e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 720);
+    }
+    svg.addEventListener("pointermove", pointAtPointer, { passive: true });
+    svg.addEventListener("pointerdown", pointAtPointer, { passive: true });
+    svg.addEventListener("focusin", event => {
+      const spot = event.target;
+      if (spot.classList.contains("hotspot")) {
+        point(Number(spot.getAttribute("x")) + Number(spot.getAttribute("width")) / 2,
+          Number(spot.getAttribute("y")) + Number(spot.getAttribute("height")) / 2);
+      }
+    });
   }
 
   function wireHotspots(holder, room) {
@@ -4196,7 +4229,6 @@ const Rooms = (() => {
     Dialogue.clear();
     fadeTransition(() => {
       moving = false;
-      if (from === "attic" && room !== from) stopAtticTimers();
       State.setRoom(room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       if (from !== room) document.querySelectorAll(".mission-toast").forEach(toast => toast.remove());

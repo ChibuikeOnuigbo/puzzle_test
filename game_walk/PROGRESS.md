@@ -14,9 +14,9 @@
 
 ## Recorded result
 
-The ten public-register clips total **7 minutes 25.684 seconds** at normal speed. The ending receipt logged **7 minutes 15.659 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The full recording falls **2 hours 52 minutes 34.316 seconds** short of three hours. [Measured timings](TIMINGS.md)
+The ten public-register clips total **8 minutes 15.605 seconds** at normal speed. The ending receipt logged **8 minutes 5.866 seconds** in the foreground and **42** filed checks. The run reached **REMEMBER** at the public register. The full recording falls **2 hours 51 minutes 44.395 seconds** short of three hours. [Measured timings](TIMINGS.md)
 
-The **32.600-second** alternate clip starts at the saved dispatch choice in the Splice Room. It authenticates the sleeve, visits the Dining Room, and files all five closing checks by latching the window archive drawer. Its duration is measured independently of the public run. [Alternate clip](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)
+The **34.467-second** alternate clip starts at the saved dispatch choice in the Splice Room. It authenticates the sleeve, visits the Dining Room, and files all five closing checks by latching the window archive drawer. Its duration is measured independently of the public run. [Alternate clip](alternates/sealed-window-archive.mp4) · [Alternate timing](alternates/timings.json)
 
 ## Playable workstations
 
@@ -25,12 +25,12 @@ Full Survey uses 21 evidence checks across nine workstations in 19 locations. Th
 | Chapter | Playable checks |
 | --- | --- |
 | The Delivery | Rebuild the frontage with brass stops, measure past the porch lamp, and light a pressed carbon leaf from the side. |
-| Four in the Frame | Rebuild and weigh the reserve tray, tare the dish, and reproduce the quiet dinner setting. Use the Conservatory gramophone and Study tape to match three contact lengths at one speed. |
+| Four in the Frame | Rebuild and weigh the reserve tray, tare the dish, and reproduce the quiet dinner setting. Light the attic with the picked-up flashlight, then use the Conservatory gramophone and Study tape to match three contact lengths at one speed. |
 | The Reference Frames | Align the initial receiver call and lift the extra impression off the plate. Replay four exposures from each of three rooms, retrieve the three calibration tags, and pin the corrected times to identify the origin of the copy. |
 | The West Door | Fit the rotated window tracing, lay out the linen bolt, and file the four original reports beside the separate test. |
 | The Room That Goes Missing | Escape via cover, match the three skies, test the bed clearance, and quarantine the duplicate whose reverse lacks raised rings. Mark the Staff route back. |
 | The Transfer Book | Fit Mara Hale’s carrier, gather the blotting and linen records, check the eight-step stair tally, and file six original transfers in the reconstructed order. |
-| The Cut Frames | Set the frame drums, then mount and align the strip on the light box. Faults in the circuits can hear a pulse and search its source. The Return Circuit’s starting lamps select one of four relay combinations. |
+| The Cut Frames | Set the frame drums, mount and align the strip on the light box, then set the shutter and relay contacts on the booth console. Faults in the circuits can hear a pulse and search its source. The Return Circuit’s starting lamps select one of four relay combinations. |
 | The Unsent Report | Recover the letter and witness contact, align the Study carbon on two pins, identify the matching office reel by sound or printed strip, and reproduce the filing error. The alignment and pulse sequence vary between visits. |
 | The Splice Room | Move the cutting head in 12- and single-frame steps. Fit the whole print, choose the gear and hand-crank turns, then send the corrected record to the street register or the sealed evidence sleeve. |
 | The Second Delivery | Replay three porch exposures on CAM 05, verify both gate positions, then pin the public plate with the porch carrier or authenticate the sealed impression. |
@@ -52,6 +52,8 @@ The story bible budgets 203 main-route minutes for the complete expansion. Time 
 - [x] Add a downloadable timing receipt with chapter splits, hints and check counts. Save foreground time when the tab is hidden or the page is left.
 - [x] Give the sealed delivery a physical custody drawer in the Dining Room so Mara’s original reaches the window archive through a player action.
 - [x] Put the public plate scale and carriage on the porch, and refresh room-specific guidance as each room appears.
+- [x] Move shutter and relay timing to the Projection Booth’s room controls.
+- [x] Test the six equipment slots, optional backpack, flashlight battery, and mouse aiming in the projection circuits.
 - [ ] Measure first plays and use the per-chapter times to choose where to add story and puzzles. Keep one uninterrupted solve at normal speed for comparison.
 
 ## Reproduce the recording
