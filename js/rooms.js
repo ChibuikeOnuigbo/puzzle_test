@@ -236,33 +236,37 @@ const Rooms = (() => {
       const y0 = y + 2 + R() * h * 0.45, y1 = y + h + 6;
       const r = 1.7 + R() * 1.3;
       const dur = 5 + R() * 6, begin = -(R() * dur);
-      const kt = `0;${(0.18 + R() * 0.14).toFixed(2)};0.86;1`;
-      const wob = `${rx.toFixed(1)};${rx.toFixed(1)};${(rx + 1.6).toFixed(1)};${(rx - 1.2).toFixed(1)};${(rx + 0.8).toFixed(1)};${rx.toFixed(1)}`;
+      const swell = Math.round((0.18 + R() * 0.14) * 100) / 100;
+      const kt = `0;${swell};0.86;1`;
       const trailW = (r * 0.62).toFixed(2);
       if (!on) {
         const ym = (y0 + y1) * 0.5;
         out += `<line x1="${rx.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#dbe9f2" stroke-width="${trailW}" opacity="0.22" stroke-linecap="round"/>` + bead(rx, ym, r * 1.3);
         continue;
       }
-      out += `<g>
+      // A runner is one droplet. All of its layers share a transform and fade,
+      // rather than animating every circle/ellipse coordinate independently.
+      const motionTimes = [0, swell, swell + (0.86 - swell) / 3, swell + 2 * (0.86 - swell) / 3, 0.86, 1];
+      const motionValues = [0, 0, 1.6, -1.2, 0.8, 0].map((dx, i) => {
+        const progress = Math.min(1, Math.max(0, (motionTimes[i] - swell) / (0.86 - swell)));
+        return `${dx} ${((y1 - y0) * progress).toFixed(1)}`;
+      });
+      const cycle = `dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"`;
+      out += `<g data-glass-runner>
         <line x1="${rx.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#dbe9f2" stroke-width="${trailW}" stroke-linecap="round" opacity="0">
-          <animate attributeName="y2" values="${y0.toFixed(1)};${y0.toFixed(1)};${y1.toFixed(1)};${y1.toFixed(1)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0;0.08;0.3;0" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
+          <animate attributeName="y2" values="${y0.toFixed(1)};${y0.toFixed(1)};${y1.toFixed(1)};${y1.toFixed(1)}" keyTimes="${kt}" ${cycle}/>
+          <animate attributeName="opacity" values="0;0.08;0.3;0" keyTimes="${kt}" ${cycle}/>
         </line>
-        ${q === "low" ? "" : `<ellipse cx="${rx.toFixed(1)}" cy="${y0.toFixed(1)}" rx="${(r * 0.9).toFixed(2)}" ry="${(r * 0.5).toFixed(2)}" fill="#04070b" opacity="0.3">
-          <animate attributeName="cy" values="${(y0 + r * 0.3).toFixed(1)};${(y0 + r * 0.3).toFixed(1)};${(y1 + r * 0.3).toFixed(1)};${(y1 + r * 0.3).toFixed(1)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="cx" values="${wob}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-        </ellipse>`}
-        <ellipse cx="${rx.toFixed(1)}" cy="${y0.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 1.25).toFixed(2)}" fill="${q === "low" ? "#cfe2ee" : `url(#${gradId})`}" ${q === "low" ? 'opacity="0.3"' : ""}>
-          <animate attributeName="cy" values="${y0.toFixed(1)};${y0.toFixed(1)};${y1.toFixed(1)};${y1.toFixed(1)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="cx" values="${wob}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="rx" values="${(r * 0.6).toFixed(2)};${r.toFixed(2)};${(r * 0.9).toFixed(2)};${(r * 0.9).toFixed(2)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="ry" values="${(r * 0.7).toFixed(2)};${(r * 1.25).toFixed(2)};${(r * 1.5).toFixed(2)};${(r * 1.5).toFixed(2)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-        </ellipse>
-        ${q === "low" ? "" : `<circle cx="${(rx - r * 0.3).toFixed(1)}" cy="${(y0 - r * 0.45).toFixed(1)}" r="${(r * 0.26).toFixed(2)}" fill="#ffffff" opacity="0.75">
-          <animate attributeName="cy" values="${(y0 - r * 0.45).toFixed(1)};${(y0 - r * 0.45).toFixed(1)};${(y1 - r * 0.45).toFixed(1)};${(y1 - r * 0.45).toFixed(1)}" keyTimes="${kt}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-          <animate attributeName="cx" values="${wob.split(";").map(v => (parseFloat(v) - r * 0.3).toFixed(1)).join(";")}" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s" repeatCount="indefinite"/>
-        </circle>`}
+        <g opacity="0">
+          <animateTransform attributeName="transform" type="translate" values="${motionValues.join(";")}" keyTimes="${motionTimes.map(t => t.toFixed(3)).join(";")}" ${cycle}/>
+          <animate attributeName="opacity" values="0;0.85;1;0" keyTimes="${kt}" ${cycle}/>
+          ${q === "low" ? "" : `<ellipse cx="${rx.toFixed(1)}" cy="${(y0 + r * 0.3).toFixed(1)}" rx="${(r * 0.9).toFixed(2)}" ry="${(r * 0.5).toFixed(2)}" fill="#04070b" opacity="0.3"/>`}
+          <ellipse cx="${rx.toFixed(1)}" cy="${y0.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 1.25).toFixed(2)}" fill="${q === "low" ? "#cfe2ee" : `url(#${gradId})`}" ${q === "low" ? 'opacity="0.3"' : ""}>
+            <animate attributeName="rx" values="${(r * 0.6).toFixed(2)};${r.toFixed(2)};${(r * 0.9).toFixed(2)};${(r * 0.9).toFixed(2)}" keyTimes="${kt}" ${cycle}/>
+            <animate attributeName="ry" values="${(r * 0.7).toFixed(2)};${(r * 1.25).toFixed(2)};${(r * 1.5).toFixed(2)};${(r * 1.5).toFixed(2)}" keyTimes="${kt}" ${cycle}/>
+          </ellipse>
+          ${q === "low" ? "" : `<circle cx="${(rx - r * 0.3).toFixed(1)}" cy="${(y0 - r * 0.45).toFixed(1)}" r="${(r * 0.26).toFixed(2)}" fill="#ffffff" opacity="0.75"/>`}
+        </g>
       </g>`;
     }
     return out + `</g>`;
