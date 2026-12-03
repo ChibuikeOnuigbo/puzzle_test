@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOUSE 17: a small mystery about a house that remembers</title>
-<meta name="description" content="A free browser point and click mystery. You were asked to retrieve one notebook from a house that has been empty for eleven years. The house disagrees about the 'empty' part. 20 minutes. No downloads.">
+<meta name="description" content="A free point-and-click mystery. Investigate the missing address, follow the evidence across House 17, and decide what to do with the master recording.">
 <meta property="og:title" content="HOUSE 17">
 <meta property="og:description" content="Retrieve one notebook from a house that has been rehearsing the same evening for eleven years.">
 <meta property="og:type" content="website">
@@ -36,8 +36,10 @@
   </div>
 
   <!-- fixed 1280x720 logical stage, scaled to fit -->
-  <div id="stage">
-    <div id="scene-holder"></div>
+  <div id="stage" tabindex="-1" aria-label="House 17">
+    <div id="scene-view" role="region" aria-label="Room view" tabindex="-1">
+      <div id="scene-holder"></div>
+    </div>
     <button id="nav-left" class="nav-arrow" aria-label="Go left" hidden>&#8249;</button>
     <button id="nav-right" class="nav-arrow" aria-label="Go right" hidden>&#8250;</button>
 
@@ -45,55 +47,60 @@
     <div id="hud" class="hidden">
       <div id="objective"><span id="objective-text"></span></div>
       <div id="hud-left">
-        <button class="hud-btn" id="btn-notes" title="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
-        <button class="hud-btn" id="btn-hint" title="Hint" data-label="A quiet word">?</button>
-        <button class="hud-btn" id="btn-menu" title="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+        <button class="hud-btn" id="btn-notes" title="Mission notes" aria-label="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button class="hud-btn" id="btn-inventory" title="Backpack" data-label="Backpack" aria-label="Backpack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <button class="hud-btn" id="btn-hint" title="Hints" data-label="Hints" aria-label="Hints">?</button>
+        <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+      </div>
+      <div id="room-view-tools">
+        <button type="button" class="btn small" id="btn-room-zoom" aria-controls="scene-view">Zoom room</button>
+        <span id="room-zoom-guide" hidden>Swipe or use arrow keys to pan.</span>
       </div>
       <div id="hud-bottom" class="hidden">
-        <div id="hand-slot" class="hidden" data-label="In hand"></div>
-        <div id="pocket-bar"></div>
-        <div id="bar-key" class="hidden"><span class="keycap-mini">I</span><span>satchel</span></div>
+        <div id="pocket-bar" role="group" aria-label="Quick slots"></div>
+        <button id="hand-slot" type="button" aria-label="No item equipped" disabled></button>
       </div>
     </div>
 
     <!-- dialogue -->
-    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><div id="dialogue-key" class="dialogue-keycap" title="Skip">Enter</div></div>
+    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><button type="button" id="dialogue-key" class="dialogue-keycap" title="Next line">Enter</button></div>
 
-    <!-- main menu -->
-    <div id="menu" class="screen">
-      <div class="menu-inner">
-        <div class="menu-house" aria-hidden="true">
-          <svg viewBox="0 0 200 150" width="200" height="150">
-            <rect x="40" y="60" width="120" height="80" fill="#2b241d"/>
-            <polygon points="30,62 100,18 170,62" fill="#221c16"/>
-            <rect x="88" y="95" width="24" height="45" fill="#171310"/>
-            <rect x="55" y="75" width="20" height="20" fill="#0d0b09"/>
-            <rect x="125" y="75" width="20" height="20" fill="#e8a04c" opacity="0.9">
-              <animate attributeName="opacity" values="0.9;0.9;0.15;0.9;0.9" dur="7s" repeatCount="indefinite"/>
-            </rect>
-            <text x="100" y="120" text-anchor="middle" font-family="Georgia" font-size="13" fill="#8a7a62">17</text>
-          </svg>
-        </div>
-        <h1>HOUSE&nbsp;17</h1>
-        <p class="tagline">The house has been empty for eleven years.<br>It has not been idle.</p>
-        <div class="menu-buttons">
-          <button class="btn primary" id="btn-new">New Game</button>
-          <button class="btn" id="btn-continue" disabled>Continue</button>
-          <button class="btn" id="btn-how">How to Play</button>
-          <button class="btn" id="btn-settings">Settings</button>
-          <button class="btn" id="btn-credits">Credits</button>
-        </div>
-        <p class="menu-foot">a mystery that grows the longer you look · saves automatically</p>
-      </div>
-    </div>
-
-    <!-- ending screen -->
-    <div id="ending" class="screen hidden"></div>
-
-    <!-- fader -->
-    <div id="fatigue" aria-hidden="true"></div>
-<div id="fader"></div>
+    <div id="fader"></div>
   </div>
+
+  <!-- main menu -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <div class="menu-house" aria-hidden="true">
+        <svg viewBox="0 0 200 150" width="200" height="150">
+          <rect x="40" y="60" width="120" height="80" fill="#2b241d"/>
+          <polygon points="30,62 100,18 170,62" fill="#221c16"/>
+          <rect x="88" y="95" width="24" height="45" fill="#171310"/>
+          <rect x="55" y="75" width="20" height="20" fill="#0d0b09"/>
+          <rect x="125" y="75" width="20" height="20" fill="#e8a04c" opacity="0.9">
+            <animate attributeName="opacity" values="0.9;0.9;0.15;0.9;0.9" dur="7s" repeatCount="indefinite"/>
+          </rect>
+          <text x="100" y="120" text-anchor="middle" font-family="Georgia" font-size="13" fill="#8a7a62">17</text>
+        </svg>
+      </div>
+      <h1>HOUSE&nbsp;17</h1>
+      <p class="tagline">The house has been empty for eleven years.<br>It has not been idle.</p>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btn-full-survey">Full Survey</button>
+        <button class="btn" id="btn-new">Standard Visit</button>
+        <button class="btn" id="btn-continue" disabled>Continue</button>
+        <button class="btn" id="btn-how">How to Play</button>
+        <button class="btn" id="btn-settings">Settings</button>
+        <button class="btn" id="btn-credits">Credits</button>
+      </div>
+      <p class="menu-foot">Saves automatically</p>
+    </div>
+  </div>
+
+  <!-- ending screen -->
+  <div id="ending" class="screen hidden"></div>
+
+  <div id="fatigue" aria-hidden="true"></div>
 
   <!-- popup layer root (kept inside the app so coordinates stay consistent) -->
   <div id="popup-root"></div>
@@ -101,31 +108,50 @@
   <!-- custom cursor -->
   <div id="cursor" aria-hidden="true"><div id="cursor-ring"></div><div id="cursor-dot"></div><div id="cursor-label"></div></div>
 
-  <!-- rotate hint for small portrait screens -->
-  <div id="rotate-hint">
-    <div>
-      <svg width="54" height="54" viewBox="0 0 54 54"><rect x="16" y="6" width="22" height="42" rx="4" fill="none" stroke="#d8c9a8" stroke-width="2.5"/><path d="M44 20 a18 18 0 0 1 4 14" fill="none" stroke="#e8a04c" stroke-width="2.5"/><path d="M50 30 l-2 6 -5 -4" fill="none" stroke="#e8a04c" stroke-width="2.5"/></svg>
-      <p>HOUSE 17 is best explored in landscape.<br>Rotate your device for a clearer look inside.</p>
-    </div>
-  </div>
 </div>
 
 <script src="js/config.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/core.js"></script>
+<script src="js/flashlight.js"></script>
 <script src="js/forest-data.js"></script>
-<script src="js/window-data.js"></script>
 <script src="js/roof-data.js"></script>
 <script src="js/moon-data.js"></script>
 <script src="js/bird-data.js"></script>
 <script src="js/tree-perches.js"></script>
 <script src="js/birds.js"></script>
 <script src="js/anim-registry.js"></script>
+<script src="js/guest-garden-data.js"></script>
+<script src="js/room-art.js"></script>
+<script src="js/creature-art.js"></script>
+<script src="js/pixel-room.js"></script>
+<script src="js/projection-plans.js"></script>
+<script src="js/projection-run.js"></script>
+<script src="js/bedrooms.js"></script>
+<script src="js/annex.js"></script>
+<script src="js/sky-archive.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/puzzles.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/fog.js"></script>
 <script src="js/mirror.js"></script>
+<script src="js/investigation.js"></script>
+<script src="js/survey-files.js"></script>
+<script src="js/survey-delivery.js"></script>
+<script src="js/survey-kitchen.js"></script>
+<script src="js/survey-receiver.js"></script>
+<script src="js/survey-west.js"></script>
+<script src="js/survey-archive.js"></script>
+<script src="js/survey-film.js"></script>
+<script src="js/survey-splice.js"></script>
+<script src="js/survey.js"></script>
+<script src="js/reference-replay.js"></script>
+<script src="js/operator-trail.js"></script>
+<script src="js/demo-records.js"></script>
+<script src="js/office-report.js"></script>
+<script src="js/return-delivery.js"></script>
+<script src="js/street-carrier.js"></script>
+<script src="js/window-custody.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -4,23 +4,40 @@
 "use strict";
 const { chromium } = require("playwright-core");
 const fs = require("fs");
+const assert = require("node:assert/strict");
+const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
+const recording = process.env.HOUSE17_WALKTHROUGH === "1";
+const routes = recording ? require("../walk/routes") : null;
+const demonstration = recording ? require("../walk/demo-records") : null;
 
-const OUT = path.join(__dirname, "../../artifacts/visual-qa");
+const OUT = path.join(__dirname, "../../artifacts", recording ? "walkthrough-visuals" : "visual-qa");
 fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  await page.screenshot({ path: path.join(OUT, name + ".png") });
+  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|demo-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
+    await page.screenshot({ path: path.join(OUT, name + ".png") });
+  }
   console.log("shot:", name);
+  if (recording) await page.waitForTimeout(name.startsWith("walk-") ? 1700 : 850);
 }
 async function clickHotspot(page, id) {
-  // hotspots are SVG rects; click their center via bounding box
+  // Some physical objects share the same screen area. Find the visible part of the requested one.
   const el = page.locator(`.hotspot[data-hs="${id}"]`);
   await el.waitFor({ state: "attached", timeout: 5000 });
-  const box = await el.boundingBox();
-  if (!box) throw new Error("no box for hotspot " + id);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const point = await el.evaluate(element => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const fractions = [.5, .25, .75, .1, .9];
+    for (const horizontal of fractions) {
+      for (const vertical of fractions) {
+        const x = left + width * horizontal, y = top + height * vertical;
+        if (document.elementFromPoint(x, y) === element) return [x, y];
+      }
+    }
+    return [left + width / 2, top + height / 2];
+  });
+  await page.mouse.click(...point);
   await page.waitForTimeout(250);
 }
 async function closeTopPopup(page) {
@@ -35,14 +52,23 @@ async function keypadEnter(page, code) {
 async function waitFade(page) { await page.waitForTimeout(700); }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(() => { window.__QA__ = true; });
+  const capture = recording ? await require("../walk/capture").create(browser) : null;
+  const ctx = capture?.context || await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(({ lowMotion, recording }) => {
+    window.__QA__ = true;
+    if (recording) {
+      localStorage.setItem("house17_settings_v1", JSON.stringify({ tiredness: false, quality: "high", fog: false }));
+    } else if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
+      localStorage.setItem("house17_settings_v1", JSON.stringify({ reducedMotion: true, quality: "low", fog: false }));
+    }
+  }, { lowMotion: process.env.HOUSE17_QA_LOW_MOTION === "1", recording });
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
 
+  if (capture) await capture.start(page);
   await page.goto(URL);
   await page.waitForTimeout(800);
   await shot(page, "01-menu");
@@ -56,7 +82,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.keyboard.press("Escape"); await page.waitForTimeout(250);
 
   // new game
-  await page.click("#btn-new");
+  await page.click(recording ? "#btn-full-survey" : "#btn-new");
   await page.waitForTimeout(900);
   await shot(page, "04-porch");
 
@@ -66,7 +92,14 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
   await shot(page, "06-key-found");
   await clickHotspot(page, "mat"); await shot(page, "07-secret-drawing"); await closeTopPopup(page);
+  if (recording) {
+    await clickHotspot(page, "plate");
+    await clickHotspot(page, "door");
+    await page.locator('[data-survey-station="route"]').click();
+    await routes.delivery(page, shot);
+  }
   await clickHotspot(page, "door"); await waitFade(page);
+  capture?.mark(1);
   await shot(page, "08-hallway");
 
   // edge arrows: fast travel along real graph edges
@@ -102,11 +135,14 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "bowl");
   await clickHotspot(page, "drawer");
   await clickHotspot(page, "cup");
+  assert.ok(await page.evaluate(() => State.get().secrets.includes("teacup")), "The teacup discovery did not register");
+  if (recording) await routes.kitchen(page, clickHotspot, shot);
 
   // dining room: lore wing + arrow return
   await clickHotspot(page, "godining"); await waitFade(page);
   await shot(page, "11d-dining");
   await clickHotspot(page, "dtable");
+  if (recording) await routes.service(page, clickHotspot, shot);
   await clickHotspot(page, "dcake");
   await clickHotspot(page, "marks");
   await clickHotspot(page, "portrait"); await clickHotspot(page, "portrait"); await page.waitForTimeout(300);
@@ -137,6 +173,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "closet");        // opens, reveals torch
   await page.waitForTimeout(300);
   await clickHotspot(page, "torch");         // take torch
+  await clickHotspot(page, "flashlight-battery");
   await page.waitForTimeout(300);
   await shot(page, "13c-closet-torch");
   await clickHotspot(page, "gochild"); await waitFade(page);
@@ -150,10 +187,19 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "cback"); await waitFade(page);
   await clickHotspot(page, "ahatch"); await waitFade(page); // now with torch
   await shot(page, "13f-attic-dark");
+  const flashlightSlot = page.locator('button[data-quick-item="torch"]');
+  if (await flashlightSlot.getAttribute("aria-pressed") !== "true") {
+    await page.keyboard.press(await flashlightSlot.getAttribute("data-quick-slot"));
+  }
+  await page.keyboard.press("e");
+  await page.waitForFunction(() => Flashlight.reading().on);
+  await shot(page, "13f2-attic-flashlight");
   await clickHotspot(page, "tally");
   await clickHotspot(page, "fifthchair");
   await clickHotspot(page, "trunk"); await page.waitForTimeout(300);
   await shot(page, "13g-attic-photo"); await closeTopPopup(page);
+  await page.keyboard.press("e");
+  await page.waitForFunction(() => !Flashlight.reading().on);
   await clickHotspot(page, "aback"); await waitFade(page);
 
   // THE BACK LANDING: the left arrow, and the two doors that make no sense
@@ -165,6 +211,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "13i-conservatory");
   await clickHotspot(page, "gramophone"); await page.waitForTimeout(300);
   await shot(page, "13i2-gramophone"); await closeTopPopup(page);
+  const demonstrated = await demonstration?.collectDisc(page, clickHotspot, shot);
   await page.click("#nav-left"); await waitFade(page);   // back to the gallery
   await clickHotspot(page, "gbath"); await waitFade(page);
   await shot(page, "13j-bathroom");
@@ -183,6 +230,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "photoB"); await closeTopPopup(page);
   await clickHotspot(page, "photoC"); await closeTopPopup(page);
   await clickHotspot(page, "tape"); await shot(page, "15-tape"); await closeTopPopup(page);
+  if (demonstration) await demonstration.restoreLeader(page, clickHotspot, shot, demonstrated.ticks);
   await clickHotspot(page, "oldphoto"); await closeTopPopup(page);
   await clickHotspot(page, "notebook"); await page.waitForTimeout(300);
   await shot(page, "16-dial");
@@ -193,13 +241,14 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "17-notebook-open"); await closeTopPopup(page);
   await page.waitForTimeout(600);
 
-  // THE SATCHEL QUEST: forced note storage -> the house eats it -> pen -> paper -> rewrite
+  // Optional Entry 17: choose to stow the note and see what the house does with it.
   await clickHotspot(page, "satchel"); await page.waitForTimeout(400);
-  await shot(page, "17b-loose-page"); await closeTopPopup(page);
+  await shot(page, "17b-loose-page");
+  await page.locator("[data-stow-note]").click();
   await clickHotspot(page, "sback"); await waitFade(page);   // transition 1
   await clickHotspot(page, "godown"); await waitFade(page);  // transition 2: page eaten
   await page.waitForTimeout(500);
-  await page.click("#bag-btn"); await page.waitForTimeout(400);
+  await page.click("#btn-inventory"); await page.waitForTimeout(400);
   await shot(page, "17c-satchel-stain"); await closeTopPopup(page);
   // pen from the dining sideboard
   await clickHotspot(page, "gokitchen"); await waitFade(page);
@@ -217,7 +266,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "cback"); await waitFade(page);
   await clickHotspot(page, "godown"); await waitFade(page);
   // rewrite from memory inside the satchel view
-  await page.click("#bag-btn"); await page.waitForTimeout(400);
+  await page.click("#btn-inventory"); await page.waitForTimeout(400);
   await page.click("#rewriteBtn"); await page.waitForTimeout(500);
   await shot(page, "17e-rewritten"); await closeTopPopup(page);
 
@@ -239,19 +288,42 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   const cameBack = await page.evaluate(() => MirrorReturn.attempt());
   if (!cameBack) errors.push("MirrorReturn: did not return while the player was away");
   const mflags = await page.evaluate(() => ({
-    shattered: State.flag("mirrorShattered"), cracked: State.flag("mirrorCracked"), returned: State.flag("mirrorReturned"),
+    shattered: State.flag("mirrorShattered"), cracked: State.flag("mirrorCracked"),
+    returned: State.flag("mirrorReturned"), healed: State.flag("mirrorHealed"),
   }));
-  if (!mflags.returned || !mflags.cracked || mflags.shattered) errors.push("MirrorReturn flags wrong: " + JSON.stringify(mflags));
+  if (!mflags.returned || !mflags.healed || mflags.cracked || mflags.shattered) errors.push("MirrorReturn flags wrong: " + JSON.stringify(mflags));
   await clickHotspot(page, "goback"); await waitFade(page); // come back: the surprise fires
   await page.waitForTimeout(500);
   await shot(page, "18d-mirror-returned");
 
   // basement
-  await clickHotspot(page, "udoor"); await waitFade(page);
+  await clickHotspot(page, "udoor");
+  await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");
+  capture?.mark(2);
   await clickHotspot(page, "breaker"); await waitFade(page);
   await shot(page, "20-basement-on");
-  await clickHotspot(page, "mon2"); await shot(page, "21-cam3"); await closeTopPopup(page);
+  await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room), {
+    walk: capture && {
+      async beforeDeletion() {
+        await routes.receiver(page, clickHotspot, shot);
+        capture.mark(3);
+        await routes.westRooms(page, clickHotspot, shot);
+        capture.mark(4);
+      },
+      archiveBench: () => routes.archive(page, clickHotspot, shot),
+      async transferTrail() {
+        capture.mark(5);
+        await routes.transferTrail(page, clickHotspot, shot);
+      },
+    },
+  });
+  if (recording) {
+    capture.mark(6);
+    await routes.cutFrames(page, clickHotspot, shot);
+    capture.mark(7);
+    await routes.officeReport(page, clickHotspot, shot);
+  }
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
   await clickHotspot(page, "keypad"); await page.waitForTimeout(300);
   await keypadEnter(page, "817");
@@ -262,15 +334,52 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click('.knock-btn[data-t="short"]');
   await page.click('.knock-btn[data-t="long"]');
   await page.waitForTimeout(1000); await waitFade(page);
+  capture?.mark(8);
   await shot(page, "23-memory");
 
   // memory + secret check + ending
   await clickHotspot(page, "figure");
+  const discoveries = await page.evaluate(() => ({ expected: Object.keys(SECRETS).sort(), found: [...State.get().secrets].sort() }));
+  assert.deepEqual(discoveries.found, discoveries.expected);
+  if (recording) {
+    await clickHotspot(page, "drawings");
+    await clickHotspot(page, "smallcam");
+  }
   await clickHotspot(page, "machine"); await page.waitForTimeout(300);
+  await shot(page, "24a-reel");
+  await runReel(page);
+  let dispatchSave;
+  if (recording) {
+    await routes.splicer(page, clickHotspot, shot, async () => { dispatchSave = await ctx.storageState(); });
+    await clickHotspot(page, "machine");
+  }
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
+  if (recording) {
+    capture.mark(9);
+    const receipt = await routes.secondDelivery(page, clickHotspot, shot);
+    await receipt.click();
+  }
   await page.waitForTimeout(900);
+  assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
+  assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
   await shot(page, "25-ending");
+  if (recording) {
+    assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
+    assert.match(await page.locator("#ending").innerText(), /Demonstration checks filed · 4 of 4/);
+    assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
+    assert.match(await page.locator("#ending").innerText(), /Transfer checks filed · 5 of 5/);
+    assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
+    assert.match(await page.locator("#ending").innerText(), /Closing checks filed · 3 of 3/);
+    assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
+    assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);
+    assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), "17");
+    assert.deepEqual(errors, []);
+    await page.waitForTimeout(2800);
+    await capture.finish(page);
+    const { recordAlternate } = require("../walk/alternate");
+    await recordAlternate(browser, { storageState: dispatchSave, url: URL, hit: clickHotspot, shot });
+  }
 
   // mobile viewport spot-check
   const mp = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();

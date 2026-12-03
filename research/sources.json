@@ -1,0 +1,832 @@
+{
+  "sources": [
+    {
+      "id": "doom",
+      "name": "DOOM Open Source Release",
+      "type": "engine",
+      "tags": [
+        "2.5d",
+        "retro",
+        "first-person"
+      ],
+      "home": "https://github.com/id-Software/DOOM",
+      "license": "GPL-2.0",
+      "repository": "id-Software/DOOM",
+      "study": "Trace how wall spans clip billboard sprites and how a door changes both line of sight and sound connectivity."
+    },
+    {
+      "id": "chocolate-doom",
+      "name": "Chocolate Doom",
+      "type": "engine",
+      "tags": [
+        "2.5d",
+        "retro",
+        "first-person"
+      ],
+      "home": "https://www.chocolate-doom.org/",
+      "license": "GPL-2.0",
+      "repository": "chocolate-doom/chocolate-doom",
+      "study": "Compare input handling, interleaved sound, and screen scaling with the original engine."
+    },
+    {
+      "id": "wasm-doom",
+      "name": "Cloudflare WebAssembly Doom",
+      "type": "engine",
+      "tags": [
+        "2.5d",
+        "browser",
+        "first-person"
+      ],
+      "home": "https://github.com/cloudflare/doom-wasm",
+      "play": "https://silentspacemarine.com/",
+      "license": "GPL-2.0",
+      "repository": "cloudflare/doom-wasm",
+      "study": "Separate the browser input and canvas loop from the simulation core."
+    },
+    {
+      "id": "freedoom",
+      "name": "Freedoom",
+      "type": "game",
+      "tags": [
+        "2.5d",
+        "retro",
+        "first-person"
+      ],
+      "home": "https://freedoom.github.io/download.html",
+      "license": "BSD-3-Clause",
+      "download": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",
+      "study": "Use original freely licensed maps and sprites with a Doom-compatible engine to observe sightlines, route landmarks, and door rhythm."
+    },
+    {
+      "id": "mdn-raycaster",
+      "name": "MDN Canvas Raycaster",
+      "type": "engine",
+      "tags": [
+        "2.5d",
+        "browser",
+        "first-person"
+      ],
+      "home": "https://github.com/mdn/canvas-raycaster",
+      "play": "https://mdn.github.io/canvas-raycaster/canvas-raycaster/",
+      "license": "CC0-1.0",
+      "repository": "mdn/canvas-raycaster",
+      "study": "Step through canvas projection, wall intersections, texture sampling, and fish-eye correction."
+    },
+    {
+      "id": "lode-raycasting",
+      "name": "Lode Vandevenne’s Raycasting Tutorial",
+      "type": "reference",
+      "tags": [
+        "2.5d",
+        "technical",
+        "first-person"
+      ],
+      "home": "https://lodev.org/cgtutor/raycasting.html",
+      "study": "Check the traversal math of the wall renderer against the first hit of a ray through a grid."
+    },
+    {
+      "id": "lode-sprites",
+      "name": "Lode Vandevenne’s Raycasting Sprites",
+      "type": "reference",
+      "tags": [
+        "2.5d",
+        "technical",
+        "first-person"
+      ],
+      "home": "https://lodev.org/cgtutor/raycasting3.html",
+      "study": "Compare per-column sprite occlusion with depth-sorted enemies and props."
+    },
+    {
+      "id": "pixi-raycast",
+      "name": "Pixi Raycast",
+      "type": "engine",
+      "tags": [
+        "2.5d",
+        "browser",
+        "first-person"
+      ],
+      "home": "https://github.com/lewiji/pixi-raycast",
+      "play": "https://lewiji.github.io/pixi-raycast/",
+      "license": "MIT",
+      "repository": "lewiji/pixi-raycast",
+      "study": "Compare a small JavaScript raycaster that delegates drawing to Pixi with the House 17 canvas loop."
+    },
+    {
+      "id": "phaser-raycaster",
+      "name": "Phaser Raycaster",
+      "type": "engine",
+      "tags": [
+        "2d",
+        "browser",
+        "technical"
+      ],
+      "home": "https://wiserim.github.io/phaser-raycaster/",
+      "license": "MIT",
+      "repository": "wiserim/phaser-raycaster",
+      "study": "Study the collision shapes and visibility tests that can inform creature line of sight and local lighting."
+    },
+    {
+      "id": "backdoors",
+      "name": "Backdoors",
+      "type": "game",
+      "tags": [
+        "2.5d",
+        "horror",
+        "browser"
+      ],
+      "home": "https://github.com/x213212/backdoors",
+      "license": "MIT",
+      "repository": "x213212/backdoors",
+      "study": "Trace an independent first-person horror prototype rendered with one plain JavaScript software raycaster."
+    },
+    {
+      "id": "temple-escape",
+      "name": "Temple Escape",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://github.com/JosephDola/temple-escape",
+      "license": "MIT",
+      "repository": "JosephDola/temple-escape",
+      "study": "Trace how a single-file browser prototype combines labyrinth routing, locked paths, and pursuit."
+    },
+    {
+      "id": "floor13",
+      "name": "Floor 13: After Hours",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://github.com/taubainurkanat-wq/floor13",
+      "play": "https://floor13-after-hours.onrender.com/",
+      "license": "MIT",
+      "repository": "taubainurkanat-wq/floor13",
+      "study": "Compare mobile movement controls and stealth feedback in a browser first-person game."
+    },
+    {
+      "id": "midway-of-the-hollow",
+      "name": "Midway of the Hollow",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://github.com/uniqueanimate/midway-of-the-hollow-game",
+      "play": "https://uniqueanimate.github.io/midway-of-the-hollow-game/",
+      "license": "MIT",
+      "repository": "uniqueanimate/midway-of-the-hollow-game",
+      "study": "Compare the shared sound and search loop in a first-person browser prototype with no external assets."
+    },
+    {
+      "id": "cat-shooter",
+      "name": "Cat Shooter: Ritual Catacombs",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "browser"
+      ],
+      "home": "https://github.com/dkozhukhar/cat-shooter",
+      "play": "https://cat-shooter.vercel.app/",
+      "license": "MIT",
+      "repository": "dkozhukhar/cat-shooter",
+      "study": "Study the use of short sightlines, fast encounter resets, and sparse 3D HUD feedback in a compact browser shooter."
+    },
+    {
+      "id": "delta-park",
+      "name": "Delta Park",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "first-person"
+      ],
+      "home": "https://eibriel.itch.io/delta-park",
+      "license": "GPL-3.0",
+      "study": "Study constrained motion and how close-quarters framing raises tension in a Godot horror game."
+    },
+    {
+      "id": "pools",
+      "name": "POOLS",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "first-person"
+      ],
+      "home": "https://tensori.itch.io/pools",
+      "study": "Study route recognition through room acoustics, lighting pools, and repeated architecture with minimal UI."
+    },
+    {
+      "id": "the-open-house",
+      "name": "The Open House",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "first-person",
+        "browser"
+      ],
+      "home": "https://corpsepile.itch.io/the-open-house",
+      "play": "https://html-classic.itch.zone/html/2049913/The%20Open%20House%20WebGL/index.html",
+      "study": "Compare consecutive viewpoints in an ordinary-looking house and see how a small change unsettles an otherwise familiar route."
+    },
+    {
+      "id": "last-seen-online",
+      "name": "last seen online",
+      "type": "game",
+      "tags": [
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://qwook.itch.io/last-seen-online",
+      "play": "https://html-classic.itch.zone/html/19480086-2047391/index.html?v=1790871920",
+      "study": "Examine how the fictional desktop lets players cross-reference clues while keeping the investigation inside the scene."
+    },
+    {
+      "id": "flesh-blood-and-concrete",
+      "name": "Flesh, Blood, & Concrete",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "exploration",
+        "browser"
+      ],
+      "home": "https://waxwing0.itch.io/fbc",
+      "play": "https://html-classic.itch.zone/html/8062890/www/index.html?v=1782253915",
+      "study": "Observe how furnishings and floor patterns help players remember routes through recurring apartment layouts."
+    },
+    {
+      "id": "holonomy",
+      "name": "Holonomy",
+      "type": "game",
+      "tags": [
+        "3d",
+        "puzzle",
+        "spatial",
+        "browser"
+      ],
+      "home": "https://fuzzyzilla.itch.io/holonomy",
+      "play": "https://html-classic.itch.zone/html/7959084/Holonomy%20Web/index.html",
+      "license": "GPL-2.0",
+      "repository": "Fuzzyzilla/Holonomy",
+      "study": "Compare visual anchors when successive route choices can change the player's orientation."
+    },
+    {
+      "id": "rotten-machines",
+      "name": "Rotten Machines",
+      "type": "game",
+      "tags": [
+        "3d",
+        "horror",
+        "driving",
+        "browser"
+      ],
+      "home": "https://kenforest.itch.io/rotten-machines",
+      "play": "https://html-classic.itch.zone/html/20020749/index.html?v=1792927460",
+      "study": "Watch the near and far edges of the route under a restricted beam and see which shapes remain identifiable during movement."
+    },
+    {
+      "id": "kenney-3d-platformer",
+      "name": "Kenney 3D Platformer Starter Kit",
+      "type": "engine",
+      "tags": [
+        "3d",
+        "technical"
+      ],
+      "home": "https://kenney.nl/starter-kits/3d-platformer",
+      "license": "MIT",
+      "repository": "kenneyNL/Starter-Kit-3D-Platformer",
+      "study": "Measure viewpoints and reference staircase proportions using reusable Godot scenes."
+    },
+    {
+      "id": "forgotten-hill-fall",
+      "name": "Forgotten Hill: Fall",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://www.forgotten-hill.com/game/forgotten-hill-fall/",
+      "play": "https://www.forgotten-hill.com/games/FH_Fall_HTML5/",
+      "study": "Notice how the starting view establishes usable room edges, close-ups, exits, and manipulation feedback."
+    },
+    {
+      "id": "forgotten-hill-puppeteer",
+      "name": "Forgotten Hill: Puppeteer",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://www.forgotten-hill.com/game/forgotten-hill-puppeteer/",
+      "play": "https://www.forgotten-hill.com/games/FH_Puppeteer_HTML5/",
+      "study": "Study how distinct objects and motifs let environmental clues span several rooms."
+    },
+    {
+      "id": "forgotten-hill-surgery",
+      "name": "Forgotten Hill: Surgery",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://www.forgotten-hill.com/game/forgotten-hill-surgery/",
+      "play": "https://www.forgotten-hill.com/games/FH_Surgery_HTML5/",
+      "study": "Observe the pacing of prop feedback and the placement of small interactive controls amid clutter."
+    },
+    {
+      "id": "forgotten-hill-pico",
+      "name": "Forgotten Hill Pico",
+      "type": "game",
+      "tags": [
+        "2d",
+        "pixel",
+        "horror",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://fm-studio.itch.io/forgotten-hill-pico",
+      "play": "https://www.forgotten-hill.com/fullscreen/forgotten-hill-pico/",
+      "study": "Study readable silhouette, hotspots, and visual feedback under a pixel-art resolution limit."
+    },
+    {
+      "id": "forgotten-hill-portrait",
+      "name": "Portrait of an Obsession",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://www.forgotten-hill.com/game/portrait-of-an-obsession/",
+      "play": "https://www.forgotten-hill.com/games/portraitofanobsessionNA/",
+      "study": "Look at how an anomalous artwork becomes part of the investigation rather than incidental room decoration."
+    },
+    {
+      "id": "forgotten-hill-disillusion-demo",
+      "name": "Forgotten Hill Disillusion Demo",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click"
+      ],
+      "home": "https://fm-studio.itch.io/forgotten-hill-disillusion-demo",
+      "study": "Study how exhibition cases communicate a hierarchy of clues, prop labels, and supporting evidence."
+    },
+    {
+      "id": "forgotten-hill-injustice-demo",
+      "name": "Forgotten Hill Injustice Demo",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click"
+      ],
+      "home": "https://fm-studio.itch.io/forgotten-hill-injustice-demo",
+      "study": "Observe a modern publisher demo’s introduction and environmental clue staging."
+    },
+    {
+      "id": "cube-escape-seasons",
+      "name": "Cube Escape: Seasons",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "point-and-click"
+      ],
+      "home": "https://www.rustylake.com/room-escape-games/cube-escape-seasons.html",
+      "study": "Compare the same room across memories, using the clock and garden window to help orient the player."
+    },
+    {
+      "id": "kritsana",
+      "name": "Kritsana",
+      "type": "game",
+      "tags": [
+        "horror",
+        "anomaly",
+        "surveillance"
+      ],
+      "home": "https://debuz.itch.io/kritsana",
+      "study": "Observe how the demo introduces anomaly categories, then times the report and repeat-view loop."
+    },
+    {
+      "id": "observation-duty",
+      "name": "I’m on Observation Duty",
+      "type": "game",
+      "tags": [
+        "horror",
+        "anomaly",
+        "surveillance"
+      ],
+      "home": "https://notovia.itch.io/im-on-observation-duty",
+      "study": "Compare the readable camera silhouettes and report taxonomy across repeated rooms."
+    },
+    {
+      "id": "dawn-breaker",
+      "name": "Dawn Breaker",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "browser"
+      ],
+      "home": "https://js13kgames.com/2019/games/dawn-breaker",
+      "play": "https://play.js13kgames.com/dawn-breaker/",
+      "license": "MIT",
+      "repository": "js13kGames/dawn-breaker",
+      "study": "Use the small browser source to study how compact horror conveys movement and danger with limited assets."
+    },
+    {
+      "id": "they-follow",
+      "name": "They Follow",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "browser"
+      ],
+      "home": "https://js13kgames.com/2018/games/they-follow",
+      "play": "https://play.js13kgames.com/they-follow/",
+      "license": "MIT",
+      "repository": "tkjantti/They-Follow",
+      "study": "Trace the compact action-horror scene loop, pursuit pacing, feedback, and recovery."
+    },
+    {
+      "id": "javascript-escape-room",
+      "name": "JavaScript Escape Room",
+      "type": "game",
+      "tags": [
+        "2d",
+        "horror",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://github.com/DeirdreHegarty/escape-room",
+      "license": "MIT",
+      "study": "Study a small horizontal slice of clue collection, inventory feedback, and room unlocking."
+    },
+    {
+      "id": "godot-adventure-demo",
+      "name": "Godot Point-and-Click Adventure Demo",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "point-and-click"
+      ],
+      "home": "https://github.com/StraToN/godot_pointandclickadv",
+      "license": "MIT",
+      "repository": "StraToN/godot_pointandclickadv",
+      "study": "Look at separating room navigation, object state, and interaction feedback in a dedicated scene engine."
+    },
+    {
+      "id": "jsgam",
+      "name": "JavaScript Adventure Maker",
+      "type": "engine",
+      "tags": [
+        "2d",
+        "puzzle",
+        "point-and-click",
+        "browser"
+      ],
+      "home": "https://kreezii.github.io/jsgam/",
+      "license": "MIT",
+      "repository": "kreezii/jsgam",
+      "study": "Compare data-driven adventure hotspots, inventory interactions, and a shared mouse and touch path."
+    },
+    {
+      "id": "puzzlescript",
+      "name": "PuzzleScript",
+      "type": "engine",
+      "tags": [
+        "2d",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://www.puzzlescript.net/",
+      "play": "https://www.puzzlescript.net/editor.html",
+      "license": "MIT",
+      "repository": "increpare/PuzzleScript",
+      "study": "Study reversible rule-based puzzles and export a sandbox puzzle whose goal follows directly from its rules."
+    },
+    {
+      "id": "puzzlescript-gallery",
+      "name": "PuzzleScript Gallery",
+      "type": "reference",
+      "tags": [
+        "2d",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://www.puzzlescript.net/Gallery/index.html",
+      "study": "Compare how authors teach state transitions in small environments before combining rules."
+    },
+    {
+      "id": "2048",
+      "name": "2048",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://github.com/gabrielecirulli/2048",
+      "play": "https://gabrielecirulli.github.io/2048/",
+      "license": "MIT",
+      "repository": "gabrielecirulli/2048",
+      "study": "Trace keyboard, touch, and button input into the same game state, and observe the saved-board restart."
+    },
+    {
+      "id": "evolution-of-trust",
+      "name": "The Evolution of Trust",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://ncase.me/trust/",
+      "play": "https://ncase.me/trust/",
+      "license": "CC0-1.0",
+      "repository": "ncase/trust",
+      "study": "Compare prediction, explicit feedback, and gradual reveal of the rules behind outcomes."
+    },
+    {
+      "id": "portable-puzzles",
+      "name": "Simon Tatham’s Portable Puzzle Collection",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "browser"
+      ],
+      "home": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/",
+      "play": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html",
+      "study": "Use Net and Black Box as references for clear connected-state and failed-test feedback."
+    },
+    {
+      "id": "tatham-android",
+      "name": "Simon Tatham’s Puzzles on Android",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "mobile"
+      ],
+      "home": "https://chris.boyle.name/projects/android-puzzles/",
+      "study": "Use the public port as a secondary index to the portable puzzles and their control layouts."
+    },
+    {
+      "id": "baba-is-you-jam",
+      "name": "Baba Is You Jam Build",
+      "type": "game",
+      "tags": [
+        "2d",
+        "puzzle",
+        "pixel"
+      ],
+      "home": "https://hempuli.itch.io/baba-is-you",
+      "study": "Study legible local rules and the progression from one rule change to multiple linked consequences."
+    },
+    {
+      "id": "cmu-puzzle-hunt",
+      "name": "CMU Puzzle Hunt Archive",
+      "type": "reference",
+      "tags": [
+        "puzzle",
+        "logic"
+      ],
+      "home": "https://puzzlehunt.club.cc.cmu.edu/archive/",
+      "study": "Study layered evidence, testable intermediate answers, and the handoff from a small solve to a larger one."
+    },
+    {
+      "id": "project-euler",
+      "name": "Project Euler Archive",
+      "type": "reference",
+      "tags": [
+        "puzzle",
+        "math"
+      ],
+      "home": "https://projecteuler.net/archives",
+      "study": "Study short numerical constraints and the use of small worked cases to show the rules."
+    },
+    {
+      "id": "game-detectives",
+      "name": "Game Detectives Wiki",
+      "type": "reference",
+      "tags": [
+        "puzzle",
+        "arg",
+        "analog-horror"
+      ],
+      "home": "https://wiki.gamedetectives.net/index.php?title=Main_Page",
+      "study": "Study public examples of comparing independent sources and recovering the order of events from a trail."
+    },
+    {
+      "id": "argnet",
+      "name": "ARGNet",
+      "type": "reference",
+      "tags": [
+        "puzzle",
+        "arg",
+        "analog-horror"
+      ],
+      "home": "https://www.argn.com/",
+      "study": "Look at chase structure, intermediate confirmation, and a puzzle trail that works across multiple records."
+    },
+    {
+      "id": "game-ui-database",
+      "name": "Game UI Database",
+      "type": "reference",
+      "tags": [
+        "interface",
+        "horror"
+      ],
+      "home": "https://www.gameuidatabase.com/",
+      "study": "Compare spacing and hierarchy at gameplay scale, especially inventory and camera focus."
+    },
+    {
+      "id": "behance-horror-ui",
+      "name": "Behance Horror Game UI",
+      "type": "reference",
+      "tags": [
+        "interface",
+        "horror"
+      ],
+      "home": "https://www.behance.net/search/projects/horror%20game%20ui",
+      "study": "Compare typography and legibility in low-light backgrounds."
+    },
+    {
+      "id": "poly-haven-planks",
+      "name": "Poly Haven Wood Planks Grey",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "texture",
+        "wood"
+      ],
+      "home": "https://polyhaven.com/a/wood_planks_grey",
+      "license": "CC0-1.0",
+      "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_grey/wood_planks_grey_diff_1k.jpg",
+      "study": "Study the scale and irregular edge detail of grey floor boards before repainting vector room surfaces."
+    },
+    {
+      "id": "poly-haven-concrete",
+      "name": "Poly Haven Concrete Wall 008",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "texture",
+        "concrete"
+      ],
+      "home": "https://polyhaven.com/a/concrete_wall_008",
+      "license": "CC0-1.0",
+      "download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+      "study": "Compare broad concrete discoloration against fine pitting for believable cellar walls."
+    },
+    {
+      "id": "ambient-cg-wood",
+      "name": "ambientCG Wood 049",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "material",
+        "wood"
+      ],
+      "home": "https://ambientcg.com/view?id=Wood049",
+      "license": "CC0-1.0",
+      "download": "https://ambientcg.com/get?file=Wood049_1K-JPG.zip",
+      "study": "Compare color, roughness, and normal maps to distinguish diffuse weathering from relief."
+    },
+    {
+      "id": "ambient-cg-plaster",
+      "name": "ambientCG Plaster 001",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "material",
+        "plaster"
+      ],
+      "home": "https://ambientcg.com/view?id=Plaster001",
+      "license": "CC0-1.0",
+      "download": "https://ambientcg.com/get?file=Plaster001_1K-JPG.zip",
+      "study": "Study how roughness and surface grain affect a moving flashlight beam across a wall."
+    },
+    {
+      "id": "abandoned-house",
+      "name": "Elbolilloduro’s Abandoned House",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "3d",
+        "horror"
+      ],
+      "home": "https://elbolilloduro.itch.io/abandoned-house",
+      "license": "CC0-1.0",
+      "study": "Use the layout as a scale and furniture clearance reference."
+    },
+    {
+      "id": "house-exterior",
+      "name": "Elbolilloduro’s House",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "3d",
+        "environment"
+      ],
+      "home": "https://elbolilloduro.itch.io/house",
+      "license": "CC0-1.0",
+      "study": "Study the visual depth and relative scale of a path, porch, door, and windows."
+    },
+    {
+      "id": "kenney-graveyard",
+      "name": "Kenney Graveyard Kit",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "3d",
+        "horror"
+      ],
+      "home": "https://kenney.nl/assets/graveyard-kit",
+      "license": "CC0-1.0",
+      "study": "Compare how simple silhouettes remain readable in shadow at small screen sizes."
+    },
+    {
+      "id": "kenney-dungeon",
+      "name": "Kenney Modular Dungeon Kit",
+      "type": "asset",
+      "tags": [
+        "cc0",
+        "3d",
+        "environment"
+      ],
+      "home": "https://kenney.nl/assets/modular-dungeon-kit",
+      "license": "CC0-1.0",
+      "study": "Compare modular wall widths, door openings, floor seams, and the collision footprint."
+    },
+    {
+      "id": "itch-horror-html5",
+      "name": "itch.io HTML5 Horror Catalog",
+      "type": "reference",
+      "tags": [
+        "browser",
+        "horror",
+        "discovery"
+      ],
+      "home": "https://itch.io/games/html5/tag-horror",
+      "study": "Find short browser-playable horror examples for focused study sessions."
+    },
+    {
+      "id": "itch-puzzles-html5",
+      "name": "itch.io HTML5 Puzzle Catalog",
+      "type": "reference",
+      "tags": [
+        "browser",
+        "puzzle",
+        "discovery"
+      ],
+      "home": "https://itch.io/games/genre-puzzle/html5",
+      "study": "Find downloadable or browser-playable puzzles by length, format, and theme."
+    },
+    {
+      "id": "js13kgames-catalog",
+      "name": "js13kGames Browser Game Catalog",
+      "type": "reference",
+      "tags": [
+        "browser",
+        "technical",
+        "discovery"
+      ],
+      "home": "https://js13kgames.com/games",
+      "study": "Find compact playable examples alongside publisher links and, where available, source repositories."
+    }
+  ]
+}

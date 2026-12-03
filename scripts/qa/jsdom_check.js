@@ -7,9 +7,9 @@ const css = fs.readFileSync(path.join(root,"css/style.css"), "utf8");
 html = html.replace("</head>", "<style>" + css.replace(/<\/style>/gi, "<\\/style>") + "</style></head>");
 const boot = `<script>
 window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} }));
-window.HTMLCanvasElement.prototype.getContext = window.HTMLCanvasElement.prototype.getContext || (() => null);
+window.HTMLCanvasElement.prototype.getContext = () => null;
 </script>`;
-const files = ["js/config.js","js/audio.js","js/core.js","js/forest-data.js","js/window-data.js","js/roof-data.js","js/moon-data.js","js/bird-data.js","js/birds.js","js/rooms.js","js/puzzles.js","js/fx.js","js/fog.js","js/mirror.js","js/main.js"];
+const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);
@@ -49,18 +49,19 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   ev("State.setRoom('gallery'); Rooms.render()"); await wait(60);
   check("gallery renders both wrong doors", ev("!!document.querySelector('#v_gcons') && !!document.querySelector('#v_gbath')"));
   check("gallery right arrow returns to the corridor", ev("document.getElementById('nav-right').dataset.hs === 'gback'"));
-  check("gallery is in the house graph", ev("(HOUSE_GRAPH.gallery || []).join(',')") === "landing,conservatory,bathroom");
+  check("the Back Landing connects both bedrooms and the service route", ev("['landing','conservatory','bathroom','linenroom','frontbedroom','westbedroom'].every(target => HOUSE_GRAPH.gallery.includes(target) && HOUSE_GRAPH[target].includes('gallery'))"));
   check("bathroom hangs off the gallery only", ev("(HOUSE_GRAPH.bathroom || []).join(',')") === "gallery");
-  check("dining no longer touches the gallery", ev("(HOUSE_GRAPH.diningroom || []).join(',')") === "kitchen");
+  check("dining reaches the gallery by way of the service stair, without a direct edge",
+    ev("!HOUSE_GRAPH.diningroom.includes('gallery') && HOUSE_GRAPH.diningroom.includes('servicepassage') && HOUSE_GRAPH.servicepassage.includes('linenroom') && HOUSE_GRAPH.linenroom.includes('gallery')"));
   // --- outside fog must keep the middle of the frame clear ---
   ev("State.setRoom('porch'); Rooms.render()"); await wait(60);
   check("porch fog keeps mid screen clear", ev("Math.max(...Fog._blobs().filter(b => b.y > 330 && b.y < 520).map(b => b.o), 0)") <= 0.03);
   check("porch floor fog capped at 0.2", ev("Math.max(...Fog._blobs().filter(b => b.y > 560).map(b => b.o), 0)") <= 0.2001);
 
-  // --- persistent flies: >300 in the dining room, surviving re-renders ---
+  // --- persistent flies across dining room renders ---
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(80);
   const flyN = ev("document.querySelectorAll('#fx-flies .fx-fly').length");
-  check("dining room keeps a big fly population", flyN >= 150);
+  check("dining room keeps a modest fly population", flyN >= 27 && flyN <= 49);
   check("fly populations are rolled per room, some scarce some swarming", ev(`(() => { const rs = ["hallway","kitchen","study","attic","basement","childroom","porch","conservatory","gallery"]; const m = rs.map(r => FX._flyMult(r)); return Math.max(...m) / Math.min(...m) >= 2; })()`));
   ev("Rooms.render()"); await wait(30);
   check("flies persist across a re-render", ev("document.querySelectorAll('#fx-flies .fx-fly').length") === flyN);
@@ -78,10 +79,11 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   check("E uses the selected tool", ev("State.flag('torchOn') === true"));
   ev("State.setFlag('torchOn', false)");
 
-  // --- inventory: 5 pockets bottom centre + hand slot ---
-  ev("State.setFlag('hasBag', true); State.bagPut('pen'); Game.refreshHUD()");
-  check("pocket bar has exactly 5 slots", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 5);
-  check("hand slot shows the selected item", ev("document.getElementById('hand-slot').classList.contains('hidden') === false"));
+  // --- six quick slots and optional backpack ---
+  check("backpack stays hidden until picked up", ev("document.getElementById('btn-inventory').hidden === true"));
+  ev("State.setFlag('hasBag', true); State.addItem('pen'); State.stowItem('pen')");
+  check("quick bar has exactly 6 slots", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
+  check("hand slot can use the selected item", ev("document.getElementById('hand-slot').disabled === false"));
   ev("Game.openInventory()"); await wait(30);
   check("full inventory opens (I)", ev("document.querySelectorAll('.popup-panel').length >= 1 && document.querySelectorAll('.inv-tool').length >= 1"));
   ev("Popups.closeAll()");
@@ -92,6 +94,10 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   ev("Game.openHints()");
   check("opening hints settles the confusion", ev("document.getElementById('btn-hint').classList.contains('glow') === false"));
   ev("Popups.closeAll()");
+
+  ev("State.setRoom('porch'); State.setFlag('entered'); State.removeItem('houseKey'); Rooms.render(); RoomActions.porch.door()");
+  await wait(550);
+  check("an unlocked porch remains enterable after the key is spent", ev("State.get().room") === "hallway");
 
   console.log(fail.length ? "FAILURES: "+fail.join(" | ") : "ALL CHECKS PASSED");
   process.exit(fail.length ? 1 : 0);

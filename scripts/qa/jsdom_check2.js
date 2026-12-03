@@ -7,14 +7,14 @@ const css = fs.readFileSync(path.join(root,"css/style.css"), "utf8");
 html = html.replace("</head>", "<style>" + css.replace(/<\/style>/gi, "<\\/style>") + "</style></head>");
 const boot = `<script>
 window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} }));
-window.HTMLCanvasElement.prototype.getContext = window.HTMLCanvasElement.prototype.getContext || (() => null);
+window.HTMLCanvasElement.prototype.getContext = () => null;
 // time-scaled clock: run every delay 20x faster so the flood timeline is testable
 (function(){
   var o = window.setTimeout.bind(window);
   window.setTimeout = function(fn, d){ return o(fn, (d||0)/20); };
 })();
 </script>`;
-const files = ["js/config.js","js/audio.js","js/core.js","js/forest-data.js","js/window-data.js","js/roof-data.js","js/moon-data.js","js/bird-data.js","js/birds.js","js/rooms.js","js/puzzles.js","js/fx.js","js/fog.js","js/mirror.js","js/main.js"];
+const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);
@@ -41,7 +41,7 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   check("porch: tree crown groups are pivotable", ev("document.querySelectorAll('#v_forest-trees animateTransform').length") >= 28);
   ev("Settings.set('reducedMotion', true); Rooms.render()");
   check("porch: roof shingles inside clip", ev("document.querySelectorAll('#v_roof [clip-path] line').length >= 20"));
-  check("porch: eave shadow softened", ev("document.querySelector('#eaveshadow stop').getAttribute('stop-opacity') === '0.5'"));
+  check("porch: three crisp cast-shadow bands", ev("document.querySelectorAll('#v_eaveshadow path').length === 3 && !document.querySelector('#v_eaveshadow [filter]')"));
   ev("Dialogue.say(['one','two','three'])");
   check("first line shows", ev("document.getElementById('dialogue-text').textContent") === "one");
   ev("window.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
@@ -78,7 +78,8 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("State.setFlag('hallLampOn', false); Rooms.render()");
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(60);
   check("dining: no edge door visual", ev("document.querySelectorAll('#v_dback').length") === 0);
-  check("dining: feast + spoilt + garbage rendered", q("#v_feast") && q("#v_spoilt") && q("#v_garbage"));
+  check("dining: feast and empty fifth setting", q("#v_feast") && q("#v_dtable") && q("#v_smallchair"));
+  check("dining: retired props and hotspots are absent", !q("#v_spoilt, #v_garbage, [data-hs=spoilt], [data-hs=garbage]"));
   check("dining: no oval window glow", ev("document.querySelectorAll('#v_dwin ellipse').length") === 0);
   ev("State.setRoom('study'); Rooms.render()"); await wait(60);
   check("study: no edge door visual, hotspot remains", ev("document.querySelectorAll('#v_sback').length===0 && !!document.querySelector('.hotspot[data-hs=sback]')"));
@@ -146,14 +147,10 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   await wait(2020); // ~40s
   check("40s: house put stove out", ev("State.flag('stoveOn')===false && State.flag('stoveHouseOff')===true"));
 
-  // --- dining tidy ---
-  ev("State.setFlag('diningTidied',false); Rooms.goto('diningroom', null)"); await wait(40);
-  check("dining mess present pre-tidy", q("#v_spoilt") && q("#v_garbage"));
-  await wait(950); // ~18s
-  check("18s: house removed mess", ev("State.flag('diningTidied')===true"));
-  ev("Rooms.render()");
-  check("spoilt + garbage removed from scene", ev("document.querySelectorAll('#v_spoilt,#v_garbage').length===0"));
-  check("feast still present", q("#v_feast"));
+  // Old saves can still carry the retired cleanup flags.
+  ev("State.setFlag('diningTidied',true); State.setFlag('diningCatchup',true); Rooms.goto('diningroom', null)"); await wait(40);
+  check("dining: old cleanup flags do not hide the table", q("#v_feast") && q("#v_dtable"));
+  check("dining: old cleanup flags do not play obsolete dialogue", !ev("document.querySelector('#dialogue-text').textContent.includes('rubbish bags')"));
 
   // --- conservatory: new room + persistent flies + manual torch ---
   ev("State.setRoom('conservatory'); Rooms.render()"); await wait(60);
@@ -163,19 +160,19 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("Settings.set('reducedMotion', false)");   // flies rest under reduced motion
   ev("State.setRoom('diningroom'); Rooms.render()"); await wait(80);
   const fliesN = ev("document.querySelectorAll('#fx-flies .fx-fly').length");
-  check("dining: a large fly population", fliesN >= 150);
+  check("dining: a modest fly population", fliesN >= 27 && fliesN <= 49);
   ev("State.setFlag('hallLampOn', !State.flag('hallLampOn')); Rooms.render()"); await wait(40);
   check("dining: flies persist through a re-render", ev("document.querySelectorAll('#fx-flies .fx-fly').length") === fliesN);
   ev("State.addItem('torch'); State.setFlag('torchOn', false); State.setRoom('attic'); Rooms.render()"); await wait(40);
   check("attic: torch never automatic", ev("document.querySelector('#scene-holder #layer-front rect').getAttribute('mask') === null"));
   ev("Game.useSelected()");
   check("attic: E switches the torch on", ev("State.flag('torchOn') === true"));
-  ev("State.setFlag('torchOn', false); State.setRoom('hallway'); State.setFlag('hasBag', true); State.bagPut('shard'); Game.refreshHUD()");
-  check("inventory: five pockets bottom centre", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 5);
+  ev("State.setFlag('torchOn', false); State.setRoom('hallway'); State.setFlag('hasBag', true); State.addItem('shard'); State.stowItem('shard')");
+  check("inventory: six quick slots bottom centre", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
   check("inventory: no top-left or top-right icon clutter", ev("document.getElementById('hud-right') === null && document.getElementById('inventory') === null"));
 
   // --- no oval light glows remain anywhere ---
-  const ROOMS_ALL = ["porch","hallway","kitchen","diningroom","conservatory","landing","study","childroom","attic","basement","memory","gallery","bathroom"];
+  const ROOMS_ALL = ev("Object.keys(ROOM_CONFIG)");
   ev(`(${JSON.stringify(ROOMS_ALL)}).forEach(r => { State.setRoom(r); Rooms.render(); })`);
   const ovals = ev(`(${JSON.stringify(ROOMS_ALL)}).reduce((n,r)=>{ State.setRoom(r); Rooms.render(); return n + document.querySelectorAll('#scene-holder ellipse[fill="url(#lampglow)"], #scene-holder ellipse[fill="url(#coldglow)"]').length; }, 0)`);
   check("no oval glow ellipses in any room", ovals === 0);
