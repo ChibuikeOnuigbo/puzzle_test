@@ -376,6 +376,10 @@ const ProjectionRun = (() => {
     const z = new Float32Array(W);
     const gateDepth = new Float32Array(W);
     const gateEdge = new Int16Array(W);
+    // Opaque spans written by each column. Keep the spans separate: the
+    // wall of a distant room need not overlap a raised shutter's lintel.
+    const wallStart = new Int16Array(W), wallEnd = new Int16Array(W);
+    const gateStart = new Int16Array(W), gateEnd = new Int16Array(W);
     const vignette = new Float32Array(W);
     const beam = new Float32Array(W);
     for (let i = 0; i < rgba.length; i += 4) rgba[i + 3] = 255;
@@ -400,21 +404,6 @@ const ProjectionRun = (() => {
       const dx = Math.cos(player.angle), dy = Math.sin(player.angle);
       const lx = -dy * lens, ly = dx * lens;
       const flash = reduced ? 0 : s.pulseFor * 2.6;
-      // Paired floor and ceiling rays share a vanishing line.
-      for (let y = 0; y < H; y++) {
-        const floor = y >= center;
-        const depth = focal * (floor ? eye : wallHeight - eye) / Math.abs(y - center + .5);
-        const strideX = 2 * lx * depth / W, strideY = 2 * ly * depth / W;
-        let xw = player.x + (dx - lx) * depth, yw = player.y + (dy - ly) * depth;
-        const light = .50 / (1 + depth * .47);
-        const surface = tex[floor ? 3 : 4];
-        for (let x = 0; x < W; x++, xw += strideX, yw += strideY) {
-          const at = (((Math.floor(yw * 64) & 63) * 64) + (Math.floor(xw * 64) & 63)) * 3;
-          const local = pool(xw, yw) / (1 + depth * .26);
-          pixel((y * W + x) * 4, surface, at, (light + local * (floor ? .78 : .96) + flash * beam[x] * .33) * vignette[x]);
-        }
-      }
-
       function faceLight(x, hit, rx, ry, distance) {
         // Wall cells themselves have no light samples. Read from the facing floor tile.
         const face = Math.max(0, hit.depth - .022);
@@ -435,7 +424,11 @@ const ProjectionRun = (() => {
         const end = hit.u < .5 ? -1 : 1;
         const endX = hit.tx + (hit.side ? end : 0), endY = hit.ty + (hit.side ? 0 : end);
         const turned = corner < .057 && isFloor(plan[endY]?.[endX], shutterOpen);
-        for (let y = Math.max(0, Math.ceil(top)); y < Math.min(H, bottom); y++) {
+        const start = Math.max(0, Math.ceil(top));
+        const stop = Math.min(H, Math.ceil(bottom));
+        wallStart[x] = start;
+        wallEnd[x] = stop;
+        for (let y = start; y < stop; y++) {
           const v = clamp(Math.floor((y - top) / (bottom - top) * 64), 0, 63);
           const index = (y * W + x) * 4;
           if (plate && v > 11 && v < 21) {
@@ -462,7 +455,10 @@ const ProjectionRun = (() => {
         const edge = top + height * (rail ? 1 : Math.max(.082, lowerSlat));
         const stop = clamp(Math.ceil(edge), 0, H);
         // The raised slats roll behind the fixed lintel and the side guides remain in place.
-        for (let y = Math.max(0, Math.ceil(top)); y < stop; y++) {
+        const start = Math.max(0, Math.ceil(top));
+        gateStart[x] = start;
+        gateEnd[x] = stop;
+        for (let y = start; y < stop; y++) {
           const v = (y - top) / height;
           const slat = Math.floor((v + s.shutter) * 64) % 8;
           let color = slat === 1 ? 3 : 0;
@@ -484,12 +480,32 @@ const ProjectionRun = (() => {
         const rx = dx + lx * k, ry = dy + ly * k;
         const hit = ray(player.x, player.y, rx, ry, plan, shutterOpen);
         gateDepth[x] = Infinity;
+        wallEnd[x] = gateEnd[x] = 0;
         const lowered = hit.tile === "+";
         const behind = lowered && s.shutter > 0 ? ray(player.x, player.y, rx, ry, plan, true) : hit;
         if (behind.tile !== "+") wallColumn(x, behind, rx, ry);
         z[x] = Math.max(.07, behind.depth);
         const opening = lowered ? hit : hit.opening;
         if (opening) gateColumn(x, opening, rx, ry);
+      }
+
+      // Paired floor and ceiling rays share a vanishing line.
+      for (let y = 0; y < H; y++) {
+        const floor = y >= center;
+        const depth = focal * (floor ? eye : wallHeight - eye) / Math.abs(y - center + .5);
+        const strideX = 2 * lx * depth / W, strideY = 2 * ly * depth / W;
+        let xw = player.x + (dx - lx) * depth, yw = player.y + (dy - ly) * depth;
+        const light = .50 / (1 + depth * .47);
+        const surface = tex[floor ? 3 : 4];
+        for (let x = 0; x < W; x++, xw += strideX, yw += strideY) {
+          // Advance the world coordinates even when this sample is hidden.
+          // The first exposed texel must stay on the original ray's path.
+          if ((y >= wallStart[x] && y < wallEnd[x]) ||
+              (y >= gateStart[x] && y < gateEnd[x])) continue;
+          const at = (((Math.floor(yw * 64) & 63) * 64) + (Math.floor(xw * 64) & 63)) * 3;
+          const local = pool(xw, yw) / (1 + depth * .26);
+          pixel((y * W + x) * 4, surface, at, (light + local * (floor ? .78 : .96) + flash * beam[x] * .33) * vignette[x]);
+        }
       }
       ctx.putImageData(base, 0, 0);
 
