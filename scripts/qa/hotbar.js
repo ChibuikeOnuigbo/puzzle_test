@@ -38,8 +38,12 @@ async function desktop(browser) {
     await scene("pot2");
     assert.equal(await page.locator('[data-quick-slot]').count(), 6);
     assert.equal(await slot("houseKey").getAttribute("aria-pressed"), "true");
+    assert.equal(await slot("houseKey").getAttribute("aria-keyshortcuts"), "1");
+    assert.equal(await page.locator("#hand-slot .hand-tool-name").innerText(), "House key");
+    assert.equal(await page.locator("#hand-slot kbd").isVisible(), true);
     await page.keyboard.press("1");
     assert.equal(await slot("houseKey").getAttribute("aria-pressed"), "false");
+    assert.equal(await page.locator("#hand-slot").innerText(), "Empty hand");
     await page.keyboard.press("1");
     await page.keyboard.press("e");
     await room("hallway");
@@ -157,6 +161,8 @@ async function phone(browser) {
     await tap(page.locator("#hand-slot"));
     assert.equal(await page.evaluate(() => Flashlight.reading().on), true);
     assert.equal(await page.locator("[data-flashlight-reading]").isVisible(), true);
+    assert.equal(await page.locator("#hand-slot .hand-tool-name").innerText(), "Flashlight");
+    assert.equal(await page.locator("#hand-slot kbd").isVisible(), false);
     const rowFits = async () => {
       const row = await page.locator("#hud-bottom").boundingBox();
       assert.ok(row && row.x >= -1 && row.x + row.width <= viewport.width + 1);

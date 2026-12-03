@@ -211,7 +211,7 @@ const Game = (() => {
       const number = index + 1;
       const name = item ? item.name : "Empty";
       return `<button class="pocket${item ? " full" : ""}" type="button" data-quick-slot="${number}" data-quick-item="${item ? id : ""}"
-        aria-label="Slot ${number} · ${name}" aria-pressed="${!!item && selected === id}" title="${name}">
+        aria-label="Slot ${number} · ${name}" aria-pressed="${!!item && selected === id}" title="${name}" aria-keyshortcuts="${number}">
         <span class="pocket-num">${number}</span>${item ? item.svg : ""}
       </button>`;
     }).join("");
@@ -222,8 +222,13 @@ const Game = (() => {
     hand.setAttribute("aria-label", equipped ? "Use " + equipped.name : "No item equipped");
     const key = Controls.label(Controls.get("tool"));
     hand.title = equipped ? `Use ${equipped.name} (${key})` : "No item equipped";
-    hand.innerHTML = `${equipped ? equipped.svg : ""}<span class="hand-action">Use <kbd>${key}</kbd>
-      ${selected === "torch" ? `<span data-flashlight-reading>${Flashlight.label()}</span>` : ""}</span>`;
+    hand.innerHTML = equipped
+      ? `${equipped.svg}<span class="hand-action">
+        <strong class="hand-tool-name">${equipped.name}</strong>
+        <span class="hand-action-detail">Use <kbd>${key}</kbd>
+          ${selected === "torch" ? `<span data-flashlight-reading>${Flashlight.label()}</span>` : ""}
+        </span></span>`
+      : '<span class="hand-action hand-empty">Empty hand</span>';
     bottom.classList.toggle("hidden", !hasBag && !slots.some(Boolean));
   }
 /* The notebook keeps evidence within reach while a lock or report is open. */

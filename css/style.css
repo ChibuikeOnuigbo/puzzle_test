@@ -136,21 +136,31 @@ body.reduced .hud-btn.glow{animation:none;box-shadow:0 0 14px rgba(232,160,76,.5
 .pocket.full{border-color:rgba(201,163,95,.45)}
 .pocket:hover,#hand-slot:not(:disabled):hover{border-color:var(--amber)}
 .pocket[aria-pressed="true"]{border-color:var(--amber);background:#3b2b1e;box-shadow:inset 0 0 0 1px #a47643}
+.pocket[aria-pressed="true"]::after{
+  content:"";position:absolute;right:calc(4px * var(--stage-ui));top:calc(4px * var(--stage-ui));
+  width:calc(6px * var(--stage-ui));height:calc(6px * var(--stage-ui));
+  border-radius:50%;background:var(--amber);box-shadow:0 0 0 1px #211710;
+}
 .pocket:focus-visible,#hand-slot:focus-visible{outline:calc(2px * var(--stage-ui)) solid var(--paper)}
 .pocket-num{
   position:absolute;top:calc(1px * var(--stage-ui));left:calc(4px * var(--stage-ui));
   color:var(--paper-dim);font:calc(10px * var(--stage-ui))/1.2 var(--font-ui);
 }
-#hand-slot{min-width:calc(73px * var(--stage-ui));gap:calc(2px * var(--stage-ui));border-color:var(--amber-dim)}
-#hand-slot svg{width:calc(24px * var(--stage-ui));height:calc(24px * var(--stage-ui))}
+#hand-slot{width:calc(114px * var(--stage-ui));gap:calc(4px * var(--stage-ui));padding:0 calc(5px * var(--stage-ui));border-color:var(--amber-dim)}
+#hand-slot svg{flex-shrink:0;width:calc(24px * var(--stage-ui));height:calc(24px * var(--stage-ui))}
 #hand-slot:disabled{color:var(--paper-dim);border-color:var(--panel-edge);cursor:default}
-.hand-action{font:calc(12px * var(--stage-ui) * var(--tx))/1.2 var(--font-ui);white-space:nowrap}
+.hand-action{font:calc(12px * var(--stage-ui) * var(--tx))/1.2 var(--font-ui);white-space:nowrap;min-width:0;text-align:left}
+.hand-empty{text-align:center;color:var(--paper-dim)}
+.hand-tool-name{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--paper)}
+.hand-action-detail{display:block;color:var(--amber)}
+#hand-slot:active:not(:disabled),.pocket:active{filter:brightness(1.2)}
 .hand-action kbd{font:inherit;font-size:.88em;color:var(--paper-dim)}
-.hand-action [data-flashlight-reading]{display:block;color:#ead3a3;font-size:.79em}
+.hand-action [data-flashlight-reading]{display:block;color:#ead3a3;font-size:.79em;overflow:hidden;text-overflow:ellipsis}
 body.touch .hand-action kbd{display:none}
 @media (max-width:350px){
   .pocket{width:calc(45px * var(--stage-ui))}
-  #hand-slot svg{width:calc(20px * var(--stage-ui));height:calc(20px * var(--stage-ui))}
+  #hand-slot{width:calc(90px * var(--stage-ui))}
+  #hand-slot svg{display:none}
 }
 
 .inv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
