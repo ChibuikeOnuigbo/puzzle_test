@@ -862,6 +862,7 @@ const RoomActions = {
 
   /* ============ HALLWAY ============ */
   hallway: {
+    "cage-shortcut"() { DispatchCage.enter(); },
     "intake-tag"() { ReferenceReplay.inspect("hallway"); },
     gokitchen() { Rooms.goto("kitchen", State.flag("visitedKitchen") ? null : ["The kitchen. Someone was interrupted here. Years ago, or minutes ago."]); State.setFlag("visitedKitchen"); },
     photo() {
@@ -902,6 +903,7 @@ const RoomActions = {
       if (State.flag("act2")) {
         if (State.hasItem("ironKey")) {
           if (ServiceWing.pending()) return Puzzles.paperPopup("THE SERVICE BAR", ServiceWing.hatchMessage());
+          if (DispatchCage.pending()) return Puzzles.paperPopup("THE DISPATCH CAGE", DispatchCage.hatchMessage());
           State.removeItem("ironKey");
           State.setFlag("basementUnlocked");
           AudioM.creakDoor();

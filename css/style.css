@@ -1216,3 +1216,10 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .service-wing-panel .work-options { margin:7px 0; }
 .service-wing-panel [aria-pressed="true"] { background:#554333;color:#ffe5b5; }
 .service-wing-panel [data-service-evidence], .service-wing-panel [role=status] { color:#f1ce9e; }
+
+.cage-panel [data-cage-art] svg {
+  display:block;width:100%;height:auto;max-height:166px;margin:0 0 7px;
+}
+.cage-panel [data-cage-distance] { color:#edc89d; }
+.cage-panel .work-options { margin:8px 0; }
+.cage-panel [role=status] { color:#f1ce9e; min-height:1em; }

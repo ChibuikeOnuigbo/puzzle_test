@@ -2,7 +2,7 @@
 
 You are a property inspector sent to recover a red notebook from a vacant house. All four inspection plates agree on one address. At 8:17 PM, a fifth stamp appears outside the frame.
 
-HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations**, two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
+HOUSE 17 is a browser point-and-click horror mystery with **19 playable locations** in Standard Visit (20 in fresh Full Survey), two endings, and a hidden street-feed epilogue. Mission Notes keeps the floor plan, collected clues, and hints together. Open it from a puzzle to check your evidence and return to the same attempt. Progress saves in the browser.
 
 Choose **Full Survey** to recover the original demonstration on the Conservatory gramophone and Study tape, investigate the camera changes, and trace Mara Hale’s transfers from the West Bedroom to the Dining Room. Work the Projection Booth’s frame drums, clear both live circuits, then reconstruct Mara’s unsent report. Play the corrected reel and either pin the public plate on the porch or deliver the authenticated sleeve to the Window Archive. **Standard Visit** follows the shorter notebook investigation. [Video walkthrough](game_walk/index.html) · [Written walkthrough](game_walk/WALKTHROUGH.md)
 

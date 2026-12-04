@@ -39,6 +39,7 @@ async function trial(browser, mode, variant=0) {
     await page.evaluate(({mode,variant,mobile}) => {
       for (const [key,value] of Object.entries({ reducedMotion:true, quality:"low", fog:false, tiredness:false, master:mobile?0:.8 })) Settings.set(key,value);
       if (mode === "legacy") delete State.get().flags.serviceWingRequired;
+      delete State.get().flags.dispatchCageRequired; // Isolate the previously added service route.
       State.get().counts.code=String(1000+variant);
       State.setFlag("act2"); State.setFlag("entered"); State.addItem("ironKey"); State.setRoom("hallway");
       State.save(); Rooms.render(); Game.refreshHUD();

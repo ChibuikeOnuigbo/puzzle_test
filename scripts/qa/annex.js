@@ -52,7 +52,7 @@ async function main() {
       reciprocal: Object.entries(HOUSE_GRAPH).every(([source, exits]) =>
         exits.every(target => HOUSE_GRAPH[target].includes(source))),
     }));
-    assert.equal(registered.rooms.length, 19);
+    assert.equal(registered.rooms.length, 20);
     assert.deepEqual(registered.graph, registered.rooms);
     assert.ok(registered.reciprocal);
     await hit("pot2");
@@ -174,9 +174,9 @@ async function main() {
     assert.match(await lead.innerText(), /frame drums in the Projection Booth/);
     await travel("projectionentry", "projection");
     await enter(solution);
-    assert.match(await lead.innerText(), /original strip at the Negative Vault light box/);
+    assert.match(await lead.innerText(), /Isolate the training return at the Negative Vault light bench/);
     assert.deepEqual(errors, []);
-    console.log("PASS: 19 locations, annex return routes, room and puzzle reloads, wrong choices, proof, ending coda and the Full Survey booth lead. Zero browser errors.");
+    console.log("PASS: 19 Standard Visit rooms and the registered Full Survey extension; annex return routes, room and puzzle reloads, wrong choices, proof, ending coda and the Full Survey booth lead. Zero browser errors.");
   } finally {
     await browser.close();
   }

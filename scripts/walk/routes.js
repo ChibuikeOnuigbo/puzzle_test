@@ -57,10 +57,40 @@ async function serviceWing(page, hit, shot = async () => {}) {
   await hit(page, "service-receipt");
   await page.getByRole("dialog", { name: "MARA’S SERVICE RECEIPT" }).waitFor();
   await close(page);
+  if (await page.locator('.hotspot[data-hs="cage-entry"]').count()) return dispatchCage(page, hit, shot);
   await travel("service", "servicepassage");
   await travel("dining", "diningroom");
   await travel("dback", "kitchen");
   await travel("goback", "hallway");
+}
+
+async function dispatchCage(page, hit, shot = async () => {}) {
+  await hit(page, "cage-entry"); await room(page, "dispatchcage");
+  await hit(page, "cage-frame");
+  await page.getByRole("dialog", { name: "THE DISPATCH PRESS FRAME" }).waitFor();
+  await close(page);
+  await hit(page, "cage-carbon");
+  const edge = await page.locator("[data-carbon-edge]").innerText();
+  await close(page);
+  await hit(page, "cage-press");
+  const press = page.locator("[data-cage-press]");
+  await press.locator('select[name="cage-edge"]').selectOption(edge);
+  await press.locator("[data-cage-fit]").click();
+  const beam = press.locator("[data-cage-beam]");
+  await beam.click();
+  const stop = (await press.getByRole("img").getAttribute("aria-label")).match(/At stop (III|IV|II|I),/)[1];
+  for (let i = 0; i < 2 && await press.locator("[data-cage-stop]").innerText() !== stop; i++) {
+    await press.locator('[data-cage-wheel="1"]').click();
+  }
+  assert.equal(await press.locator("[data-cage-stop]").innerText(), stop);
+  await beam.click();
+  await press.locator("[data-cage-chain]").click();
+  await beam.click();
+  await shot(page, "walk-dispatch-press");
+  await press.locator("[data-cage-file]").click();
+  await page.getByRole("dialog", { name: "THE FIRST DISPATCH" }).waitFor();
+  await close(page);
+  await hit(page, "cage-hall"); await room(page, "hallway");
 }
 
 async function doorBackplate(page, hit, shot = async () => {}) {
@@ -860,4 +890,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

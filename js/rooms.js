@@ -2467,6 +2467,7 @@ const Rooms = (() => {
           ? `<rect x="914" y="598" width="26" height="16" rx="3" fill="#0d0a07" stroke="#8a7148" stroke-width="2.5"><animate attributeName="stroke-opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/></rect><circle cx="927" cy="606" r="3" fill="#191309"/>`
           : `<rect x="914" y="598" width="26" height="16" rx="3" fill="#12100c"/>`}
       </g>
+      ${capture ? "" : DispatchCage.hallwayArt()}
       <!-- coat rack -->
       <g id="v_rack">
         <rect x="418" y="330" width="8" height="176" fill="#33261a"/>
@@ -2493,6 +2494,7 @@ const Rooms = (() => {
       ${hs("leave", 0, 140, 44, 380, !capture && ReturnDelivery.active() ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "A small lamp", "v_stable")}
       ${capture ? "" : ReferenceReplay.fieldHotspot("hallway", hs)}
+      ${capture ? "" : DispatchCage.hallwayHotspot(hs)}
     </g>
     </svg>`;
   }

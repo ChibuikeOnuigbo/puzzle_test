@@ -25,7 +25,7 @@ const Annex = (() => {
   }
 
   function visit(room) {
-    if (["servicepassage", "linenroom", "projection", "vault"].includes(room) && !State.flag("visited_" + room)) {
+    if (["servicepassage", "linenroom", "dispatchcage", "projection", "vault"].includes(room) && !State.flag("visited_" + room)) {
       State.setFlag("visited_" + room);
     }
   }
@@ -139,6 +139,7 @@ const Annex = (() => {
   }
 
   const actions = {
+    dispatchcage: DispatchCage.actions,
     servicepassage: {
       dining() { travel("diningroom"); },
       linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
@@ -148,6 +149,7 @@ const Annex = (() => {
       trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
     linenroom: {
+      "cage-entry"() { DispatchCage.enter(); },
       "transfer-book"() { OperatorTrail.inspect("linenroom"); },
       service() { travel("servicepassage"); },
       backlanding() { travel("gallery"); },
@@ -268,6 +270,7 @@ const Annex = (() => {
   }
 
   const rooms = {
+    dispatchcage: DispatchCage.scene,
     servicepassage(hs) {
       return scene({ wall: "#6d523e", dark: "#30221a", side: "#3a2c23", floor: "#4b362b", light: "#e3b879" },
         `<path d="M135 176H1150M135 254H1150M135 332H1150M135 410H1150M135 488H1150" stroke="#3f3229" stroke-width="3" opacity=".5"/>
@@ -324,8 +327,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots()], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots()], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
@@ -430,6 +433,7 @@ const Annex = (() => {
       Upstairs: ["landing", "gallery", "study", "childroom", "frontbedroom", "westbedroom", "linenroom", "conservatory", "bathroom", "attic"],
       Basement: ["basement", "projection", "vault", "memory"],
     };
+    if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     const current = State.get().room;
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
@@ -441,9 +445,12 @@ const Annex = (() => {
     };
     const exitLabel = room => blocked[room] ? `${label(room)} (${blocked[room]})` : label(room);
     return `<details class="house-plan">
-      <summary>Floor plan · ${Object.keys(ROOM_CONFIG).length} locations</summary>
+      <summary>Floor plan · ${Object.values(floors).flat().length} locations</summary>
       ${Object.entries(floors).map(([floor, ids]) => `<h4>${floor}</h4><ul>${ids.map(room => {
-        const exits = HOUSE_GRAPH[room].map(exitLabel).join(" · ");
+        const exits = HOUSE_GRAPH[room].filter(exit => {
+          if (exit === "dispatchcage") return DispatchCage.available() && (room !== "hallway" || DispatchCage.done());
+          return room !== "dispatchcage" || exit !== "hallway" || DispatchCage.done();
+        }).map(exitLabel).join(" · ");
         const here = room === current ? ' aria-current="location"' : "";
         return `<li${here}><strong>${label(room)}</strong>${here ? " · You are here" : ""}<span>${exits}</span></li>`;
       }).join("")}</ul>`).join("")}
@@ -459,7 +466,8 @@ const Annex = (() => {
     const returnNote = State.flag("signalReturnComplete") ? "The contact frame reached the splice through the Return Circuit."
       : State.flag("signalRunComplete") && State.flag("annexProof") && !State.flag("finalOpen")
         ? "The right-hand console in the Projection Booth can send the contact frame through the Return Circuit." : "";
-    return `<section class="investigation-journal"><h3>The cut frames</h3>${fragments.map(key => `<p>${clues[key]}</p>`).join("")}<p class="dim">${lead}</p>
+    return `${DispatchCage.done() ? '<section class="investigation-journal"><h3>First dispatch</h3><p>Mara’s carbon preserved gate 17 before the test impression. The room behind the Linen press now opens into the Hallway.</p></section>' : ""}
+      <section class="investigation-journal"><h3>The cut frames</h3>${fragments.map(key => `<p>${clues[key]}</p>`).join("")}<p class="dim">${lead}</p>
       ${returnNote ? `<p>${returnNote}</p>` : ""}</section>`;
   }
 

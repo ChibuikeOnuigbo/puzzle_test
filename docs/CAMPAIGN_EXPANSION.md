@@ -48,6 +48,12 @@ A fresh Full Survey must release the basement service bar before using the iron 
 
 The real browser test begins with the Study result already granted, then verifies the physical room route, both wrong and right mask orientations, a blind latch, a false passage, save/reload while lost, touch with audio muted, and the live hatch unlock. The ending receipt records this block separately as “A Door That Breathes.” The known-solution browser checkpoint time is not first-play time or an estimate of 30 minutes.
 
+## The Dispatch Cage: Act I press room
+
+Mara’s service receipt opens a new room off the Linen Room in fresh Full Survey. The wide scene has a fixed clerk-shaped silhouette, an intact desk lamp and one readily identifiable brass press. Two distinct room props supply the notched carbon and the empty brass frame. Seat the pieces, light the work and reconstruct the unbroken line across the seam. Turning or committing the press in that view advances the figure. Point the light back to stop it, then use the safety chain to clear the working distance without resetting the press. No time runs down while inspecting evidence, reading, paused, or between actions. If caught, the safety catch resets the threat, not the parts or the wheel.
+
+The original dispatch explains why a clean address can be proved before the recorder. Completing the press opens a real two-way Hallway shortcut; the Linen exit never locks. Standard Visit and older saves keep the existing route. “The Dispatch Cage” has its own active-time column, but this slice has no uncoached duration measurement. Original low-light SVG artwork follows the visual contrast of [Fireproof's The Room](https://store.steampowered.com/app/288160/) and the stable silhouettes of [Debuz’s Kritsana](https://store.steampowered.com/app/5089240/), without importing assets.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.

@@ -11,7 +11,7 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
   "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
@@ -32,6 +32,7 @@ const ROOM_CONFIG = {
   attic:    { ripple: "#8f8778", name: "The Attic" },
   servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
+  dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
   projection: { ripple: "#a0aba0", name: "The Projection Booth" },
   vault: { ripple: "#dbab9c", name: "The Negative Vault" },
   frontbedroom: { ripple: "#b49b76", name: "The Front Bedroom" },
@@ -181,7 +182,7 @@ const HINTS = {
 ===================================================================== */
 const HOUSE_GRAPH = {
   porch:     ["hallway"],
-  hallway:   ["porch", "kitchen", "landing", "basement"],
+  hallway:   ["porch", "kitchen", "landing", "basement", "dispatchcage"],
   kitchen:   ["hallway", "diningroom"],
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
@@ -194,7 +195,8 @@ const HOUSE_GRAPH = {
   basement:  ["hallway", "memory", "projection"],
   memory:    ["basement"],
   servicepassage: ["diningroom", "linenroom"],
-  linenroom: ["servicepassage", "gallery"],
+  linenroom: ["servicepassage", "gallery", "dispatchcage"],
+  dispatchcage: ["linenroom", "hallway"],
   projection: ["basement", "vault"],
   vault: ["projection"],
   frontbedroom: ["landing", "gallery"],
