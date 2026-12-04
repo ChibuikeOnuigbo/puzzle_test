@@ -1855,6 +1855,7 @@ const RoomActions = {
       ]));
     },
     gchair() {
+      if (FurnitureWear.inspect()) return;
       Dialogue.say(Dialogue.pick("gchair", [
         "A chair in a corridor, facing the wall. Not pushed in anywhere. Not for sitting. For waiting.",
         "I turn it to face the room. When I look back from the door it is facing the wall again, and the seat is still warm.",

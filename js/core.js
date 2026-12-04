@@ -288,7 +288,14 @@ const State = (() => {
     },
     hasItem: ownsItem,
     setObjective(o) { st.objective = o; save(); EVENTS.emit("objective", o); },
-    setRoom(r) { st.room = r; save(); },
+    setRoom(r) {
+      if (st.flags["furniture-gallery-chair"]) {
+        tick();
+        FurnitureWear.move(st,r);
+      }
+      st.room = r;
+      save();
+    },
     foundSecret(id) {
       if (st.secrets.includes(id)) return false;
       st.secrets.push(id); save(); EVENTS.emit("secret", id); return true;

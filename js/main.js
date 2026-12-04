@@ -1069,6 +1069,9 @@ const Game = (() => {
     Dialogue.initEvents();
     wireFatigueEase();
     setInterval(houseTick, 10000);
+    setInterval(() => {
+      if (playing && !blackoutBusy && !Investigation.trapped() && !ReturnDelivery.active()) FurnitureWear.tick();
+    }, 1000);
 
     function startFromMenu(fullSurvey) {
       if (State.hasSave()) {

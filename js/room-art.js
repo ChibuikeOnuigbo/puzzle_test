@@ -183,18 +183,35 @@ const RoomArt = (() => {
     </g>`;
   }
 
-  function chair(id, x, y, { wood = "#67452c", fabric = "#766a46" } = {}) {
+  function chair(id, x, y, { wood = "#67452c", fabric = "#766a46", pose = "intact", moving = false } = {}) {
     const gd = id+"-furniture";
     const f = key => `url(#${gd}-${key})`;
     const detail=Settings.get("quality")!=="low";
     const leg=(x,y,lx,ly,color)=>`<path d="M${x} ${y}L${lx} ${ly}q2 4 7 0l${x-lx+4} ${y-ly}Z" fill="${color}" stroke="#241913" stroke-width="2"/>`;
-    return `<g id="v_${id}" transform="translate(${x} ${y})" data-furniture="chair">
-      <defs>${ramp(gd+"-frame",wood,[[0,.58],[.29,1.36],[.57,.94],[1,.49]],"100%","25%")}${ramp(gd+"-pile",fabric,[[0,1.33],[.4,1.09],[.72,.75],[1,.62]],"81%","100%")}</defs>
+    const materials = `<defs>${ramp(gd+"-frame",wood,[[0,.58],[.29,1.36],[.57,.94],[1,.49]],"100%","25%")}${ramp(gd+"-pile",fabric,[[0,1.33],[.4,1.09],[.72,.75],[1,.62]],"81%","100%")}</defs>`;
+    const base = `<g id="v_${id}" transform="translate(${x} ${y})" data-furniture="chair" data-prop-pose="${pose}">${materials}`;
+    if(pose==="fallen") return base+`
+      <path d="M-50-11q43-16 107 0l8 14q-32 15-91 9-27-4-40-8Z" fill="#211713" opacity=".73"/>
+      <g data-chair-fragments>
+        ${moving?'<animateTransform attributeName="transform" type="translate" values="0 -19;0 1;0 -3;0 0" keyTimes="0;.6;.78;1" dur=".34s" fill="freeze"/>':""}
+        <path d="M-54-32l9-17 62 14 18 15-9 13-74-10Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="3"/>
+        <path d="M-48-34l13-7 48 13 5 11-65-12Z" fill="${f("pile")}" stroke="#9e805d" stroke-width="1.5"/>
+        <path d="M-14-19q27-18 47-8l20 5 6 12Q19 9-25-2Z" fill="${f("pile")}" stroke="#32261b" stroke-width="3"/>
+        <path d="M-17-4Q20 6 53-13" stroke="#b39d75" stroke-width="1.5" stroke-dasharray="2 2" fill="none"/>
+        <path d="M-54 0l38-23 11 4-4 8-34 21-12-3Zm86 1 19-15 10 2-2 5-19 15Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
+        <path d="M-31-9l9-7 2 3 7-4m53 20 9-6" fill="none" stroke="#c19a69" stroke-width="1.5"/>
+        <path d="M-6 9l6-3" stroke="#ad8a54" stroke-width="2" stroke-linecap="round"/>
+      </g></g>`;
+    return base+`
       <path d="M-46-1q19-9 77-6 37 1 32 8-22 9-74 11-41-2-35-13Z" fill="#1f1814" opacity=".71"/>
       ${leg(-32,-104,-37,-12,shade(wood,.64))}${leg(19,-99,28,-8,shade(wood,.61))}
       <path d="M-34-80l57 4m-56 21 57 5" fill="none" stroke="#302319" stroke-width="5"/>
       <path d="M-39-115q5-29 2-51 3-8 9-3l4 54zm62 1q-9-31-10-54l9-1 11 55Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
-      <path d="M-35-169q23-17 52-9l7 9-52 13Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
+      <g data-chair-rail ${pose==="cracked"?'transform="rotate(5 -33 -166)"':""}>
+        <path d="M-35-169q23-17 52-9l7 9-52 13Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
+        ${detail?'<path d="M-31-172q27-12 44-5" fill="none" stroke="#a6825a" opacity=".66"/>':""}
+        ${pose==="cracked"?'<path d="M-3-179l-2 5 3 5-5 5m5-5 6-5" fill="none" stroke="#2b1c14" stroke-width="1.8"/><path d="M-2-179l-2 5 3 5-4 4" fill="none" stroke="#b08b62" stroke-width=".7"/>':""}
+      </g>
       <path d="M-26-155q19-5 42-8l4 30-49 9Z" fill="${f("pile")}" stroke="#392b1f" stroke-width="3"/>
       <path d="M-24-152q21-5 38-7l3 24-44 8Z" fill="none" stroke="#a39470" stroke-width="1.3"/>
       ${leg(-23,-87,-27,0,f("frame"))}${leg(35,-83,45,3,f("frame"))}
@@ -202,7 +219,7 @@ const RoomArt = (() => {
       <path d="M-34-102q3-11 14-10 30 3 53-4 12 2 15 14l-9 9q-37 8-67 1-9-2-6-10Z" fill="${f("pile")}" stroke="#342a1d" stroke-width="2"/>
       <path d="M-31-101q27 12 71 2m-62-12q17 6 29 5 13-2 23-5" fill="none" stroke="#aea17f" opacity=".75" stroke-width="1.35"/>
       ${detail?`<path d="M-28-98q25 9 65 0m-61-52q18-5 34-7" fill="none" stroke="#c2a881" stroke-width=".85" stroke-dasharray="1.8 2"/>
-        <path d="M-31-172q27-12 44-5m-38 86q12 2 35 2m33 77-2-27" fill="none" stroke="#a6825a" opacity=".66"/>
+        <path d="M-25-91q12 2 35 2m33 77-2-27" fill="none" stroke="#a6825a" opacity=".66"/>
         <circle cx="-9" cy="-145" r="1.8" fill="#453726"/><circle cx="6" cy="-149" r="1.8" fill="#453726"/>`:""}
     </g>`;
   }

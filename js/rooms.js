@@ -1464,7 +1464,7 @@ const Rooms = (() => {
       </g>
       ${RoomArt.door("gowest", RoomArt.layout.lodger, { label: "WEST", color: "#66503d" })}
       <!-- the chair is beneath the photograph, out of the doorway -->
-      ${RoomArt.chair("gchair", 473, 556)}
+      ${RoomArt.chair("gchair", 473, 556, {pose:FurnitureWear.pose(), moving:RoomArt.consume("chair-fall")})}
     </g>
     <g id="layer-front">
       <rect width="1280" height="720" fill="#0b0806" opacity="${act2 ? "0.16" : "0.08"}"/>
@@ -1476,7 +1476,7 @@ const Rooms = (() => {
       ${hs("gphoto", 412, 172, 106, 126, "A framed photograph", "v_gphoto")}
       ${hs("gwin", 548, 138, 224, 174, "The window", "v_gwin")}
       ${RoomArt.doorHit(hs, "gowest", RoomArt.layout.lodger, "West Bedroom")}
-      ${hs("gchair", 432, 384, 88, 180, "A chair, facing the wall", "v_gchair")}
+      ${hs("gchair", 428, FurnitureWear.pose()==="fallen" ? 505 : 376, 108, FurnitureWear.pose()==="fallen" ? 66 : 194, FurnitureWear.pose()==="fallen" ? "Inspect the collapsed chair" : "A chair, facing the wall", "v_gchair")}
       ${hs("gback", 1180, 140, 100, 440, "Back to the corridor", "")}
     </g>
     </svg>`;
