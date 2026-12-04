@@ -231,7 +231,7 @@ const FX = (() => {
         r: rnd(0.7, 1.5), fill: spec.color, opacity: o, filter: "url(#fxblur2)",
       }, g);
       motes.push({
-        el: m, x0: mx, y0: my, x: mx, y: my,
+        el: m, x0: mx, y0: my, x: mx, y: my, paintedX: String(mx), paintedY: String(my),
         ph: rnd(0, Math.PI * 2), sp: rnd(0.12, 0.34), amp: rnd(3, 8), up: rnd(0.08, 0.2), o,
       });
     }
@@ -282,6 +282,10 @@ const FX = (() => {
       const el = mk("circle", { class: "fx-fly", cx: f.x, cy: f.y, r: f.r, fill: "#0c0a08", opacity: 0.55 }, group);
       el.style.animationDuration = rnd(0.35, 0.95).toFixed(2) + "s";
       f.el = el;
+      // Each render installs a new circle; its coordinates may initially
+      // have more precision than the last visible animation frame.
+      f.paintedX = String(f.x);
+      f.paintedY = String(f.y);
       return f;
     });
   }
@@ -321,7 +325,7 @@ const FX = (() => {
   /* ---------------- mount / unmount ---------------- */
   function apply(holder, room) {
     svgEl = holder.querySelector("svg");
-    if (!svgEl) return;
+    if (!svgEl) { teardown(); return; }
     rect = svgEl.getBoundingClientRect();
     for (const fly of flies) fly.el = null;
     motes = []; flies = [];
@@ -345,14 +349,31 @@ const FX = (() => {
     // The toggle is a body class so the CSS cascade (not inline styles) decides.
     syncLabels();
 
-    start();
+    syncLoop();
   }
 
   /* ---------------- animation loop ---------------- */
-  function start() {
-    if (raf) return;
+  function stop() {
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+  }
+  function syncLoop() {
+    if (!motes.length && !flies.length) { stop(); return; }
+    if (raf !== null) return;
     last = performance.now();
     raf = requestAnimationFrame(loop);
+  }
+
+  function paintParticle(particle) {
+    const x = particle.x.toFixed(1), y = particle.y.toFixed(1);
+    if (x !== particle.paintedX) {
+      particle.el.setAttribute("cx", x);
+      particle.paintedX = x;
+    }
+    if (y !== particle.paintedY) {
+      particle.el.setAttribute("cy", y);
+      particle.paintedY = y;
+    }
   }
   let fxFrame = 0;
   function loop(t) {
@@ -368,18 +389,17 @@ const FX = (() => {
       px = (pointer.x - rect.left) * sx; py = (pointer.y - rect.top) * sy;
     }
 
-    for (let mi = 0; mi < motes.length; mi++) {
+    // Keep the alternating halves, without scanning the inactive half.
+    for (let mi = half; mi < motes.length; mi += 2) {
       const m = motes[mi];
-      if ((mi & 1) !== half) continue;   // motes update in alternating halves
       m.ph += 0.008 * dt; m.y -= m.up * dt;
       m.x = m.x0 + Math.sin(m.ph) * m.amp;
       if (m.y < m.y0 - 40) { m.y = m.y0; m.x0 = m.x; m.ph = rnd(0, Math.PI * 2); }
-      m.el.setAttribute("cx", m.x.toFixed(1)); m.el.setAttribute("cy", m.y.toFixed(1));
+      paintParticle(m);
     }
 
-    for (let fi = 0; fi < flies.length; fi++) {
+    for (let fi = half; fi < flies.length; fi += 2) {
       const f = flies[fi];
-      if ((fi & 1) !== half) continue;   // flies update in alternating halves
       // wander
       f.ph += 0.05 * dt;
       f.vx += Math.sin(f.ph) * 0.02; f.vy += Math.cos(f.ph * 0.7) * 0.02;
@@ -408,7 +428,7 @@ const FX = (() => {
       f.x += f.vx * dt; f.y += f.vy * dt;
       if (f.x < 30) f.vx += 0.15; if (f.x > 1250) f.vx -= 0.15;
       if (f.y < 60) f.vy += 0.15; if (f.y > 660) f.vy -= 0.15;
-      f.el.setAttribute("cx", f.x.toFixed(1)); f.el.setAttribute("cy", f.y.toFixed(1));
+      paintParticle(f);
     }
   }
 
@@ -427,8 +447,7 @@ const FX = (() => {
   }
 
   function teardown() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = null;
+    stop();
     svgEl = null;
     rect = null;
     for (const fly of flies) fly.el = null;
