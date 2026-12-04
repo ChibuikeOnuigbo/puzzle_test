@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { blankTrackRoute } = require("../walk/blank-track-route");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const { chromium } = require("playwright-core");
@@ -86,6 +87,20 @@ async function play(browser, touch) {
       State.setFlag("annexProof");
       Rooms.render();
     });
+    await enter();
+    assert.match(await panel.innerText(), /Loading Bay/);
+    await panel.getByRole("button", { name: "Close", exact: true }).click();
+    const click = el => touch ? el.tap() : el.press("Enter");
+    const hit = id => click(page.locator(`#scene-holder .hotspot[data-hs="${id}"]`));
+    const travel = async (id,dest) => {
+      await hit(id);
+      await page.waitForFunction(r=>State.get().room===r && !Rooms.transitioning() && !document.querySelector("#fader.on"),dest);
+    };
+    const close = async () => {
+      await click(page.getByRole("button",{name:"Close",exact:true}));
+      await page.locator(".popup-overlay").last().waitFor({state:"hidden"});
+    };
+    await blankTrackRoute(page,hit,travel,close,undefined,click);
     await enter();
     const layout = await page.locator(".signal-run").evaluate(run => {
       const body = run.closest(".popup-body");

@@ -12,7 +12,7 @@ const GAME_CONFIG = {
 };
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Ash Annex",
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -42,6 +42,9 @@ const ROOM_CONFIG = {
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
   sluice: { ripple: "#99a68e", name: "The Street Below" },
   dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
+  trackload: { ripple: "#b09871", name: "The Loading Bay" },
+  trackpoints: { ripple: "#a58e6e", name: "The Points Gallery" },
+  trackreceive: { ripple: "#8ea493", name: "The Cold Tray" },
   projection: { ripple: "#a0aba0", name: "The Projection Booth" },
   vault: { ripple: "#dbab9c", name: "The Negative Vault" },
   frontbedroom: { ripple: "#b49b76", name: "The Front Bedroom" },
@@ -217,7 +220,10 @@ const HOUSE_GRAPH = {
   servicepassage: ["diningroom", "linenroom"],
   linenroom: ["servicepassage", "gallery", "dispatchcage"],
   dispatchcage: ["linenroom", "hallway"],
-  projection: ["basement", "vault", "study"],
+  projection: ["basement", "vault", "study", "trackload"],
+  trackload: ["projection", "trackpoints"],
+  trackpoints: ["trackload", "trackreceive"],
+  trackreceive: ["trackpoints", "projection"],
   vault: ["projection"],
   frontbedroom: ["landing", "gallery"],
   westbedroom: ["gallery", "refugeloft"],

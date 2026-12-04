@@ -130,6 +130,7 @@ const Annex = (() => {
   }
 
   function openReturnCircuit() {
+    if (BlankTrack.pending()) return BlankTrack.gate();
     if (State.flag("signalRunComplete") && State.flag("annexProof")) {
       ProjectionRun.open("return");
       return;
@@ -146,6 +147,9 @@ const Annex = (() => {
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
     nightroster: NightRoster.actions,
+    trackload: BlankTrack.loadActions,
+    trackpoints: BlankTrack.pointsActions,
+    trackreceive: BlankTrack.receiveActions,
     refugeloft: Refuge.loftActions,
     refugewalk: Refuge.walkActions,
     handoff: SurveyHandoff.actions,
@@ -182,6 +186,7 @@ const Annex = (() => {
       "selector-run": runSelector,
       diagnostic: ProjectionRun.open,
       returncircuit: openReturnCircuit,
+      "track-entry": BlankTrack.enter,
       timingpanel() { Survey.work("timing"); },
       "timing-drum-1"() { SurveyFilm.adjustTiming(0); },
       "timing-drum-2"() { SurveyFilm.adjustTiming(1); },
@@ -290,6 +295,9 @@ const Annex = (() => {
     waitingroom: LanternCutArt.waitingRoom,
     tramsteps: LanternCutArt.tramSteps,
     nightroster: NightRoster.scene,
+    trackload: BlankTrackArt.loading,
+    trackpoints: BlankTrackArt.points,
+    trackreceive: BlankTrackArt.receiving,
     refugeloft: RefugeArt.loft,
     refugewalk: RefugeArt.walk,
     handoff: SurveyHandoff.scene,
@@ -413,10 +421,10 @@ const Annex = (() => {
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
         </g>
         ${Survey.enabled() ? SurveyFilm.timingArt() : ""}
-        ${CampaignWing.boothArt()}`,
+        ${CampaignWing.boothArt()}${BlankTrackArt.boothArt()}`,
         [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",486,427,275,85,"Read the frame selector plate"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
           ...(open ? [] : [...slotCenters.map((x, index) => [`selector-${index + 1}`, x - 41, 513, 82, 50, `Turn frame slot ${index + 1}. ${order[index]}`]), ["selector-run", 550, 564, 148, 31, "Run the loaded frames"]]),
-          ...(Survey.enabled() ? SurveyFilm.timingSpots() : []), ...CampaignWing.boothSpots()], hs);
+          ...(Survey.enabled() ? SurveyFilm.timingSpots() : []), ...CampaignWing.boothSpots(), ...BlankTrackArt.boothSpots()], hs);
     },
     vault(hs) {
       const survey = Survey.enabled();
@@ -468,6 +476,7 @@ const Annex = (() => {
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
+    if (BlankTrack.showEntry() || BlankTrack.active()) floors.Basement.push("trackload","trackpoints",...(BlankTrack.crossed()?["trackreceive"]:[]));
     if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
@@ -485,6 +494,9 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
+          if (exit === "trackreceive") return BlankTrack.crossed();
+          if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
@@ -510,6 +522,7 @@ const Annex = (() => {
       : State.flag("annexVaultOpen") ? "Find the uncut strip in the Negative Vault. Look for four perforations and an intact left edge."
       : "Check the Service Passage and Linen Room. The frame selector is off the powered basement.";
     const returnNote = State.flag("signalReturnComplete") ? "The contact frame reached the splice through the Return Circuit."
+      : BlankTrack.pending() ? "Use the Loading Bay passage to put the original on the cold rail."
       : State.flag("signalRunComplete") && State.flag("annexProof") && !State.flag("finalOpen")
         ? "The right-hand console in the Projection Booth can send the contact frame through the Return Circuit." : "";
     return `${DispatchCage.done() ? '<section class="investigation-journal"><h3>First dispatch</h3><p>Mara’s carbon preserved gate 17 before the test impression. The room behind the Linen press now opens into the Hallway.</p></section>' : ""}

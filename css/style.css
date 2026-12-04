@@ -1263,3 +1263,13 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .refuge-jaws input[type=range]{appearance:auto;grid-column:1/-1;width:100%;min-width:0;height:44px;border:0;background:transparent;accent-color:var(--amber)}
 .refuge-brake{color:var(--paper-dim);margin-bottom:8px}
 @media(max-width:440px){.refuge-jaws{grid-template-columns:1fr;gap:4px}}
+
+/* Rails sort by etched profile, not color. The points buttons retain touch and keyboard access. */
+.blank-track-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.blank-track-points fieldset{min-width:0;padding:4px 0 0;border:0}
+.blank-track-points legend{color:var(--paper);font-weight:600}
+.blank-track-points .btn{width:100%;display:flex;justify-content:flex-start;align-items:center;gap:5px;margin-bottom:4px}
+.blank-track-points .btn svg{width:22px;height:22px;flex:none}
+.blank-track-points .btn[aria-pressed=true]{border-color:var(--amber);background:#3c3122}
+.blank-track-board [role=status]:not(:empty){margin-top:6px}
+@media(max-width:390px){.blank-track-points .btn{padding-inline:5px}}

@@ -1,6 +1,6 @@
 # HOUSE 17 — Room graph
 
-Standard Visit has 19 playable locations, including the porch. Fresh Full Survey adds twelve: the Dispatch Cage, The Street Below, the Night Roster, the Transfer Landing, the Street Index, the Linen Passage, the Bell Stair, the Lantern Cut, the Waiting Room, the Tram Steps, the Refuge Loft and the Balance Walk. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
+Standard Visit has 19 playable locations, including the porch. Fresh Full Survey adds fifteen: the Dispatch Cage, The Street Below, the Night Roster, the Transfer Landing, the Street Index, the Linen Passage, the Bell Stair, the Lantern Cut, the Waiting Room, the Tram Steps, the Refuge Loft, the Balance Walk, the Loading Bay, the Points Gallery, and the Cold Tray. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
 
 ~~~mermaid
 flowchart LR
@@ -42,6 +42,10 @@ flowchart LR
   Basement <-->|breaker power| Booth[Projection Booth]
   Booth <-->|Ash Annex foil recovered| Study
   Booth <-->|frame selector| Vault[Negative Vault]
+  Booth <-->|original frame and Signal Test| Load[Loading Bay]
+  Load <--> Points[Points Gallery]
+  Points <-->|dummy and original safely routed| Cold[Cold Tray]
+  Cold -->|proof recorded, service steps| Booth
   Basement <-->|restoration, keypad and knock| Splice[Splice Room]
 ~~~
 
@@ -74,6 +78,7 @@ flowchart LR
 | Attic | Ceiling hatch in Upstairs Corridor | The closet flashlight lights the room. A dated property print gives optional evidence. |
 | Basement | Hallway hatch | The physical iron key opens the hatch immediately. Power the monitors at the breaker. On fresh Full Survey, the receiver comparison needs Mara’s original dispatch, not a second permission to enter the basement. |
 | Projection Booth | Basement | Restored power admits the player. Turn the selector’s three drums and pull RUN to unlock the vault. A cleared Signal Test and the contact proof energize the Return Circuit beside the vault. |
+| The Blank Track | Open passage left of the Projection Booth stairs, once the original and Signal Test are complete | Fresh Full Survey must route a masked dummy past the training lamp and the original through the cold tray. The loading bay remains safe when the catch bar falls. The service steps reconnect to the Booth. |
 | Negative Vault | Projection Booth | Sequence Place, Name, Door using the notes from upstairs. The intact left edge and four perforations reveal the uncropped strip. |
 | Splice Room | Sealed Basement door | Return the filed bedroom, match the stopped minute and use the rhythm. Choose what to do with the master reel. |
 
@@ -95,6 +100,6 @@ The optional Ash Annex opens off the Projection Booth after the Return Circuit i
 - The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
 - Entry 17 starts when the inspector chooses to stow the Study page in the satchel. After two transitions with the page stowed, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive’s NOV box. Use the pen or paper to rewrite the entry.
 
-Full Survey retains the original 19 locations and adds twelve rooms on new saves. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
+Full Survey retains the original 19 locations and adds fifteen rooms on new saves. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
 
 Before the bedroom changes on a new Full Survey, follow the Conservatory demonstration sleeve to the Study rack. The gramophone speed, needle, leader rack, capstan and tape run switch work from the room view.
