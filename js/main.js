@@ -233,6 +233,9 @@ const Game = (() => {
   }
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
+  // A guide belongs to this live workbench. Returning to its notes should
+  // not erase clues or increment the hint counter a second time.
+  const workbenchHints = new WeakMap();
   function objective() {
     return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || ReferenceReplay.objective() || Survey.objective()
@@ -301,6 +304,8 @@ const Game = (() => {
       if (Popups.top() === notebookHandle) notebookHandle.showTab(tab, true);
       return;
     }
+    const parent = Popups.top();
+    const guideOwner = guide && parent?.opts.guide === guide ? parent : null;
     const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
@@ -353,14 +358,15 @@ const Game = (() => {
     const pages = [...el.querySelectorAll("[data-notebook-page]")];
     const steps = [...el.querySelectorAll(".hint-tier")];
     const reveal = el.querySelector("[data-next-hint]");
-    let revealed = 0;
+    let revealed = guideOwner ? Math.min(steps.length, workbenchHints.get(guideOwner) || 0) : 0;
+    steps.forEach((step, i) => { step.hidden = i >= revealed; });
 
     function showTab(id, focus = false) {
       for (const page of pages) page.hidden = page.dataset.notebookPage !== id;
       for (const button of tabs) {
         const active = button.dataset.notebook === id;
         button.setAttribute("aria-pressed", String(active));
-        if (active && focus) button.focus();
+        if (active && focus) button.focus({ preventScroll: true });
       }
       if (id === "hints") {
         Confusion.settle();
@@ -376,6 +382,7 @@ const Game = (() => {
     reveal.addEventListener("click", () => {
       if (revealed >= steps.length) return;
       steps[revealed++].hidden = false;
+      if (guideOwner) workbenchHints.set(guideOwner, revealed);
       State.useHint();
       AudioM.click();
       paintReveal();
@@ -387,9 +394,11 @@ const Game = (() => {
       title: "MISSION NOTES",
       className: "mission-panel",
       bodyEl: el,
+      ...(guideOwner ? { buttons: [{ label: "Back to puzzle" }] } : {}),
       onClose() { notebookHandle = null; },
     });
     notebookHandle.showTab = showTab;
+    if (guideOwner) tabs.find(button => button.dataset.notebook === tab)?.focus({ preventScroll: true });
   }
 
   function openHints() { openNotebook("hints", Popups.top()?.opts.guide); }
