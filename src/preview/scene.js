@@ -56,6 +56,8 @@
     precision mediump float;
     uniform sampler2D uTexture;
     uniform float uFlash;
+    uniform vec3 uFlashOrigin;
+    uniform float uLayer;
     uniform mediump vec3 uForward;
     uniform mediump vec3 uRight;
     uniform mediump vec3 uUp;
@@ -69,17 +71,36 @@
       float light = clamp(vShade / (1. + vDepth*.092), .15, 1.);
       // Measure the cone from the lens per fragment, not from corner angles
       // interpolated across an entire floor or wall.
-      vec3 fromLens = vPoint - uRight*.14 + uUp*.10;
+      vec3 fromLens = vPoint - (uRight*uFlashOrigin.x + uUp*uFlashOrigin.y + uForward*uFlashOrigin.z);
       float alignment = dot(normalize(fromLens),uForward);
       float beam = uFlash * (smoothstep(.928,.968,alignment)*.78
         + smoothstep(.975,.993,alignment)*.22) * (1.-smoothstep(4.,7.,length(fromLens)));
-      vec3 lit = pixel.rgb * (light*.86 + beam*.32);
+      if (uLayer > 3.5) {
+        gl_FragColor = vec4(pixel.rgb*(.64+.54*vShade)
+          + uFlash*vec3(.24,.144,.064)*(.46+.54*vShade),1.);
+        return;
+      }
+      if (uLayer > 2.5) {
+        gl_FragColor = vec4(pixel.rgb * (.46 + .55*vShade) + uFlash*vec3(.59,.43,.24),1.);
+        return;
+      }
+      if (uLayer > 1.5) {
+        gl_FragColor = vec4(pixel.rgb * (.64 + .54*vShade),1.);
+        return;
+      }
+      if (uLayer > .5) {
+        if (beam < .018) discard;
+        gl_FragColor = vec4(vec3(.83,.72,.53), pixel.a * beam * vShade * .72);
+        return;
+      }
+      vec3 direct = uFlashOrigin.z>.1 ? vec3(.68,.57,.39) : vec3(.32);
+      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct);
       gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
@@ -290,7 +311,7 @@
   const huntMode=trapTime.has("hunt");
   const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
   const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
-  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false;
+  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false, huntLight=true;
   const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
     if(!hunt)return;
@@ -319,7 +340,9 @@
     document.getElementById("vault-help").hidden=true;
     document.getElementById("viewport").classList.add("hunt-view");
     if(navigator.maxTouchPoints>0)document.getElementById("viewport").classList.add("hunt-touch");
-    canvas.setAttribute("aria-label","The Deleted Wing. WASD to walk, arrows to look, E to use, H to hide and R to restore.");
+    canvas.setAttribute("aria-label","The Deleted Wing. WASD to walk, arrows to look, E to use, H to hide, R to restore and F for the light.");
+    ids.flash.hidden=false;
+    ids.flash.setAttribute("aria-pressed","true");
     for(const id of ["start-trap","start-zero"])ids[id].hidden=true;
     for(const id of ["hunt-hide","hunt-return","hunt-help"])document.getElementById(id).hidden=false;
     const link=document.getElementById("hunt-link");
@@ -381,7 +404,13 @@
   ids["start-trap"].addEventListener("click",()=>startTrap(false));
   ids["start-zero"].addEventListener("click",()=>startTrap(true));
   for(const id of ["yes-one","yes-two"])ids[id].addEventListener("click",()=>{rehearsal.accept();canvas.focus();trapUI();});
-  ids.flash.addEventListener("click",()=>{rehearsal?.flashlightToggle();trapUI();});
+  function toggleLight() {
+    if(hunt) {
+      huntLight=!huntLight;
+      ids.flash.setAttribute("aria-pressed",String(huntLight));
+    } else if(rehearsal) { rehearsal.flashlightToggle();trapUI(); }
+  }
+  ids.flash.addEventListener("click",toggleLight);
   let drag=null, frame=0;
   const aim=(event)=>{
     const mouse=event?.pointerType==="mouse" && event.buttons!==2;
@@ -482,6 +511,7 @@
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
     if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
+    if(!event.repeat&&hunt&&key==="f"){event.preventDefault();toggleLight();return;}
     if(!event.repeat&&hunt&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
     if(!event.repeat&&["f","q","r"].includes(key)&&rehearsal){
       event.preventDefault();aim(null);
@@ -525,6 +555,55 @@
   ids.knock.addEventListener("click",()=>use(undefined,undefined,"knock"));
 
   const annexSprite=hunt?AnnexCreature.upload(gl):null;
+  const lamp=hunt?AnnexLight.model():null;
+  const lampTextures=hunt?{
+    body:texture(16,(x,y)=>{
+      const grip=((x^y)&3)===0?12:0,n=noise(x,y);
+      return rgb(64+n+grip,53+n+grip,45+n+grip);
+    }),
+    brass:texture(16,(x,y)=>{
+      const n=noise(x,y), scratch=(x*5+y*2)%17===0?30:0;
+      return rgb(139+n+scratch,110+n+scratch,67+n+scratch);
+    }),
+    rim:texture(8,(x,y)=>rgb(84+noise(x,y),70+noise(x,y),54+noise(x,y))),
+    glass:texture(8,(x,y)=>rgb(48+noise(x,y),56+noise(x,y),52+noise(x,y))),
+    mote:texture(4,(x,y)=>rgb(255,255,255,(x===0||x===3)&&(y===0||y===3)?0:255),false)
+  }:null;
+  let dustTime=0,lastMoteCount=0;
+  function drawAnnexLight(right,up,forward,dt,shift) {
+    if(dt&&!reducedMotion.matches&&!stagedAnnex)dustTime+=dt;
+    const worldAt=([x,y,z])=>["x","y","z"].map((key,i)=>player[key]+right[i]*(x+shift)+up[i]*y+forward[i]*z);
+    const source=worldAt(AnnexLight.origin);
+    const batch=(plates)=>{
+      const v=new Float32Array(plates.length*36);
+      plates.forEach(({p,shade},i)=>v.set(vertices(...p,shade),i*36));
+      return v;
+    };
+    const near=stagedAnnex?.points??AnnexLight.dust(player,dustTime);
+    const plates=[];
+    if(huntLight)for(const p of near) {
+      const d=[p.x-source[0],p.y-source[1],p.z-source[2]],dist2=d[0]**2+d[1]**2+d[2]**2;
+      const depth=d[0]*forward[0]+d[1]*forward[1]+d[2]*forward[2];
+      if(depth<.30||dist2>41||depth*depth<dist2*.86)continue;
+      const v=[p.x,p.y,p.z], corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+      plates.push({shade:.90,p:corners.map(([a,b])=>v.map((n,i)=>n+p.half*(a*right[i]+b*up[i])))});
+      if(plates.length===48)break;
+    }
+    lastMoteCount=plates.length;
+    if(plates.length){
+      gl.uniform1f(uniforms.Layer,1);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+      draw(batch(plates),lampTextures.mote);
+      gl.depthMask(true);gl.disable(gl.BLEND);
+    }
+    if(!hunt.hidden&&!hunt.panel&&!hunt.won) {
+      for(const [kind,slices] of Object.entries(lamp)) {
+        gl.uniform1f(uniforms.Layer,kind==="brass"?4:(kind==="rim"||kind==="glass"?3:2));
+        draw(batch(slices.map(s=>({...s,p:s.p.map(worldAt)}))),lampTextures[kind]);
+      }
+    }
+    gl.uniform1f(uniforms.Layer,0);
+  }
   const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:Math.PI,time:0,frame:0,motion:"idle"};
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const contact=texture(32,(x,y)=>{
@@ -559,7 +638,9 @@
         hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
       trapUI();
     }
-    gl.uniform1f(uniforms.Flash,hunt ? .42 : rehearsal?.flashlight?1:0);
+    gl.uniform1f(uniforms.Flash,hunt ? (huntLight ? .76 : 0) : rehearsal?.flashlight?1:0);
+    const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
+    gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
     gl.uniform2fv(uniforms.Focal,lens());
@@ -592,6 +673,7 @@
       draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
         [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
     }
+    if(hunt)drawAnnexLight(right,up,forward,dt,shift);
     frame++;
     window.requestAnimationFrame(paint);
   }
@@ -599,14 +681,15 @@
     window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
       creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
+      light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount} : null,
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
-      window.stageAnnexOcclusionForTest=({eye,target,face,hide=false})=>{
-        stagedAnnex={hide};
+      window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
+        stagedAnnex={hide,points};
         Object.assign(player,eye);
         Object.assign(hunt.enemy,target,{mode:"dormant"});
         creature.x=target.x;creature.z=target.z;creature.yaw=face;

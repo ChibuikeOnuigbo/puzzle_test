@@ -36,3 +36,22 @@ are unchanged outside the slatted screen. Its visual bounds now also block
 physical passage, with a clear route around it. Any future jump, swing or
 projectile needs a matching world hit test, not a cosmetic motion or a screen
 overlay.
+
+### Ash Annex flashlight
+
+The held lamp is a modeled brass bezel, ribbed grip and luminous rim. It lives
+outside the reticle and does not take pointer input. Landscape and portrait
+position both the visible rim and the beam origin together. F and the lamp icon
+switch it on or off; this is a visual tool, not a new enemy stun mechanic.
+
+World-space dust uses stable two-unit cell seeds, a hard draw budget of 48
+small quads, and the same distance/angle mask as the beam. Opaque walls and
+slats are submitted first; depth testing blocks any mote behind them. An
+additive pass does not write depth. Reduced motion keeps illuminated specks
+still, and Help pauses their drift. This is small depth-tested scatter, not
+a volume simulation or a claim that every surface casts a flashlight shadow.
+The original Vault rehearsal keeps its own visibility gameplay and controls.
+
+Run `node scripts/qa/annex-light.js` with the preview served to check real
+keyboard and 360 px touch, the on/off state, Help and reduced motion, and
+pixel-identical frame comparisons for behind-wall and off-cone samples.
