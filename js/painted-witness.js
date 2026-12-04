@@ -46,53 +46,18 @@ const PaintedWitness = (() => {
     if (part === "pad") Puzzles.paperPopup("THE DRY LIFTING PAD", "<p>The folded pad is stitched onto a stiff backing. Its loose corners can be pressed into the brass grip.</p><p><i>Lift the skin they painted over the body. Leave the old work where it belongs.</i></p>");
     else Puzzles.paperPopup("THE BRASS GRIP", "<p>Two small jaws hold nothing. The restorer's initials are on the thumb lever. The pad was kept with the clean linen, away from the oils.</p>");
   }
-  function gallery(rake, canLift = false) {
-    const erased = read("erased") === true;
-    return `<svg viewBox="0 0 540 206" role="img" aria-label="Oil painting of three night-shift witnesses" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="paint-rake"><stop stop-color="#d3ae7b" stop-opacity=".64"/><stop offset="1" stop-color="#a27d53" stop-opacity=".08"/></linearGradient></defs>
-      <rect width="540" height="206" fill="#493b2d"/><rect x="11" y="11" width="518" height="184" rx="4" stroke="#827052" stroke-width="3" fill="#364440"/>
-      <path d="M12 150h516v44H12Z" fill="#665343"/><path d="M20 151h500" stroke="#a18c63" stroke-width="2"/>
-      ${rake ? '<path d="M12 16 527 93v98H12Z" fill="url(#paint-rake)"/>' : ""}
-      ${titles.map((title,i)=>{
-        const x=107+i*165;
-        if (erased && i===fake()) return `<g transform="translate(${x} 0)"><path d="M-42 143l-12-54 19-46 40-15 41 39-10 34 14 47Z" fill="#b8a281" stroke="#6d5944" stroke-width="2" stroke-dasharray="4 5"/>
-          <path d="M-31 106h63m-53-23h44m-33-23h26" stroke="#857353" stroke-width="3"/></g>`;
-        return `<g transform="translate(${x} 0)" ${canLift ? `data-paint-act="lift-${i}" class="paint-figure"` : ""}>
-          ${canLift ? '<rect x="-55" y="18" width="110" height="140" fill="transparent"/>' : ""}
-          ${rake && i!==fake() ? '<path d="M-12 155h29l73 17-76 4-31-15Z" fill="#282922"/>' : ""}
-          <path d="M-48 147q8-59 28-68l8-12-5-24 17-12 19 11 3 25-6 11q30 13 34 69Z" fill="${["#7c342b","#36546a","#415e4c"][i]}" stroke="#2d3028" stroke-width="3"/>
-          <path d="M-11 51l8 2m9-1l8-2M-2 65h11" stroke="#ceb087" fill="none" stroke-width="2"/>
-          <path d="M-29 132l19-34 13 16 14-16 17 34" fill="none" stroke="#ab8c68" stroke-width="3"/>
-          <text y="188" text-anchor="middle" fill="#e7d2ab" font-size="16" font-family="Georgia">${title}</text></g>`;
-      }).join("")}
-    </svg>`;
+  function gallery(rake, canLift = false, surface = "inspect") {
+    return PaintedWitnessArt.gallery({rake,canLift,erased:read("erased") === true,forged:fake(),titles,surface});
   }
   function stencil() {
-    const reverse = requestedOrder()[0] === "Right";
-    const x = side => side === "Left" ? 54 : 186;
-    return `<svg class="paint-stencil" viewBox="0 0 240 132" role="img" aria-label="Exposed tracing" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 12h216v108H12Z" fill="#b5a179" stroke="#6c563b" stroke-width="2"/>
-      <path d="${reverse ? "M186 82 120 38 54 82m13-3-13 3 8-13" : "M54 82l66-44 66 44m-13-3 13 3-8-13"}" fill="none" stroke="#4e402f" stroke-width="4"/>
-      <path d="M${x(chipSide())} 96v18" stroke="#854f39" stroke-width="3"/>
-      <rect x="${x(chipSide())-11}" y="94" width="22" height="21" rx="2" fill="#62452f"/>
-      ${glyph(chipFace(),x(chipSide()),105)}
-    </svg>`;
+    return PaintedWitnessArt.stencil(requestedOrder()[0] === "Right",chipSide() === "Left" ? 54 : 186,chipFace(),glyph);
   }
   function cube(turn) {
-    const {Left,Right,Crown}=facets(turn);
-    return `<svg class="paint-cube" viewBox="0 0 240 182" role="img" aria-label="Cube: left ${pigments[Left].label}, crown Violet, right ${pigments[Right].label}" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="120" cy="164" rx="94" ry="13" fill="#110f0d" opacity=".64"/>
-      <path d="M120 20l79 32-79 33-79-33Z" fill="${pigments[Crown].color}" stroke="#492f2a" stroke-width="3"/>
-      <path d="M41 52l79 33v79l-79-36Z" fill="${pigments[Left].color}" stroke="#492f2a" stroke-width="3"/>
-      <path d="M120 85l79-33v76l-79 36Z" fill="${pigments[Right].color}" stroke="#492f2a" stroke-width="3"/>
-      <path d="M50 64l60 25v62l-60-27Zm80 25 60-25v60l-60 27ZM55 52l65-26 65 26-65 27Z" fill="none" stroke="#261d22" opacity=".33"/>
-      ${glyph(Crown,120,51)}${glyph(Left,81,109)}${glyph(Right,159,109)}
-    </svg>`;
+    return PaintedWitnessArt.cube(facets(turn),pigments,glyph,turn);
   }
-
   function art() {
     if (!applies()) return "";
-    return `<g id="v_witnesses">${gallery(false).replace("<svg ","<svg x='348' y='149' width='398' height='164' ")}</g>`;
+    return `<g id="v_witnesses">${gallery(false,false,"room").replace("<svg ","<svg x='348' y='149' width='398' height='164' ")}</g>`;
   }
   function open() {
     if (!applies() || !inFront()) return false;

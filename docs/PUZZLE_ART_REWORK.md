@@ -51,3 +51,17 @@ filed original leaves the tray empty with its copper arm pulled back. The
 existing Cold Pantry reset, clue rules, access paths and save flags are
 unchanged. The art uses original two-tier SVG material passes without
 external textures or clicks on decorative scenery.
+
+### Painted Witness triptych
+The three night-shift witnesses now have original House 17 oil portraits.
+The room-mounted frame and examination use the same indexed painting.
+The density tiers use a single palette per tier, with each witness separated
+into an individually removable inlay. The rake light, two valid cast shadows,
+and route clues are still authored game geometry. Lifting the forged inlay
+exposes scored gesso on the wall instead of leaving a floating overlay.
+The cube faces are painted metal with separate high-contrast stamped glyphs;
+their indices and accessible color/shape descriptions remain synchronized
+during each turn. No assets from the supplied gameplay references ship.
+
+Rebuild from the commissioned original painting with
+`python scripts/gen/painted-witness-plates.py ORIGINAL.png js/painted-witness-plates.js`.

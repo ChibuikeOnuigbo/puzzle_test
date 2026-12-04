@@ -38,7 +38,7 @@ async function test(browser,mode,n=1000){
     await page.goto(url);
     await act(page.locator(mode==="standard"?"#btn-new":"#btn-full-survey"));
     await page.evaluate(({n,mode,mobile})=>{
-      for(const [k,val] of Object.entries({quality:"low",reducedMotion:true,fog:false,tiredness:false,master:mobile?0:.8}))Settings.set(k,val);
+      for(const [k,val] of Object.entries({quality:mobile?"low":"high",reducedMotion:true,fog:false,tiredness:false,master:mobile?0:.8}))Settings.set(k,val);
       State.get().counts.code=String(n);
       if(mode==="legacy")delete State.get().flags.paintedWitnessRequired;
       State.setFlag("entered");State.setRoom("gallery");State.save();Rooms.render();Game.refreshHUD();
@@ -49,6 +49,10 @@ async function test(browser,mode,n=1000){
       assert.equal(await panel.count(),0);assert.equal(await page.locator("[data-forged]").count(),3);
       assert.deepEqual(errors,[]);return;
     }
+    assert.equal(await panel.locator('[data-witness-gallery="inspect"] [data-witness-painted-inlay]').count(),3);
+    assert.equal(await panel.locator('[data-witness-gallery="inspect"] image').count(),0,"art is inlined, not a file request");
+    assert.equal(await panel.locator('[data-witness-gallery="inspect"] [data-witness-cast-shadow]').count(),0);
+    assert.equal(await page.locator('#v_witnesses [data-witness-gallery="room"] [data-witness-painted-inlay]').count(),3);
     await button("fit");
     assert.match(await panel.getByRole("status").innerText(),/both needed/);
     assert.equal(await control("lift-0").count(),0);
@@ -67,6 +71,9 @@ async function test(browser,mode,n=1000){
       const shadow=await panel.locator("[data-paint-shadows]").textContent();
       const forged=shadow.split(". ").findIndex(x=>x.includes("no cast shadow"));
       assert.equal(forged,n%3);assert.equal(shadow.match(/a shadow cast/g)?.length,2);
+      const gallery = panel.locator('[data-witness-gallery="inspect"]');
+      assert.equal(await gallery.locator('[data-witness-cast-shadow]').count(),2);
+      assert.equal(await gallery.locator('[data-puzzle-material]').first().getAttribute("data-puzzle-material"),mobile?"low":"high");
       if(n===1000&&process.env.HOUSE17_PAINT_SHADOW) await page.screenshot({path:process.env.HOUSE17_PAINT_SHADOW});
       await button("lift-"+((forged+1)%3));
       assert.equal(await page.evaluate(()=>Boolean(State.flag("paint-erased"))),false);
@@ -74,7 +81,11 @@ async function test(browser,mode,n=1000){
       else await button("lift-"+forged);
       assert.equal(await end(),false);
       await reload();
+      const paintedWall=page.locator('#v_witnesses [data-witness-gallery="room"]');
+      assert.equal(await paintedWall.locator('[data-witness-lifted]').count(),1);
+      assert.equal(await paintedWall.locator('[data-witness-painted-inlay]').count(),2);
       assert.ok(await panel.locator(".paint-cube").isVisible());
+      assert.equal(await panel.locator(".paint-cube [data-witness-facet]").count(),3);
       const trace=(await panel.locator("[data-paint-tracing]").textContent()).match(/Put the (\w+) mark to the (left|right)\. The groove runs (.*)\./);
       assert.ok(trace);
       const [,mark,side,order]=trace;
@@ -88,6 +99,11 @@ async function test(browser,mode,n=1000){
       const candidates=[];
       for(let i=0;i<4;i++){
         const colors=await faces();
+        for(const facet of ["Left","Crown","Right"]){
+          const d=panel.locator(`[data-witness-facet="${facet}"]`);
+          const i=Number(await d.getAttribute("data-pigment-index"));
+          assert.equal(["Vermilion","Cobalt","Jade","Ochre","Violet"][i],colors[facet.toLowerCase()].hue);
+        }
         if(colors[side].mark===mark)candidates.push({i,key:order.split(" → ").map(k=>colors[k.toLowerCase()].hue)});
         await button("cw");
       }

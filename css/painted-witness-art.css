@@ -1,0 +1,9 @@
+.paint-board [data-witness-gallery] { display:block;width:100%;height:auto; }
+.paint-board .work-illustration,.paint-board .paint-display {
+  background:transparent;border:0;box-shadow:none;
+}
+.paint-board .work-illustration { margin:0 0 .35rem; }
+.paint-board .paint-display { column-gap:.2rem; }
+@media (max-width:440px) {
+  .paint-board .paint-display svg { max-height:155px; }
+}
