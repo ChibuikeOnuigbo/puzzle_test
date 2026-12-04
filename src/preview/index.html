@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House 17 · Vault Camera Prototype</title>
+<style>
+  :root {color-scheme:dark;background:#161514;color:#f2e2c8;font:16px system-ui,sans-serif;}
+  body {margin:0;display:grid;gap:.5rem;padding:.7rem;min-height:100svh;box-sizing:border-box;grid-template-rows:auto minmax(230px,1fr) auto;}
+  header {display:flex;gap:.6rem 1rem;flex-wrap:wrap;align-items:baseline;}
+  h1 {font:bold 1.2rem Georgia,serif;margin:0;}
+  #viewport {position:relative;min-height:230px;display:grid;background:#111317;border:1px solid #766951;}
+  canvas {display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline-offset:-4px;cursor:crosshair;}
+  canvas.mouse-aim {cursor:none;}
+  #reticle {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:bold 14px monospace;color:#ffdeb0;text-shadow:1px 2px #161514;pointer-events:none;}
+  #note {position:absolute;inset:auto 10px 10px;padding:.55rem;background:#211d17ee;border:1px solid #a38d68;margin:0;max-width:42ch;pointer-events:none;}
+  footer {display:grid;gap:.4rem;}
+  #status,#controls {margin:0;font-size:.83rem;}
+  #touch {display:flex;gap:.4rem;flex-wrap:wrap;}
+  button {min-height:44px;background:#252b27;border:1px solid #9c8869;color:#f9e5bf;padding:.3rem .65rem;touch-action:none;}
+  button:focus-visible,canvas:focus-visible {outline:2px solid #f3bd76;}
+</style>
+<script src="scene.js" defer></script>
+</head>
+<body>
+<header><h1>House 17 · Vault Camera Prototype</h1><span>Standalone preview, not the campaign</span></header>
+<div id="viewport">
+  <canvas id="scene" tabindex="0" aria-label="Perspective view of the relay store. Focus to move with WASD and look with arrow keys."></canvas>
+  <span id="reticle" aria-hidden="true">+</span>
+  <p id="note" hidden>Vault receipt · The witness was not in the frame. It was standing behind the glass.</p>
+</div>
+<footer>
+<p id="controls">WASD move · arrows look · right-drag or touch-drag to look · click a prop or press E to use</p>
+<div id="touch" role="group" aria-label="Movement and interact controls">
+  <button type="button" data-key="a" aria-label="Strafe left">◀</button><button type="button" data-key="w" aria-label="Walk forward">↑</button>
+  <button type="button" data-key="s" aria-label="Walk backward">↓</button><button type="button" data-key="d" aria-label="Strafe right">▶</button>
+  <button type="button" id="use">Use reticle</button>
+</div>
+<p id="status" role="status">Starting preview…</p>
+</footer>
+</body>
+</html>

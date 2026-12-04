@@ -17,3 +17,9 @@ python3 tests/playtest_simulator.py --seeds 1000
 ~~~
 
 The last command is a release gate and must remain nonzero while Acts or evidence are missing. Scoped success means only the modeled states and policies passed. It prints the exhaustive state count, action totals, seeded policies, timing scope and release blockers. It cannot certify the live renderer, human playtime, or the 400-puzzle campaign.
+
+## Standalone WebGL vault
+
+Serve the repository root (for example, `python3 -m http.server 8000`), then open `http://localhost:8000/src/preview/`. Walk with W/A/S/D, look with the arrow keys or right-drag, and use E or point and click to operate the shutter. On touch, drag the view, use the direction buttons, and tap the reticle action. The room is not a replacement for the main game.
+
+This scene exercises real perspective, freely turning movement, procedural low-poly geometry, nearest-neighbor textures, an eight-direction billboard and an in-world shutter pick. Dynamic shadows, persistent campaign inventory, route changes and live enemy rules are not part of the preview. Use `HOUSE17_CHROMIUM=/path/to/chromium node --test tests/vault_preview.test.js` for the software-rendered browser checks.
