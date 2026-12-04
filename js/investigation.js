@@ -464,6 +464,7 @@ const Investigation = (() => {
   ];
 
   function openReel() {
+    if (MinuteCarrier.handleReel()) return true;
     const index = state().reel;
     const frame = reelFrames[index];
     if (!frame) return false;

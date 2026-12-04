@@ -25,6 +25,8 @@ async function trial(browser, mode, mobile = false) {
       for (const flag of ["entered","act2","finalOpen","basementPower","annexProof"]) State.setFlag(flag);
       for (let i = 0; i < 3; i++) State.setFlag("survey-case-splice-" + i);
       State.setFlag("dispatchDestination", "register");
+      // This fixture preserves coverage of the pre-Carrier three-frame route.
+      delete State.get().flags.minuteCarrierRequired;
       if (mode === "legacy") delete State.get().flags.missingMinuteRequired;
       State.get().investigation.encounter = "restored";
       State.setRoom("memory"); Rooms.render(); Game.refreshHUD(); State.save();

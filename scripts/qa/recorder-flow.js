@@ -284,15 +284,18 @@ async function knock(page, pattern = ["short", "short", "long"]) {
   for (const beat of pattern) await page.locator(`.knock-btn[data-t="${beat}"]`).click();
 }
 
-async function runReel(page) {
+async function runReel(page, shot) {
   const missing = page.locator("[data-missing-minute]");
   if (await missing.count()) {
-    for (const [index, pair] of [[1,0],[2,0],[1,2]].entries()) {
+    const carrier=await page.evaluate(()=>MinuteCarrier.enabled());
+    const pairs=carrier?[[1,0],[2,0]]:[[1,0],[2,0],[1,2]];
+    for (const [index, pair] of pairs.entries()) {
       const frame = page.locator(`[data-missing-minute="${index}"]`);
       for (const object of [0,1,2]) await frame.locator(`[data-minute-object="${object}"]`).click();
       for (const [n, answer] of pair.entries()) await frame.locator(`[name="proof${n}"]`).selectOption(String(answer));
       await frame.getByRole("button", { name: "File this frame" }).click();
     }
+    if(carrier) await require("../walk/minute-carrier-route").minuteCarrierRoute(page,shot);
     return;
   }
   for (const name of ["Follow the extra stamp", "Follow the red line", "Return to the switches"]) {

@@ -1251,3 +1251,12 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .blank-track-points .btn[aria-pressed=true]{border-color:var(--amber);background:#3c3122}
 .blank-track-board [role=status]:not(:empty){margin-top:6px}
 @media(max-width:390px){.blank-track-points .btn{padding-inline:5px}}
+
+/* Two independent press guides; no footer text until input needs feedback. */
+.minute-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.minute-settings fieldset{min-width:0;display:grid;align-content:start;gap:5px;border:0;padding:0}
+.minute-settings legend{padding:0 0 6px;color:var(--paper-dim)}
+.minute-settings .btn{white-space:normal;padding-inline:6px;letter-spacing:0}
+.minute-settings .btn[aria-pressed="true"]{color:#f2d7a9;outline:2px solid #d6a979;outline-offset:-2px;background:#423120}
+.minute-carriage [role=status]:not(:empty){margin-top:6px;color:#edbf9c}
+.minute-carriage [role=status]:empty{display:none}

@@ -2148,6 +2148,7 @@ const RoomActions = {
 
   /* ============ MEMORY ============ */
   memory: {
+    "minute-entry": MinuteCarrier.enter,
     returnbasement() {
       if (!ReturnDelivery.active()) return;
       AudioM.creakDoor();

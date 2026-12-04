@@ -3576,6 +3576,7 @@ const Rooms = (() => {
         <path d="M127 429h111" stroke="#2a2625" stroke-dasharray="2 4" stroke-width="2.6"/>
         ${spliceRig}
       </g>
+      ${MinuteCarrierArt.entryArt()}
       <!-- table with reel machine -->
       <g id="v_machine">
         <rect x="500" y="430" width="300" height="18" fill="#3f2f20"/>
@@ -3616,6 +3617,7 @@ const Rooms = (() => {
     <g id="layer-front"></g>
     <g id="hotspots">
       ${returning ? RoomArt.doorHit(hs, "returnbasement", exit, "Go back to the basement") : ""}
+      ${MinuteCarrierArt.entrySpot(hs)}
       ${hs("machine", 520, 330, 260, 122, "The master recording", "v_machine")}
       ${hs("figure", 990, 330, 130, 170, "An extra stamp in the light", "v_figure")}
       ${hs("drawings", 866, 168, 210, 100, "Notes on each side of the film", "v_drawings")}
@@ -4249,6 +4251,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     moving = true;
     Dialogue.clear();

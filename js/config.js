@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -42,6 +42,9 @@ const ROOM_CONFIG = {
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
   sluice: { ripple: "#99a68e", name: "The Street Below" },
   dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
+  minuterack: { ripple: "#b6a089", name: "The Stock Rack" },
+  minutegantry: { ripple: "#ac9493", name: "The Splice Gantry" },
+  minutemouth: { ripple: "#b99675", name: "The Delivery Mouth" },
   foldcourt: { ripple: "#c89f7e", name: "The Fold Court" },
   foldrelay: { ripple: "#b68c71", name: "The Relay Cell" },
   foldlobby: { ripple: "#b99695", name: "The Paper Lobby" },
@@ -219,7 +222,10 @@ const HOUSE_GRAPH = {
   collectorstair: ["collectorpassage", "landing"],
   attic:     ["landing"],
   basement:  ["hallway", "memory", "projection", "sluice", "handoff"],
-  memory:    ["basement"],
+  memory:    ["basement","minuterack"],
+  minuterack: ["memory","minutegantry"],
+  minutegantry: ["minuterack","minutemouth"],
+  minutemouth: ["minutegantry","memory"],
   sluice:    ["basement", "porch"],
   servicepassage: ["diningroom", "linenroom"],
   linenroom: ["servicepassage", "gallery", "dispatchcage"],
