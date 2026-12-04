@@ -45,7 +45,7 @@ async function run(browser,n,mode="fresh"){
       for(const [k,v] of Object.entries({reducedMotion:touch,quality:touch?"low":"high",fog:false,tiredness:false,master:0}))Settings.set(k,v);
       State.get().counts.code=String(3100+n);
       if(mode==="legacy")delete State.get().flags.collectorRunRequired;
-      const prior=["entered","act2","basementUnlocked","basementPower","demo-filed","referenceReplayComplete","portraitSorted","vacancyRegister"];
+      const prior=["entered","act2","basementUnlocked","basementPower","demo-filed","counterfoil-filed","referenceReplayComplete","portraitSorted","vacancyRegister"];
       for(const f of prior)State.setFlag(f);
       for(const file of ["reference","west"])for(const i of [0,1,2])State.setFlag(`survey-case-${file}-${i}`);
       for(const r of ["hallway","kitchen","study"])State.get().investigation.cases[r]="confirmed";

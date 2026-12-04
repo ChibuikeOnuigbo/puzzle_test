@@ -3330,6 +3330,7 @@ const Rooms = (() => {
         <rect x="962" y="428" width="24" height="8" rx="2" fill="#a5503c"/>
       </g>
       ${capture ? "" : DemoRecords.studyArt()}
+      ${capture ? "" : Counterfoil.roomArt()}
       ${capture ? "" : NightRoster.studyArt()}
       ${capture ? "" : CampaignWing.studyArt()}
       <!-- small framed photo on desk (secret) -->
@@ -3356,6 +3357,7 @@ const Rooms = (() => {
       ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase(), "v_" + id)).join("")}
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${capture ? "" : DemoRecords.studyHotspots(hs)}
+      ${capture ? "" : Counterfoil.hotspot(hs)}
       ${capture ? "" : NightRoster.studyHotspots(hs)}
       ${capture ? "" : CampaignWing.studyHotspot(hs)}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}

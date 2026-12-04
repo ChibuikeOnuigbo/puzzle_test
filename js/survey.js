@@ -44,6 +44,7 @@ const Survey = (() => {
 
   const needs = {
     reference: [["demo-filed", "Reconstruct the demonstration record at the Conservatory gramophone and Study tape."],
+      ["counterfoil-filed", "Compare both slips at Mara’s press in the Study."],
       ["referenceReplayComplete", "Play the second pass at the basement receiver, collect the three camera tags, and file the aligned times."]],
     west: [["portraitSorted", "Resolve the three witness plates in the Front Bedroom."],
       ["vacancyRegister", "Correct the Vacancy Register in the West Bedroom."]],
@@ -55,6 +56,7 @@ const Survey = (() => {
   };
   const outstanding = file => (needs[file.id] || []).filter(([flag]) => !State.flag(flag)
     && !(flag === "demo-filed" && !DemoRecords.pending())
+    && !(flag === "counterfoil-filed" && !Counterfoil.pending())
     && !(flag === "referenceReplayComplete" && !ReferenceReplay.pending())
     && !(flag === "operator-order" && !OperatorTrail.pending())
     && !(flag === "report-filed" && !OfficeReport.pending())

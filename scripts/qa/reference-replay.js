@@ -28,7 +28,7 @@ async function fixture(browser, { code, mobile = false, legacy = false }) {
     Settings.set("reducedMotion", true);
     Settings.set("quality", "low");
     Settings.set("fog", false);
-    for (const flag of ["entered", "act2", "studyUnlocked", "basementUnlocked", "basementPower", "portraitSorted", "vacancyRegister", "visitedKitchen", "visitedUp"]) State.setFlag(flag);
+    for (const flag of ["entered", "act2", "studyUnlocked", "basementUnlocked", "basementPower", "portraitSorted", "vacancyRegister", "visitedKitchen", "visitedUp", "service-wing-filed", "cage-filed", "gate-negative-filed", "sluice-escaped"]) State.setFlag(flag);
     for (const file of ["reference", "west"]) {
       for (let i = 0; i < 3; i++) State.setFlag("survey-case-" + file + "-" + i);
     }
@@ -36,6 +36,7 @@ async function fixture(browser, { code, mobile = false, legacy = false }) {
     State.get().investigation.cases = { hallway: "confirmed", kitchen: "confirmed", study: "confirmed" };
     if (legacy) delete State.get().flags.demonstrationRequired;
     else State.setFlag("demo-filed");
+    delete State.get().flags.counterfoilRequired;
     if (legacy) delete State.get().flags.referenceReplayRequired;
     State.setRoom("childroom");
     Rooms.render();

@@ -1990,6 +1990,7 @@ const RoomActions = {
     "demo-capstan"() { DemoRecords.capstan(); },
     "demo-run"() { DemoRecords.runTape(); },
     "demo-card"() { DemoRecords.calibration(); },
+    counterfoil() { Counterfoil.open(); },
     shelf() {
       Dialogue.say(Dialogue.pick("shelf", [
         "Field guides, ledgers, a shelf of diaries with the years scratched off the spines.",

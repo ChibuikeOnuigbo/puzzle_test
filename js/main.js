@@ -240,7 +240,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+    return WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || Counterfoil.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || BorrowedWall.currentLead() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -312,7 +312,7 @@ const Game = (() => {
     const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
-      || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
+      || Counterfoil.objective() || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
     // Room guidance is available on request, never overlaid on arrival.
     const room = State.get().room;
     const earlyHall = room === "hallway" && State.get().objective === "find_study";
@@ -338,6 +338,7 @@ const Game = (() => {
         ${OfficeReport.journal()}
         ${OperatorTrail.journal()}
         ${DemoRecords.journal()}
+        ${Counterfoil.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
@@ -970,6 +971,7 @@ const Game = (() => {
       State.setFlag("washReceiptRequired");
       State.setFlag("studyCalibrationRequired");
       State.setFlag("demonstrationRequired");
+      State.setFlag("counterfoilRequired");
       State.setFlag("referenceReplayRequired");
       State.setFlag("operatorTrailRequired");
       State.setFlag("officeReportRequired");

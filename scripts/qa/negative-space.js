@@ -53,6 +53,7 @@ async function test(browser, mode) {
         // Prepare the already-finished prior chapters; recorder verification and
         // every chase/archive/return step are then played through browser inputs.
         State.setFlag("demonstrationRequired", false);
+        State.setFlag("counterfoilRequired", false);
         State.setFlag("referenceReplayRequired", false);
         for (const file of ["reference","west"]) {
           for (const i of [0,1,2]) State.setFlag(`survey-case-${file}-${i}`);

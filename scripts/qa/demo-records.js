@@ -25,7 +25,7 @@ async function fixture(browser, { code, mobile, legacy = false, standard = false
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto(url);
   await page.locator(standard ? "#btn-new" : "#btn-full-survey").click();
-  await page.evaluate(({ code, legacy }) => {
+  await page.evaluate(({ code, legacy, standard }) => {
     Settings.set("reducedMotion", true);
     Settings.set("quality", "low");
     Settings.set("fog", false);
@@ -36,10 +36,12 @@ async function fixture(browser, { code, mobile, legacy = false, standard = false
     }
     for (let i = 0; i < 3; i++) State.setFlag("survey-case-reference-" + i);
     if (legacy) delete State.get().flags.demonstrationRequired;
+    // This fixture checks the tape in isolation from the subsequent press.
+    if (!standard) delete State.get().flags.counterfoilRequired;
     State.setRoom("conservatory");
     Rooms.render();
     Game.refreshHUD();
-  }, { code, legacy });
+  }, { code, legacy, standard });
   const hit = async (tab, id) => {
     const arrow = tab.locator(`.nav-arrow[data-hs="${id}"]:not([hidden])`);
     const control = await arrow.count() ? arrow : tab.locator(`.hotspot[data-hs="${id}"]`);
