@@ -162,6 +162,7 @@ const Annex = (() => {
     refugeloft: Refuge.loftActions,
     refugewalk: Refuge.walkActions,
     handoff: SurveyHandoff.actions,
+    officegallery: OfficeGallery.actions,
     streetindex: StreetIndex.actions,
     collectorpassage: CollectorRun.passageActions,
     collectorstair: CollectorRun.stairActions,
@@ -319,6 +320,7 @@ const Annex = (() => {
     refugeloft: RefugeArt.loft,
     refugewalk: RefugeArt.walk,
     handoff: SurveyHandoff.scene,
+    officegallery: OfficeGallery.scene,
     streetindex: StreetIndex.scene,
     collectorpassage: CollectorRun.passageScene,
     collectorstair: CollectorRun.stairScene,
@@ -492,6 +494,7 @@ const Annex = (() => {
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
+    if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -529,6 +532,7 @@ const Annex = (() => {
           if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
+          if (exit === "officegallery") return OfficeGallery.available();
           if (exit === "nightroster") return NightRoster.available();
           if (exit === "sluice") return SluiceEscape.available() && (room !== "porch" || SluiceEscape.done());
           if (room === "sluice" && exit === "porch") return SluiceEscape.done();

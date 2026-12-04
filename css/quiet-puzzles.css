@@ -14,3 +14,9 @@
 .quiet-puzzle .wash-seals [data-stock-seal] { min-inline-size: 44px; min-block-size: 44px; }
 .quiet-puzzle .wash-seals [data-stock-seal] svg { width: 1.5rem; height: 1.5rem; }
 .quiet-puzzle .paint-colors [data-paint-act^="color-"] svg { width: 1.55rem; height: 1.55rem; }
+.office-gallery-state { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.office-gallery-bench > svg { display: block; width: min(100%, 30rem); margin: 0 auto .45rem; }
+.office-gallery-bench > div { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .35rem; }
+.office-gallery-bench [aria-pressed="true"] { border-color: #b39870; background: #5f4c3a; }
+.office-gallery-bench button:not(.puzzle-glyph-control) { min-height: 44px; }
+.office-gallery-bench details { margin-top: .55rem; }

@@ -28,6 +28,7 @@ const OfficeReport = (() => {
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
     if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
+    if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
@@ -320,6 +321,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE UNSIGNED PARCEL", "<p>The roster proves the clerk had left, but the office still credits her with the filing. Her original wrapper is at the Transfer Landing beyond the open Night Roster alcove. Check it before trusting the filing line.</p>");
       return;
     }
+    if (OfficeGallery.pending()) {
+      Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -476,6 +481,7 @@ const OfficeReport = (() => {
   function reportReceipt() {
     Puzzles.paperPopup("THE LOST ADDRESS", `<p>${account}</p>
       ${NightRoster.done() ? "<p>The relief roster confirms that the clerk had already left. The clock recorded the test as a living signature.</p>" : ""}
+      ${OfficeGallery.done() ? "<p>The attendance roller stayed blank while the copied clerk kept crossing.</p>" : ""}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}

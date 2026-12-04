@@ -240,7 +240,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || Counterfoil.objective() || DemoRecords.objective()
+    return WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective() || Counterfoil.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || BorrowedWall.currentLead() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -311,7 +311,7 @@ const Game = (() => {
     const guideOwner = guide && parent?.opts.guide === guide ? parent : null;
     const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
+    const currentLead = ReturnDelivery.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || Counterfoil.objective() || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
     // Room guidance is available on request, never overlaid on arrival.
     const room = State.get().room;
@@ -339,6 +339,7 @@ const Game = (() => {
         ${OperatorTrail.journal()}
         ${DemoRecords.journal()}
         ${Counterfoil.journal()}
+        ${OfficeGallery.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
@@ -992,6 +993,7 @@ const Game = (() => {
       State.setFlag("paintedWitnessRequired");
       State.setFlag("nightRosterRequired");
       State.setFlag("surveyHandoffRequired");
+      State.setFlag("officeGalleryRequired");
       State.setFlag("streetIndexEnabled");
       State.setFlag("collectorRunRequired");
       State.setFlag("campaignWingRequired");

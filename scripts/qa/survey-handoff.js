@@ -101,6 +101,9 @@ async function run(browser,n,mode="fresh"){
     assert.equal(await page.evaluate(()=>SurveyHandoff.done()),true);
     assert.ok(await page.evaluate(()=>State.get().chapterMs["The Transfer Landing"]>0));
     assert.equal(await page.locator('#v_handoff-down [data-door-mounted]').count(),0,"The closed leaf’s plaque must not float over the open stair");
+    await travel("handoff-down","basement");await hit(page,"office-line");await dialog("ATTENDANCE").waitFor();await close();
+    await travel("handoff-lift-return","handoff");
+    await require("../walk/office-gallery").visitOfficeGallery(page,hit);
     await travel("handoff-down","basement");await hit(page,"office-line");await dialog("THE WITNESS DESK").waitFor();await close();
     await page.reload();await input(page.locator("#btn-continue"));await ready("basement");
     await travel("handoff-lift-return","handoff");await travel("handoff-back","nightroster");

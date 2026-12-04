@@ -21,7 +21,7 @@ let lastStage = "boot";
 async function shot(page, name) {
   lastStage = name;
   if (benchmark) { console.log("checked:", name); return; }
-  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|office-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -441,6 +441,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           uncutCarrier: MinuteCarrier.filed(),
           washReceipt: State.flag("wash-receipt-filed") === true,
           counterfoil: Counterfoil.filed(),
+          officeGallery: OfficeGallery.done(),
           borrowedWall: State.flag("borrowed-installed") === true,
           optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
@@ -450,7 +451,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnReceipt: text("[data-return-receipt]"),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery);
       assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && !result.optionalLastLamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
@@ -462,7 +463,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: "Fresh Full Survey to public REMEMBER; includes the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+        path: "Fresh Full Survey to public REMEMBER; includes the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
         excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, browserErrors: errors, chapterCheckpoints: marks },

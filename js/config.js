@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -31,6 +31,7 @@ const ROOM_CONFIG = {
   gallery:    { ripple: "#9a8f7a", name: "The Back Landing" },
   streetindex: { ripple: "#b29969", name: "The Street Index" },
   handoff: { ripple: "#a78b64", name: "The Transfer Landing" },
+  officegallery: { ripple: "#9a735a", name: "Watch Gallery" },
   nightroster: { ripple: "#b79668", name: "The Night Roster" },
   study:    { ripple: "#c98f6a", name: "The Study" },
   basement: { ripple: "#7fa89a", name: "The Basement" },
@@ -219,7 +220,8 @@ const HOUSE_GRAPH = {
   bathroom:  ["gallery"],
   study:     ["landing", "nightroster", "projection"],
   nightroster: ["study", "handoff"],
-  handoff:   ["nightroster", "basement", "streetindex"],
+  handoff:   ["nightroster", "basement", "streetindex", "officegallery"],
+  officegallery: ["handoff"],
   streetindex: ["handoff"],
   childroom: ["landing", "collectorpassage"],
   collectorpassage: ["collectorstair", "landing"],

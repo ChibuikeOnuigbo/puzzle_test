@@ -25,6 +25,7 @@ async function exercise(browser, touch) {
       Settings.set("fog", false);
       for (const flag of ["entered", "act2", "basementUnlocked", "basementPower",
         "annexProof", "signalReturnComplete", "report-letter", "report-impression", "report-carbon", "report-line", "roster-filed", "handoff-filed"]) State.setFlag(flag);
+      State.setFlag("office-gallery", { filed:true }); // isolate the desk after upstream evidence
       State.get().investigation.encounter = "restored";
       State.setRoom("basement");
       State.setCheckpoint("The recorder case carries a crescent scratch.");
