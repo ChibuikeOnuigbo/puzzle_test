@@ -107,3 +107,7 @@ An art-first close-up still gets one short visible nudge when the controls
 or the next step are not self-evident. Let it follow the current puzzle stage.
 Don't name the puzzle again or give away the answer; keep full directions
 and accessible descriptions in Help. Never make Help the only way to spot a jam.
+
+On portrait phones, recommend landscape without locking orientation or
+covering game controls. Keep portrait playable; the suggestion belongs on
+the title screen or the standalone 3D entrance, not in the middle of a puzzle.

@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>House 17 · Vault Camera Prototype</title>
 <link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="../../css/phone-play-tip.css">
+<script src="../../js/phone-play-tip.js" defer></script>
 <script src="hud.js" defer></script>
 <script src="../engine/HouseDirector.js" defer></script>
 <script src="../engine/PardonMeter.js" defer></script>
@@ -26,6 +28,7 @@
       <button type="button" class="icon-button" id="fullscreen" aria-label="Full screen" title="Full screen" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#expand"/></svg></button>
     </div>
   </div>
+  <aside class="phone-play-tip" aria-label="Phone play tip" data-phone-play-tip="#scene" data-standalone hidden></aside>
   <div id="phase-overlay">
     <span id="board" hidden></span>
     <div id="invitation">
