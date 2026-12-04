@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { currentLead } = require("./current-lead");
 const { collectorRoute } = require("./collector-route");
+const { scanBorrow,setBorrowShoes,act:borrowAct } = require("../walk/borrowed-wall-route");
 
 async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false, walk } = {}) {
   const dismiss = async () => {
@@ -160,10 +161,13 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   assert.equal(await page.locator("#v_shelves").count(), 1);
   assert.equal(await page.locator('[data-hs="dtable"]').count(), 0);
   await shot(page, "21d3-dining-archive");
+  const withFinder = await page.evaluate(()=>BorrowedWall.pending());
+  let borrowSill, borrowJamb;
+  if (withFinder) await borrowAct(page,"part").click();
   if (walk) {
     await hit(page, "shelves");
     await shot(page, "walk-archive-shelves");
-    await dismiss();
+    if(await page.locator(".popup-overlay:not(.closing)").count())await dismiss();
   }
   await hit(page, "skytray");
   await page.getByRole("button", { name: "Read routing slip" }).click();
@@ -180,6 +184,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
     await dismiss();
   }
   await travel("linen", "linenroom");
+  if(withFinder){await borrowAct(page,"part").click();borrowSill=await scanBorrow(page,undefined,shot);}
   if (walk) {
     await hit(page, "cloth");
     await shot(page, "walk-linen-seam");
@@ -223,11 +228,19 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   assert.match(await page.locator(".popup-head").innerText(), /THE BED'S ROUTING SLIP/);
   await dismiss();
   if (walk) await walk.archiveBench();
+  if(withFinder) borrowJamb=await scanBorrow(page,undefined,shot);
   await travel("serviceentry", "servicepassage");
   await travel("linen", "linenroom");
   await travel("backlanding", "gallery");
   await travel("gback", "landing");
   await hit(page, "chwall");
+  if(withFinder){
+    await setBorrowShoes(page,borrowJamb,borrowSill);
+    await shot(page,"walk-borrowed-wall");
+    await borrowAct(page,"commit").click();
+    await page.locator("[data-borrow-restored-seam]").waitFor();
+    await hit(page,"chwall");
+  }
   const rubbing = page.locator("[data-negative-space]");
   if (await rubbing.isVisible()) {
     const pin = rubbing.locator("[data-pin-jamb]");

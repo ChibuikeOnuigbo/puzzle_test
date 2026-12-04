@@ -3988,6 +3988,7 @@ const Rooms = (() => {
     holder.classList.remove("has-pixel-room");
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
+    BorrowedWall.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4083,7 +4084,7 @@ const Rooms = (() => {
       const start = tap;
       tap = null;
       if (!start || event.detail === 0 || start.scene !== holder.firstElementChild
-        || moving || Popups.count() || holder.inert || event.target.closest(".hotspot")) return;
+        || moving || Popups.count() || holder.inert || event.target.closest(".hotspot,.borrow-target")) return;
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
       const spot = nearbyHotspot(holder, start.x, start.y);
       if (!spot) return;
@@ -4237,6 +4238,7 @@ const Rooms = (() => {
 
   let moving = false;
   function suspend() {
+    BorrowedWall.leave();
     cancelFade();
     moving = false;
     if (document.getElementById("stage").classList.contains("room-zoomed")) setRoomZoom(false);

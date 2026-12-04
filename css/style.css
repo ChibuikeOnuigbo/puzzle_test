@@ -1272,3 +1272,9 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 
 /* Opt-in portrait examination. Keeps the scene itself free of extra text. */
 .dining-paint-closeup svg{max-height:min(52dvh,380px)}
+
+/* Active in-room finder surfaces, not a second toolbar. */
+.borrow-target{cursor:pointer;pointer-events:all;outline:none}
+.borrow-target:focus-visible{stroke:#e4c78e;stroke-width:3;stroke-dasharray:7 5}
+.borrow-target[role=slider]{touch-action:none;cursor:ew-resize}
+.borrow-tool{display:block;width:min(100%,450px);margin:auto}

@@ -46,6 +46,7 @@ async function test(browser, mode) {
     await act(page.locator(mode === "standard" ? "#btn-new" : "#btn-full-survey"));
     await page.evaluate(({ mode, legacy }) => {
       Settings.set("reducedMotion", true);
+      delete State.get().flags.borrowedWallRequired; // verify pre-finder saved routes
       Settings.set("fog", false);
       for (const f of ["act2", "studyUnlocked", "basementUnlocked", "basementPower", "sawCBed"]) State.setFlag(f);
       if (mode === "chapter") {

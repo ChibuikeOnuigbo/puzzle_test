@@ -1,6 +1,6 @@
 /* A wall can lose its drawing without losing the marks pressed into it. */
 const NegativeSpace = (() => {
-  const pending = () => State.flag("fullSurvey") && State.flag("negativeSpaceRequired")
+  const pending = () => !BorrowedWall.enabled() && State.flag("fullSurvey") && State.flag("negativeSpaceRequired")
     && State.flag("roomDeleted_child") && !State.flag("negative-space-filed");
   const archiveText = "A painted door can be filed anywhere. The blind impression keeps the holes left by the hinge pins and the break where the threshold split. Find those three gaps; ignore the painted edge.";
   const linenText = "On the test cuff the printed buttons are dots. On its blind pull, buttonholes show as uninked slits, not dots. The cloth was face up: the edge nearest the stairs is still the left edge.";

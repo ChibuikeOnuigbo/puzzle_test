@@ -1656,6 +1656,7 @@ const RoomActions = {
           ]);
         },
       });
+      if (BorrowedWall.wall()) return;
       if (!NegativeSpace.open(knock)) knock();
     },
     gofront() { Bedrooms.frontFromLanding(); },

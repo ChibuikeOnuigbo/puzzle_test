@@ -242,7 +242,7 @@ const Game = (() => {
   function objective() {
     return WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
-      || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+      || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || BorrowedWall.currentLead() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   const checkpointRoom = note => ROOM_CONFIG[note.room]?.name || note.room || "Unknown room";
@@ -321,7 +321,7 @@ const Game = (() => {
       : room === "attic" && State.hasItem("torch") && Flashlight.reading().status !== "empty" && !Flashlight.reading().on
         ? ["Equip the flashlight and select Use.", ...(HINTS[State.get().objective] || [])]
         : null;
-    const tiers = localHints || (WashReceipt.objective() && WashReceipt.hints) || (MinuteCarrier.pending() && MinuteCarrier.hints) || (FoldStair.pending() && FoldStair.hints) || (BlankTrack.pending() && BlankTrack.hints) || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
+    const tiers = localHints || (BorrowedWall.currentLead() && BorrowedWall.hints) || (WashReceipt.objective() && WashReceipt.hints) || (MinuteCarrier.pending() && MinuteCarrier.hints) || (FoldStair.pending() && FoldStair.hints) || (BlankTrack.pending() && BlankTrack.hints) || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || roomHints || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -351,6 +351,7 @@ const Game = (() => {
         ${Refuge.journal()}
         ${BlankTrack.journal()}
         ${FoldStair.journal()}
+        ${BorrowedWall.notes()}
         ${MinuteCarrier.journal()}
         ${WashReceipt.journal()}
         ${Annex.journal()}
@@ -977,6 +978,7 @@ const Game = (() => {
       State.setFlag("blankTrackRequired");
       State.setFlag("foldStairRequired");
       State.setFlag("negativeSpaceRequired");
+      State.setFlag("borrowedWallRequired");
       State.setFlag("refugeRequired");
       State.setFlag("deadFeedRequired");
       State.setFlag("deadFeedPressureRequired");
