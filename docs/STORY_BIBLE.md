@@ -61,7 +61,7 @@ In the Spare Bedroom, architectural drawings show the clearance under the bed. O
 
 The routing tray accepts three traces from the house's inconsistent skies. Dawn matches the table. Rain matches the bed. The sea matches a jug whose tag has the same broken reflection. The bed file links the missing furniture to the doorway. The player then uses the known knock at the wallpaper on the upstairs corridor. A complete reprise lets the player walk through the restored room and confirm it against the report inside the sideboard.
 
-At the intake desk, a clearance jig checks the brace that just let the inspector hide. Two copies of the Rain tracing have the same face and the same weight. The original has raised rings on the back. The duplicate only shows printed circles. A foldout route card closes the investigation by returning the inspector through the Staff Door, the linen stair, and the Back Landing. That path remains usable throughout the archive sequence.
+At the intake desk, a clearance jig checks the brace that just let the inspector hide. Two copies of the Rain tracing have the same face and the same weight. The original has raised rings on the back. The duplicate only shows printed circles. A foldout route card closes the investigation by returning the inspector through the Staff Door, the linen stair, and the Back Landing. That path remains usable throughout the archive sequence. On a new Full Survey, the Archive's blind-press record and the Linen Room seam preserve two independent clues about the missing door. At the wallpaper, compare the inked door with the uninked pressure marks. Their hinge gaps and threshold break establish the real frame; only then can the old return knock reach its room.
 
 ### 6. The Transfer Book
 

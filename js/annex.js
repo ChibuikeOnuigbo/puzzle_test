@@ -152,7 +152,7 @@ const Annex = (() => {
       backlanding() { travel("gallery"); },
       cloth() { readClue("door", "THE STITCHED SEAM", "A handsewn label hides inside the fold." + (Survey.enabled()
         ? " The stitched timing reads Place 24 frames, Name 36 frames, total 90 frames."
-        : " Whoever put it there must have known someone would search the seams.")); },
+        : " Whoever put it there must have known someone would search the seams.") + NegativeSpace.captureLinen()); },
       iron() { Dialogue.say("The iron is cold. Its cord has been cut in the same place twice."); },
     },
     projection: {

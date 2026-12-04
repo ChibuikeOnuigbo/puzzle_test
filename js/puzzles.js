@@ -1456,6 +1456,7 @@ const RoomActions = {
       State.addAware(3);
     },
     shelves() {
+      const negative = NegativeSpace.captureArchive();
       if (State.flag("pageEaten") && !State.flag("pageRewritten") && !State.hasItem("paper") && State.flag("roomDeleted_child")) {
         if (State.hasItem("pen")) {
           State.addItem("paper");
@@ -1467,6 +1468,10 @@ const RoomActions = {
           return;
         }
         Dialogue.say("There is blank paper filed in the NOV box. It can wait until I am holding a pen.");
+        return;
+      }
+      if (negative) {
+        Puzzles.paperPopup("BLIND PRESS RECORD", `<p>${NegativeSpace.archiveText}</p>`);
         return;
       }
       Dialogue.say(Dialogue.pick("shelves", [
@@ -1688,7 +1693,7 @@ const RoomActions = {
         ]);
         return;
       }
-      Puzzles.knocks({
+      const knock = () => Puzzles.knocks({
         title: "THE WALL THAT WAS A DOOR",
         prompt: "A doorframe is pressed into the wallpaper. Use the return signal from the Study tape.",
         onSolve() {
@@ -1704,6 +1709,7 @@ const RoomActions = {
           ]);
         },
       });
+      if (!NegativeSpace.open(knock)) knock();
     },
     gofront() { Bedrooms.frontFromLanding(); },
     gochild() {

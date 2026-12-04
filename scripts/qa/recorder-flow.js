@@ -225,6 +225,24 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await travel("backlanding", "gallery");
   await travel("gback", "landing");
   await hit(page, "chwall");
+  const rubbing = page.locator("[data-negative-space]");
+  if (await rubbing.isVisible()) {
+    const pin = rubbing.locator("[data-pin-jamb]");
+    await rubbing.locator('[name="jamb"]').selectOption("right");
+    await rubbing.locator('[name="break"]').selectOption("left");
+    await pin.click();
+    assert.match(await rubbing.getByRole("status").innerText(), /blind impression/);
+    await rubbing.getByRole("button", { name: "Blind impression" }).click();
+    await pin.click();
+    assert.match(await rubbing.getByRole("status").innerText(), /spaced far apart/);
+    await rubbing.locator('[name="jamb"]').selectOption("left");
+    await pin.click();
+    assert.match(await rubbing.getByRole("status").innerText(), /lower edge/);
+    await rubbing.locator('[name="break"]').selectOption("right");
+    await shot(page, "walk-negative-space");
+    await pin.click();
+    await rubbing.getByRole("button", { name: "Give the return signal" }).click();
+  }
   await knock(page, ["long", "short", "short"]);
   await page.getByRole("status").filter({ hasText: "That rhythm did not fit" }).waitFor();
   assert.equal(await page.evaluate(() => State.flag("roomDeleted_child")), true);

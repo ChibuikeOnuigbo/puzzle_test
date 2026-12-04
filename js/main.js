@@ -953,6 +953,7 @@ const Game = (() => {
       State.setFlag("officeReportRequired");
       State.setFlag("witnessDeskRequired");
       State.setFlag("darkroomBypassRequired");
+      State.setFlag("negativeSpaceRequired");
     }
     State.save();
     startPlay(true);
