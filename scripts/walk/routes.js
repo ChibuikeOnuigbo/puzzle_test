@@ -187,9 +187,8 @@ async function delivery(page, shot) {
 async function porchRetainer(page, hit, shot) {
   await hit("pot2");
   const retainer = page.locator("[data-porch-retainer]");
-  await retainer.locator('[name="leaf"]').selectOption("M");
-  await retainer.locator('[name="lever"]').selectOption("right");
-  await retainer.locator("[data-release-key]").click();
+  await retainer.locator('[data-fit-leaf="M"]').click();
+  await retainer.locator('[data-pull-lever="right"]').click();
   assert.match(await retainer.getByRole("status").innerText(), /clip opens/);
   await shot(page, "walk-route-key-retainer");
   await retainer.getByRole("button", { name: "Back to the porch" }).click();

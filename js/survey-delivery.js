@@ -153,48 +153,56 @@ const SurveyDelivery = (() => {
   function openRetainer() {
     if (!retainerPending() || !deliveryFiled() || State.get().room !== "porch") return false;
     const body = document.createElement("div");
-    body.className = "survey-workbench";
+    body.className = "survey-workbench porch-retainer-panel";
     body.dataset.porchRetainer = "";
-    body.innerHTML = `<h3>Key retainer</h3>
-      <p>Under the pot, a brass clip holds the key where the office left it. The clip is cut to fit one counterfoil.</p>
-      <p class="work-prompt"><strong>Etched beside the lever:</strong> “Use the correct receipt leaf. Draw the lever <em>away from</em> the side you lit to read it.”</p>
-      <div class="work-controls"><div class="work-inputs two">
-        <label>Receipt leaf<select name="leaf"><option value="">Choose a leaf</option><option>L</option><option>M</option><option>R</option></select></label>
-        <label>Pull lever<select name="lever"><option value="">Choose a side</option><option value="left">Left</option><option value="right">Right</option></select></label>
-      </div><button type="button" class="btn small primary" data-release-key>Release the key</button></div>
+    body.innerHTML = `<div class="porch-retainer-stage" data-retainer-stage>${PorchRetainerArt.panel()}</div>
+      <p class="retainer-etch">Fit the receipt leaf. Pull <em>away</em> from the light.</p>
       <p class="work-response" role="status"></p>
-      <details class="work-records"><summary>Check the filed receipt</summary>
-        <p>The clerk logged 6:22 PM on a watch three minutes fast. Lit low from the left, the carbon has three entries: L at 6:18 PM, M at 6:19 PM, and R at 6:20 PM.</p>
-      </details>`;
+      <details class="work-records"><summary>Filed receipt</summary>
+        <p>6:22 PM; the watch ran three minutes fast. Lamp on the left. Carbon: L · 6:18, M · 6:19, R · 6:20.</p>
+      </details>
+      <button type="button" class="btn small primary" data-release-key hidden>Back to the porch</button>`;
+    const stage = body.querySelector("[data-retainer-stage]");
     const status = body.querySelector("[role=status]");
-    const release = body.querySelector("button");
-    body.querySelector(".work-controls").addEventListener("change", () => {
-      status.textContent = "";
+    const release = body.querySelector("[data-release-key]");
+    const leaves = Array.from(body.querySelectorAll("[data-fit-leaf]"));
+    const pulls = Array.from(body.querySelectorAll("[data-pull-lever]"));
+    let selected = "";
+    let returnSpring;
+    for (const button of leaves) button.addEventListener("click", () => {
+      selected = button.dataset.fitLeaf;
+      stage.dataset.leaf = selected;
+      for (const option of leaves) option.setAttribute("aria-pressed", String(option === button));
+      status.textContent = `Leaf ${selected} fitted.`;
       status.classList.remove("work-error");
     });
-    release.addEventListener("click", () => {
+    const tryLever = side => {
       if (!retainerPending() || !deliveryFiled() || State.get().room !== "porch") return;
-      const leaf = body.querySelector('[name="leaf"]').value;
-      const lever = body.querySelector('[name="lever"]').value;
-      if (leaf !== "M" || lever !== "right") {
-        status.textContent = !leaf || !lever ? "Fit a leaf and choose which way to pull." :
-          leaf !== "M" ? "The notch misses. Match the leaf to the corrected time on the filed receipt." :
-            "The clip binds. Pull away from the side you lit, not toward it.";
+      clearTimeout(returnSpring);
+      stage.dataset.throw = side;
+      if (selected !== "M" || side !== "right") {
+        status.textContent = !selected ? "Fit a leaf first." :
+          selected !== "M" ? "The notch misses." : "The clip binds.";
         status.classList.add("work-error");
+        returnSpring = setTimeout(() => { delete stage.dataset.throw; }, 262);
         return;
       }
+      stage.dataset.released = "";
       State.addItem("houseKey");
       AudioM.pickup();
       State.setCheckpoint("The corrected delivery receipt released the front-door key.");
       State.logEvent("survey", "The Delivery · key retainer released");
       Game.refreshHUD();
       Rooms.render();
-      status.textContent = "The notch fits and the clip opens. You have the front-door key.";
-      release.textContent = "Back to the porch";
-      for (const input of body.querySelectorAll("select")) input.disabled = true;
-      release.addEventListener("click", () => Popups.close(handle), { once: true });
-    });
-    const handle = Popups.open({ title: "BENEATH THE DARK POT", bodyEl: body, className: "work-panel" });
+      status.classList.remove("work-error");
+      status.textContent = "The clip opens. Key taken.";
+      for (const button of [...leaves, ...pulls]) button.disabled = true;
+      release.hidden = false;
+      release.focus();
+    };
+    for (const button of pulls) button.addEventListener("click", () => tryLever(button.dataset.pullLever));
+    release.addEventListener("click", () => Popups.close(handle));
+    const handle = Popups.open({ title: "BENEATH THE DARK POT", bodyEl: body, className: "work-panel porch-retainer-dialog" });
     return true;
   }
 

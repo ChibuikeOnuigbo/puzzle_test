@@ -30,3 +30,14 @@ No generic new HUD, and no flattening clue state into artwork.
 [id Software’s released Doom renderer](https://github.com/id-Software/DOOM)
 is a reference for clear depth order, masked layers and distance-dependent
 lighting, not an asset source or a claim that House 17 now uses Doom’s engine.
+
+### Porch Retainer
+The signed delivery receipt opens a separate physical mechanism under the porch
+pot. Players fit a notched paper leaf and pull the latch itself. The selected
+leaf slides up; a failed throw springs back without spending anything. On a
+correct throw the jaw lifts, the key leaves the tray, and inventory updates.
+SVG artwork is original, responds to quality settings, and needs no image
+requests. Real focusable buttons share the paper and lever's hit areas.
+The existing receipt condition, ordinary key-to-door action in the current
+campaign, and old-save entry paths are unchanged. Verify with
+`node scripts/qa/porch-retainer.js` against the game.

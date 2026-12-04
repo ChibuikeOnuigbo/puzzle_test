@@ -1,0 +1,40 @@
+.popup-panel.porch-retainer-dialog { width:min(650px,calc(100vw - 22px)); }
+.porch-retainer-panel { width: min(100%, 570px); margin-inline:auto; }
+.porch-retainer-stage {
+  position: relative; width:100%; margin: 0 auto 9px; aspect-ratio: 560 / 288;
+  border-radius: 7px; isolation:isolate;
+}
+.porch-retainer-art, .porch-retainer-hot { position:absolute; inset:0; width:100%; height:100%; }
+.porch-retainer-stage button {
+  position:absolute; padding:0; margin:0; border:1px solid transparent;
+  border-radius:5px; background:transparent; color:transparent; cursor:pointer;
+  font-size:0; overflow:hidden; -webkit-tap-highlight-color:transparent;
+}
+.porch-retainer-stage button:focus-visible { border-color:#f3ddb1; outline:2px solid #2e2217; outline-offset:0; }
+.porch-retainer-stage button:disabled { cursor:default; }
+.porch-leaf { top:57%; width:10%; height:28%; }
+.porch-leaf-0 { left:21.3%; } .porch-leaf-1 { left:31.1%; } .porch-leaf-2 { left:40.9%; }
+.porch-lever { top:24%; width:17%; height:50%; }
+.porch-pull-left { left:50.3%; } .porch-pull-right { left:67.3%; }
+@media (pointer:fine) {
+  .porch-retainer-stage button:not(:disabled):hover { background:rgba(247,213,145,.08); }
+}
+[data-retainer-handle], [data-holding-jaw], [data-key-metal], [data-paper] {
+  transition:transform .23s ease-out, opacity .35s ease-out;
+}
+[data-retainer-handle] { transform-origin:377px 157px; transform-box:view-box; }
+[data-throw="left"] [data-retainer-handle] { transform:rotate(-48deg); }
+[data-throw="right"] [data-retainer-handle] { transform:rotate(48deg); }
+[data-leaf="L"] [data-paper="L"],
+[data-leaf="M"] [data-paper="M"],
+[data-leaf="R"] [data-paper="R"] { transform:translate(var(--leaf-x), 159px); }
+[data-paper="L"] { --leaf-x:147px; } [data-paper="M"] { --leaf-x:202px; } [data-paper="R"] { --leaf-x:257px; }
+[data-released] [data-holding-jaw] { transform:translateY(-13px); }
+[data-released] [data-key-metal] { transform:translate(7px, 31px) rotate(-5deg); opacity:0; }
+.porch-retainer-panel .retainer-etch { margin:7px 0 0; text-align:center; font-size:.88rem; }
+.porch-retainer-panel .work-response { min-height:1.7em; margin:3px 0; }
+.porch-retainer-panel [data-release-key] { margin-top:6px; }
+@media (prefers-reduced-motion:reduce) {
+  .porch-retainer-stage [data-retainer-handle], .porch-retainer-stage [data-holding-jaw],
+  .porch-retainer-stage [data-key-metal], .porch-retainer-stage [data-paper] { transition:none; }
+}

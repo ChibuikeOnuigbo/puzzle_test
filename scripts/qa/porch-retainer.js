@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { delivery } = require("../walk/routes");
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
+const screenshotDir = process.env.HOUSE17_QA_SCREEN_DIR;
 
 async function run(browser, touch) {
   const page = await browser.newPage({ viewport: touch ? { width: 360, height: 800 } : { width: 1280, height: 800 },
@@ -38,21 +39,31 @@ async function run(browser, touch) {
     const pane = page.locator("[data-porch-retainer]");
     await pane.waitFor();
     assert.equal(await pane.evaluate(el => el.scrollWidth <= el.clientWidth), true);
-    await act(pane.locator("[data-release-key]"));
+    const stage = pane.locator("[data-retainer-stage]");
+    const pull = side => act(pane.locator(`[data-pull-lever="${side}"]`));
+    const fit = mark => act(pane.locator(`[data-fit-leaf="${mark}"]`));
+    const snap = async name => {
+      if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/${name}-${touch ? "touch" : "desktop"}.png` });
+    };
+    assert.equal(await stage.locator("svg").count(), 1);
+    assert.equal(await stage.locator("image").count(), 0, "art renders with no runtime image paths");
+    await snap("ready");
+    await pull("right");
     assert.match(await pane.getByRole("status").innerText(), /Fit a leaf/);
-    await pane.locator('[name="leaf"]').selectOption("R");
-    await pane.locator('[name="lever"]').selectOption("right");
-    await act(pane.locator("[data-release-key]"));
+    await fit("R");
+    assert.equal(await stage.getAttribute("data-leaf"), "R");
+    await pull("right");
     assert.match(await pane.getByRole("status").innerText(), /notch misses/);
     assert.equal(await hasKey(), false);
-    await pane.locator('[name="leaf"]').selectOption("M");
-    await pane.locator('[name="lever"]').selectOption("left");
-    await act(pane.locator("[data-release-key]"));
+    await fit("M");
+    assert.equal(await pane.getByRole("button", { name: "Fit receipt leaf M" }).getAttribute("aria-pressed"), "true");
+    await pull("left");
     assert.match(await pane.getByRole("status").innerText(), /clip binds/);
     assert.equal(await hasKey(), false);
-    await pane.locator('[name="lever"]').selectOption("right");
-    await act(pane.locator("[data-release-key]"));
+    await pull("right");
     assert.match(await pane.getByRole("status").innerText(), /clip opens/);
+    assert.equal(await stage.getAttribute("data-released"), "");
+    await snap("release");
     assert.equal(await hasKey(), true);
     await act(pane.getByRole("button", { name: "Back to the porch" }));
     await hit("door");
@@ -80,10 +91,12 @@ async function unaffected(browser, legacy, hadKey = false) {
     }
     if (hadKey) {
       await page.locator('[data-hs="door"]').press("Enter");
-      await page.locator('[data-survey-file="delivery"]').waitFor();
-      assert.equal(await page.evaluate(() => State.get().room), "porch", "legacy door still requires the old Route Card");
-    } else await page.locator('[data-hs="pot2"]').press("Enter");
-    assert.equal(await page.evaluate(() => State.hasItem("houseKey")), true);
+      await page.waitForFunction(() => State.get().room === "hallway");
+      assert.equal(await page.evaluate(() => State.hasItem("houseKey")), false, "a matching key opens the ordinary door on first use");
+    } else {
+      await page.locator('[data-hs="pot2"]').press("Enter");
+      assert.equal(await page.evaluate(() => State.hasItem("houseKey")), true);
+    }
     assert.equal(await page.locator("[data-porch-retainer]").count(), 0);
   } finally { await page.close(); }
 }
