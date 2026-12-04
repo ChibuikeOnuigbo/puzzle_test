@@ -1,0 +1,88 @@
+/* Original pantry/washhouse staging. No texture downloads, props and paths share their room coordinates. */
+const WashReceiptArt=(()=>{
+  const id=name=>"v_stock-"+name;
+  const spot=(name,x,y,w,h,label)=>[name,x,y,w,h,label];
+  function portal(name,x,y,w,h){
+    return `<g id="${id(name)}" transform="translate(${x} ${y})">
+      <path d="M0 0h${w}v${h}H0Z" fill="#343633" stroke="#796954" stroke-width="9"/>
+      <path d="M9 10h${w-18}v${h-20}H9Z" fill="#262629" stroke="#443a35" stroke-width="5"/>
+      <path d="M10 11l${w*.22} 30v${h-65}L10 ${h-12}Z" fill="#635347" opacity=".76"/>
+      <path d="M20 ${h-14}l${w*.25} -75h${w*.17}l${w*.34} 75Z" fill="#796e55"/>
+      ${[0,1,2].map(i=>`<path d="M${27+i*10} ${h-25-i*20}h${w-50-i*21}" stroke="#46392f" stroke-width="5"/>`).join("")}
+      <path d="M2 2h${w-6}M4 5v${h-10}" stroke="#b49b76" stroke-width="4" opacity=".44"/></g>`;
+  }
+  function scene(name,hs,wall,props,spots){
+    const hi=Settings.get("quality")==="high";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stock-room="${name}" data-stock-jam="${Number(!!WashReceipt.get("jam"))}">
+    <defs>
+      <linearGradient id="stock-wall" x2="1" y2="1"><stop stop-color="${wall}"/><stop offset="1" stop-color="#363135"/></linearGradient>
+      <linearGradient id="stock-floor" x2="0" y2="1"><stop stop-color="#726d5e"/><stop offset="1" stop-color="#343338"/></linearGradient>
+      <linearGradient id="stock-copper" x2=".8" y2="1"><stop stop-color="#c29a6d"/><stop offset=".41" stop-color="#81655b"/><stop offset="1" stop-color="#494343"/></linearGradient>
+      <radialGradient id="stock-lamp"><stop stop-color="#ebc08e" stop-opacity=".38"/><stop offset="1" stop-color="#e4bf8f" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="layer-back">
+      <rect width="1280" height="720" fill="#282a2b"/>
+      <path d="M138 88h1004v403H138Z" fill="url(#stock-wall)"/>
+      <path d="M0 0l138 88v403L0 696Zm1280 0-138 88v403l138 205Z" fill="#363638"/>
+      <path d="M0 720v-24l138-205h1004l138 205v24Z" fill="url(#stock-floor)"/>
+      <path d="M137 163h1006M137 234h1006M137 305h1006M137 377h1006M137 449h1006M138 490h1003M95 556h1090M53 625h1174M11 692h1258" stroke="#403b3b" stroke-width="4" fill="none"/>
+      <path d="M298 491 180 720m334-229-37 229m243-229 45 229m151-229 122 229" fill="none" stroke="#403b3b" stroke-width="5"/>
+      ${hi?`<g stroke="#8b8775" opacity=".44">${Array.from({length:60},(_,i)=>{
+        const x=155+(i*131)%964,y=104+(i*37)%364;return `<path d="M${x} ${y}l${5+i%17} ${i%3-1}"/>`;
+      }).join("")}</g>`:""}
+      <ellipse cx="649" cy="321" rx="413" ry="329" fill="url(#stock-lamp)" pointer-events="none"/>
+      <path d="M648 0v95m-47 29 22-29h51l22 29Z" fill="#8a7059" stroke="#3d3332" stroke-width="7"/>
+      <path d="M611 126h74" stroke="#f0c990" stroke-width="7"/>
+    </g><g id="layer-mid">${props}</g><g id="layer-front"></g>
+    <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}</g></svg>`;
+  }
+  function pantry(hs){
+    const jam=!!WashReceipt.get("jam"), clip=!WashReceipt.get("clip");
+    const spots=[spot("kitchen",49,149,172,336,"Return to the Kitchen"),spot("wash",1045,149,177,336,"Enter the Washhouse"),
+      spot("ledger",410,171,262,140,"Read the stock ledger")];
+    if(clip)spots.push(spot("clip",442,365,145,111,"Take the copper clip"));
+    if(jam)spots.push(spot("muffler",721,255,238,260,"Close the pantry muffler"));
+    return scene("pantry",hs,"#777563",`${portal("kitchen",56,152,149,327)}${portal("wash",1054,152,150,327)}
+        <path d="M278 332h666v231H278Z" fill="#473e37" stroke="#3b3031" stroke-width="9"/>
+        <path d="M282 332v231m151-177v178m503-232v231M282 357h655M286 466h647M281 549h654" stroke="#998268" stroke-width="10"/>
+        ${Array.from({length:7},(_,i)=>`<path d="M${302+i*17} 389h12l2 65h-17Z" fill="${["#82765e","#5f6c66","#6d4b46"][i%3]}" stroke="#483630" stroke-width="3"/>`).join("")}
+        <g id="${id("ledger")}"><path d="M419 181h248v119H419Z" fill="#a89275" stroke="#57463c" stroke-width="7"/>
+          <path d="M439 204h197m-194 16h197m-198 18h116m-112 34h162" stroke="#6d5546" stroke-width="4"/>
+          <path d="M441 253h75m51-23 47 40" stroke="#896159" stroke-width="5"/></g>
+        ${clip?`<g id="${id("clip")}"><path d="M456 406l52-26 65 18-16 35-70 16Z" fill="url(#stock-copper)" stroke="#4d3a37" stroke-width="6"/>
+          <path d="m477 411 29-15 46 13-8 15-47 11Z" fill="#453a39"/><path d="m457 409 24 7" stroke="#e9bb88" stroke-width="4"/></g>`:""}
+        <g id="${id("muffler")}"><path d="M728 262h221v247H728Z" fill="#343237" stroke="#69564e" stroke-width="8"/>
+          <path d="M761 315q2-37 78-44 65 14 73 44l18 99-20 26H760l-17-25Z" fill="url(#stock-copper)" stroke="#4d3c3b" stroke-width="6"/>
+          <path d="M761 424h147m-104 8 39 25 32-25" stroke="#d6a675" stroke-width="5" fill="none"/>
+          <path d="M731 358l57-16 39 33v119h-96Z" fill="#66585b" stroke="#433c43" stroke-width="5"/>
+          ${jam?'<path d="M850 292q9-22 29-27m-14 40 27-20" stroke="#d8a179" stroke-width="7" fill="none"/><circle cx="921" cy="282" r="7" fill="#c77c65"/>':""}</g>`,spots);
+  }
+  function wash(hs){
+    const jam=!!WashReceipt.get("jam"), wet=!WashReceipt.get("paper");
+    const spots=[spot("pantry",51,149,164,334,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
+    if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
+    if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
+    return scene("wash",hs,"#617473",`${portal("pantry",55,150,152,329)}
+      <path d="M289 416h713v154H289Z" fill="#403a3a" stroke="#383037" stroke-width="9"/>
+      <path d="M303 546v76m586-83v77m95-77v98" stroke="#716055" stroke-width="13"/>
+      <path d="M254 478l146-89h517l112 85-55 59-600 18-119-45Z" fill="url(#stock-copper)" stroke="#4a3d3b" stroke-width="9"/>
+      <path d="M759 149v125q3 36 36 36h31v43m-89-204v136q-2 48 48 48h19v20" fill="none" stroke="#93796c" stroke-width="7"/>
+      <g id="${id("cradle")}"><path d="M416 190h274v107H416Z" fill="#b49f81" stroke="#63554d" stroke-width="6"/>
+        <path d="M431 213h245m-231 62h210" stroke="#70604f" stroke-width="4"/>
+        <path d="M514 259a34 28 0 1 1 50-18l13-10m-10 21-3-12" fill="none" stroke="#654b48" stroke-width="5"/>
+        <path d="M436 217h49v45h-49m174-40h46v37h-46" stroke="#9c876d" stroke-width="4" fill="none"/></g>
+      ${wet?`<g id="${id("paper")}"><path d="M891 219h200v118H891Z" fill="#40353d" stroke="#7e6b65" stroke-width="6"/>
+        <path d="m910 232 146 12 23 79-163-5-13-31Z" fill="#bba384" stroke="#6a4b4b" stroke-width="5"/>
+        <path d="M927 257l100 12m-98 12 110 12m-92 4 88 10" stroke="#896962" stroke-width="5" fill="none"/></g>`:""}
+      <g id="${id("carrier")}"><path d="M406 397l76-48h233l144 82-50 85-347 8-67-58Z" fill="#5c514e" stroke="#3e383a" stroke-width="8"/>
+        <path d="M461 428l49-42h174l96 52-34 39-246 12Z" fill="#b5a07f" stroke="#786257" stroke-width="6"/>
+        <path d="M490 428l42-31h145l61 37-21 29-185 11Z" fill="#534544"/>
+        <path d="m541 448 45-11 10 22 49-11 21 19" stroke="#ac8c79" stroke-width="5" fill="none"/>
+        <path d="M801 449l39-32m-23 18 17 28" stroke="#b18b73" stroke-width="10" stroke-linecap="round"/></g>
+      ${jam?'<path d="M406 442l366-22 50 53-343 38Z" fill="#663b42" opacity=".86"/><path d="M430 449l359-19m-348 33 352-13m-331 32 350-13" stroke="#a37264" stroke-width="5"/>':""}`,spots);
+  }
+  const entryArt=()=>!WashReceipt.pending()?"":portal("entry",807,111,140,226)+
+    '<path d="M905 337v31l-44 14" stroke="#987459" stroke-width="5" fill="none"/>';
+  const entrySpot=hs=>WashReceipt.pending()?hs("stock-entry",797,107,162,232,"Enter the Cold Pantry",id("entry")):"";
+  return {pantry,wash,entryArt,entrySpot};
+})();

@@ -2790,6 +2790,7 @@ const Rooms = (() => {
           })()}
         ` : ""}
       </g>
+      ${capture ? "" : WashReceiptArt.entryArt()}
       <!-- lockbox -->
       <g id="v_lockbox">
         <rect x="780" y="384" width="118" height="52" rx="5" fill="url(#metalg)" stroke="#22262a" stroke-width="3"/>
@@ -2890,6 +2891,7 @@ const Rooms = (() => {
       ${Survey.enabled() && !falseK ? hs("scale", 426, 377, 95, 66, "Weigh at the counter scale", "v_scale") : ""}
       ${hs("bowl", 392, 556, 158, 64, "A bowl of apples", "v_bowl")}
       ${hs("drawer", 408, 458, 174, drawerHitH, "A kitchen drawer", "v_drawer")}
+      ${capture ? "" : WashReceiptArt.entrySpot(hs)}
       ${hs("lockbox", 766, 344, 146, 100, "A small steel lockbox", "v_lockbox")}
       ${hs("kclock", 122, 132, 118, 118, "The kitchen clock", "v_kclock")}
       ${hs("cup", 546, 556, 62, 62, "A teacup", "v_cup")}
@@ -4251,6 +4253,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     moving = true;

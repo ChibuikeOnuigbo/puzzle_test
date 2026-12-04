@@ -113,6 +113,7 @@ const State = (() => {
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
     if (["collectorpassage","collectorstair"].includes(st.room)) return "The Collector’s Round";
+    if (["stockpantry","stockwash"].includes(st.room)) return "The Washhouse Receipt";
     if (["minuterack","minutegantry","minutemouth"].includes(st.room)) return "The Uncut Carrier";
     if (["foldcourt","foldrelay","foldlobby","foldstair"].includes(st.room)) return "The Folded Stair";
     if (["trackload","trackpoints","trackreceive"].includes(st.room)) return "The Blank Track";

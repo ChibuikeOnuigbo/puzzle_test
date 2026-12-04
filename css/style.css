@@ -1260,3 +1260,12 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .minute-settings .btn[aria-pressed="true"]{color:#f2d7a9;outline:2px solid #d6a979;outline-offset:-2px;background:#423120}
 .minute-carriage [role=status]:not(:empty){margin-top:6px;color:#edbf9c}
 .minute-carriage [role=status]:empty{display:none}
+
+/* Compact analog receipt controls. Shapes and names duplicate color, not state. */
+.wash-board .work-illustration svg{max-height:180px}
+.wash-board details{margin:.25rem 0}
+.wash-seals .btn{display:inline-flex;align-items:center;gap:4px;letter-spacing:0}
+.wash-seals svg{width:24px;height:24px}
+.wash-board [data-stock-pick]{display:block;color:#e6c39b;margin:.35rem 0}
+.wash-board [data-stock-pick]:empty,.wash-board [role=status]:empty{display:none}
+.wash-board [role=status]:not(:empty){margin-top:6px;color:#edbf9c}

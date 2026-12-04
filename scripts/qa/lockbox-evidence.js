@@ -26,6 +26,7 @@ async function solve(browser, mode) {
     await page.goto(url);
     await use(page.locator(mode === "standard" ? "#btn-new" : "#btn-full-survey"));
     const counts = await page.evaluate(({ mode }) => {
+      delete State.get().flags.washReceiptRequired; // exercise the retained pre-Washhouse save paths
       if (mode === "legacy") State.setFlag("lockboxEvidenceRequired", false);
       // Isolate the kitchen act with the normal entry state after the porch.
       State.setFlag("entered");

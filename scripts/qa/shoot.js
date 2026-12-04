@@ -176,10 +176,15 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 
   await clickHotspot(page, "lockbox"); await page.waitForTimeout(300);
   await shot(page, "12-lockbox");
-  // wrong code first (failure path)
-  await keypadEnter(page, "1111");
-  const boxCode = await page.evaluate(() => State.get().counts.code);
-  await keypadEnter(page, boxCode);
+  if(await page.evaluate(()=>WashReceipt.enabled())){
+    await closeTopPopup(page);
+    await require("../walk/wash-receipt-route").washReceiptRoute(page,shot);
+  } else {
+    // wrong code first (failure path)
+    await keypadEnter(page, "1111");
+    const boxCode = await page.evaluate(() => State.get().counts.code);
+    await keypadEnter(page, boxCode);
+  }
   await page.waitForTimeout(400);
   await shot(page, "13-lockbox-open");
   await clickHotspot(page, "lockbox"); // take key
@@ -428,6 +433,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           transferLanding: State.flag("handoff-filed") === true,
           foldedStair: FoldStair.done(),
           uncutCarrier: MinuteCarrier.filed(),
+          washReceipt: State.flag("wash-receipt-filed") === true,
           optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
           optionalStreetIndex: State.flag("street-index-filed") === true,
@@ -436,7 +442,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnReceipt: text("[data-return-receipt]"),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt);
       assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && !result.optionalLastLamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
@@ -446,7 +452,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: "Fresh Full Survey to public REMEMBER; includes the Collector, Transfer Landing, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+        path: "Fresh Full Survey to public REMEMBER; includes the Washhouse Receipt, Collector, Transfer Landing, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
         excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, browserErrors: errors, chapterCheckpoints: marks },

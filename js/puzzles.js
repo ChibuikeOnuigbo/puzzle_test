@@ -928,6 +928,7 @@ const RoomActions = {
 
   /* ============ KITCHEN ============ */
   kitchen: {
+    "stock-entry": WashReceipt.enter,
     "intake-tag"() { ReferenceReplay.inspect("kitchen"); },
     scale() { Survey.work("scale"); },
     goback() {
@@ -960,7 +961,7 @@ const RoomActions = {
       if (!State.flag("falseKitchen") || !State.flag("lockboxEvidenceRequired")) State.setFlag("sawList");
       Puzzles.paperPopup("THE SHOPPING LIST", `
         <ol class="shopping-list">${PUZZLE_CONFIG.lockbox.order.map(item => `<li>${item}</li>`).join("")}</ol>
-        <p class="dim">Follow the order on the paper.</p>`);
+        ${WashReceipt.enabled() ? "" : '<p class="dim">Follow the order on the paper.</p>'}`);
     },
     fridge() {
       RoomArt.trigger("fridge");
@@ -1118,6 +1119,7 @@ const RoomActions = {
         }
         return;
       }
+      if (WashReceipt.lockbox()) return;
       if (!State.flag("sawList")) {
         Dialogue.say(Dialogue.pick("box_early", [
           "A lock with four digits. Whoever set it kept the room in order on paper first.",

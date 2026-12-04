@@ -11,7 +11,7 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
@@ -23,6 +23,8 @@ const ROOM_CONFIG = {
   tramsteps: { ripple: "#a0a58a", name: "The Tram Steps" },
   hallway:  { ripple: "#c9a35f", name: "The Hallway" },
   diningroom: { ripple: "#b8a888", name: "The Dining Room" },
+  stockpantry: { ripple: "#b8a27a", name: "The Cold Pantry" },
+  stockwash: { ripple: "#8fa996", name: "The Washhouse" },
   kitchen:  { ripple: "#b8c98f", name: "The Kitchen" },
   conservatory: { ripple: "#a8c9b8", name: "The Conservatory" },
   bathroom: { ripple: "#7fa8b8", name: "The Small Bathroom" },
@@ -207,7 +209,9 @@ const HOUSE_GRAPH = {
   waitingroom: ["lanterncut"],
   tramsteps: ["lanterncut"],
   hallway:   ["porch", "kitchen", "landing", "basement", "dispatchcage"],
-  kitchen:   ["hallway", "diningroom"],
+  kitchen:   ["hallway", "diningroom", "stockpantry"],
+  stockpantry: ["kitchen", "stockwash"],
+  stockwash: ["stockpantry"],
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
