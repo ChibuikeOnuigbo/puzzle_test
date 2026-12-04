@@ -5,10 +5,10 @@ const { mkdir } = require("node:fs/promises");
 const { chromium } = require("playwright-core");
 
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
-const output = "artifacts/checkpoint-archive";
+const output = process.env.HOUSE17_CHECKPOINT_ART || "artifacts/checkpoint-archive";
 
 async function run(browser, mobile) {
-  const viewport = mobile ? { width: 360, height: 800 } : { width: 1280, height: 800 };
+  const viewport = mobile ? { width: 320, height: 720 } : { width: 1280, height: 800 };
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce" });
   const click = locator => mobile ? locator.tap() : locator.click();
   const errors = [];
@@ -18,6 +18,9 @@ async function run(browser, mobile) {
   try {
     await page.goto(url);
     await click(page.locator("#btn-full-survey"));
+    const porchNote = page.getByRole("button", { name: "A note, pinned to the door" });
+    await click(porchNote);
+    await click(page.getByRole("button", { name: "Close", exact: true }));
     const stored = await page.evaluate(() => {
       Settings.set("reducedMotion", true);
       Settings.set("fog", false);
@@ -35,6 +38,14 @@ async function run(browser, mobile) {
     await click(notes);
     const panel = page.getByRole("dialog", { name: "MISSION NOTES" });
     const archive = panel.getByRole("region", { name: "Checkpoint archive" });
+    const journal = panel.locator('[data-notebook-page="notes"]');
+    assert.equal(await journal.isVisible(), true);
+    assert.equal(await journal.locator(".mission-lead").isVisible(), true);
+    assert.match(await journal.innerText(), /Porch note/);
+    assert.equal(await journal.locator(".house-plan summary").isVisible(), true);
+    assert.doesNotMatch(await journal.innerText(), /A fresh clue|Field checkpoint|Recent checkpoints/);
+    assert.equal(await panel.locator(".note-row").count(), 0);
+    await page.screenshot({ path: `${output}/notes-${mobile ? "portrait" : "desktop"}.png` });
     const search = archive.getByRole("searchbox", { name: "Search checkpoints" });
     const room = archive.getByRole("combobox", { name: "Room" });
     const list = archive.getByRole("list");
@@ -70,6 +81,11 @@ async function run(browser, mobile) {
     assert.equal(await archive.evaluate(el => el.scrollWidth <= el.clientWidth), true);
     await page.screenshot({ path: `${output}/${mobile ? "portrait" : "desktop"}.png` });
 
+    await click(panel.getByRole("button", { name: "Notes", exact: true }));
+    assert.equal(await archive.isVisible(), false);
+    await click(checkpoints);
+    assert.equal(await room.inputValue(), "The Study");
+    assert.equal(await rows.count(), 12);
     await click(panel.getByRole("button", { name: "Hints", exact: true }));
     assert.match(await panel.getByRole("button", { name: /Reveal hint/ }).innerText(), /Reveal hint 1/);
     assert.equal(await panel.getByRole("button", { name: "Survey file" }).isVisible(), true);
@@ -82,7 +98,7 @@ async function run(browser, mobile) {
     assert.equal(await rows.count(), 1);
     assert.deepEqual(await page.evaluate(() => State.notesList()), stored);
     assert.deepEqual(errors, []);
-    console.log(`PASS: ${mobile ? "touch at 140% text" : "desktop"} checkpoint pagination, focus, search, room filters, hints and save reload`);
+    console.log(`PASS: ${mobile ? "touch at 140% text" : "desktop"} single archive, journal and lead, pagination, focus, filters, hints and save reload`);
   } finally { await page.close(); }
 }
 

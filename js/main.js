@@ -244,8 +244,8 @@ const Game = (() => {
   }
 
   const checkpointRoom = note => ROOM_CONFIG[note.room]?.name || note.room || "Unknown room";
-  function checkpointRow(note, tag = "div") {
-    const row = document.createElement(tag);
+  function checkpointRow(note) {
+    const row = document.createElement("li");
     row.className = "note-row";
     row.innerHTML = '<span class="note-t"></span><span class="note-room"></span>';
     row.querySelector(".note-t").textContent = note.note;
@@ -277,7 +277,7 @@ const Game = (() => {
         return (!room.value || room.value === place) && words.every(word => haystack.includes(word));
       });
       const visible = matches.slice(0, limit);
-      list.replaceChildren(...visible.map(note => checkpointRow(note, "li")));
+      list.replaceChildren(...visible.map(checkpointRow));
       status.textContent = !notes.length ? "Clues you inspect will appear here."
         : !matches.length ? "No checkpoints match. Try a different search or choose All rooms."
         : visible.length < matches.length ? `Showing ${visible.length} of ${matches.length} checkpoints. Newest first.`
@@ -340,7 +340,6 @@ const Game = (() => {
         ${LanternCut.journal()}
         ${Annex.journal()}
         ${Annex.floorPlan()}
-        <div class="note-entries">${notes.length ? "<h3>Recent checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
       </section>
       <section data-notebook-page="checkpoints" hidden aria-label="Checkpoint archive">
         <div class="checkpoint-filters">
@@ -356,17 +355,20 @@ const Game = (() => {
         <ol class="hint-steps" aria-live="polite">${tiers.map(t => `<li class="hint-tier" hidden>${t}</li>`).join("")}</ol>
         <button type="button" class="btn small primary" data-next-hint></button>
       </section>`;
-    const entries = el.querySelector(".note-entries");
-    notes.slice(-12).reverse().forEach(note => entries.append(checkpointRow(note)));
-    wireCheckpointArchive(el, notes);
     const tabs = [...el.querySelectorAll("[data-notebook]")];
     const pages = [...el.querySelectorAll("[data-notebook-page]")];
     const steps = [...el.querySelectorAll(".hint-tier")];
     const reveal = el.querySelector("[data-next-hint]");
     let revealed = guideOwner ? Math.min(steps.length, workbenchHints.get(guideOwner) || 0) : 0;
     steps.forEach((step, i) => { step.hidden = i >= revealed; });
+    let archiveReady = false;
 
     function showTab(id, focus = false) {
+      // Checkpoints have one home. Build their archive only when requested.
+      if (id === "checkpoints" && !archiveReady) {
+        wireCheckpointArchive(el, notes);
+        archiveReady = true;
+      }
       for (const page of pages) page.hidden = page.dataset.notebookPage !== id;
       for (const button of tabs) {
         const active = button.dataset.notebook === id;

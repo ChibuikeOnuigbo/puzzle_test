@@ -24,9 +24,10 @@ async function exercise(browser, touch) {
       Settings.set("quality", "low");
       Settings.set("fog", false);
       for (const flag of ["entered", "act2", "basementUnlocked", "basementPower",
-        "annexProof", "signalReturnComplete", "report-letter", "report-impression", "report-carbon", "report-line"]) State.setFlag(flag);
+        "annexProof", "signalReturnComplete", "report-letter", "report-impression", "report-carbon", "report-line", "roster-filed", "handoff-filed"]) State.setFlag(flag);
       State.get().investigation.encounter = "restored";
       State.setRoom("basement");
+      State.setCheckpoint("The recorder case carries a crescent scratch.");
       Rooms.render();
       Game.refreshHUD();
     });
@@ -43,10 +44,15 @@ async function exercise(browser, touch) {
     });
     await button(clues);
     const notebook = page.getByRole("dialog", { name: "MISSION NOTES" });
+    const checkpoints = notebook.getByRole("button", { name: "Checkpoints", exact: true });
     const hints = notebook.getByRole("button", { name: "Hints", exact: true });
     const reveal = notebook.locator("[data-next-hint]");
     const visible = notebook.locator(".hint-tier:not([hidden])");
     if (!touch) assert.equal(await notebook.getByRole("button", { name: "Notes", exact: true }).evaluate(el => el === document.activeElement), true);
+    assert.equal(await notebook.getByText("The recorder case carries a crescent scratch.").count(), 0);
+    await button(checkpoints);
+    const archive = notebook.getByRole("region", { name: "Checkpoint archive" });
+    assert.match(await archive.getByRole("listitem").first().innerText(), /crescent scratch/);
     await button(hints);
     assert.equal(await visible.count(), 0);
     await button(reveal);
