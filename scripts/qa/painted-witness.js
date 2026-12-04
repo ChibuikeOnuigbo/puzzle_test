@@ -109,7 +109,10 @@ async function test(browser,mode,n=1000){
       }
       assert.deepEqual(candidates.map(c=>c.i),[2]);
       const key=candidates[0].key;
-      await fill(key); await button("file"); // Correct colors in a wrong physical orientation.
+      await fill(key);
+      assert.equal(await panel.locator(".puzzle-stamp-cell svg").count(), 3);
+      assert.equal(await panel.getByRole("button", {name:key[0],exact:true}).innerText(), "");
+      await button("file"); // Correct colors in a wrong physical orientation.
       assert.equal(await end(),false);
       await button("cw"); await button("cw");
       await fill([...key].reverse()); await button("file"); // Right orientation, wrong direction/order.

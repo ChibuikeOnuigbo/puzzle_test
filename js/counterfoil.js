@@ -81,20 +81,42 @@ const Counterfoil = (() => {
     </svg>`;
   }
 
+  const icons = {
+    blank: "M4 3h12l4 4v14H4ZM10 13h4m-2-2v4",
+    left: "M4 3h12l4 4v14H4Zm8 7-4 3 4 3m-4-3h8",
+    right: "M4 3h12l4 4v14H4Zm8 7 4 3-4 3m4-3H8",
+    kiss: "M5 19h14m-7-7v4",
+    proof: "M5 19h14M9 9v7m6-7v7",
+    crush: "M5 19h14M7 6v10m5-10v10m5-10v10",
+    pull: "M4 6h5l10 7m-9-4v10m-3-3 3 3 3-3",
+    lift: "M4 9h5l10-5m-9 8v8m-3-5 3-3 3 3",
+    reset: "M4 8h16v9H4Zm6 2-3 2.5 3 2.5",
+    file: "M3 10h6l2 3h10v7H3Zm3-3V4h11v6m-8-3h5",
+    shoe: "M3 14h5l2-5h4l2 5h5v4H3Z",
+    stop: "M7 16h10v4H7Zm3 0V5l2-2 2 2v11",
+    join: "M3 14h5l2-5h4l2 5h5v4H3ZM12 2v5m-2-2 2 2 2-2",
+  };
+  const icon = name => `<svg class="puzzle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const contacts = sequence => `<span class="counterfoil-marks" aria-hidden="true">${sequence.map(mark => `<i data-contact="${+mark}"></i>`).join("")}</span>`;
+
   function open() {
     if (!mounted() || State.get().room !== "study" || Investigation.trapped()) return false;
     const s = get();
     const body = document.createElement("div");
     body.className = "counterfoil";
-    const button = (op, title, attrs = "") => `<button type="button" class="btn small" data-cf="${op}" ${attrs}>${title}</button>`;
+    const button = (op, title, attrs = "", show = false) => `<button type="button" class="btn small ${show ? "" : "puzzle-glyph-control"}" data-cf="${op}" aria-label="${title}" title="${title}" ${attrs}>${show ? title : icon(op)}</button>`;
     const disabled = condition => condition ? "disabled" : "";
     body.innerHTML = `<div class="counterfoil-image"></div>
-      <p class="counterfoil-rule">“Ink shows what the camera saw. Set the stop so only the middle ridge of the blank registers. Compare the strikes with my tape.” <span>· Mara</span></p>
+      <div class="counterfoil-reference" aria-label="Reference marks">
+        <span role="img" aria-label="Calibration card: only the center mark"><b>Test</b>${contacts([0,0,1,0,0])}</span>
+        <span role="img" aria-label="8:16 tape: four inspection strikes and a separate spare"><b>8:16</b>${contacts([1,1,1,1,0])}</span>
+      </div>
       <div class="counterfoil-parts"></div>
       <div class="counterfoil-controls"></div>
       <div class="counterfoil-readings" aria-label="Last impressions"></div>
-      <p class="counterfoil-status" role="status" aria-atomic="true"></p>
-      <details><summary>Press notes</summary><p>The stop controls the feeler reach. Kiss is closest, Proof reads deep dents, Crush seats past the paper. Recheck the calibration card whenever you change the stop. The tape has four inspection strikes and a spare.</p></details>`;
+      <p class="counterfoil-status puzzle-voice" role="status" aria-atomic="true"></p>
+      <details><summary>Help</summary><p>“Ink shows what the camera saw. Set the stop so only the middle ridge of the blank registers. Compare the strikes with my tape.” · Mara</p>
+      <p>Fit the brass foot and the steel stop. Try the handle on the calibration card. Changing the stop clears old readings. The 8:16 tape has four inspection strikes and a spare. Readings list each position for screen readers.</p><p class="counterfoil-last" aria-hidden="true" hidden></p><div class="counterfoil-proof-note"></div></details>`;
     const image = body.querySelector(".counterfoil-image");
     const parts = body.querySelector(".counterfoil-parts");
     const controls = body.querySelector(".counterfoil-controls");
@@ -107,16 +129,17 @@ const Counterfoil = (() => {
         ${button("stop", s.parts & 2 ? "Depth stop lifted" : "Lift steel depth stop", disabled(s.parts & 2))}
         ${button("join", "Fit feeler and stop", disabled(s.parts !== 3))}</div>`;
       const jam = s.jaw !== "open";
-      controls.innerHTML = filed() ? `<p>${proofText}</p>` : `
+      body.querySelector(".counterfoil-reference").hidden = filed();
+      body.querySelector(".counterfoil-proof-note").textContent = filed() ? proofText : "";
+      controls.innerHTML = filed() ? "" : `
         <div role="group" aria-label="Paper carriage">${films.map((name, i) => button(name, label(i), `aria-pressed="${i === s.card}" ${disabled(jam)}`)).join("")}</div>
         <div role="group" aria-label="Depth stop">${ranks.map((name, i) => button(name, ["Kiss", "Proof", "Crush"][i], `aria-pressed="${name === s.pressure}" ${disabled(jam || !s.armed)}`)).join("")}</div>
-        <div>${jam ? (s.jaw === "latched" ? button("lift", "Lift the handle") : button("reset", "Slide the catch back"))
-          : button("pull", "Pull the handle", disabled(!s.armed)) + button("file", "File this slip", disabled(!s.armed || !s.card || !s.tested.every(Boolean)))}
-        ${s.strikes ? `<span class="counterfoil-strikes">Catch: ${s.strikes} of 3</span>` : ""}</div>`;
+        <div>${jam ? (s.jaw === "latched" ? button("lift", "Lift the handle", "", true) : button("reset", "Slide the catch back", "", true))
+          : button("pull", "Pull the handle", disabled(!s.armed), true) + button("file", "File this slip", disabled(!s.armed || !s.card || !s.tested.every(Boolean)), true)}
+        ${s.strikes ? `<span class="counterfoil-strikes" role="img" aria-label="Catch: ${s.strikes} of 3"><span aria-hidden="true">${[0,1,2].map(i => `<i data-struck="${+(i < s.strikes)}"></i>`).join("")}</span></span>` : ""}</div>`;
       readings.innerHTML = filed() ? '<p class="counterfoil-receipt">8:16 · Original counterfoil filed</p>' : s.tested.map((marks, i) => marks ? `
-        <p data-cf-reading="${films[i]}" aria-label="${label(i)}: ${marks.filter(Boolean).length} strikes, ${marks.map(mark => mark ? "strike" : "clear").join(", ")}">
-        <span>${label(i)}</span><span class="counterfoil-marks" aria-hidden="true">${marks.map(mark => `<i data-contact="${+mark}"></i>`).join("")}</span>
-        <b>${marks.filter(Boolean).length} of 5</b></p>` : "").join("");
+        <p data-cf-reading="${films[i]}" role="img" aria-label="${label(i)}: ${marks.filter(Boolean).length} strikes, ${marks.map(mark => mark ? "strike" : "clear").join(", ")}">
+        ${icon(films[i])}${contacts(marks)}<b class="puzzle-voice">${marks.filter(Boolean).length} of 5</b></p>` : "").join("");
     }
     body.addEventListener("click", event => {
       const target = event.target.closest("[data-cf]");
@@ -172,11 +195,15 @@ const Counterfoil = (() => {
         || body.querySelector("[data-cf]:not([disabled])") || body.querySelector("summary");
       replacement.focus({ preventScroll: true });
       status.textContent = line;
+      const helpFeedback = body.querySelector(".counterfoil-last");
+      const significant = op === "file" || op === "lift" || op === "reset";
+      helpFeedback.hidden = !significant;
+      helpFeedback.textContent = significant ? line : "";
       if (op === "file" || op === "reset") Rooms.render();
       if (filed()) Game.refreshHUD();
     });
     paint();
-    Popups.open({ title: "Mara’s counterfoil press", bodyEl: body, className: "counterfoil-panel" });
+    Popups.open({ title: "Mara’s counterfoil press", bodyEl: body, className: "counterfoil-panel quiet-puzzle" });
     return true;
   }
 

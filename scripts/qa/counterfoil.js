@@ -44,12 +44,12 @@ async function fixture(browser, code, mobile, mode) {
     await page.locator("#btn-continue").click();
     await page.locator('#stage[data-room="study"]').waitFor();
   };
-  return { ctx, page, hit, action, op, count, close, resume, panel, errors };
+  return { ctx, page, press, hit, action, op, count, close, resume, panel, errors };
 }
 
 async function solve(browser, code, idx) {
   const mobile = !!(idx % 2);
-  const { ctx, page, hit, action, op, count, close, resume, panel, errors } = await fixture(browser, code, mobile, "fresh");
+  const { ctx, page, press, hit, action, op, count, close, resume, panel, errors } = await fixture(browser, code, mobile, "fresh");
   const shot = name => idx < 2 && page.screenshot({ path: `${out}/${idx}-${name}.png` });
   try {
     assert.equal(await page.evaluate(() => Survey.guard("reference")), false);
@@ -58,6 +58,14 @@ async function solve(browser, code, idx) {
     await shot("room");
     await hit(page, "counterfoil");
     await panel.waitFor();
+    assert.equal(await panel.locator(".popup-head h2").evaluate(h => getComputedStyle(h).clipPath), "inset(50%)");
+    assert.equal(await panel.locator(".counterfoil-reference [data-contact='1']").count(), 5);
+    const help = panel.locator("details");
+    assert.equal(await help.getAttribute("open"), null);
+    await press(help.locator("summary"));
+    assert.match(await help.innerText(), /only the middle ridge/);
+    await press(help.locator("summary"));
+    assert.equal(await help.getAttribute("open"), null);
     assert.ok(await op("join").isDisabled());
     assert.ok(await op("pull").isDisabled());
     await action("shoe");
@@ -83,7 +91,7 @@ async function solve(browser, code, idx) {
     await action(rejected);
     for (let i = 1; i <= 3; i++) {
       await action("file");
-      assert.equal(await panel.locator(".counterfoil-strikes").innerText(), `Catch: ${i} of 3`);
+      assert.equal(await panel.locator(".counterfoil-strikes").getAttribute("aria-label"), `Catch: ${i} of 3`);
     }
     assert.equal(await page.locator("#v_counterfoil").getAttribute("data-counterfoil-room"), "latched");
     assert.ok(await op("left").isDisabled());

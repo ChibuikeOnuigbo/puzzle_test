@@ -75,7 +75,7 @@ const PaintedWitness = (() => {
     const title = "THE PAINTED WITNESS";
     function draw() {
       if (spent() === 3) {
-        view.innerHTML = "<p>The added varnish has clouded the lamp. The pictures won't take another impression.</p>"+button("rinse","Wipe the lens with the dry edge");
+        view.innerHTML = "<p>Lamp clouded.</p>"+button("rinse","Wipe the lens with the dry edge");
       } else if (!read("erased")) {
         view.innerHTML = `<div class="work-illustration">${gallery(rake,rake && read("tool"))}</div>
           ${rake ? `<details class="recorder-transcript"><summary>Floor description</summary><p data-paint-shadows>${titles.map((title,i)=>`${title}: ${i===fake() ? "no cast shadow" : "a shadow cast toward the gutter"}`).join(". ")}.</p></details>` : ""}
@@ -83,21 +83,22 @@ const PaintedWitness = (() => {
           ${!read("tool") ? button("fit","Fit pad to grip") : rake ? titles.map((title,i)=>button("lift-"+i,"Lift "+title)).join("") : ""}</div>`;
       } else {
         const names = facets(turn);
-        view.innerHTML = `<p>Use the etched groove to orient the cube, then follow its arrow across the colors.</p>
-          <div class="paint-display">${stencil()}${cube(turn)}</div>
-          <details class="recorder-transcript"><summary>Tracing and face description</summary>
+        view.innerHTML = `<div class="paint-display">${stencil()}${cube(turn)}</div>
+          <details class="recorder-transcript"><summary>Read the tracing</summary>
+          <p>Orient the cube using the groove. Follow its arrow across the marked faces.</p>
           <p data-paint-tracing>Put the ${pigments[chipFace()].pattern.toLowerCase()} mark to the ${chipSide().toLowerCase()}. The groove runs ${requestedOrder().join(" → ")}.</p>
           <p data-paint-facets>${Object.entries(names).map(([position,id])=>`${position}: ${pigments[id].label} / ${pigments[id].pattern}`).join(". ")}.</p></details>
           <div class="paint-controls">${button("ccw","Turn left")}${button("cw","Turn right")}</div>
-          <div class="paint-controls paint-colors" aria-label="Pigment buttons">${pigments.map((p,i)=>`<button class="btn small" type="button" data-paint-act="color-${i}">
-            <svg aria-hidden="true" viewBox="0 0 28 28"><rect width="28" height="28" fill="${p.color}"/>${glyph(i,14,14)}</svg>${p.label}</button>`).join("")}</div>
-          <p aria-live="polite">Impression: ${choices.map(id=>pigments[id].label).join(" · ") || "empty"}</p>
+          <div class="paint-controls paint-colors" aria-label="Pigment buttons">${pigments.map((p,i)=>`<button class="btn small puzzle-glyph-control" type="button" aria-label="${p.label}" title="${p.label}" data-paint-act="color-${i}">
+            <svg aria-hidden="true" viewBox="0 0 28 28"><rect width="28" height="28" fill="${p.color}"/>${glyph(i,14,14)}</svg></button>`).join("")}</div>
+          <div class="puzzle-stamp-rail" role="img" aria-label="Impression: ${choices.map(id=>pigments[id].label).join(", ") || "empty"}">
+            ${Array.from({length:3},(_,i)=>`<span class="puzzle-stamp-cell" aria-hidden="true">${choices[i]===undefined ? "" : `<svg viewBox="0 0 28 28"><rect width="28" height="28" fill="${pigments[choices[i]].color}"/>${glyph(choices[i],14,14)}</svg>`}</span>`).join("")}</div>
           <div class="paint-controls">${button("erase","Clear impression")}${button("file","Press the seal")}</div>`;
       }
     }
     function fail(message) {
       save("strikes",spent()+1); AudioM.error();
-      status.textContent = spent()===3 ? "The lens clouds completely. Wipe it before going on." : message + ` (${spent()} of 3 cloud marks.)`;
+      status.textContent = spent()===3 ? "Lamp clouded. Wipe the lens." : message + ` (${spent()} of 3 cloud marks.)`;
     }
     panel.addEventListener("click",evt=>{
       const id=evt.target.closest("[data-paint-act]")?.dataset.paintAct;
@@ -105,17 +106,17 @@ const PaintedWitness = (() => {
       let focus=id;
       if (spent()===3) {
         if(id!=="rinse")return;
-        save("strikes",0); choices=[]; status.textContent="The original layer is intact. The pad is ready again.";
+        save("strikes",0); choices=[]; status.textContent="Lens clear.";
         focus=read("erased")?"cw":"light";
       } else if (id==="light") {
         rake=!rake; status.textContent="";
       } else if(id==="fit") {
         if(!read("pad")||!read("grip")) { status.textContent="The brass grip and a separate dry pad are both needed. Check the shelf under these plates and the Linen Room."; return; }
-        save("tool"); status.textContent="The pad and grip click together."; focus="light";
+        save("tool"); status.textContent="Pad fitted."; focus="light";
       } else if (id.startsWith("lift-") && rake && read("tool") && !read("erased")) {
         if (Number(id.slice(5))!==fake()) fail("The original pigment holds fast. Check the floor under that figure.");
         else {
-          save("erased"); Rooms.render(); AudioM.discover(); status.textContent="The new paint lifts. A scored path comes through the old work."; focus="cw";
+          save("erased"); Rooms.render(); AudioM.discover(); status.textContent="Tracing exposed."; focus="cw";
         }
       } else if (read("erased")) {
         if (id==="cw" || id==="ccw") { turn=(turn+(id==="cw"?1:3))%4; AudioM.woodCatch(); }
@@ -141,7 +142,7 @@ const PaintedWitness = (() => {
       draw(); view.querySelector(`[data-paint-act="${focus}"]`)?.focus({preventScroll:true});
     });
     draw();
-    const handle = Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints})});
+    const handle = Popups.open({title,bodyEl:panel,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title,hints})});
     return true;
   }
   return { open, art, pending, partArt, partHotspot, linenArt, linenSpots, brass:()=>collect("grip"), pad:()=>collect("pad") };

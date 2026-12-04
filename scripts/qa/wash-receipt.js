@@ -80,7 +80,11 @@ async function casework(browser,n,touch){
   await hit("stock-carrier");
   assert.equal(await page.locator("[data-stock-art] [data-carrier-wear]").count(),2);
   assert.equal(await page.locator("[data-stock-art] image").count(),0,"texture is native SVG");
-  await answer([0,1,2]);await commit();
+  await answer([0,1,2]);
+  assert.equal(await page.locator("[data-stock-stamps] svg").count(),3);
+  assert.equal(await page.locator('[data-stock-seal="0"]').innerText(),"");
+  assert.ok(await page.locator('[data-stock-seal="0"]').getAttribute("aria-label"));
+  await commit();
   assert.match(await page.locator(".wash-board p[role=status]").innerText(),/all four/);
   assert.equal(await jam(),false);
   await answer([3]);await commit();

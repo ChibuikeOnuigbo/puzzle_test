@@ -1,0 +1,16 @@
+/* Keep visible play focused on the object. Dialog and control names remain available to AT. */
+.quiet-puzzle .popup-head { min-height: 2.75rem; border-bottom: 0; padding-block: 0; }
+.quiet-puzzle .popup-head h2, .quiet-puzzle .puzzle-voice {
+  position: absolute; inline-size: 1px; block-size: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.quiet-puzzle .popup-close { margin-inline-start: auto; min-inline-size: 44px; min-block-size: 44px; }
+.quiet-puzzle summary { cursor: pointer; }
+.quiet-puzzle svg.puzzle-icon { width: 1.6rem; height: 1.6rem; display: block; margin: auto; }
+.quiet-puzzle .puzzle-glyph-control { display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: .35rem; }
+.quiet-puzzle .puzzle-stamp-rail { display: inline-flex; gap: .35rem; align-items: center; flex-wrap: wrap; vertical-align: middle; }
+.quiet-puzzle .puzzle-stamp-cell { display: inline-grid; place-items: center; inline-size: 1.65rem; block-size: 1.65rem; border-bottom: 1px solid #76644f; background: #241e18; }
+.quiet-puzzle .puzzle-stamp-cell svg { width: 100%; height: 100%; }
+.quiet-puzzle .wash-seals [data-stock-seal] { min-inline-size: 44px; min-block-size: 44px; }
+.quiet-puzzle .wash-seals [data-stock-seal] svg { width: 1.5rem; height: 1.5rem; }
+.quiet-puzzle .paint-colors [data-paint-act^="color-"] svg { width: 1.55rem; height: 1.55rem; }

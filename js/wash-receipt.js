@@ -71,9 +71,8 @@ const WashReceipt=(()=>{
     if(!active()||!inRoom(wash))return;
     set("cradle");
     const ed=edition();
-    panel("THE DRAIN CRADLE",`<p>Seat the clipped corner at the catch. Start there and follow the drain arrow: ${ed.reverse?"counterclockwise":"clockwise"}.</p>
-      <div class="work-illustration wash-cradle-art">${WashStockFixtures.cradle(ed.dock,ed.reverse,"Catch: "+corners[ed.dock])}</div>
-       <details><summary>Read the fixture</summary><p>Catch: ${corners[ed.dock]}.</p></details>`);
+    panel("THE DRAIN CRADLE",`<div class="work-illustration wash-cradle-art">${WashStockFixtures.cradle(ed.dock,ed.reverse,"Catch: "+corners[ed.dock])}</div>
+       <details><summary>Read the fixture</summary><p>Catch: ${corners[ed.dock]}. Seat the clipped corner there, then follow the drain ${ed.reverse?"counterclockwise":"clockwise"}.</p></details>`);
   }
   function readInstruction(){
     if(!active()||!inRoom(pantry))return;
@@ -103,9 +102,10 @@ const WashReceipt=(()=>{
       <div class="work-options"><button type="button" class="btn small" data-stock-flip aria-pressed="false">Turn over</button>
         <button type="button" class="btn small" data-stock-rotate>Turn a quarter</button></div>
       <details><summary>Read the mounted receipt</summary><p data-stock-read></p></details>
-      <div class="work-options wash-seals" role="group" aria-label="Choose seals in feed order">${labels.map((name,i)=>`<button type="button" class="btn small" data-stock-seal="${i}" aria-label="${name}"><svg viewBox="-14 -14 28 28" aria-hidden="true">${glyph(i,0,0)}</svg><span>${name}</span></button>`).join("")}
+      <div class="work-options wash-seals" role="group" aria-label="Choose seals in feed order">${labels.map((name,i)=>`<button type="button" class="btn small" data-stock-seal="${i}" aria-label="${name}" title="${name}"><svg viewBox="-14 -14 28 28" aria-hidden="true">${glyph(i,0,0)}</svg></button>`).join("")}
         <button type="button" class="btn small" data-stock-undo>Undo</button></div>
-      <output data-stock-pick aria-live="polite" aria-label="Seal order"></output>
+      <div data-stock-stamps class="puzzle-stamp-rail" aria-hidden="true"></div>
+      <output data-stock-pick class="puzzle-voice" aria-live="polite" aria-label="Seal order"></output>
       <button type="button" class="btn small primary" data-stock-test>Feed the original</button><p role="status"></p>`;
     const art=content.querySelector("[data-stock-art]"), status=content.querySelector("[role=status]");
     const paint=()=>{
@@ -115,10 +115,11 @@ const WashReceipt=(()=>{
       content.querySelector("[data-stock-read]").textContent=`${state.back?"Pressed back":"Ink face"}; clip ${corners[plate.clip]}. ${plate.place.map((seal,i)=>corners[i]+": "+labels[seal]).join("; ")}.`;
       content.querySelector("[data-stock-flip]").setAttribute("aria-pressed",String(state.back));
       content.querySelector("[data-stock-pick]").textContent=pick.map(i=>labels[i]).join(" → ");
+      content.querySelector("[data-stock-stamps]").innerHTML=Array.from({length:4},(_,i)=>`<span class="puzzle-stamp-cell">${pick[i]===undefined?"":`<svg viewBox="-14 -14 28 28">${glyph(pick[i],0,0)}</svg>`}</span>`).join("");
       content.querySelector("[data-stock-undo]").disabled=pick.length===0;
     };
     paint();
-    const handle=Popups.open({title:"THE WASHHOUSE CARRIER",bodyEl:content,className:"work-panel",...Game.puzzleGuide({title:"The Washhouse Receipt",hints})});
+    const handle=Popups.open({title:"THE WASHHOUSE CARRIER",bodyEl:content,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title:"The Washhouse Receipt",hints})});
     content.addEventListener("click",e=>{
       const b=e.target.closest("button");
       if(!b||!pending()||!inRoom(wash)||get("jam"))return;
