@@ -131,6 +131,75 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     assert.equal((await state(phone)).rehearsal.value,0);
     await phone.getByRole("button",{name:"Flashlight (F)",exact:true}).tap();
     assert.equal((await state(phone)).rehearsal.flashlight,false);
+    // A real sequence of touchscreen events, never synthetic DOM clicks,
+    // injected input state or a keyboard fallback, to finish at 0 Pardon.
+    phone.setDefaultTimeout(8000);
+    const tap = name => phone.getByRole("button",{name,exact:true}).tap();
+    const waitTouchPhase = wanted => phone.waitForFunction(
+      wanted=>getVaultPreviewState().rehearsal?.phase===wanted,wanted);
+    const pressTouch = async (name,until) => {
+      const control=phone.getByRole("button",{name,exact:true});
+      const rect=await control.boundingBox();
+      assert.ok(rect,"Touch movement control must stay on screen: "+name);
+      const point={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      try {await phone.waitForFunction(until);}
+      finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+    };
+    const swipeTouch = async pixels => {
+      const from={x:pixels>0?56:304,y:220};
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[from]});
+      try {
+        for(let n=1;n<=8;n++)await cdp.send("Input.dispatchTouchEvent",{
+          type:"touchMove",touchPoints:[{x:from.x+pixels*n/8,y:from.y}]});
+      } finally {await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+    };
+    const faceBackTouch=async()=>{
+      for(let attempt=0;attempt<5;attempt++){
+        const actual=(await state(phone)).yaw;
+        const error=Math.atan2(Math.sin(Math.PI-actual),Math.cos(Math.PI-actual));
+        if(Math.abs(error)<.07)return;
+        await swipeTouch(Math.max(-220,Math.min(220,error/.007)));
+      }
+      assert.fail("Touch drags did not face the staff door for closure.");
+    };
+    await tap("Flashlight (F)");
+    await pressTouch("Walk forward",()=>getVaultPreviewState().z>=-1.1);
+    await pressTouch("Strafe left",()=>getVaultPreviewState().x<=-2.52);
+    await pressTouch("Walk forward",()=>getVaultPreviewState().z>=1.04);
+    await tap("Use reticle");
+    await waitTouchPhase("escape");
+    assert.match(await phone.locator("#trap-caption").innerText(),/Check this door/);
+    await tap("Check shadow (Q)");
+    assert.match(await phone.locator("#trap-caption").innerText(),/no floor shadow/);
+    await tap("Knock for echo (R)");
+    assert.match(await phone.locator("#trap-caption").innerText(),/No answering echo/);
+    await tap("Use reticle");
+    await waitTouchPhase("retry");
+    assert.match(await phone.locator("#trap-caption").innerText(),/Deleted Void/);
+
+    await tap("Controls and options");
+    await tap("Start at 0 Pardon");
+    await phone.getByRole("button",{name:"YES",exact:true}).first().tap();
+    await waitTouchPhase("escape");
+    assert.equal((await state(phone)).rehearsal.value,0);
+    await pressTouch("Strafe right",()=>getVaultPreviewState().x>=2.5);
+    await pressTouch("Walk forward",()=>getVaultPreviewState().z>=1.04);
+    await tap("Check shadow (Q)");
+    assert.match(await phone.locator("#trap-caption").innerText(),/casts a long shadow/);
+    await tap("Knock for echo (R)");
+    assert.match(await phone.locator("#trap-caption").innerText(),/returns from a solid passage/);
+    await tap("Use reticle");
+    await waitTouchPhase("retreat");
+    await pressTouch("Walk forward",()=>getVaultPreviewState().z>=4.60);
+    await faceBackTouch();
+    await tap("Use reticle");
+    assert.equal((await state(phone)).rehearsal.closed,true);
+    await pressTouch("Walk backward",()=>getVaultPreviewState().rehearsal.phase==="escaped");
+    assert.match(await phone.locator("#trap-caption").innerText(),/Safe in cover/);
+    assert.equal((await state(phone)).rehearsal.value,20);
+    assert.equal((await state(phone)).error,0);
+    if(process.env.HOUSE17_TRAP_TOUCH_SCREENSHOT) await phone.screenshot({path:process.env.HOUSE17_TRAP_TOUCH_SCREENSHOT});
     await phone.close();
 
     const trap=await browser.newPage({viewport:{width:1000,height:700}});
