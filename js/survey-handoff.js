@@ -101,7 +101,9 @@ const SurveyHandoff = (() => {
           <path d="M819 492h26l12 37h-50Z" fill="#676052" stroke="#27251f" stroke-width="6"/></g>
         ${faults() && !done() ? `<g aria-hidden="true" opacity=".88"><path d="M${[0,1079,1056,1023][faults()]} 398v-89q10-40 28-44 24 5 29 44v89Z" fill="#181919"/>
           <path d="M${[0,1087,1064,1031][faults()]} 332q15-6 38 0" stroke="#94735d" stroke-width="3"/></g>`:""}
+        ${StreetIndex.landingArt()}
       </g><g id="layer-front"></g><g id="hotspots">
+        ${StreetIndex.landingSpots(hs)}
         ${hs("handoff-back",135,252,182,238,"Return to the Night Roster","v_handoff-back")}
         ${done()?hs("handoff-down",945,252,183,241,"Take the unlocked stair to the basement","v_handoff-down"):""}
         ${hs("handoff-rubbing",378,201,135,155,"Read the original wrapper rubbing","v_handoff-rubbing")}
@@ -190,6 +192,7 @@ const SurveyHandoff = (() => {
   }
 
   const actions={
+    ...StreetIndex.landingActions,
     "handoff-back":()=>Rooms.goto("nightroster"),
     "handoff-down":()=>{if(done())Rooms.goto("basement");},
     "handoff-rubbing":()=>{if(!available()||!inRoom())return;put("read");Puzzles.paperPopup("THE ORIGINAL WRAPPER RUBBING",clue());},

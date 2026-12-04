@@ -237,7 +237,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+    return StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -334,6 +334,7 @@ const Game = (() => {
         ${Bedrooms.journal()}
         ${CampaignWing.journal()}
         ${SurveyHandoff.journal()}
+        ${StreetIndex.journal()}
         ${Annex.journal()}
         ${Annex.floorPlan()}
         <div class="note-entries">${notes.length ? "<h3>Recent checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
@@ -965,6 +966,7 @@ const Game = (() => {
       State.setFlag("paintedWitnessRequired");
       State.setFlag("nightRosterRequired");
       State.setFlag("surveyHandoffRequired");
+      State.setFlag("streetIndexEnabled");
       State.setFlag("campaignWingRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");

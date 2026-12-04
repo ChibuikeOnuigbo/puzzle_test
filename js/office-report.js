@@ -476,6 +476,7 @@ const OfficeReport = (() => {
   function reportReceipt() {
     Puzzles.paperPopup("THE LOST ADDRESS", `<p>${account}</p>
       ${NightRoster.done() ? "<p>The relief roster confirms that the clerk had already left. The clock recorded the test as a living signature.</p>" : ""}
+      ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}
       ${CampaignWing.complete() ? "<p>The Ash Annex pressure foil backs up Mara’s account: the machine also erased a real stair after the witness escaped up it.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>

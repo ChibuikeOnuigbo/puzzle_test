@@ -1,6 +1,6 @@
 # HOUSE 17 — Room graph
 
-Standard Visit has 19 playable locations, including the porch. A fresh Full Survey opens four more locations: the Dispatch Cage, The Street Below, the Night Roster alcove, and the Transfer Landing. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
+Standard Visit has 19 playable locations, including the porch. A fresh Full Survey opens five more locations: the Dispatch Cage, The Street Below, the Night Roster alcove, the Transfer Landing, and the Street Index. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
 
 ~~~mermaid
 flowchart LR
@@ -18,6 +18,7 @@ flowchart LR
   Study <--> Roster[The Night Roster]
   Roster <-->|roster and original office line filed| Transfer[The Transfer Landing]
   Transfer <-->|staff stair released| Basement
+  Transfer <-->|open bay after the handoff| Index[The Street Index]
   Upper <--> Attic
   Upper <--> Spare[Spare Bedroom]
   Upper <--> Front[Front Bedroom]
@@ -51,6 +52,7 @@ flowchart LR
 | Study | Upstairs Corridor | The study key comes from the kitchen and opens this door immediately. Its clock pictures and tape open the notebook and establish the knock. |
 | The Night Roster | Open alcove off the Study | The split time card and brass shoe fit the punch. Read the mural as the front, mirror to the back, and collect a relief roster that corroborates the office line. Fresh Full Survey only. |
 | The Transfer Landing | Beyond the Night Roster alcove | Compare the reflected crease and pin dent to recover the unsigned parcel. The lift stair then connects to the basement in both directions. Fresh Full Survey only. |
+| The Street Index | Open bay off the Transfer Landing after the handoff | Optional. Capture the broken panel, ring from the next room, then compare what was restored. A seized press never closes the exit. |
 | Spare Bedroom | Upstairs Corridor | Architectural plans give the shelter clue. During deletion, the seam leads out after the fault passes. Archive routing and the return knock restore the doorway. |
 | Front Bedroom | Front door on the Upstairs Corridor or the altered west door on the Back Landing | One of three architectural prints lies. From a normal visit, the exit returns to the Upstairs Corridor. During a live false-route loop, the return goes to the Back Landing. |
 | West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |
@@ -80,6 +82,6 @@ The optional Ash Annex opens off the Projection Booth after the Return Circuit i
 - The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
 - Entry 17 starts when the inspector chooses to stow the Study page in the satchel. After two transitions with the page stowed, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive’s NOV box. Use the pen or paper to rewrite the entry.
 
-Full Survey retains the original 19 locations and adds three rooms on new saves. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
+Full Survey retains the original 19 locations and adds five rooms on new saves. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
 
 Before the bedroom changes on a new Full Survey, follow the Conservatory demonstration sleeve to the Study rack. The gramophone speed, needle, leader rack, capstan and tape run switch work from the room view.
