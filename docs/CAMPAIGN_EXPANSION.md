@@ -74,6 +74,12 @@ The old text-only plate selection becomes a connected restoration puzzle on new 
 
 Next visual puzzle: put a false access route in a mural with actual brush-layer edits, then make the surviving figures' hand positions show how to turn a six-way clockwork key. Avoid repeating the same cube or raw color sequence.
 
+## The Night Roster: press the reverse of the mural
+
+The open alcove off the Study is a new physical room in fresh Full Survey, not another locked door. The Study shelf and the alcove card rack supply the brass pin shoe and soft time card. Fit the card without trapping its split edge. A staff mural on the wall shows hands pointing to the next station. The punch reads the back of the card, so reflect both the position and the direction of each hand; vertical directions stay unchanged. A manual impression punches and moves the physical carriage. The workbench can keep the two surfaces in view and gives an equivalent cell-by-cell description without hiding a solution in color. Eight layouts vary the shift route. Three failed impressions seize the pins; lifting them restores movement and keeps good punches, even if the player quit and continued.
+
+The receipt establishes that the real clerk had already clocked out before the fifth impression. Read the office line as before, then compare that line against the independent relief roster before using the Witness Desk. The Study key still opens the Study on first use. The clock and rack are original artwork inspired by [the Smithsonian’s punch clock and card rack](https://americanhistory.si.edu/collections/object/nmah_1050454); no museum image or third-party game artwork is used. Standard Visit and older saves retain the office sequence. The chapter timing field is not a first-play duration estimate.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.
@@ -87,7 +93,7 @@ These are six content milestones, not six completed Acts. The 30-minute per Act 
 | V · Custody | Turn the transfer from the office to the street into a playable chain with competing evidence, not an answer repeated across three receipts. | Prove who accepted the wrong copy and where the genuine original was held. |
 | VI · One minute after | Extend the Missing Minute decision into distinct played consequences on the public and sealed routes, keeping the ending choice meaningful rather than adding another lock. | The address survives publicly, survives under seal, or is lost with the master. |
 
-Next playable milestone: let the survey office reconcile the original street route with a clean-looking personnel record. Use the new shortcut and an actual staff duty puzzle rather than another repeated exit lock. Time the completed Act I route with first-time players. Do not treat solved video timings or idle time as progress toward the three-hour target.
+Next playable milestone: show the survey office consequences in a new playable floor route, guided by the roster and an independent paper-signature trail. Avoid another card puzzle or door code. Time the completed Act I route with first-time players. Do not treat solved video timings or idle time as progress toward the three-hour target.
 
 ## Verify the three-hour goal
 

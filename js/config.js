@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
-  "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -24,6 +24,7 @@ const ROOM_CONFIG = {
   conservatory: { ripple: "#a8c9b8", name: "The Conservatory" },
   bathroom: { ripple: "#7fa8b8", name: "The Small Bathroom" },
   gallery:    { ripple: "#9a8f7a", name: "The Back Landing" },
+  nightroster: { ripple: "#b79668", name: "The Night Roster" },
   study:    { ripple: "#c98f6a", name: "The Study" },
   basement: { ripple: "#7fa89a", name: "The Basement" },
   memory:   { ripple: "#d8c9a8", name: "The Splice Room" },
@@ -190,7 +191,8 @@ const HOUSE_GRAPH = {
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
   gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom"],
   bathroom:  ["gallery"],
-  study:     ["landing"],
+  study:     ["landing", "nightroster"],
+  nightroster: ["study"],
   childroom: ["landing"],
   attic:     ["landing"],
   basement:  ["hallway", "memory", "projection", "sluice"],

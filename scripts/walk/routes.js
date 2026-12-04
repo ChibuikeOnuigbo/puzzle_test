@@ -725,6 +725,35 @@ async function cutFrames(page, hit, shot) {
   await room(page, "basement");
 }
 
+async function nightRoster(page, hit, shot = async () => {}) {
+  if (!await page.evaluate(() => NightRoster.pending())) return;
+  if (await page.locator('#scene-holder [data-hs="roster-shoe"]').count()) {
+    await hit(page,"roster-shoe"); await close(page);
+  }
+  await hit(page,"roster-arch"); await room(page,"nightroster");
+  const bench = page.locator("[data-roster-work]");
+  const button = id => bench.locator(`[data-roster-act="${id}"]`).click();
+  await hit(page,"roster-card");
+  const edge = await page.locator("[data-roster-edge]").innerText(); await close(page);
+  await hit(page,"roster-mural"); await close(page);
+  await hit(page,"roster-clock");
+  if (await bench.locator("select").count()) {
+    await bench.locator("select").selectOption(edge);
+    await button("fit");
+  }
+  if (await bench.locator('[data-roster-act="reset"]').count()) await button("reset");
+  await button("overlay"); await shot(page,"walk-night-roster");
+  for (let i=0;i<16&&!await page.evaluate(()=>NightRoster.done());i++) {
+    const current = await bench.locator("[data-roster-position]").innerText();
+    const mirror = "DCBA"["ABCD".indexOf(current[0])]+current[1];
+    const hand = (await bench.locator(`[data-roster-cell="${mirror}"]`).textContent()).match(/hand points (\w+)/)?.[1];
+    assert.ok(hand, "Expected a hand on the opposite face at "+mirror);
+    await button("move-"+["up","left","down","right"].indexOf(hand));
+  }
+  await page.getByRole("dialog",{name:"THE RELIEF ROSTER"}).waitFor(); await close(page);
+  await hit(page,"roster-back"); await room(page,"study");
+}
+
 async function officeReport(page, hit, shot, resume = async () => {}) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   const work = id => page.locator(`[data-report-work="${id}"]`);
@@ -747,6 +776,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   await travel("cback", "landing");
   await travel("gostudy", "study");
   await resume("study");
+  await nightRoster(page,hit,shot);
   await hit(page, "type");
   const carbon = work("carbon");
   const seat = carbon.getByRole("button", { name: "Seat the carbon" });
@@ -992,4 +1022,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { paintedWitness, sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { nightRoster, paintedWitness, sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

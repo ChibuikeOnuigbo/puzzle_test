@@ -237,7 +237,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+    return NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -961,6 +961,7 @@ const Game = (() => {
       State.setFlag("gateNegativeRequired");
       State.setFlag("sluiceEscapeRequired");
       State.setFlag("paintedWitnessRequired");
+      State.setFlag("nightRosterRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");
     }

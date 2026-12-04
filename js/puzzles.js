@@ -2013,6 +2013,8 @@ const RoomActions = {
 
   /* ============ STUDY ============ */
   study: {
+    "roster-arch": NightRoster.enter,
+    "roster-shoe": NightRoster.shoe,
     "intake-tag"() { ReferenceReplay.inspect("study"); },
     sback() { Rooms.goto("landing"); },
     satchel() {

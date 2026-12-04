@@ -38,6 +38,7 @@ async function fixture(browser, { code, mobile = false, savedLetter = false, leg
     State.get().counts.code = code;
     State.get().investigation.encounter = "restored";
     if (legacy) {
+      delete State.get().flags.nightRosterRequired;
       delete State.get().flags.officeReportRequired;
       delete State.get().flags.witnessDeskRequired;
     }
@@ -180,7 +181,7 @@ async function witness(browser, mobile = false) {
   try {
     assert.equal(await page.evaluate(() => State.flag("witnessDeskRequired")), true);
     await page.evaluate(() => {
-      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line"]) State.setFlag(flag);
+      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
       Game.refreshHUD();
     });
     assert.match(await page.locator("#objective-text").innerText(), /Witness Desk/);
@@ -251,7 +252,7 @@ async function earlierReportSave(browser) {
   const { context, page, hit, resume, errors } = await fixture(browser, { code: "3123" });
   try {
     await page.evaluate(() => {
-      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line"]) State.setFlag(flag);
+      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
       delete State.get().flags.witnessDeskRequired;
       State.save();
     });

@@ -141,6 +141,7 @@ const Annex = (() => {
   const actions = {
     dispatchcage: DispatchCage.actions,
     sluice: SluiceEscape.actions,
+    nightroster: NightRoster.actions,
     servicepassage: {
       dining() { travel("diningroom"); },
       linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
@@ -274,6 +275,7 @@ const Annex = (() => {
   const rooms = {
     dispatchcage: DispatchCage.scene,
     sluice: SluiceEscape.scene,
+    nightroster: NightRoster.scene,
     servicepassage(hs) {
       return scene({ wall: "#6d523e", dark: "#30221a", side: "#3a2c23", floor: "#4b362b", light: "#e3b879" },
         `<path d="M135 176H1150M135 254H1150M135 332H1150M135 410H1150M135 488H1150" stroke="#3f3229" stroke-width="3" opacity=".5"/>
@@ -438,6 +440,7 @@ const Annex = (() => {
     };
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     if (SluiceEscape.available()) floors.Basement.push("sluice");
+    if (NightRoster.available()) floors.Upstairs.push("nightroster");
     const current = State.get().room;
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
@@ -452,6 +455,7 @@ const Annex = (() => {
       <summary>Floor plan · ${Object.values(floors).flat().length} locations</summary>
       ${Object.entries(floors).map(([floor, ids]) => `<h4>${floor}</h4><ul>${ids.map(room => {
         const exits = HOUSE_GRAPH[room].filter(exit => {
+          if (exit === "nightroster") return NightRoster.available();
           if (exit === "sluice") return SluiceEscape.available() && (room !== "porch" || SluiceEscape.done());
           if (room === "sluice" && exit === "porch") return SluiceEscape.done();
           if (exit === "dispatchcage") return DispatchCage.available() && (room !== "hallway" || DispatchCage.done());

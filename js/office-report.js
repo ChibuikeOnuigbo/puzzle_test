@@ -26,6 +26,7 @@ const OfficeReport = (() => {
     if (!filed("impression")) return "Read the witness impression clipped to the restored Spare Bedroom plans";
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
+    if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
@@ -51,6 +52,7 @@ const OfficeReport = (() => {
       ${filed("impression") ? `<p>Witness impression · ${readable(edition().beats)}.</p>` : ""}
       ${filed("carbon") ? "<p>The clear Survey guide keeps both columns. The Training guide masks the left address field for the sample stamp.</p>" : ""}
       ${filed("line") ? "<p>The line with the matching impression logged the Training tray patched into File.</p>" : ""}
+      ${NightRoster.done() ? "<p>Relief roster · The original clerk had already clocked out before the fifth impression.</p>" : ""}
       ${filed("witness") ? "<p>Witness Desk receipt · The intact carbon kept 17. Matching desk and street stamps proved which copy left the office.</p>" : ""}
       ${filed("filed") ? `<p>${account}</p>` : ""}
     </section>`;
@@ -309,6 +311,10 @@ const OfficeReport = (() => {
   }
 
   function afterLine() {
+    if (NightRoster.pending()) {
+      Puzzles.paperPopup("THE LINE NEEDS A WITNESS", "<p>The recording names the Training feed but cannot prove a clerk actually approved it. Pull the original relief roster from the punch clock in the open alcove off the Study.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -464,6 +470,7 @@ const OfficeReport = (() => {
 
   function reportReceipt() {
     Puzzles.paperPopup("THE LOST ADDRESS", `<p>${account}</p>
+      ${NightRoster.done() ? "<p>The relief roster confirms that the clerk had already left. The clock recorded the test as a living signature.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}`);
   }

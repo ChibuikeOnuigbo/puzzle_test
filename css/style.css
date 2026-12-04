@@ -1246,3 +1246,12 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .paint-colors { margin-top:.4rem; }
 .paint-colors .btn { display:inline-flex; gap:.3rem; align-items:center; }
 .paint-colors svg { width:22px; height:22px; }
+
+.roster-controls { display:flex; flex-wrap:wrap; gap:.35rem; }
+.roster-controls .btn { min-height:42px; }
+.roster-views { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+.roster-views section:only-child { grid-column:1/-1; }
+.roster-views .work-illustration svg, .roster-mural svg { max-height:212px; }
+.roster-mural .recorder-transcript ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:.35rem .4rem; padding-left:1.1rem; }
+.roster-views > section { min-width:0; }
+@media (max-width:440px) { .roster-views {grid-template-columns:1fr;} .roster-views .work-illustration svg {max-height:160px;} }

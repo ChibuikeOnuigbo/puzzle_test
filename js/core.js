@@ -111,6 +111,7 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
+    if (st.room === "nightroster" && !st.flags["roster-filed"]) return "The Night Roster";
     if (st.flags.returnDelivery) return st.flags.windowCustodyTaken ? "The Window Archive" : "The Second Delivery";
     if ((st.flags.officeReportRequired || st.flags["report-letter"]) &&
         st.investigation.encounter === "restored" && st.flags.annexProof && st.flags.signalReturnComplete &&
