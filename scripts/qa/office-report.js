@@ -182,6 +182,7 @@ async function witness(browser, mobile = false) {
     assert.equal(await page.evaluate(() => State.flag("witnessDeskRequired")), true);
     await page.evaluate(() => {
       for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
+      delete State.get().flags.surveyHandoffRequired; // isolate the existing recorder stage
       Game.refreshHUD();
     });
     assert.match(await page.locator("#objective-text").innerText(), /Witness Desk/);
@@ -253,6 +254,7 @@ async function earlierReportSave(browser) {
   try {
     await page.evaluate(() => {
       for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
+      delete State.get().flags.surveyHandoffRequired; // isolate the existing recorder stage
       delete State.get().flags.witnessDeskRequired;
       State.save();
     });

@@ -1,6 +1,6 @@
 # HOUSE 17 — Room graph
 
-Standard Visit has 19 playable locations, including the porch. A fresh Full Survey opens three more locations: the Dispatch Cage, The Street Below, and the Night Roster alcove. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
+Standard Visit has 19 playable locations, including the porch. A fresh Full Survey opens four more locations: the Dispatch Cage, The Street Below, the Night Roster alcove, and the Transfer Landing. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
 
 ~~~mermaid
 flowchart LR
@@ -16,6 +16,8 @@ flowchart LR
   Upper <--> Back
   Upper <--> Study
   Study <--> Roster[The Night Roster]
+  Roster <-->|roster and original office line filed| Transfer[The Transfer Landing]
+  Transfer <-->|staff stair released| Basement
   Upper <--> Attic
   Upper <--> Spare[Spare Bedroom]
   Upper <--> Front[Front Bedroom]
@@ -48,6 +50,7 @@ flowchart LR
 | Back Landing | Left bend of Upstairs Corridor or Linen Room | Three normal outlets lead to the linen stairs, bathroom and conservatory. The west door is altered until the front-bedroom puzzle is solved. |
 | Study | Upstairs Corridor | The study key comes from the kitchen and opens this door immediately. Its clock pictures and tape open the notebook and establish the knock. |
 | The Night Roster | Open alcove off the Study | The split time card and brass shoe fit the punch. Read the mural as the front, mirror to the back, and collect a relief roster that corroborates the office line. Fresh Full Survey only. |
+| The Transfer Landing | Beyond the Night Roster alcove | Compare the reflected crease and pin dent to recover the unsigned parcel. The lift stair then connects to the basement in both directions. Fresh Full Survey only. |
 | Spare Bedroom | Upstairs Corridor | Architectural plans give the shelter clue. During deletion, the seam leads out after the fault passes. Archive routing and the return knock restore the doorway. |
 | Front Bedroom | Front door on the Upstairs Corridor or the altered west door on the Back Landing | One of three architectural prints lies. From a normal visit, the exit returns to the Upstairs Corridor. During a live false-route loop, the return goes to the Back Landing. |
 | West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |

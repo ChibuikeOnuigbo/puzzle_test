@@ -27,6 +27,7 @@ const OfficeReport = (() => {
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
+    if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
@@ -315,6 +316,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE LINE NEEDS A WITNESS", "<p>The recording names the Training feed but cannot prove a clerk actually approved it. Pull the original relief roster from the punch clock in the open alcove off the Study.</p>");
       return;
     }
+    if (SurveyHandoff.pending()) {
+      Puzzles.paperPopup("THE UNSIGNED PARCEL", "<p>The roster proves the clerk had left, but the office still credits her with the filing. Her original wrapper is at the Transfer Landing beyond the open Night Roster alcove. Check it before trusting the filing line.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -471,6 +476,7 @@ const OfficeReport = (() => {
   function reportReceipt() {
     Puzzles.paperPopup("THE LOST ADDRESS", `<p>${account}</p>
       ${NightRoster.done() ? "<p>The relief roster confirms that the clerk had already left. The clock recorded the test as a living signature.</p>" : ""}
+      ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}
       ${CampaignWing.complete() ? "<p>The Ash Annex pressure foil backs up Mara’s account: the machine also erased a real stair after the witness escaped up it.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}`);

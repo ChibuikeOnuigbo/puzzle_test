@@ -112,6 +112,7 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (st.room === "handoff" && !st.flags["handoff-filed"]) return "The Transfer Landing";
     if (st.room === "nightroster" && !st.flags["roster-filed"]) return "The Night Roster";
     if (st.flags.returnDelivery) return st.flags.windowCustodyTaken ? "The Window Archive" : "The Second Delivery";
     if ((st.flags.officeReportRequired || st.flags["report-letter"]) &&

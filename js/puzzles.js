@@ -2155,6 +2155,7 @@ const RoomActions = {
       if (!GateNegative.evidenceReady()) return;
       if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver");
     },
+    "handoff-lift-return": SurveyHandoff.climb,
     "office-line"() { OfficeReport.deck(); },
     mon5() {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }

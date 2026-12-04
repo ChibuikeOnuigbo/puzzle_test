@@ -43,6 +43,7 @@ async function check(browser,mode,n=0){
       State.setFlag("entered");State.setFlag("act2");State.addItem("studyKey");
       if(mode==="legacy") delete State.get().flags.nightRosterRequired;
       if(mode==="guide"){
+        delete State.get().flags.surveyHandoffRequired; // keep the previous save contract under test
         State.get().investigation.encounter="restored";
         for(const f of ["basementPower","basementUnlocked","annexProof","signalReturnComplete","report-letter","report-impression","report-carbon","report-line"])State.setFlag(f);
       }

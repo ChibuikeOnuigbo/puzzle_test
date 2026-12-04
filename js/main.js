@@ -333,6 +333,7 @@ const Game = (() => {
         ${SkyArchive.journal()}
         ${Bedrooms.journal()}
         ${CampaignWing.journal()}
+        ${SurveyHandoff.journal()}
         ${Annex.journal()}
         ${Annex.floorPlan()}
         <div class="note-entries">${notes.length ? "<h3>Recent checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
@@ -963,6 +964,7 @@ const Game = (() => {
       State.setFlag("sluiceEscapeRequired");
       State.setFlag("paintedWitnessRequired");
       State.setFlag("nightRosterRequired");
+      State.setFlag("surveyHandoffRequired");
       State.setFlag("campaignWingRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");

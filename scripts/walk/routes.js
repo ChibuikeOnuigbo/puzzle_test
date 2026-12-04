@@ -754,6 +754,37 @@ async function nightRoster(page, hit, shot = async () => {}) {
   await hit(page,"roster-back"); await room(page,"study");
 }
 
+async function surveyHandoff(page, hit, shot = async () => {}) {
+  if (!await page.evaluate(() => SurveyHandoff.pending())) return;
+  const travel=async(id,dest)=>{await hit(page,id);await room(page,dest);};
+  await travel("goup","hallway"); await travel("goup","landing"); await travel("gostudy","study");
+  await travel("roster-arch","nightroster"); await travel("handoff-entry","handoff");
+  for (const id of ["handoff-carrier","handoff-tape"]) {
+    if (await page.locator(`#scene-holder [data-hs="${id}"]`).count()) {await hit(page,id);await close(page);}
+  }
+  await hit(page,"handoff-rubbing");
+  await shot(page,"walk-transfer-landing");
+  const expected = (await page.locator("[data-handoff-source]").getAttribute("data-handoff-source"))
+    .split(",").map(n=>2-Number(n)).join(",");
+  await close(page);
+  await hit(page,"handoff-press");
+  const bench=page.locator("[data-handoff-work]");
+  const button=id=>bench.locator(`[data-handoff-act="${id}"]`).click();
+  if(await bench.locator("select").count()){
+    await bench.locator("select").selectOption("wax"); await button("fit");
+  }
+  let found=false;
+  for(let i=0;i<3;i++){
+    await button("slot-"+i);
+    if(await bench.locator("[data-handoff-impression]").getAttribute("data-handoff-impression")!==expected)continue;
+    found=true;await button("send");break;
+  }
+  assert.ok(found,"one face-down parcel matches the reflected rubbing");
+  await page.getByRole("dialog",{name:"THE UNSIGNED HANDOFF"}).waitFor(); await close(page);
+  await travel("handoff-down","basement");
+  await hit(page,"office-line");
+}
+
 async function officeReport(page, hit, shot, resume = async () => {}) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   const work = id => page.locator(`[data-report-work="${id}"]`);
@@ -825,6 +856,11 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   await select(matches[0]);
   await shot(page, "walk-report-recording");
   await log.click();
+  if(await page.evaluate(()=>SurveyHandoff.pending())){
+    await page.getByRole("dialog",{name:"THE UNSIGNED PARCEL"}).waitFor();
+    await close(page);
+    await surveyHandoff(page,hit,shot);
+  }
   if (await work("witness").count()) {
     const board = work("witness");
     const sheet = id => board.locator(`[data-witness-sheet="${id}"]`).click();
@@ -1022,4 +1058,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { nightRoster, paintedWitness, sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { surveyHandoff, nightRoster, paintedWitness, sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

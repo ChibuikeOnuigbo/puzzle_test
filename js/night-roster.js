@@ -120,7 +120,9 @@ const NightRoster = (() => {
           <path d="M630 364v20l17 4" stroke="#4a3c2b" stroke-width="6"/>
           <path d="M630 356v4m0 50v4m-29-30h4m50 0h4m-49-20 4 4m35 35 4 4m0-43-4 4m-35 35-4 4" fill="none" stroke="#514130" stroke-width="2"/>
           <path d="M560 418q38-11 68-8 39 2 72 9M566 432h125" fill="none" stroke="#2a2720" stroke-width="7"/><rect x="695" y="421" width="36" height="12" rx="3" fill="#a48a5f"/></g>
+        ${SurveyHandoff.rosterArt()}
       </g><g id="layer-front"></g><g id="hotspots">
+        ${SurveyHandoff.rosterSpot(hs)}
         ${hs("roster-back",119,167,194,371,"Return to the Study","v_roster-back")}
         ${hs("roster-mural",371,138,434,211,"Inspect the relief workers’ mural","v_roster-mural")}
         ${hs("roster-clock",470,361,329,132,"Work the time punch","v_roster-clock")}
@@ -207,6 +209,6 @@ const NightRoster = (() => {
     Puzzles.paperPopup("THE RELIEF ROSTER","<p>The real clerk clocked out before the fifth impression. Nobody was there to approve the Training feed. The machine logged its own test under a name that had already left.</p><p>Keep this beside Mara’s office recording.</p>");
   }
   const objective=()=>pending()&&here()?"Follow the mirrored relief round at the punch clock":null;
-  const actions={"roster-back":()=>Rooms.goto("study"),"roster-card":()=>part("card"),"roster-mural":inspectMural,"roster-clock":open};
+  const actions={"handoff-entry":()=>SurveyHandoff.enter(),"roster-back":()=>Rooms.goto("study"),"roster-card":()=>part("card"),"roster-mural":inspectMural,"roster-clock":open};
   return { available, pending, done, objective, scene, actions, enter, studyArt, studyHotspots, shoe:()=>part("shoe") };
 })();
