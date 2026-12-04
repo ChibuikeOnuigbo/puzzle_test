@@ -1413,6 +1413,7 @@ const Rooms = (() => {
            one floor above where a conservatory belongs -->
       <g id="v_gcons" ${RoomArt.aperture(166, 316)}>
         <rect x="60" y="150" width="180" height="330" fill="#0d1a22" stroke="#1a130d" stroke-width="7"/>
+        <g data-door-leaf>
         <rect x="74" y="164" width="72" height="302" fill="#1d2e38" stroke="#0c141a" stroke-width="3"/>
         <rect x="154" y="164" width="72" height="302" fill="#1d2e38" stroke="#0c141a" stroke-width="3"/>
         <line x1="110" y1="164" x2="110" y2="466" stroke="#0c141a" stroke-width="2" opacity="0.6"/>
@@ -1428,24 +1429,27 @@ const Rooms = (() => {
           <path d="M100,430 q16,-10 26,-2 M176,420 q-16,-10 -26,-2" stroke="#3f5f40" stroke-width="3" fill="none" stroke-linecap="round"/>
         </g>
         <rect x="74" y="164" width="152" height="302" fill="#9cc3dc" opacity="0.05"/>
+        <rect x="222" y="320" width="7" height="16" rx="2" fill="#8a7148" data-door-mounted="handle"/>
+        ${RoomArt.doorCaption("the conservatory",150,214,{lens:true})}
+        </g>
         <polygon points="60,480 240,480 280,548 30,548" fill="#9cc3dc" opacity="0.05"/>
-        <rect x="222" y="320" width="7" height="16" rx="2" fill="#8a7148"/>
         <path d="M60,150 L240,150" stroke="#2c2117" stroke-width="9"/>
-        <text x="150" y="580" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b5d4a" font-style="italic">the conservatory</text>
       </g>
       <!-- the bathroom door: paint scraped to bare wood at handle height,
            as if somebody held on while they decided whether to go in -->
       <g id="v_gbath" ${RoomArt.aperture(144, 322)}>
         <rect x="980" y="150" width="160" height="330" fill="#241c13"/>
+        <g data-door-leaf>
         <rect x="988" y="158" width="144" height="322" fill="#3a2c1e" stroke="#1c1510" stroke-width="5"/>
         <rect x="1000" y="172" width="120" height="120" fill="#2c211a" stroke="#1c1510" stroke-width="3"/>
         <rect x="1000" y="310" width="120" height="150" fill="#2c211a" stroke="#1c1510" stroke-width="3"/>
-        <circle cx="1010" cy="330" r="6" fill="#8a7148"/>
+        <circle cx="1010" cy="330" r="6" fill="#8a7148" data-door-mounted="handle"/>
         <path d="M996,320 q10,14 4,26 M1002,352 q8,10 2,20" stroke="#5d4a35" stroke-width="3" fill="none" opacity="0.7"/>
+        ${RoomArt.doorCaption("the small bathroom",1060,214,{lens:true})}
+        </g>
         <!-- cold light under the door, and water light moving on the ceiling -->
         <rect x="990" y="475" width="140" height="4" fill="#9cc3dc" opacity="0.22"/>
         <polygon points="988,480 1132,480 1160,520 962,520" fill="#9cc3dc" opacity="0.06"/>
-        <text x="1060" y="580" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b5d4a" font-style="italic">the small bathroom</text>
       </g>
       ${Annex.entranceArt("gallery")}
       <!-- a framed photograph of the house, taken from the path -->
@@ -1972,27 +1976,27 @@ const Rooms = (() => {
         <line x1="960" y1="210" x2="960" y2="360" stroke="#171310" stroke-width="5"/><line x1="900" y1="285" x2="1020" y2="285" stroke="#171310" stroke-width="5"/></g>
       <!-- door -->
       <g id="v_door" ${RoomArt.aperture(154, 294)}>
+        <g data-door-leaf>
         <rect x="560" y="250" width="160" height="300" fill="#33261a" stroke="#1c1510" stroke-width="6"/>
         <rect x="578" y="275" width="52" height="90" fill="#291e14" stroke="#1c1510" stroke-width="3"/>
         <rect x="650" y="275" width="52" height="90" fill="#291e14" stroke="#1c1510" stroke-width="3"/>
         <rect x="578" y="390" width="52" height="120" fill="#291e14" stroke="#1c1510" stroke-width="3"/>
         <rect x="650" y="390" width="52" height="120" fill="#291e14" stroke="#1c1510" stroke-width="3"/>
-        <circle cx="700" cy="410" r="8" fill="#8a7148"/>
-        <rect x="614" y="216" width="52" height="26" rx="3" fill="#463825"/>
-        <g id="v_numplate">
+        <circle cx="700" cy="410" r="8" fill="#8a7148" data-door-mounted="handle"/>
+        <g id="v_numplate" transform="translate(0 46)" data-door-mounted="number">
           <rect x="612" y="212" width="56" height="34" rx="4" fill="#1a1611" stroke="#3a3125" stroke-width="2"/>
           <rect x="615" y="215" width="50" height="28" rx="3" fill="#241f18"/>
           <text x="640" y="238" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="24" letter-spacing="2" fill="#d8b878">17</text>
           <line x1="620" y1="220" x2="660" y2="220" stroke="#e8cc90" stroke-width="1" opacity="0.35"/>
         </g>
-      </g>
-      <!-- note pinned on door -->
-      <g id="v_note">
+        <g id="v_note" data-door-mounted="note">
         <rect x="596" y="300" width="46" height="58" fill="#d8c9a8" transform="rotate(-4 619 329)"/>
         <line x1="602" y1="315" x2="632" y2="313" stroke="#6b5b45" stroke-width="2"/>
         <line x1="602" y1="325" x2="634" y2="323" stroke="#6b5b45" stroke-width="2"/>
         <line x1="602" y1="335" x2="628" y2="333" stroke="#6b5b45" stroke-width="2"/>
-        <circle cx="619" cy="303" r="3" fill="#8a4a3a"/>
+          <circle cx="619" cy="303" r="3" fill="#8a4a3a"/>
+        </g>
+        </g>
       </g>
       <!-- porch light: a cast-iron wall lantern drawn as a strict FRONT
            ELEVATION (camera square-on to the wall, 0 deg): everything is
@@ -2190,7 +2194,7 @@ const Rooms = (() => {
         hs("returngate18", 964, 506, 166, 125, "Read the gate 18 survey tag", "v_returngate18") : ""}
       ${!capture ? StreetCarrier.hotspots(hs) : ""}
       ${hs("plight", 450, 244, 64, 126, "The porch light", "v_plight")}
-      ${hs("plate", 606, 208, 68, 40, "The number plate", "v_door")}
+      ${hs("plate", 606, 253, 68, 42, "The number plate", "v_numplate")}
       ${hs("win", 890, 200, 140, 168, "An upstairs window", "v_win2")}
     </g>
     </svg>`;
@@ -2555,7 +2559,7 @@ const Rooms = (() => {
         ${RoomArt.hinge(525, 125, sashOpen, sashMoving, [-.54, .105], `
           <path d="M0 0h114v170H0Z" fill="#91a9ad" fill-opacity=".08" stroke="#352d24" stroke-width="6"/>
           <path d="M0 85h114" stroke="#30281e" stroke-width="5"/>
-          <path d="M107 99v11" stroke="#998261" stroke-width="3" stroke-linecap="round"/>
+          <path d="M107 99v11" data-door-mounted="handle" stroke="#998261" stroke-width="3" stroke-linecap="round"/>
         `)}
         <path d="M512 302h255v7H512Z" fill="#5f5443" stroke="#342a20" stroke-width="2"/>
       </g>
@@ -2574,7 +2578,14 @@ const Rooms = (() => {
         <rect x="990" y="180" width="170" height="360" rx="8" fill="#8f9691" stroke="#5d635f" stroke-width="4"/>
         <rect x="1004" y="540" width="14" height="9" fill="#5d635f"/><rect x="1132" y="540" width="14" height="9" fill="#5d635f"/>
         <line x1="990" y1="300" x2="1160" y2="300" stroke="#5d635f" stroke-width="4"/>
-        <rect x="1000" y="220" width="8" height="56" rx="4" fill="#5d635f"/>
+        <g data-door-leaf>
+          <rect x="1000" y="220" width="8" height="56" rx="4" fill="#5d635f" data-door-mounted="handle"/>
+          <g id="v_list" data-door-mounted="note">
+            <rect x="1030" y="216" width="66" height="76" fill="#d8c9a8" transform="rotate(3 1063 254)"/>
+            ${[0, 1, 2, 3].map(i => `<line x1="1040" y1="${234 + i * 14}" x2="${1082 - i * 4}" y2="${233 + i * 14}" stroke="#6b5b45" stroke-width="2.4" transform="rotate(3 1063 254)"/>`).join("")}
+            <circle cx="1063" cy="222" r="4" fill="#8a4a3a" transform="rotate(3 1063 254)"/>
+          </g>
+        </g>
         ${fridgeOpen || fridgeMoving ? `
           <rect x="996" y="308" width="158" height="226" fill="#20262a"/>
           <rect x="996" y="308" width="158" height="226" fill="url(#lampglow)" opacity="0.4"/>
@@ -2597,16 +2608,9 @@ const Rooms = (() => {
         ${RoomArt.hinge(1154, 305, fridgeOpen, fridgeMoving, [-.43, -.22], `
           <rect x="-158" width="158" height="230" rx="5" fill="#818b85" stroke="#585f5a" stroke-width="3"/>
           <path d="M-147 9H-9M-147 213H-9" stroke="#a7b1a8" stroke-width="2" opacity=".53"/>
-          ${fridgeOpen
-            ? '<path d="M-145 20H-12V215H-145Z" fill="#585e56" stroke="#969a88" stroke-width="3"/><path d="M-140 103H-17m-123 66h123" stroke="#aeb0a0" stroke-width="9"/>'
-            : '<rect x="-149" y="19" width="8" height="89" rx="4" fill="#555e58"/>'}
+          ${RoomArt.frontFace('<rect x="-149" y="19" width="8" height="89" rx="4" fill="#555e58" data-door-mounted="handle"/>',fridgeOpen,fridgeMoving)}
+          ${RoomArt.frontFace('<path d="M-145 20H-12V215H-145Z" fill="#585e56" stroke="#969a88" stroke-width="3"/><path d="M-140 103H-17m-123 66h123" stroke="#aeb0a0" stroke-width="9"/>',!fridgeOpen,fridgeMoving,"rear")}
         `)}
-      </g>
-      <!-- shopping list on fridge -->
-      <g id="v_list">
-        <rect x="1030" y="216" width="66" height="76" fill="#d8c9a8" transform="rotate(3 1063 254)"/>
-        ${[0, 1, 2, 3].map(i => `<line x1="1040" y1="${234 + i * 14}" x2="${1082 - i * 4}" y2="${233 + i * 14}" stroke="#6b5b45" stroke-width="2.4" transform="rotate(3 1063 254)"/>`).join("")}
-        <circle cx="1063" cy="222" r="4" fill="#8a4a3a" transform="rotate(3 1063 254)"/>
       </g>
       <!-- counter run -->
       <rect x="60" y="430" width="860" height="22" fill="#4a3826"/>
@@ -2965,26 +2969,30 @@ const Rooms = (() => {
         ${[...Array(5)].map((_, i) => `<line x1="${128 + i * 32}" y1="142" x2="${128 + i * 32}" y2="498" stroke="#352c23" stroke-width="12" opacity="0.35"/>`).join("")}
         <rect x="120" y="150" width="150" height="340" fill="none" stroke="#2c241c" stroke-width="2" opacity="0.35" stroke-dasharray="6 10"/>
         <path d="M150,430 q14,-10 24,2" stroke="#a5503c" stroke-width="2" fill="none" opacity="0.2"/>
-        <text x="195" y="640" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="15" fill="#5d5347" font-style="italic">there was a room here</text>
+        <text x="195" y="217" data-roomlabel="1" data-wall-mark="deleted-room" text-anchor="middle" font-family="Georgia" font-size="12" fill="#b9a58a" font-style="italic">there was a room here</text>
       </g>` : `
       <g id="v_cdoor" transform="translate(31 0)" ${RoomArt.aperture(138, 330)}>
         <rect x="120" y="150" width="150" height="340" fill="#3a2c1e" stroke="#1c1510" stroke-width="6"/>
-        <rect x="132" y="162" width="126" height="316" fill="#2c211a"/>
-        <rect x="234" y="162" width="24" height="316" fill="#0f0c09"/>
-        <circle cx="146" cy="330" r="6" fill="#8a7148"/>
-        <path d="M151 430h32v18h-32Zm6 12 7-6 12 6" stroke="#a5503c" stroke-width="3" fill="none" opacity="0.7"/>
-        <text x="195" y="640" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="15" fill="#6b5d4a" font-style="italic">a small room</text>
+        <rect x="132" y="162" width="126" height="316" fill="#0f0c09"/>
+        <g data-door-leaf>
+          <rect x="132" y="162" width="102" height="316" fill="#2c211a"/>
+          <circle cx="146" cy="330" r="6" fill="#8a7148" data-door-mounted="handle"/>
+          <path d="M151 430h32v18h-32Zm6 12 7-6 12 6" stroke="#a5503c" stroke-width="3" fill="none" opacity="0.7" data-door-mounted="mark"/>
+          ${RoomArt.doorCaption("a small room",181,218,{lens:true})}
+        </g>
       </g>`}
       <!-- THE STUDY: a destination, not a menu button -->
       <g id="v_sdoor" ${RoomArt.aperture(130, 340)}>
         <ellipse cx="843" cy="496" rx="80" ry="8" fill="#0d0a08" opacity="0.4"/>
         <rect x="770" y="146" width="146" height="348" fill="#241c13"/>
+        <g data-door-leaf>
         <rect x="778" y="154" width="130" height="340" fill="#3a2c1e" stroke="#1c1510" stroke-width="5"/>
         <rect x="792" y="176" width="102" height="112" fill="#2c211a" stroke="#1c1510" stroke-width="3"/>
         <rect x="792" y="304" width="102" height="150" fill="#2c211a" stroke="#1c1510" stroke-width="3"/>
         <circle cx="794" cy="342" r="7" fill="#8a7148"/>
         ${studyOpen ? "" : `<rect x="784" y="356" width="18" height="22" rx="2" fill="#171310" stroke="#4a3826" stroke-width="2"/><circle cx="793" cy="364" r="3" fill="#0d0a08"/>`}
-        <text x="843" y="640" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="15" fill="#6b5d4a" font-style="italic">the study</text>
+        ${RoomArt.doorCaption("the study",843,211,{lens:true})}
+        </g>
       </g>
       <!-- linen closet -->
       <g id="v_closet" data-prop-state="${closetOpen ? "open" : "closed"}">
@@ -3006,9 +3014,9 @@ const Rooms = (() => {
         ${[1, -1].map(side => RoomArt.hinge(side === 1 ? 951 : 1069, 181, closetOpen, closetMoving, [-.30, side * .11], `
           <rect x="${side === 1 ? 0 : -58}" y="0" width="58" height="306" fill="#51402f" stroke="#261d16" stroke-width="3"/>
           <path d="M${side * 7} 14h${side * 45}v278h${side * -45}Z" fill="#3d3026" stroke="#2c231c" stroke-width="2"/>
-          <circle cx="${side * 47}" cy="160" r="4" fill="#9c8056"/>
+          <circle cx="${side * 47}" cy="160" r="4" fill="#9c8056" data-door-mounted="handle"/>
+          ${side === 1 ? RoomArt.frontFace(RoomArt.doorCaption("closet",29,55,{lens:true}),closetOpen,closetMoving) : ""}
         `)).join("")}
-        <text x="1010" y="640" data-roomlabel="1" text-anchor="middle" font-family="Georgia" font-size="14" fill="#6b5d4a" font-style="italic">closet</text>
       </g>
       <!-- attic hatch in the ceiling with a pull cord -->
       <g id="v_ahatch">
@@ -3779,10 +3787,10 @@ const Rooms = (() => {
           <rect width="124" height="150" rx="4" fill="#4d3b28" stroke="#261e18" stroke-width="3"/>
           <rect x="6" y="7" width="109" height="135" fill="#222f38" stroke="#695841" stroke-width="3"/>
           <path d="M13 104q33-13 96-6M14 111q30-12 95-6M86 13 70 113" stroke="#64828b" fill="none" stroke-width="3" opacity=".37"/>
-          <path d="M102 106l-17-12 9-19-22-17m13 36-19 7-15-10m43-16 15-10m-24 29 6 24-8 14" fill="none" stroke="#b0c0bf" stroke-width="1.4" opacity="${cabinetCracked ? .83 : 0}">
+          <path d="M102 106l-17-12 9-19-22-17m13 36-19 7-15-10m43-16 15-10m-24 29 6 24-8 14" fill="none" stroke="#b0c0bf" stroke-width="1.4" data-door-mounted="crack" opacity="${cabinetCracked ? .83 : 0}">
             ${cabinetCracked && cabinetMoving && cabinetClosed ? '<animate attributeName="opacity" values="0;0;.83; .83" keyTimes="0;.88;.9;1" dur=".41s" fill="freeze"/>' : ""}
           </path>
-          <circle cx="119" cy="88" r="3" fill="#a38a61"/>
+          <circle cx="119" cy="88" r="3" fill="#a38a61" data-door-mounted="handle"/>
         `)}
       </g>
       <!-- towel rail and a grey towel, damp at the hem -->
@@ -3856,9 +3864,9 @@ const Rooms = (() => {
       ${RoomArt.hinge(sash, y + 6, open, leafMoves, [-.62, .095], `
         <path d="M0 0h${mid - sash}v${h - 12}H0Z" fill="#879c9b" fill-opacity=".11" stroke="#42342b" stroke-width="6"/>
         <path d="M0 ${h / 2 - 6}h${mid - sash}" stroke="#3c2f27" stroke-width="5"/>
-        <path d="M${mid - sash - 8} ${h * .56}v12" stroke="#a88d67" stroke-width="3" stroke-linecap="round"/>
+        <path d="M${mid - sash - 8} ${h * .56}v12" data-door-mounted="handle" stroke="#a88d67" stroke-width="3" stroke-linecap="round"/>
+        ${crack ? `<path d="M19 ${h - 27}l23-16 12 8 20-23m-32 15-9-18 6-10m15 36 3 14" data-door-mounted="crack" fill="none" stroke="#b9cfdb" stroke-width="1.6" opacity=".62"/>` : ""}
       `)}
-      ${crack ? `<path d="M${x + 26} ${y + h - 21}l23-16 12 8 20-23m-32 15-9-18 6-10m15 36 3 14" fill="none" stroke="#b9cfdb" stroke-width="1.6" opacity=".62"/>` : ""}
     </g>`;
   }
 

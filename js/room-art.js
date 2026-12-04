@@ -18,23 +18,41 @@ const RoomArt = (() => {
     return `data-door-width="${width}" data-door-height="${height}"`;
   }
 
-  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false } = {}) {
-    const floor = y + height;
-    const center = x + width / 2;
-    const jamb = x + width - 5;
-    return `<g id="v_${id}" ${aperture(width, height)}>
+  function doorCaption(label, x, y, { lens = false, width = 54 } = {}) {
+    return `<g data-door-mounted="label">
+      ${lens ? "" : `<rect x="${x-width/2}" y="${y-13.5}" width="${width}" height="20" rx="2" fill="#29231e" stroke="#a88b65"/>`}
+      <text x="${x}" y="${y}" text-anchor="middle" fill="#d6c2a6" font-size="${lens ? 10.5 : 9}" font-family="system-ui,sans-serif"
+        ${lens ? 'data-roomlabel="1"' : ""}>${label}</text>
+    </g>`;
+  }
+
+  function frontFace(content, open, moving, face = "front") {
+    // Front-mounted writing disappears at edge-on. Never paint it backwards on the rear.
+    return `<g data-door-face="${face}" visibility="${open ? "hidden" : "visible"}">
+      ${moving ? `<animate attributeName="visibility" values="${open ? "visible;hidden;hidden" : "hidden;visible;visible"}"
+        keyTimes="0;.55;1" calcMode="discrete" dur=".41s" fill="freeze"/>` : ""}
+      ${content}
+    </g>`;
+  }
+
+  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false } = {}) {
+    const floor = y + height, hingeId = `v_${id}-opening`;
+    const plate = label ? doorCaption(label,width/2,30.5) : "";
+    return `<g id="v_${id}" ${aperture(width, height)} data-door-pose="${ajar ? "ajar" : "closed"}">
       <path d="M${x - 9} ${floor}V${y - 9}H${x + width + 9}V${floor}Z" fill="#211a16" stroke="#15120f" stroke-width="4"/>
-      <path d="M${x - 5} ${floor - 5}V${y - 5}H${jamb + 10}" fill="none" stroke="#ab8965" stroke-width="2" opacity=".48"/>
-      <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${ajar ? "#171816" : color}"/>
-      ${ajar
-        ? `<path d="M${x + 9} ${floor}l-22 38h${width + 38}l-26 -38Z" fill="#c7a67c" opacity=".15"/>
-           <path d="M${x} ${y}l${width * .24} 23v${height - 28}l-${width * .24} 5Z" fill="${color}"/><path d="M${x + width * .24} ${y + 23}v${height - 28}" stroke="#c0a280" opacity=".34"/>`
-        : `<rect x="${x + 13}" y="${y + 58}" width="${width - 26}" height="${height - 82}" rx="2" fill="#171311" opacity=".24"/>
-           <path d="M${x + 14} ${floor - 25}V${y + 59}h${width - 28}" fill="none" stroke="#211815" stroke-width="2" opacity=".65"/>
-           <path d="M${x + 14} ${floor - 25}h${width - 28}V${y + 59}" fill="none" stroke="#b99c76" stroke-width="1.5" opacity=".32"/>
-           <circle cx="${x + width - 13}" cy="${y + height * .61}" r="5" fill="#d3aa70" stroke="#6b4e35" stroke-width="1.5"/>`}
-      ${label ? `<rect x="${center - 27}" y="${y + 17}" width="54" height="20" rx="2" fill="#29231e" stroke="#a88b65"/>
-        <text x="${center}" y="${y + 30.5}" text-anchor="middle" fill="#d6c2a6" font-size="9" font-family="system-ui,sans-serif">${label}</text>` : ""}
+      <path d="M${x - 5} ${floor - 5}V${y - 5}H${x + width + 5}" fill="none" stroke="#ab8965" stroke-width="2" opacity=".48"/>
+      <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#171816"/>
+      ${ajar ? `<path d="M${x + 9} ${floor}l-22 38h${width + 38}l-26 -38Z" fill="#c7a67c" opacity=".15"/>` : ""}
+      <defs><clipPath id="${hingeId}"><rect x="${x}" y="${y}" width="${width + 1}" height="${height}"/></clipPath></defs>
+      <g clip-path="url(#${hingeId})">
+        ${hinge(x,y,ajar,moving,[.24,.14],`
+          <rect width="${width}" height="${height}" fill="${color}"/>
+          <rect x="13" y="58" width="${width-26}" height="${height-82}" rx="2" fill="#171311" opacity=".24"/>
+          <path d="M14 ${height-25}V59h${width-28}" fill="none" stroke="#211815" stroke-width="2" opacity=".65"/>
+          <path d="M14 ${height-25}h${width-28}V59" fill="none" stroke="#b99c76" stroke-width="1.5" opacity=".32"/>
+          <circle cx="${width-13}" cy="${height*.61}" r="5" fill="#d3aa70" stroke="#6b4e35" stroke-width="1.5" data-door-mounted="handle"/>
+          ${plate}`)}
+      </g>
       <path d="M${x - 6} ${floor}h${width + 12}" stroke="#ac8b63" stroke-width="2.5" opacity=".44"/>
     </g>`;
   }
@@ -46,9 +64,10 @@ const RoomArt = (() => {
   function hinge(x, y, open, moving, swung, content) {
     const lean = Math.atan(swung[1]) * 180 / Math.PI;
     const frames = (a, b, c) => (open ? [a, b, c] : [c, b, a]).join(";");
+    const midpoint = swung[0] < 0 ? .025 : (1 + swung[0]) / 2;
     const animate = (type, values) => moving ? `<animateTransform attributeName="transform" type="${type}" values="${values}" keyTimes="0;.55;1" dur=".41s" fill="freeze"/>` : "";
     return `<g data-door-leaf transform="translate(${x} ${y})">
-      <g transform="scale(${open ? swung[0] : 1} 1)">${animate("scale", frames("1 1", ".025 1", `${swung[0]} 1`))}
+      <g transform="scale(${open ? swung[0] : 1} 1)">${animate("scale", frames("1 1", `${midpoint} 1`, `${swung[0]} 1`))}
         <g transform="skewY(${open ? lean : 0})">${animate("skewY", frames(0, lean * .5, lean))}${content}</g>
       </g>
     </g>`;
@@ -132,5 +151,5 @@ const RoomArt = (() => {
   function consume(id) { return motion.delete(id) && !Settings.get("reducedMotion"); }
   function clearMotion() { motion.clear(); }
 
-  return { doorRatio, layout, aperture, door, doorHit, hinge, bed, garden, trigger, consume, clearMotion };
+  return { doorRatio, layout, aperture, door, doorHit, doorCaption, frontFace, hinge, bed, garden, trigger, consume, clearMotion };
 })();

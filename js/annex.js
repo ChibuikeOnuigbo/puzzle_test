@@ -77,6 +77,7 @@ const Annex = (() => {
       return;
     }
     State.setFlag("annexVaultOpen");
+    RoomArt.trigger("vault-leaf");
     State.setCheckpoint("The selector opened the vault. Load the contact print with four holes and an intact left edge.");
     AudioM.unlock();
     Game.refreshHUD();
@@ -225,8 +226,8 @@ const Annex = (() => {
     }
   }
 
-  function door(id, x, y, width, height, label, color, ajar = false) {
-    return RoomArt.door(id, { x, y, width, height }, { label, color, ajar });
+  function door(id, x, y, width, height, label, color, ajar = false, moving = false) {
+    return RoomArt.door(id, { x, y, width, height }, { label, color, ajar, moving });
   }
 
   function entranceArt(room) {
@@ -234,7 +235,7 @@ const Annex = (() => {
     const leaf = door(entry.id, entry.x, entry.y, entry.width, entry.height,
       { diningroom: "STAFF", gallery: "LINEN", basement: "REELS" }[room], entry.color);
     if (room !== "basement") return leaf;
-    return leaf + `<circle cx="${entry.x + entry.width - 14}" cy="${entry.y + 55}" r="4"
+    return leaf + `<circle data-jamb-fixture="latch-light" cx="${entry.x + entry.width + 6}" cy="${entry.y + 55}" r="4"
       fill="${!State.flag("basementPower") ? "#5c4c3e" : OperatorTrail.pending() ? "#c49c60" : "#b0c089"}" stroke="#23221d" stroke-width="2"/>`;
   }
 
@@ -350,7 +351,7 @@ const Annex = (() => {
           ${frameArt[frames.indexOf(frame)] || '<path d="M34 66h48" stroke="#9a8665"/>'}<text x="57" y="121" fill="#edcf9e" text-anchor="middle" font-size="15">${frame}</text></g>`).join("")}
         ${open ? '<text x="600" y="380" text-anchor="middle" fill="#392c20" font-size="18" font-family="monospace">CONTACT · 4 HOLES · LEFT EDGE INTACT</text>' : ""}`,
         `${door("basement", 151, 164, 130, 343, "STAIRS", "#515d53")}
-          ${door("vault", 960, 150, 165, 358, "VAULT", "#57504d", open)}
+          ${door("vault", 960, 150, 165, 358, "VAULT", "#57504d", open, RoomArt.consume("vault-leaf"))}
           <g id="v_cans">
             <path d="M857 421h91v14H857Z" fill="#5b5544" stroke="#302a24" stroke-width="4"/>
             ${[873, 901, 929].map((x, i) => `<ellipse cx="${x}" cy="${416 - i * 2}" rx="14" ry="8" fill="#5d685e" stroke="#333b34" stroke-width="3"/>`).join("")}

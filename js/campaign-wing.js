@@ -13,10 +13,10 @@ const CampaignWing = (() => {
   function boothArt(){
     if(!available())return "";
     return `<g id="v_wing-hatch" transform="translate(391 0)"><path d="M746 154h91v237h-91Z" fill="#34362e" stroke="#70654f" stroke-width="7"/>
-      <path d="M757 165h68v216h-68Z" fill="${complete()?"#423e2d":"#252e29"}"/>
+      <g data-door-leaf><path d="M757 165h68v216h-68Z" fill="${complete()?"#423e2d":"#252e29"}"/>
       <path d="M757 376h68M766 185h51" stroke="#9a825b" stroke-width="4"/>
       <circle cx="814" cy="287" r="5" fill="#c2a477"/>
-      <text x="792" y="223" fill="#c5b28a" font-size="9" text-anchor="middle" font-family="monospace">${complete()?"STUDY":"ASH ANNEX"}</text></g>`;
+      ${RoomArt.doorCaption(complete()?"STUDY":"ASH ANNEX",792,223,{width:59})}</g></g>`;
   }
   const boothSpots=()=>available()?[["wing-hatch",1128,150,105,247,complete()?"Take the Ash Annex shortcut to the Study":"Enter the Ash Annex – The Deleted Wing"]]:[];
   function studyArt(){
