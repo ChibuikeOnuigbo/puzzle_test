@@ -184,6 +184,67 @@
   box(shutter,brass,-.46,1.02,2.05,.46,1.62,2.08);
   box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
+  const huntGeometry=()=>{
+    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[];
+    const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
+    const face=(list,tex,a,b,h=3.05,base=0,shade=.78)=>quad(list,tex,[a[0],h,a[1]],[b[0],h,b[1]],[b[0],base,b[1]],[a[0],base,a[1]],shade,Math.hypot(a[0]-b[0],a[1]-b[1])/2,2);
+    const dark=texture(8,(x,y)=>rgb(19+(x+y)%3,19,27));
+    const cobalt=texture(16,(x,y)=>rgb(65+noise(x,y),98+noise(x,y),125+noise(x,y)));
+    const verdigris=texture(16,(x,y)=>rgb(69+noise(x,y),113+noise(x,y),85+noise(x,y)));
+    surface(hub,floor,-3,-4,3,4,0,.84);
+    surface(hub,mural,-3,-4,3,4,3.05,.43);
+    face(hub,mural,[-3,-4],[3,-4]);
+    for(const side of [-1,1]){
+      const x=3*side, tex=side>0?cobalt:verdigris, wing=side>0?east:west, seal=side>0?shutEast:shutWest;
+      face(hub,mural,[x,-4],[x,-.89]);face(hub,mural,[x,.89],[x,4]);face(hub,mural,[x,-.89],[x,.89],3.05,2.33);
+      box(hub,tex,x-.08,0,-.99,x+.08,2.48,-.86);box(hub,tex,x-.08,0,.86,x+.08,2.48,.99);
+      box(hub,tex,x-.08,2.31,-.99,x+.08,2.48,.99);
+      face(seal,dark,[x,-.86],[x,.86],2.34,0,.54);
+      // The sealed portal replaces floor and destination geometry; no drawn passage remains beyond it.
+      const end=side*8.85, lo=Math.min(x,end),hi=Math.max(x,end);
+      surface(wing,floor,lo,-2.47,hi,2.47,0,.70);
+      surface(wing,mural,lo,-2.47,hi,2.47,3.05,.41);
+      face(wing,mural,[x,-2.47],[end,-2.47]);face(wing,mural,[end,-2.47],[end,2.47]);
+      face(wing,mural,[end,2.47],[x,2.47]);face(wing,tex,[x,-2.47],[x,-.89]);
+      face(wing,tex,[x,.89],[x,2.47]);
+      box(wing,tex,Math.min(end,x+side*.65),.02,-2.43,Math.max(end,x+side*.65),.39,-2.31);
+      box(wing,tex,Math.min(end,x+side*.65),1.85,2.39,Math.max(end,x+side*.65),2.05,2.44);
+      box(wing,brass,side*5.42-.27,2.54,.55,side*5.42+.27,2.68,.84);
+      box(hub,tex,side*2.53-.19,1.12,1.14,side*2.53+.19,1.6,1.34);
+      box(hub,brass,side*2.53-.11,1.3,1.09,side*2.53+.11,1.42,1.15);
+    }
+    face(hub,mural,[-3,4],[-.8,4]);face(hub,mural,[.8,4],[3,4]);face(hub,mural,[-.8,4],[.8,4],3.05,2.35);
+    face(closed,metal,[-.8,4],[.8,4],2.35,0,.82);
+    surface(stair,floor,-.8,4,.8,6.1,0,.9);
+    face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,brass,[-.8,6.14],[.8,6.14],2.35);
+    // Shallow furnishing volumes never occlude a guarded edge.
+    box(hub,metal,.98,.2,-2.85,2.05,.79,-2.57);
+    box(hub,brass,1.66,.75,-2.65,2.01,1.6,-2.47);
+    box(hub,metal,1.74,1.14,-2.58,2.01,1.39,-2.4);
+    box(hub,floor,-2.7,0,-3.87,-2.5,2.33,-2.34);
+    box(hub,metal,-2.53,.72,-2.49,-1.23,2.4,-2.29);
+    box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
+    // The screen is slatted. Hidden players see silhouettes pass the gaps.
+    for(let i=0;i<5;i++) box(hub,metal,-2.49+i*.21,.95,-2.31,-2.44+i*.21,2.31,-2.22);
+    box(hub,floor,-.54,0,2.1,.54,1.04,2.43);
+    box(hub,brass,-.52,.98,2.04,.53,1.74,2.19);
+    for(const [surface,whole] of [[openPicture,false],[wholePicture,true]]) {
+      const illustration=texture(32,(x,y)=>{
+        const n=noise(x,y), joint=x<15&&x>3&&y>=19&&y<=27;
+        if(joint&&!whole)return rgb(37+n,32+n,27+n);
+        const pine=(y>=4&&y<=11&&Math.abs(x-19)<(y-2)*.58)||(y>=10&&y<=17&&Math.abs(x-19)<(y-8)*1.05);
+        if(pine||x>=18&&x<=20&&y>16&&y<=23)return rgb(148+n,159+n,116+n);
+        if(Math.abs(y-(x<15?22:22-(x-15)*.48))<1.1)return rgb(211+n,170+n,97+n);
+        return rgb(53+n,73+n,65+n);
+      },false);
+      quad(surface,illustration,[-.43,1.66,2.019],[.43,1.66,2.019],[.43,1.13,2.019],[-.43,1.13,2.019],1.13);
+    }
+    box(hub,floor,-.39,.55,-1.73,.42,.69,-1.50);
+    box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
+    box(west,floor,-6.85,.51,-1.68,-5.83,.78,-1.31);
+    box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
+    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture};
+  };
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
   const keys=new Set();
@@ -208,6 +269,62 @@
     }
     knock(0,kind==="slam"?88:160,.1);
     if(kind==="echo"||kind==="slam")knock(.27,104,.065);
+  }
+  const huntMode=trapTime.has("hunt");
+  const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
+  const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
+  let hunt=null, world=null, turn=0;
+  const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
+  function paintHunt(){
+    if(!hunt)return;
+    huntTools.hidden=!hunt.solution||hunt.won;
+    puzzle.hidden=!hunt.panel;
+    document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    const lost=hunt.deleted? (hunt.deleted==="east"?"Archive":"Workshop")+" gone · "+Math.ceil(hunt.remaining)+"s":"Both wings present";
+    const atBell=hunt.lure&&hunt.room(hunt.enemy.x,hunt.enemy.z)===hunt.lure.room;
+    const danger=hunt.won?"Escaped":hunt.hidden?"Hidden":hunt.enemy.mode==="suspended"?"Creature trapped":hunt.enemy.mode==="pursuing"?"Pursued":
+      hunt.enemy.mode==="checking bell"?(atBell?"Creature inside the "+(hunt.lure.room==="east"?"Archive":"Workshop"):"Following the bell"):"";
+    const label=danger ? lost+" · "+danger : lost;
+    if(huntBar.textContent!==label)huntBar.textContent=label;
+  }
+  function huntTask(id){
+    wakeAudio();
+    hunt.act(id);
+    paintHunt();
+    if(hunt.panel) document.getElementById("hunt-turn").focus({preventScroll:true});
+    else canvas.focus({preventScroll:true});
+  }
+  if(huntMode){
+    hunt=new DeletedWing({cue,paint:paintHunt});
+    Object.assign(player,hunt.p);hunt.p=player;world=huntGeometry();
+    document.title="House 17 · The Deleted Wing";
+    document.getElementById("help-title").textContent="Deleted Wing controls";
+    document.getElementById("vault-help").hidden=true;
+    document.getElementById("viewport").classList.add("hunt-view");
+    if(navigator.maxTouchPoints>0)document.getElementById("viewport").classList.add("hunt-touch");
+    canvas.setAttribute("aria-label","The Deleted Wing. WASD to walk, arrows to look, E to use, H to hide and R to restore.");
+    for(const id of ["start-trap","start-zero"])ids[id].hidden=true;
+    for(const id of ["hunt-hide","hunt-return","hunt-help"])document.getElementById(id).hidden=false;
+    const link=document.getElementById("hunt-link");
+    link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
+    huntUI.hidden=false;
+    for(const el of document.querySelectorAll("[data-hunt]"))el.addEventListener("click",()=>huntTask(el.dataset.hunt));
+    document.getElementById("hunt-hide").addEventListener("click",()=>huntTask("hide"));
+    document.getElementById("hunt-return").addEventListener("click",()=>huntTask("restore"));
+    const updatePiece=()=>{
+      // The art is authored in the matching orientation, shown initially one quarter-turn away.
+      document.getElementById("hunt-fragment").setAttribute("transform",`rotate(${((turn+1)%4)*90} 54 105)`);
+      document.getElementById("hunt-orientation").textContent="Piece orientation: "+["notch upper left","notch upper right","notch lower right","notch lower left"][turn];
+    };
+    document.getElementById("hunt-turn").addEventListener("click",()=>{turn=(turn+1)%4;updatePiece();});
+    document.getElementById("hunt-fit").addEventListener("click",()=>{
+      if(hunt.fit(turn)){paintHunt();canvas.focus({preventScroll:true});}
+      else document.getElementById("hunt-puzzle-feedback").textContent="The branch or the square notch does not line up.";
+    });
+    document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
+    updatePiece();
+    cue("Find the torn picture at the entry and its frame in the green Workshop.","none");
+    paintHunt();
   }
   function startTrap(zero){
     try {audio ||= new (window.AudioContext || window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}
@@ -263,7 +380,7 @@
   const inRoom=(x,z)=>Math.abs(x)<3.8 && Math.abs(z)<3.8 &&
     !rectangles.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
   const lane=x=>x>2.04&&x<3.00;
-  const walkable=(x,z)=>inRoom(x,z)||(
+  const walkable=(x,z)=>hunt ? hunt.walkable(x,z) : inRoom(x,z)||(
     rehearsal?.phase==="retreat" && lane(x) && z>=3.75 && z<6.27 && (!rehearsal.closed||z>4.14));
   function lineClear(a,b){
     if(rehearsal?.closed && (a.z<4.05)!==(b.z<4.05))return false;
@@ -290,6 +407,20 @@
     const ndy=clientY===undefined?0:1-2*(clientY-bounds.top)/bounds.height;
     const [right,up,forward]=axes(),[fx,fy]=lens();
     const ray=forward.map((v,i)=>v+right[i]*ndx/fx+up[i]*ndy/fy);
+    if(hunt){
+      if(hunt.hidden){huntTask("hide");return;}
+      const origin={x:player.x,y:player.y,z:player.z};
+      const length=Math.hypot(...ray);
+      const dir=ray.map(v=>v/length);
+      const targets=hunt.targets().flatMap(p=>{
+        const dx=p.x-origin.x,dy=p.y-origin.y,dz=p.z-origin.z;
+        const d=dx*dir[0]+dy*dir[1]+dz*dir[2];
+        const perpendicular=Math.hypot(dx-d*dir[0],dy-d*dir[1],dz-d*dir[2]);
+        return d>.07&&d<2.2&&perpendicular<p.r&&hunt.clear(origin,p)?[{p,d}]:[];
+      }).sort((a,b)=>a.d-b.d);
+      if(targets.length){huntTask(targets[0].p.id);return;}
+      cue("Move closer and point at a fixture. H hides beside the screened alcove.","none");return;
+    }
     if(rehearsal){
       const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
       const row=t>=0&&t*Math.hypot(...ray)<3.35&&y>=.2&&y<=2.35&&Object.keys(doors).find(name=>Math.abs(x-doors[name].x)<.67);
@@ -324,6 +455,7 @@
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
     if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
+    if(!event.repeat&&hunt&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
     if(!event.repeat&&["f","q","r"].includes(key)&&rehearsal){
       event.preventDefault();aim(null);
       if(key==="f"){rehearsal.flashlightToggle();trapUI();}
@@ -367,14 +499,17 @@
 
   let last=performance.now();
   function paint(now){
-    const dt=help.open ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+    const dt=help.open||document.hidden ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     rotate((Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft")))*dt*1.82,
       (Number(keys.has("ArrowUp"))-Number(keys.has("ArrowDown")))*dt*1.32);
     const f=Number(keys.has("w"))-Number(keys.has("s")),r=Number(keys.has("d"))-Number(keys.has("a"));
     const mag=Math.hypot(f,r)||1,dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*2.35*dt/mag,
       dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*2.35*dt/mag;
-    if(walkable(player.x+dx,player.z))player.x+=dx;
-    if(walkable(player.x,player.z+dz))player.z+=dz;
+    if(!hunt?.hidden&&!hunt?.panel&&!hunt?.won) {
+      if(walkable(player.x+dx,player.z))player.x+=dx;
+      if(walkable(player.x,player.z+dz))player.z+=dz;
+    }
+    if(hunt){hunt.step(dt);paintHunt();}
     setFrameSize();
     const [right,up,forward]=axes();
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
@@ -383,23 +518,33 @@
         hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
       trapUI();
     }
-    gl.uniform1f(uniforms.Flash,rehearsal?.flashlight?1:0);
+    gl.uniform1f(uniforms.Flash,hunt ? .42 : rehearsal?.flashlight?1:0);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
     gl.uniform2fv(uniforms.Focal,lens());
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    room.forEach(([shape,img])=>draw(shape,img));
-    if(!player.opened)shutter.forEach(([shape,img])=>draw(shape,img));
-    for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
-      for(const [shape,img] of layer)draw(shape,img);
+    if(hunt) {
+      const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
+        hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
+        ...(!hunt.parts.has("print")?[world.print]:[])];
+      for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
+    }else{
+      room.forEach(([shape,img])=>draw(shape,img));
+      if(!player.opened)shutter.forEach(([shape,img])=>draw(shape,img));
+      for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
+        for(const [shape,img] of layer)draw(shape,img);
+      }
     }
-    const seen=rehearsal?.lastDoll?.position??doll;
+    const seen=hunt?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
     const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
     const heading=((Math.round(theta/(Math.PI/4))%8)+8)%8;
     doll.lastHeading=heading;
     const hx=Math.cos(theta)*.42,hz=Math.sin(theta)*.42;
-    draw(vertices([seen.x-hx,1.77,seen.z-hz],[seen.x+hx,1.77,seen.z+hz],
-      [seen.x+hx,.427,seen.z+hz],[seen.x-hx,.427,seen.z-hz],.98),dollFace[heading]);
+    if(!hunt || (!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
+      const top=hunt ? 1.90 : 1.77, bottom=hunt ? .02 : .427;
+      draw(vertices([seen.x-hx,top,seen.z-hz],[seen.x+hx,top,seen.z+hz],
+        [seen.x+hx,bottom,seen.z+hz],[seen.x-hx,bottom,seen.z-hz],.98),dollFace[heading]);
+    }
     frame++;
     window.requestAnimationFrame(paint);
   }
@@ -408,6 +553,19 @@
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
+    if(hunt) {
+      window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
+        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+      window.aimDeletedWingForTest=(id)=>{
+        if(id==="forward"){player.yaw=0;player.pitch=0;return true;}
+        const p=hunt.targets().find(t=>t.id===id);
+        if(!p)return false;
+        player.yaw=Math.atan2(p.x-player.x,p.z-player.z);
+        player.pitch=Math.atan2(p.y-player.y,Math.hypot(p.x-player.x,p.z-player.z));
+        return true;
+      };
+    }
     window.advanceVaultRehearsalForTest=dt=>rehearsal.advance(dt,{player,forward:{x:0,y:0,z:1},up:{x:0,y:1,z:0},
       aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand:inRoom});
   }

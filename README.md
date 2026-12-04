@@ -78,3 +78,13 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/demo-records.js
 [Room graph](docs/ROOM_GRAPH.md) · [Art and research sources](docs/ASSET_SOURCES.md) · [Room audit](docs/REWORK_AUDIT.md) · [Test plan](docs/TEST_PLAN.md)
 
 Run `npm run research:games` to find public game references and save licensed downloads. [Game research guide](research/README.md)
+
+### The Deleted Wing (standalone 3D rehearsal)
+
+Start the local server, then open `/src/preview/?hunt=1`. The main campaign and the original Vault rehearsal are unchanged. For an offline single file, run `node scripts/gen/deleted-wing-standalone.js House-17-The-Deleted-Wing.html` and open the resulting HTML in a WebGL browser.
+
+WASD or the touch pad moves. Arrow keys or drag turn the camera. Aim and click or press E to take a prop or work a fixture. H (or the screen icon) hides you beside the screened alcove. The creature searches through adjacent rooms; the picture viewer does not pause it. Only the Help panel pauses the hunt.
+
+Take the torn image from the entry and the pin frame from the green Workshop. Match the tree branch and notch in the picture viewer to get the room-exchange tool. Ring a present room, wait until the creature enters it, and delete that room from the hub. Swapping restores the previously deleted room, including anything trapped there. A deleted room returns automatically after 24 seconds of active time, or immediately if you work the return winch in the hub with R. The House protects the occupied doorway, the Workshop until its critical frame is found, and the exit stair. Captures restart you at the entry without taking away the clues or tool.
+
+`node scripts/qa/deleted-wing-model.js` checks seeded graph operations. Run `HOUSE17_CHROMIUM=/path/to/chromium node scripts/qa/deleted-wing.js` with the local server for browser playback checks. This is a separately playable rehearsal, not a three-hour campaign claim. The environment-first clues draw on [Cyan’s Riven](https://cyan.com/games/riven/) and the use of fragments on [Frictional Games’ design notes](https://frictionalgames.com/2010-03-storytelling-through-fragments-and-situations/). The room textures, picture and creature were generated for House 17.
