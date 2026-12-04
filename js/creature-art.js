@@ -42,26 +42,42 @@ const CreatureArt = (() => {
   }
 
   function wraith(shape, phase, lunge, strike) {
-    const drift = Math.sin(phase) * 7;
-    const rise = Math.cos(phase * 1.3) * 3;
+    // Two out-of-phase folds keep the ill-fitting coat from moving like one flat sheet.
+    const drift = Math.sin(phase) * 5;
+    const lag = Math.sin(phase - 1.1) * 4;
+    const rise = Math.cos(phase * 1.3) * 2;
     const reach = lunge * 15;
-    shape("#192428", [[-11,-88+rise],[-22,-64],[-22-drift*.3,-20],[-34-drift,2],[-11+drift,-12],
-      [-6+drift,2],[9+drift,-12],[15+drift,6],[27+drift,-11],[17,-42],[23,-66],[12,-91+rise]]);
-    shape("#3e5253", [[-17,-76],[-32-reach,-63],[-43-reach,-40],[-43-reach-drift,-21],[-36-reach,-34],
-      [-27-reach,-42],[-19,-54],[-10,-72]]);
-    shape("#293a3e", [[15,-78],[31+reach,-62],[43+reach,-41],[48+reach+drift,-43],[43+reach,-54],
-      [37+reach,-69],[22,-87]]);
+    const head = (color, points) => shape(color, points.map(([x, y]) => [x + lag * .35, y + rise]));
+
+    // Torn outer coat and its long, uneven contact edge.
+    shape("#192428", [[-13,-92],[-33,-68],[-22,-51],[-28+lag,-25],[-35+lag,-4],
+      [-19+drift,-15],[-23+drift,4],[-7+drift,-6],[1+lag,5],[12+lag,-9],
+      [27+lag,2],[21+drift,-25],[13,-47],[24,-77],[11,-95]]);
+    shape("#405251", [[-24,-74],[-40-reach,-61],[-48-reach,-42],[-51-reach+lag,-32],
+      [-46-reach+lag,-34],[-43-reach,-25],[-41-reach,-39],[-28-reach,-48],[-18,-59],[-10,-77]]);
+    shape("#2c3a3d", [[16,-84],[33+reach,-74],[41+reach,-58],[49+reach+drift,-46],
+      [46+reach+drift,-38],[44+reach,-45],[38+reach,-43],[33+reach,-56],[18,-62],[10,-72]]);
+
     if (strike) {
-      shape("#ad8266", [[-14,-74],[-29-reach,-64],[-42-reach,-40],[-38-reach,-42],[-25-reach,-59],[-11,-72]]);
-      shape("#ad8266", [[15,-76],[29+reach,-62],[43+reach,-43],[40+reach,-50],[28+reach,-67],[19,-83]]);
+      shape("#bc8261", [[-21,-75],[-39-reach,-63],[-51-reach,-43],[-43-reach,-41],
+        [-34-reach,-55],[-17,-63],[-10,-73]]);
+      shape("#bc8261", [[15,-81],[32+reach,-75],[44+reach,-58],[49+reach,-47],
+        [42+reach,-44],[34+reach,-59],[19,-67],[11,-75]]);
     }
-    shape("#6c7770", [[-15,-72],[-11,-52],[-14+drift,-22],[-5+drift,-36],[-6,-54],[1,-76]]);
-    shape("#4c5b58", [[7,-72],[11,-61],[8,-43],[19+drift,-15],[9+drift,-38],[17,-62],[12,-80]]);
-    shape("#4b5f5e", [[-15,-91+rise],[-10,-109+rise],[1,-117+rise],[13,-109+rise],[19,-94+rise],
-      [10,-79],[-3,-76],[-17,-86]]);
-    shape("#131d20", [[-10,-94+rise],[-2,-104+rise],[9,-104+rise],[14,-95+rise],[7,-83],[-4,-80],[-11,-87]]);
-    shape(strike ? "#ffcba7" : "#c7b6a1", [[-8,-93+rise],[0,-96+rise],[9,-99+rise],[7,-94+rise],[0,-91+rise],[-6,-88+rise]]);
-    shape("#af856d", [[-9,-52],[3,-65],[6,-52],[-1,-46]]);
+    shape("#64716a", [[-16,-72],[-5,-64],[-12+lag,-43],[-10+drift,-31],
+      [-22+drift,-12],[-18+lag,-35],[-23,-55]]);
+    shape("#485854", [[2,-76],[15,-67],[9,-54],[16+lag,-37],[14+lag,-17],
+      [7+lag,-27],[8,-41],[1,-56]]);
+    shape("#796754", [[-6,-62],[4,-60],[10,-53],[3,-55],[-3,-49],[-1,-56]]);
+
+    // A broken, leaning hood rather than a round mask. Its single split reads
+    // at distance without taking the warm attack cue's color or width.
+    head("#506361", [[-22,-101],[-13,-115],[-2,-122],[3,-116],[14,-114],
+      [26,-98],[19,-86],[11,-87],[3,-76],[-5,-85],[-17,-82],[-15,-92]]);
+    head("#151f22", [[-15,-101],[-7,-111],[4,-108],[18,-101],[14,-95],[15,-88],
+      [6,-92],[4,-83],[-6,-90],[-11,-85],[-9,-96]]);
+    head(strike ? "#ffcba7" : "#b4bfac", [[10,-104],[5,-98],[8,-96],[1,-92],[2,-88],
+      [-4,-84],[-2,-91],[3,-95],[0,-98],[5,-104]]);
   }
 
   function parts(kind, { phase = 0, hit = 0, down = 0, lunge = 0, strike = false } = {}) {
