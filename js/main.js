@@ -494,15 +494,15 @@ const Game = (() => {
     const el = document.createElement("div");
 
     const slider = (key, label) => `
-      <div class="set-row"><label>${label}</label>
-      <input type="range" min="0" max="1" step="0.05" value="${Settings.get(key)}" data-set="${key}"></div>`;
+      <div class="set-row"><label for="setting-${key}">${label}</label>
+      <input id="setting-${key}" type="range" min="0" max="1" step="0.05" value="${Settings.get(key)}" data-set="${key}"></div>`;
     const tog = (key, label, sub) => `
       <div class="set-row"><label>${label}${sub ? `<span class="sub">${sub}</span>` : ""}</label>
-      <button class="toggle ${Settings.get(key) ? "on" : ""}" data-tog="${key}" aria-label="${label}"></button></div>`;
+      <button type="button" class="toggle ${Settings.get(key) ? "on" : ""}" data-tog="${key}" aria-label="${label}" aria-pressed="${!!Settings.get(key)}"></button></div>`;
     const seg = (key, options) => `
       <div class="set-row"><label>Graphics quality</label>
-        <div class="seg" data-seg="${key}">
-          ${options.map(o => `<button class="seg-btn ${Settings.get(key) === o.v ? "on" : ""}" data-val="${o.v}">${o.label}</button>`).join("")}
+        <div class="seg" data-seg="${key}" role="group" aria-label="Graphics quality">
+          ${options.map(o => `<button class="seg-btn ${Settings.get(key) === o.v ? "on" : ""}" data-val="${o.v}" aria-pressed="${Settings.get(key) === o.v}">${o.label}</button>`).join("")}
         </div></div>`;
     const section = (label) => `<div class="set-section">${label}</div>`;
 
@@ -522,7 +522,7 @@ const Game = (() => {
           ${CONTROL_ACTIONS.map(a => `
             <div class="set-row key-row" data-action="${a.id}">
               <label>${a.name}</label>
-              <button class="btn small keybind" data-action="${a.id}"><span class="keycap">${Controls.label(Controls.get(a.id))}</span></button>
+              <button class="btn small keybind" data-action="${a.id}"><span class="keycap"></span></button>
             </div>`).join("")}
           <div class="set-row"><label>Restore default keys</label><button class="btn small" id="resetkeys">Reset</button></div>
           <p class="small-note">Pick an action and press its new key. Escape cancels. Number keys 1–6 select quick slots.</p>
@@ -541,14 +541,14 @@ const Game = (() => {
         <!-- MOTION -->
         <div class="spage">
           ${section("Accessibility")}
-          ${tog("reducedMotion", "Reduced motion", "stills the night: branches, birds, mist, the moon")}
+          ${tog("reducedMotion", "Reduced motion", "stills the opening and simplifies room effects")}
           <div class="set-row"><label>Customize animations<span class="sub">switch individual ambient motions on or off</span></label>
             <button class="btn small" id="animcustom">Customize…</button></div>
           <div class="set-row"><label>Text size</label>
             <div style="display:flex;gap:8px">
-              <button class="btn small" data-tx="0.9">A</button>
-              <button class="btn small" data-tx="1" style="font-size:16px">A</button>
-              <button class="btn small" data-tx="1.15" style="font-size:18px">A</button>
+              <button class="btn small" data-tx="0.9" aria-label="Small text">A</button>
+              <button class="btn small" data-tx="1" aria-label="Default text" style="font-size:16px">A</button>
+              <button class="btn small" data-tx="1.15" aria-label="Large text" style="font-size:18px">A</button>
             </div></div>
           <p class="small-note">Reduced motion simplifies room effects. Puzzle controls and clues still work.</p>
         </div>
@@ -564,15 +564,20 @@ const Game = (() => {
       </div>
       <div class="spager">
         <button class="btn small" id="sprev">&larr; Back</button>
-        <button class="btn small" id="spinfo" title="About this section">?</button>
+        <div><button class="btn small" id="spinfo" title="About this section">?</button><span class="settings-page-index" aria-live="polite"></span></div>
         <button class="btn small" id="snext">Next &rarr;</button>
       </div>`;
 
     const paint = () => {
+      const prior = document.activeElement;
       el.querySelectorAll(".spage").forEach((p, i) => p.classList.toggle("active", i === page));
       el.querySelector("#sprev").disabled = page === 0;
       el.querySelector("#snext").disabled = page === SETTINGS_PAGES.length - 1;
       handle.panel.querySelector(".popup-head h2").textContent = "SETTINGS \u00b7 " + SETTINGS_PAGES[page].title;
+      const info = el.querySelector("#spinfo");
+      info.setAttribute("aria-label", "About " + SETTINGS_PAGES[page].title.toLowerCase());
+      el.querySelector(".settings-page-index").textContent = (page + 1) + " / " + SETTINGS_PAGES.length;
+      if (prior?.disabled && el.contains(prior)) info.focus({preventScroll:true});
     };
     let handle;
     el.querySelector("#sprev").addEventListener("click", () => { page = Math.max(0, page - 1); paint(); });
@@ -592,6 +597,7 @@ const Game = (() => {
       const k = t.dataset.tog;
       Settings.set(k, !Settings.get(k));
       t.classList.toggle("on", Settings.get(k));
+      t.setAttribute("aria-pressed", String(!!Settings.get(k)));
       if (k === "fog") {
         if (typeof Fog !== "undefined") Fog.setEnabled(Settings.get("fog"));
         if (playing) Rooms.render();
@@ -609,12 +615,20 @@ const Game = (() => {
       Settings.set(key, b.dataset.val);
       document.body.classList.toggle("q-medium", b.dataset.val === "medium");
       document.body.classList.toggle("q-low", b.dataset.val === "low");
-      segEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      segEl.querySelectorAll("button").forEach(x => {
+        x.classList.toggle("on", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
       if (playing) Rooms.render();
     })));
-    el.querySelectorAll("button[data-tx]").forEach(b => b.addEventListener("click", () => {
-      Settings.set("textSize", parseFloat(b.dataset.tx));
+    const textButtons = [...el.querySelectorAll("button[data-tx]")];
+    const paintTextSize = () => textButtons.forEach(b =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.tx) === Settings.get("textSize"))));
+    textButtons.forEach(b => b.addEventListener("click", () => {
+      Settings.set("textSize", Number(b.dataset.tx));
+      paintTextSize();
     }));
+    paintTextSize();
     el.querySelector("#wipe").addEventListener("click", () => {
       Popups.open({
         title: "ERASE EVERYTHING?",
@@ -629,7 +643,10 @@ const Game = (() => {
     /* controls page: rebind any action to any key */
     const repaintKeys = () => {
       el.querySelectorAll(".keybind").forEach(b => {
-        b.querySelector(".keycap").textContent = Controls.label(Controls.get(b.dataset.action));
+        const label = Controls.label(Controls.get(b.dataset.action));
+        b.querySelector(".keycap").textContent = label;
+        const name = CONTROL_ACTIONS.find(a => a.id === b.dataset.action)?.name || b.dataset.action;
+        b.setAttribute("aria-label", name + ": " + label);
       });
       if (typeof Dialogue !== "undefined") Dialogue.refreshKeycap();
     };
@@ -658,7 +675,8 @@ const Game = (() => {
     /* reduced-motion customization: the ambient animation registry */
     el.querySelector("#animcustom").addEventListener("click", () => openAnimCustomize());
 
-    handle = Popups.open({ title: "SETTINGS \u00b7 SOUND", bodyEl: el, onClose() { cancelBinding?.(); } });
+    handle = Popups.open({ title: "SETTINGS \u00b7 SOUND", bodyEl: el, className: "settings-panel", onClose() { cancelBinding?.(); } });
+    repaintKeys();
     paint();
   }
 
@@ -669,7 +687,7 @@ const Game = (() => {
     const rows = () => regs.map(r => `
       <div class="set-row anim-row">
         <label>${r.name}<span class="sub">${r.desc}</span></label>
-        <button class="toggle ${AnimReg.on(r.id) ? "on" : ""}" data-anim="${r.id}"></button>
+        <button class="toggle ${AnimReg.on(r.id) ? "on" : ""}" data-anim="${r.id}" aria-label="${r.name}" aria-pressed="${AnimReg.on(r.id)}"></button>
       </div>`).join("");
     box.innerHTML = `
       ${rows()}
@@ -679,8 +697,15 @@ const Game = (() => {
           <button class="btn small" id="anim-none">All off</button>
         </div></div>
       <p class="small-note">These switches control the room atmosphere. The main Reduced Motion setting also simplifies prop animations.</p>`;
-    const h = Popups.open({ title: "CUSTOMIZE MOTION", bodyEl: box });
-    const refresh = () => { box.querySelectorAll("[data-anim]").forEach(t => t.classList.toggle("on", AnimReg.on(t.dataset.anim))); if (playing) Rooms.render(); };
+    const h = Popups.open({ title: "CUSTOMIZE MOTION", bodyEl: box, className: "settings-panel" });
+    const refresh = () => {
+      box.querySelectorAll("[data-anim]").forEach(t => {
+        const on = AnimReg.on(t.dataset.anim);
+        t.classList.toggle("on", on);
+        t.setAttribute("aria-pressed", String(on));
+      });
+      if (playing) Rooms.render();
+    };
     box.querySelectorAll("[data-anim]").forEach(t => t.addEventListener("click", () => {
       AnimReg.set(t.dataset.anim, !AnimReg.on(t.dataset.anim)); refresh();
     }));
@@ -1070,33 +1095,26 @@ const Game = (() => {
   document.addEventListener("visibilitychange", syncAnimPause);
 
   /* ---------- boot ---------- */
-  function bootLoader() {
+  function revealTitle() {
     const loader = document.getElementById("loader");
+    const menu = document.getElementById("menu");
+    menu.removeAttribute("inert");
     if (!loader) return;
-    const bar = document.getElementById("loader-bar");
-    const line = document.getElementById("loader-line");
-    const LINES = ["the house is waking up", "dusting the hallway", "checking the locks", "setting your place at the table", "counting to seventeen"];
-    let i = 0;
-    const lineIv = setInterval(() => { i = (i + 1) % LINES.length; if (line) line.textContent = LINES[i]; }, 720);
-    let p = 0;
-    const barIv = setInterval(() => { p = Math.min(100, p + 13); if (bar) bar.style.width = p + "%"; if (p >= 100) clearInterval(barIv); }, 190);
-    let finished = false;
-    const done = () => {
-      if (finished) return;
-      finished = true;
-      clearInterval(lineIv); clearInterval(barIv);
-      if (bar) bar.style.width = "100%";
-      loader.classList.add("done");
-      setTimeout(() => loader.remove(), 700);
-    };
-    if (document.readyState === "complete") setTimeout(done, 1500);
-    else window.addEventListener("load", () => setTimeout(done, 500));
-    setTimeout(done, 3600); // never let the loader outstay its welcome
+    const reduce = Settings.get("reducedMotion") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { loader.remove(); return; }
+    menu.classList.add("menu-intro");
+    const finish = () => menu.classList.remove("menu-intro");
+    menu.querySelector(".title-glow")?.addEventListener("animationend", finish, {once:true});
+    loader.classList.add("done");
+    loader.setAttribute("aria-hidden", "true");
+    loader.addEventListener("transitionend", () => loader.remove(), {once:true});
+    // Transition cleanup only: controls are already live.
+    setTimeout(() => loader.remove(), 220);
+    setTimeout(finish, 1100);
   }
 
   function boot() {
     Settings.load();
-    bootLoader();
     Stage.init();
     Cursor.init();
     Dialogue.initEvents();
@@ -1179,6 +1197,8 @@ const Game = (() => {
         }
       }
     });
+
+    revealTitle();
 
     // graceful error fallback — never a blank screen
     window.addEventListener("error", (e) => {

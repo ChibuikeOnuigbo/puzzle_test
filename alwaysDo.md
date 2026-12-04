@@ -111,3 +111,7 @@ and accessible descriptions in Help. Never make Help the only way to spot a jam.
 On portrait phones, recommend landscape without locking orientation or
 covering game controls. Keep portrait playable; the suggestion belongs on
 the title screen or the standalone 3D entrance, not in the middle of a puzzle.
+
+Keep title animation short and decorative. Make the menu live as soon as
+it is ready, and leave controls at fixed locations while artwork settles.
+Respect OS and in-game Reduced Motion; never delay play for a decorative reveal.

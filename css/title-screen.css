@@ -1,0 +1,61 @@
+/* The painted house moves, never the title, button text or hit targets. */
+#menu .menu-inner { animation: none; }
+#menu .menu-house svg { width: clamp(150px, 37dvh, 350px); max-width: 100%; margin-block: 0 .1rem; }
+#menu h1 { margin-block-end: .9rem; }
+.menu-buttons { gap: .48rem; }
+.menu-buttons .btn {
+  min-height: 46px; padding-block: .62rem; touch-action: manipulation;
+  transition: background-color .14s, color .14s, border-color .14s;
+}
+.menu-buttons .btn:hover:not(:disabled), .menu-buttons .btn:active:not(:disabled) { transform: none; }
+.menu-buttons .btn:not(:disabled):active { background: #3b2d22; }
+.menu-buttons .btn:focus-visible { outline: 2px solid #f6cc8a; outline-offset: 3px; }
+.menu-buttons .btn:disabled { opacity: 1; color: #8f8376; border-color: #3c322a; background: #211b17; }
+#loader { transition-duration: .18s; }
+.loader-title { margin: .5rem 0 .95rem; letter-spacing: .23em; }
+.loader-line { color: #baa58b; margin-top: .75rem; }
+.loader-bar { width: min(13rem, 66vw); }
+#loader-bar { width: 42%; transition: none; transform: translateX(70%); background: #bf8d58; }
+
+.title-illustration .title-haze { transform-origin: 184px 111px; }
+.title-illustration .title-gables { transform-origin: 180px 113px; }
+.menu-intro .title-haze { animation: title-focus .88s ease-out both; }
+.menu-intro .title-yard { animation: title-grow .48s ease-out both; }
+.menu-intro .title-body { animation: title-grow .52s .12s ease-out both; }
+.menu-intro .title-gables { animation: title-grow .52s .24s ease-out both; }
+.menu-intro .title-details { animation: title-glance .4s .42s ease-out both; }
+.menu-intro .title-glow { animation: title-glance .48s .52s ease-out both; }
+@keyframes title-focus {
+  from { opacity: .3; filter: blur(4px); transform: scale(.965) skewX(-3deg); }
+  62% { filter: blur(.65px); transform: scale(1.004) skewX(.4deg); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+@keyframes title-grow { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes title-glance { from { opacity: 0; } to { opacity: 1; } }
+
+.settings-panel .spage.active { animation: none; }
+.settings-panel .toggle, .settings-panel :is(.seg-btn,.spager button,[data-tx],.keybind,#animcustom,#resetkeys,#wipe) {
+  min-block-size: 44px;
+}
+.settings-panel .set-row input[type="range"] { min-block-size: 32px; }
+.settings-panel .toggle { min-block-size: 44px; min-inline-size: 54px; flex-shrink: 0; }
+.settings-panel .toggle::after { top: calc(50% - 10px); }
+.settings-panel .spager button:not(:disabled):focus-visible { outline-offset: 2px; }
+.settings-panel .settings-page-index { color: #bcaa94; font-size: .75rem; font-variant-numeric: tabular-nums; text-align: center; display: block; margin-top: .3rem; }
+.settings-panel .spage :is(.set-row,.seg) { gap: .4rem; }
+.settings-panel .seg button[aria-pressed="true"], .settings-panel [data-tx][aria-pressed="true"] { box-shadow: inset 0 -2px #f5c48b; }
+.settings-panel .set-row input[type=range] { max-inline-size: 48%; }
+@media (orientation:landscape) and (max-height:540px) {
+  #menu .menu-house svg { width: clamp(130px, 68dvh, 295px); }
+  #menu h1 { margin-block-end: 0; }
+  #menu .menu-buttons .btn { min-block-size: 44px; }
+}
+@media (orientation:portrait) and (max-height:750px) {
+  #menu .menu-house svg { width: clamp(145px, 32dvh, 245px); }
+}
+body.reduced .menu-intro .title-illustration * { animation: none; }
+body.reduced #loader { transition: none; }
+@media (prefers-reduced-motion:reduce) {
+  .menu-intro .title-illustration * { animation: none; }
+  #loader { transition: none; }
+}
