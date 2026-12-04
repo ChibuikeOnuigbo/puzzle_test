@@ -42,6 +42,12 @@ On a fresh Full Survey, 8:17 is still the story’s stopped time, not the keypad
 
 The three previously passive reel cards are now original interactive frames in fresh Full Survey. Compare the mark with the paper fence, find the bedroom inside the cutter's waste and follow what keeps the reel from advancing, then identify which surviving proof and carrier can reach 8:18. Each frame asks the player to explain its evidence before advancing. This is a reconstruction rather than a new combination lock. The final choice now explains precisely what is lost by ERASE. Both REMEMBER dispatches, the film bench and existing saves keep their routes. Reference: [Cyan's notes on linking physical puzzles to the story](https://cyan.com/2021/11/15/certified-puzzle-mechanics/); no external assets ship with this chapter.
 
+## A Door That Breathes: Act I service-wing slice
+
+A fresh Full Survey must release the basement service bar before using the iron key. Start behind the Dining Room; find the soot rubbing under the trolley and the notched stencil beneath the Linen Room iron. Turn and fit them at the narrow service hatch, then apply the recovered sill-and-knock signature to three plausible exits after the chime. Each false door matches only one clue. A mistaken crossing puts the player in a recoverable Deleted Room, changes the door order, and keeps the tool assembly; the original navigation also remains available. Taking Mara’s service receipt through the genuine crossing lifts the basement bar. The path is optional for earlier saves and does not appear in Standard Visit. Original room and sight-card SVGs ship; no reference assets are reused.
+
+The real browser test begins with the Study result already granted, then verifies the physical room route, both wrong and right mask orientations, a blind latch, a false passage, save/reload while lost, touch with audio muted, and the live hatch unlock. The ending receipt records this block separately as “A Door That Breathes.” The known-solution browser checkpoint time is not first-play time or an estimate of 30 minutes.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.

@@ -317,6 +317,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "18d-mirror-returned");
 
   // basement
+  if (recording) await routes.serviceWing(page, clickHotspot, shot);
   await clickHotspot(page, "udoor");
   await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");

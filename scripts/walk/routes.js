@@ -21,6 +21,48 @@ async function next(workbench, readySelector) {
   else await workbench.waitFor({ state: "hidden" });
 }
 
+async function serviceWing(page, hit, shot = async () => {}) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  await travel("gokitchen", "kitchen");
+  await travel("godining", "diningroom");
+  await travel("serviceentry", "servicepassage");
+  await hit(page, "trolley");
+  const direction = await page.locator("[data-service-v]").innerText();
+  await close(page);
+  await travel("linen", "linenroom");
+  await hit(page, "iron");
+  await page.getByRole("dialog", { name: "BENEATH THE IRON" }).waitFor();
+  await close(page);
+  await travel("service", "servicepassage");
+  await hit(page, "service-proof");
+  const turns = ["top","right","bottom","left"].indexOf(direction);
+  for (let i = 0; i < turns; i++) await page.locator("[data-turn-mask]").click();
+  await page.locator("[data-fit-mask]").click();
+  await page.getByRole("button", { name: "Ring the service chime" }).click();
+  const panel = page.locator("[data-service-routes]");
+  const wear = await panel.locator("[data-card-wear]").textContent();
+  const knock = await panel.locator("[data-card-knock]").textContent();
+  let found = false;
+  for (let i = 0; i < 3; i++) {
+    await panel.locator(`[data-service-door="${i}"]`).click();
+    await panel.locator("[data-service-sill]").click();
+    await panel.locator("[data-service-knock]").click();
+    const evidence = await panel.locator("[data-service-evidence]").innerText();
+    if (!evidence.includes(wear + " side") || !evidence.includes(knock)) continue;
+    await shot(page, "walk-service-wing");
+    await panel.locator("[data-service-cross]").click(); found = true; break;
+  }
+  assert.equal(found, true);
+  await room(page, "linenroom");
+  await hit(page, "service-receipt");
+  await page.getByRole("dialog", { name: "MARA’S SERVICE RECEIPT" }).waitFor();
+  await close(page);
+  await travel("service", "servicepassage");
+  await travel("dining", "diningroom");
+  await travel("dback", "kitchen");
+  await travel("goback", "hallway");
+}
+
 async function doorBackplate(page, hit, shot = async () => {}) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   await travel("goup", "hallway");
@@ -818,4 +860,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

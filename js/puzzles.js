@@ -901,6 +901,7 @@ const RoomActions = {
     udoor() {
       if (State.flag("act2")) {
         if (State.hasItem("ironKey")) {
+          if (ServiceWing.pending()) return Puzzles.paperPopup("THE SERVICE BAR", ServiceWing.hatchMessage());
           State.removeItem("ironKey");
           State.setFlag("basementUnlocked");
           AudioM.creakDoor();

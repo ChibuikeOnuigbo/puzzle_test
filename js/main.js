@@ -239,7 +239,7 @@ const Game = (() => {
   function objective() {
     return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || ReferenceReplay.objective() || Survey.objective()
-      || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+      || ServiceWing.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   const checkpointRoom = note => ROOM_CONFIG[note.room]?.name || note.room || "Unknown room";
@@ -956,6 +956,7 @@ const Game = (() => {
       State.setFlag("negativeSpaceRequired");
       State.setFlag("deadFeedRequired");
       State.setFlag("deadFeedPressureRequired");
+      State.setFlag("serviceWingRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");
     }

@@ -144,7 +144,8 @@ const Annex = (() => {
       linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
       "transfer-book"() { OperatorTrail.inspect("servicepassage"); },
       board() { readClue("place", "THE SERVING BOARD", "A slate with four rows of chalk. Someone fitted a fifth row between the edge and the frame. Under it, two notes in the same hand."); },
-      trolley() { Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
+      "service-proof"() { ServiceWing.hatch(); },
+      trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
     linenroom: {
       "transfer-book"() { OperatorTrail.inspect("linenroom"); },
@@ -153,7 +154,8 @@ const Annex = (() => {
       cloth() { readClue("door", "THE STITCHED SEAM", "A handsewn label hides inside the fold." + (Survey.enabled()
         ? " The stitched timing reads Place 24 frames, Name 36 frames, total 90 frames."
         : " Whoever put it there must have known someone would search the seams.") + NegativeSpace.captureLinen()); },
-      iron() { Dialogue.say("The iron is cold. Its cord has been cut in the same place twice."); },
+      "service-receipt"() { ServiceWing.receipt(); },
+      iron() { if (ServiceWing.capture("mask")) return; Dialogue.say("The iron is cold. Its cord has been cut in the same place twice."); },
     },
     projection: {
       basement() { travel("basement"); },
@@ -297,8 +299,8 @@ const Annex = (() => {
           <path d="M390 539h212" stroke="#795b40" stroke-width="7"/>
           ${[424,467,510,553].map(x => `<ellipse cx="${x}" cy="474" rx="18" ry="5" fill="#c4af91" stroke="#79664e" stroke-width="2"/>`).join("")}
           <ellipse cx="591" cy="474" rx="17" ry="5" fill="#929b94" stroke="#4f5a56" stroke-width="2"/>
-        </g>${OperatorTrail.artwork("servicepassage")}`,
-        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"], ...OperatorTrail.spots("servicepassage")], hs);
+        </g>${OperatorTrail.artwork("servicepassage")}${ServiceWing.art()}`,
+        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"], ...OperatorTrail.spots("servicepassage"), ...ServiceWing.spots()], hs);
     },
     linenroom(hs) {
       return scene({ wall: "#555851", dark: "#2a2c29", side: "#333b37", floor: "#48433a", light: "#d9bd89" },
@@ -322,8 +324,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom")], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots()], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");

@@ -30,7 +30,7 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
       State.get().counts.code = String(1112 + variant);
       if (mode === "legacy") delete State.get().flags.deadFeedRequired;
       if (mode === "v1") delete State.get().flags.deadFeedPressureRequired;
-      State.setFlag("act2"); State.setFlag("entered"); State.addItem("ironKey");
+      State.setFlag("act2"); State.setFlag("entered"); State.setFlag("service-wing-filed"); State.addItem("ironKey");
       State.setRoom("hallway"); Rooms.render(); Game.refreshHUD();
     }, { mode, variant });
     await travel("udoor", "basement");
