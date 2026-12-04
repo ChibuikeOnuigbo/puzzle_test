@@ -1122,3 +1122,27 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
   .intake-replay .recorder-side > p:first-child { font-size:calc(13px * var(--tx));line-height:1.4; }
   .intake-viewer { width:min(100%,max(210px,calc((100dvh - 240px) * 16 / 9))); }
 }
+
+/* Witness Desk: readable paper records and a retained pin ledger. */
+.witness-desk .witness-tabs { margin-block:8px; }
+.witness-cards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:8px; }
+.witness-card {
+  display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;
+  width:100%;padding:9px;border:1px solid #69563c;border-radius:4px;
+  background:#2e271e;color:#e5d3ae;font:inherit;line-height:1.3;cursor:pointer;
+}
+.witness-card:hover,.witness-card[aria-pressed="true"],.witness-tabs [aria-pressed="true"] { border-color:#d0aa70;background:#3e3324; }
+.witness-card:focus-visible { outline:2px solid #edd4a7;outline-offset:1px; }
+.witness-card strong { color:#f6e3be; }
+.witness-pin-label { margin-top:auto;padding-top:4px;color:#e8bb83; }
+.witness-stamps { display:flex;gap:7px;align-items:center;color:#e8bb83; }
+.witness-stamp { width:12px;height:12px;flex:0 0 auto;background:currentColor; }
+.witness-stamp[data-shape="circle"] { border-radius:50%; }
+.witness-stamp[data-shape="triangle"] { clip-path:polygon(50% 0,100% 100%,0 100%); }
+.witness-pins { margin:8px 0;padding:8px;border-left:2px solid #8d744f;background:#29231d; }
+.witness-pins h3 { margin:0 0 4px;color:#e2bd86; }
+.witness-pins ul { margin:0;padding-left:1.2em; }
+@media (max-width:600px) {
+  .witness-cards { grid-template-columns:minmax(0,1fr); }
+  .witness-card { padding:7px 9px; }
+}

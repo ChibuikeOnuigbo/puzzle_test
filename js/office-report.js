@@ -18,6 +18,7 @@ const OfficeReport = (() => {
   const pending = () => State.flag("officeReportRequired") === true && available() && !filed("filed");
   const bedroomReady = () => available() && filed("letter");
   const carbonReady = () => bedroomReady() && filed("impression");
+  const witnessPending = () => State.flag("witnessDeskRequired") === true && !filed("witness");
   const checks = () => ["letter", "impression", "carbon", "line", "filed"].filter(filed).length;
 
   function lead() {
@@ -25,6 +26,7 @@ const OfficeReport = (() => {
     if (!filed("impression")) return "Read the witness impression clipped to the restored Spare Bedroom plans";
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
+    if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
   function objective() { return pending() ? lead() : null; }
@@ -49,6 +51,7 @@ const OfficeReport = (() => {
       ${filed("impression") ? `<p>Witness impression · ${readable(edition().beats)}.</p>` : ""}
       ${filed("carbon") ? "<p>The clear Survey guide keeps both columns. The Training guide masks the left address field for the sample stamp.</p>" : ""}
       ${filed("line") ? "<p>The line with the matching impression logged the Training tray patched into File.</p>" : ""}
+      ${filed("witness") ? "<p>Witness Desk receipt · The intact carbon kept 17. Matching desk and street stamps proved which copy left the office.</p>" : ""}
       ${filed("filed") ? `<p>${account}</p>` : ""}
     </section>`;
   }
@@ -264,7 +267,148 @@ const OfficeReport = (() => {
       }
       mark("line", "Filed the original desk line. Training was patched into File.");
       Popups.close(handle);
-      reconstruct();
+      afterLine();
+    });
+  }
+
+  // The matched line establishes the tray and patch. It does not tell us
+  // which physical proof the street received. Only the independent books do.
+  const custodyMarks = [
+    ["Triangle", "Square", 4, 9],
+    ["Circle", "Triangle", 6, 2],
+    ["Square", "Circle", 3, 8],
+  ];
+
+  function custodySheets() {
+    const variant = editions.indexOf(edition());
+    const [press, alternate, notch, otherNotch] = custodyMarks[variant];
+    const matches = { press, notch };
+    const closePress = { press, notch: otherNotch };
+    const closeNotch = { press: alternate, notch };
+    const ordered = (rows, offset) => rows.map((_, index) => rows[(index + offset) % rows.length]);
+    return [
+      { id: "carbon", name: "Mara’s carbon", instruction: "Pin the original that proves the address. Mara marked its left edge: four vacancy impressions and the whole address line.",
+        rows: ordered([
+          { id: "register-original", title: "8:16 · Uncut carbon", facts: ["Left edge intact", "House 17", "Four vacancy stamps"], valid: true },
+          { id: "mask-copy", title: "8:17 · Office carbon", facts: ["Left field masked", "Address blank", "Four vacancy stamps and one outer impression"] },
+          { id: "outer-copy", title: "8:17 · Loose exercise", facts: ["No address field printed", "Address blank", "One outer impression"] },
+        ], variant) },
+      { id: "desk", name: "Desk transfer book", instruction: "These slips all look legitimate. The desk marked each wrapper with a shape and a notch number. The street records its own reading of both.",
+        rows: ordered([
+          { id: "desk-13", title: "8:17:13 · Wrapped proof", facts: ["Desk out-tray", "Four vacancy stamps and one outer impression"], ...matches },
+          { id: "desk-11", title: "8:17:11 · Wrapped proof", facts: ["Desk out-tray", "Four vacancy stamps and one outer impression"], ...closePress },
+          { id: "desk-10", title: "8:17:10 · Wrapped proof", facts: ["Desk out-tray", "Four vacancy stamps and one outer impression"], ...closeNotch },
+        ], (variant + 2) % 3) },
+      { id: "street", name: "Street intake ledger", instruction: "The intake clerk recorded wrappers before filing or returning them. Pin the entry that actually entered the live register, not merely a copy that arrived at the counter.",
+        rows: ordered([
+          { id: "street-19", title: "8:17:19 · Street intake", facts: ["Filed in the live register", "Address field blank"], entry: "live", ...matches },
+          { id: "street-16", title: "8:17:16 · Street intake", facts: ["Return tray · not filed", "Address field blank"], ...closePress },
+          { id: "street-15", title: "8:17:15 · Street intake", facts: ["Proof counter only · not filed", "Address field blank"], ...closeNotch },
+        ], (variant + 1) % 3) },
+    ];
+  }
+
+  function afterLine() {
+    if (witnessPending()) witnessDesk();
+    else reconstruct();
+  }
+
+  function witnessDesk() {
+    const sheets = custodySheets();
+    const saved = State.flag("report-witness-pins");
+    const pins = Object.fromEntries(sheets.map(sheet => [sheet.id, sheet.rows.some(row => row.id === saved?.[sheet.id]) ? saved[sheet.id] : ""]));
+    const body = document.createElement("div");
+    body.className = "survey-workbench witness-desk";
+    body.dataset.reportWork = "witness";
+    body.innerHTML = `<p class="work-prompt">The line tells us which tray the machine accepted. Prove what actually arrived: pin one entry from each of the three original records.</p>
+      <div class="work-options witness-tabs" role="group" aria-label="Witness records">
+        ${sheets.map(sheet => `<button type="button" class="btn small" data-witness-sheet="${sheet.id}" aria-pressed="false">${sheet.name}</button>`).join("")}
+      </div>
+      <div data-witness-cards></div>
+      <section class="witness-pins" aria-label="Pinned evidence">
+        <h3>Pinned evidence</h3><ul>${sheets.map(sheet =>
+          `<li data-witness-pin="${sheet.id}"></li>`).join("")}</ul>
+      </section>
+      <button type="button" class="btn small primary" data-witness-file>File the custody chain</button>
+      <p class="work-response" role="status"></p>`;
+    const cards = body.querySelector("[data-witness-cards]");
+    const status = body.querySelector("[role=status]");
+    const tabs = [...body.querySelectorAll("[data-witness-sheet]")];
+    const rowFor = sheet => sheet.rows.find(row => row.id === pins[sheet.id]);
+    const numbers = () => sheets.filter(sheet => rowFor(sheet)).length;
+    let selected = 0;
+    function updatePins() {
+      for (const sheet of sheets) {
+        const row = rowFor(sheet);
+        body.querySelector(`[data-witness-pin="${sheet.id}"]`).textContent =
+          `${sheet.name}: ${row ? row.title + (row.press ? `, ${row.press} / notch ${row.notch}` : "") : "not pinned"}`;
+      }
+      for (const button of cards.querySelectorAll("[data-witness-row]")) {
+        const active = pins[sheets[selected].id] === button.dataset.witnessRow;
+        button.setAttribute("aria-pressed", String(active));
+        button.querySelector(".witness-pin-label").textContent = active ? "Pinned" : "Pin this entry";
+      }
+    }
+    function draw() {
+      const sheet = sheets[selected];
+      tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === selected)));
+      cards.innerHTML = `<p class="work-reading">${sheet.instruction}</p><div class="witness-cards">
+        ${sheet.rows.map(row => `<button type="button" class="witness-card" data-witness-row="${row.id}">
+          <strong>${row.title}</strong>
+          ${row.press ? `<span class="witness-stamps"><span class="witness-stamp" aria-hidden="true" data-shape="${row.press.toLowerCase()}"></span><span>${row.press} · notch ${row.notch}</span></span>` : ""}
+          ${row.facts.map(fact => `<span>${fact}</span>`).join("")}
+          <b class="witness-pin-label">Pin this entry</b>
+        </button>`).join("")}</div>`;
+      updatePins();
+    }
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+      selected = i;
+      draw();
+    }));
+    cards.addEventListener("click", event => {
+      const button = event.target.closest("[data-witness-row]");
+      if (!button) return;
+      const id = sheets[selected].id;
+      const entry = button.dataset.witnessRow;
+      pins[id] = pins[id] === entry ? "" : entry;
+      State.setFlag("report-witness-pins", { ...pins });
+      status.textContent = `${numbers()} of 3 records pinned.`;
+      status.classList.remove("work-error");
+      AudioM.click();
+      updatePins();
+    });
+
+    const title = "THE WITNESS DESK";
+    const handle = Popups.open({ title, bodyEl: body, className: "work-panel",
+      ...Game.puzzleGuide({ title, hints: [
+        "Start with Mara’s carbon. Which entry actually preserves the place the report refers to?",
+        "The street book separates the live register from the returned and proof-counter impressions.",
+        "Compare the live entry to the desk wrappers. Both the press shape and the notch must agree.",
+      ] }) });
+    function reject(message) {
+      status.textContent = message;
+      status.classList.add("work-error");
+      AudioM.error();
+    }
+    body.querySelector("[data-witness-file]").addEventListener("click", () => {
+      const [carbon, desk, street] = sheets.map(rowFor);
+      if (!carbon || !desk || !street) return reject("Pin one entry from each of the three records first.");
+      if (!carbon.valid) return reject("That carbon does not prove the place. Look for an uncut left edge with the four baseline stamps.");
+      if (street.entry !== "live") return reject("That receipt did not enter the live register. Check what the intake clerk did with it.");
+      if (desk.press !== street.press || desk.notch !== street.notch) return reject("The two wrappers do not agree. Compare the stamped shape and the notch number, not the impression count.");
+      mark("witness", "Proved the address and matched the two custody stamps on the office copy that reached the street.");
+      State.logEvent("survey", "Filed the Witness Desk custody chain");
+      Popups.close(handle);
+      witnessReceipt();
+    });
+    draw();
+  }
+
+  function witnessReceipt() {
+    Popups.open({ title: "THE TWO STAMPS AGREE",
+      bodyHTML: `<p>The uncut carbon names House 17. The desk wrapper and the street receipt carry the same two stamps. The blank copy did not just leave the tray. It entered the live register.</p>
+        <p><i>Mara, in pencil:</i> “Now we have two books that disagree with the copy. Keep both when you run the proof. Make the office repeat what it did, not what it says it did.”</p>`,
+      buttons: [{ label: "Reconstruct the filing route", cls: "primary", onClick: reconstruct }],
     });
   }
 
@@ -320,13 +464,14 @@ const OfficeReport = (() => {
 
   function reportReceipt() {
     Puzzles.paperPopup("THE LOST ADDRESS", `<p>${account}</p>
-      <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>`);
+      <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
+      ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}`);
   }
 
   function deck() {
     if (!available()) return;
     if (filed("filed")) reportReceipt();
-    else if (filed("line")) reconstruct();
+    else if (filed("line")) afterLine();
     else if (filed("carbon")) archiveLine();
     else Puzzles.paperPopup("OFFICE LINE", `<p>Three late strips are still in this recorder.</p><p>${lead()}.</p>`);
   }

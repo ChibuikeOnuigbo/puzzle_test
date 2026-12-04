@@ -939,6 +939,7 @@ const Game = (() => {
       State.setFlag("referenceReplayRequired");
       State.setFlag("operatorTrailRequired");
       State.setFlag("officeReportRequired");
+      State.setFlag("witnessDeskRequired");
     }
     State.save();
     startPlay(true);

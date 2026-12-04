@@ -524,6 +524,26 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   await select(matches[0]);
   await shot(page, "walk-report-recording");
   await log.click();
+  if (await work("witness").count()) {
+    const board = work("witness");
+    const sheet = id => board.locator(`[data-witness-sheet="${id}"]`).click();
+    // The live entry must be supported by both wrapper marks, not just one.
+    const entryContaining = phrase => board.locator("[data-witness-row]").filter({ hasText: phrase });
+    await entryContaining("Left edge intact").click();
+    await sheet("street");
+    const street = entryContaining("Filed in the live register");
+    const acceptedMarks = await street.locator(".witness-stamps").innerText();
+    await street.click();
+    await sheet("desk");
+    const matchingWrapper = entryContaining(acceptedMarks);
+    assert.equal(await matchingWrapper.count(), 1);
+    await matchingWrapper.click();
+    await shot(page, "walk-report-witness");
+    await board.locator("[data-witness-file]").click();
+    await page.getByRole("heading", { name: "THE TWO STAMPS AGREE" }).waitFor();
+    await shot(page, "walk-report-witness-receipt");
+    await page.getByRole("button", { name: "Reconstruct the filing route" }).click();
+  }
   const report = work("route");
   const proof = report.locator("[data-report-proof]");
   const submit = report.getByRole("button", { name: "File the reconstruction" });
@@ -598,7 +618,8 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   await feed.locator('[data-return-frame="1"]').click();
   await feed.locator("[data-return-zoom]").click();
   assert.equal(await streetPlate.textContent(), "18");
-  await feed.locator('[id$="-v_secondpacket"]').waitFor({ state: "hidden" });
+  // SVG groups may retain a bounding box when display is none.
+  assert.equal(await feed.locator('[id$="-v_secondpacket"]').evaluate(packet => getComputedStyle(packet).display), "none");
   await shot(page, "walk-return-copy");
   await feed.locator("[data-mark-copy]").click();
   assert.match(await feed.getByRole("status").innerText(), /6:51 PM is the copied exposure/);

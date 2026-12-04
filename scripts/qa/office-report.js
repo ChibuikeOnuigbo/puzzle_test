@@ -13,9 +13,10 @@ const editions = [
   { code: "3125", across: 1, down: 3, reel: "A", beats: "1,1,3,1" },
 ];
 
-async function fixture(browser, { code, mobile = false, savedLetter = false, legacy = false }) {
-  const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 };
-  const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce" });
+async function fixture(browser, { code, mobile = false, savedLetter = false, legacy = false, recordVideo = false, narrow = false }) {
+  const viewport = mobile ? { width: narrow ? 360 : 390, height: 844 } : { width: 1280, height: 800 };
+  const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce",
+    ...(recordVideo ? { recordVideo: { dir: output, size: viewport } } : {}) });
   await context.addInitScript(() => { window.__QA__ = true; });
   const page = await context.newPage();
   page.setDefaultTimeout(9500);
@@ -36,7 +37,10 @@ async function fixture(browser, { code, mobile = false, savedLetter = false, leg
     if (savedLetter) State.setFlag("tookLetter");
     State.get().counts.code = code;
     State.get().investigation.encounter = "restored";
-    if (legacy) delete State.get().flags.officeReportRequired;
+    if (legacy) {
+      delete State.get().flags.officeReportRequired;
+      delete State.get().flags.witnessDeskRequired;
+    }
     State.setRoom("basement");
     Rooms.render();
     Game.refreshHUD();
@@ -162,10 +166,124 @@ async function lateEntryRewrite(browser) {
   }
 }
 
+async function witness(browser, mobile = false) {
+  const recordVideo = !!process.env.HOUSE17_CAPTURE_WITNESS && !mobile;
+  const { context, page, hit, resume, errors } = await fixture(browser, { code: mobile ? "3124" : "3123", mobile, narrow: mobile, recordVideo });
+  const act = target => mobile ? target.tap() : target.press("Enter");
+  const board = page.locator('[data-report-work="witness"]');
+  const sheet = id => act(board.locator(`[data-witness-sheet="${id}"]`));
+  const pin = id => act(board.locator(`[data-witness-row="${id}"]`));
+  const submit = () => act(board.locator("[data-witness-file]"));
+  const status = () => board.getByRole("status").innerText();
+  const close = () => act(page.getByRole("button", { name: "Close", exact: true }).last());
+  const hold = () => recordVideo ? page.waitForTimeout(1200) : Promise.resolve();
+  try {
+    assert.equal(await page.evaluate(() => State.flag("witnessDeskRequired")), true);
+    await page.evaluate(() => {
+      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line"]) State.setFlag(flag);
+      Game.refreshHUD();
+    });
+    assert.match(await page.locator("#objective-text").innerText(), /Witness Desk/);
+    await hit(page, "office-line");
+    await board.waitFor();
+    await submit();
+    assert.match(await status(), /Pin one entry/);
+    await hold();
+    await pin("mask-copy");
+    await sheet("desk");
+    await pin("desk-11");
+    await hold();
+    await sheet("street");
+    await pin("street-16");
+    await submit();
+    assert.match(await status(), /does not prove the place/);
+    await sheet("carbon");
+    await pin("register-original");
+    await submit();
+    assert.match(await status(), /did not enter the live register/);
+    await hold();
+    await sheet("street");
+    await pin("street-19");
+    await submit();
+    assert.match(await status(), /do not agree/);
+    assert.match(await board.locator('[data-witness-pin="desk"]').innerText(), /8:17:11/);
+    await close();
+    await resume("basement");
+    await hit(page, "office-line");
+    await board.waitFor();
+    assert.match(await board.locator('[data-witness-pin="carbon"]').innerText(), /Uncut carbon/);
+    assert.match(await board.locator('[data-witness-pin="street"]').innerText(), /8:17:19/);
+    await sheet("desk");
+    await pin("desk-10");
+    await submit();
+    assert.match(await status(), /do not agree/);
+    await pin("desk-13");
+
+    const panel = page.getByRole("dialog", { name: "THE WITNESS DESK" });
+    assert.equal(await panel.locator(".popup-body").evaluate(el => el.scrollWidth <= el.clientWidth), true);
+    await page.screenshot({ path: `${output}/witness-${mobile ? "portrait" : "desktop"}.png` });
+    await hold();
+    await submit();
+    const receipt = page.getByRole("dialog", { name: "THE TWO STAMPS AGREE" });
+    assert.match(await receipt.innerText(), /House 17.*entered the live register/s);
+    await hold();
+    await act(receipt.getByRole("button", { name: "Reconstruct the filing route" }));
+    const proof = page.locator('[data-report-work="route"]');
+    await proof.waitFor();
+    assert.equal(await page.evaluate(() => State.flag("report-witness")), true);
+    assert.equal(await page.evaluate(() => OfficeReport.checks()), 4);
+    assert.equal(await page.evaluate(() => State.flag("report-filed")), undefined);
+    await close();
+    await resume("basement");
+    await hit(page, "office-line");
+    await proof.waitFor();
+    assert.equal(await page.evaluate(() => State.flag("report-witness")), true);
+    assert.deepEqual(errors, []);
+    console.log(`PASS: Witness Desk ${mobile ? "360px touch" : "keyboard"} pins all three, rejects mismatches, resumes pins, and opens the original proof without filing it`);
+  } finally {
+    const video = page.video();
+    await context.close();
+    if (video) await video.saveAs(`${output}/witness-preview.webm`);
+  }
+}
+
+async function earlierReportSave(browser) {
+  const { context, page, hit, resume, errors } = await fixture(browser, { code: "3123" });
+  try {
+    await page.evaluate(() => {
+      for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line"]) State.setFlag(flag);
+      delete State.get().flags.witnessDeskRequired;
+      State.save();
+    });
+    await resume("basement");
+    await hit(page, "office-line");
+    await page.locator('[data-report-work="route"]').waitFor();
+    assert.equal(await page.locator('[data-report-work="witness"]').count(), 0);
+    assert.deepEqual(errors, []);
+    console.log("PASS: a pre-Witness Full Survey save past the matched line still opens the original proof");
+  } finally { await context.close(); }
+}
+
+async function standard(browser) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.goto(url);
+    await page.locator("#btn-new").click();
+    assert.equal(await page.evaluate(() => State.flag("witnessDeskRequired")), undefined);
+    assert.equal(await page.evaluate(() => OfficeReport.available()), false);
+    console.log("PASS: Standard Visit has no Witness Desk or new save-gate flag");
+  } finally { await page.close(); }
+}
+
 async function main() {
   mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   try {
+    await witness(browser);
+    await witness(browser, true);
+    await earlierReportSave(browser);
+    await standard(browser);
+    if (process.env.HOUSE17_WITNESS_ONLY) return;
     for (const [index, edition] of editions.entries()) await testEdition(browser, edition, index);
     await transport(browser);
     await legacy(browser);
