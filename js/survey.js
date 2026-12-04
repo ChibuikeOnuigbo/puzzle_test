@@ -172,6 +172,7 @@ const Survey = (() => {
   function work(id) {
     const station = stations[id];
     if (!enabled() || !station || !accessible(station)) return false;
+    if (id === "receiver" && GateNegative.pending()) return GateNegative.open();
     if (id === "loupe" && DarkroomBypass.pending()) return DarkroomBypass.open();
     const closeLabel = Popups.count() ? "Close the workbench" : "Back to the room";
     const file = SURVEY_FILES.find(candidate => candidate.id === station.file);

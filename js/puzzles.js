@@ -2153,7 +2153,8 @@ const RoomActions = {
     mon1() { Investigation.openMonitor(1); },
     mon2() { Investigation.openMonitor(2); },
     mon3() { Investigation.openMonitor(3); },
-    receiver() { if (!ReferenceReplay.open()) Survey.work("receiver"); },
+    "gate-carrier"() { GateNegative.inspect(); },
+    receiver() { if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver"); },
     "office-line"() { OfficeReport.deck(); },
     mon5() {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }

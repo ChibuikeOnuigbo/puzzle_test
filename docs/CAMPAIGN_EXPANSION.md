@@ -54,6 +54,12 @@ Mara’s service receipt opens a new room off the Linen Room in fresh Full Surve
 
 The original dispatch explains why a clean address can be proved before the recorder. Completing the press opens a real two-way Hallway shortcut; the Linen exit never locks. Standard Visit and older saves keep the existing route. “The Dispatch Cage” has its own active-time column, but this slice has no uncoached duration measurement. Original low-light SVG artwork follows the visual contrast of [Fireproof's The Room](https://store.steampowered.com/app/288160/) and the stable silhouettes of [Debuz’s Kritsana](https://store.steampowered.com/app/5089240/), without importing assets.
 
+## The Gate Negative: check the recorder against Mara's dispatch
+
+Fresh Full Survey players use the Dispatch Cage's original outside record plus a separately collected glass carrier before filing the receiver's own records. The chip constrains how the two parts fit. Trace the dispatch under glass, then compare four exposures: a mirror moves both anchors, a shifted print breaks one, a clean shot still shows 17, and the genuine alteration leaves the physical gate standing while its address is gone. Both the hand-drawn overlay and a text description support the deduction. No camera footage or reference assets are imported. Physical registration and the distinction between an original negative and a degraded copy draw on [Criterion's restoration notes](https://www.criterion.com/current/posts/7128-the-lady-eve-s-long-road-to-high-definition).
+
+Only committed discrepancies advance the physical jam. Three bad exposures halt the receiver. Closing the safety shutter and cranking blank leader frees the roller without losing evidence; the jam and shutter survive reload. Looking, reading and asking for hints never consume a strike. Earlier saves and Standard Visit retain their receiver. The new ending-receipt split tracks active time only once the player first engages the gate comparison; known-solution QA does not measure human playtime.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.
@@ -67,7 +73,7 @@ These are six content milestones, not six completed Acts. The 30-minute per Act 
 | V · Custody | Turn the transfer from the office to the street into a playable chain with competing evidence, not an answer repeated across three receipts. | Prove who accepted the wrong copy and where the genuine original was held. |
 | VI · One minute after | Extend the Missing Minute decision into distinct played consequences on the public and sealed routes, keeping the ending choice meaningful rather than adding another lock. | The address survives publicly, survives under seal, or is lost with the master. |
 
-Next playable milestone: expand Act I with a connected service-wing investigation, then time a complete clean first run of that block. Do not treat solved video timings or idle time as progress toward the three-hour target.
+Next playable milestone: extend the verified gate proof into a basement-to-street escape rehearsal with real movement and a reversible trap, then time a complete clean first run of the resulting Act I block. Do not treat solved video timings or idle time as progress toward the three-hour target.
 
 ## Verify the three-hour goal
 

@@ -3400,6 +3400,7 @@ const Rooms = (() => {
         <rect x="100" y="520" width="12" height="40" fill="#33363a"/><rect x="180" y="520" width="12" height="40" fill="#33363a"/>
         <path d="M145,220 L145,120" stroke="#3c4043" stroke-width="12"/>
       </g>
+      ${GateNegative.shelfArt()}
       <!-- monitor desk -->
       <rect x="330" y="400" width="560" height="20" fill="#3f2f20"/>
       <rect x="350" y="420" width="18" height="160" fill="#2c211a"/><rect x="852" y="420" width="18" height="160" fill="#2c211a"/>
@@ -3512,6 +3513,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${Annex.entranceHotspot("basement", hs)}
+      ${GateNegative.shelfHotspot(hs)}
       ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
         ${hs("mon0", 338, 278, 144, 126, "CAM 01 · 6:52", "v_mon0")}
@@ -3519,7 +3521,7 @@ const Rooms = (() => {
         ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
         ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
-          ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
+          GateNegative.pending() ? "Inspect the unchecked receiver feed" : ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
         ${OfficeReport.available() ? hs("office-line", 385, 421, 111, 78, "Play the original office recordings", "v_office-line") : ""}
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}

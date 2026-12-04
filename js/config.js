@@ -11,7 +11,7 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
   "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 

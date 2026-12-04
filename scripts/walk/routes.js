@@ -224,10 +224,40 @@ async function service(page, hit, shot) {
   await next(work);
 }
 
+async function gateNegative(page, hit, shot = async () => {}) {
+  if (!await page.locator('#scene-holder [data-hs="gate-carrier"]').count()) return;
+  await hit(page, "gate-carrier");
+  const edge = await page.locator("[data-gate-chip]").innerText();
+  await close(page);
+  await hit(page, "receiver");
+  const work = page.locator("[data-gate-negative]");
+  const act = key => work.locator(`[data-gate-act="${key}"]`).click();
+  if (await work.locator('select[name="gate-edge"]').count()) {
+    await work.locator('select[name="gate-edge"]').selectOption(edge);
+    await act("fit");
+  }
+  await act("register");
+  for (let index = 0; index < 4; index++) {
+    await act("view-" + index);
+    if (index === 0) await act("overlay");
+    await work.locator("summary").click();
+    const transcript = await work.locator("details p").innerText();
+    if (/hinge matches; the drain matches\./.test(transcript) && /blacked out/.test(transcript)) {
+      await shot(page, "walk-gate-negative");
+      await act("file");
+      await page.getByRole("dialog",{name:"THE STREET REMEMBERS"}).waitFor();
+      await close(page);
+      return;
+    }
+  }
+  assert.fail("No exposure passed both registration marks and the blacked-out address");
+}
+
 async function receiver(page, hit, shot) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   await travel("godown", "hallway");
   await travel("udoor", "basement");
+  await gateNegative(page, hit, shot);
   await hit(page, "receiver");
   const work = bench(page, "receiver");
   await work.locator("[data-play-call]").click();
@@ -890,4 +920,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
