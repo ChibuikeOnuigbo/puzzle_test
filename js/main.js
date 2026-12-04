@@ -944,6 +944,7 @@ const Game = (() => {
     State.reset();
     if (fullSurvey) {
       State.setFlag("fullSurvey");
+      State.setFlag("porchRetainerRequired");
       State.setFlag("demonstrationRequired");
       State.setFlag("referenceReplayRequired");
       State.setFlag("operatorTrailRequired");

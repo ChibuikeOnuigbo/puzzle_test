@@ -99,7 +99,8 @@ const Survey = (() => {
   function objective() {
     if (!enabled()) return null;
     const file = SURVEY_FILES.find(entry => entry.id === State.flag("surveyGate"));
-    if (!file || done(file)) return cutLead();
+    if (!file || done(file)) return SurveyDelivery.retainerPending() && State.get().room === "porch"
+      ? "Check the route card under the doormat and release the key beneath the dark pot" : cutLead();
     const source = missing(file)[0];
     if (source) return "Inspect " + source[2].toLowerCase() + " in " + ROOM_CONFIG[source[0]].name;
     const next = file.cases.findIndex((_, i) => !filed(file, i));

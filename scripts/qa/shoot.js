@@ -16,7 +16,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = "http://localhost:3000";
 
 async function shot(page, name) {
-  if (!recording || /^(walk-(route-stops|route-carbon|loaded-scale|tare-dish|tin-setting|demo-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -89,14 +89,17 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   // porch: read note, wrong pot, right pot, mat secret, enter
   await clickHotspot(page, "note"); await shot(page, "05-note"); await closeTopPopup(page);
   await clickHotspot(page, "pot0");
-  await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
-  await shot(page, "06-key-found");
+  if (!recording) {
+    await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
+    await shot(page, "06-key-found");
+  }
   await clickHotspot(page, "mat"); await shot(page, "07-secret-drawing"); await closeTopPopup(page);
   if (recording) {
     await clickHotspot(page, "plate");
     await clickHotspot(page, "door");
     await page.locator('[data-survey-station="route"]').click();
     await routes.delivery(page, shot);
+    await routes.porchRetainer(page, id => clickHotspot(page, id), shot);
   }
   await clickHotspot(page, "door"); await waitFade(page);
   capture?.mark(1);

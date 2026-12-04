@@ -47,6 +47,17 @@ async function delivery(page, shot) {
   await next(work);
 }
 
+async function porchRetainer(page, hit, shot) {
+  await hit("pot2");
+  const retainer = page.locator("[data-porch-retainer]");
+  await retainer.locator('[name="leaf"]').selectOption("M");
+  await retainer.locator('[name="lever"]').selectOption("right");
+  await retainer.locator("[data-release-key]").click();
+  assert.match(await retainer.getByRole("status").innerText(), /clip opens/);
+  await shot(page, "walk-route-key-retainer");
+  await retainer.getByRole("button", { name: "Back to the porch" }).click();
+}
+
 async function kitchen(page, hit, shot) {
   await hit(page, "scale");
   const work = bench(page, "scale");
@@ -746,4 +757,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { delivery, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

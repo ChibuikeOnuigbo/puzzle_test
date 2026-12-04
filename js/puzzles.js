@@ -706,11 +706,16 @@ const RoomActions = {
       Puzzles.writeClue("porch");
       Puzzles.paperPopup("PROPERTY OFFICE · FIELD REQUEST", `
         <p>Recover the red notebook from the Study.${Survey.enabled() ? " Verify the original property records before the street register is amended." : ""}</p>
-        <p class="small-note">A note copied from the old route card reads, “The key is where the light doesn't reach.”</p>`);
+        <p class="small-note">A note copied from the old route card reads, “The key is where the light doesn't reach.”</p>
+        ${SurveyDelivery.retainerPending() ? '<p class="small-note">Check the route card under the doormat before you lift the pot. Its carbon receipt identifies the release for the key.</p>' : ""}`);
     },
     door() {
       if (State.flag("entered")) {
         Rooms.goto("hallway");
+        return;
+      }
+      if (SurveyDelivery.retainerPending()) {
+        if (Survey.guard("delivery")) Dialogue.say("The route card is filed. The front-door key is still held under the pot beyond the lamp.");
         return;
       }
       if (State.hasItem("houseKey")) {
@@ -749,6 +754,10 @@ const RoomActions = {
     pot2() {
       if (State.hasItem("houseKey") || State.flag("entered")) {
         Dialogue.say("Just the pot, tipped where I left it.");
+        return;
+      }
+      if (SurveyDelivery.retainerPending()) {
+        if (Survey.guard("delivery")) SurveyDelivery.openRetainer();
         return;
       }
       State.addItem("houseKey");
