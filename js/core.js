@@ -125,9 +125,9 @@ const State = (() => {
     if (st.investigation.encounter) return "The Room That Goes Missing";
     if (st.room === "sluice" && !st.flags["sluice-escaped"]) return "The Street Below";
     if (st.room === "basement" && st.flags["gate-negative-started"] && !st.flags["gate-negative-filed"]) return "The Gate Negative";
+    if (st.flags.dispatchCageRequired && st.flags["service-wing-filed"] && !st.flags["cage-filed"] && st.room === "dispatchcage") return "The Dispatch Cage";
+    if (st.flags["service-wing-started"] && !st.flags["service-wing-filed"] && ["servicepassage","linenroom"].includes(st.room)) return "A Door That Breathes";
     if (st.flags.basementPower) return "The Reference Frames";
-    if (st.flags.dispatchCageRequired && st.flags["service-wing-filed"] && !st.flags.basementUnlocked) return "The Dispatch Cage";
-    if (st.flags["service-wing-started"] && !st.flags.basementUnlocked) return "A Door That Breathes";
     if (st.flags.act2) return "The Iron Key";
     if (st.flags.visitedKitchen || st.flags.studyUnlocked) return "Four in the Frame";
     return "The Delivery";

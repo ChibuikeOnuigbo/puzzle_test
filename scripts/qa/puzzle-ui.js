@@ -156,7 +156,6 @@ async function main() {
     assert.equal(await page.locator("#v_skey").count(), 0);
     await travel("goback", "hallway");
     await travel("goup", "landing");
-    await hit(page, "gostudy");
     await travel("gostudy", "study");
 
     const pictures = await page.locator('#scene-holder .hotspot[data-hs^="photo"]').evaluateAll(elements => elements
@@ -414,7 +413,6 @@ async function main() {
     await roomTouch("hallway");
     await mobile.locator("#nav-right").tap();
     await roomTouch("landing");
-    await tap("gostudy");
     await tap("gostudy");
     await roomTouch("study");
     await zoomRoom.tap();

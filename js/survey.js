@@ -172,6 +172,7 @@ const Survey = (() => {
   function work(id) {
     const station = stations[id];
     if (!enabled() || !station || !accessible(station)) return false;
+    if (id === "receiver" && !GateNegative.evidenceReady()) return true;
     if (id === "receiver" && GateNegative.pending()) return GateNegative.open();
     if (id === "receiver" && SluiceEscape.pending()) {
       Puzzles.paperPopup("NO RETURN FROM THE STREET", "<p>The reel proves the street is there. The deck still gets no physical return. Follow the real drain under the desk and reach the porch by the service route.</p>");

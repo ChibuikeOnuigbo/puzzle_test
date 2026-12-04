@@ -51,10 +51,10 @@ async function trial(browser, mode, variant=0) {
       return (performance.now()-start)/1000;
     }
     if (mode !== "fresh") { await goto("udoor","basement"); return; }
-    await open("udoor");
-    await page.getByRole("dialog",{name:"THE SERVICE BAR"}).waitFor();
-    assert.equal(await page.evaluate(() => State.hasItem("ironKey")),true);
-    await close();
+    await goto("udoor","basement");
+    assert.equal(await page.evaluate(() => State.hasItem("ironKey")),false);
+    assert.equal(await page.evaluate(() => ServiceWing.pending()),true);
+    await goto("goup","hallway");
     for (const [id, r] of [["gokitchen","kitchen"],["godining","diningroom"],["serviceentry","servicepassage"]]) await goto(id,r);
     await open("service-proof");
     await page.getByText("Two shallow slots.",{exact:false}).waitFor();

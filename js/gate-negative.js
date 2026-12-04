@@ -2,8 +2,9 @@
 const GateNegative = (() => {
   const has = key => State.flag("gate-negative-" + key) === true;
   const set = (key, value = true) => State.setFlag("gate-negative-" + key, value);
-  const active = () => State.flag("fullSurvey") === true && State.flag("gateNegativeRequired") === true &&
-    State.flag("cage-filed") === true && State.flag("basementPower") === true && !State.flag("finalOpen");
+  const expected = () => State.flag("fullSurvey") === true && State.flag("gateNegativeRequired") === true
+    && !State.flag("finalOpen") && State.flag("basementPower") === true;
+  const active = () => expected() && State.flag("cage-filed") === true;
   const pending = () => active() && !has("filed");
   const seed = () => (Number(State.get().counts?.code) || 0) % 4;
   const correct = () => (seed() + 1) % 4;
@@ -16,6 +17,17 @@ const GateNegative = (() => {
     "Leave the chipped edge of the glass clear of the clamp. On the bench, compare the ochre marks to the actual hinge and drain; they don't move together in a mirror.",
     "The machine copied a take in which both fixed marks still line up, but the number is covered. File that exposure. If the deck jams, close the shutter before cranking through clear leader.",
   ];
+
+  function evidenceReady() {
+    if (!expected() || !inBasement() || has("filed") || State.flag("cage-filed")) return true;
+    if (ServiceWing.pending()) {
+      Puzzles.paperPopup("THE RECEIVER NEEDS MARA’S RECEIPT", ServiceWing.recorderMessage()); return false;
+    }
+    if (DispatchCage.pending()) {
+      Puzzles.paperPopup("THE RECEIVER NEEDS THE OUTSIDE RECORD", DispatchCage.recorderMessage()); return false;
+    }
+    return true;
+  }
 
   function shelfArt() {
     if (!pending()) return "";
@@ -155,5 +167,5 @@ const GateNegative = (() => {
   }
   const objective = () => pending() && has("started") ? (has("carrier") ? "Verify Mara's gate record at the basement receiver" :
     "Find the recorder glass on the basement shelf") : null;
-  return { pending, shelfArt, shelfHotspot, inspect, open, objective, hints };
+  return { pending, evidenceReady, shelfArt, shelfHotspot, inspect, open, objective, hints };
 })();

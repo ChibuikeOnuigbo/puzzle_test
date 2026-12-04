@@ -74,3 +74,7 @@ Run `node scripts/qa/jsdom_check.js` (must print `ALL CHECKS PASSED`) and
 render every room you touched with `scripts/qa/render_still.mjs`, then look
 at the picture. Note anything that couldn't be verified in
 `docs/KNOWN_ISSUES.md`.
+
+## Ordinary locks and their keys
+
+A matching physical key opens and passes through its ordinary door on the first interaction. No filing check, second click, unrelated riddle, or remotely solved room comes after a valid key. Put puzzle work at the source of the key, the machine that needs evidence, or an optional discovery instead. Genuine security readers can ask for a meaningful credential the player can learn; a keyhole is not a security questionnaire. Audit this on each progression change and test with the exact key already in hand and the unrelated records still empty.

@@ -1,7 +1,7 @@
 /* Act I: a hand-built sight card proves which way the service door really opens. */
 const ServiceWing = (() => {
   const scope = () => State.flag("fullSurvey") === true && State.flag("serviceWingRequired") === true;
-  const active = () => scope() && State.flag("act2") && !State.flag("basementUnlocked");
+  const active = () => scope() && State.flag("act2") && !State.flag("finalOpen");
   const has = k => State.flag("service-wing-" + k) === true;
   const put = k => State.setFlag("service-wing-" + k);
   const done = () => has("filed");
@@ -24,10 +24,10 @@ const ServiceWing = (() => {
     : !has("mask") ? "Look under the Linen Room iron"
     : has("crossed") ? "Read Mara’s folded service receipt in the Linen Room"
     : "Check the narrow service hatch beside the serving board";
-  function hatchMessage() {
+  function recorderMessage() {
     put("started");
-    return `<p>The iron key turns, but the old service bar is still pressed across the hatch.</p>
-      <p>The release goes through the Service Passage behind the Dining Room. ${objective() || ""}.</p>`;
+    return `<p>The receiver has no original service receipt to trace. It can play the cameras, but it cannot compare the outside record without Mara’s service route.</p>
+      <p>Start in the Service Passage behind the Dining Room. ${objective() || ""}.</p>`;
   }
 
   function capture(kind) {
@@ -68,10 +68,11 @@ const ServiceWing = (() => {
   function receipt() {
     if (!pending() || !has("crossed") || State.get().room !== "linenroom") return;
     put("filed");
-    State.setCheckpoint("Mara’s service receipt released the basement hatch.");
+    const hasCage = State.flag("dispatchCageRequired") === true;
+    State.setCheckpoint(hasCage ? "Mara’s service receipt shows where the original street dispatch is kept." : "Mara’s receipt confirms the real service crossing.");
     AudioM.discover();
     Rooms.render(); Game.refreshHUD();
-    Puzzles.paperPopup("MARA’S SERVICE RECEIPT", "<p>I checked the one door that leaves a mark when it opens. The other two only look like ways out.</p><p>Pulling the real latch moved the old bar away from the basement hatch. Use the iron key there now. The breaker is below.</p><p class='dim'>Mara Hale · evening round</p>");
+    Puzzles.paperPopup("MARA’S SERVICE RECEIPT", `<p>I checked the one door that leaves a mark when it opens. The other two only look like ways out.</p><p>${hasCage ? "The genuine route leads to the Dispatch Cage. Take the original there before you trust the recorder’s view of the street." : "The real service threshold leaves two traces. I filed both before the recorder came on."}</p><p class="dim">Mara Hale · evening round</p>`);
   }
   const wrap = (title, node, options = {}) => Popups.open({ title, bodyEl: node, className: "work-panel",
     ...Game.puzzleGuide({ title, hints }), ...options });
@@ -210,5 +211,5 @@ const ServiceWing = (() => {
     Popups.open({ title: "LET’S PLAY", bodyHTML: "<p>The sight card fits over the old latch. When the service chime rings, the room will show you three ways out.</p>",
       buttons: [{ label: "Ring the service chime", cls: "primary", onClick(handle) { Popups.close(handle); AudioM.receiverCall(); showRoutes(); } }] });
   }
-  return { pending, objective, hatchMessage, capture, art, spots, receiptArt, receiptSpots, receipt, hatch };
+  return { pending, objective, recorderMessage, capture, art, spots, receiptArt, receiptSpots, receipt, hatch };
 })();

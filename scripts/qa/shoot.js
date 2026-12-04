@@ -226,8 +226,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click("#nav-right"); await waitFade(page);  // gback: the corridor again
 
   // study: unlocked from the landing, where its door actually is
-  await clickHotspot(page, "gostudy"); await page.waitForTimeout(400); // unlock
-  await clickHotspot(page, "gostudy"); await waitFade(page);
+  await clickHotspot(page, "gostudy"); await waitFade(page); // the matching key opens and enters in one action
   await shot(page, "14-study");
   const correctedPhotos = [];
   for (const id of ["photoA", "photoB", "photoC"]) {

@@ -5,7 +5,7 @@ const DispatchCage = (() => {
   const available = () => State.flag("fullSurvey") === true && State.flag("dispatchCageRequired") === true
     && State.flag("service-wing-filed") === true;
   const done = () => known("filed");
-  const pending = () => available() && !done() && !State.flag("basementUnlocked");
+  const pending = () => available() && !done() && !State.flag("finalOpen");
   const inRoom = () => State.get().room === "dispatchcage";
   const seed = () => (Number(State.get().counts?.code) || 0) % 4;
   const clipEdge = () => seed() % 2 ? "right" : "left";
@@ -20,7 +20,7 @@ const DispatchCage = (() => {
   const objective = () => !pending() ? null : !inRoom() ? "Find the Dispatch Cage off the Linen Room"
     : !known("frame") || !known("carbon") ? "Find the gate strip and press frame in the Dispatch Cage"
     : "Recover the original address at the cage press";
-  const hatchMessage = () => "<p>Mara's receipt loosened the bar. The original dispatch is still held in the cage off the Linen Room.</p>";
+  const recorderMessage = () => "<p>The original outside record is still held in the Dispatch Cage off the Linen Room. Restore it before comparing the receiver’s copy.</p>";
   const hints = [
     "The slit in the frame must leave the carbon's cut edge uncovered.",
     "Light the work, then read the two tracks. At the working stop, a single unbroken line will join the upper and lower ink.",
@@ -220,5 +220,5 @@ const DispatchCage = (() => {
     "cage-linen": () => exit("linenroom"), "cage-hall": () => exit("hallway"),
     "cage-frame": () => part("frame"), "cage-carbon": () => part("carbon"), "cage-press": press,
   };
-  return { available, pending, done, objective, hatchMessage, enter, linenArt, linenSpots, hallwayArt, hallwayHotspot, actions, scene };
+  return { available, pending, done, objective, recorderMessage, enter, linenArt, linenSpots, hallwayArt, hallwayHotspot, actions, scene };
 })();

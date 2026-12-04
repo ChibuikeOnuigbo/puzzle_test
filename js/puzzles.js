@@ -766,7 +766,7 @@ const RoomActions = {
         return;
       }
       if (State.hasItem("houseKey")) {
-        if (!Survey.guard("delivery")) return;
+        if (State.flag("surveyGate") === "delivery") State.setFlag("surveyGate",false);
         State.setFlag("entered");
         State.removeItem("houseKey");
         AudioM.creakDoor();
@@ -901,30 +901,21 @@ const RoomActions = {
       Dialogue.say("The mirror is dark. It keeps whatever it reflects.");
     },
     udoor() {
-      if (State.flag("act2")) {
-        if (State.hasItem("ironKey")) {
-          if (ServiceWing.pending()) return Puzzles.paperPopup("THE SERVICE BAR", ServiceWing.hatchMessage());
-          if (DispatchCage.pending()) return Puzzles.paperPopup("THE DISPATCH CAGE", DispatchCage.hatchMessage());
-          State.removeItem("ironKey");
-          State.setFlag("basementUnlocked");
-          AudioM.creakDoor();
-          State.setObjective("basement");
-          Rooms.goto("basement", [
-            "The iron key turns three times. Three separate locks, one keyhole, flat in the floor.",
-            "The hatch swings up on its own weight. Stairs, going down. The air coming up is warm. Basements aren't warm.",
-          ]);
-        } else if (State.flag("basementUnlocked")) {
-          Rooms.goto("basement");
-        } else {
-          Dialogue.say("The hatch has a keyhole now. It definitely didn't have one before.");
-        }
-      } else {
-        Dialogue.say(Dialogue.pick("udoor1", [
+      if (State.flag("basementUnlocked")) { Rooms.goto("basement"); return; }
+      if (State.hasItem("ironKey")) {
+        State.setFlag("basementUnlocked");
+        State.removeItem("ironKey");
+        AudioM.creakDoor();
+        State.setObjective("basement");
+        Rooms.goto("basement", "The iron key releases the hatch. The breaker is dark at the bottom of the stairs.");
+        return;
+      }
+      Dialogue.say(State.flag("act2") ? "The hatch has a keyhole now. It definitely didn't have one before." :
+        Dialogue.pick("udoor1", [
           "A rectangle in the floorboards near the stairs. Hinges on one side, a ring on the other. No keyhole.",
           "A hatch, lying flat in the floor. I pull the ring. It holds like it's nailed from underneath.",
           "The boards around it are worn pale. People stepped around this hatch for years. Never on it.",
         ]));
-      }
     },
     goup() {
       const first = !State.flag("visitedUp");
@@ -1674,14 +1665,14 @@ const RoomActions = {
         Rooms.goto("study", State.flag("visitedStudy") ? null : ["The study. The air is warmer in here. Like a room that was just left."]);
         State.setFlag("visitedStudy");
       } else if (State.hasItem("studyKey")) {
-        if (!Survey.guard("inventory")) return;
+        if (State.flag("surveyGate") === "inventory") State.setFlag("surveyGate",false);
         State.setFlag("studyUnlocked");
         State.removeItem("studyKey");
         if (State.get().objective === "study_locked") State.setObjective("find_study");
         AudioM.unlock();
         State.setCheckpoint("The study is open. The errand is one room away.");
-        Dialogue.say("The study key fits. The lock turns like it was oiled yesterday. All that way down and back up for one small brass turn.");
-        Rooms.render();
+        State.setFlag("visitedStudy");
+        Rooms.goto("study","The study key fits. The door opens on the first turn.");
       } else {
         if (State.get().objective === "find_study") State.setObjective("study_locked");
         Dialogue.say(Dialogue.pick("sdoor_locked", [
@@ -2157,7 +2148,10 @@ const RoomActions = {
     mon2() { Investigation.openMonitor(2); },
     mon3() { Investigation.openMonitor(3); },
     "gate-carrier"() { GateNegative.inspect(); },
-    receiver() { if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver"); },
+    receiver() {
+      if (!GateNegative.evidenceReady()) return;
+      if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver");
+    },
     "office-line"() { OfficeReport.deck(); },
     mon5() {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }

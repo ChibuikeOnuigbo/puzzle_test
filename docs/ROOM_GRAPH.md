@@ -44,14 +44,14 @@ flowchart LR
 | The Street Below | Basement or Porch | Prove the gate was falsified, tune the coil to the physical gutter, cross while the follower turns away, and latch the grille. The porch grate then works in both directions. Fresh Full Survey only. |
 | Upstairs Corridor | Hallway stairs or Back Landing | Study, attic hatch, Spare Bedroom and Front Bedroom branch from this hall. |
 | Back Landing | Left bend of Upstairs Corridor or Linen Room | Three normal outlets lead to the linen stairs, bathroom and conservatory. The west door is altered until the front-bedroom puzzle is solved. |
-| Study | Upstairs Corridor | The study key comes from the kitchen. Its clock pictures and tape open the notebook and establish the knock. |
+| Study | Upstairs Corridor | The study key comes from the kitchen and opens this door immediately. Its clock pictures and tape open the notebook and establish the knock. |
 | Spare Bedroom | Upstairs Corridor | Architectural plans give the shelter clue. During deletion, the seam leads out after the fault passes. Archive routing and the return knock restore the doorway. |
 | Front Bedroom | Front door on the Upstairs Corridor or the altered west door on the Back Landing | One of three architectural prints lies. From a normal visit, the exit returns to the Upstairs Corridor. During a live false-route loop, the return goes to the Back Landing. |
 | West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |
 | Conservatory | Back Landing | Gramophone and a recorded pane of sky. |
 | Small Bathroom | Back Landing | Sea tracing for the Dining Archive. Cabinet and cracked mirror retain their physical states. |
 | Attic | Ceiling hatch in Upstairs Corridor | The closet flashlight lights the room. A dated property print gives optional evidence. |
-| Basement | Hallway hatch | The notebook supplies the iron key. Use the breaker to power monitors and the booth latch. |
+| Basement | Hallway hatch | The physical iron key opens the hatch immediately. Power the monitors at the breaker. On fresh Full Survey, the receiver comparison needs Mara’s original dispatch, not a second permission to enter the basement. |
 | Projection Booth | Basement | Restored power admits the player. Turn the selector’s three drums and pull RUN to unlock the vault. A cleared Signal Test and the contact proof energize the Return Circuit beside the vault. |
 | Negative Vault | Projection Booth | Sequence Place, Name, Door using the notes from upstairs. The intact left edge and four perforations reveal the uncropped strip. |
 | Splice Room | Sealed Basement door | Return the filed bedroom, match the stopped minute and use the rhythm. Choose what to do with the master reel. |
