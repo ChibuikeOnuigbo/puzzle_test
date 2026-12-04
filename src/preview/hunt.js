@@ -2,6 +2,12 @@
 "use strict";
 
 class DeletedWing {
+  static cover = Object.freeze({ minX:-2.53,maxX:-1.23,minZ:-2.49,maxZ:-2.22 });
+  static screenBlocks(x,z) {
+    const w=DeletedWing.cover, margin=.13;
+    return x>w.minX-margin&&x<w.maxX+margin&&z>w.minZ-margin&&z<w.maxZ+margin;
+  }
+
   constructor({cue, paint, campaign=false}) {
     this.cue=cue;
     this.paint=paint;
@@ -48,7 +54,7 @@ class DeletedWing {
 
   walkable(x,z,enemy=false) {
     if(z>=3.93) return !enemy && this.calibrated && Math.abs(x)<.66 && z<6;
-    if(z< -3.87)return false;
+    if(z< -3.87||DeletedWing.screenBlocks(x,z))return false;
     if(Math.abs(x)<2.87) {
       if(enemy&&x< -1.1&&z< -2.54)return false;
       return true;

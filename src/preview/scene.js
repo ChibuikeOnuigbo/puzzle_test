@@ -34,14 +34,14 @@
     attribute vec2 aUV;
     attribute float aShade;
     uniform vec3 uEye;
-    uniform vec3 uRight;
-    uniform vec3 uUp;
-    uniform vec3 uForward;
+    uniform mediump vec3 uRight;
+    uniform mediump vec3 uUp;
+    uniform mediump vec3 uForward;
     uniform vec2 uFocal;
     varying vec2 vUV;
     varying float vShade;
     varying float vDepth;
-    varying float vLamp;
+    varying vec3 vPoint;
     void main() {
       vec3 to = aPosition - uEye;
       float depth = dot(to,uForward);
@@ -50,21 +50,29 @@
       vUV = aUV;
       vShade = aShade;
       vDepth = depth;
-      vLamp = dot(normalize(to),uForward);
+      vPoint = to;
     }`));
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
     precision mediump float;
     uniform sampler2D uTexture;
     uniform float uFlash;
+    uniform mediump vec3 uForward;
+    uniform mediump vec3 uRight;
+    uniform mediump vec3 uUp;
     varying vec2 vUV;
     varying float vShade;
     varying float vDepth;
-    varying float vLamp;
+    varying vec3 vPoint;
     void main() {
       vec4 pixel = texture2D(uTexture, vUV);
       if (pixel.a < .5) discard;
       float light = clamp(vShade / (1. + vDepth*.092), .15, 1.);
-      float beam = uFlash * smoothstep(.852,.942,vLamp) * (1.-smoothstep(4.,7.,vDepth));
+      // Measure the cone from the lens per fragment, not from corner angles
+      // interpolated across an entire floor or wall.
+      vec3 fromLens = vPoint - uRight*.14 + uUp*.10;
+      float alignment = dot(normalize(fromLens),uForward);
+      float beam = uFlash * (smoothstep(.928,.968,alignment)*.78
+        + smoothstep(.975,.993,alignment)*.22) * (1.-smoothstep(4.,7.,length(fromLens)));
       vec3 lit = pixel.rgb * (light*.86 + beam*.32);
       gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
     }`));
@@ -231,10 +239,11 @@
     box(hub,brass,1.66,.75,-2.65,2.01,1.6,-2.47);
     box(hub,metal,1.74,1.14,-2.58,2.01,1.39,-2.4);
     box(hub,floor,-2.7,0,-3.87,-2.5,2.33,-2.34);
-    box(hub,metal,-2.53,.72,-2.49,-1.23,2.4,-2.29);
+    const screen=DeletedWing.cover;
+    box(hub,metal,screen.minX,.72,screen.minZ,screen.maxX,.95,screen.maxZ-.07);
     box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
     // The screen is slatted. Hidden players see silhouettes pass the gaps.
-    for(let i=0;i<5;i++) box(hub,metal,-2.49+i*.21,.95,-2.31,-2.44+i*.21,2.31,-2.22);
+    for(let i=0;i<5;i++) box(hub,metal,screen.minX+.04+i*.21,.95,screen.maxZ-.09,screen.minX+.09+i*.21,2.31,screen.maxZ);
     box(hub,floor,-.54,0,2.1,.54,1.04,2.43);
     box(hub,brass,-.52,.98,2.04,.53,1.74,2.19);
     for(const [surface,whole] of [[openPicture,false],[wholePicture,true]]) {
@@ -515,7 +524,15 @@
   ids["check-shadow"].addEventListener("click",()=>use(undefined,undefined,"shadow"));
   ids.knock.addEventListener("click",()=>use(undefined,undefined,"knock"));
 
-  let last=performance.now();
+  const annexSprite=hunt?AnnexCreature.upload(gl):null;
+  const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:Math.PI,time:0,frame:0,motion:"idle"};
+  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const contact=texture(32,(x,y)=>{
+    const r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5);
+    const core=r<.48 || (r<.90 && ((x*5+y*3)%9)/9 > r);
+    return rgb(31,24,23,core?255:0);
+  },false);
+  let stagedAnnex=null,last=performance.now();
   function paint(now){
     const dt=help.open||document.hidden ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     rotate((Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft")))*dt*1.82,
@@ -528,7 +545,9 @@
       if(walkable(player.x,player.z+dz))player.z+=dz;
     }
     if(hunt){
-      hunt.step(dt);paintHunt();
+      if(!stagedAnnex)hunt.step(dt);
+      paintHunt();
+      if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,reducedMotion.matches);
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
       if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio");}
     }
@@ -559,13 +578,19 @@
     }
     const seen=hunt?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
     const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
-    const heading=((Math.round(theta/(Math.PI/4))%8)+8)%8;
+    const view=hunt?Math.atan2(player.x-seen.x,player.z-seen.z)-creature.yaw:theta;
+    const heading=((Math.round(view/(Math.PI/4))%8)+8)%8;
     doll.lastHeading=heading;
-    const hx=Math.cos(theta)*.42,hz=Math.sin(theta)*.42;
-    if(!hunt || (!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
-      const top=hunt ? 1.90 : 1.77, bottom=hunt ? .02 : .427;
-      draw(vertices([seen.x-hx,top,seen.z-hz],[seen.x+hx,top,seen.z+hz],
-        [seen.x+hx,bottom,seen.z+hz],[seen.x-hx,bottom,seen.z-hz],.98),dollFace[heading]);
+    const half=hunt?.82:.42;
+    const hx=Math.cos(theta)*half,hz=Math.sin(theta)*half;
+    if(!hunt || (!stagedAnnex?.hide&&!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
+      const top=hunt ? 2.04 : 1.77, bottom=hunt ? -.055 : .427;
+      const {x,z}=seen;
+      if(hunt)draw(vertices([x-.35,.008,z-.20],[x+.35,.008,z-.20],[x+.35,.008,z+.20],[x-.35,.008,z+.20],.75),contact);
+      // Alpha-tested pixel sprites and opaque walls/slats share the depth
+      // buffer. No CSS stacking or global frontmost creature overlay.
+      draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
+        [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
     }
     frame++;
     window.requestAnimationFrame(paint);
@@ -573,12 +598,20 @@
   if(trapTime.has("qa")) {
     window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
+      creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+      window.stageAnnexOcclusionForTest=({eye,target,face,hide=false})=>{
+        stagedAnnex={hide};
+        Object.assign(player,eye);
+        Object.assign(hunt.enemy,target,{mode:"dormant"});
+        creature.x=target.x;creature.z=target.z;creature.yaw=face;
+        creature.motion="idle";creature.frame=0;
+      };
       window.aimDeletedWingForTest=(id)=>{
         if(id==="forward"){player.yaw=0;player.pitch=0;return true;}
         const p=hunt.targets().find(t=>t.id===id);

@@ -47,6 +47,9 @@ async function play(browser,mobile=false){
     const before=await state();await page.waitForTimeout(780);
     assert.equal((await state()).x,before.x);
     await hide();assert.equal((await state()).hidden,false);
+    // The lower rail and slats are solid. Do not walk through the cover.
+    assert.equal(await page.evaluate(()=>DeletedWing.screenBlocks(-1.84,-2.40)),true);
+    await toward("x",-.91);
     await toward("z",0);
     await toward("x",-5.11);
     await controlled("frame");assert.ok((await state()).parts.includes("frame"));
