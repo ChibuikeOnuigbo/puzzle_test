@@ -7,15 +7,19 @@ const fs = require("fs");
 const assert = require("node:assert/strict");
 const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
-const recording = process.env.HOUSE17_WALKTHROUGH === "1";
+const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BENCHMARK === "1";
+const recording = benchmark || process.env.HOUSE17_WALKTHROUGH === "1";
 const routes = recording ? require("../walk/routes") : null;
 const demonstration = recording ? require("../walk/demo-records") : null;
 
 const OUT = path.join(__dirname, "../../artifacts", recording ? "walkthrough-visuals" : "visual-qa");
 fs.mkdirSync(OUT, { recursive: true });
-const URL = "http://localhost:3000";
+const URL = process.env.HOUSE17_QA_URL || "http://localhost:3000";
 
+let lastStage = "boot";
 async function shot(page, name) {
+  lastStage = name;
+  if (benchmark) { console.log("checked:", name); return; }
   if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
@@ -26,6 +30,13 @@ async function clickHotspot(page, id) {
   // Some physical objects share the same screen area. Find the visible part of the requested one.
   const el = page.locator(`.hotspot[data-hs="${id}"]`);
   await el.waitFor({ state: "attached", timeout: 5000 });
+  if (benchmark) await page.waitForFunction(id => {
+    const el = document.querySelector('.hotspot[data-hs="' + id + '"]');
+    if (!el || Rooms.transitioning() || document.querySelector("#fader.on")) return false;
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const fractions = [.5, .25, .75, .1, .9];
+    return fractions.some(x => fractions.some(y => document.elementFromPoint(left + width*x, top + height*y) === el));
+  }, id);
   const point = await el.evaluate(element => {
     const { left, top, width, height } = element.getBoundingClientRect();
     const fractions = [.5, .25, .75, .1, .9];
@@ -54,21 +65,26 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
-  const capture = recording ? await require("../walk/capture").create(browser) : null;
+  const marks = [];
+  const capture = benchmark ? {
+    mark(chapter) { marks.push({ chapter, wallMs: Math.round(performance.now() - started) }); },
+  } : recording ? await require("../walk/capture").create(browser) : null;
+  let started = 0;
   const ctx = capture?.context || await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(({ lowMotion, recording }) => {
+  await ctx.addInitScript(({ lowMotion, recording, benchmark }) => {
     window.__QA__ = true;
+    if (benchmark) window.__WALKTHROUGH__ = true;
     if (recording) {
       localStorage.setItem("house17_settings_v1", JSON.stringify({ tiredness: false, quality: "high", fog: false }));
     } else if (lowMotion && !localStorage.getItem("house17_settings_v1")) {
       localStorage.setItem("house17_settings_v1", JSON.stringify({ reducedMotion: true, quality: "low", fog: false }));
     }
-  }, { lowMotion: process.env.HOUSE17_QA_LOW_MOTION === "1", recording });
+  }, { lowMotion: process.env.HOUSE17_QA_LOW_MOTION === "1", recording, benchmark });
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
 
-  if (capture) await capture.start(page);
+  if (capture && !benchmark) await capture.start(page);
   await page.goto(URL);
   await page.waitForTimeout(800);
   await shot(page, "01-menu");
@@ -82,6 +98,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.keyboard.press("Escape"); await page.waitForTimeout(250);
 
   // new game
+  if (benchmark) await page.locator("#btn-full-survey").waitFor({ state: "visible" });
+  started = performance.now();
   await page.click(recording ? "#btn-full-survey" : "#btn-new");
   await page.waitForTimeout(900);
   await shot(page, "04-porch");
@@ -381,7 +399,9 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     const receipt = await routes.secondDelivery(page, clickHotspot, shot);
     await receipt.click();
   }
-  await page.waitForTimeout(900);
+  if (benchmark) await page.locator('#ending[data-ending="remember"]').waitFor({ state: "visible" });
+  else await page.waitForTimeout(900);
+  const finished = performance.now();
   assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
   assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
   await shot(page, "25-ending");
@@ -396,6 +416,47 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);
     assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), "17");
     assert.deepEqual(errors, []);
+    if (benchmark) {
+      const result = await page.evaluate(() => {
+        const state = State.get();
+        const text = selector => document.querySelector(selector).innerText.trim();
+        return {
+          activeMs: Math.round(state.playMs),
+          chapterMs: Object.fromEntries(Object.entries(state.chapterMs).map(([chapter, ms]) => [chapter, Math.round(ms)])),
+          edition: state.counts.code,
+          collector: State.flag("collector-run")?.finished || false,
+          transferLanding: State.flag("handoff-filed") === true,
+          optionalAshAnnex: State.flag("wing-pressure-foil") === true,
+          optionalStreetIndex: State.flag("street-index-filed") === true,
+          ending: state.ending,
+          dispatchReceipt: text("[data-dispatch-receipt]"),
+          returnReceipt: text("[data-return-receipt]"),
+        };
+      });
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding);
+      assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex);
+      const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
+      const data = {
+        mode: "guided browser regression, solutions known",
+        purpose: "Reproducible comparison, not first-play duration or a speedrun",
+        commit,
+        elapsedMs: Math.round(finished - started),
+        viewport: page.viewportSize(),
+        graphics: "high; fog and tiredness disabled",
+        path: "Fresh Full Survey to public REMEMBER; includes the Collector and the Transfer Landing",
+        excluded: ["Ash Annex", "Street Index", "sealed-custody alternate ending", "menu setup", "recording delays"],
+        includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+        checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, browserErrors: errors, chapterCheckpoints: marks },
+        ...result,
+      };
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, "guided-benchmark.json");
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+      console.log("GUIDED COMPLETE:", JSON.stringify(data));
+      if (process.env.HOUSE17_BENCHMARK_SCREEN) await page.screenshot({ path: process.env.HOUSE17_BENCHMARK_SCREEN });
+      await browser.close();
+      return;
+    }
     await page.waitForTimeout(2800);
     await capture.finish(page);
     const { recordAlternate } = require("../walk/alternate");
@@ -412,4 +473,4 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   errors.slice(0, 20).forEach(e => console.log(e));
   await browser.close();
   process.exit(errors.length ? 1 : 0);
-})().catch(e => { console.error("HARNESS FAIL:", e.message); process.exit(2); });
+})().catch(e => { console.error("HARNESS FAIL after " + lastStage + ":", e.stack || e.message); process.exit(2); });

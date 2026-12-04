@@ -53,6 +53,7 @@ node scripts/qa/jsdom_check2.js
 npm run puzzles:check
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa
 HOUSE17_CHROMIUM=/usr/bin/chromium npm run qa:puzzles
+HOUSE17_CHROMIUM=/usr/bin/chromium npm run benchmark:guided
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/hotbar.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/flashlight.js
 HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/investigation.js
@@ -78,6 +79,12 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/demo-records.js
 [Room graph](docs/ROOM_GRAPH.md) · [Art and research sources](docs/ASSET_SOURCES.md) · [Room audit](docs/REWORK_AUDIT.md) · [Test plan](docs/TEST_PLAN.md)
 
 Run `npm run research:games` to find public game references and save licensed downloads. [Game research guide](research/README.md)
+
+### Guided playtime benchmark
+
+Serve the checkout as above and run `npm run benchmark:guided` with `HOUSE17_CHROMIUM` set to your Chromium executable. This plays a known QA route from New Full Survey to the public REMEMBER ending, including the Collector chase and Transfer Landing. It verifies the 21 survey cases and both public receipts and writes `artifacts/walkthrough-visuals/guided-benchmark.json` only on success. The JSON records the exact Git commit, active and wall clock, chapter splits, browser errors, and excluded optional routes. Set `HOUSE17_BENCHMARK_OUTPUT` to choose another output path.
+
+This is a regression benchmark, not a speedrun, blind human playtest, or three-hour certification. No video, screenshot, or recording holds run during the benchmark. Ordinary interaction pacing and deliberate QA error paths remain; the optional mirror repair is checked with its QA trigger. The optional Ash Annex, Street Index and sealed-custody alternate are not timed here. See [measured playtime evidence](docs/GUIDED_PLAYTIME.md) for the latest pinned result.
 
 ### Ash Annex (3D in Full Survey)
 

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npx serve -l 3000 .",
     "qa": "node scripts/qa/shoot.js",
+    "benchmark:guided": "node scripts/qa/shoot.js --benchmark",
     "qa:puzzles": "node scripts/qa/puzzle-ui.js",
     "walkthrough": "node scripts/walk/index.js",
     "research:games": "python3 scripts/research/game_references.py",
