@@ -106,6 +106,7 @@ const FoldStair = (() => {
         const next=i===right?"open":"shut";
         if(!graph(next,court)) return;
         set("phase",next);
+        RoomArt.trigger("court-fold-change");
         if(next==="open"){AudioM.woodCatch();redraw();}
         else{AudioM.dread();redraw();Dialogue.say("The lobby folds in. Get behind the baffle in the Relay Cell.");}
       }}]);
@@ -116,7 +117,7 @@ const FoldStair = (() => {
       [{label:"Pull the counterweight",cls:"primary",onClick(){
         if(!inRoom(relay)||mode()!=="shut")return;
         if(!graph("paper",relay).reachable(relay,[]).has(tray))return;
-        set("phase","paper");AudioM.woodCatch();redraw();
+        set("phase","paper");RoomArt.trigger("relay-fold-rewind");AudioM.woodCatch();redraw();
       }}]);
   }
   function file(){

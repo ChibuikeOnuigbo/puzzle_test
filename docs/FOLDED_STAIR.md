@@ -31,3 +31,19 @@ References for design principles, not puzzle solutions or assets:
 
 The playable campaign uses illustrated SVG/2.5D. All art for this area is
 original and ships without downloads or external dependencies.
+
+## Porcelain Watcher and room motion
+
+The watcher is original vector art: painted ceramic over a jointed frame,
+with fine glaze fractures, fabric folds and heel shadows anchored in the
+scene. The quality setting removes small surface details and dust, not the
+silhouette, cast shadow, doorway tells or route. A one-shot arch insert
+creases on collapse and unfolds on counterweight recovery. The checked
+room graph and interaction targets update immediately; the art never gates
+input. Game and system Reduced Motion both use the finished state with no
+new animation, and Continue never plays a stale transition.
+
+Material and atmosphere references only:
+- [Museums Victoria's painted porcelain head](https://collections.museumsvictoria.com.au/items/1545383)
+- [Canadian Conservation Institute's ceramic finishes and glaze illustrations](https://www.canada.ca/en/conservation-institute/services/preventive-conservation/guidelines-collections/ceramics-glass-preventive-conservation.html)
+- [FM Studio's Forgotten Hill Disillusion press kit](https://www.fm-studio.net/press/sheet.php?p=6_Forgotten_Hill_Disillusion)
