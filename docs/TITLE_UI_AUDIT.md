@@ -32,3 +32,18 @@ The existing landscape suggestion stays optional.
 Tests cover phone portrait/landscape, keyboard, boot readiness, focus
 recovery, option states and persisted reduced motion. No changes to puzzle
 input, save data format or campaign progression were needed.
+
+## Follow-up: settings sheet on narrow screens
+
+The first layout left the slider's full hit area painted as a thick rectangle
+and competed with the Graphics labels. Settings now has a short title and five
+direct tabs. Full-width sliders use a thin, high-contrast track, a distinct thumb
+and a percentage, while retaining a 44 px interaction area. Graphics choices
+get their own row. Toggle visuals are smaller than their touch targets.
+Long labels can wrap, and longer pages scroll inside the card instead of
+cropping controls. The optional section help remains below the controls.
+
+The regression test opens all tabs at 320, 360, landscape and desktop sizes
+and checks actual control bounds and text overflow. It also moves the range
+with native touch/keyboard and checks that the percentage and stored value
+follow. Arrow keys, Home and End navigate tabs without a dead end.

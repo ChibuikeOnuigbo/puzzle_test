@@ -94,7 +94,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.click("#btn-settings");
   await page.waitForTimeout(300);
   await shot(page, "02-settings");
-  await page.click("#snext"); await page.waitForTimeout(200);
+  await page.getByRole("tab",{name:"Keys",exact:true}).click(); await page.waitForTimeout(200);
   await shot(page, "03-settings-page2");
   await page.keyboard.press("Escape"); await page.waitForTimeout(250);
 

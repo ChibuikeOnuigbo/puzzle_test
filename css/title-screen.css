@@ -33,18 +33,6 @@
 @keyframes title-grow { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes title-glance { from { opacity: 0; } to { opacity: 1; } }
 
-.settings-panel .spage.active { animation: none; }
-.settings-panel .toggle, .settings-panel :is(.seg-btn,.spager button,[data-tx],.keybind,#animcustom,#resetkeys,#wipe) {
-  min-block-size: 44px;
-}
-.settings-panel .set-row input[type="range"] { min-block-size: 32px; }
-.settings-panel .toggle { min-block-size: 44px; min-inline-size: 54px; flex-shrink: 0; }
-.settings-panel .toggle::after { top: calc(50% - 10px); }
-.settings-panel .spager button:not(:disabled):focus-visible { outline-offset: 2px; }
-.settings-panel .settings-page-index { color: #bcaa94; font-size: .75rem; font-variant-numeric: tabular-nums; text-align: center; display: block; margin-top: .3rem; }
-.settings-panel .spage :is(.set-row,.seg) { gap: .4rem; }
-.settings-panel .seg button[aria-pressed="true"], .settings-panel [data-tx][aria-pressed="true"] { box-shadow: inset 0 -2px #f5c48b; }
-.settings-panel .set-row input[type=range] { max-inline-size: 48%; }
 @media (orientation:landscape) and (max-height:540px) {
   #menu .menu-house svg { width: clamp(130px, 68dvh, 295px); }
   #menu h1 { margin-block-end: 0; }

@@ -316,7 +316,7 @@ async function main() {
     await mobile.setViewportSize({ width: 844, height: 390 });
     await mobile.locator("#btn-menu").tap();
     await panel.getByRole("button", { name: "Settings", exact: true }).tap();
-    await panel.locator("#snext").tap();
+    await panel.getByRole("tab",{name:"Keys",exact:true}).tap();
     await panel.locator('.keybind[data-action="hints"]').tap();
     await panel.getByRole("button", { name: "Close", exact: true }).tap();
     await mobile.keyboard.press("Escape");
@@ -325,7 +325,7 @@ async function main() {
     await panel.getByRole("button", { name: "Close", exact: true }).tap();
     await mobile.locator("#btn-menu").tap();
     await panel.getByRole("button", { name: "Settings", exact: true }).tap();
-    for (let i = 0; i < 4; i++) await panel.locator("#snext").tap();
+    await panel.getByRole("tab",{name:"Game",exact:true}).tap();
     await panel.locator("#wipe").tap();
     await panel.getByRole("button", { name: "Erase", exact: true }).tap();
     assert.ok(await mobile.locator("#btn-continue").isDisabled());

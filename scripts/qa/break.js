@@ -59,7 +59,7 @@ async function hit(page, id) {
   // 5. nested popups: pause -> settings -> erase-confirm (3 layers), check z order
   await page.click("#btn-menu"); await page.waitForTimeout(200);
   await page.click(".popup-foot button:nth-child(2)"); await page.waitForTimeout(250); // Settings
-  while (await page.locator("#snext").isEnabled()) await page.click("#snext");
+  await page.getByRole("tab",{name:"Game",exact:true}).click();
   await page.waitForTimeout(150);
   await page.click("#wipe"); await page.waitForTimeout(250);
   const zs = await page.evaluate(() => [...document.querySelectorAll(".popup-overlay")].map(o => +o.style.zIndex));

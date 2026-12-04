@@ -494,19 +494,26 @@ const Game = (() => {
     const el = document.createElement("div");
 
     const slider = (key, label) => `
-      <div class="set-row"><label for="setting-${key}">${label}</label>
-      <input id="setting-${key}" type="range" min="0" max="1" step="0.05" value="${Settings.get(key)}" data-set="${key}"></div>`;
+      <div class="set-row set-range">
+        <div class="set-range-label"><label for="setting-${key}">${label}</label><output aria-hidden="true"></output></div>
+        <input id="setting-${key}" type="range" min="0" max="1" step="0.05" value="${Settings.get(key)}" data-set="${key}">
+      </div>`;
     const tog = (key, label, sub) => `
       <div class="set-row"><label>${label}${sub ? `<span class="sub">${sub}</span>` : ""}</label>
       <button type="button" class="toggle ${Settings.get(key) ? "on" : ""}" data-tog="${key}" aria-label="${label}" aria-pressed="${!!Settings.get(key)}"></button></div>`;
     const seg = (key, options) => `
-      <div class="set-row"><label>Graphics quality</label>
+      <div class="set-row set-quality"><span class="setting-label">Graphics quality</span>
         <div class="seg" data-seg="${key}" role="group" aria-label="Graphics quality">
           ${options.map(o => `<button class="seg-btn ${Settings.get(key) === o.v ? "on" : ""}" data-val="${o.v}" aria-pressed="${Settings.get(key) === o.v}">${o.label}</button>`).join("")}
         </div></div>`;
     const section = (label) => `<div class="set-section">${label}</div>`;
 
+    const tabLabels = ["Sound", "Keys", "Graphics", "Motion", "Game"];
     el.innerHTML = `
+      <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+        ${SETTINGS_PAGES.map((category,i)=>`<button type="button" role="tab" id="settings-tab-${category.id}"
+          aria-controls="settings-page-${category.id}" data-settings-tab="${i}">${tabLabels[i]}</button>`).join("")}
+      </div>
       <div class="settings-pages">
         <!-- SOUND -->
         <div class="spage">
@@ -531,12 +538,11 @@ const Game = (() => {
         <div class="spage">
           ${section("Rendering")}
           ${seg("quality", [{v:"high",label:"High"},{v:"medium",label:"Medium"},{v:"low",label:"Low"}])}
-          ${tog("shadows", "Shadows", "soft shading under and inside objects")}
-          ${tog("parallax", "Parallax depth", "layers shift as you move the cursor")}
+          ${tog("shadows", "Shadows", "Shading under objects")}
+          ${tog("parallax", "Parallax depth", "Layers shift as you look")}
           ${section("Atmosphere")}
-          ${tog("fog", "Fog", "the house keeps its own weather in every room")}
+          ${tog("fog", "Fog", "Indoor and outdoor mist")}
           ${slider("fogDensity", "Fog density")}
-          <p class="small-note">Lower quality removes blur and soft shading for a simpler, flatter 2D look and a lighter load. Turning fog off removes every wisp, indoors and out.</p>
         </div>
         <!-- MOTION -->
         <div class="spage">
@@ -545,7 +551,7 @@ const Game = (() => {
           <div class="set-row"><label>Customize animations<span class="sub">switch individual ambient motions on or off</span></label>
             <button class="btn small" id="animcustom">Customize…</button></div>
           <div class="set-row"><label>Text size</label>
-            <div style="display:flex;gap:8px">
+            <div class="settings-actions">
               <button class="btn small" data-tx="0.9" aria-label="Small text">A</button>
               <button class="btn small" data-tx="1" aria-label="Default text" style="font-size:16px">A</button>
               <button class="btn small" data-tx="1.15" aria-label="Large text" style="font-size:18px">A</button>
@@ -562,37 +568,58 @@ const Game = (() => {
             <button class="btn small danger" id="wipe">Erase</button></div>
         </div>
       </div>
-      <div class="spager">
-        <button class="btn small" id="sprev">&larr; Back</button>
-        <div><button class="btn small" id="spinfo" title="About this section">?</button><span class="settings-page-index" aria-live="polite"></span></div>
-        <button class="btn small" id="snext">Next &rarr;</button>
-      </div>`;
+      <details class="settings-about"><summary>About these settings</summary><p></p></details>`;
 
+    const tabs = [...el.querySelectorAll("[data-settings-tab]")];
+    const panes = [...el.querySelectorAll(".spage")];
+    panes.forEach((pane,i)=>{
+      pane.id="settings-page-"+SETTINGS_PAGES[i].id;
+      pane.setAttribute("role","tabpanel");
+      pane.setAttribute("aria-labelledby",tabs[i].id);
+    });
     const paint = () => {
-      const prior = document.activeElement;
-      el.querySelectorAll(".spage").forEach((p, i) => p.classList.toggle("active", i === page));
-      el.querySelector("#sprev").disabled = page === 0;
-      el.querySelector("#snext").disabled = page === SETTINGS_PAGES.length - 1;
-      handle.panel.querySelector(".popup-head h2").textContent = "SETTINGS \u00b7 " + SETTINGS_PAGES[page].title;
-      const info = el.querySelector("#spinfo");
-      info.setAttribute("aria-label", "About " + SETTINGS_PAGES[page].title.toLowerCase());
-      el.querySelector(".settings-page-index").textContent = (page + 1) + " / " + SETTINGS_PAGES.length;
-      if (prior?.disabled && el.contains(prior)) info.focus({preventScroll:true});
+      tabs.forEach((tab,i)=>{
+        tab.setAttribute("aria-selected",String(i===page));
+        tab.tabIndex=i===page?0:-1;
+      });
+      panes.forEach((pane,i)=>{
+        pane.hidden=i!==page;
+        pane.classList.toggle("active",i===page);
+      });
+      el.querySelector(".settings-about p").textContent=SETTINGS_PAGES[page].info;
+      if(handle)handle.panel.querySelector(".popup-body").scrollTop=0;
     };
     let handle;
-    el.querySelector("#sprev").addEventListener("click", () => { page = Math.max(0, page - 1); paint(); });
-    el.querySelector("#snext").addEventListener("click", () => { page = Math.min(SETTINGS_PAGES.length - 1, page + 1); paint(); });
-    el.querySelector("#spinfo").addEventListener("click", () => {
-      Popups.open({ title: SETTINGS_PAGES[page].title, bodyHTML: `<p>${SETTINGS_PAGES[page].info}</p>` });
+    tabs.forEach((tab,i)=>{
+      tab.addEventListener("click",()=>{page=i;paint();});
+      tab.addEventListener("keydown",event=>{
+        const delta={ArrowRight:1,ArrowLeft:-1}[event.key];
+        if(delta===undefined && event.key!=="Home" && event.key!=="End")return;
+        event.preventDefault();
+        event.stopPropagation();
+        page=event.key==="Home"?0:event.key==="End"?tabs.length-1:(i+delta+tabs.length)%tabs.length;
+        paint();
+        tabs[page].focus({preventScroll:true});
+      });
     });
 
-    el.querySelectorAll("input[data-set]").forEach(inp => inp.addEventListener("input", () => {
-      Settings.set(inp.dataset.set, parseFloat(inp.value));
-      if (inp.dataset.set === "fogDensity") {
-        if (typeof Fog !== "undefined") Fog.setDensity(Settings.get("fogDensity"));
-        if (playing) Rooms.render();
-      }
-    }));
+    el.querySelectorAll("input[data-set]").forEach(inp => {
+      const display = () => {
+        const percent = Math.round(Number(inp.value)*100)+"%";
+        inp.style.setProperty("--range-fill",percent);
+        inp.setAttribute("aria-valuetext",percent);
+        inp.closest(".set-range").querySelector("output").textContent=percent;
+      };
+      display();
+      inp.addEventListener("input", () => {
+        Settings.set(inp.dataset.set, parseFloat(inp.value));
+        display();
+        if (inp.dataset.set === "fogDensity") {
+          if (typeof Fog !== "undefined") Fog.setDensity(Settings.get("fogDensity"));
+          if (playing) Rooms.render();
+        }
+      });
+    });
     el.querySelectorAll(".toggle").forEach(t => t.addEventListener("click", () => {
       const k = t.dataset.tog;
       Settings.set(k, !Settings.get(k));
@@ -675,9 +702,9 @@ const Game = (() => {
     /* reduced-motion customization: the ambient animation registry */
     el.querySelector("#animcustom").addEventListener("click", () => openAnimCustomize());
 
-    handle = Popups.open({ title: "SETTINGS \u00b7 SOUND", bodyEl: el, className: "settings-panel", onClose() { cancelBinding?.(); } });
-    repaintKeys();
     paint();
+    handle = Popups.open({ title: "Settings", bodyEl: el, className: "settings-panel", onClose() { cancelBinding?.(); } });
+    repaintKeys();
   }
 
   /* The ambient-animation picker: every non-gameplay motion as a short row. */
@@ -692,12 +719,12 @@ const Game = (() => {
     box.innerHTML = `
       ${rows()}
       <div class="set-row"><label>Quick choices</label>
-        <div style="display:flex;gap:8px">
+        <div class="settings-actions">
           <button class="btn small" id="anim-all">All on</button>
           <button class="btn small" id="anim-none">All off</button>
         </div></div>
       <p class="small-note">These switches control the room atmosphere. The main Reduced Motion setting also simplifies prop animations.</p>`;
-    const h = Popups.open({ title: "CUSTOMIZE MOTION", bodyEl: box, className: "settings-panel" });
+    const h = Popups.open({ title: "Customize motion", bodyEl: box, className: "settings-panel" });
     const refresh = () => {
       box.querySelectorAll("[data-anim]").forEach(t => {
         const on = AnimReg.on(t.dataset.anim);
