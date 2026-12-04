@@ -1,0 +1,140 @@
+"""Tool regression only. These small graphs are not campaign playtest results."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from playtest_simulator import Act, ModelError, audit, main
+
+
+def fixture():
+    return {"acts": [{"id": 1, "start": "porch", "exit": "hall", "rooms": [
+        {"id": place} for place in ("porch", "parlor", "hall", "recess", "crypt")
+    ], "edges": [
+        {"id": "arch", "from": "porch", "to": "parlor", "seconds": 6},
+        {"id": "locked", "from": "parlor", "to": "hall", "requires": ["latch"]},
+        {"id": "alcove", "from": "porch", "to": "recess"},
+    ], "items": [{"id": "key", "room": "recess", "critical": True, "requires": ["latch"]}],
+        "puzzles": [{"id": "latch", "steps": [
+            {"id": "sigil", "room": "porch", "kind": "observe", "clue": "Check the heraldic moon.", "seconds": 15},
+            {"id": "order", "room": "parlor", "kind": "compare", "clue": "Match moon to the third plate.", "requires": ["sigil"], "seconds": 15},
+            {"id": "pin", "room": "parlor", "kind": "apply", "clue": "Set the pin under that plate.", "requires": ["order"], "seconds": 10},
+        ]}],
+        "shifts": [{"id": "erase-objective", "removeEdges": ["locked"]},
+                   {"id": "erase-key", "deleteRooms": ["recess"]},
+                   {"id": "connect-side-room", "addEdges": [{"id": "quiet", "from": "porch", "to": "crypt"}]}],
+    }]}
+
+
+class ModelTests(unittest.TestCase):
+    def test_headless_scoped_runs_are_never_release_ready(self):
+        result = audit(fixture(), seeds=100, allow_incomplete=True)
+        self.assertTrue(result["modelPassed"])
+        self.assertFalse(result["releaseReady"])
+        self.assertEqual(result["productionRuntimeTrials"], 0)
+        self.assertEqual(result["missingActs"], [2, 3, 4, 5, 6])
+        self.assertEqual(result["acts"][0]["graphAudit"]["deadStates"], 0)
+        self.assertEqual(result["acts"][0]["trialModes"][0]["passed"], 100)
+        self.assertIn("model median", " ".join(result["releaseBlockers"]))
+
+    def test_earned_item_and_protected_critical_drop(self):
+        model = Act(fixture()["acts"][0])
+        state = next(a.state for a in model.admissible_actions(model.initial) if a.name == "recess")
+        self.assertFalse(any(a.kind == "pick" for a in model.admissible_actions(state)))
+        route = model.shortest(model.initial)
+        after = route[-2].state
+        after = next(a.state for a in model.admissible_actions(after) if a.name == "porch")
+        after = next(a.state for a in model.admissible_actions(after) if a.name == "recess")
+        key = next(a.state for a in model.admissible_actions(after) if a.kind == "pick")
+        dropped = next(a.state for a in model.admissible_actions(key, drops=True) if a.kind == "drop")
+        back = next(a.state for a in model.admissible_actions(dropped) if a.name == "porch")
+        self.assertIsNone(model.try_shift(back, model.shifts["erase-key"]))
+        self.assertIsNotNone(model.shortest(back))
+
+    def test_keyed_edge_requires_item_then_stays_unlocked(self):
+        data = fixture()
+        data["acts"][0]["edges"][1]["item"] = "key"
+        model = Act(data["acts"][0])
+        path = model.shortest(model.initial)
+        self.assertTrue(any(a.kind == "pick" and a.name == "key" for a in path))
+        unlocked = path[-1].state
+        self.assertIn("locked", unlocked.opened)
+        dropped = next(a.state for a in model.admissible_actions(unlocked, drops=True) if a.kind == "drop")
+        self.assertTrue(any(a.name == "parlor" for a in model.admissible_actions(dropped)))
+
+    def test_key_consumption_does_not_duplicate_or_relock(self):
+        data = fixture()
+        data["acts"][0]["edges"][1].update(item="key", consumeItem=True)
+        model = Act(data["acts"][0])
+        unlocked = model.shortest(model.initial)[-1].state
+        self.assertIn("key", unlocked.consumed)
+        options = model.admissible_actions(unlocked, drops=True)
+        self.assertTrue(any(a.name == "parlor" for a in options))
+        self.assertFalse(any(a.kind == "drop" and a.name == "key" for a in options))
+
+    def test_shift_guard_and_sampled_paths(self):
+        model = Act(fixture()["acts"][0])
+        self.assertIsNone(model.try_shift(model.initial, model.shifts["erase-objective"]))
+        self.assertIsNotNone(model.try_shift(model.initial, model.shifts["connect-side-room"]))
+        result = audit(fixture(), seeds=100, allow_incomplete=True)["acts"][0]
+        self.assertGreater(result["counts"]["shiftVetoed"], 0)
+        self.assertGreater(result["counts"]["shiftAccepted"], 0)
+
+    def test_detects_non_shortest_one_way_softlock(self):
+        data = fixture()
+        data["acts"][0]["edges"].append({"id": "bad-arch", "from": "porch", "to": "crypt", "oneWay": True})
+        # Remove the optional reversible escape from the test setup.
+        data["acts"][0]["shifts"].pop()
+        result = audit(data, seeds=10, allow_incomplete=True)
+        self.assertFalse(result["modelPassed"])
+        self.assertGreater(result["acts"][0]["graphAudit"]["deadStates"], 0)
+        self.assertEqual(result["acts"][0]["graphAudit"]["counterexample"], ["travel crypt"])
+
+    def test_rejects_disconnected_steps_and_missing_clues(self):
+        data = fixture()
+        rows = data["acts"][0]["puzzles"][0]["steps"]
+        rows[2]["requires"] = []
+        with self.assertRaisesRegex(ModelError, "connected chain"):
+            audit(data, 1, True)
+        rows[2]["requires"] = ["order"]
+        rows[1]["clue"] = ""
+        with self.assertRaisesRegex(ModelError, "missing diegetic"):
+            audit(data, 1, True)
+
+    def test_three_steps_must_do_distinct_linked_work(self):
+        data = fixture()
+        data["acts"][0]["puzzles"][0]["steps"][1]["kind"] = "observe"
+        with self.assertRaisesRegex(ModelError, "deduction"):
+            audit(data, 1, True)
+
+    def test_zero_pardon_tells_and_escape_budget(self):
+        data = fixture()
+        data["acts"][0]["traps"] = [{"id": "knock", "room": "parlor", "safeExit": "hall",
+                                    "timerSeconds": 90, "zeroPardonSeconds": 20,
+                                    "solveSeconds": 4, "unlatchSeconds": 2, "escapeSeconds": 4, "hideSeconds": 3,
+                                    "voidTells": [{"channel": "shadow", "description": "The jamb casts no shadow.", "deterministic": True},
+                                                  {"channel": "draft", "description": "The latch has no draft.", "deterministic": True}]}]
+        result = audit(data, seeds=12, allow_incomplete=True)
+        self.assertGreater(result["acts"][0]["counts"]["zeroPardonTrapEscapes"], 0)
+        changed = deepcopy(data)
+        changed["acts"][0]["traps"][0]["voidTells"][1]["channel"] = "reflection"
+        with self.assertRaisesRegex(ModelError, "two independently"):
+            audit(changed, 1, True)
+        data["acts"][0]["traps"][0]["zeroPardonSeconds"] = 14
+        with self.assertRaisesRegex(ModelError, "0% Pardon"):
+            audit(data, 1, True)
+
+    def test_cli_status(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with TemporaryDirectory() as td:
+            path = Path(td) / "campaign.json"
+            path.write_text(json.dumps(fixture()), encoding="utf-8")
+            with redirect_stdout(StringIO()):
+                self.assertEqual(main(["--data", str(path), "--seeds", "2"]), 1)
+                self.assertEqual(main(["--data", str(path), "--seeds", "2", "--allow-incomplete"]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

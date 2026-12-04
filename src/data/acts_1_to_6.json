@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "coverage": "partial-act-1",
+  "releaseVerified": false,
+  "notes": [
+    "Structural cross-check of the existing Full Survey opening from the porch to first basement entry. It models meaningful actions in the real browser game, not every button or animation.",
+    "Seconds are transparent model inputs rather than measured human performance. This is not a full Act, and the live renderer, traps, Pardon and entity AI modules are not exercised by this route model.",
+    "Shifts and traps are intentionally absent: none occur in this exact opening route. A no-shift sample cannot certify later dynamic rooms or the full game."
+  ],
+  "acts": [
+    {
+      "id": 1,
+      "title": "The address in the margin",
+      "start": "porch",
+      "exit": "basement",
+      "rooms": [
+        {
+          "id": "porch",
+          "name": "Porch"
+        },
+        {
+          "id": "hallway",
+          "name": "Hallway"
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen"
+        },
+        {
+          "id": "diningroom",
+          "name": "Dining Room"
+        },
+        {
+          "id": "landing",
+          "name": "Upstairs Corridor"
+        },
+        {
+          "id": "study",
+          "name": "Study"
+        },
+        {
+          "id": "basement",
+          "name": "Basement"
+        }
+      ],
+      "edges": [
+        {
+          "id": "front-door",
+          "from": "porch",
+          "to": "hallway",
+          "requires": [
+            "key-counterfoil"
+          ],
+          "item": "house-key",
+          "consumeItem": true
+        },
+        {
+          "id": "kitchen-door",
+          "from": "hallway",
+          "to": "kitchen",
+          "requires": []
+        },
+        {
+          "id": "dining-door",
+          "from": "kitchen",
+          "to": "diningroom",
+          "requires": []
+        },
+        {
+          "id": "stairs",
+          "from": "hallway",
+          "to": "landing",
+          "requires": []
+        },
+        {
+          "id": "study-door",
+          "from": "landing",
+          "to": "study",
+          "requires": [
+            "kitchen-lockbox",
+            "inventory-field-file"
+          ],
+          "item": "study-key",
+          "consumeItem": true
+        },
+        {
+          "id": "iron-hatch",
+          "from": "hallway",
+          "to": "basement",
+          "requires": [
+            "key-counterfoil",
+            "kitchen-lockbox",
+            "inventory-field-file",
+            "red-notebook"
+          ],
+          "item": "iron-key",
+          "consumeItem": true
+        }
+      ],
+      "items": [
+        {
+          "id": "house-key",
+          "room": "porch",
+          "critical": true,
+          "requires": [
+            "key-counterfoil"
+          ]
+        },
+        {
+          "id": "study-key",
+          "room": "kitchen",
+          "critical": true,
+          "requires": [
+            "kitchen-lockbox"
+          ]
+        },
+        {
+          "id": "iron-key",
+          "room": "study",
+          "critical": true,
+          "requires": [
+            "red-notebook"
+          ]
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "key-counterfoil",
+          "title": "The Delivery · key counterfoil",
+          "required": true,
+          "steps": [
+            {
+              "id": "frontage",
+              "room": "porch",
+              "kind": "observe",
+              "clue": "Subtract the intact gate widths from the end-post tape and apply both clearances to recover the missing frontage.",
+              "seconds": 35,
+              "requires": []
+            },
+            {
+              "id": "lamp-boundary",
+              "room": "porch",
+              "kind": "compare",
+              "clue": "Use the lamp boundary and the pot offsets on the porch plate to identify the only pot outside direct light.",
+              "seconds": 22,
+              "requires": [
+                "frontage"
+              ]
+            },
+            {
+              "id": "carbon",
+              "room": "porch",
+              "kind": "decode",
+              "clue": "Correct the fast wristwatch and expose the pressure-only carbon from the fold's left edge.",
+              "seconds": 32,
+              "requires": [
+                "lamp-boundary"
+              ]
+            },
+            {
+              "id": "release",
+              "room": "porch",
+              "kind": "apply",
+              "clue": "Use the folded carbon's counterfoil and the porch lamp or clip clue to release the key from the protected pot.",
+              "seconds": 30,
+              "requires": [
+                "carbon"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kitchen-lockbox",
+          "title": "The steel lockbox",
+          "required": true,
+          "steps": [
+            {
+              "id": "read-tag",
+              "room": "kitchen",
+              "kind": "observe",
+              "clue": "Read the shopping tag for the four categories and their required order.",
+              "seconds": 12,
+              "requires": []
+            },
+            {
+              "id": "count-stock",
+              "room": "kitchen",
+              "kind": "deduce",
+              "clue": "Distinguish actual stock from empty spaces and count the four current quantities.",
+              "seconds": 32,
+              "requires": [
+                "read-tag"
+              ]
+            },
+            {
+              "id": "apply-order",
+              "room": "kitchen",
+              "kind": "apply",
+              "clue": "Compose the combination in the tag's order and open the lockbox for the brass Study key.",
+              "seconds": 16,
+              "requires": [
+                "count-stock"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inventory-field-file",
+          "title": "The inventory field file",
+          "required": true,
+          "steps": [
+            {
+              "id": "subtract-returns",
+              "room": "kitchen",
+              "kind": "observe",
+              "clue": "Use the delivery tally to remove the opened, rejected, returned and displayed stock correctly.",
+              "seconds": 30,
+              "requires": []
+            },
+            {
+              "id": "tare-reserve",
+              "room": "kitchen",
+              "kind": "deduce",
+              "clue": "Use the resulting reserve counts and measured weights to balance the tray, then subtract the empty dish and lid.",
+              "seconds": 34,
+              "requires": [
+                "subtract-returns"
+              ]
+            },
+            {
+              "id": "quiet-setting",
+              "room": "diningroom",
+              "kind": "compare",
+              "clue": "Compare the serving assignment and distinguish the tin setting from the clattering porcelain.",
+              "seconds": 27,
+              "requires": [
+                "tare-reserve"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "diningroom",
+              "kind": "apply",
+              "clue": "File the one dish and place consistent with both the slip and the quiet serving test.",
+              "seconds": 17,
+              "requires": [
+                "quiet-setting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "red-notebook",
+          "title": "The Study notebook",
+          "required": true,
+          "steps": [
+            {
+              "id": "stopped-clocks",
+              "room": "study",
+              "kind": "observe",
+              "clue": "Inspect the separate framed photographs and read each clock and its matching mark.",
+              "seconds": 23,
+              "requires": []
+            },
+            {
+              "id": "sequence",
+              "room": "study",
+              "kind": "deduce",
+              "clue": "Sort the photographs by the clock readings rather than by where the frames hang.",
+              "seconds": 22,
+              "requires": [
+                "stopped-clocks"
+              ]
+            },
+            {
+              "id": "clasp",
+              "room": "study",
+              "kind": "apply",
+              "clue": "Transfer the chronological marks to the clasp and recover the iron key.",
+              "seconds": 22,
+              "requires": [
+                "sequence"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": []
+    }
+  ]
+}
