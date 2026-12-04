@@ -1202,3 +1202,10 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .minute-film .work-controls[hidden] { display:none; }
 .minute-film .work-controls label { padding:0;border:0;background:none; }
 .minute-film [data-inspected="true"]:not([aria-pressed="true"]) { color:#d9c79b; }
+
+[data-dead-feed] .work-controls[hidden], [data-feed-tools]:empty, [data-feed-pressure]:empty, [data-feed-trap]:empty { display:none; }
+[data-dead-feed] [data-feed-trap] { gap:3px;margin-bottom:8px; }
+[data-feed-tools] { display:grid;gap:5px; }
+[data-feed-tools] .btn { justify-self:start; }
+[data-feed-pressure] { color:#efbd9a; }
+.feed-echo { width:100%;max-height:96px; }

@@ -1,0 +1,32 @@
+# Full Survey puzzle depth audit
+
+For each new core puzzle, require all three: (1) transform evidence and infer a rule, (2) combine or physically change tools, and (3) manage a real consequence that remains recoverable. Clicking a clue, hint, assistive control, observation button or incomplete answer must not cost a strike. A timer is optional, not a substitute for reasoning. Test exhaustion and reload from the locked state, not only a clean solve.
+
+| Gate | Before this cycle | Status |
+| --- | --- | --- |
+| Dead Feed | Tests before, during and after the stroke, but did not build a tool or limit guesses. | Fresh Full Surveys find a brass clamp and smoked slip on different props, orient and combine them, infer a live feed and its echo from the traces, and spend Pardon on wrong throws. At three strikes, interpret a blank impression to recover; the zero-Pardon route is recoverable. |
+| Brass Backplate | Uses the worn reverse to translate a stopped clock, but the flip is not a required tool build and there is no strike consequence. | Needs replacement in fresh Full Survey. Use a combined light/plate carrier to reveal a readable contact impression, and a bounded consequence on deliberate submissions. |
+| The Missing Minute | Explains cause and effect across three frames, but assembling the proof is only stated and there is no active consequence. | Needs replacement in fresh Full Survey. Make the player physically fit the proof and the carrier and manage the cutter’s attention. |
+| Negative Space | Real inference from ink, relief and hinge/threshold cues, no tool combination or pressure. | Backlog. Preserve the clues while making the restoration tool a physical assembly and adding a recoverable hazard. |
+
+Earlier saves retain their route. These changes do not claim a global Pardon conversion, a three-hour playthrough, or a measured chapter length.
+
+## References and what to take from them
+
+- [FM Studio’s official walk-through index](https://www.forgotten-hill.com/videos/) and [Fall guide](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/): evidence in one room affects what a physical object means in another room; acquire and transform objects rather than carrying a bare key. Use original fictional tools, creatures and solutions.
+- [Simogo’s Lorelei notebook](https://simogo.com/work/loreleiandthelasereyes/latle-notebook/) and [official retrospective](https://simogo.com/work/loreleiandthelasereyes/): preserve notes and allow players to build a mental model; hints should direct attention and keep the inference for the player.
+- [Bloober Team’s Silent Hill 2 development post](https://blog.playstation.com/2024/05/30/silent-hill-2-launches-october-8-new-gameplay-revealed/): an atmosphere reference; treat any exact difficulty-specific solutions as edition-specific.
+- [Forgotten Hill Disillusion community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2256418848), [Mementoes guide](https://steamcommunity.com/sharedfiles/filedetails/?id=1323424538), [Lorelei community reference](https://gamefaqs.gamespot.com/switch/371741-lorelei-and-the-laser-eyes/faqs/81373/introduction) and [Silent Hill 2 Hard puzzle reference](https://gamefaqs.gamespot.com/ps5/383909-silent-hill-2/faqs/81517/puzzle-hard) are supplied cross-checks, not copied puzzle solutions. Some pages were inaccessible in this environment.
+
+### Official video watchlist
+
+The developer’s index identifies the videos below. An indexed link is not evidence that the footage played.
+
+| Release | Official walkthrough videos |
+| --- | --- |
+| Disillusion | [Library](https://www.youtube.com/watch?v=a72wm6Eh6PM), [Flora and Fauna](https://www.youtube.com/watch?v=oPjWwFK1U-Q), [Sea Mysteries](https://www.youtube.com/watch?v=edJuIuZtDUg), [Sculptural Arts](https://www.youtube.com/watch?v=kfi8bWV9TPQ) |
+| Disillusion, later sections | [Beyond Library](https://www.youtube.com/watch?v=TWhUh8UaOTY), [Beyond Flora](https://www.youtube.com/watch?v=8JLhoN1o8gE), [Beyond Sea](https://www.youtube.com/watch?v=WFBZmyYQYAI), [Beyond Sculptural](https://www.youtube.com/watch?v=no_U7J7Ifco) |
+| Mementoes | [Buried Things](https://www.youtube.com/watch?v=vtcttuvxwgQ), [Playground](https://www.youtube.com/watch?v=dYv54nC4n2U), [Love Beyond](https://www.youtube.com/watch?v=c8bWEsQrBR4), [Run Run Little Horse](https://www.youtube.com/watch?v=ZYAAcp3gUKk) |
+| First Steps and Pico | [Fall](https://www.youtube.com/watch?v=ecicCoYmVsw), [Puppeteer](https://www.youtube.com/watch?v=oCdr0eoXhFc), [Surgery](https://www.youtube.com/watch?v=rP_AS8gZBqM), [Pico](https://www.youtube.com/watch?v=2vuh6MRGnKk) |
+
+Viewing notes: look for the path from a room clue to the object it changes, the moment the transformation becomes legible, how a threat changes the order of actions, and the exit or recovery the game leaves open. Use those observations to design original scenes rather than lifting the reference's answer.

@@ -24,13 +24,17 @@ const DeadFeed = (() => {
     }
     Puzzles.paperPopup(upstairs ? "INSIDE THE COAT POCKET" : "THE BOILER GAUGE", upstairs ?
       `<p>A stiff card wrapped in the surveyor's dry coat.</p><p>${manual}</p>
+       ${DeadFeedTrap.enabled() ? "<p>A hinged brass clamp was folded inside. Its jaw must leave the slip’s cut corner exposed.</p>" : ""}
        <p class="dim">Mara's pencil: “It will show you the end before you touch it. That's how you know it isn't the room.”</p>` :
-      `<p>A hair-thin pipe leads from the breaker to the gauge. Someone scraped the old temperature scale off the glass.</p><p>${gauge}</p>`);
+      `<p>A hair-thin pipe leads from the breaker to the gauge. Someone scraped the old temperature scale off the glass.</p><p>${gauge}</p>
+       ${DeadFeedTrap.enabled() ? `<p>A smoked slip comes free under the rim. Its <strong data-feed-cut="${DeadFeedTrap.getCut()}">${DeadFeedTrap.getCut()} corner</strong> has been cut away.</p>` : ""}`);
     return true;
   }
 
   const objective = () => !known("manual") ? "Look for the recorder service card in the Hallway coat"
-    : !known("gauge") ? "Read the test gauge on the basement boiler" : "Test the unmarked lines at the basement breaker";
+    : !known("gauge") ? "Read the test gauge on the basement boiler" : DeadFeedTrap.latched() ? "Pull the echo out of the breaker with the smoked slip"
+      : DeadFeedTrap.enabled() && !DeadFeedTrap.assembled() ? "Assemble Mara’s reader at the basement breaker"
+        : "Test the unmarked lines at the basement breaker";
   const hints = [
     "The red lamp blinks even with the breaker down. Look behind the routine switch.",
     "Check the Hallway coat for the service card and the boiler for its gauge scale.",
@@ -51,7 +55,7 @@ const DeadFeed = (() => {
       ${!known("manual") ? "<p>One side of the cover reads: <em>Service card in coat.</em></p>" : ""}
       ${!known("gauge") ? "<p>The back of the gauge has been scraped clean. Follow its small pipe to the boiler.</p>" : ""}
       ${missing ? "" : `<details class="work-records"><summary>Review the service notes</summary><p>${manual}</p><p>${gauge}</p></details>
-        <form class="work-controls">
+        <section class="work-controls" data-feed-trap></section><form class="work-controls">
           <div class="work-inputs two feed-sample">
             <label>Line to sample <select name="sample">${options}</select></label>
             <button type="button" class="btn small" data-test-feed>Stroke the test lever</button>
@@ -69,6 +73,14 @@ const DeadFeed = (() => {
     const form = body.querySelector("form");
     const status = body.querySelector("[role=status]");
     const results = body.querySelector("[data-feed-traces]");
+    const lockedOut = () => DeadFeedTrap.enabled() && (!DeadFeedTrap.assembled() || DeadFeedTrap.latched());
+    function refresh() {
+      for (const control of form.elements) control.disabled = lockedOut();
+      form.hidden = lockedOut();
+      if (lockedOut()) status.textContent = "";
+      Game.refreshHUD();
+    }
+    const drawTrap = DeadFeedTrap.setup(body.querySelector("[data-feed-trap]"), refresh);
     const notches = ["", "I", "II", "III", "IV", "V"];
     function draw() {
       const rows = letters.map((letter, i) => tested(i)
@@ -94,7 +106,7 @@ const DeadFeed = (() => {
         </g></svg>`;
     }
     form.querySelector("[data-test-feed]").addEventListener("click", () => {
-      if (!pending() || State.get().room !== "basement") return;
+      if (!pending() || State.get().room !== "basement" || lockedOut()) return;
       const i = Number(form.elements.sample.value);
       State.setFlag("dead-feed-trace-" + letters[i]);
       AudioM.woodCatch();
@@ -104,6 +116,7 @@ const DeadFeed = (() => {
     });
     form.addEventListener("submit", event => {
       event.preventDefault();
+      if (lockedOut()) return;
       const { keep, cut } = form.elements;
       const a = Number(keep.value), b = Number(cut.value);
       if (!keep.value || !cut.value || a === b || !tested(a) || !tested(b)) {
@@ -111,16 +124,19 @@ const DeadFeed = (() => {
         return;
       }
       if (!canPower(a, b)) {
-        status.textContent = "The breaker falls back. Check the resting mark and the mark after release.";
+        DeadFeedTrap.recordWrong();
+        drawTrap?.(); refresh();
+        if (!lockedOut()) status.textContent = "The breaker falls back. Check the resting mark and the mark after release.";
         AudioM.error();
         return;
       }
+      DeadFeedTrap.finish();
       State.setCheckpoint("The recorder woke on the witness feed. The echo line is disconnected.");
       State.logEvent("survey", "Dead Feed · witness feed restored");
       Popups.close(handle);
       power();
     });
-    draw();
+    draw(); refresh();
     return true;
   }
   return { pending, inspect, objective, hints, open };

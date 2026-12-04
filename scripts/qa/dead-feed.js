@@ -29,13 +29,14 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
       for (const [key, value] of Object.entries({ reducedMotion: true, quality: "low", fog: false, tiredness: false })) Settings.set(key, value);
       State.get().counts.code = String(1112 + variant);
       if (mode === "legacy") delete State.get().flags.deadFeedRequired;
+      if (mode === "v1") delete State.get().flags.deadFeedPressureRequired;
       State.setFlag("act2"); State.setFlag("entered"); State.addItem("ironKey");
       State.setRoom("hallway"); Rooms.render(); Game.refreshHUD();
     }, { mode, variant });
     await travel("udoor", "basement");
     if (mode === "guide") {
       await deadFeed(page, hit);
-    } else if (mode !== "fresh") {
+    } else if (mode !== "fresh" && mode !== "v1") {
       await hit(page, "breaker");
       assert.equal(await powered(), true);
       assert.equal(await popup.count(), 0);
@@ -49,6 +50,7 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
       await close();
       await hit(page, "boiler");
       await page.getByText("Notch I means quiet.", { exact: false }).waitFor();
+      const side = mode === "fresh" ? await page.locator("[data-feed-cut]").getAttribute("data-feed-cut") : null;
       await close();
       await hit(page, "breaker");
       assert.equal(await popup.locator("form").count(), 0, "the gauge alone cannot energize the recorder");
@@ -61,7 +63,17 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
       await hit(page, "breaker");
       const keep = (4 - variant) % 4, cut = (5 - variant) % 4;
       const submit = popup.getByRole("button", { name: "Throw the breaker" });
-      const status = popup.getByRole("status");
+      const status = popup.locator(".work-response");
+      if (side) {
+        const join = popup.locator("[data-join-feed]");
+        assert.equal(await popup.locator("form").isVisible(), false);
+        await knob("feed-edge").selectOption(side === "right" ? "left" : "right");
+        await act(join);
+        assert.equal(await popup.locator("form").isVisible(), false);
+        assert.equal(await page.evaluate(() => DeadFeedTrap.latched()), false);
+        await knob("feed-edge").selectOption(side);
+        await act(join);
+      }
       await knob("keep").selectOption(String(keep));
       await knob("cut").selectOption(String(cut));
       await act(submit);
@@ -80,14 +92,39 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
       await hit(page, "breaker");
       assert.equal(await popup.locator("[data-feed-line]").count(), 4, "traces and clues survive reload");
       assert.equal(await popup.evaluate(e => e.scrollWidth <= e.clientWidth), true);
-      const wrongPairs = variant === 0 ? [0, 1, 2, 3].flatMap(a => [0, 1, 2, 3].map(b => [a, b]))
-        .filter(([a, b]) => a !== b && !(a === keep && b === cut)) : [[cut, keep]];
-      for (const [a, b] of wrongPairs) {
-        await knob("keep").selectOption(String(a));
-        await knob("cut").selectOption(String(b));
+      const wrong = async () => {
+        await knob("keep").selectOption(String(cut));
+        await knob("cut").selectOption(String(keep));
         await act(submit);
-        assert.match(await status.innerText(), /breaker falls back/);
         assert.equal(await powered(), false);
+      };
+      const recover = async () => {
+        const echo = popup.locator("[data-vent-feed]");
+        const text = await popup.locator(".feed-echo").getAttribute("aria-label");
+        const row = Number(text.match(/Row (\d)/)[1]);
+        await knob("feed-relief").selectOption(String(row % 3 + 1));
+        await act(echo);
+        assert.equal(await popup.locator("form").isVisible(), false);
+        await knob("feed-relief").selectOption(String(row));
+        await act(echo);
+        assert.equal(await popup.locator("form").isVisible(), true);
+      };
+      await wrong();
+      assert.match(await status.innerText(), /breaker falls back/);
+      if (mode === "fresh") {
+        await wrong(); await wrong();
+        assert.match(await popup.locator("[data-feed-pressure]").innerText(), /3 strikes.*40\/100/);
+        assert.equal(await popup.locator("form").isVisible(), false);
+        if (variant === 0 || mobile) {
+          await page.reload();
+          await act(page.locator("#btn-continue"));
+          await ready("basement"); await hit(page, "breaker");
+          assert.match(await popup.locator("[data-feed-pressure]").innerText(), /3 strikes.*40\/100/);
+          await recover();
+          await wrong(); await wrong();
+          assert.match(await popup.locator("[data-feed-pressure]").innerText(), /3 strikes.*0\/100/);
+        }
+        await recover();
       }
       await knob("keep").selectOption(String(keep));
       await knob("cut").selectOption(String(cut));
@@ -107,10 +144,11 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM || "/usr/bin/chromium", headless: true, args: ["--no-sandbox"] });
   try {
     for (let variant = 0; variant < 4; variant++) await trial(browser, variant, { mobile: variant === 2 });
+    await trial(browser, 0, { mode: "v1" });
     await trial(browser, 0, { mode: "legacy" });
     await trial(browser, 0, { mode: "standard" });
     await trial(browser, 0, { mode: "guide" });
-    console.log("Dead Feed passes: four variants, 360px touch, clue and trace gates, wrong-route retry, reload, Standard, legacy and guided route.");
+    console.log("Dead Feed passes: physical assembly, four traces, real three-strike Pardon, reload at lockout, recovery at 0 Pardon, touch, v1, Standard, legacy and guided route.");
   } finally {
     await browser.close();
   }

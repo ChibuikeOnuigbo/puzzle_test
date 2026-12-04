@@ -54,9 +54,15 @@ async function deadFeed(page, hit, shot = async () => {}) {
   await page.keyboard.press("Escape");
   await hit(page, "udoor"); await room("basement");
   await hit(page, "boiler"); await page.getByText("Notch I means quiet.", { exact: false }).waitFor();
+  const slip = page.locator("[data-feed-cut]");
+  const side = await slip.count() ? await slip.getAttribute("data-feed-cut") : null;
   await page.keyboard.press("Escape");
   await hit(page, "breaker");
   const panel = page.locator("[data-dead-feed]");
+  if (side && await panel.locator("[data-join-feed]").count()) {
+    await panel.locator('[name="feed-edge"]').selectOption(side);
+    await panel.locator("[data-join-feed]").click();
+  }
   const test = panel.getByRole("button", { name: "Stroke the test lever" });
   const select = name => panel.locator(`select[name="${name}"]`);
   let keep, cut;
