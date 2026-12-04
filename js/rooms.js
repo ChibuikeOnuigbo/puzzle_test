@@ -3329,6 +3329,7 @@ const Rooms = (() => {
       </g>
       ${capture ? "" : DemoRecords.studyArt()}
       ${capture ? "" : NightRoster.studyArt()}
+      ${capture ? "" : CampaignWing.studyArt()}
       <!-- small framed photo on desk (secret) -->
       <g id="v_oldphoto">
         <rect x="806" y="372" width="34" height="28" fill="#221a12" stroke="#4a3826" stroke-width="3" transform="rotate(7 823 386)"/>
@@ -3354,6 +3355,7 @@ const Rooms = (() => {
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${capture ? "" : DemoRecords.studyHotspots(hs)}
       ${capture ? "" : NightRoster.studyHotspots(hs)}
+      ${capture ? "" : CampaignWing.studyHotspot(hs)}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
       ${hs("type", 690, 313, 140, 97, !capture && OfficeReport.carbonReady() ? "Align the torn carbon at the typewriter" : "A typewriter", "v_type")}

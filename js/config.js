@@ -12,7 +12,7 @@ const GAME_CONFIG = {
 };
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
+  "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -191,7 +191,7 @@ const HOUSE_GRAPH = {
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
   gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom"],
   bathroom:  ["gallery"],
-  study:     ["landing", "nightroster"],
+  study:     ["landing", "nightroster", "projection"],
   nightroster: ["study"],
   childroom: ["landing"],
   attic:     ["landing"],
@@ -201,7 +201,7 @@ const HOUSE_GRAPH = {
   servicepassage: ["diningroom", "linenroom"],
   linenroom: ["servicepassage", "gallery", "dispatchcage"],
   dispatchcage: ["linenroom", "hallway"],
-  projection: ["basement", "vault"],
+  projection: ["basement", "vault", "study"],
   vault: ["projection"],
   frontbedroom: ["landing", "gallery"],
   westbedroom: ["gallery"],

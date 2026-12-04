@@ -2,9 +2,11 @@
 "use strict";
 
 class DeletedWing {
-  constructor({cue, paint}) {
+  constructor({cue, paint, campaign=false}) {
     this.cue=cue;
     this.paint=paint;
+    this.campaign=campaign;
+    this.passedStair=false;
     this.p={x:0,y:1.54,z:-3.15,yaw:0,pitch:0};
     this.enemy={x:6.5,z:.2,y:1.2,mode:"dormant"};
     this.clock=0;
@@ -160,6 +162,12 @@ class DeletedWing {
       this.cue("A bell answers deep in the "+(room==="east"?"Archive":"Workshop")+". The creature goes to check it.","echo");
       return;
     }
+    if(id==="folio") {
+      if(!this.campaign||!this.calibrated||this.p.z<=4.22)return;
+      this.won=true;
+      this.cue("You recover Mara’s pressure foil and follow the stair into the Study.","reveal");
+      return;
+    }
     if(id==="exit") {
       if(!this.calibrated)return this.cue("Catch the creature in a deleted room to release the exit latch.","none");
       this.cue("Walk through the open arch to the safe stair.","reveal");
@@ -190,10 +198,14 @@ class DeletedWing {
   step(dt) {
     if(!dt||this.won)return;
     this.clock+=dt;
-    if(this.calibrated&&this.p.z>4.55) {
-      this.won=true;this.panel=false;
-      this.cue("You reached the safe stair. The House is waiting for a different visitor.","reveal");
-      return;
+    if(this.calibrated&&this.p.z>4.55&&!this.passedStair) {
+      this.passedStair=true;this.panel=false;
+      if(this.campaign) this.cue("The stair is safe. Take the pressure foil from the wall before leaving.","reveal");
+      else {
+        this.won=true;
+        this.cue("You reached the safe stair. The House is waiting for a different visitor.","reveal");
+        return;
+      }
     }
     if(!this.shifted&&this.clock>=4&&this.room(this.p.x,this.p.z)!=="east"&&this.p.x<2.58) {
       if(this.shift("east")) this.shifted=true;
@@ -255,7 +267,8 @@ class DeletedWing {
       {id:"restore",x:1.86,z:-2.57,y:1.28,r:.44,label:"Return winch"},
       {id:"ring-west",x:-2.53,z:1.24,y:1.39,r:.36,label:"Ring Workshop bell",enabled:this.solution},
       {id:"ring-east",x:2.53,z:1.24,y:1.39,r:.36,label:"Ring Archive bell",enabled:this.solution},
-      {id:"exit",x:0,z:3.83,y:1.39,r:.69,label:"Safe stair",enabled:this.calibrated},
+      {id:"exit",x:0,z:3.83,y:1.39,r:.69,label:"Safe stair",enabled:this.calibrated&&this.p.z<4},
+      {id:"folio",x:0,z:5.68,y:1.42,r:.54,label:"Take Mara’s pressure foil",enabled:this.campaign&&this.calibrated&&this.p.z>4.22},
     ];
     return points.filter(p=>p.enabled!==false);
   }

@@ -80,6 +80,12 @@ The open alcove off the Study is a new physical room in fresh Full Survey, not a
 
 The receipt establishes that the real clerk had already clocked out before the fifth impression. Read the office line as before, then compare that line against the independent relief roster before using the Witness Desk. The Study key still opens the Study on first use. The clock and rack are original artwork inspired by [the Smithsonian’s punch clock and card rack](https://americanhistory.si.edu/collections/object/nmah_1050454); no museum image or third-party game artwork is used. Standard Visit and older saves retain the office sequence. The chapter timing field is not a first-play duration estimate.
 
+## The Ash Annex: the 3D hunt in the campaign
+
+On a fresh Full Survey, sending the uncut contact frame through the Return Circuit reveals an open maintenance passage in the Projection Booth. The new encounter is live WebGL inside the same run: hide, fit the picture, lure a creature into a wing and delete it. A manual or timed restoration releases it again. The safe stair itself is not the final pickup. Take the pressure foil from its wall to come out in the Study with permanent evidence that a real relief worker escaped and the machine filed the route as if it had never existed. Afterward the two rooms connect in both directions. The booth hatch, Study door, original stairs and existing ending are not new gates.
+
+Incompatible browsers can continue the original route. Leaving the 3D encounter early leaves the campaign save intact and only discards the unfinished hunt. Mission Notes and the optional office report line preserve the foil. The ending receipt tracks active time in the annex separately and excludes the hunt’s Help panel; no first-time duration is claimed. The evidence design follows [Cyan’s puzzle-context notes](https://cyan.com/2021/11/15/certified-puzzle-mechanics/).
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.

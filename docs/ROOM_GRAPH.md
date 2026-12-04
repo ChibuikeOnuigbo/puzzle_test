@@ -27,6 +27,7 @@ flowchart LR
   Basement <-->|gate negative filed| Sluice[The Street Below]
   Sluice <-->|grille secured and climbed| Porch
   Basement <-->|breaker power| Booth[Projection Booth]
+  Booth <-->|Ash Annex foil recovered| Study
   Booth <-->|frame selector| Vault[Negative Vault]
   Basement <-->|restoration, keypad and knock| Splice[Splice Room]
 ~~~
@@ -65,6 +66,8 @@ The restored bedroom opens the Transfer Book investigation on new Full Survey ru
 After the Return Circuit, read Mara Hale’s letter in the Dining Room and the witness contact on the restored Spare Bedroom plans. The Study carbon and the basement office line recorder let you reconstruct the filing error. The filed report releases the Splice Room on new Full Survey runs.
 
 After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags, the delivered envelope and the public plate carrier are on the porch. For sealed custody, carry the authenticated sleeve through the Hallway and Kitchen to the Window Archive drawer in the restored Dining Room.
+
+The optional Ash Annex opens off the Projection Booth after the Return Circuit in fresh Full Survey saves. Its real-time 3D rooms participate in reversible deletion independently of the original campaign's hallways. The physical pressure foil at the end of the safe stair unlocks a lasting Booth–Study shortcut; the house never requires a new credential to use it.
 
 ## Cross-room deductions
 

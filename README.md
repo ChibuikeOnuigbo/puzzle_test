@@ -79,6 +79,10 @@ HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/demo-records.js
 
 Run `npm run research:games` to find public game references and save licensed downloads. [Game research guide](research/README.md)
 
+### Ash Annex (3D in Full Survey)
+
+After the Return Circuit sends the original contact frame, use **ASH ANNEX** in the Projection Booth. The main campaign opens the actual Deleted Wing scene, not a recording. Cross the safe stair and take Mara’s pressure foil to return through the Study. The foil goes into Mission Notes and opens a saved two-way Study–Projection shortcut. Leaving early restarts just the unfinished hunt. Standard Visit and older saves keep their original route; the annex can also be skipped if the browser lacks WebGL.
+
 ### The Deleted Wing (standalone 3D rehearsal)
 
 Start the local server, then open `/src/preview/?hunt=1`. The main campaign and the original Vault rehearsal are unchanged. For an offline single file, run `node scripts/gen/deleted-wing-standalone.js House-17-The-Deleted-Wing.html` and open the resulting HTML in a WebGL browser.

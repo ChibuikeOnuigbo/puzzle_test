@@ -2013,6 +2013,7 @@ const RoomActions = {
 
   /* ============ STUDY ============ */
   study: {
+    "wing-return": CampaignWing.returnToBooth,
     "roster-arch": NightRoster.enter,
     "roster-shoe": NightRoster.shoe,
     "intake-tag"() { ReferenceReplay.inspect("study"); },

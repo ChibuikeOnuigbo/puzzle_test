@@ -7,10 +7,17 @@
   const note = document.querySelector("#note");
   const help = document.querySelector("#help");
   const reticle = document.querySelector("#reticle");
+  const trapTime=new URLSearchParams(location.search);
+  const token=trapTime.get("campaign");
+  const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
+  const reportToCampaign=(kind,detail={})=>{
+    if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
+  };
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) {
     status.classList.add("critical");
-    status.textContent = "WebGL is required to play the vault.";
+    status.textContent = "This 3D room requires WebGL.";
+    reportToCampaign("no-webgl");
     return;
   }
 
@@ -185,7 +192,7 @@
   box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
   const huntGeometry=()=>{
-    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[];
+    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[];
     const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
     const face=(list,tex,a,b,h=3.05,base=0,shade=.78)=>quad(list,tex,[a[0],h,a[1]],[b[0],h,b[1]],[b[0],base,b[1]],[a[0],base,a[1]],shade,Math.hypot(a[0]-b[0],a[1]-b[1])/2,2);
     const dark=texture(8,(x,y)=>rgb(19+(x+y)%3,19,27));
@@ -216,7 +223,9 @@
     face(hub,mural,[-3,4],[-.8,4]);face(hub,mural,[.8,4],[3,4]);face(hub,mural,[-.8,4],[.8,4],3.05,2.35);
     face(closed,metal,[-.8,4],[.8,4],2.35,0,.82);
     surface(stair,floor,-.8,4,.8,6.1,0,.9);
-    face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,brass,[-.8,6.14],[.8,6.14],2.35);
+    face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,mural,[-.8,6.14],[.8,6.14],2.35);
+    box(foil,brass,-.51,1.03,5.67,.51,1.75,5.79);
+    quad(foil,paper,[-.4,1.66,5.65],[.4,1.66,5.65],[.4,1.12,5.65],[-.4,1.12,5.65],1.22);
     // Shallow furnishing volumes never occlude a guarded edge.
     box(hub,metal,.98,.2,-2.85,2.05,.79,-2.57);
     box(hub,brass,1.66,.75,-2.65,2.01,1.6,-2.47);
@@ -243,7 +252,7 @@
     box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
     box(west,floor,-6.85,.51,-1.68,-5.83,.78,-1.31);
     box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
-    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture};
+    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil};
   };
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
@@ -255,7 +264,6 @@
     status.textContent = message;
     if (message) statusTimer = setTimeout(() => { status.textContent = ""; }, 3400);
   }
-  const trapTime=new URLSearchParams(location.search);
   function cue(message,kind){
     showStatus();
     ids["trap-caption"].textContent=message;
@@ -273,7 +281,7 @@
   const huntMode=trapTime.has("hunt");
   const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
   const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
-  let hunt=null, world=null, turn=0;
+  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false;
   const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
     if(!hunt)return;
@@ -295,7 +303,7 @@
     else canvas.focus({preventScroll:true});
   }
   if(huntMode){
-    hunt=new DeletedWing({cue,paint:paintHunt});
+    hunt=new DeletedWing({cue,paint:paintHunt,campaign:embedded});
     Object.assign(player,hunt.p);hunt.p=player;world=huntGeometry();
     document.title="House 17 · The Deleted Wing";
     document.getElementById("help-title").textContent="Deleted Wing controls";
@@ -307,6 +315,16 @@
     for(const id of ["hunt-hide","hunt-return","hunt-help"])document.getElementById(id).hidden=false;
     const link=document.getElementById("hunt-link");
     link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
+    if(embedded) {
+      link.hidden=true;
+      document.getElementById("hunt-help").textContent+=" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
+      window.addEventListener("keydown",event=>{
+        if(event.key!=="Escape"||event.repeat||help.open)return;
+        event.preventDefault();
+        if(hunt.panel){hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});}
+        else reportToCampaign("leave");
+      });
+    }
     huntUI.hidden=false;
     for(const el of document.querySelectorAll("[data-hunt]"))el.addEventListener("click",()=>huntTask(el.dataset.hunt));
     document.getElementById("hunt-hide").addEventListener("click",()=>huntTask("hide"));
@@ -323,7 +341,7 @@
     });
     document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
     updatePiece();
-    cue("Find the torn picture at the entry and its frame in the green Workshop.","none");
+    cue(embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
     paintHunt();
   }
   function startTrap(zero){
@@ -509,7 +527,11 @@
       if(walkable(player.x+dx,player.z))player.x+=dx;
       if(walkable(player.x,player.z+dz))player.z+=dz;
     }
-    if(hunt){hunt.step(dt);paintHunt();}
+    if(hunt){
+      hunt.step(dt);paintHunt();
+      if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio");}
+    }
     setFrameSize();
     const [right,up,forward]=axes();
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
@@ -525,7 +547,7 @@
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
-        hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
+        hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
         ...(!hunt.parts.has("print")?[world.print]:[])];
       for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
     }else{
@@ -569,5 +591,6 @@
     window.advanceVaultRehearsalForTest=dt=>rehearsal.advance(dt,{player,forward:{x:0,y:0,z:1},up:{x:0,y:1,z:0},
       aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand:inRoom});
   }
+  if(embedded){reportToCampaign("ready");window.requestAnimationFrame(()=>canvas.focus({preventScroll:true}));}
   window.requestAnimationFrame(paint);
 })();

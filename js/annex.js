@@ -163,6 +163,7 @@ const Annex = (() => {
       iron() { if (ServiceWing.capture("mask")) return; Dialogue.say("The iron is cold. Its cord has been cut in the same place twice."); },
     },
     projection: {
+      "wing-hatch": CampaignWing.open,
       basement() { travel("basement"); },
       selector: selectorHelp,
       "selector-1"() { turnSlot(0); },
@@ -392,10 +393,11 @@ const Annex = (() => {
             <text x="624" y="582" font-size="13" text-anchor="middle" fill="#f3dfb9" font-family="monospace">${open ? "SHUTTER OPEN" : "RUN"}</text></g>
           <path d="M717 442L825 303M698 430l80-141" stroke="#ebc28a" opacity=".25" stroke-width="2"/>
         </g>
-        ${Survey.enabled() ? SurveyFilm.timingArt() : ""}`,
+        ${Survey.enabled() ? SurveyFilm.timingArt() : ""}
+        ${CampaignWing.boothArt()}`,
         [["basement",147,159,138,345,"Return to the Basement"], ["vault",957,150,170,338,open ? "Enter the Negative Vault" : "The locked vault shutter"], ["selector",486,427,275,85,"Read the frame selector plate"], ["cans",853,401,96,35,"Inspect the dated reel cans"], ["diagnostic",299,442,146,88,Survey.enabled() ? "Run the Signal Test" : "Run the optional Signal Test"], ["returncircuit",856,202,94,146,"Run the Return Circuit"],
           ...(open ? [] : [...slotCenters.map((x, index) => [`selector-${index + 1}`, x - 41, 513, 82, 50, `Turn frame slot ${index + 1}. ${order[index]}`]), ["selector-run", 550, 564, 148, 31, "Run the loaded frames"]]),
-          ...(Survey.enabled() ? SurveyFilm.timingSpots() : [])], hs);
+          ...(Survey.enabled() ? SurveyFilm.timingSpots() : []), ...CampaignWing.boothSpots()], hs);
     },
     vault(hs) {
       const survey = Survey.enabled();
@@ -455,6 +457,7 @@ const Annex = (() => {
       <summary>Floor plan · ${Object.values(floors).flat().length} locations</summary>
       ${Object.entries(floors).map(([floor, ids]) => `<h4>${floor}</h4><ul>${ids.map(room => {
         const exits = HOUSE_GRAPH[room].filter(exit => {
+          if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "nightroster") return NightRoster.available();
           if (exit === "sluice") return SluiceEscape.available() && (room !== "porch" || SluiceEscape.done());
           if (room === "sluice" && exit === "porch") return SluiceEscape.done();

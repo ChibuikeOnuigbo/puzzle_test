@@ -111,6 +111,7 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
+    if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
     if (st.room === "nightroster" && !st.flags["roster-filed"]) return "The Night Roster";
     if (st.flags.returnDelivery) return st.flags.windowCustodyTaken ? "The Window Archive" : "The Second Delivery";
     if ((st.flags.officeReportRequired || st.flags["report-letter"]) &&
@@ -135,7 +136,7 @@ const State = (() => {
   }
   function tick() {
     const now = Date.now();
-    if (tracking && clockVisible && (typeof Popups === "undefined" || !Popups.clockPaused())) {
+    if (tracking && clockVisible && (typeof CampaignWing === "undefined" || !CampaignWing.clockPaused()) && (typeof Popups === "undefined" || !Popups.clockPaused())) {
       const elapsed = Math.max(0, now - lastTick);
       st.playMs += elapsed;
       st.chapterMs[timedChapter] = (st.chapterMs[timedChapter] || 0) + elapsed;

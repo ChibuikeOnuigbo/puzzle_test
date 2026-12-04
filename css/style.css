@@ -1255,3 +1255,14 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .roster-mural .recorder-transcript ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:.35rem .4rem; padding-left:1.1rem; }
 .roster-views > section { min-width:0; }
 @media (max-width:440px) { .roster-views {grid-template-columns:1fr;} .roster-views .work-illustration svg {max-height:160px;} }
+
+.popup-panel.campaign-wing-panel { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border:0; border-radius:0; background:#161913; }
+.campaign-wing-panel .popup-body { padding:0; overflow:hidden; flex:1; min-height:0; }
+.campaign-wing-shell { display:flex; flex-direction:column; height:100%; }
+.campaign-wing-shell header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.25rem .6rem; }
+.campaign-wing-shell header strong { color:#e3c99d; font-size:.95rem; }
+.campaign-wing-shell [data-wing-back] { min-height:40px; }
+.campaign-wing-shell [data-wing-load] { padding:.8rem; margin:0; }
+.campaign-wing-shell iframe { display:block; flex:1; width:100%; min-height:0; border:0; background:#111411; }
+body:has(.campaign-wing-panel) #cursor { display:none; }
+body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !important; }
