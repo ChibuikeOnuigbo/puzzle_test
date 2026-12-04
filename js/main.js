@@ -946,6 +946,7 @@ const Game = (() => {
       State.setFlag("fullSurvey");
       State.setFlag("porchRetainerRequired");
       State.setFlag("lockboxEvidenceRequired");
+      State.setFlag("studyCalibrationRequired");
       State.setFlag("demonstrationRequired");
       State.setFlag("referenceReplayRequired");
       State.setFlag("operatorTrailRequired");

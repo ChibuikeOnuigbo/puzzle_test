@@ -31,7 +31,8 @@
 | --- | --- | --- |
 | Porch, unlit pot | Directly awarded the house key before the player had solved or even seen the route-card cases. The filed route was still required at the door on Full Survey, so this skipped the discovery rather than the entire chapter. | Fresh Full Survey now withholds the key until the route card is filed. The receipt and the clip's etched rule determine the release. |
 | Kitchen, steel lockbox | A player could enter all four digits before inspecting the shopping list. The quantities are randomized in a new visit, but the input does not enforce evidence. | Fresh Full Survey now requires the real list and recorded stock from the fridge, board, bowl, and drawer before accepting the randomized code. Standard Visit and previous saves are unchanged. |
-| Study, brass key in the already opened box | Picks up a reward earned by filing the lockbox combination. | Keep as a single action. Do not require another small lock for every pickup. |
+| Study, red notebook clasp | A familiar three-symbol answer could be submitted without any Study evidence. | Fresh Full Survey requires three photographed readings and a separate mounting slip. One clock disagrees with office time; the correction changes which order opens the clasp. |
+| Kitchen, brass key in the already opened box | Picks up a reward earned by filing the lockbox combination. | Keep as a single action. Do not require another small lock for every pickup. |
 | Negative Vault, correct contact strip | The plate must match the perforations, intact left edge, light, and carriage alignment. New Full Survey already adds the Darkroom Bypass before contact recovery. | Keep; an individual Read Frame click confirms earlier connected work. |
 
 A case is not "made harder" by requiring more taps on the same object. A qualifying fix changes what the player needs to infer before the interaction can advance the route.

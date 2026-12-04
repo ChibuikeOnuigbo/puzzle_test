@@ -263,13 +263,23 @@
               "requires": []
             },
             {
+              "id": "calibration",
+              "room": "study",
+              "kind": "compare",
+              "clue": "Read the staircase photo's mounting slip and match its fast or slow clock to the instrument.",
+              "seconds": 21,
+              "requires": [
+                "stopped-clocks"
+              ]
+            },
+            {
               "id": "sequence",
               "room": "study",
               "kind": "deduce",
-              "clue": "Sort the photographs by the clock readings rather than by where the frames hang.",
+              "clue": "Add to a slow clock or subtract from a fast one, then rank the corrected times.",
               "seconds": 22,
               "requires": [
-                "stopped-clocks"
+                "calibration"
               ]
             },
             {

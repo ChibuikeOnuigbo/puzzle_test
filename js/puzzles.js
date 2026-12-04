@@ -39,7 +39,8 @@ const Puzzles = (() => {
     const photos = PUZZLE_CONFIG.notebook.photos.filter(photo => State.flag("clue_" + photo.id));
     if (photos.length) {
       groups.push(`<h4>Study photographs · ${photos.length}/3</h4><ul class="notebook-list">${photos.map(photo =>
-        `<li>${photo.subject} · <strong>${timeLabel(photo.minute)}</strong> · ${photo.symbol}</li>`).join("")}</ul>`);
+        `<li>${photo.subject} · <strong>${timeLabel(photo.minute)}</strong> · ${photo.symbol}${State.flag("studyCalibrationRequired") ? " · Clock " + instrument(photo) : ""}</li>`).join("")}</ul>`);
+      if (State.flag("studyCalibrationRead")) groups.push(`<h4>Study mounting slip</h4><p>${calibrationText()}</p>`);
     }
     if (State.flag("tapePlayed")) {
       groups.push(`<h4>Study tape</h4><p>Tape 04 is marked <strong>${tapeTime}</strong>. Return signal · <strong>${pattern.join(", ")}</strong>.</p>`);
@@ -152,21 +153,43 @@ const Puzzles = (() => {
   const symbols = ["sun", "star", "moon"];
   const marks = Object.fromEntries(PUZZLE_CONFIG.notebook.photos.map(photo => [photo.symbol, photo.mark]));
 
+  const instruments = { photoA: "A", photoB: "B", photoC: "C" };
+  const adjustments = [{ id: "photoA", correction: 8 }, { id: "photoB", correction: 12 }, { id: "photoC", correction: -16 }];
+  const instrument = photo => instruments[photo.id];
+  const calibration = () => adjustments[(Number(State.get().counts?.code) || 0) % adjustments.length];
+  function calibrationText() {
+    const { id, correction } = calibration();
+    return `Checked against the office minute hand. Clock ${instruments[id]} ran ${Math.abs(correction)} minutes ${correction > 0 ? "slow" : "fast"}. The other two kept office time.`;
+  }
+
   function inspectPhoto(id) {
     const photo = PUZZLE_CONFIG.notebook.photos.find(candidate => candidate.id === id);
     writeClue(id);
-    paperPopup("PHOTOGRAPH · " + photo.subject.toUpperCase(), `
-      <p>${photo.scene}</p>
-      <p>The clock reads <strong>${timeLabel(photo.minute)}</strong>.</p>
-      <p class="clue-mark"><span aria-hidden="true">${photo.mark}</span> The stamp is a <strong>${photo.symbol}</strong>.</p>`);
+    const required = State.flag("studyCalibrationRequired") === true;
+    const showSlip = required && id === "photoC";
+    const body = document.createElement("div");
+    body.innerHTML = `<p>${photo.scene}</p>
+      <p>${required ? `The face of Clock <strong>${instrument(photo)}</strong> reads` : "The clock reads"} <strong>${timeLabel(photo.minute)}</strong>.</p>
+      <p class="clue-mark"><span aria-hidden="true">${photo.mark}</span> The stamp is a <strong>${photo.symbol}</strong>.</p>
+      ${showSlip ? '<p>A folded service slip is caught where the card meets the mounting board.</p><button type="button" class="btn small" data-study-slip>Read the mounting slip</button><p data-study-calibration aria-live="polite"></p>' : ""}`;
+    Popups.open({ title: "PHOTOGRAPH · " + photo.subject.toUpperCase(), bodyEl: body });
+    if (showSlip) {
+      const reading = body.querySelector("[data-study-calibration]");
+      const reveal = () => { State.setFlag("studyCalibrationRead"); reading.textContent = calibrationText(); };
+      body.querySelector("[data-study-slip]").addEventListener("click", reveal);
+      if (State.flag("studyCalibrationRead")) reading.textContent = calibrationText();
+    }
   }
 
   function notebookDial() {
     const idx = [0, 0, 0];
-    const expected = [...PUZZLE_CONFIG.notebook.photos].sort((a, b) => a.minute - b.minute).map(photo => photo.symbol);
+    const required = State.flag("studyCalibrationRequired") === true;
+    const offset = required ? calibration() : null;
+    const actualMinute = photo => photo.minute + (offset?.id === photo.id ? offset.correction : 0);
+    const expected = [...PUZZLE_CONFIG.notebook.photos].sort((a, b) => actualMinute(a) - actualMinute(b)).map(photo => photo.symbol);
     const el = document.createElement("div");
     el.innerHTML = `
-      <p class="puzzle-prompt">Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed”</em></p>
+      <p class="puzzle-prompt">Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed${required ? " by the office clock" : ""}”</em></p>
       <div class="dials">
         ${idx.map((_, i) => `<div class="dial">
           <button type="button" data-d="${i}" data-dir="-1" aria-label="Previous symbol on dial ${i + 1}">▲</button>
@@ -193,19 +216,32 @@ const Puzzles = (() => {
         AudioM.click();
       }
       if (event.target.id === "tryOpen") {
+        if (required && PUZZLE_CONFIG.notebook.photos.some(photo => !State.flag("clue_" + photo.id))) {
+          status.textContent = "The clasp has three stamp beds. Check all three photographs before filing an order.";
+          return;
+        }
+        if (required && !State.flag("studyCalibrationRead")) {
+          status.textContent = "These are local clock readings. The staircase print still has its mounting slip.";
+          return;
+        }
         if (idx.every((index, i) => symbols[index] === expected[i])) {
           AudioM.unlock();
           Popups.close(handle);
           Game.notebookOpened();
         } else {
           AudioM.error();
-          status.textContent = "The clasp holds. Order the stamps by the time on each photograph.";
+          status.textContent = required ? "The clasp holds. Compare the corrected times, not the three clock faces alone."
+            : "The clasp holds. Order the stamps by the time on each photograph.";
         }
       }
     });
     const title = "THE RED NOTEBOOK";
     const handle = Popups.open({
-      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: HINTS.open_notebook }),
+      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: required ? [
+        "Each photograph has a clock label and stamp. One clock disagrees with the office minute hand.",
+        "On the staircase photograph, inspect the strip tucked against the mount.",
+        "Add to a slow clock or subtract from a fast one. Put the stamps in order of the corrected times.",
+      ] : HINTS.open_notebook }),
     });
   }
 

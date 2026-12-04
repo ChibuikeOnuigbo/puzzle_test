@@ -229,17 +229,34 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "gostudy"); await page.waitForTimeout(400); // unlock
   await clickHotspot(page, "gostudy"); await waitFade(page);
   await shot(page, "14-study");
-  await clickHotspot(page, "photoA"); await closeTopPopup(page);
-  await clickHotspot(page, "photoB"); await closeTopPopup(page);
-  await clickHotspot(page, "photoC"); await closeTopPopup(page);
+  const correctedPhotos = [];
+  for (const id of ["photoA", "photoB", "photoC"]) {
+    await clickHotspot(page, id);
+    if (recording) {
+      const dialog = page.getByRole("dialog", { name: /^PHOTOGRAPH/ });
+      const reading = (await dialog.innerText()).match(/Clock ([ABC]) reads 8:(\d+)\.[\s\S]*?The stamp is a (sun|star|moon)\./);
+      assert.ok(reading, "The guided run must inspect each photograph");
+      correctedPhotos.push({ clock: reading[1], minute: +reading[2], symbol: reading[3] });
+      if (id === "photoC") {
+        await dialog.locator("[data-study-slip]").click();
+        const slip = (await dialog.locator("[data-study-calibration]").innerText()).match(/Clock ([ABC]) ran (\d+) minutes (slow|fast)/);
+        assert.ok(slip);
+        correctedPhotos.find(photo => photo.clock === slip[1]).minute += +slip[2] * (slip[3] === "slow" ? 1 : -1);
+      }
+    }
+    await closeTopPopup(page);
+  }
   await clickHotspot(page, "tape"); await shot(page, "15-tape"); await closeTopPopup(page);
   if (demonstration) await demonstration.restoreLeader(page, clickHotspot, shot, demonstrated.ticks);
   await clickHotspot(page, "oldphoto"); await closeTopPopup(page);
   await clickHotspot(page, "notebook"); await page.waitForTimeout(300);
   await shot(page, "16-dial");
-  // set dials: sun(0), star(1), moon(2) — press down arrows
-  await page.click('button[data-d="1"][data-dir="1"]');
-  await page.click('button[data-d="2"][data-dir="1"]'); await page.click('button[data-d="2"][data-dir="1"]');
+  const order = recording ? correctedPhotos.sort((a, b) => a.minute - b.minute).map(photo => photo.symbol)
+    : ["sun", "star", "moon"];
+  for (const [i, symbol] of order.entries()) {
+    const steps = ["sun", "star", "moon"].indexOf(symbol);
+    for (let n = 0; n < steps; n++) await page.click(`button[data-d="${i}"][data-dir="1"]`);
+  }
   await page.click("#tryOpen"); await page.waitForTimeout(400);
   await shot(page, "17-notebook-open"); await closeTopPopup(page);
   await page.waitForTimeout(600);
