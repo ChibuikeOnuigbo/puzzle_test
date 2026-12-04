@@ -341,6 +341,7 @@ const Investigation = (() => {
       title: "THE LAST DRAWING", bodyEl: body,
       buttons: [{ label: "Look at the doorway", cls: "primary", onClick() {
         state().encounter = "search";
+        if (State.flag("collectorRunRequired")) State.get().flags["collector-run-armed"]=true;
         State.setFlag("roomDeleted_child", true);
         Rooms.render();
         Game.refreshHUD();
@@ -423,14 +424,20 @@ const Investigation = (() => {
       Dialogue.say("It turns toward the seam. I back away before it reaches me. The bed is still between us.");
       return true;
     }
+    if (CollectorRun.start()) return true;
+    return finishCollector();
+  }
+
+  function finishCollector(evidence) {
     // The safe destination and the encounter phase must survive a reload together.
     state().encounter = "escaped";
     State.setRoom("landing");
+    if (evidence) State.setCheckpoint("Mara’s bell line misled the Collector.");
     Rooms.render();
     Game.refreshHUD();
     Dialogue.clear();
     Dialogue.say([
-      "I pull through the seam. The wall gives back a knock from somewhere below me.",
+      evidence || "I pull through the seam. The wall gives back a knock from somewhere below me.",
       "The room is in the house somewhere. I should see what it put downstairs in its place.",
     ]);
     return true;
@@ -495,5 +502,5 @@ const Investigation = (() => {
   }
 
   return { value, active, progress, openMonitor, inspect, journal, ready, objective, hints,
-    maybeDelete, trapped, bed, leave, restored, recover, openReel, encounter: () => state().encounter };
+    maybeDelete, trapped, bed, leave, finishCollector, restored, recover, openReel, encounter: () => state().encounter };
 })();

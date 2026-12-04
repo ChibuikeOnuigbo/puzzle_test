@@ -21,6 +21,10 @@ flowchart LR
   Transfer <-->|open bay after the handoff| Index[The Street Index]
   Upper <--> Attic
   Upper <--> Spare[Spare Bedroom]
+  Spare -->|erased seam · new Full Survey| LinenPass[Linen Passage]
+  LinenPass <-->|grate / low duct| BellStair[Bell Stair]
+  LinenPass -->|soft seam, baffle set| Upper
+  BellStair -->|ladder, baffle set| Upper
   Upper <--> Front[Front Bedroom]
   Back <--> Conservatory
   Back <--> Bathroom[Small Bathroom]
@@ -54,6 +58,7 @@ flowchart LR
 | The Transfer Landing | Beyond the Night Roster alcove | Compare the reflected crease and pin dent to recover the unsigned parcel. The lift stair then connects to the basement in both directions. Fresh Full Survey only. |
 | The Street Index | Open bay off the Transfer Landing after the handoff | Optional. Capture the broken panel, ring from the next room, then compare what was restored. A seized press never closes the exit. |
 | Spare Bedroom | Upstairs Corridor | Architectural plans give the shelter clue. During deletion, the seam leads out after the fault passes. Archive routing and the return knock restore the doorway. |
+| The Collector’s Round | Through the erased bedroom seam while the Collector searches | Temporary fresh Full Survey route. The linen screen and cabinet are refuges. The grate and duct connect the two rooms; the padded baffle permits a safe ladder or soft-seam escape. |
 | Front Bedroom | Front door on the Upstairs Corridor or the altered west door on the Back Landing | One of three architectural prints lies. From a normal visit, the exit returns to the Upstairs Corridor. During a live false-route loop, the return goes to the Back Landing. |
 | West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |
 | Conservatory | Back Landing | Gramophone and a recorded pane of sky. |

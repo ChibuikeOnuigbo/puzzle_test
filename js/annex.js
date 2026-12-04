@@ -145,6 +145,8 @@ const Annex = (() => {
     nightroster: NightRoster.actions,
     handoff: SurveyHandoff.actions,
     streetindex: StreetIndex.actions,
+    collectorpassage: CollectorRun.passageActions,
+    collectorstair: CollectorRun.stairActions,
     servicepassage: {
       dining() { travel("diningroom"); },
       linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
@@ -282,6 +284,8 @@ const Annex = (() => {
     nightroster: NightRoster.scene,
     handoff: SurveyHandoff.scene,
     streetindex: StreetIndex.scene,
+    collectorpassage: CollectorRun.passageScene,
+    collectorstair: CollectorRun.stairScene,
     servicepassage(hs) {
       return scene({ wall: "#6d523e", dark: "#30221a", side: "#3a2c23", floor: "#4b362b", light: "#e3b879" },
         `<path d="M135 176H1150M135 254H1150M135 332H1150M135 410H1150M135 488H1150" stroke="#3f3229" stroke-width="3" opacity=".5"/>
@@ -450,6 +454,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
+    if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
     const current = State.get().room;
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
@@ -465,6 +470,7 @@ const Annex = (() => {
       ${Object.entries(floors).map(([floor, ids]) => `<h4>${floor}</h4><ul>${ids.map(room => {
         const exits = HOUSE_GRAPH[room].filter(exit => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
+          if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();

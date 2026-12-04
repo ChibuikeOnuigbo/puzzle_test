@@ -1,0 +1,242 @@
+/* A sound-driven campaign chase. Looking and pausing do not advance the Collector. */
+const CollectorRun=(()=>{
+  const key="collector-run", passage="collectorpassage", stair="collectorstair";
+  const get=()=>State.flag(key), here=()=>State.get().room;
+  const available=()=>State.flag("collectorRunRequired")===true&&(!!get()||State.flag("collector-run-armed")===true);
+  const active=()=>available()&&!get()?.finished&&[passage,stair].includes(here());
+  const put=values=>State.setFlag(key,{...get(),...values});
+  const far=()=>Math.abs(Number(State.get().counts?.code)||0)%2?"right":"left";
+  const say=line=>{Dialogue.clear();Dialogue.say(line);};
+  const status=()=>{
+    const s=get();
+    if(!s)return "";
+    if(s.caught)return "The Collector closes the route. The nearest cover still holds.";
+    if(s.baffle)return "The baffle holds. The figure is on the other side.";
+    if(s.lured)return "The Collector is behind the brick turn. Lower the baffle.";
+    if(s.hidden===here())return "The cover breaks its line of sight. It searches the exposed aisle.";
+    return ["The aisle is clear.","It scrapes along the far jamb.","Its shadow is on the rail. Another loud move would give you away."][s.alert];
+  };
+  const objective=()=>active()?(get().caught?"Return to the nearest cover":get().baffle?"Climb the ladder or return to the soft seam":
+    get().lured?"Lower the padded baffle":here()===stair?"Trace the bell lines and divert the Collector":"Find the felt and cross to the Bell Stair"):null;
+  function move(dest,values){
+    Dialogue.clear();State.get().flags[key]={...get(),...values};State.setRoom(dest);
+    Rooms.render();Game.refreshHUD();
+  }
+  function start(){
+    if(!available()||get()||here()!=="childroom"||Investigation.encounter()!=="clear")return false;
+    move(passage,{alert:1,hidden:"",caught:false,route:""});AudioM.footsteps(2);
+    say("The wallpaper lets me through, but this corridor is not the one I came in by. Its joints click after mine.");return true;
+  }
+  function recovery(){
+    Popups.open({title:"THE COLLECTOR FINDS THE SOUND",bodyHTML:"<p>The house folds the aisle back to the nearest cover. Your parts, route drawing and clues are still here.</p>",
+      buttons:[{label:"Return to cover",cls:"primary",onClick(handle){
+        Popups.close(handle);put({alert:0,caught:false,hidden:here()});Rooms.render();Game.refreshHUD();
+        say("The footsteps pass the opening without turning. I still have the parts.");
+      }}]});
+  }
+  const safe=()=>{
+    if(!active())return false;
+    if(get().caught){recovery();return false;}
+    return true;
+  };
+  function noise(reason){
+    const alert=Math.min(3,get().alert+1);
+    put({alert,caught:alert===3,hidden:""});Rooms.render();Game.refreshHUD();AudioM.footsteps(alert);
+    if(alert===3)recovery();else say(reason+" "+status());
+  }
+  function hide(room){
+    if(!safe()||here()!==room)return;
+    put({hidden:room});Rooms.render();
+    Popups.open({title:room===passage?"BEHIND THE LINEN SCREEN":"UNDER THE CABINET",bodyHTML:`<p>${status()}</p><p>${room===passage?
+      "Two narrow feet stop on the other side of the cloth, pointed at the grating.":"The solid cabinet plinth hides your feet while a long shadow crosses the stair."}</p>`,
+      buttons:[{label:"Let it pass the opening",cls:"primary",onClick(handle){
+        Popups.close(handle);put({alert:0,hidden:room,[room===passage?"screenUsed":"cabinetUsed"]:true});
+        Rooms.render();Game.refreshHUD();AudioM.footsteps(2);say("It checks the railing instead. I can move again.");
+      }}]});
+  }
+  function take(key,title,body){
+    if(!safe()||get()[key])return;
+    put({[key]:true});AudioM.pickup();Rooms.render();Puzzles.paperPopup(title,`<p>${body}</p>`);
+  }
+  function cross(kind){
+    if(!safe())return;
+    const s=get();
+    if(here()===stair){
+      move(passage,{hidden:"",alert:s.baffle?0:s.alert});
+      say(s.baffle?"The return duct is quiet. The soft seam has appeared beyond the screen.":"The duct brings me to the linen screen again.");
+      return;
+    }
+    if(kind==="grate"&&!s.baffle){
+      if(s.alert>=2){noise("The iron grating rings.");return;}
+      move(stair,{alert:s.alert+1,hidden:"",route:"grate"});
+      AudioM.woodCatch();say("The grate puts me on the exposed step. "+status());
+    }else{
+      move(stair,{hidden:"",route:s.baffle?s.route:"duct"});
+      say(s.baffle?"The baffle still holds.":"The duct puts me behind the cabinet without rattling the grate.");
+    }
+  }
+  function drawing(){
+    const l=far()==="left";
+    const pipe=(x,end,bend)=>`M${x} 48v39C${x} ${bend} ${end} ${bend} ${end} 212v36`;
+    const p=pipe(l?120:480,480,l?122:172), q=pipe(l?480:120,120,l?171:124);
+    return `<div class="work-illustration"><svg viewBox="0 0 600 292" role="img" aria-label="Section of the bell pipes and the two places they sound">
+      <rect x="16" y="8" width="568" height="276" fill="#b79e75" stroke="#604a39" stroke-width="5"/>
+      <g fill="#513d30" font-family="Georgia" font-size="17" text-anchor="middle">
+        <text x="120" y="39">Left mouth</text><text x="480" y="39">Right mouth</text>
+        <text x="120" y="272">Near stair</text><text x="480" y="272">Behind the brick turn</text></g>
+      <path d="${q}" fill="none" stroke="#555247" stroke-width="8"/>
+      <path d="${p}" fill="none" stroke="#b79e75" stroke-width="15"/>
+      <path d="${p}" fill="none" stroke="#745042" stroke-width="7"/>
+      </svg></div><details class="work-records"><summary>Describe both lines</summary>
+        <p data-bell-mouth="left">Left mouth: ${l?"behind the brick turn":"near stair"}.</p>
+        <p data-bell-mouth="right">Right mouth: ${l?"near stair":"behind the brick turn"}.</p></details>`;
+  }
+  function plan(){
+    if(!safe())return;
+    put({plan:true});
+    Puzzles.paperPopup("THE TWO BELL LINES","<p>Where pipes cross, one passes over the other without joining. Mara’s note reads: <b>Send the knock behind the brick turn, away from the stair.</b></p>"+drawing());
+  }
+  function work(){
+    if(!safe())return;
+    if(get().lured)return Puzzles.paperPopup("THE FAR BELL","<p>The sound has gone down the far line. Pull the padded baffle lever before you leave.</p>");
+    if(!get().felt||!get().clapper)return Puzzles.paperPopup("THE UNLINED BELL","<p>A strip of felt hangs off the linen screen. There is a loose clapper on this cabinet. Bare metal would ring down both lines.</p>");
+    const title="THE BELL IN THE WALL",panel=document.createElement("div");
+    panel.className="survey-workbench";panel.dataset.collectorBell="";
+    panel.innerHTML='<div data-collector-view></div><p role="status" class="work-response"></p>';
+    const view=panel.querySelector("[data-collector-view]"),result=panel.querySelector("[role=status]");
+    function draw(){
+      if(!get().fit){
+        view.innerHTML='<p>Line the clapper’s striking face. The back stays bare so it seats in the mount.</p><label>Felt on <select name="felt-side"><option value="">Choose a face</option><option value="back">The mounting back</option><option value="face">The striking face</option></select></label> <button type="button" class="btn small" data-collector-act="fit">Fit the clapper</button>';
+        return;
+      }
+      view.innerHTML=`<p>Only a connected line carries the padded knock.</p>${get().plan?drawing():""}
+       <div class="work-options"><button class="btn small" type="button" data-collector-act="left">Pull the left line</button>
+       <button class="btn small" type="button" data-collector-act="right">Pull the right line</button></div>`;
+    }
+    const handle=Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints:[
+      "Find the felt on the linen screen and the clapper on the cabinet. Pad the striking face.",
+      "Trace to the far side of the brick turn, not to the stair.",
+      "Lower the baffle when the Collector follows the bell. Take the ladder, or the duct and soft seam."]})});
+    draw();
+    panel.addEventListener("click",e=>{
+      const act=e.target.closest("[data-collector-act]")?.dataset.collectorAct;
+      if(!act||!active()||here()!==stair||get().caught||get().lured)return;
+      result.textContent="";
+      if(act==="fit"&&!get().fit){
+        if(view.querySelector("select").value!=="face"){result.textContent="The mounting heel slips out. The felt belongs on the striking face.";return;}
+        put({fit:true});AudioM.woodCatch();draw();view.querySelector("button").focus();return;
+      }
+      if(!get().fit||!["left","right"].includes(act))return;
+      if(!get().plan){result.textContent="Read the section drawing before committing a knock.";return;}
+      Popups.close(handle);
+      if(act!==far()){noise("The near rail answers. It knows where the knock came from.");return;}
+      put({lured:true,hidden:"",alert:0});Rooms.render();Game.refreshHUD();AudioM.footsteps(3);
+      say("The distant bell shakes the far wall. Its shadow crosses toward the brick turn.");
+    });
+  }
+  function drop(){
+    if(!safe())return;
+    if(!get().lured){noise("The loose baffle bangs against the rail.");return;}
+    if(!get().baffle){put({baffle:true});RoomArt.trigger("collector-baffle");AudioM.woodCatch();Rooms.render();Game.refreshHUD();}
+    say("The felt catches the baffle. It rattles the far grate instead. The ladder and the soft seam are clear.");
+  }
+  const evidence="Mara marked a quiet way for the witness to leave. The Collector kept searching for a sound inside an already empty room; the next copy removed the doorway.";
+  function escape(way){
+    if(!safe())return;
+    if(!get().baffle){
+      if(get().lured)say("The bell is holding it for now. Drop the baffle before crossing the opening.");
+      else noise("The unprotected exit scrapes. It turns back.");
+      return;
+    }
+    State.get().flags[key]={...get(),finished:true,exit:way,hidden:""};
+    Investigation.finishCollector(evidence);
+  }
+  const artStatus=(second)=>{
+    const d=get()||{alert:0};
+    const retreat=RoomArt.consume("collector-lure-shadow");
+    if(d.baffle||(d.lured&&!retreat))return "";
+    const x=(second?[1060,995,873,737]:[1145,1125,873,737])[d.alert]||737;
+    const y=[384,398,427,455][d.alert]||455, z=[.63,.82,1.03,1.28][d.alert]||1.28;
+    return `<g id="${retreat?"collector-retreat":"collector-shadow"}" transform="translate(${retreat?880:x} ${y})" aria-hidden="true">
+      ${retreat?'<animateTransform attributeName="transform" type="translate" dur=".54s" values="880 410;960 386;1007 370" fill="freeze"/><animate attributeName="opacity" dur=".54s" values=".85;.70;0" fill="freeze"/>':""}
+      <g transform="scale(${z})">
+      <path d="M-90 114q65-25 181 1L66 141H-60Z" fill="#181713" opacity=".79"/>
+      <path d="M-36 107q9-88 6-139l15-35 9-27 33 4 11 30 17 69-9 103-20 2-9-67-14 69-17 2-7-80-7 78Z" fill="#1c211d"/>
+      <path d="M-30-42l-18 45-25 68 8 8 16-21 21-60m75-24 12 34 4 56 8 3 7-23-7-65-20-35" fill="none" stroke="#38362e" stroke-width="10"/>
+      <path d="M3-81l18-2 13 16-12 24-10 9-15-16-3-12Z" fill="#87745e"/><path d="M4-67l9 1m9-3 7-2m-17 16 10-2" stroke="#3b352a" stroke-width="4"/></g></g>`;
+  };
+  function shell(stair,art,spots){
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="collect-wood" x2="0%" y2="100%"><stop stop-color="#7e5e42"/><stop offset="1" stop-color="#392a21"/></linearGradient>
+    <radialGradient id="collect-light"><stop stop-color="#c7a377" stop-opacity=".46"/><stop offset="1" stop-color="#c7a377" stop-opacity="0"/></radialGradient></defs>
+    <g id="layer-back"><rect width="1280" height="720" fill="#262721"/><path d="M125 84h1040v447H125Z" fill="${stair?"#403d33":"#4c4538"}"/>
+    <path d="M0 720l125-201h1040l115 201Z" fill="#3d3025"/><path d="M125 99h1040m-1040 404h1040M88 578h1112M40 650h1204m-867-130-100 200m422-200 20 200m258-200 99 200" fill="none" stroke="#29251d" stroke-width="6"/>
+    ${Array.from({length:9},(_,i)=>`<path d="M126 ${132+i*42}h1039" stroke="#292a21" stroke-width="3" opacity=".32"/>`).join("")}
+    <rect x="130" y="76" width="1038" height="578" fill="url(#collect-light)"/><path d="M573 0v113m-35 15 13-24h46l14 24Z" fill="#4a3828" stroke="#28211b" stroke-width="5"/><path d="M543 129h65" stroke="#d7b17a" stroke-width="7"/>
+    <path d="M225 509q296-30 511 58-125 43-484 7Z" fill="#241e17" opacity=".57"/></g>
+    <g id="layer-mid">${artStatus(stair)}${art}</g><g id="layer-front"><desc>${status()}</desc></g><g id="hotspots">${spots}</g></svg>`;
+  }
+  const opening=(id,x,y,w,h,art)=>`<g id="v_${id}"><path d="M${x} ${y+h}V${y+28}q0-28 28-28h${w-56}q28 0 28 28v${h-28}Z" fill="#22251e" stroke="#796951" stroke-width="8"/>${art}</g>`;
+  function passageScene(hs){
+    const s=get()||{};
+    return shell(false,`
+      ${opening("collector-grate",926,165,167,346,`<g data-door-leaf><path d="M940 178h139v327H940Z" fill="#434538" stroke="#252821" stroke-width="6"/>
+        ${Array.from({length:7},(_,i)=>`<path d="M${951+i*19} 196v291" stroke="#817760" stroke-width="8"/>`).join("")}
+        ${RoomArt.doorCaption("BELL STAIR",1009,225,{width:82})}</g>`)}
+      <g id="v_collector-screen"><path d="M289 165v367m263-367v367m-278-351h294" stroke="#493729" stroke-width="14"/>
+        <path d="M303 185q123 14 239 0v278q-58 11-99-8-74 25-141 14Z" fill="#6b5748" stroke="#342921" stroke-width="5"/>
+        <path d="M327 194q-17 146-6 268m59-266q12 141 0 261m66-260q-13 129-1 243m52-245q14 141 6 251" fill="none" stroke="#a18a6c" stroke-width="4" opacity=".55"/></g>
+      ${s.felt?"":'<g id="v_collector-felt"><path d="M530 323l37 8-5 66-29-8Z" fill="#a18a6d" stroke="#483628" stroke-width="3"/><path d="M538 347l20 6m-20 13 18 5" stroke="#d1b18b" stroke-width="2"/></g>'}
+      ${opening("collector-duct",665,451,161,103,'<path d="M680 500h131v42H680Z" fill="#171a15"/><path d="M685 537h120" stroke="#8c7e60" stroke-width="4"/>')}
+      ${opening("collector-seam",117,251,106,267,`<path d="M130 284q39-19 80 3v218h-80Z" fill="${s.baffle?"#736c50":"#484439"}"/><path d="M169 284l-9 73 11 52-9 92" fill="none" stroke="${s.baffle?"#dcc38d":"#302c24"}" stroke-width="5"/>`)}`,
+      hs("collector-screen",277,159,244,370,"Hide behind the linen screen","v_collector-screen")+
+      (s.felt?"":hs("collector-felt",521,312,59,99,"Take the hanging felt strip","v_collector-felt"))+
+      hs("collector-grate",920,155,183,364,"Open the loud grating to the Bell Stair","v_collector-grate")+
+      hs("collector-duct",656,440,180,122,"Crawl quietly through the low duct","v_collector-duct")+
+      hs("collector-seam",107,240,125,287,"Try the soft seam in the plaster","v_collector-seam"));
+  }
+  function stairScene(hs){
+    const s=get()||{};
+    return shell(true,`
+      ${opening("collector-back",135,437,144,104,'<path d="M149 488h116v43H149Z" fill="#181b16"/><path d="M155 527h104" stroke="#907d5f" stroke-width="4"/>')}
+      <g id="v_collector-cabinet"><path d="M299 259h194v252H299Z" fill="url(#collect-wood)" stroke="#2c251d" stroke-width="9"/>
+        <path d="M311 279h170v69H311Zm0 82h170v46H311Z" fill="#765b3f" stroke="#4e3a2a" stroke-width="4"/>
+        <path d="M376 314h33m-33 71h33" stroke="#bb9c71" stroke-width="4"/><path d="M310 427h172v73H310Z" fill="#1e2119"/><path d="M310 429h172" stroke="#9e805e" stroke-width="4"/></g>
+      ${s.clapper?"":'<g id="v_collector-clapper"><path d="M393 243q13-19 28-17l15 18-18 11-27-4Z" fill="#b5a182" stroke="#493928" stroke-width="4"/><path d="M413 229l11-16" stroke="#9d7b51" stroke-width="6"/></g>'}
+      <g id="v_collector-plan"><path d="M522 165h160v139H522Z" fill="#805f40" stroke="#30271e" stroke-width="7"/><path d="M534 178h136v113H534Z" fill="#a88b63"/><path d="M550 194v20l102 28v30m0-78v21l-102 30v27" fill="none" stroke="#5a4b39" stroke-width="4"/></g>
+      <g id="v_collector-bell"><path d="M676 314h111v124H676Z" fill="#465342" stroke="#282821" stroke-width="7"/>
+        <path d="M691 352q37-44 78 0l8 24h-96Z" fill="#8b7754" stroke="#372d20" stroke-width="4"/><path d="M705 372v57m51-57v57" stroke="#bbac86" stroke-width="4"/></g>
+      <g id="v_collector-baffle"><path d="M809 166h146v301H809Z" fill="#282d23" stroke="#6c5740" stroke-width="8"/>
+        <clipPath id="collector-baffle-aperture"><rect x="818" y="170" width="128" height="294"/></clipPath>
+        <g clip-path="url(#collector-baffle-aperture)"><g data-door-leaf transform="translate(0 ${s.baffle?0:-118})">${RoomArt.consume("collector-baffle")?'<animateTransform attributeName="transform" type="translate" values="0 -118;0 2;0 0" keyTimes="0;.84;1" dur=".34s" fill="freeze"/>':""}<path d="M822 247h123v217H822Z" fill="#444d3f" stroke="#272b23" stroke-width="6"/>
+          <path d="M831 277h103m-103 23h103m-103 123h103" stroke="#73745d" stroke-width="5"/>${RoomArt.doorCaption("BAFFLE",883,315,{width:72})}</g></g>
+        <path d="M925 435l48 77 12-7-41-75" fill="#80664a" stroke="#352b22" stroke-width="5"/></g>
+      ${opening("collector-ladder",1026,154,169,364,`<path d="M1049 506l24-293m95 293-12-293${Array.from({length:8},(_,i)=>`M${1073-i*2} ${219+i*37}h${83+i*3}`).join("")}" fill="none" stroke="#9c8563" stroke-width="7"/>`)}`,
+      hs("collector-back",125,428,165,122,"Crawl back to the Linen Passage","v_collector-back")+
+      hs("collector-cabinet",293,267,206,250,"Hide under the cabinet’s solid plinth","v_collector-cabinet")+
+      (s.clapper?"":hs("collector-clapper",379,203,64,61,"Take the loose bell clapper","v_collector-clapper"))+
+      hs("collector-plan",513,157,176,153,"Inspect the section drawing of the bell pipes","v_collector-plan")+
+      hs("collector-bell",667,304,127,142,"Work the padded bell","v_collector-bell")+
+      hs("collector-baffle",803,161,178,367,"Lower the padded baffle lever","v_collector-baffle")+
+      hs("collector-ladder",1017,146,186,380,"Climb the ladder to the upstairs corridor","v_collector-ladder"));
+  }
+  const passageActions={
+    "collector-screen":()=>hide(passage),"collector-felt":()=>take("felt","THE FELT STRIP","One face bears the curve of a clapper. It is cut to keep a bell’s metal from ringing."),
+    "collector-grate":()=>cross("grate"),"collector-duct":()=>cross("duct"),"collector-seam":()=>escape("seam")
+  };
+  const stairActions={
+    "collector-back":()=>cross("duct"),"collector-cabinet":()=>hide(stair),"collector-clapper":()=>take("clapper","THE LOOSE CLAPPER","The plain heel seats into the mount. Felt belongs across the round striking face."),
+    "collector-plan":plan,"collector-bell":work,"collector-baffle":drop,"collector-ladder":()=>escape("ladder")
+  };
+  const journal=()=>get()?.finished?`<section class="investigation-journal"><h3>The Collector’s round</h3><p>${evidence}</p></section>`:"";
+  const hints=()=>!active()?null:here()===passage?[
+    "The screen blocks the Collector’s view. The felt hangs off its frame.",
+    "The grate makes noise; the low duct lets you reach the Bell Stair quietly.",
+    "The soft seam opens once the Collector is diverted and the baffle is down."
+  ]:[
+    "You can shelter under the cabinet. Its plinth blocks the view from the stair.",
+    "Pad the clapper’s striking face and trace which pipe sounds behind the brick turn.",
+    "Lower the baffle after the lure. Climb the ladder or head back through the duct to the soft seam."
+  ];
+  return {available,active,start,objective,journal,hints,status,passageScene,stairScene,passageActions,stairActions};
+})();

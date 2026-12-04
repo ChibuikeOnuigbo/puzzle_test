@@ -237,7 +237,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+    return CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -310,7 +310,7 @@ const Game = (() => {
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
-    const tiers = localHints || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
+    const tiers = localHints || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -330,6 +330,7 @@ const Game = (() => {
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
+        ${CollectorRun.journal()}
         ${SkyArchive.journal()}
         ${Bedrooms.journal()}
         ${CampaignWing.journal()}
@@ -896,7 +897,7 @@ const Game = (() => {
   }
 
   function houseTick() {
-    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped() || ReturnDelivery.active()) return;
+    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped() || CollectorRun.active() || ReturnDelivery.active()) return;
     Confusion.tick();
     const st = State.get();
     const aware = State.aware() + (State.flag("act2") ? 15 : 0);
@@ -967,6 +968,7 @@ const Game = (() => {
       State.setFlag("nightRosterRequired");
       State.setFlag("surveyHandoffRequired");
       State.setFlag("streetIndexEnabled");
+      State.setFlag("collectorRunRequired");
       State.setFlag("campaignWingRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");

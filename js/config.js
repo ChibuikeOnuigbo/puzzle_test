@@ -12,7 +12,7 @@ const GAME_CONFIG = {
 };
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames", "The Ash Annex",
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Transfer Book", "The Cut Frames", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -31,6 +31,8 @@ const ROOM_CONFIG = {
   basement: { ripple: "#7fa89a", name: "The Basement" },
   memory:   { ripple: "#d8c9a8", name: "The Splice Room" },
   landing:  { ripple: "#a89a7f", name: "The Upstairs Corridor" },
+  collectorpassage: { ripple: "#a79072", name: "The Linen Passage" },
+  collectorstair: { ripple: "#ad956b", name: "The Bell Stair" },
   childroom:{ ripple: "#c9b8d8", name: "The Spare Bedroom" },
   attic:    { ripple: "#8f8778", name: "The Attic" },
   servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
@@ -197,7 +199,9 @@ const HOUSE_GRAPH = {
   nightroster: ["study", "handoff"],
   handoff:   ["nightroster", "basement", "streetindex"],
   streetindex: ["handoff"],
-  childroom: ["landing"],
+  childroom: ["landing", "collectorpassage"],
+  collectorpassage: ["collectorstair", "landing"],
+  collectorstair: ["collectorpassage", "landing"],
   attic:     ["landing"],
   basement:  ["hallway", "memory", "projection", "sluice", "handoff"],
   memory:    ["basement"],

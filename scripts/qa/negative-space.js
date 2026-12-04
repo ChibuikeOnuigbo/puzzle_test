@@ -56,7 +56,7 @@ async function test(browser, mode) {
         for (const file of ["reference","west"]) {
           for (const i of [0,1,2]) State.setFlag(`survey-case-${file}-${i}`);
         }
-        for (const f of ["portraitSorted","vacancyRegister"]) State.setFlag(f);
+        for (const f of ["portraitSorted","vacancyRegister","service-wing-filed","cage-filed","gate-negative-filed","sluice-escaped"]) State.setFlag(f);
         State.setRoom("basement");
       } else {
         if (legacy) State.setFlag("negativeSpaceRequired", false);

@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { collectorRoute } = require("./collector-route");
 
 async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false, walk } = {}) {
   const dismiss = async () => {
@@ -132,6 +133,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   if (walk) await shot(page, "walk-under-bed");
   await page.getByRole("button", { name: "Hold still" }).click();
   await hit(page, "cback");
+  if (await page.evaluate(() => CollectorRun.active())) await collectorRoute(page, hit, shot, roomReady);
   await roomReady("landing");
   await reload("landing");
   assert.equal(await page.locator('[data-hs="gochild"]').count(), 0);

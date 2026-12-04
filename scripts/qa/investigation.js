@@ -88,9 +88,12 @@ async function main() {
     await roomReady("porch");
     assert.equal(await page.evaluate(() => State.get().ending), null);
 
-    await page.evaluate(() => localStorage.setItem(GAME_CONFIG.saveKey, JSON.stringify({ room: "nowhere" })));
+    await page.evaluate(() => {
+      Game.toMenu(false); // Stop the live session's pagehide autosave before injecting the invalid fixture.
+      localStorage.setItem(GAME_CONFIG.saveKey, JSON.stringify({ room: "nowhere" }));
+    });
     await page.reload();
-    assert.equal(await page.locator("#btn-continue").isDisabled(), true);
+    await page.waitForFunction(() => document.getElementById("btn-continue").disabled);
     assert.deepEqual(errors, []);
     console.log("PASS: REMEMBER, six-discovery epilogue, new run, invalid-save recovery, zero browser errors");
   } finally {
