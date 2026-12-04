@@ -960,6 +960,7 @@ const Game = (() => {
       State.setFlag("dispatchCageRequired");
       State.setFlag("gateNegativeRequired");
       State.setFlag("sluiceEscapeRequired");
+      State.setFlag("paintedWitnessRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");
     }

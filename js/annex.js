@@ -150,6 +150,7 @@ const Annex = (() => {
       trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
     linenroom: {
+      "paint-pad": PaintedWitness.pad,
       "cage-entry"() { DispatchCage.enter(); },
       "transfer-book"() { OperatorTrail.inspect("linenroom"); },
       service() { travel("servicepassage"); },
@@ -329,8 +330,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots()], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}${PaintedWitness.linenArt()}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots(), ...PaintedWitness.linenSpots()], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");

@@ -1237,3 +1237,12 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .sluice-choices .btn { min-height:42px; }
 .sluice-board select { max-width:100%; }
 #stage[data-room="sluice"] { background:#222a23; }
+
+.paint-controls { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
+.paint-controls .btn { min-height:42px; }
+.paint-figure { cursor:crosshair; }
+.paint-display { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:.5rem; background:#292720; }
+.paint-display svg { display:block; width:100%; max-height:180px; }
+.paint-colors { margin-top:.4rem; }
+.paint-colors .btn { display:inline-flex; gap:.3rem; align-items:center; }
+.paint-colors svg { width:22px; height:22px; }

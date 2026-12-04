@@ -66,6 +66,14 @@ The altered gate negative becomes a route clue: the physical drain must still op
 
 Sending the sound into a return line, crossing while watched, and climbing without dropping the grille are distinct recoverable failures. The low recess returns to the bend with both tools and the map intact. Failure and the safe latch persist through reload. Inspection and idle time do not trigger danger. Standard Visit and saves made before this slice do not gain a lockout. [FM Studio’s official Fall guide](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/) is a reference for preparing the right object before leaving a haunted building, not for this original lure, diagram, art or solution. The new receipt split is not a claim about uncoached time.
 
+## The Painted Witness: restore the West Room's visual evidence
+
+The old text-only plate selection becomes a connected restoration puzzle on new Full Survey. Bring a cloth-backed pad from the Linen Room and the bare brass grip from under the bedroom painting. Join them, rake light along the canvas, and lift the later witness whose paint has no shadow in the original floor layer. The exposed score first tells you which face of a small rotating cube must carry the chipped glyph, then gives the direction to read the three visible faces. Stamp the pigments in that order to restore the West Bedroom. Wrong physical orientation fails even with the right pigments. Glyphs, labels and image descriptions give equivalent information without relying on color vision or hearing. Three committed incorrect actions cloud the lamp; the safe wipe restores it without losing tools or the restored layer.
+
+[FM Studio's official guide to Fall](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/) documents a cross-room link between cube pigments, symbols and a separate lock. [Fireproof's The Room Three](https://www.fireproofgames.com/games/the-room-three-2) uses physical rotation to inspect artifacts. The marks, diagrams, colors, witness art and solution here are new. Standard Visit and pre-feature saves still use the three original plates.
+
+Next visual puzzle: put a false access route in a mural with actual brush-layer edits, then make the surviving figures' hand positions show how to turn a six-way clockwork key. Avoid repeating the same cube or raw color sequence.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.

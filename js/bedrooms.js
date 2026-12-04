@@ -90,6 +90,7 @@ const Bedrooms = (() => {
   }
 
   function openWitnesses() {
+    if (PaintedWitness.open()) return;
     const { forged, claims } = caseFile();
     const existing = State.flag("portraitSorted");
     const body = document.createElement("div");
@@ -129,7 +130,7 @@ const Bedrooms = (() => {
   }
 
   function frontFromLanding() {
-    Rooms.goto("frontbedroom", "Three plates hang above the bed. There's a blank slot on the little rail beneath them.");
+    Rooms.goto("frontbedroom", PaintedWitness.pending() ? "Three painted witnesses stand on a single floor. The lamp has a long arm." : "Three plates hang above the bed. There's a blank slot on the little rail beneath them.");
   }
 
   function westFromGallery() {
@@ -151,6 +152,7 @@ const Bedrooms = (() => {
 
   const actions = {
     frontbedroom: {
+      "paint-grip": PaintedWitness.brass,
       roomreturn() {
         Rooms.goto(State.flag("portraitDetour") ? "gallery" : "landing");
       },
@@ -182,6 +184,7 @@ const Bedrooms = (() => {
     if (!State.flag("portraitDetour") && !State.flag("portraitSorted") && !State.flag("vacancyRegister")) return "";
     return `<section class="investigation-journal"><h3>The west doorway</h3><p>${State.flag("portraitSorted")
       ? "The genuine plan puts the West Bedroom off the Back Landing."
+      : PaintedWitness.pending() ? "The wall keeps routing the West Bedroom to the Front Bedroom. Rake the lamp across the witnesses and check for a later layer of paint."
       : "The west door keeps routing to the Front Bedroom. Its three plates allow exactly one liar. Return via the landing at any time."}</p>
       ${State.flag("vacancyRegister") ? "<p>Four original strips marked the property empty. The corrected test strip is dated 8:17 PM.</p>"
         : State.flag("vacancyRegisterSeen") ? "<p>Correct the five clock readings to identify the strip made after 8:16 PM.</p>" : ""}</section>`;

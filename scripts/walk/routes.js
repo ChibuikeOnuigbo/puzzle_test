@@ -419,28 +419,66 @@ function room(page, expected) {
     document.getElementById("stage").dataset.room === room && !document.querySelector("#fader.on"), expected);
 }
 
+async function paintedWitness(page, hit, shot = async () => {}) {
+  const board = page.locator("[data-painted-witness]");
+  const control = id => board.locator(`button[data-paint-act="${id}"]`);
+  await hit(page,"paint-grip"); await close(page);
+  await hit(page,"witnesses");
+  await control("fit").click(); await control("light").click();
+  const noShadow = (await board.locator("[data-paint-shadows]").textContent()).split(". ").findIndex(line=>line.includes("no cast shadow"));
+  assert.ok(noShadow>=0);
+  await shot(page,"walk-paint-shadows");
+  await control("lift-"+noShadow).click();
+  const trace = await board.locator("[data-paint-tracing]").textContent();
+  const [, mark, side, order] = trace.match(/Put the (\w+) mark to the (left|right)\. The groove runs (.*)\./);
+  let faces;
+  for (let i=0;i<4;i++) {
+    faces = Object.fromEntries((await board.locator("[data-paint-facets]").textContent()).split(". ").map(item=>{
+      const [,position,color,glyph] = item.match(/(Left|Right|Crown): (\w+) \/ (\w+)/);
+      return [position.toLowerCase(),{color,glyph:glyph.toLowerCase()}];
+    }));
+    if (faces[side].glyph===mark) break;
+    await control("cw").click();
+  }
+  assert.equal(faces[side].glyph,mark);
+  for (const position of order.split(" → ")) await board.getByRole("button",{name:faces[position.toLowerCase()].color,exact:true}).click();
+  await shot(page,"walk-paint-cube");
+  await control("file").click();
+  await page.getByRole("dialog",{name:"THE WEST DOORWAY"}).waitFor();
+  await close(page);
+}
+
 async function westRooms(page, hit, shot) {
   const travel = async (spot, destination) => {
     await hit(page, spot);
     await room(page, destination);
   };
   await travel("gogallery", "gallery");
+  const painted = await page.evaluate(() => PaintedWitness.pending());
+  if (painted) {
+    await travel("linenentry","linenroom");
+    await hit(page,"paint-pad"); await close(page);
+    await travel("backlanding","gallery");
+  }
   await travel("gowest", "frontbedroom");
   await shot(page, "walk-west-loop");
   await travel("roomreturn", "gallery");
   await travel("gowest", "frontbedroom");
-  await hit(page, "witnesses");
-  const lines = await page.locator(".witness-cards > div").allTextContents();
-  const claims = lines.map(line => {
-    const [, speaker, target, claim] = line.match(/(Brass|Oak|Glass)\s*The (Brass|Oak|Glass) frame (tells the truth|is lying)/);
-    return { speaker, target, honest: claim === "tells the truth" };
-  });
-  const liars = claims.map(claim => claim.speaker).filter(liar => claims.every(({ speaker, target, honest }) =>
-    (speaker !== liar) === ((target !== liar) === honest)));
-  assert.equal(liars.length, 1);
-  await shot(page, "walk-witnesses");
-  await page.locator(`[data-forged="${liars[0].toLowerCase()}"]`).click();
-  await close(page);
+  if (painted) await paintedWitness(page,hit,shot);
+  else {
+    await hit(page, "witnesses");
+    const lines = await page.locator(".witness-cards > div").allTextContents();
+    const claims = lines.map(line => {
+      const [, speaker, target, claim] = line.match(/(Brass|Oak|Glass)\s*The (Brass|Oak|Glass) frame (tells the truth|is lying)/);
+      return { speaker, target, honest: claim === "tells the truth" };
+    });
+    const liars = claims.map(claim => claim.speaker).filter(liar => claims.every(({ speaker, target, honest }) =>
+      (speaker !== liar) === ((target !== liar) === honest)));
+    assert.equal(liars.length, 1);
+    await shot(page, "walk-witnesses");
+    await page.locator(`[data-forged="${liars[0].toLowerCase()}"]`).click();
+    await close(page);
+  }
   await travel("roomreturn", "landing");
   await travel("gogallery", "gallery");
   await travel("gowest", "westbedroom");
@@ -954,4 +992,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { paintedWitness, sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
