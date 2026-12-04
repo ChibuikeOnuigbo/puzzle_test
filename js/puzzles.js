@@ -49,7 +49,7 @@ const Puzzles = (() => {
     return groups.length ? `<section class="investigation-journal"><h3>Clues collected</h3>${groups.join("")}</section>` : "";
   }
 
-  function keypad({ title, prompt, code, onSolve, hints }) {
+  function keypad({ title, prompt, code, onSolve, hints, beforeSubmit }) {
     let entry = "", timer;
     let accepted = false;
     let rejected = false;
@@ -76,6 +76,11 @@ const Puzzles = (() => {
       if (accepted || Popups.top() !== handle) return;
       AudioM.click();
       if (key === "OK") {
+        const missing = beforeSubmit?.();
+        if (missing) {
+          status.textContent = missing;
+          return;
+        }
         if (entry.length !== length) {
           status.textContent = `Enter all ${length} digits to try the lock.`;
           return;
@@ -964,7 +969,7 @@ const RoomActions = {
       Rooms.goto("diningroom", msg);
     },
     list() {
-      State.setFlag("sawList");
+      if (!State.flag("falseKitchen") || !State.flag("lockboxEvidenceRequired")) State.setFlag("sawList");
       Puzzles.paperPopup("THE SHOPPING LIST", `
         <ol class="shopping-list">${PUZZLE_CONFIG.lockbox.order.map(item => `<li>${item}</li>`).join("")}</ol>
         <p class="dim">Follow the order on the paper.</p>`);
@@ -974,10 +979,17 @@ const RoomActions = {
       if (!State.flag("fridgeOpen")) {
         State.setFlag("fridgeOpen");
         AudioM.woodCatch();
-        Dialogue.say(Dialogue.pick("fridgeO", [
-          "The door swings open. The light comes on. Cold air, and food that should be eleven years gone.",
-          "Open. The fridge light works. Everything in this house works. That is the problem.",
-        ]));
+        if (State.flag("lockboxEvidenceRequired") && !State.flag("falseKitchen") && !State.flag("lockboxOpen")
+          && !State.flag("clue_milk")) {
+          Puzzles.countClue("milk");
+          const count = State.get().counts?.milk ?? 3;
+          Dialogue.say(`The fridge light comes on. ${capword(count)} bottles of milk stand in one row on the shelf.`);
+        } else {
+          Dialogue.say(Dialogue.pick("fridgeO", [
+            "The door swings open. The light comes on. Cold air, and food that should be eleven years gone.",
+            "Open. The fridge light works. Everything in this house works. That is the problem.",
+          ]));
+        }
       } else {
         State.setFlag("fridgeOpen", false);
         AudioM.woodCatch(Settings.get("reducedMotion") ? 0 : .35);
@@ -1128,8 +1140,18 @@ const RoomActions = {
       const C = State.get().counts || { milk: 3, bread: 1, apples: 4, batteries: 2, code: "3142" };
       Puzzles.keypad({
         title: "THE STEEL LOCKBOX",
-        prompt: "Four digits. An inventory tag is clipped to the lid.",
+        prompt: State.flag("lockboxEvidenceRequired")
+          ? "The inventory tag on the lid reads: Count what is here. Enter one digit per line, in shopping-list order."
+          : "Four digits. An inventory tag is clipped to the lid.",
         code: C.code,
+        beforeSubmit: () => {
+          if (!State.flag("lockboxEvidenceRequired")) return;
+          if (State.flag("falseKitchen")) return "This is the house's copy of the kitchen. The tag calls for the original stock.";
+          const places = { milk: "the fridge shelf", bread: "the bread board", apples: "the apple bowl", batteries: "the drawer" };
+          const missing = PUZZLE_CONFIG.lockbox.order.filter(id => !State.flag("clue_" + id)).map(id => places[id]);
+          if (!State.flag("sawList")) missing.unshift("the shopping list");
+          if (missing.length) return "The inventory is incomplete. Check " + missing.join(", ") + " before trying the code.";
+        },
         hints: HINTS.study_locked,
         onSolve() {
           State.setFlag("lockboxOpen");
