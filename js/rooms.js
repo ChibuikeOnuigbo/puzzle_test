@@ -2472,6 +2472,7 @@ const Rooms = (() => {
         <rect x="418" y="330" width="8" height="176" fill="#33261a"/>
         <line x1="392" y1="348" x2="452" y2="348" stroke="#33261a" stroke-width="7" stroke-linecap="round"/>
         <path d="M398,350 q-9,60 8,104 q12,10 20,0 q13,-48 2,-104 Z" fill="#42392c"/>
+        ${DeadFeed.pending() ? '<path d="M401 404l19-2 2 12-20 3Z" fill="#7a6c51"/><path d="M400 415l23-4-2 17-17 2Z" fill="#3c3429" stroke="#30291f"/>' : ""}
       </g>
       <!-- rug -->
       <ellipse cx="560" cy="600" rx="240" ry="46" fill="#4a2f24" opacity="0.85"/>
@@ -3393,6 +3394,7 @@ const Rooms = (() => {
         <rect x="70" y="220" width="150" height="300" rx="16" fill="url(#metalg)" stroke="#1c1e20" stroke-width="4"/>
         <circle cx="145" cy="300" r="30" fill="#22262a" stroke="#4a4d50" stroke-width="5"/>
         <line x1="145" y1="300" x2="160" y2="284" stroke="#a5503c" stroke-width="4"/>
+        ${DeadFeed.pending() ? '<path d="M252 249q0 32-26 32h-54" fill="none" stroke="#816e4d" stroke-width="4"/><path d="M133 310l-3 4m23-26 4-5" stroke="#a69777" stroke-width="2"/>' : ""}
         <rect x="100" y="520" width="12" height="40" fill="#33363a"/><rect x="180" y="520" width="12" height="40" fill="#33363a"/>
         <path d="M145,220 L145,120" stroke="#3c4043" stroke-width="12"/>
       </g>
@@ -3520,8 +3522,8 @@ const Rooms = (() => {
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
         ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
-        ${hs("boiler", 58, 208, 176, 326, "The boiler", "v_boiler")}
       ` : ""}
+      ${power || DeadFeed.pending() ? hs("boiler", 58, 208, 176, 326, "The boiler", "v_boiler") : ""}
       ${hs("goup", 0, 460, 160, 220, "Back up the stairs", "")}
     </g>
     </svg>`;

@@ -1070,6 +1070,15 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .work-results li { border-bottom:1px solid #584735;padding:7px 0; }
 .survey-cases [data-survey-station] { margin-top:9px; }
 
+[data-dead-feed] .work-controls label { padding:0;background:none;border:0; }
+[data-dead-feed] .feed-sample { align-items:end; }
+[data-dead-feed] .work-illustration { margin:0;border:0;background:none;box-shadow:none; }
+[data-dead-feed] .work-illustration:empty, [data-feed-traces]:empty { display:none; }
+[data-dead-feed] .work-illustration svg { max-height:155px; }
+.feed-traces { width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums; }
+.feed-traces :is(td,th) { padding:2px 5px; }
+.feed-traces thead { color:#ddbf8e;border-bottom:1px solid #635341; }
+
 .return-feed { position:relative;width:min(100%,640px);margin:10px auto;overflow:hidden;border:3px solid #5a6651;border-radius:5px;background:#111c18; }
 .contact-zones { position:absolute; inset:0; pointer-events:none; }
 .contact-zone { position:absolute; padding:0; border:2px solid transparent; background:transparent; cursor:crosshair; pointer-events:auto; }

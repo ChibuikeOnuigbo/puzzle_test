@@ -21,6 +21,35 @@ async function next(workbench, readySelector) {
   else await workbench.waitFor({ state: "hidden" });
 }
 
+async function deadFeed(page, hit, shot = async () => {}) {
+  const room = async name => page.waitForFunction(name => State.get().room === name && !document.querySelector("#fader.on"), name);
+  await hit(page, "goup"); await room("hallway");
+  await hit(page, "rack"); await page.getByText("It will show you the end", { exact: false }).waitFor();
+  await page.keyboard.press("Escape");
+  await hit(page, "udoor"); await room("basement");
+  await hit(page, "boiler"); await page.getByText("Notch I means quiet.", { exact: false }).waitFor();
+  await page.keyboard.press("Escape");
+  await hit(page, "breaker");
+  const panel = page.locator("[data-dead-feed]");
+  const test = panel.getByRole("button", { name: "Stroke the test lever" });
+  const select = name => panel.locator(`select[name="${name}"]`);
+  let keep, cut;
+  for (const index of ["0", "1", "2", "3"]) {
+    await select("sample").selectOption(index);
+    await test.click();
+    const reading = (await panel.locator(`[data-feed-line="${index}"] td`).allTextContents()).join(" ");
+    if (reading === "I IV IV") keep = index;
+    if (reading === "IV IV IV") cut = index;
+  }
+  assert.notEqual(keep, undefined);
+  assert.notEqual(cut, undefined);
+  await select("keep").selectOption(keep);
+  await select("cut").selectOption(cut);
+  await shot(page, "walk-dead-feed");
+  await panel.getByRole("button", { name: "Throw the breaker" }).click();
+  await page.waitForFunction(() => State.flag("basementPower") && !document.querySelector("#fader.on"));
+}
+
 async function delivery(page, shot) {
   const work = bench(page, "route");
   await work.locator('select[name="plate"]').selectOption("18");
@@ -757,4 +786,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

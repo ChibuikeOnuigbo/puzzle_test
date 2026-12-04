@@ -925,6 +925,7 @@ const RoomActions = {
       ] : null);
     },
     rack() {
+      if (DeadFeed.inspect("manual")) return;
       Dialogue.say(Dialogue.pick("rack", [
         "One survey coat. The cuff still has red chalk on it.",
         "The coat is dry. It rained this evening. Fine. It's been inside for eleven years. Obviously.",
@@ -2123,7 +2124,8 @@ const RoomActions = {
       Rooms.goto("hallway");
     },
     breaker() {
-      if (!State.flag("basementPower")) {
+      const power = () => {
+        if (State.flag("basementPower") || State.get().room !== "basement") return;
         State.setFlag("basementPower");
         Game.refreshHUD();
         AudioM.flicker();
@@ -2132,9 +2134,10 @@ const RoomActions = {
           "The breaker slams up. Fluorescents stutter awake, one by one, like the room is remembering how.",
           "Four monitors fade in. Four rooms. Four different times of the same evening.",
         ]);
-      } else {
-        Dialogue.say("The breaker hums, warm under my hand. The house drinks quietly.");
-      }
+      };
+      if (DeadFeed.open(power)) return;
+      if (!State.flag("basementPower")) power();
+      else Dialogue.say("The breaker hums, warm under my hand. The house drinks quietly.");
     },
     mon0() { Investigation.openMonitor(0); },
     mon1() { Investigation.openMonitor(1); },
@@ -2188,6 +2191,7 @@ const RoomActions = {
       ]));
     },
     boiler() {
+      if (DeadFeed.inspect("gauge")) return;
       Dialogue.say(Dialogue.pick("boiler", [
         "The boiler is cold, but the pipes above it are warm. The heat is coming from somewhere else.",
         "The pressure gauge needle rests at 17. The gauge goes up to 15.",

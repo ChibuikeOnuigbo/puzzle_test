@@ -1,6 +1,6 @@
 # House 17: Full Survey expansion
 
-Status: the Witness Desk, Darkroom Bypass, and Negative Space are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
+Status: the Witness Desk, Darkroom Bypass, Negative Space, and Dead Feed are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
 
 ## The mystery the player has to solve
 
@@ -18,7 +18,7 @@ The inspector starts following the office's routine and ends having to challenge
 | **The Unsent Report — The Witness Desk (implemented)** | Compare Mara’s carbon, the office transfer register and the street intake ledger. Recover the address and distinguish the copy that was received from another proof carrying the same minute. The existing recorder still establishes the patch, and the existing bench still reproduces it. | The player proves why the record is wrong rather than getting the answer in dialogue. [Lucas Pope's Return of the Obra Dinn](https://www.dukope.com/) is the reference for reasoning across evidence, and [the Kritsana developer log](https://debuz.itch.io/kritsana/devlog/1703227/devlog-is-that-movement-just-a-flickering-bulb-or-something-else-behind-the-scenes) is a reference for plausible normal events competing with a real clue. The Kritsana game launch was not playable in our test browser. |
 | **The Splice Room / The Second Delivery — Consequence** | Let the player check the completed cause-and-effect chain beside the master, choose, and then see which parts of the street and the office record change. Keep the existing public and sealed delivery mechanisms; add distinct payoff for each, not another lock. | Closes Mara's goal and the inspector's original assignment. Both REMEMBER outcomes must resolve the central question. ERASE must make it clear what was lost. |
 
-No third-party game content ships with these changes. Reuse House 17's own rooms, procedural art and archive props. Introduce another room or creature only to add a distinct action or consequence. The four new puzzle sequences are starting points, not a claim that their sum reaches three hours.
+No third-party game content ships with these changes. Reuse House 17's own rooms, procedural art and archive props. Introduce another room or creature only to add a distinct action or consequence. These puzzle sequences are starting points, not a claim that their sum reaches three hours.
 
 ## First playable slice: The Witness Desk
 
@@ -29,6 +29,10 @@ The chapter still ends by reproducing the bad route on the existing bench. Stand
 ## Second playable slice: The Darkroom Bypass
 
 The negative still needs to be read at the loupe. The Bypass adds a new step before that reading in fresh Full Survey games: the inspector has to give the safelight and witness exposure their own sources without making another training impression. Practice demonstrates why a splitter can accidentally feed two paths. The live board lets players test their understanding, undo changes, and see which outputs are reached without relying on color. Filing the safe route enables the existing contact-strip deduction rather than replacing it. Standard Visit and earlier saves keep the original sequence. The [short QA recording](../game_walk/bonus/darkroom-bypass.mp4) shows the practice and live boards with known answers and contains spoilers.
+
+## Dead Feed: start the recorder
+
+Fresh Full Surveys no longer power the basement recorder by clicking the breaker alone. Read the service card in the dry coat and identify the marked notches on the boiler gauge. Sample the four possible feeds: the real witness moves on the stroke and holds on release, while the echo shows the answer before the lever has moved. A spring-back line and an overshoot can mislead a player who checks only one phase. Connect the witness and disconnect the echo. Earlier saves and Standard Visit still use the original breaker. This original rule uses the contrast between believable objects and unreliable surfaces described by [FM Studio’s Disillusion](https://www.forgotten-hill.com/disillusion/) and the separate environmental facts that come together in [Cyan’s Riven](https://cyan.com/games/riven/). No reference assets ship with the puzzle.
 
 ## Verify the three-hour goal
 

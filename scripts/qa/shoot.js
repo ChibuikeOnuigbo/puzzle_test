@@ -321,7 +321,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");
   capture?.mark(2);
-  await clickHotspot(page, "breaker"); await waitFade(page);
+  if (recording) await routes.deadFeed(page, clickHotspot, shot);
+  else { await clickHotspot(page, "breaker"); await waitFade(page); }
   await shot(page, "20-basement-on");
   await recorderFlow(page, clickHotspot, shot, room => page.waitForFunction(value => State.get().room === value && !document.querySelector("#fader.on"), room), {
     walk: capture && {
