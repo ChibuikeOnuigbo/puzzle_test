@@ -1310,7 +1310,10 @@ const RoomActions = {
     portrait() {
       const n = State.bumpClick("portrait");
       if (State.flag("portraitFallen")) {
-        Dialogue.say("The picture lies flat against the boards. The glazing has broken clean through. Its backing is blank, too.");
+        Dialogue.clear();
+        Puzzles.paperPopup("THE FIFTH CHAIR", `<div class="work-illustration dining-paint-closeup">
+          <svg viewBox="-4 -4 104 134" role="img" aria-label="A woman in mourning beside an empty dining chair">${DiningDread.painting(Settings.get("quality"),false)}</svg>
+          </div><p>The empty chair is cut into the varnish. Someone scraped away whoever used to sit there.</p>`);
         return;
       }
       if (!State.flag("portraitFlipped")) {
@@ -1325,9 +1328,8 @@ const RoomActions = {
         AudioM.creakDoor();
         Rooms.render();
         Dialogue.say([
-          "I turned it around.",
-          "A blank sheet of primed paper under glass. The original mounting tabs are still there.",
-          "The top hook is barely holding. If I touch it again the frame will come away in my hand.",
+          "A woman in mourning. The chair beside her has been scraped back to the varnish.",
+          "The hook won't hold long.",
         ]);
         State.addAware(3);
         return;

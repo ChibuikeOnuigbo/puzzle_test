@@ -1065,15 +1065,16 @@ const Rooms = (() => {
     const settingOffset = -162;
     const tableHit = (id, x, y, w, h, label) => hs(id, x + settingOffset, y, w, h, label, "v_" + id);
     const frame = flipped
-      ? '<path d="M0 0h96v126H0Z" fill="#32261b" stroke="#4a3826" stroke-width="5"/><path d="M10 10h76v106H10Z" fill="#bfb59b"/><path d="M13 47l70-25m-70 44 70-25" stroke="#e2d6b9" stroke-width="2" opacity=".44"/>'
+      ? DiningDread.painting(quality())
       : '<path d="M0 0h96v126H0Z" fill="#8a7454" stroke="#5d4a35" stroke-width="4"/><path d="m0 0 96 126M96 0 0 126M12 8q36 26 72 0" fill="none" stroke="#5d4a35" stroke-width="2"/>';
     const moved = State.flag("smallChairMoved");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
+    ${DiningDread.defs()}
     <g id="layer-back">
-      <rect width="1280" height="500" fill="url(#wallg)"/>
-      ${[...Array(6)].map((_, i) => `<rect x="${i * 224}" y="120" width="200" height="360" fill="#3f342a" opacity="0.18"/>`).join("")}
+      ${DiningDread.wall(quality(),archive)}
       <rect x="0" y="500" width="1280" height="220" fill="url(#floorg)"/>
+      ${DiningDread.floor(archive)}
       ${[...Array(7)].map((_, i) => `<line x1="${i * 200}" y1="500" x2="${i * 200 + 50}" y2="720" stroke="#100c09" stroke-width="2" opacity="0.5"/>`).join("")}
       <!-- dawn window: the fourth sky this house cannot agree on -->
       <g id="v_dwin" transform="translate(0 -43)">
@@ -1095,7 +1096,8 @@ const Rooms = (() => {
             ${dropping ? '<set attributeName="opacity" to="1" begin=".55s" fill="freeze"/>' : ""}
             <path d="M708 522h102l29 25H718Z" fill="#13100c" opacity=".62"/>
             <path d="M711 514h99l29 25H719Z" fill="#604a35" stroke="#2e231b" stroke-width="3"/>
-            <path d="M721 518h86l18 15H725Z" fill="#9c907a"/>
+            <path d="M721 518h86l18 15H725Z" fill="#423227"/>
+            ${DiningDread.broken(quality())}
             <path d="M721 519l42 5 27-6m-27 6 31 9 8-7m-39-2-19 9" fill="none" stroke="#e6d8bb" stroke-width="1.4"/>
             <path d="m706 536-11 6 18 2Zm124 8 18-2-4 5Zm-61 1 9 6 6-5Z" fill="#a7b5b5" opacity=".63"/>
           </g>

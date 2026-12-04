@@ -1269,3 +1269,6 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .wash-board [data-stock-pick]{display:block;color:#e6c39b;margin:.35rem 0}
 .wash-board [data-stock-pick]:empty,.wash-board [role=status]:empty{display:none}
 .wash-board [role=status]:not(:empty){margin-top:6px;color:#edbf9c}
+
+/* Opt-in portrait examination. Keeps the scene itself free of extra text. */
+.dining-paint-closeup svg{max-height:min(52dvh,380px)}

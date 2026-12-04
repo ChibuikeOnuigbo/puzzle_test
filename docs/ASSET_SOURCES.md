@@ -43,3 +43,22 @@ Run npm run puzzles:check to verify the committed file. Run npm run puzzles:gene
 Original vector geometry in `js/room-art.js` replaces the three bedroom beds and the Back Landing chair. Pillow contours, compressed seams, pile highlights, foot placement, woodgrain, and contact shadows are drawn in the existing room projection. High quality adds quilt rows and fringes; low keeps the shape, material lighting and interaction targets. No downloaded image, tracing, or reproduced prop ships.
 
 For visual reference, reviewed the 9 publisher screenshots in [FM Studio’s Forgotten Hill First Steps Steam gallery](https://store.steampowered.com/app/1425130/Forgotten_Hill_First_Steps/) and 8 in its [Forgotten Hill Disillusion gallery](https://store.steampowered.com/app/1133930/Forgotten_Hill_Disillusion/). In gallery order, First Steps screenshots 7–8 contrast soft bedding with distinct hard joints and clean wall geometry; Disillusion 1 and 8 use readable chair silhouettes, warm highlights and scuffed rather than uniformly lit wood. These are art-direction observations, not imported art or a gameplay watch.
+
+### The Fifth Chair: Dining Room portrait and surfaces
+
+The House 17 painting is original AI-generated concept art. Its 94×130 and
+49×68 paletted vector approximations ship as JavaScript data, not a raster
+request. Rebuild from an authorized original with
+`python scripts/gen/dining-portrait.py ORIGINAL.png` from the project root.
+The room drawing uses its own wallpaper, oak trim, floor stains, and the
+existing anchored frame and breakage motion. The dark red floor marks are
+set dressing, not new clue or interaction hotspots.
+
+Study references: FM Studio's public episodes and walkthroughs, especially
+[Disillusion](https://www.forgotten-hill.com/disillusion/) for practical pools
+of light and close examination, and
+[Puppeteer](https://www.forgotten-hill.com/blog/game-guide-puppeteer-1/) for
+repeated wall materials, foreground furniture silhouettes and visible
+changes to a room after a solved object. The owner supplied gameplay copies
+and reference images for private analysis. Nothing from those copies,
+screenshots or their metadata ships here.
