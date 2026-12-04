@@ -71,9 +71,11 @@ const BorrowedWall = (() => {
     const color=visible?"#e2c696":"#a07b5c";
     return `<path d="M${x-24} ${y+12}v-25h47v25${index===0?"m-42-25v-6m0 13v9":index===2?"m39-25v-6m0 13v9":"m-20-26v-6m0 13v9"}" fill="none" stroke="${color}" opacity="${visible?1:.4}" stroke-width="3.5"/>`;
   }
+  // Centers of the three painted slate wells; logical drag detents are unchanged.
+  const well=(conf,i)=>conf.x+conf.w*[.233,.5,.778][i];
   function nodeFor(conf,room,idx) {
     const ed=math(),actual=ed[conf.kind+"Seat"], valid=idx===actual;
-    const geo=ed[conf.kind], start=conf.x+(idx+.5)*conf.w/3, centerY=conf.y+conf.h/2;
+    const geo=ed[conf.kind], start=well(conf,idx), centerY=conf.y+conf.h/2;
     const pins=valid?`<circle cx="${start-42}" cy="${centerY-21}" r="4.2" fill="#f0d29e"/><circle cx="${start+42}" cy="${centerY+18}" r="4.2" fill="#f0d29e"/>`:
       `<circle cx="${start-42}" cy="${centerY-21}" r="2.5" fill="#9b7e6a"/>`;
     const actualMark=valid?conf.kind==="jamb"
@@ -81,9 +83,12 @@ const BorrowedWall = (() => {
       : `<path data-borrow-mark="${geo}" d="M${start-24} ${centerY+11}h${6+geo*15}m8 0h${34-geo*15}" stroke="#e6cb9c" stroke-width="4.6" stroke-linecap="round"/>`
       : symbol((geo+2+idx)%3,start,centerY,false);
     return `<g data-borrow-finder transform="translate(${start} ${centerY})">
-      <path d="M-57-37H57V37H-57Z" fill="#282821" stroke="#997e60" stroke-width="6"/>
-      <path d="M-49-29H49V29H-49Z" fill="${valid?"#3e4941":"#423a39"}" stroke="#6f6950" stroke-width="3"/>
-      <path d="M-48-28h37M47 15v13h-23" fill="none" stroke="#c0a171" stroke-width="2.4"/>
+      <path d="M-55-34H57L65 43H-48Z" fill="#171615" opacity=".66"/>
+      <path d="M-52-36H52l6 7v60l-6 6H-51l-6-6v-60Z" fill="#3c3025" stroke="#271d18" stroke-width="6"/>
+      <path d="M-47-29H48V30H-47Z" fill="${valid?"#374a43":"#423a39"}" stroke="#8d7657" stroke-width="3"/>
+      <path d="M-48-31h97m-98 1v53" fill="none" stroke="#d7b381" stroke-width="2.1"/>
+      <path d="M50-29v62H-42" fill="none" stroke="#625044" stroke-width="3"/>
+      <path d="M-46-27h24l-24 26Z" fill="#c1b094" opacity=".23"/>
       <g transform="translate(${-start} ${-centerY})">${actualMark}${pins}</g></g>`;
   }
   function updateScan(conf,room,layer){
@@ -112,11 +117,12 @@ const BorrowedWall = (() => {
     const placed=currentView===room;
     const partPossessed=get(conf.piece);
     const oneLabel=conf.kind==="jamb"?"Inspect the blind jamb rail":"Inspect the woven sill rail";
-    const screwX=x+(i+.5)*w/3;
+    const screwX=well(conf,i);
     return `<g data-borrow-fixture="${conf.kind}">
-        <path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="#716651" stroke="#483a31" stroke-width="7"/>
-        ${[0,1,2].map(j=>{const mx=x+(j+.5)*w/3;return `<path d="M${mx-37} ${y+16}h74v${h-29}h-74Z" fill="#554640" stroke="#938067" stroke-width="3"/>${symbol(j,mx,y+h/2,false)}`;}).join("")}
-        <path d="M${screwX-10} ${y+5}h20" stroke="#d0ad7b" stroke-width="4"/>
+        <path d="M${x+2} ${y+6}h${w}v${h}h-${w}Z" fill="#181511" opacity=".58"/>
+        ${PuzzleMaterial.inlay(BORROWED_RAIL_PATINA,x,y,w,h)}
+        ${[0,1,2].map(j=>symbol(j,well(conf,j),y+h*.49,false)).join("")}
+        <path d="M${screwX-9} ${y+8}h18" stroke="#d8b887" stroke-width="3.6" stroke-linecap="round"/>
         <g data-borrow-window></g>
         ${placed?
           rect("track",x-3,y-8,w+6,h+17,"Slide the finder","slider",'aria-valuemin="1" aria-valuemax="3"')+
