@@ -133,37 +133,44 @@ const NightRoster = (() => {
   function inspectMural() {
     if(!here()||!available())return;
     if(pending()) put("mural");
-    Puzzles.paperPopup("THE FRONT OF THE TIME CARD",`<p>The open hands sign the next station in the relief round. The punch clocks the reverse face.</p><div class="work-illustration roster-mural">${mural()}</div>`);
+    Popups.open({title:"THE FRONT OF THE TIME CARD",className:"work-panel quiet-puzzle",
+      bodyHTML:`<div class="work-illustration roster-mural">${mural()}</div><details><summary>Help</summary><p>The hands point to the next station. You see the mural from the front and the punched card from the back: left and right trade places.</p></details>`});
   }
 
   function open() {
     if(!here()||!available())return;
     if(done())return receipt();
-    if(!get("card")||!get("shoe"))return Puzzles.paperPopup("THE EMPTY PUNCH CRADLE","<p>The card rack has a blank, but the punch is missing the brass pin shoe from the Study shelf.</p>");
+    if(!get("card")||!get("shoe"))return Puzzles.paperPopup("THE EMPTY PUNCH CRADLE","<p>Find the time card and the brass shoe.</p><details><summary>Help</summary><p>The card is in this room. The brass shoe is on the Study shelf.</p></details>");
     const panel=document.createElement("div");
     panel.className="survey-workbench roster-work";
     panel.dataset.rosterWork="";
     panel.innerHTML='<div data-roster-view></div><p role="status" class="recorder-feedback"></p>';
     const view=panel.querySelector("[data-roster-view]"),status=panel.querySelector("[role=status]");
     let overlay=false;
-    const button=(id,text)=>`<button type="button" class="btn small" data-roster-act="${id}">${text}</button>`;
+    const button=(id,text,glyph="")=>`<button type="button" class="btn small ${glyph?"puzzle-glyph-control":""}" aria-label="${text}" title="${text}" data-roster-act="${id}">${glyph||text}</button>`;
+    const cut = edge()==="left" ? "M58 44l17 8-17 9" : "M204 44l-17 8 17 9";
+    const mountingCard = `<svg class="puzzle-part-plate" viewBox="0 0 260 110" role="img" aria-label="The time card has a split ${edge()} edge.">
+      <path d="M20 93V62h31v18h160V62h29v31Z" fill="#8d6b49" stroke="#2b2019" stroke-width="4"/>
+      <path d="M58 26h146v51H58Z" fill="#bca786" stroke="#685340" stroke-width="4"/>
+      <path d="${cut}" fill="#584332" stroke="#49382d" stroke-width="3"/><path d="M108 35h42m-31 13h23" stroke="#77624c" stroke-width="3"/>
+    </svg>`;
     function draw(){
       if(!get("assembled")){
-        view.innerHTML=`<p>Fit the time card to the shoe. Leave its split edge clear.</p><label>Free edge <select name="roster-edge"><option value="">Choose edge</option><option value="left">Left</option><option value="right">Right</option></select></label> ${button("fit","Mount the card")}`;
+        view.innerHTML=`${mountingCard}<label>Free edge <select name="roster-edge"><option value="">Choose</option><option value="left">Left</option><option value="right">Right</option></select></label> ${button("fit","Mount the card")}`;
         return;
       }
       if(trouble()===3){
-        view.innerHTML=`<p>Three crossed stations seized the card. The reset lifts the pins without losing any correctly punched stations.</p>${button("reset","Lift the punch pins")}`;
+        view.innerHTML=`<div class="puzzle-alert">${QuietPuzzleArt.faultTicks(3,"Mis-punches","data-roster-faults")}${button("reset","Lift the punch pins")}</div>
+        <details><summary>Help</summary><p>Lifting the pins keeps every correct impression.</p></details>`;
         return;
       }
       const where=paths()[progress()];
-      view.innerHTML=`<div class="roster-views"><section><h3>Back of card</h3><div class="work-illustration">${clockArt()}</div>
-        <p>Carriage at <b data-roster-position>${coord(where)}</b>. ${progress()} stations punched.</p></section>
-        ${overlay?'<section class="roster-mural"><h3>Front of mural</h3><div class="work-illustration">'+mural()+'</div></section>':""}
-        </div><div class="roster-controls">${get("mural")?button("overlay",overlay?"Hide mural":"Compare mural"):""}
-        ${words.map((text,i)=>button("move-"+i,text+" ("+names[i]+")")).join("")}</div>
-        ${!get("mural")?"<p>Read the mural on the wall before moving the punch.</p>":""}
-        ${trouble()?`<p data-roster-faults>Mis-punches: ${trouble()} / 3</p>`:""}`;
+      view.innerHTML=`<div class="roster-views"><section aria-label="Back of card"><h3 class="puzzle-voice">Back of card</h3>
+        <div class="work-illustration">${clockArt()}</div><b class="puzzle-voice" data-roster-position>${coord(where)}</b></section>
+        ${overlay?'<section class="roster-mural" aria-label="Front of mural"><h3 class="puzzle-voice">Front of mural</h3><div class="work-illustration">'+mural()+'</div></section>':""}
+        </div><div class="roster-controls puzzle-control-row">${get("mural")?button("overlay",overlay?"Hide mural":"Compare mural"):""}
+        ${words.map((text,i)=>button("move-"+i,text+" ("+names[i]+")", QuietPuzzleArt.compass(i))).join("")}
+        ${QuietPuzzleArt.faultTicks(trouble(),"Mis-punches","data-roster-faults")}</div>`;
     }
     panel.addEventListener("click",evt=>{
       const id=evt.target.closest("[data-roster-act]")?.dataset.rosterAct;
@@ -172,11 +179,11 @@ const NightRoster = (() => {
       if(id==="fit"&&!get("assembled")){
         if(view.querySelector("select").value!==edge()){status.textContent="The pin pinches the split. The card won’t travel.";return;}
         put("assembled");AudioM.woodCatch();
-        status.textContent="The card fits. The carriage is on the back. The mural shows the front.";
+        status.textContent="Card fitted.";
         focus=get("mural")?"overlay":"move-0";
       }else if(trouble()===3){
         if(id!=="reset")return;
-        put("faults",0);status.textContent="The pins are back up. All good impressions held.";
+        put("faults",0);status.textContent="Pins clear.";
         focus="move-0";
       }else if(id==="overlay"&&get("assembled")&&get("mural")){
         overlay=!overlay;status.textContent="";
@@ -187,7 +194,7 @@ const NightRoster = (() => {
         const from=path[n], to=path[n+1];
         if((index===1&&from%4===3)||(index===3&&from%4===0)||from+offsets[index]!==to){
           put("faults",trouble()+1);AudioM.error();
-          status.textContent=trouble()===3?"The third crossed strike seizes the pins.":"A duplicate station catches the pin. Read the hand as seen from the card’s back.";
+          status.textContent=trouble()===3?"Pins seized.":"The pin catches.";
           if(trouble()===3)focus="reset";
         }else{
           put("steps",n+1);AudioM.woodCatch();
@@ -196,14 +203,14 @@ const NightRoster = (() => {
             State.setCheckpoint("The original relief roster clocks the clerk out before the fifth impression.");
             receipt();return;
           }
-          status.textContent="The clock takes a clean impression.";
+          status.textContent="";
         }
       }else return;
       draw();view.querySelector(`[data-roster-act="${focus}"]`)?.focus({preventScroll:true});
     });
     draw();
     const title="THE SHIFT IMPRESSION";
-    const handle=Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints})});
+    const handle=Popups.open({title,bodyEl:panel,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title,hints})});
   }
   function receipt(){
     Puzzles.paperPopup("THE RELIEF ROSTER","<p>The real clerk clocked out before the fifth impression. Nobody was there to approve the Training feed. The machine logged its own test under a name that had already left.</p><p>Keep this beside Mara’s office recording.</p>");

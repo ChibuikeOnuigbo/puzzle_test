@@ -21,18 +21,19 @@ const SurveyHandoff = (() => {
 
   const clue = () => {
     const {fold,burst}=spec();
-    return `<p>The relief clerk left this mark before clocking out: a split crease and a deep pin dent seen from the <b>printed front</b>. The lift carries every parcel with its <b>printed face against the tray</b>, not upside down. Compare the copies from the back and keep the header at the top.</p>
-      <div class="work-illustration">${stamp([fold,burst],"Front of the shift impression")}</div>
-      <p data-handoff-source="${fold},${burst}">On the front: crease ${marks[fold]}, pin ${marks[burst]}.</p>
-      ${CampaignWing.complete() ? "<p>The Ash Annex foil confirms that the pressure persisted on the back after the printed stair vanished.</p>" : "<p>The clerk’s signed wrapper notes that the ridge survives even when the ink flakes off. The rubbing here is the original.</p>"}`;
+    return `<div class="work-illustration">${stamp([fold,burst],"Front of the shift impression",true)}</div>
+      <details><summary>Read the rubbing</summary><p data-handoff-source="${fold},${burst}">On the front: crease ${marks[fold]}, pin ${marks[burst]}.</p>
+      <p>Match the crease and pin on the same face. The lift carries the printed side down with the header upright, so left and right trade places.</p>
+      ${CampaignWing.complete() ? "<p>The Ash Annex foil shows that the back kept its dents after the printed stair vanished.</p>" : "<p>The signed wrapper kept its ridge after the ink flaked off.</p>"}</details>`;
   };
 
-  function stamp([crease,pin],label) {
+  function stamp([crease,pin],label,front=false) {
     const x=col=>167+116*col;
     return `<svg viewBox="0 0 570 218" role="img" aria-label="${label}: split crease at ${marks[crease]}, deep pin dent at ${marks[pin]}" xmlns="http://www.w3.org/2000/svg">
-      <path d="M60 19h452l-13 180H60l10-17-10-20Z" fill="#b89c75" stroke="#423226" stroke-width="5"/>
-      <path d="M89 51h383m-376 10h361" stroke="#7d6852" opacity=".45" stroke-width="3"/>
-      <path d="M274 43l11-13 11 13Z" fill="#594432"/>
+      <path d="M60 19h452l-13 180H60l10-17-10-20Z" fill="${front?"#b89c75":"#9c866d"}" stroke="#423226" stroke-width="5"/>
+      ${front?'<path d="M89 51h383m-376 10h361m-372 6h83m241-5h29" stroke="#6c5541" opacity=".72" stroke-width="3"/>':
+        '<path d="M91 48h383m-384 5h383" stroke="#beaa8a" opacity=".48" stroke-width="1.8"/>'}
+      <path d="M274 43l11-13 11 13Z" fill="${front?"#594432":"none"}" stroke="#594432" stroke-width="2.2"/>
       <path d="M109 153h357" stroke="#877259" stroke-width="2" stroke-dasharray="3 8"/>
       <path d="M${x(crease)-18} 80q20 9 5 34l20 23-6 31m20-59-14 20" stroke="#715b46" stroke-width="5" fill="none"/>
       <circle cx="${x(pin)}" cy="153" r="10" fill="#553e2f" stroke="#d6bc94" stroke-width="4"/>
@@ -132,7 +133,9 @@ const SurveyHandoff = (() => {
   function press() {
     if(!inRoom()||!available())return;
     if(done())return receipt();
-    if(faults()===3)return Puzzles.paperPopup("THE LIFT IS HELD","<p>That is not a clerk at the shutter. It is waiting for the next copy. Pull the counterweight beside the cabinet; its service release dislodges the paper without clearing your evidence.</p>");
+    if(faults()===3)return Popups.open({title:"THE LIFT IS HELD",className:"quiet-puzzle work-panel",
+      bodyHTML:`<div class="puzzle-alert">${QuietPuzzleArt.faultTicks(3,"Copies at the shutter")}<p>Lift jammed. Pull the counterweight beside the cabinet.</p></div>
+      <details><summary>Help</summary><p>The counterweight releases the paper without clearing your evidence.</p></details>`});
     if(!get("tape")||!get("carrier"))return Puzzles.paperPopup("THE EMPTY TRANSFER LIFT","<p>The carrier is on the small left shelf. The thin transfer tape is tucked into the rack on the right. The lift cannot take a pressure reading without both.</p>");
     const panel=document.createElement("div");
     panel.className="survey-workbench";
@@ -141,23 +144,31 @@ const SurveyHandoff = (() => {
     const view=panel.querySelector("[data-handoff-view]"), status=panel.querySelector("[role=status]");
     const {copies,correct}=spec();
     let slot=-1, front=false;
-    const btn=(key,text)=>`<button class="btn small" type="button" data-handoff-act="${key}">${text}</button>`;
+    const btn=(key,text,icon="",attrs="")=>`<button class="btn small ${icon?"puzzle-glyph-control":""}" type="button"
+      data-handoff-act="${key}" aria-label="${text}" title="${text}" ${attrs}>${icon||text}</button>`;
+    const tapeArt=`<svg viewBox="0 0 280 116" class="puzzle-part-plate" role="img" aria-label="Wax tape mounts under the top spring over the paper.">
+      <path d="M28 91V41h225v50Z" fill="#79614b" stroke="#332820" stroke-width="4"/>
+      <path d="M56 42h168v47H56Z" fill="#ad936d" stroke="#4d3b2e" stroke-width="3"/>
+      <path d="M70 58h137v24H70Z" fill="#825340" stroke="#523629" stroke-width="3"/>
+      <path d="M86 65h74m-68 8h90" stroke="#bf9670" stroke-width="2" opacity=".6"/>
+      <path d="M37 34h206v12H37Z" fill="#ab855b" stroke="#523f30" stroke-width="4"/>
+      <path d="M136 13v15m-6-5 6 5 6-5" stroke="#d2a775" stroke-width="2.5" fill="none"/>
+    </svg>`;
     function draw() {
       if(!get("fit")) {
-        view.innerHTML=`<p>Mount the tape with its wax face toward the paper. Its header stays under the top spring.</p><label>Tape orientation <select name="tape-face"><option value="">Choose a face</option><option value="felt">Felt toward paper</option><option value="wax">Wax toward paper</option></select></label> ${btn("fit","Mount the transfer tape")}`;
+        view.innerHTML=`${tapeArt}<label>Face to paper <select name="tape-face"><option value="">Choose</option><option value="felt">Felt</option><option value="wax">Wax</option></select></label> ${btn("fit","Mount the transfer tape")}`;
         return;
       }
       const shape=slot<0?null:copies[slot].map(p=>front?mirror(p):p);
-      view.innerHTML=`<p>Compare the pressure reading before sending a parcel down the lift. A proof on the back reverses left and right.</p>
-        <div class="work-options" aria-label="Parcel trays">${slots.map((name,i)=>`<button class="btn small" type="button" data-handoff-act="slot-${i}" aria-pressed="${slot===i}">${name} parcel</button>`).join("")}</div>
-        ${shape?`<div class="work-illustration">${stamp(shape,front?"Printed front":"Back of the wrapper")}</div>
-        <p data-handoff-impression="${shape.join(",")}">${front?"Front":"Back"}: crease ${marks[shape[0]]}, pin ${marks[shape[1]]}.</p>`:"<p>Lift one wrapper to read its pressure marks.</p>"}
-        <div class="work-options">${shape?btn("flip",front?"Turn to the back":"Turn to the front"):""} ${btn("send","Send parcel face-down")}</div>
-        ${get("read")?`<details class="work-records"><summary>Compare the original rubbing</summary>${clue()}</details>`:""}
-        ${faults()?`<p>Copies at the shutter: ${faults()} / 3</p>`:""}`;
+      view.innerHTML=`<div class="work-options puzzle-control-row" role="group" aria-label="Parcel trays">${slots.map((name,i)=>
+          btn("slot-"+i,name+" parcel",QuietPuzzleArt.tray(i),`aria-pressed="${slot===i}"`)).join("")}${QuietPuzzleArt.faultTicks(faults(),"Copies at the shutter")}</div>
+        ${shape?`<div class="work-illustration">${stamp(shape,front?"Printed front":"Back of the wrapper",front)}</div>
+        <span class="puzzle-voice" data-handoff-impression="${shape.join(",")}">${front?"Front":"Back"}: crease ${marks[shape[0]]}, pin ${marks[shape[1]]}.</span>`:""}
+        <div class="work-options puzzle-control-row">${shape?btn("flip",front?"Turn to the back":"Turn to the front",QuietPuzzleArt.reverse()):""} ${btn("send","Send parcel face-down")}</div>
+        ${get("read")?`<details class="work-records"><summary>Original rubbing</summary>${clue()}</details>`:""}`;
     }
     const title="THE PARCEL LIFT";
-    const handle=Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints:[
+    const handle=Popups.open({title,bodyEl:panel,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title,hints:[
       "Take the tape and carrier from the left shelf and right rack. Read the original rubbing next to the press.",
       "Turn a wrapper like a book. Left and right trade places, but the header stays at the top.",
       "Find the wrapper whose crease and pin both match the roster rubbing on the same face. Put its printed side down before you send it."]})});
@@ -182,7 +193,7 @@ const SurveyHandoff = (() => {
           if(faults()===3){
             Popups.close(handle);press();return;
           }
-          status.textContent=faults()===1?"An unfamiliar hand signs the rejected sheet. It is still behind the grille.":"The hand reaches through the grille. One more false parcel will choke the lift.";
+          status.textContent=faults()===1?"An unfamiliar hand.":"It reaches through. One more jams the lift.";
         }else{
           put("faults",0);put("filed");AudioM.discover();Popups.close(handle);Rooms.render();Game.refreshHUD();
           State.setCheckpoint("Recovered the unsigned handoff. The basement staff stair is open.");
@@ -198,7 +209,7 @@ const SurveyHandoff = (() => {
     "office-gallery": OfficeGallery.enter,
     "handoff-back":()=>Rooms.goto("nightroster"),
     "handoff-down":()=>{if(done())Rooms.goto("basement");},
-    "handoff-rubbing":()=>{if(!available()||!inRoom())return;put("read");Puzzles.paperPopup("THE ORIGINAL WRAPPER RUBBING",clue());},
+    "handoff-rubbing":()=>{if(!available()||!inRoom())return;put("read");Popups.open({title:"THE ORIGINAL WRAPPER RUBBING",className:"work-panel quiet-puzzle",bodyHTML:clue()});},
     "handoff-carrier":()=>part("carrier","THE SPRING CARRIER","<p>One spring is wider. It holds the tape’s printed header upright against the parcel.</p>"),
     "handoff-tape":()=>part("tape","THE TRANSFER TAPE","<p>Felt on one side, soft dark wax on the other. The wax records dents and creases.</p>"),
     "handoff-press":press,

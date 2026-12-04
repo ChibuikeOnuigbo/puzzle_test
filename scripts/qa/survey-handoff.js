@@ -77,8 +77,15 @@ async function run(browser,n,mode="fresh"){
     const clue=page.locator("[data-handoff-source]");
     const source=await clue.getAttribute("data-handoff-source");
     const target=source.split(",").map(n=>2-Number(n)).join(",");
-    assert.match(await dialog("THE ORIGINAL WRAPPER RUBBING").innerText(),n%2?/Ash Annex foil/:/signed wrapper/);
+    const rubbing=dialog("THE ORIGINAL WRAPPER RUBBING");
+    assert.equal(await rubbing.locator("details").getAttribute("open"),null);
+    assert.equal(await rubbing.locator(".popup-head h2").evaluate(h=>getComputedStyle(h).clipPath),"inset(50%)");
+    await input(rubbing.locator("summary"));
+    assert.match(await rubbing.innerText(),n%2?/Ash Annex foil/:/signed wrapper/);
     await close();await hit(page,"handoff-press");
+    const tray=work.getByRole("button",{name:"Middle parcel",exact:true});
+    assert.equal(await tray.innerText(),"");
+    assert.ok(await tray.locator("svg").count());
     const impression=()=>work.locator("[data-handoff-impression]").getAttribute("data-handoff-impression");
     const accepted=[];
     for(let i=0;i<3;i++){await btn("slot-"+i);if(await impression()===target)accepted.push(i);}

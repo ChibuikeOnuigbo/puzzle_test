@@ -20,3 +20,10 @@
 .office-gallery-bench [aria-pressed="true"] { border-color: #b39870; background: #5f4c3a; }
 .office-gallery-bench button:not(.puzzle-glyph-control) { min-height: 44px; }
 .office-gallery-bench details { margin-top: .55rem; }
+.quiet-puzzle .puzzle-part-plate { display: block; width: min(100%, 18rem); margin: 0 auto .65rem; }
+.quiet-puzzle .puzzle-control-row, .quiet-puzzle .puzzle-alert { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.puzzle-fault-marks { display: inline-flex; gap: .2rem; padding: .35rem; }
+.puzzle-fault-marks span { inline-size: .25rem; block-size: .8rem; transform: skew(-14deg); background: #594137; border-radius: 1px; }
+.puzzle-fault-marks span[data-puzzle-fault="1"] { background: #d98d72; outline: 1px solid #efaa8c; }
+.quiet-puzzle .roster-controls .puzzle-glyph-control:focus-visible,
+.quiet-puzzle .puzzle-control-row .puzzle-glyph-control:focus-visible { outline: 2px solid #f6c286; outline-offset: 2px; }

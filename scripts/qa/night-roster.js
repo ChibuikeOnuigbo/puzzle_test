@@ -86,6 +86,10 @@ async function check(browser,mode,n=0){
     assert.equal(await panel.locator("[data-roster-faults]").count(),0);
     await close();await hit(page,"roster-mural");await close();await hit(page,"roster-clock");
     await btn("overlay");
+    const right=panel.getByRole("button",{name:"Right (east)",exact:true});
+    assert.equal(await right.innerText(),"");
+    assert.ok(await right.locator("svg").count());
+    assert.equal(await page.locator(".popup-overlay:not(.closing) .popup-head h2").evaluate(h=>getComputedStyle(h).clipPath),"inset(50%)");
     const mural=await panel.locator("[data-roster-cell]").allTextContents();
     assert.equal(mural.length,16);
     const step=cell=>{
