@@ -82,3 +82,13 @@ A matching physical key opens and passes through its ordinary door on the first 
 ## Door signs and moving surface attachments
 
 A sign painted or bolted to a door, sticker, number, pinned note, handle, decal, or crack belongs inside the moving surface group. Use `RoomArt.hinge` for hinged parts and `RoomArt.doorCaption` for door plaques. It must travel, foreshorten, and be clipped or hidden on the hidden face with its surface. Only deliberately wall-mounted or jamb-mounted fixtures stay fixed. Do not move screen-reader labels or navigation controls with artwork. Apply the same rule to cabinets, shutters, sashes and moving props. Check closed, mid-swing, open, and reduced-motion poses on a browser whenever a leaf or its art changes. Run `scripts/qa/door-labels.js` as well as the normal room checks.
+
+## Keep the room view clear
+
+Put progress summaries in Mission notes, not in a permanent objective banner.
+Only show occupied quick slots, preserving their original control numbers, and
+show Use only when a tool is equipped. New room UI should not repeat labels
+already available in the scene, inventory, or notebook. Preserve visible
+danger, item state, and clues, and give icon controls accessible names. Check
+desktop and a 320 px touch viewport with enlarged text using
+`node scripts/qa/hotbar.js`.

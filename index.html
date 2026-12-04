@@ -45,15 +45,14 @@
 
     <!-- HUD -->
     <div id="hud" class="hidden">
-      <div id="objective"><span id="objective-text"></span></div>
       <div id="hud-left">
-        <button class="hud-btn" id="btn-notes" title="Mission notes" aria-label="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
-        <button class="hud-btn" id="btn-inventory" title="Backpack" data-label="Backpack" aria-label="Backpack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-        <button class="hud-btn" id="btn-hint" title="Hints" data-label="Hints" aria-label="Hints">?</button>
-        <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+        <button class="hud-btn" id="btn-notes" title="Mission notes" aria-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button class="hud-btn" id="btn-inventory" title="Backpack" aria-label="Backpack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <button class="hud-btn" id="btn-hint" title="Hints" aria-label="Hints"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.6 0c0 1.8-2.8 2-2.8 4m0 3.2v.2"/></svg></button>
+        <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
       </div>
       <div id="room-view-tools">
-        <button type="button" class="btn small" id="btn-room-zoom" aria-controls="scene-view">Zoom room</button>
+        <button type="button" class="hud-btn" id="btn-room-zoom" aria-controls="scene-view" aria-label="Zoom room" title="Zoom room"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5M8 10h4"/><path class="zoom-plus" d="M10 8v4"/></svg></button>
         <span id="room-zoom-guide" hidden>Swipe or use arrow keys to pan.</span>
       </div>
       <div id="hud-bottom" class="hidden">
@@ -84,7 +83,7 @@
         </svg>
       </div>
       <h1>HOUSE&nbsp;17</h1>
-      <p class="tagline">The house has been empty for eleven years.<br>It has not been idle.</p>
+      <p class="tagline">Empty for eleven years. Not idle.</p>
       <div class="menu-buttons">
         <button class="btn primary" id="btn-full-survey">Full Survey</button>
         <button class="btn" id="btn-new">Standard Visit</button>
@@ -93,7 +92,6 @@
         <button class="btn" id="btn-settings">Settings</button>
         <button class="btn" id="btn-credits">Credits</button>
       </div>
-      <p class="menu-foot">Saves automatically</p>
     </div>
   </div>
 

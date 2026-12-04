@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { currentLead } = require("../qa/current-lead");
 const { firstCircuit, returnCircuit } = require("./signal");
 
 async function setRange(workbench, name, value) {
@@ -940,7 +941,7 @@ async function sealDispatch(page, shot, destination) {
 async function secondDelivery(page, hit, shot, destination = "register") {
   await hit(page, "returnbasement");
   await room(page, "basement");
-  assert.match(await page.locator("#objective-text").innerText(), /Review CAM 05/);
+  assert.match(await currentLead(page), /Review CAM 05/);
   await hit(page, "mon5");
   const feed = page.locator(".return-replay");
   const streetPlate = feed.locator('[id$="-v_numplate"] text');
@@ -966,7 +967,7 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   await room(page, "hallway");
   await hit(page, "leave");
   await room(page, "porch");
-  assert.match(await page.locator("#objective-text").innerText(), /survey tag at gate 16/);
+  assert.match(await currentLead(page), /survey tag at gate 16/);
   await shot(page, "walk-return-porch");
   for (const [gate, width] of [[16, 480], [18, 510]]) {
     await hit(page, "returngate" + gate);
@@ -1024,7 +1025,7 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   const pins = (await card.locator("[data-custody-pins]").getAttribute("data-custody-pins")).split(",").map(Number);
   const windowSide = pins.map(pin => width - pin).reverse().join(",");
   await take.click();
-  assert.match(await page.locator("#objective-text").innerText(), /Dining Room/);
+  assert.match(await currentLead(page), /Dining Room/);
   for (const [id, name] of [["door", "hallway"], ["gokitchen", "kitchen"], ["godining", "diningroom"]]) {
     const arrow = page.locator(`.nav-arrow[data-hs="${id}"]:not([hidden])`);
     if (await arrow.count()) await arrow.click();

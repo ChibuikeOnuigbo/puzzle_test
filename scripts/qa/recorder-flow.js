@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { currentLead } = require("./current-lead");
 const { collectorRoute } = require("./collector-route");
 
 async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {}, checkLetter = false, walk } = {}) {
@@ -170,7 +171,7 @@ async function recorderFlow(page, hit, shot, roomReady, { reload = async () => {
   await dismiss();
   await collect("dwin", /DAWN TRACING/);
   await collect("mbox2", /RAIN TRACING/);
-  assert.match(await page.locator("#objective-text").innerText(), /2\/3/);
+  assert.match(await currentLead(page), /2\/3/);
 
   await travel("serviceentry", "servicepassage");
   if (walk) {

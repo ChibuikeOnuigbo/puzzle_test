@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { currentLead } = require("./current-lead");
 const { mkdirSync } = require("node:fs");
 const { chromium } = require("playwright-core");
 const { officeReport } = require("../walk/routes");
@@ -185,7 +186,7 @@ async function witness(browser, mobile = false) {
       delete State.get().flags.surveyHandoffRequired; // isolate the existing recorder stage
       Game.refreshHUD();
     });
-    assert.match(await page.locator("#objective-text").innerText(), /Witness Desk/);
+    assert.match(await currentLead(page), /Witness Desk/);
     await hit(page, "office-line");
     await board.waitFor();
     await submit();

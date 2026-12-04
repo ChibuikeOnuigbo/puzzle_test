@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { currentLead } = require("./current-lead");
 const { chromium } = require("playwright-core");
 const fs = require("node:fs");
 const { turnFrame } = require("../walk/routes");
@@ -170,11 +171,10 @@ async function main() {
       Rooms.render();
       Game.refreshHUD();
     });
-    const lead = page.locator("#objective-text");
-    assert.match(await lead.innerText(), /frame drums in the Projection Booth/);
+    assert.match(await currentLead(page), /frame drums in the Projection Booth/);
     await travel("projectionentry", "projection");
     await enter(solution);
-    assert.match(await lead.innerText(), /Isolate the training return at the Negative Vault light bench/);
+    assert.match(await currentLead(page), /Isolate the training return at the Negative Vault light bench/);
     assert.deepEqual(errors, []);
     console.log("PASS: 19 Standard Visit rooms and the registered Full Survey extension; annex return routes, room and puzzle reloads, wrong choices, proof, ending coda and the Full Survey booth lead. Zero browser errors.");
   } finally {

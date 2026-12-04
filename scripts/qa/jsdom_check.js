@@ -82,7 +82,7 @@ const w = dom.window, wait = ms => new Promise(r => setTimeout(r, ms)), ev = c =
   // --- six quick slots and optional backpack ---
   check("backpack stays hidden until picked up", ev("document.getElementById('btn-inventory').hidden === true"));
   ev("State.setFlag('hasBag', true); State.addItem('pen'); State.stowItem('pen')");
-  check("quick bar has exactly 6 slots", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
+  check("six quick slots exist, only occupied slots are shown", ev("State.quickList().length === 6 && document.querySelectorAll('#pocket-bar .pocket').length === State.quickList().filter(Boolean).length"));
   check("hand slot can use the selected item", ev("document.getElementById('hand-slot').disabled === false"));
   ev("Game.openInventory()"); await wait(30);
   check("full inventory opens (I)", ev("document.querySelectorAll('.popup-panel').length >= 1 && document.querySelectorAll('.inv-tool').length >= 1"));

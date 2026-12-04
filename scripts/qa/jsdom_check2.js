@@ -168,7 +168,7 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("Game.useSelected()");
   check("attic: E switches the torch on", ev("State.flag('torchOn') === true"));
   ev("State.setFlag('torchOn', false); State.setRoom('hallway'); State.setFlag('hasBag', true); State.addItem('shard'); State.stowItem('shard')");
-  check("inventory: six quick slots bottom centre", ev("document.querySelectorAll('#pocket-bar .pocket').length") === 6);
+  check("inventory: six positions, only occupied slots on screen", ev("State.quickList().length === 6 && document.querySelectorAll('#pocket-bar .pocket').length === State.quickList().filter(Boolean).length"));
   check("inventory: no top-left or top-right icon clutter", ev("document.getElementById('hud-right') === null && document.getElementById('inventory') === null"));
 
   // --- no oval light glows remain anywhere ---

@@ -1,6 +1,7 @@
 /* Solve the main route from clues the player can read, using the real controls. */
 "use strict";
 const assert = require("node:assert/strict");
+const { currentLead } = require("./current-lead");
 const { mkdirSync } = require("node:fs");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright-core");
@@ -120,7 +121,7 @@ async function main() {
     await travel("door", "hallway");
     await travel("goup", "landing");
     await hit(page, "gostudy");
-    assert.match(await page.locator("#objective-text").innerText(), /locked/);
+    assert.match(await currentLead(page), /locked/);
     await travel("godown", "hallway");
     await travel("gokitchen", "kitchen");
 
@@ -204,10 +205,10 @@ async function main() {
     assert.equal(await page.locator("#v_skey").count(), 0, "a spent study key should stay out of the lockbox");
     await travel("goback", "hallway");
     await travel("udoor", "basement");
-    assert.match(await page.locator("#objective-text").innerText(), /breaker/);
+    assert.match(await currentLead(page), /breaker/);
     await hit(page, "breaker");
     await roomReady("basement");
-    assert.match(await page.locator("#objective-text").innerText(), /Compare the Hallway frames/);
+    assert.match(await currentLead(page), /Compare the Hallway frames/);
 
     await hit(page, "mon2");
     await page.selectOption("#recorder-category", "Stamp");
@@ -219,7 +220,7 @@ async function main() {
     await close();
 
     await recorderFlow(page, hit, shot, roomReady, { reload, checkLetter: true });
-    assert.match(await page.locator("#objective-text").innerText(), /Set the time on the keypad/);
+    assert.match(await currentLead(page), /Set the time on the keypad/);
     await hit(page, "keypad");
     await type(code);
     await page.keyboard.press("Enter");
@@ -363,7 +364,7 @@ async function main() {
 
     const fullScene = await roomView.boundingBox();
     await zoomRoom.tap();
-    assert.equal(await zoomRoom.innerText(), "Full room");
+    assert.equal(await zoomRoom.getAttribute("aria-label"), "Full room");
     assert.ok((await roomView.boundingBox()).height > fullScene.height + 60);
     const enlargedPot = await mobile.locator(roomSpot("pot2")).boundingBox();
     assert.ok(Math.abs(enlargedPot.width / pot.width - 2) < .01);
@@ -383,7 +384,7 @@ async function main() {
     await zoomRoom.tap();
     await tap("door");
     await roomTouch("hallway");
-    assert.equal(await zoomRoom.innerText(), "Zoom room");
+    assert.equal(await zoomRoom.getAttribute("aria-label"), "Zoom room");
     assert.deepEqual(await getPan(), [0, 0]);
     await mobile.locator("#nav-left").tap();
     await roomTouch("kitchen");
@@ -398,7 +399,7 @@ async function main() {
     for (const digit of touchCombination) await panel.locator(`[data-k="${digit}"]`).tap();
     await panel.getByRole("button", { name: "Submit code" }).tap();
     await mobile.locator("#v_skey").waitFor({ state: "attached" });
-    assert.equal(await zoomRoom.innerText(), "Full room");
+    assert.equal(await zoomRoom.getAttribute("aria-label"), "Full room");
     assert.ok((await getPan())[0] > 0, "a prop redraw should preserve the close-up");
     await tap("lockbox");
     assert.equal(await mobile.evaluate(() => State.hasItem("studyKey")), true);
@@ -422,7 +423,7 @@ async function main() {
     await closeTouch();
     await tap("lens");
     assert.equal(await mobile.evaluate(() => State.hasItem("lens")), true);
-    assert.equal(await zoomRoom.innerText(), "Full room");
+    assert.equal(await zoomRoom.getAttribute("aria-label"), "Full room");
     await mobile.close();
 
     const narrow = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });

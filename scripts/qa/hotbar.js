@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { currentLead } = require("./current-lead");
 const { mkdirSync } = require("node:fs");
 const { chromium } = require("playwright-core");
 
@@ -35,15 +36,18 @@ async function desktop(browser) {
     await page.keyboard.press("i");
     assert.equal(await backpack.count(), 0);
     assert.equal(await page.locator("#btn-inventory").isVisible(), false);
+    assert.match(await currentLead(page), /way into House 17/);
+    assert.equal(await page.locator(".mission-lead:visible").count(), 0);
+    assert.equal(await page.locator("#hud-bottom").isVisible(), false);
     await scene("pot2");
-    assert.equal(await page.locator('[data-quick-slot]').count(), 6);
+    assert.equal(await page.locator('[data-quick-slot]').count(), 1);
     assert.equal(await slot("houseKey").getAttribute("aria-pressed"), "true");
     assert.equal(await slot("houseKey").getAttribute("aria-keyshortcuts"), "1");
-    assert.equal(await page.locator("#hand-slot .hand-tool-name").innerText(), "House key");
+    assert.equal(await page.locator("#hand-slot").getAttribute("aria-label"), "Use House key");
     assert.equal(await page.locator("#hand-slot kbd").isVisible(), true);
     await page.keyboard.press("1");
     assert.equal(await slot("houseKey").getAttribute("aria-pressed"), "false");
-    assert.equal(await page.locator("#hand-slot").innerText(), "Empty hand");
+    assert.equal(await page.locator("#hand-slot").isVisible(), false);
     await page.keyboard.press("1");
     await page.keyboard.press("e");
     await room("hallway");
@@ -161,14 +165,31 @@ async function phone(browser) {
     await tap(page.locator("#hand-slot"));
     assert.equal(await page.evaluate(() => Flashlight.reading().on), true);
     assert.equal(await page.locator("[data-flashlight-reading]").isVisible(), true);
-    assert.equal(await page.locator("#hand-slot .hand-tool-name").innerText(), "Flashlight");
-    assert.equal(await page.locator("#hand-slot .hand-tool-name").evaluate(el => el.scrollWidth <= el.clientWidth), true);
+    assert.equal(await page.locator("#hand-slot").getAttribute("aria-label"), "Use Flashlight");
     assert.equal(await page.locator("#hand-slot kbd").isVisible(), false);
     const rowFits = async () => {
       const row = await page.locator("#hud-bottom").boundingBox();
       assert.ok(row && row.x >= -1 && row.x + row.width <= viewport.width + 1);
     };
     await rowFits();
+    assert.equal(await page.locator("[data-quick-slot]").count(), 2);
+    const hud = page.locator("#hud-left");
+    const roomView = page.locator("#scene-view");
+    const top = await hud.boundingBox(), view = await roomView.boundingBox();
+    assert.ok(top.y + top.height <= view.y, "compact HUD must not cover the scene");
+    await tap(page.getByRole("button", { name: "Hints", exact: true }));
+    assert.equal(await page.locator(".mission-lead").isVisible(), false);
+    await tap(page.getByRole("button", { name: /Reveal hint/ }));
+    assert.equal(await page.locator(".hint-tier:visible").count(), 1);
+    await tap(page.getByRole("button", { name: "Notes", exact: true }));
+    assert.equal(await page.locator(".mission-lead").isVisible(), true);
+    await tap(page.getByRole("button", { name: "Close", exact: true }));
+    await page.getByRole("dialog", { name: "MISSION NOTES" }).waitFor({ state: "hidden" });
+    await tap(page.getByRole("button", { name: "Zoom room", exact: true }));
+    assert.equal(await page.getByRole("button", { name: "Full room", exact: true }).isVisible(), true);
+    assert.equal(await page.locator("#room-zoom-guide").isVisible(), true);
+    await tap(page.getByRole("button", { name: "Full room", exact: true }));
+    assert.equal(await page.locator("#room-zoom-guide").isVisible(), false);
     await page.screenshot({ path: `${output}/portrait.png` });
     await page.evaluate(() => {
       State.get().flags.flashlightCell = { remaining: 0, at: State.get().playMs };
@@ -177,7 +198,7 @@ async function phone(browser) {
     await rowFits();
     await tap(slot("torch"));
     assert.equal(await page.evaluate(() => Flashlight.reading().on), false);
-    assert.equal(await page.locator("#hand-slot").isDisabled(), true);
+    assert.equal(await page.locator("#hand-slot").isVisible(), false);
     await scene("gokitchen");
     await room("kitchen");
     await scene("goback");

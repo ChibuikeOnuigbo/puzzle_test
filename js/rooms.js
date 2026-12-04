@@ -4017,7 +4017,9 @@ const Rooms = (() => {
     view.tabIndex = zoomed ? 0 : -1;
     if (zoomed) view.setAttribute("aria-describedby", "room-zoom-guide");
     else view.removeAttribute("aria-describedby");
-    document.getElementById("btn-room-zoom").textContent = zoomed ? "Full room" : "Zoom room";
+    const zoom = document.getElementById("btn-room-zoom");
+    zoom.title = zoomed ? "Full room" : "Zoom room";
+    zoom.setAttribute("aria-label", zoom.title);
     document.getElementById("room-zoom-guide").hidden = !zoomed;
   }
 

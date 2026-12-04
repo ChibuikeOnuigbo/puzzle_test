@@ -194,7 +194,6 @@ const Game = (() => {
 
   /* ---------- HUD ---------- */
   function refreshHUD() {
-    document.getElementById("objective-text").innerHTML = objective();
     document.getElementById("btn-notes").hidden = false;
     const hasBag = !!State.flag("hasBag");
     document.getElementById("btn-inventory").hidden = !hasBag;
@@ -206,30 +205,32 @@ const Game = (() => {
     const selected = State.selected();
     const slots = State.quickList();
     const focus = bar.contains(document.activeElement) && document.activeElement.dataset.quickSlot;
-    bar.innerHTML = slots.map((id, index) => {
+    bar.innerHTML = slots.flatMap((id, index) => {
       const item = Object.hasOwn(ITEM_DEFS, id) && ITEM_DEFS[id];
+      if (!item) return [];
       const number = index + 1;
-      const name = item ? item.name : "Empty";
-      return `<button class="pocket${item ? " full" : ""}" type="button" data-quick-slot="${number}" data-quick-item="${item ? id : ""}"
-        aria-label="Slot ${number} · ${name}" aria-pressed="${!!item && selected === id}" title="${name}" aria-keyshortcuts="${number}">
-        <span class="pocket-num">${number}</span>${item ? item.svg : ""}
+      const name = item.name;
+      return `<button class="pocket" type="button" data-quick-slot="${number}" data-quick-item="${id}"
+        aria-label="Slot ${number} · ${name}" aria-pressed="${selected === id}" title="${name}" aria-keyshortcuts="${number}">
+        <span class="pocket-num">${number}</span>${item.svg}
       </button>`;
     }).join("");
-    if (focus) bar.querySelector(`[data-quick-slot="${focus}"]`)?.focus({ preventScroll: true });
+    if (focus) (bar.querySelector(`[data-quick-slot="${focus}"]`) || document.getElementById("stage")).focus({ preventScroll: true });
 
     const equipped = Object.hasOwn(ITEM_DEFS, selected) && ITEM_DEFS[selected];
+    if (!equipped && document.activeElement === hand) document.getElementById("stage").focus({ preventScroll: true });
+    hand.hidden = !equipped;
     hand.disabled = !equipped;
     hand.setAttribute("aria-label", equipped ? "Use " + equipped.name : "No item equipped");
     const key = Controls.label(Controls.get("tool"));
     hand.title = equipped ? `Use ${equipped.name} (${key})` : "No item equipped";
     hand.innerHTML = equipped
       ? `${equipped.svg}<span class="hand-action">
-        <strong class="hand-tool-name">${equipped.name}</strong>
         <span class="hand-action-detail">Use <kbd>${key}</kbd>
           ${selected === "torch" ? `<span data-flashlight-reading>${Flashlight.label()}</span>` : ""}
         </span></span>`
-      : '<span class="hand-action hand-empty">Empty hand</span>';
-    bottom.classList.toggle("hidden", !hasBag && !slots.some(Boolean));
+      : "";
+    bottom.classList.toggle("hidden", !slots.some(Boolean) && !equipped);
   }
 /* The notebook keeps evidence within reach while a lock or report is open. */
   let notebookHandle = null;
@@ -315,7 +316,6 @@ const Game = (() => {
     const el = document.createElement("div");
     el.className = "mission-book";
     el.innerHTML = `
-      <div class="mission-lead"><span>Current lead</span><p>${objective()}</p></div>
       <div class="mission-tabs" role="group" aria-label="Mission notebook sections">
         <button type="button" class="btn small" data-notebook="notes">Notes</button>
         <button type="button" class="btn small" data-notebook="checkpoints">Checkpoints</button>
@@ -323,6 +323,7 @@ const Game = (() => {
         ${Survey.enabled() ? '<button type="button" class="btn small" data-open-survey>Survey file</button>' : ""}
       </div>
       <section data-notebook-page="notes">
+        <div class="mission-lead"><span>Current lead</span><p>${objective()}</p></div>
         ${ReturnDelivery.journal()}
         ${OfficeReport.journal()}
         ${OperatorTrail.journal()}
@@ -341,7 +342,6 @@ const Game = (() => {
         <div class="note-entries">${notes.length ? "<h3>Recent checkpoints</h3>" : '<p class="dim">Clues you inspect will appear here.</p>'}</div>
       </section>
       <section data-notebook-page="checkpoints" hidden aria-label="Checkpoint archive">
-        <p>Find clues already saved on this visit. The newest entries come first.</p>
         <div class="checkpoint-filters">
           <label>Search checkpoints<input type="search" data-checkpoint-search placeholder="A clue or a room name"></label>
           <label>Room<select data-checkpoint-room><option value="">All rooms</option></select></label>
@@ -418,7 +418,6 @@ const Game = (() => {
     Popups.open({
       title: "PAUSED",
       pausesClock: true,
-      bodyHTML: `<p class="dim" style="text-align:center">The house waits. It's good at that.</p>`,
       buttons: [
         { label: "Resume", cls: "primary" },
         { label: "Settings", close: false, onClick: () => openSettings() },
@@ -440,7 +439,7 @@ const Game = (() => {
   function confirmMenu() {
     Popups.open({
       title: "LEAVE TO MENU?",
-      bodyHTML: `<p>Your progress is saved automatically. The house will remember where you were. It remembers everything.</p>`,
+      bodyHTML: `<p>Your progress is saved.</p>`,
       buttons: [
         { label: "Stay" },
         { label: "Main menu", cls: "primary", onClick: () => { Popups.closeAll(); toMenu(); } },
@@ -673,12 +672,10 @@ const Game = (() => {
     Popups.open({
       title: "HOW TO PLAY",
       bodyHTML: `
-        <p><b style="color:var(--amber)">Look.</b> Move your cursor around a scene. Anything that matters will answer to it. On a phone in portrait, use <b>Zoom room</b> and swipe to look closer.</p>
-        <p><b style="color:var(--amber)">Click.</b> Inspect, open, count, read. On a keyboard, Tab selects room objects and Enter inspects them.</p>
-        <p><b style="color:var(--amber)">Connect.</b> Every code, symbol and rhythm you need is somewhere in the house, usually pretending to be ordinary.</p>
-        <p><b style="color:var(--amber)">Stuck?</b> The <b>?</b> button offers three tiers of hints, from a nudge to nearly-the-answer.</p>
-        <p class="small-note">Press Enter to skip dialogue or use the arrow keys to move. Press <b>1–6</b> or tap a quick slot to equip its item. Select it again to put it away. Press <b>E</b> or tap <b>Use</b> to use it. <b>I</b> opens the backpack once you find it.</p>
-        <p class="small-note">Progress saves automatically. Esc closes windows. There are six optional discoveries for the observant, and one lens for the ones who read the walls.</p>`,
+        <p>Click or tap objects to inspect them. With a keyboard, use Tab, then Enter. On a phone, tap the magnifier and swipe for a closer look.</p>
+        <p>Open <b>Mission notes</b> for your lead and saved clues. The <b>Hints</b> button gives help one step at a time.</p>
+        <p>Tap a quick slot or press <b>1–6</b> to equip an item. Select it again to put it away. Tap <b>Use</b> or press <b>E</b>. Press <b>I</b> to open the backpack once found.</p>
+        <p class="small-note">Arrow keys turn, Enter advances dialogue, and Esc closes panels. Progress saves automatically.</p>`,
     });
   }
   function openCredits() {
