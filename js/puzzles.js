@@ -2228,6 +2228,7 @@ const RoomActions = {
       el.innerHTML = `
         <p>The master reel. Eleven years of the house's patient reconstruction, wound onto one spool labelled <b>NOV 14</b>.</p>
         ${SkyArchive.filed() ? "<p>The routing slip fits in a pocket on the reel case. There's a pocket for every room they moved. This one is marked <em>Return together</em>.</p>" : ""}
+        ${MissingMinute.solved() ? "<p>Mara's intact proof can leave the room if you play past the cut. Burning the master stops the loop, but leaves the office with no correction.</p>" : ""}
         <p class="dim" style="margin-top:6px">Two switches. Green: <b>PLAY</b>, play the corrected inspection past the test impression. Red: <b>ERASE</b>, burn the master and stop the repeats.</p>
         <p style="margin-top:10px;font-style:italic">The copying head stays poised over the same place in the paper.</p>`;
       Popups.open({

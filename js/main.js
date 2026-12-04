@@ -239,7 +239,7 @@ const Game = (() => {
   function objective() {
     return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || ReferenceReplay.objective() || Survey.objective()
-      || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
+      || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
   const checkpointRoom = note => ROOM_CONFIG[note.room]?.name || note.room || "Unknown room";
@@ -776,7 +776,7 @@ const Game = (() => {
     if (kind === "erase") {
       title = "THE EVENING, LOST";
       body = `The reel burns from the bad cut outward. A clock ticks past 8:17. It sounds so ordinary that for a second you want to put the noise back.<br><br>
-        You leave with a red notebook full of blank pages. The inspection office will ask for its proof. On the street there is a gap between gates sixteen and eighteen, wide enough for a house.`;
+        You leave with a red notebook full of blank pages. The inspection office will ask for its proof. On the street there is a gap between gates sixteen and eighteen, wide enough for a house.${MissingMinute.solved() ? "<br><br>Mara's proof reached the carrier. It never made it out of the room." : ""}`;
     } else {
       title = "THE EVENING, KEPT";
       let street = "At the street, the brass 17 is cold to the touch. It remains there when you stop looking at it.";
@@ -956,6 +956,7 @@ const Game = (() => {
       State.setFlag("negativeSpaceRequired");
       State.setFlag("deadFeedRequired");
       State.setFlag("doorBackplateRequired");
+      State.setFlag("missingMinuteRequired");
     }
     State.save();
     startPlay(true);

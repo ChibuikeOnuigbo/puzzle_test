@@ -1,6 +1,6 @@
 # House 17: Full Survey expansion
 
-Status: the Witness Desk, Darkroom Bypass, Negative Space, Dead Feed, and the Brass Backplate are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
+Status: the Witness Desk, Darkroom Bypass, Negative Space, Dead Feed, the Brass Backplate, and the Missing Minute are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
 
 ## The mystery the player has to solve
 
@@ -37,6 +37,25 @@ Fresh Full Surveys no longer power the basement recorder by clicking the breaker
 ## The Brass Backplate: decode the seal
 
 On a fresh Full Survey, 8:17 is still the story’s stopped time, not the keypad code. Read the stopped Hallway clock and Mara's service note in the Study drawer. Turn the brass plate to work out which face is original: the polished copy has no screw wear. Use the worn face to translate the three clock digits into keypad digits. The translated code varies with the save. It releases the original knocker, not the film, report or door requirements. Old saves and Standard Visit keep 817. The use of a physical surface to qualify a code draws on [Fireproof’s The Room](https://www.fireproofgames.com/games/the-room); the plate, rule, and art here are original.
+
+## The Missing Minute: investigate the master
+
+The three previously passive reel cards are now original interactive frames in fresh Full Survey. Compare the mark with the paper fence, find the bedroom inside the cutter's waste and follow what keeps the reel from advancing, then identify which surviving proof and carrier can reach 8:18. Each frame asks the player to explain its evidence before advancing. This is a reconstruction rather than a new combination lock. The final choice now explains precisely what is lost by ERASE. Both REMEMBER dispatches, the film bench and existing saves keep their routes. Reference: [Cyan's notes on linking physical puzzles to the story](https://cyan.com/2021/11/15/certified-puzzle-mechanics/); no external assets ship with this chapter.
+
+### Expansion order for the full-length route
+
+These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.
+
+| Act | Playable expansion to build and test | Story consequence |
+| --- | --- | --- |
+| I · An address with no return | Extend the gate, porch and service wing into a complete inspection route and introduction to the witness feed. Then build a playable basement-to-street escape rehearsal that uses the campaign clues. | Establish what a legitimate inspection looks like before the House begins to falsify it. |
+| II · The Survey Office | Expand the reference anomaly investigation beyond the current frames: staff duty route, physical camera-slate changes, and an optional witness who can contradict the clerk’s copy. | Show exactly how a training image can be mistaken for a live record. |
+| III · Rooms out of register | Build connected domestic routes that shift while the player is elsewhere, with two physical tells and an alternate way back for required clues. Evolve the Collector from a single chase to a recoverable chapter encounter. | Give the missing bedroom and its occupant a reason to matter. |
+| IV · Darkroom under the stairs | Add an independent exposure and salvage path with a new physical puzzle chain before the existing timing bench. | Give Mara tangible agency: the good print exists because of actions the player can trace. |
+| V · Custody | Turn the transfer from the office to the street into a playable chain with competing evidence, not an answer repeated across three receipts. | Prove who accepted the wrong copy and where the genuine original was held. |
+| VI · One minute after | Extend the Missing Minute decision into distinct played consequences on the public and sealed routes, keeping the ending choice meaningful rather than adding another lock. | The address survives publicly, survives under seal, or is lost with the master. |
+
+Next playable milestone: expand Act I with a connected service-wing investigation, then time a complete clean first run of that block. Do not treat solved video timings or idle time as progress toward the three-hour target.
 
 ## Verify the three-hour goal
 

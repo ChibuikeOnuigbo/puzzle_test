@@ -1195,3 +1195,10 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .darkroom-bypass .darkroom-impressions[hidden] { display:none; }
 .darkroom-impressions span { width:12px;height:9px;border:1px solid #b3bd87;background:#59644a; }
 .darkroom-impressions .test-mark { margin-left:8px;transform:rotate(45deg);background:#a3594b;border-color:#daa38a; }
+
+/* Read the film, rather than a wall of permanent instructions. */
+.minute-film [data-minute-art] svg { width:100%;height:auto;display:block;margin:4px 0 8px; }
+.minute-film [data-minute-reading] { min-height:3em;margin:8px 0; }
+.minute-film .work-controls[hidden] { display:none; }
+.minute-film .work-controls label { padding:0;border:0;background:none; }
+.minute-film [data-inspected="true"]:not([aria-pressed="true"]) { color:#d9c79b; }

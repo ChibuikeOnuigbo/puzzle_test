@@ -460,6 +460,14 @@ const Investigation = (() => {
     const index = state().reel;
     const frame = reelFrames[index];
     if (!frame) return false;
+    if (MissingMinute.open(() => {
+      if (state().reel !== index) return;
+      state().reel++;
+      State.save();
+      Game.refreshHUD();
+      if (state().reel === reelFrames.length) RoomActions.memory.machine();
+      else openReel();
+    })) return true;
     const cells = [];
     for (let y = 0; y < 140; y += frame.pitch) {
       for (let x = 0; x < 300; x += frame.pitch) {

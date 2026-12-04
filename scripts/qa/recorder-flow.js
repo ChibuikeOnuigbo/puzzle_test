@@ -282,6 +282,16 @@ async function knock(page, pattern = ["short", "short", "long"]) {
 }
 
 async function runReel(page) {
+  const missing = page.locator("[data-missing-minute]");
+  if (await missing.count()) {
+    for (const [index, pair] of [[1,0],[2,0],[1,2]].entries()) {
+      const frame = page.locator(`[data-missing-minute="${index}"]`);
+      for (const object of [0,1,2]) await frame.locator(`[data-minute-object="${object}"]`).click();
+      for (const [n, answer] of pair.entries()) await frame.locator(`[name="proof${n}"]`).selectOption(String(answer));
+      await frame.getByRole("button", { name: "File this frame" }).click();
+    }
+    return;
+  }
   for (const name of ["Follow the extra stamp", "Follow the red line", "Return to the switches"]) {
     await page.getByRole("button", { name, exact: true }).click();
   }
