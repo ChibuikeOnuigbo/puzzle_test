@@ -15,10 +15,19 @@
   #note {position:absolute;inset:auto 10px 10px;padding:.55rem;background:#211d17ee;border:1px solid #a38d68;margin:0;max-width:42ch;pointer-events:none;}
   footer {display:grid;gap:.4rem;}
   #status,#controls {margin:0;font-size:.83rem;}
+  #rehearsal {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.82rem;}
+  #rehearsal [hidden] {display:none;}
+  #board {position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:.45rem .6rem;min-width:12ch;text-align:center;
+    background:#171511ed;border:1px solid #a58c60;color:#ffddb4;font:bold 1rem Georgia,serif;letter-spacing:.04em;pointer-events:none;}
+  #trap-caption {min-height:1.2em;margin:0;font-size:.85rem;color:#ffe5ab;}
   #touch {display:flex;gap:.4rem;flex-wrap:wrap;}
   button {min-height:44px;background:#252b27;border:1px solid #9c8869;color:#f9e5bf;padding:.3rem .65rem;touch-action:none;}
   button:focus-visible,canvas:focus-visible {outline:2px solid #f3bd76;}
 </style>
+<script src="../engine/HouseDirector.js" defer></script>
+<script src="../engine/PardonMeter.js" defer></script>
+<script src="../engine/EntityAI.js" defer></script>
+<script src="rehearsal.js" defer></script>
 <script src="scene.js" defer></script>
 </head>
 <body>
@@ -26,6 +35,7 @@
 <div id="viewport">
   <canvas id="scene" tabindex="0" aria-label="Perspective view of the relay store. Focus to move with WASD and look with arrow keys."></canvas>
   <span id="reticle" aria-hidden="true">+</span>
+  <span id="board" hidden></span>
   <p id="note" hidden>Vault receipt · The witness was not in the frame. It was standing behind the glass.</p>
 </div>
 <footer>
@@ -35,6 +45,16 @@
   <button type="button" data-key="s" aria-label="Walk backward">↓</button><button type="button" data-key="d" aria-label="Strafe right">▶</button>
   <button type="button" id="use">Use reticle</button>
 </div>
+<div id="rehearsal" aria-label="Trap rehearsal">
+  <button type="button" id="start-trap">Start trap rehearsal</button>
+  <button type="button" id="start-zero">Start at 0 Pardon</button>
+  <button type="button" id="yes-one" hidden>YES</button><button type="button" id="yes-two" hidden>YES</button>
+  <button type="button" id="flash" hidden>Flashlight (F)</button>
+  <button type="button" id="check-shadow" hidden>Check shadow (Q)</button>
+  <button type="button" id="knock" hidden>Knock for echo (R)</button>
+  <span id="trap-status" hidden></span>
+</div>
+<p id="trap-caption" role="status"></p>
 <p id="status" role="status">Starting preview…</p>
 </footer>
 </body>

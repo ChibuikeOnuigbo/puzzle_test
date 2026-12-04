@@ -32,6 +32,7 @@
     varying vec2 vUV;
     varying float vShade;
     varying float vDepth;
+    varying float vLamp;
     void main() {
       vec3 to = aPosition - uEye;
       float depth = dot(to,uForward);
@@ -40,24 +41,28 @@
       vUV = aUV;
       vShade = aShade;
       vDepth = depth;
+      vLamp = dot(normalize(to),uForward);
     }`));
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
     precision mediump float;
     uniform sampler2D uTexture;
+    uniform float uFlash;
     varying vec2 vUV;
     varying float vShade;
     varying float vDepth;
+    varying float vLamp;
     void main() {
       vec4 pixel = texture2D(uTexture, vUV);
       if (pixel.a < .5) discard;
       float light = clamp(vShade / (1. + vDepth*.092), .15, 1.);
-      vec3 lit = pixel.rgb * light;
+      float beam = uFlash * smoothstep(.852,.942,vLamp) * (1.-smoothstep(4.,7.,vDepth));
+      vec3 lit = pixel.rgb * (light*.86 + beam*.32);
       gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
@@ -135,7 +140,10 @@
     gl.bufferData(gl.ARRAY_BUFFER,shape,gl.DYNAMIC_DRAW);
     gl.drawArrays(gl.TRIANGLES,0,shape.length/6);
   };
-  const room=[], shutter=[];
+  const room=[], shutter=[], staffDoor=[], copyDoor=[], passage=[], staffShadow=[], originalBack=[];
+  const doors={staff:{x:2.52},test:{x:-2.55}};
+  const shaftTexture=texture(2,(x,y)=>rgb(21+noise(x,y),20+noise(x,y),27+noise(x,y)));
+  const deadLight=texture(2,()=>rgb(30,24,20));
   const quad=(list,image,a,b,c,d,k,s,t)=>list.push([vertices(a,b,c,d,k,s,t),image]);
   const box=(list,image,x0,y0,z0,x1,y1,z1)=>{
     quad(list,image,[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0],.85);
@@ -146,9 +154,27 @@
   };
   quad(room,floor,[-4,0,-4],[4,0,-4],[4,0,4],[-4,0,4],.81,4,4);
   quad(room,mural,[-4,3.2,4],[4,3.2,4],[4,3.2,-4],[-4,3.2,-4],.48,4,4);
-  for(const [a,b,shade] of [[[-4,-4],[4,-4],.80],[[4,-4],[4,4],.63],[[4,4],[-4,4],.87],[[-4,4],[-4,-4],.74]]) {
+  for(const [a,b,shade] of [[[-4,-4],[4,-4],.80],[[4,-4],[4,4],.63],[[-4,4],[-4,-4],.74]]) {
     quad(room,mural,[a[0],3.2,a[1]],[b[0],3.2,b[1]],[b[0],0,b[1]],[a[0],0,a[1]],shade,4,2);
   }
+  const wall=(list,left,right,y0=0)=>quad(list,mural,[left,3.2,4],[right,3.2,4],[right,y0,4],[left,y0,4],.87,Math.abs(right-left)/2,2);
+  wall(originalBack,-4,4);
+  for (const [left,right] of [[-4,-3.2],[-1.9,1.87],[3.17,4]]) wall(passage,left,right);
+  wall(passage,-3.2,-1.9,2.35);wall(passage,1.87,3.17,2.35);
+  for (const {x} of Object.values(doors)) {
+    box(passage,metal,x-.7,0,3.92,x-.62,2.48,4.03);
+    box(passage,metal,x+.62,0,3.92,x+.7,2.48,4.03);
+    box(passage,metal,x-.69,2.33,3.92,x+.69,2.44,4.03);
+  }
+  box(staffDoor,floor,1.90,0,4.0,3.14,2.34,4.06);
+  box(staffDoor,brass,2.81,1.02,3.96,2.95,1.15,4.00);
+  box(copyDoor,shaftTexture,-3.17,0,4.01,-1.92,2.34,4.08);
+  quad(passage,floor,[1.87,0,4],[3.17,0,4],[3.17,0,6.5],[1.87,0,6.5],.88,1,2);
+  quad(passage,mural,[1.87,2.35,4],[1.87,2.35,6.5],[1.87,0,6.5],[1.87,0,4],.64,2,1);
+  quad(passage,mural,[3.17,2.35,6.5],[3.17,2.35,4],[3.17,0,4],[3.17,0,6.5],.89,2,1);
+  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,0,6.5],[1.87,0,6.5],.54);
+  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,2.35,4],[1.87,2.35,4],.50,1,2);
+  quad(staffShadow,deadLight,[2.93,.003,3.96],[3.10,.003,3.96],[2.71,.003,2.75],[2.43,.003,2.62],.70);
   box(room,metal,-3.3,0,-2.3,-2.2,2.0,-1.6);
   box(room,metal,2.55,0,-3.5,3.55,.45,-2.6);
   box(room,floor,-.65,0,1.92,.65,.93,2.53);
@@ -159,6 +185,51 @@
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
   const keys=new Set();
+  const ids=Object.fromEntries(["start-trap","start-zero","yes-one","yes-two","flash","check-shadow","knock","trap-status","trap-caption","board"].map(id=>[id,document.getElementById(id)]));
+  let rehearsal, audio;
+  const trapTime=new URLSearchParams(location.search);
+  function cue(message,kind){
+    ids["trap-caption"].textContent=message;
+    if (!audio || ["none","reveal"].includes(kind)) return;
+    function knock(delay,frequency,volume){
+      const oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+delay;
+      oscillator.type="triangle";oscillator.frequency.setValueAtTime(frequency,start);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency/2,start+.1);
+      gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+.15);
+      oscillator.connect(gain).connect(audio.destination);oscillator.start(start);oscillator.stop(start+.16);
+    }
+    knock(0,kind==="slam"?88:160,.1);
+    if(kind==="echo"||kind==="slam")knock(.27,104,.065);
+  }
+  function startTrap(zero){
+    try {audio ||= new (window.AudioContext || window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}
+    rehearsal=new VaultRehearsal({initialPardon:zero?0:100,onCue:cue});
+    rehearsal.begin(player);
+    note.hidden=true;
+    trapUI();
+    ids["yes-one"].focus();
+  }
+  function trapUI(){
+    const phase=rehearsal?.phase;
+    const active=["escape","retreat"].includes(phase), waiting=phase==="invitation";
+    for(const id of ["yes-one","yes-two"])ids[id].hidden=!waiting;
+    for(const id of ["flash","check-shadow","knock"])ids[id].hidden=!active;
+    if (rehearsal) ids.flash.setAttribute("aria-pressed",String(rehearsal.flashlight));
+    ids["start-trap"].hidden=active||waiting;
+    ids["start-zero"].hidden=active||waiting;
+    ids["trap-status"].hidden=!rehearsal;
+    ids.board.hidden=!rehearsal;
+    if(rehearsal){
+      const text={invitation:"LET'S PLAY",escape:"ESCAPE :)",retreat:"REACH COVER",retry:"TRY AGAIN",escaped:"SAFE IN COVER"}[phase];
+      if(ids.board.textContent!==text)ids.board.textContent=text;
+      const details=`Pardon ${rehearsal.meter.value}/100 · ${Math.ceil(rehearsal.trap.remaining)} s${rehearsal.lastDoll.frozen?" · Doll frozen":""}`;
+      if(ids["trap-status"].textContent!==details)ids["trap-status"].textContent=details;
+    }
+  }
+  ids["start-trap"].addEventListener("click",()=>startTrap(false));
+  ids["start-zero"].addEventListener("click",()=>startTrap(true));
+  for(const id of ["yes-one","yes-two"])ids[id].addEventListener("click",()=>{rehearsal.accept();canvas.focus();trapUI();});
+  ids.flash.addEventListener("click",()=>{rehearsal?.flashlightToggle();trapUI();});
   let drag=null, frame=0;
   const aim=(event)=>{
     const mouse=event?.pointerType==="mouse" && event.buttons!==2;
@@ -181,18 +252,46 @@
     gl.viewport(0,0,width,height);
   };
   const rectangles=[[-.85,1.72,.85,2.73],[-3.5,-2.5,-2,-1.4],[2.35,-3.7,3.75,-2.4]];
-  const walkable=(x,z)=>Math.abs(x)<3.80 && Math.abs(z)<3.80 &&
+  const inRoom=(x,z)=>Math.abs(x)<3.8 && Math.abs(z)<3.8 &&
     !rectangles.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
+  const lane=x=>x>2.04&&x<3.00;
+  const walkable=(x,z)=>inRoom(x,z)||(
+    rehearsal?.phase==="retreat" && lane(x) && z>=3.75 && z<6.27 && (!rehearsal.closed||z>4.14));
+  function lineClear(a,b){
+    if(rehearsal?.closed && (a.z<4.05)!==(b.z<4.05))return false;
+    for(const [x0,z0,x1,z1] of rectangles){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const tx=dx ? [(x0-a.x)/dx,(x1-a.x)/dx] : a.x>x0&&a.x<x1 ? [-Infinity,Infinity] : [Infinity,Infinity];
+      const tz=dz ? [(z0-a.z)/dz,(z1-a.z)/dz] : a.z>z0&&a.z<z1 ? [-Infinity,Infinity] : [Infinity,Infinity];
+      const first=Math.max(Math.min(...tx),Math.min(...tz),.015);
+      const last=Math.min(Math.max(...tx),Math.max(...tz),.985);
+      if(first<last) {
+        const height=rectangles[0][0]===x0 ? 1.69 : rectangles[1][0]===x0 ? 2.0 : .48;
+        if(a.y+(b.y-a.y)*first<height)return false;
+      }
+    }
+    return true;
+  }
   const rotate=(dx,dy)=>{
     player.yaw=(player.yaw+dx)%(2*Math.PI);
     player.pitch=clamp(player.pitch+dy,-1.18,1.18);
   };
-  const use=(clientX,clientY)=>{
+  const use=(clientX,clientY,sense)=>{
     const bounds=canvas.getBoundingClientRect();
     const ndx=clientX===undefined?0:2*(clientX-bounds.left)/bounds.width-1;
     const ndy=clientY===undefined?0:1-2*(clientY-bounds.top)/bounds.height;
     const [right,up,forward]=axes(),[fx,fy]=lens();
     const ray=forward.map((v,i)=>v+right[i]*ndx/fx+up[i]*ndy/fy);
+    if(rehearsal){
+      const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
+      const row=t>=0&&t*Math.hypot(...ray)<3.35&&y>=.2&&y<=2.35&&Object.keys(doors).find(name=>Math.abs(x-doors[name].x)<.67);
+      if(!row)cue("Point your reticle at one of the two doorways within reach.","none");
+      else if(!lineClear({x:player.x,y:player.y,z:player.z},{x,y,z:4.005}) && !rehearsal.closed)cue("The cabinet blocks that doorway. Move until the jamb is clear.","none");
+      else if(sense)rehearsal.inspect(row,sense);
+      else rehearsal.use(row,player);
+      trapUI();
+      return;
+    }
     const distance=(2.03-player.z)/ray[2];
     const x=player.x+distance*ray[0], y=player.y+distance*ray[1];
     if(player.z>=2.03 || ray[2]<=0 || distance<0 || distance*Math.hypot(...ray)>3.15 || Math.abs(x)>.49 || y<.97 || y>1.65){
@@ -217,6 +316,11 @@
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
     if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
+    if(!event.repeat&&["f","q","r"].includes(key)&&rehearsal){
+      event.preventDefault();aim(null);
+      if(key==="f"){rehearsal.flashlightToggle();trapUI();}
+      else use(undefined,undefined,key==="q"?"shadow":"knock");
+    }
   });
   window.addEventListener("keyup",event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
   window.addEventListener("blur",()=>{keys.clear();drag=null;});
@@ -250,6 +354,8 @@
     button.addEventListener("keyup",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.delete(k);}});
   });
   document.querySelector("#use").addEventListener("click",()=>use());
+  ids["check-shadow"].addEventListener("click",()=>use(undefined,undefined,"shadow"));
+  ids.knock.addEventListener("click",()=>use(undefined,undefined,"knock"));
 
   let last=performance.now();
   function paint(now){
@@ -263,25 +369,40 @@
     if(walkable(player.x,player.z+dz))player.z+=dz;
     setFrameSize();
     const [right,up,forward]=axes();
+    const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
+    if(rehearsal){
+      rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
+        hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
+      trapUI();
+    }
+    gl.uniform1f(uniforms.Flash,rehearsal?.flashlight?1:0);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
     gl.uniform2fv(uniforms.Focal,lens());
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     room.forEach(([shape,img])=>draw(shape,img));
     if(!player.opened)shutter.forEach(([shape,img])=>draw(shape,img));
-    const theta=Math.atan2(player.x-doll.x,doll.z-player.z);
+    for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
+      for(const [shape,img] of layer)draw(shape,img);
+    }
+    const seen=rehearsal?.lastDoll?.position??doll;
+    const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
     const heading=((Math.round(theta/(Math.PI/4))%8)+8)%8;
     doll.lastHeading=heading;
     const hx=Math.cos(theta)*.42,hz=Math.sin(theta)*.42;
-    draw(vertices([doll.x-hx,1.77,doll.z-hz],[doll.x+hx,1.77,doll.z+hz],
-      [doll.x+hx,.427,doll.z+hz],[doll.x-hx,.427,doll.z-hz],.98),dollFace[heading]);
+    draw(vertices([seen.x-hx,1.77,seen.z-hz],[seen.x+hx,1.77,seen.z+hz],
+      [seen.x+hx,.427,seen.z+hz],[seen.x-hx,.427,seen.z-hz],.98),dollFace[heading]);
     frame++;
     window.requestAnimationFrame(paint);
   }
   status.textContent="Vault store ready. Walk toward the brass shutter on the center pedestal.";
-  if(new URLSearchParams(location.search).has("qa")) {
+  if(trapTime.has("qa")) {
     window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
-      webgl:gl.getParameter(gl.VERSION),error:gl.getError() });
+      webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
+      rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
+        remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
+    window.advanceVaultRehearsalForTest=dt=>rehearsal.advance(dt,{player,forward:{x:0,y:0,z:1},up:{x:0,y:1,z:0},
+      aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand:inRoom});
   }
   window.requestAnimationFrame(paint);
 })();

@@ -12,7 +12,10 @@ const executablePath = process.env.HOUSE17_CHROMIUM;
 const state = page => page.evaluate(() => window.getVaultPreviewState());
 
 test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", async () => {
-  const files = { "/": ["index.html","text/html"], "/scene.js": ["scene.js","text/javascript"] };
+  const files = { "/preview/": ["index.html","text/html"], "/preview/scene.js": ["scene.js","text/javascript"],
+    "/preview/rehearsal.js": ["rehearsal.js","text/javascript"],
+    ...Object.fromEntries(["HouseDirector","PardonMeter","EntityAI"].map(name =>
+      ["/engine/"+name+".js",["../engine/"+name+".js","text/javascript"]])) };
   const server = createServer((req,res)=>{
     const file = files[new URL(req.url,"http://localhost").pathname];
     if (!file) { res.writeHead(404).end(); return; }
@@ -20,7 +23,7 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     res.end(readFileSync(join(preview,file[0])));
   });
   await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
-  const url = `http://127.0.0.1:${server.address().port}/?qa`;
+  const url = `http://127.0.0.1:${server.address().port}/preview/?qa`;
   let browser;
   try {
     browser = await chromium.launch({ executablePath,
@@ -87,7 +90,80 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     await phone.getByRole("button",{name:"Use reticle",exact:true}).tap();
     assert.equal(await phone.locator("#note").isVisible(),true);
     assert.equal((await state(phone)).error,0);
+    await phone.getByRole("button",{name:"Start at 0 Pardon"}).tap();
+    await phone.getByRole("button",{name:"YES",exact:true}).nth(1).tap();
+    await phone.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
+    assert.equal((await state(phone)).rehearsal.value,0);
+    await phone.getByRole("button",{name:"Flashlight (F)",exact:true}).tap();
+    assert.equal((await state(phone)).rehearsal.flashlight,false);
     await phone.close();
+
+    const trap=await browser.newPage({viewport:{width:1000,height:700}});
+    await trap.goto(url);
+    trap.setDefaultTimeout(8000);
+    const phase=name=>trap.waitForFunction(name=>getVaultPreviewState().rehearsal?.phase===name,name);
+    const desktopStart=async()=>{
+      await trap.getByRole("button",{name:"Start at 0 Pardon"}).click();
+      await phase("invitation");
+      assert.equal(await trap.getByRole("button",{name:"YES",exact:true}).count(),2);
+      await trap.getByRole("button",{name:"YES",exact:true}).first().click();
+      await phase("escape");
+    };
+    const hold=async(key,condition)=>{
+      await trap.keyboard.down(key);
+      try {await trap.waitForFunction(condition);}finally{await trap.keyboard.up(key);}
+    };
+    await desktopStart();
+    await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
+    const initialDoll=(await state(trap)).rehearsal.doll.position;
+    await trap.keyboard.press("f");
+    await trap.waitForFunction(z=>getVaultPreviewState().rehearsal?.doll.position.z<z-.08,initialDoll.z);
+    await trap.keyboard.press("f");
+    await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
+    const returned=(await state(trap)).rehearsal.doll.position;
+    await hold("ArrowRight",()=>getVaultPreviewState().yaw>=.84);
+    await trap.waitForFunction(z=>getVaultPreviewState().rehearsal.doll.position.z<z-.12,returned.z);
+    await hold("ArrowLeft",()=>getVaultPreviewState().yaw<=.12);
+    await trap.waitForFunction(()=>getVaultPreviewState().rehearsal.doll.frozen);
+    assert.equal((await state(trap)).rehearsal.value,0);
+    if(process.env.HOUSE17_TRAP_EVENT_SCREENSHOT) await trap.screenshot({path:process.env.HOUSE17_TRAP_EVENT_SCREENSHOT});
+    await trap.evaluate(()=>advanceVaultRehearsalForTest(90));
+    await phase("retry");
+    assert.match(await trap.locator("#trap-caption").innerText(),/Time ran out/);
+    await desktopStart();
+    await hold("w",()=>getVaultPreviewState().z>=-1.10);
+    await hold("a",()=>getVaultPreviewState().x<=-2.52);
+    await hold("w",()=>getVaultPreviewState().z>=1.04);
+    await trap.keyboard.press("e");
+    assert.equal((await state(trap)).rehearsal.phase,"escape");
+    assert.match(await trap.locator("#trap-caption").innerText(),/Check this door/);
+    await trap.keyboard.press("q");
+    assert.match(await trap.locator("#trap-caption").innerText(),/no floor shadow/);
+    await trap.keyboard.press("r");
+    assert.match(await trap.locator("#trap-caption").innerText(),/No answering echo/);
+    await trap.keyboard.press("e");
+    await phase("retry");
+    assert.match(await trap.locator("#trap-caption").innerText(),/Deleted Void/);
+
+    await desktopStart();
+    await hold("d",()=>getVaultPreviewState().x>=2.50);
+    await hold("w",()=>getVaultPreviewState().z>=1.04);
+    await trap.keyboard.press("q");
+    assert.match(await trap.locator("#trap-caption").innerText(),/casts a long shadow/);
+    await trap.keyboard.press("r");
+    assert.match(await trap.locator("#trap-caption").innerText(),/returns from a solid passage/);
+    await trap.keyboard.press("e");
+    await phase("retreat");
+    await hold("w",()=>getVaultPreviewState().z>=4.60);
+    await hold("ArrowRight",()=>getVaultPreviewState().yaw>=3.09);
+    await trap.keyboard.press("e");
+    assert.equal((await state(trap)).rehearsal.closed,true);
+    await hold("s",()=>getVaultPreviewState().rehearsal.phase==="escaped");
+    await phase("escaped");
+    assert.equal((await state(trap)).rehearsal.value,20);
+    assert.equal((await state(trap)).error,0);
+    if(process.env.HOUSE17_TRAP_SCREENSHOT) await trap.screenshot({path:process.env.HOUSE17_TRAP_SCREENSHOT});
+    await trap.close();
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));
