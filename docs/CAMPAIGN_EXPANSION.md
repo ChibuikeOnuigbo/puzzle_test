@@ -1,6 +1,6 @@
 # House 17: Full Survey expansion
 
-Status: the Witness Desk, Darkroom Bypass, Negative Space, and Dead Feed are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
+Status: the Witness Desk, Darkroom Bypass, Negative Space, Dead Feed, and the Brass Backplate are implemented on the feature branch. The other expansions are design backlog. [Story canon](STORY_BIBLE.md) · [What has actually been timed](../game_walk/TIMINGS.md)
 
 ## The mystery the player has to solve
 
@@ -33,6 +33,10 @@ The negative still needs to be read at the loupe. The Bypass adds a new step bef
 ## Dead Feed: start the recorder
 
 Fresh Full Surveys no longer power the basement recorder by clicking the breaker alone. Read the service card in the dry coat and identify the marked notches on the boiler gauge. Sample the four possible feeds: the real witness moves on the stroke and holds on release, while the echo shows the answer before the lever has moved. A spring-back line and an overshoot can mislead a player who checks only one phase. Connect the witness and disconnect the echo. Earlier saves and Standard Visit still use the original breaker. This original rule uses the contrast between believable objects and unreliable surfaces described by [FM Studio’s Disillusion](https://www.forgotten-hill.com/disillusion/) and the separate environmental facts that come together in [Cyan’s Riven](https://cyan.com/games/riven/). No reference assets ship with the puzzle.
+
+## The Brass Backplate: decode the seal
+
+On a fresh Full Survey, 8:17 is still the story’s stopped time, not the keypad code. Read the stopped Hallway clock and Mara's service note in the Study drawer. Turn the brass plate to work out which face is original: the polished copy has no screw wear. Use the worn face to translate the three clock digits into keypad digits. The translated code varies with the save. It releases the original knocker, not the film, report or door requirements. Old saves and Standard Visit keep 817. The use of a physical surface to qualify a code draws on [Fireproof’s The Room](https://www.fireproofgames.com/games/the-room); the plate, rule, and art here are original.
 
 ## Verify the three-hour goal
 

@@ -955,6 +955,7 @@ const Game = (() => {
       State.setFlag("darkroomBypassRequired");
       State.setFlag("negativeSpaceRequired");
       State.setFlag("deadFeedRequired");
+      State.setFlag("doorBackplateRequired");
     }
     State.save();
     startPlay(true);

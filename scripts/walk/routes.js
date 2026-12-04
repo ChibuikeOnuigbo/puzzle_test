@@ -21,6 +21,32 @@ async function next(workbench, readySelector) {
   else await workbench.waitFor({ state: "hidden" });
 }
 
+async function doorBackplate(page, hit, shot = async () => {}) {
+  const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  await travel("goup", "hallway");
+  if (!await page.evaluate(() => State.flag("clue_gclock"))) await hit(page, "gclock");
+  await travel("goup", "landing");
+  await travel("gostudy", "study");
+  await hit(page, "drawer1");
+  await page.getByRole("dialog", { name: "LATCH SERVICE NOTE" }).waitFor();
+  await close(page);
+  await travel("sback", "landing");
+  await travel("godown", "hallway");
+  await travel("udoor", "basement");
+  await hit(page, "keypad");
+  const panel = page.getByRole("dialog", { name: "THE BRASS BACKPLATE" });
+  await panel.locator(".backplate-notes summary").click();
+  const stamp = (await panel.locator("[data-stopped-time]").innerText()).replace(":", "");
+  await panel.locator("[data-turn-backplate]").click();
+  const digits = [];
+  for (const n of stamp) digits.push(await panel.locator(`[data-clock-digit="${n}"]`).innerText());
+  await panel.locator(".backplate-notes summary").click();
+  await shot(page, "walk-brass-backplate");
+  for (const n of digits) await panel.locator(`[data-k="${n}"]`).click();
+  await panel.getByRole("button", { name: "Submit code" }).click();
+  await page.waitForFunction(() => State.flag("keypadSolved"));
+}
+
 async function deadFeed(page, hit, shot = async () => {}) {
   const room = async name => page.waitForFunction(name => State.get().room === name && !document.querySelector("#fader.on"), name);
   await hit(page, "goup"); await room("hallway");
@@ -786,4 +812,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

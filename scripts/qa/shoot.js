@@ -346,8 +346,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     await routes.officeReport(page, clickHotspot, shot);
   }
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
-  await clickHotspot(page, "keypad"); await page.waitForTimeout(300);
-  await keypadEnter(page, "817");
+  if (recording) await routes.doorBackplate(page, clickHotspot, shot);
+  else { await clickHotspot(page, "keypad"); await keypadEnter(page, "817"); }
   await page.waitForTimeout(300);
   await clickHotspot(page, "mdoor"); await page.waitForTimeout(300);
   await shot(page, "22-knock");

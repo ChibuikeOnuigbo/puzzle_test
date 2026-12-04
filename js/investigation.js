@@ -50,7 +50,8 @@ const Investigation = (() => {
 
   function objective() {
     if (State.flag("finalOpen")) return null;
-    if (ready()) return State.flag("keypadSolved") ? "Use the return signal on the sealed door" : "Set the time on the keypad beside the sealed door";
+    if (ready()) return DoorBackplate.pending() ? DoorBackplate.objective()
+      : State.flag("keypadSolved") ? "Use the return signal on the sealed door" : "Set the time on the keypad beside the sealed door";
     if (DeadFeed.pending()) return DeadFeed.objective();
     if (!State.flag("basementPower")) return State.flag("basementUnlocked") ? "Power the basement recorder with the breaker" : null;
     if (trapped()) {
@@ -69,7 +70,7 @@ const Investigation = (() => {
 
   function hints() {
     if (State.flag("finalOpen")) return null;
-    if (ready()) return State.flag("keypadSolved") ? HINTS.final_door : HINTS.basement;
+    if (ready()) return DoorBackplate.pending() ? DoorBackplate.hints : State.flag("keypadSolved") ? HINTS.final_door : HINTS.basement;
     if (DeadFeed.pending()) return DeadFeed.hints;
     if (!State.flag("basementPower")) return State.flag("basementUnlocked") ? [
       "The recorder needs power before the screens can show you anything.",

@@ -50,7 +50,7 @@ const Puzzles = (() => {
     return groups.length ? `<section class="investigation-journal"><h3>Clues collected</h3>${groups.join("")}</section>` : "";
   }
 
-  function keypad({ title, prompt, code, onSolve, hints, beforeSubmit }) {
+  function keypad({ title, prompt, code, onSolve, hints, beforeSubmit, accessory }) {
     let entry = "", timer;
     let accepted = false;
     let rejected = false;
@@ -66,6 +66,11 @@ const Puzzles = (() => {
         <button type="button" class="kbtn" data-k="0">0</button>
         <button type="button" class="kbtn" data-k="OK" aria-label="Submit code">✓</button>
       </div>${enteredStatus}`;
+    if (accessory) {
+      el.classList.add("with-backplate");
+      el.querySelector(".puzzle-prompt").after(accessory);
+      el.querySelector('[data-k="OK"]').textContent = "OK";
+    }
     const display = el.querySelector("#kd");
     const status = el.querySelector("[role=status]");
     const paint = () => {
@@ -869,6 +874,7 @@ const RoomActions = {
     },
     gclock() {
       Puzzles.writeClue("gclock");
+      if (DoorBackplate.pending() && Investigation.ready()) Game.refreshHUD();
       seventeenSense();
       const n = State.bumpClick("gclock");
       if (n >= 2 && State.foundSecret("gclock")) {
@@ -2108,6 +2114,7 @@ const RoomActions = {
       ]));
     },
     drawer1() {
+      if (DoorBackplate.readNote()) return;
       Dialogue.say(Dialogue.pick("sdrawer", [
         "Pencils, string, a broken watch. The watch says 8:17. Naturally.",
         "Receipts. All groceries, all the same four items, week after week: milk, bread, apples, batteries.",
@@ -2160,20 +2167,21 @@ const RoomActions = {
     },
     keypad() {
       if (State.flag("keypadSolved")) { Dialogue.say("The keypad glows a settled green."); return; }
+      const onSolve = () => {
+        State.setFlag("keypadSolved");
+        State.setObjective("final_door");
+        Dialogue.say([
+          "8:17. The hour every clock in this house agreed to keep.",
+          "Something disengages inside the door. The knocker is waiting.",
+        ]);
+        Rooms.render();
+      };
+      if (DoorBackplate.open(onSolve)) return;
       Puzzles.keypad({
         title: "THE KEYPAD",
         prompt: "Three digits. Scratched above it: “WHEN DID THE HOUSE STOP?”",
         code: PUZZLE_CONFIG.keypad817.code,
-        hints: HINTS.basement,
-        onSolve() {
-          State.setFlag("keypadSolved");
-          State.setObjective("final_door");
-          Dialogue.say([
-            "8:17. The hour every clock in this house agreed to keep.",
-            "Something disengages inside the door. The knocker is waiting.",
-          ]);
-          Rooms.render();
-        },
+        hints: HINTS.basement, onSolve,
       });
     },
     mdoor() {
