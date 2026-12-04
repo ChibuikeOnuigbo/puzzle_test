@@ -27,6 +27,7 @@ async function test(browser, mode, variant=0) {
     await act(page.locator(mode==="standard"?"#btn-new":"#btn-full-survey"));
     await page.evaluate(({mode,variant,mobile})=>{
       for(const [key,value] of Object.entries({reducedMotion:true,quality:"low",fog:false,tiredness:false,master:mobile?0:.8})) Settings.set(key,value);
+      delete State.get().flags.sluiceEscapeRequired; // This suite pins the previous receiver interlock.
       if (mode === "legacy") delete State.get().flags.gateNegativeRequired;
       State.get().counts.code=String(1000+variant);
       State.setFlag("act2"); State.setFlag("entered"); State.addItem("ironKey");

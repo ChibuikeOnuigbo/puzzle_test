@@ -238,7 +238,7 @@ const Game = (() => {
   const workbenchHints = new WeakMap();
   function objective() {
     return ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
-      || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
+      || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
 
@@ -309,8 +309,8 @@ const Game = (() => {
     const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
-      || DemoRecords.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
-    const tiers = localHints || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
+      || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
+    const tiers = localHints || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -959,6 +959,7 @@ const Game = (() => {
       State.setFlag("serviceWingRequired");
       State.setFlag("dispatchCageRequired");
       State.setFlag("gateNegativeRequired");
+      State.setFlag("sluiceEscapeRequired");
       State.setFlag("doorBackplateRequired");
       State.setFlag("missingMinuteRequired");
     }

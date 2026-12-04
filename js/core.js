@@ -123,6 +123,7 @@ const State = (() => {
     if (st.investigation.encounter === "restored") return "The Sealed Door";
     if (st.investigation.encounter === "escaped") return "Where Things Go";
     if (st.investigation.encounter) return "The Room That Goes Missing";
+    if (st.room === "sluice" && !st.flags["sluice-escaped"]) return "The Street Below";
     if (st.room === "basement" && st.flags["gate-negative-started"] && !st.flags["gate-negative-filed"]) return "The Gate Negative";
     if (st.flags.basementPower) return "The Reference Frames";
     if (st.flags.dispatchCageRequired && st.flags["service-wing-filed"] && !st.flags.basementUnlocked) return "The Dispatch Cage";

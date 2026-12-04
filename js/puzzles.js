@@ -748,6 +748,7 @@ const RoomActions = {
 
   /* ============ PORCH ============ */
   porch: {
+    "sluice-porch"() { SluiceEscape.enter("porch"); },
     note() {
       Puzzles.writeClue("porch");
       Puzzles.paperPopup("PROPERTY OFFICE · FIELD REQUEST", `
@@ -2128,6 +2129,8 @@ const RoomActions = {
 
   /* ============ BASEMENT ============ */
   basement: {
+    "sluice-inlet"() { SluiceEscape.enter("basement"); },
+    "sluice-coil"() { SluiceEscape.coil(); },
     projectionentry() { Annex.openEntrance("basement"); },
     goup() {
       if (State.flag("finalOpen") && !ReturnDelivery.active()) { Dialogue.say("No. It's ahead of me now, not behind."); return; }

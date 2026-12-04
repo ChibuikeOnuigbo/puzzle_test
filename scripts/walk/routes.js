@@ -253,11 +253,45 @@ async function gateNegative(page, hit, shot = async () => {}) {
   assert.fail("No exposure passed both registration marks and the blacked-out address");
 }
 
+async function sluiceEscape(page, hit, shot = async () => {}) {
+  if (!await page.locator('#scene-holder [data-hs="sluice-inlet"]').count() ||
+      await page.evaluate(() => SluiceEscape.done())) return;
+  const wait = name => page.locator(`#scene-holder [data-sluice-view="${name}"]`).waitFor();
+  if (await page.locator('#scene-holder [data-hs="sluice-coil"]').count()) {
+    await hit(page, "sluice-coil"); await close(page);
+  }
+  await hit(page, "sluice-inlet"); await wait("intake");
+  if (!await page.evaluate(() => State.flag("sluice-assembled"))) {
+    await hit(page, "sluice-shoe");
+    const side = await page.locator("[data-sluice-face]").innerText();
+    await close(page);
+    await hit(page, "sluice-fit");
+    await page.locator('[name="sluice-edge"]').selectOption(side);
+    await page.locator("[data-sluice-seat]").click();
+    await page.locator("[data-sluice-fit]").waitFor({state:"hidden"});
+  }
+  await hit(page, "sluice-bend"); await wait("bend");
+  await hit(page, "sluice-plan"); await close(page);
+  await hit(page, "sluice-line");
+  const deck = page.locator("[data-sluice-deck]");
+  await deck.locator("summary").click();
+  const descriptions = await deck.locator("details p").allTextContents();
+  const open = descriptions.findIndex(line => line.includes("opens into the street gutter"));
+  assert.ok(open >= 0);
+  await shot(page, "walk-sluice-decoy");
+  await deck.locator(`[data-sluice-route="${open}"]`).click();
+  await hit(page, "sluice-cross"); await wait("grille");
+  await hit(page, "sluice-latch"); await hit(page, "sluice-ladder"); await room(page, "porch");
+  await hit(page, "sluice-porch"); await wait("grille");
+  await hit(page, "sluice-shortcut"); await room(page, "basement");
+}
+
 async function receiver(page, hit, shot) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   await travel("godown", "hallway");
   await travel("udoor", "basement");
   await gateNegative(page, hit, shot);
+  await sluiceEscape(page, hit, shot);
   await hit(page, "receiver");
   const work = bench(page, "receiver");
   await work.locator("[data-play-call]").click();
@@ -920,4 +954,4 @@ async function finishCustody(page, hit, shot, take, afterSeating) {
   await page.locator('#ending[data-ending="remember"]').waitFor();
 }
 
-module.exports = { gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };
+module.exports = { sluiceEscape, gateNegative, dispatchCage, serviceWing, doorBackplate, deadFeed, delivery, porchRetainer, kitchen, service, receiver, referenceReplay, westRooms, archive, transferTrail, turnFrame, cutFrames, officeReport, splicer, sealDispatch, secondDelivery, finishCustody };

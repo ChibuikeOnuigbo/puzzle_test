@@ -11,7 +11,7 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "Where Things Go", "The Transfer Book", "The Cut Frames",
   "The Unsent Report", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
@@ -32,6 +32,7 @@ const ROOM_CONFIG = {
   attic:    { ripple: "#8f8778", name: "The Attic" },
   servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
+  sluice: { ripple: "#99a68e", name: "The Street Below" },
   dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
   projection: { ripple: "#a0aba0", name: "The Projection Booth" },
   vault: { ripple: "#dbab9c", name: "The Negative Vault" },
@@ -181,7 +182,7 @@ const HINTS = {
    See docs/ROOM_GRAPH.md for the drawn map.
 ===================================================================== */
 const HOUSE_GRAPH = {
-  porch:     ["hallway"],
+  porch:     ["hallway", "sluice"],
   hallway:   ["porch", "kitchen", "landing", "basement", "dispatchcage"],
   kitchen:   ["hallway", "diningroom"],
   diningroom: ["kitchen", "servicepassage"],
@@ -192,8 +193,9 @@ const HOUSE_GRAPH = {
   study:     ["landing"],
   childroom: ["landing"],
   attic:     ["landing"],
-  basement:  ["hallway", "memory", "projection"],
+  basement:  ["hallway", "memory", "projection", "sluice"],
   memory:    ["basement"],
+  sluice:    ["basement", "porch"],
   servicepassage: ["diningroom", "linenroom"],
   linenroom: ["servicepassage", "gallery", "dispatchcage"],
   dispatchcage: ["linenroom", "hallway"],

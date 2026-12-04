@@ -2176,7 +2176,9 @@ const Rooms = (() => {
         ${blowLeaf(250, 21, 0.7, "#4a5240")}
       </g>`}
     </g>
+    ${capture ? "" : SluiceEscape.porchArt()}
     <g id="hotspots">
+      ${capture ? "" : SluiceEscape.porchHotspot(hs)}
       ${hs("note", 580, 288, 76, 82, "A note, pinned to the door", "v_note")}
       ${hs("door", 556, 240, 168, 316, State.flag("entered") ? "Enter the house" : hasKey ? "Unlock the door" : "The front door", "v_door")}
       ${hs("pot0", 340, 496, 70, 70, "A flowerpot in the lamplight", "v_pot0")}
@@ -3504,6 +3506,7 @@ const Rooms = (() => {
         ${[...Array(6)].map((_, i) => `<rect x="${1031 + (i % 2) * 16}" y="${309 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="#17191b" opacity="0.7"/><rect x="${1030 + (i % 2) * 16}" y="${308 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="${kpOk ? "#3a4a40" : "#4a4d50"}"/><line x1="${1031 + (i % 2) * 16}" y1="${309 + Math.floor(i / 2) * 16}" x2="${1040 + (i % 2) * 16}" y2="${309 + Math.floor(i / 2) * 16}" stroke="#6a7076" stroke-width="1" opacity="0.6"/>`).join("")}
         <circle cx="1045" cy="358" r="3.4" fill="${kpOk ? "#9ec7a8" : "#a5503c"}"/>
       </g>
+      ${SluiceEscape.basementArt()}
       ${Annex.entranceArt("basement")}
       <!-- the way up is the open hatch: a shaft of light falls down from above,
            drawn by the FX layer with drifting motes so you know which way is out -->
@@ -3514,6 +3517,7 @@ const Rooms = (() => {
     <g id="hotspots">
       ${Annex.entranceHotspot("basement", hs)}
       ${GateNegative.shelfHotspot(hs)}
+      ${SluiceEscape.basementHotspots(hs)}
       ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
         ${hs("mon0", 338, 278, 144, 126, "CAM 01 · 6:52", "v_mon0")}
@@ -3521,7 +3525,7 @@ const Rooms = (() => {
         ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
         ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
-          GateNegative.pending() ? "Inspect the unchecked receiver feed" : ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
+          SluiceEscape.pending() ? "Inspect the receiver’s street lockout" : GateNegative.pending() ? "Inspect the unchecked receiver feed" : ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
         ${OfficeReport.available() ? hs("office-line", 385, 421, 111, 78, "Play the original office recordings", "v_office-line") : ""}
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}

@@ -60,6 +60,12 @@ Fresh Full Survey players use the Dispatch Cage's original outside record plus a
 
 Only committed discrepancies advance the physical jam. Three bad exposures halt the receiver. Closing the safety shutter and cranking blank leader frees the roller without losing evidence; the jam and shutter survive reload. Looking, reading and asking for hints never consume a strike. Earlier saves and Standard Visit retain their receiver. The new ending-receipt split tracks active time only once the player first engages the gate comparison; known-solution QA does not measure human playtime.
 
+## The Street Below: follow the real gutter
+
+The altered gate negative becomes a route clue: the physical drain must still open to real rain. In fresh Full Survey, the receiver waits for proof of that route. Take a loose ringing coil from the basement, retrieve the sliding iron shoe at the sluice entrance, and expose the shoe's worn edge to make the two work together. At the bend, trace three channel profiles to their destinations on the scored plan. Only one actually reaches the gutter; the others turn back beneath the bridge. Send the ring down the open channel, physically cross while the follower is diverted, drop the locking weight behind you, and climb out onto the existing porch. The finished route becomes a two-way shortcut rather than deleting earlier routes.
+
+Sending the sound into a return line, crossing while watched, and climbing without dropping the grille are distinct recoverable failures. The low recess returns to the bend with both tools and the map intact. Failure and the safe latch persist through reload. Inspection and idle time do not trigger danger. Standard Visit and saves made before this slice do not gain a lockout. [FM Studio’s official Fall guide](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/) is a reference for preparing the right object before leaving a haunted building, not for this original lure, diagram, art or solution. The new receipt split is not a claim about uncoached time.
+
 ### Expansion order for the full-length route
 
 These are six content milestones, not six completed Acts. The 30-minute per Act figure is a design budget, not verified playtime.
@@ -73,7 +79,7 @@ These are six content milestones, not six completed Acts. The 30-minute per Act 
 | V · Custody | Turn the transfer from the office to the street into a playable chain with competing evidence, not an answer repeated across three receipts. | Prove who accepted the wrong copy and where the genuine original was held. |
 | VI · One minute after | Extend the Missing Minute decision into distinct played consequences on the public and sealed routes, keeping the ending choice meaningful rather than adding another lock. | The address survives publicly, survives under seal, or is lost with the master. |
 
-Next playable milestone: extend the verified gate proof into a basement-to-street escape rehearsal with real movement and a reversible trap, then time a complete clean first run of the resulting Act I block. Do not treat solved video timings or idle time as progress toward the three-hour target.
+Next playable milestone: let the survey office reconcile the original street route with a clean-looking personnel record. Use the new shortcut and an actual staff duty puzzle rather than another repeated exit lock. Time the completed Act I route with first-time players. Do not treat solved video timings or idle time as progress toward the three-hour target.
 
 ## Verify the three-hour goal
 
