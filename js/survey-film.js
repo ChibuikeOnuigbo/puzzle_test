@@ -55,6 +55,7 @@ const SurveyFilm = (() => {
     if (!mounted.left) return "clipped";
     if (mounted.holes !== 4) return "perforations";
     if (shift !== 0) return "offset";
+    if (DarkroomBypass.pending()) return "bypass";
     return State.flag("survey-case-cut-0") ? "filed" : "ready";
   }
 
@@ -67,11 +68,13 @@ const SurveyFilm = (() => {
   };
   const display = {
     empty: "NO STRIP", unlit: "LAMP OFF", clipped: "EDGE CLIPPED", perforations: "THREE HOLES",
-    offset: "ALIGN LEFT EDGE", ready: "CAPTION IN REGISTER", filed: "CONTACT FILED",
+    offset: "ALIGN LEFT EDGE", bypass: "ISOLATE TEST RETURN", ready: "CAPTION IN REGISTER", filed: "CONTACT FILED",
   };
 
   function verify(respond, confirm) {
-    const problem = readProblems[reading(loupeState())];
+    const state = reading(loupeState());
+    if (state === "bypass") { DarkroomBypass.open(); return; }
+    const problem = readProblems[state];
     if (problem) return respond(problem, true);
     confirm();
   }
@@ -103,7 +106,8 @@ const SurveyFilm = (() => {
     if (!mounted) return "Transmitted-light bench, empty carriage.";
     if (!light) return `Transmitted-light bench, ${mounted.title} mounted. The lamp is off.`;
     const edge = mounted.left ? "intact" : "clipped";
-    const caption = ["ready", "filed"].includes(status) ? " Property 17, vacant." : "";
+    const caption = ["ready", "filed"].includes(status) ? " Property 17, vacant."
+      : status === "bypass" ? " Optical bypass not filed. Isolate the test return." : "";
     return `Transmitted-light bench, ${mounted.title}. ${mounted.holes} perforations, left edge ${edge}. Offset ${shift}.${caption}`;
   }
 
@@ -150,7 +154,7 @@ const SurveyFilm = (() => {
       right: `Feed the negative right. Offset ${shift}`,
       read: "Read and file the frame at the register pin",
     };
-    return [["loupe", housing.x + 18, housing.y + 3, 91, 65, "View the light bench under the loupe"],
+    return [["loupe", housing.x + 18, housing.y + 3, 91, 65, DarkroomBypass.pending() ? "Open the optical bypass at the light bench" : "View the light bench under the loupe"],
       ...keys.map(({ id, x, width }) => [`loupe-${id}`, housing.x + x, housing.y + 75, width, 45, labels[id]])];
   }
 

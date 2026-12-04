@@ -1146,3 +1146,20 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
   .witness-cards { grid-template-columns:minmax(0,1fr); }
   .witness-card { padding:7px 9px; }
 }
+
+.darkroom-bypass .darkroom-reading {
+  border-left:2px solid #b88954;padding:6px 8px;background:#2a2620;color:#f0d8af;
+}
+.darkroom-bypass .darkroom-proof { flex-basis:100%;margin:2px 0;color:#e6cba1; }
+.darkroom-bypass .work-options { padding-block:8px; }
+@media (max-width:600px) {
+  .darkroom-bypass .work-options button { width:100%;min-height:44px;white-space:normal;text-align:left; }
+}
+
+.darkroom-bypass .darkroom-impressions {
+  display:flex;gap:6px;min-height:27px;align-items:center;margin-block:5px;
+  padding:4px 9px;width:max-content;border-left:3px solid #b9a681;background:#30362a;
+}
+.darkroom-bypass .darkroom-impressions[hidden] { display:none; }
+.darkroom-impressions span { width:12px;height:9px;border:1px solid #b3bd87;background:#59644a; }
+.darkroom-impressions .test-mark { margin-left:8px;transform:rotate(45deg);background:#a3594b;border-color:#daa38a; }

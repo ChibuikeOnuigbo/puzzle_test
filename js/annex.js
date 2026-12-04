@@ -99,7 +99,7 @@ const Annex = (() => {
   }
 
   function recoverContact() {
-    if (State.flag("annexProof")) return;
+    if (State.flag("annexProof") || DarkroomBypass.pending()) return;
     State.setFlag("annexProof");
     State.setCheckpoint("Recovered the uncropped print marked VACANT.");
     AudioM.discover();

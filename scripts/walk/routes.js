@@ -416,6 +416,31 @@ async function cutFrames(page, hit, shot) {
   await hit(page, "ledger");
   await shot(page, "walk-duplicate-log");
   await close(page);
+  if (await page.evaluate(() => DarkroomBypass.pending())) {
+    await hit(page, "loupe");
+    const panel = page.getByRole("dialog", { name: "THE DARKROOM BYPASS" });
+    const optics = panel.locator("[data-darkroom-turn]");
+    const rotateTo = async (i, label) => {
+      const control = optics.nth(i);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if ((await control.innerText()).endsWith(label)) return;
+        await control.click();
+      }
+      throw new Error(`Darkroom optic ${i} could not reach ${label}.`);
+    };
+    const check = panel.locator("[data-darkroom-check]");
+    if (await optics.count() === 1) {
+      await rotateTo(0, "Split to screen and spill");
+      await shot(page, "walk-darkroom-practice");
+      await check.click();
+    }
+    await rotateTo(0, "Toward C");
+    await rotateTo(1, "Straight to safelight");
+    await rotateTo(2, "Mirror to witness");
+    await shot(page, "walk-darkroom-bypass");
+    await check.click();
+    await panel.getByRole("button", { name: "Back to the light bench" }).click();
+  }
   const loupe = page.locator("#v_loupe");
   await hit(page, "loupe-load");
   await hit(page, "loupe-lamp");

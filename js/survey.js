@@ -113,6 +113,7 @@ const Survey = (() => {
   function cutLead() {
     if (Investigation.encounter() !== "restored" || State.flag("finalOpen") || OperatorTrail.pending()) return null;
     if (!State.flag("annexVaultOpen")) return "Set the frame drums in the Projection Booth off the basement";
+    if (DarkroomBypass.pending()) return "Isolate the training return at the Negative Vault light bench";
     if (!State.flag("survey-case-cut-0") || !State.flag("annexProof")) return "Align the original strip at the Negative Vault light box";
     if (!State.flag("survey-case-cut-1") || !State.flag("survey-case-cut-2")) return "Set the shutter and relay timing in the Projection Booth";
     if (!State.flag("signalRunComplete")) return "Clear the Signal Test in the Projection Booth";
@@ -170,6 +171,7 @@ const Survey = (() => {
   function work(id) {
     const station = stations[id];
     if (!enabled() || !station || !accessible(station)) return false;
+    if (id === "loupe" && DarkroomBypass.pending()) return DarkroomBypass.open();
     const closeLabel = Popups.count() ? "Close the workbench" : "Back to the room";
     const file = SURVEY_FILES.find(candidate => candidate.id === station.file);
     const records = station.records.map(i => file.sources[i]);

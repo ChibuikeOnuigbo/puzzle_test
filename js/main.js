@@ -949,6 +949,7 @@ const Game = (() => {
       State.setFlag("operatorTrailRequired");
       State.setFlag("officeReportRequired");
       State.setFlag("witnessDeskRequired");
+      State.setFlag("darkroomBypassRequired");
     }
     State.save();
     startPlay(true);
