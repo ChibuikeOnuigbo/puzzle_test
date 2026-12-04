@@ -113,6 +113,7 @@ const State = (() => {
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
     if (["collectorpassage","collectorstair"].includes(st.room)) return "The Collector’s Round";
+    if (["refugeloft","refugewalk"].includes(st.room)) return "The Empty Hammocks";
     if (["lanterncut","waitingroom","tramsteps"].includes(st.room)) return "Beyond the Last Lamp";
     if (st.room === "streetindex" && !st.flags["street-index-filed"]) return "The Street Index";
     if (st.room === "handoff" && !st.flags["handoff-filed"]) return "The Transfer Landing";

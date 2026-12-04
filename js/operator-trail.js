@@ -108,6 +108,10 @@ const OperatorTrail = (() => {
 
   function openWest() {
     if (!available() || State.flag("finalOpen")) return false;
+    if (!filed("carrier") && Refuge.pending()) {
+      Refuge.explainFolio();
+      return true;
+    }
     if (filed("carrier")) {
       carrierReceipt();
       return true;

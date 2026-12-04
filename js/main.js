@@ -238,7 +238,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
+    return Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -311,7 +311,7 @@ const Game = (() => {
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
-    const tiers = localHints || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
+    const tiers = localHints || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -338,6 +338,7 @@ const Game = (() => {
         ${SurveyHandoff.journal()}
         ${StreetIndex.journal()}
         ${LanternCut.journal()}
+        ${Refuge.journal()}
         ${Annex.journal()}
         ${Annex.floorPlan()}
       </section>
@@ -897,7 +898,7 @@ const Game = (() => {
   }
 
   function houseTick() {
-    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped() || CollectorRun.active() || LanternCut.active() || ReturnDelivery.active()) return;
+    if (!playing || blackoutBusy || document.hidden || Popups.count() || Rooms.transitioning() || Investigation.trapped() || CollectorRun.active() || Refuge.active() || LanternCut.active() || ReturnDelivery.active()) return;
     Confusion.tick();
     const st = State.get();
     const aware = State.aware() + (State.flag("act2") ? 15 : 0);
@@ -958,6 +959,7 @@ const Game = (() => {
       State.setFlag("witnessDeskRequired");
       State.setFlag("darkroomBypassRequired");
       State.setFlag("negativeSpaceRequired");
+      State.setFlag("refugeRequired");
       State.setFlag("deadFeedRequired");
       State.setFlag("deadFeedPressureRequired");
       State.setFlag("serviceWingRequired");

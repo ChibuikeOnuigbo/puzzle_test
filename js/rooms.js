@@ -3889,6 +3889,7 @@ const Rooms = (() => {
       </g>
       <g id="layer-mid">
         ${RoomArt.door("roomreturn", exit, { label: "LANDING", color: oak })}
+        ${front ? "" : RefugeArt.westArt()}
         ${front ? (PaintedWitness.art() || Bedrooms.art()) : `<g id="v_register">
           <path d="M374 169h280v117H374Z" fill="#271f1c" stroke="#705d46" stroke-width="7"/>
           <path d="M385 179h258v93H385Z" fill="#ac9879"/>
@@ -3924,7 +3925,7 @@ const Rooms = (() => {
       <g id="hotspots">
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
         ${hs(front ? "witnesses" : "register", 347, 141, 397, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
-        ${front ? PaintedWitness.partHotspot(hs) : ""}
+        ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)}
         ${!front && Survey.enabled() ? hs("surveyfolio", 364, 448, 108, 42, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
         ${hs("bed", front ? 349 : 457, 318, front ? 474 : 464, 330, "Inspect the bed", "v_bed")}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}

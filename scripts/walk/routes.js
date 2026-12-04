@@ -2,6 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { currentLead } = require("../qa/current-lead");
+const { refugeRoute } = require("./refuge-route");
 const { firstCircuit, returnCircuit } = require("./signal");
 
 async function setRange(workbench, name, value) {
@@ -555,6 +556,7 @@ async function transferTrail(page, hit, shot, resume = async () => {}) {
 
   await travel("gogallery", "gallery");
   await travel("gowest", "westbedroom");
+  await refugeRoute(page, id => hit(page,id), travel, close, shot);
   await hit(page, "surveyfolio");
   const fit = work("carrier");
   const sketch = Number(await fit.locator("[data-board-sketch]").innerText().then(text => text.split(" ")[0]));

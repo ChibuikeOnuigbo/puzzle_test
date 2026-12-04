@@ -146,6 +146,8 @@ const Annex = (() => {
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
     nightroster: NightRoster.actions,
+    refugeloft: Refuge.loftActions,
+    refugewalk: Refuge.walkActions,
     handoff: SurveyHandoff.actions,
     streetindex: StreetIndex.actions,
     collectorpassage: CollectorRun.passageActions,
@@ -288,6 +290,8 @@ const Annex = (() => {
     waitingroom: LanternCutArt.waitingRoom,
     tramsteps: LanternCutArt.tramSteps,
     nightroster: NightRoster.scene,
+    refugeloft: RefugeArt.loft,
+    refugewalk: RefugeArt.walk,
     handoff: SurveyHandoff.scene,
     streetindex: StreetIndex.scene,
     collectorpassage: CollectorRun.passageScene,
@@ -463,6 +467,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
+    if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
@@ -480,6 +485,8 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
+          if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
           if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();

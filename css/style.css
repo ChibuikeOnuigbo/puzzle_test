@@ -1254,3 +1254,12 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .lantern-cut-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:center}
 .lantern-cut-plates h3{min-height:2.5em;margin:0 0 5px;line-height:1.25;overflow-wrap:anywhere}
 .lantern-cut-plates p{font-size:.88em;line-height:1.35}
+
+/* The cradle's rail preview follows the two native range controls. */
+.refuge-rig svg{display:block;width:min(100%,430px);height:auto;margin:0 auto}
+.refuge-jaws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.refuge-jaws > div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;color:var(--paper)}
+.refuge-jaws output{color:var(--amber)}
+.refuge-jaws input[type=range]{appearance:auto;grid-column:1/-1;width:100%;min-width:0;height:44px;border:0;background:transparent;accent-color:var(--amber)}
+.refuge-brake{color:var(--paper-dim);margin-bottom:8px}
+@media(max-width:440px){.refuge-jaws{grid-template-columns:1fr;gap:4px}}

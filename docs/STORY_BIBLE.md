@@ -65,7 +65,7 @@ At the intake desk, a clearance jig checks the brace that just let the inspector
 
 ### 6. The Transfer Book
 
-When the bedroom returns, the West folio opens to a drawing of the original print’s backing board. Mara packed it into a lined carrier. The inspector uses the half-scale dimensions to find a carrier that supports the board and leaves enough room to slide it out.
+When the bedroom returns, the West folio opens to a drawing of the original print’s backing board. In fresh Full Survey the impression sleeve has pulled out of the fold and rests under Mara’s cradle in a neighboring refuge. A split yoke and padded heel let the inspector reconstruct the lift. A child’s buckle and a taller handprint show she lowered two stranded people below the copier’s visible strip and pointed them toward the dry tram stair. The rescue does not mean the address itself was repaired. Once the sleeve is back, the inspector uses the half-scale dimensions to select Mara’s original carrier.
 
 Mara recorded completed tasks with a stamp in each room. The small Bathroom held a blotting stub stained at the edge, the Linen Room held a second tag folded into a seam, and the Service Passage held a tally with the shape of the stair on it. Her measuring tape bent over every tread and riser. The folds and tally let the inspector put four middle marks between the West Bedroom and the Dining Archive. The exact order changes between visits, and the route can pass the same landing more than once.
 

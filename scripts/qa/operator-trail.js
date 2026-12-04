@@ -33,7 +33,10 @@ async function fixture(browser, { code, mobile = false, legacy = false }) {
     for (let i = 0; i < 3; i++) State.setFlag("survey-case-west-" + i);
     State.get().counts.code = code;
     State.get().investigation.encounter = "restored";
-    if (legacy) delete State.get().flags.operatorTrailRequired;
+    if (legacy) {
+      delete State.get().flags.operatorTrailRequired;
+      delete State.get().flags.refugeRequired;
+    }
     State.setRoom("basement");
     Rooms.render();
     Game.refreshHUD();

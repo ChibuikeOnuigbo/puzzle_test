@@ -170,6 +170,7 @@ const Bedrooms = (() => {
       },
     },
     westbedroom: {
+      "refuge-entry": Refuge.enter,
       roomreturn() { Rooms.goto("gallery"); },
       surveyfolio() { if (!OperatorTrail.openWest()) Survey.work("folio"); },
       bed() { Dialogue.say("A double bed with a narrow fold down the middle. The mattress has never taken anyone's shape."); },

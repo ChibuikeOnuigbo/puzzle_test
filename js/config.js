@@ -12,7 +12,7 @@ const GAME_CONFIG = {
 };
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Transfer Book", "The Cut Frames", "The Ash Annex",
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -45,6 +45,8 @@ const ROOM_CONFIG = {
   projection: { ripple: "#a0aba0", name: "The Projection Booth" },
   vault: { ripple: "#dbab9c", name: "The Negative Vault" },
   frontbedroom: { ripple: "#b49b76", name: "The Front Bedroom" },
+  refugeloft: { ripple: "#b89b6b", name: "The Refuge Loft" },
+  refugewalk: { ripple: "#9eab8b", name: "The Balance Walk" },
   westbedroom: { ripple: "#8fa8a0", name: "The West Bedroom" },
 };
 
@@ -218,7 +220,9 @@ const HOUSE_GRAPH = {
   projection: ["basement", "vault", "study"],
   vault: ["projection"],
   frontbedroom: ["landing", "gallery"],
-  westbedroom: ["gallery"],
+  westbedroom: ["gallery", "refugeloft"],
+  refugeloft: ["westbedroom", "refugewalk"],
+  refugewalk: ["refugeloft", "westbedroom"],
 };
 
 /* Edge arrows forward to the same travel actions as their room hotspots.
