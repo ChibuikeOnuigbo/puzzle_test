@@ -1464,17 +1464,7 @@ const Rooms = (() => {
       </g>
       ${RoomArt.door("gowest", RoomArt.layout.lodger, { label: "WEST", color: "#66503d" })}
       <!-- the chair is beneath the photograph, out of the doorway -->
-      <g id="v_gchair" transform="translate(-384 0)">
-        <ellipse cx="860" cy="560" rx="44" ry="7" fill="#0d0a08" opacity="0.4"/>
-        <rect x="828" y="392" width="8" height="120" rx="3" fill="#3a2c1e"/>
-        <rect x="884" y="392" width="8" height="120" rx="3" fill="#3a2c1e"/>
-        <rect x="833" y="404" width="54" height="9" rx="3" fill="#4a3826"/>
-        <rect x="833" y="424" width="54" height="7" rx="3" fill="#42311f"/>
-        <rect x="824" y="470" width="72" height="11" rx="4" fill="#4a3826"/>
-        <rect x="826" y="462" width="68" height="10" rx="5" fill="#5d4a35"/>
-        <rect x="826" y="481" width="8" height="76" rx="3" fill="#33261a"/>
-        <rect x="886" y="481" width="8" height="76" rx="3" fill="#33261a"/>
-      </g>
+      ${RoomArt.chair("gchair", 473, 556)}
     </g>
     <g id="layer-front">
       <rect width="1280" height="720" fill="#0b0806" opacity="${act2 ? "0.16" : "0.08"}"/>

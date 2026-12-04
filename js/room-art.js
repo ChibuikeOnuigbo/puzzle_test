@@ -78,53 +78,132 @@ const RoomArt = (() => {
     return "#" + rgb.map(n => n.toString(16).padStart(2, "0")).join("");
   }
 
+  // Crisp highlights at the join, heavier shadows under cloth and no blur.
+  function ramp(id, color, stops, x2 = "0%", y2 = "100%") {
+    return `<linearGradient id="${id}" x2="${x2}" y2="${y2}">${stops.map(([at, value]) =>
+      `<stop offset="${at}" stop-color="${shade(color, value)}"/>`).join("")}</linearGradient>`;
+  }
+
   function bed(id, { x, y, scale = 1, width = 1, wood = "#6d4d36", linen = "#b6a889", blanket = "#696b50", throwColor = "#795248", mirror = false } = {}) {
-    // The head lies on the back plane. The four feet share the floor,
-    // and the foot of the bed opens toward the viewer.
+    // The headboard sits against the wall. All feet use the same floor projection.
     const p = (u, v, z) => {
       const across = (u - 105) * width * (0.82 + v / 1400);
       return [+(x + (mirror ? -1 : 1) * (104 + across + v * 0.54) * scale).toFixed(1),
         +(y + (v * .44 + u * .075 - z) * scale).toFixed(1)];
     };
     const points = coords => coords.map(c => p(...c).join(",")).join(" ");
-    const panel = (coords, fill, stroke = shade(wood, .49), sw = 2) => `<polygon points="${points(coords)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw * scale}" stroke-linejoin="round"/>`;
+    const mid = (a,b) => a.map((v,i)=>(v+b[i])/2);
+    const contour = coords => `M${p(...mid(coords.at(-1),coords[0]))} ` +
+      coords.map((pt,i)=>`Q${p(...pt)} ${p(...mid(pt,coords[(i+1)%coords.length]))}`).join(" ") + "Z";
+    const shape = (d,fill,stroke="none",sw=1) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw*scale}" stroke-linejoin="round"/>`;
+    const panel = (coords, fill, stroke = shade(wood,.47), sw = 2) =>
+      shape("M"+points(coords).split(" ").join("L")+"Z",fill,stroke,sw);
     const edge = (coords, color, sw = 1.5) => `<polyline points="${points(coords)}" fill="none" stroke="${color}" stroke-width="${sw * scale}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const curve = (a, b, c, color, width) => `<path d="M${p(...a)} Q${p(...b)} ${p(...c)}" fill="none" stroke="${color}" stroke-width="${width * scale}" stroke-linecap="round"/>`;
-    const foot = (u, v, h) => panel([[u, v, 0], [u + 13, v, 0], [u + 15, v, h], [u - 2, v, h]], shade(wood, .73))
-      + panel([[u + 13, v, 0], [u + 20, v + 8, 0], [u + 22, v + 8, h], [u + 15, v, h]], shade(wood, .48));
-    const pillow = (a, b) => {
-      const mid = (a + b) / 2;
-      return panel([[a, 32, 78], [b, 28, 79], [b + 5, 65, 82], [b, 76, 81], [a - 4, 78, 81]], shade(linen, 1.10), shade(linen, .72))
-        + panel([[a - 4, 78, 81], [b, 76, 81], [b + 2, 68, 74], [a - 4, 78, 75]], shade(linen, .77), shade(linen, .65), .9)
-        + curve([a + 3, 35, 81], [mid, 36, 91], [b - 2, 34, 81], shade(linen, 1.24), 1.8);
+    const curve = (a,b,c,color,sw) => shape(`M${p(...a)} Q${p(...b)} ${p(...c)}`,"none",color,sw);
+    const stitch = (coords,color,sw=.92) => `<g stroke-dasharray="2 2.8">${edge(coords,color,sw)}</g>`;
+    const gd=id+"-furniture";
+    const use=key=>`url(#${gd}-${key})`;
+    const high=Settings.get("quality")==="high";
+    const detail=Settings.get("quality")!=="low";
+    const foot = (u,v,h) => {
+      const toe=[[u+1,v,0],[u+12,v,0],[u+13,v,h-7],[u+17,v,h-2],[u+16,v,h],[u-2,v,h],[u-3,v,h-9],[u,v,h-15]];
+      return shape(contour(toe),use("wood"),shade(wood,.43),1.8) +
+        panel([[u+11,v,0],[u+18,v+8,0],[u+19,v+8,h],[u+14,v,h]],shade(wood,.5),shade(wood,.41),1) +
+        edge([[u+3,v,5],[u+2,v,h-18],[u+1,v,h-13]],shade(wood,1.2),1.2);
     };
-    const shadow = points([[-16, -6, 0], [235, -3, 0], [264, 283, 0], [201, 317, 0], [-17, 308, 0], [-29, 249, 0]]);
-    return `<g id="v_${id}">
-      <polygon points="${shadow}" fill="#0c0b0a" opacity=".54"/>
-      ${foot(13, 17, 63)}${foot(187, 26, 62)}
-      ${panel([[0, 0, 57], [218, 0, 57], [218, 0, 155], [0, 0, 155]], wood)}
-      ${panel([[7, 0, 155], [218, 0, 155], [218, 10, 149], [7, 10, 149]], shade(wood, 1.32))}
-      ${[16, 78, 140].map(u => panel([[u, 0, 72], [u + 54, 0, 72], [u + 54, 0, 141], [u, 0, 141]], shade(wood, .82))).join("")}
-      ${panel([[0, 10, 46], [0, 296, 46], [0, 296, 74], [0, 10, 74]], shade(wood, 1.04))}
-      ${panel([[211, 10, 46], [211, 296, 46], [211, 296, 73], [211, 10, 73]], shade(wood, .58))}
-      ${panel([[5, 15, 75], [213, 15, 75], [213, 288, 75], [5, 288, 75]], linen, shade(linen, .52))}
-      ${panel([[5, 15, 72], [5, 288, 72], [5, 288, 58], [5, 15, 58]], shade(linen, .68), shade(linen, .51))}
-      ${panel([[5, 288, 72], [213, 288, 72], [213, 288, 57], [5, 288, 57]], shade(linen, .59), shade(linen, .42))}
-      ${width > 1.12 ? pillow(16, 99) + pillow(112, 197) : pillow(34, 178)}
-      ${panel([[6, 104, 78], [126, 91, 78], [210, 107, 81], [212, 286, 76], [6, 286, 76]], blanket, shade(blanket, .64))}
-      ${panel([[6, 104, 77], [6, 287, 76], [3, 287, 54], [-3, 157, 57]], shade(blanket, .72), shade(blanket, .5))}
-      ${panel([[211, 109, 81], [212, 286, 76], [214, 286, 56], [220, 136, 52]], shade(blanket, .58), shade(blanket, .43))}
-      ${curve([15, 114, 78], [69, 160, 82], [42, 234, 80], shade(blanket, 1.22), 2)}
-      ${curve([80, 101, 81], [103, 174, 82], [113, 265, 78], shade(blanket, .70), 2)}
-      ${curve([163, 123, 83], [143, 194, 84], [177, 240, 80], shade(blanket, 1.21), 1.5)}
-      ${curve([28, 185, 82], [66, 178, 83], [114, 172, 82], shade(blanket, .87), 1.6)}
-      ${panel([[5, 217, 80], [212, 209, 80], [215, 260, 79], [5, 268, 80]], throwColor, shade(throwColor, .57))}
-      ${edge([[8, 219, 81], [79, 219, 85], [153, 212, 82], [210, 213, 82]], shade(throwColor, 1.33), 2)}
-      ${edge([[8, 261, 81], [86, 259, 82], [165, 255, 81], [210, 256, 81]], shade(throwColor, .67), 1.6)}
-      ${foot(4, 293, 92)}${foot(202, 293, 92)}
-      ${panel([[10, 296, 49], [216, 296, 49], [216, 296, 85], [10, 296, 85]], shade(wood, 1.06))}
-      ${edge([[10, 296, 85], [216, 296, 85]], shade(wood, 1.44), 2.8)}
-      ${edge([[31, 296, 60], [112, 296, 62], [195, 296, 57]], shade(wood, .76))}
+    const pad = [[4,14,73],[29,12,77],[181,12,77],[215,18,75],[218,269,76],[211,294,73],[26,296,72],[3,284,72]];
+    const seam = [[6,22,68],[4,136,67],[5,264,66],[16,283,65],[79,288,65],[161,290,64],[211,288,65]];
+    const quilt = [[5,101,78],[53,92,81],[138,104,77],[210,92,83],[220,210,77],[219,278,76],
+      [214,292,61],[163,301,58],[74,302,62],[18,299,59],[2,291,58],[-3,224,65],[-4,147,64]];
+    const quiltD=contour(quilt);
+    const scotch = [[5,218,82],[86,215,82],[170,209,84],[221,209,80],[220,256,76],[204,272,70],[124,263,80],[28,270,79],[0,266,64],[-3,246,68]];
+    const pillow = (a,b,depth) => {
+      const m=(a+b)/2, base=[[a,24,81],[a+18,19,89],[b-10,18,90],[b,35,84],[b+5,56,83],
+        [b-1,77+depth,81],[m+12,81+depth,84],[a+4,80,80],[a-7,67,79],[a-6,40,83]];
+      const pip=base.map(([u,v,z])=>[u+(m-u)*.07,v+(53-v)*.08,z+1]);
+      return shape(contour(base.map(([u,v,z])=>[u+2,v+5,z-5])),shade(linen,.54),shade(linen,.46),1.2)+
+        shape(contour(base),use("pillow"),shade(linen,.68),.85)+
+        shape(contour(pip),"none",shade(linen,1.26),.75)+
+        curve([a+4,30,86],[m,23,94],[b-6,29,89],shade(linen,1.34),1.2)+
+        curve([a-2,53,83],[a+18,54,91],[a+11,68,87],shade(linen,.79),1.12)+
+        curve([b-2,68,85],[b-18,64,94],[b-36,69,92],shade(linen,.86),.9);
+    };
+    const shadow=contour([[-23,-9,0],[218,-14,0],[248,45,0],[256,189,0],[270,286,0],[230,319,0],
+      [161,316,0],[46,324,0],[-15,317,0],[-35,271,0]]);
+    const floorContact=footU=>shape(contour([[footU-12,280,0],[footU+27,289,0],[footU+30,307,0],[footU-10,312,0]]),"#15100d");
+    const folds=[
+      [[8,105,77],[63,166,84],[38,226,79]],
+      [[39,99,83],[114,151,89],[76,238,79]],
+      [[80,100,80],[135,147,89],[117,204,82]],
+      [[172,102,82],[138,155,94],[186,224,82]],
+      [[211,101,82],[188,175,85],[215,208,77]],
+      [[12,166,83],[84,174,84],[137,147,88]],
+    ];
+    return `<g id="v_${id}" data-furniture="bed">
+      <defs>
+        ${ramp(gd+"-wood",wood,[[0,.88],[.15,1.3],[.25,1.05],[.74,.91],[1,.54]],"89%","100%")}
+        ${ramp(gd+"-cloth",blanket,[[0,1.26],[.36,1.07],[.69,.89],[1,.65]],"75%","100%")}
+        ${ramp(gd+"-throw",throwColor,[[0,1.28],[.32,1.11],[.75,.93],[1,.68]],"24%","100%")}
+        ${ramp(gd+"-pillow",linen,[[0,1.27],[.36,1.18],[.68,1],[1,.71]],"40%","100%")}
+        ${ramp(gd+"-ticking",linen,[[0,.95],[.24,.83],[.77,.63],[1,.50]],"35%","100%")}
+        <clipPath id="${gd}-quilt"><path d="${quiltD}"/></clipPath>
+      </defs>
+      <g opacity=".64">${shape(shadow,"#1c1612")}</g>
+      <g opacity=".8">${floorContact(4)}${floorContact(202)}</g>
+      ${foot(13,17,63)}${foot(187,26,62)}
+      ${shape(contour([[-8,0,57],[-7,0,157],[0,0,165],[65,0,159],[99,0,170],[132,0,166],[192,0,160],[224,0,163],[228,0,57]]),use("wood"),shade(wood,.40),3)}
+      ${curve([-4,1,159],[101,1,151],[221,1,158],shade(wood,1.33),2.7)}
+      ${[9,76,145].map(u => shape(contour([[u,0,70],[u+58,0,70],[u+56,0,146],[u+3,0,146]]),shade(wood,.73),shade(wood,.48),2) +
+        edge([[u+4,0,72],[u+55,0,72],[u+55,0,141]],shade(wood,1.17),1.05)).join("")}
+      ${panel([[0,10,42],[0,296,42],[0,296,69],[0,10,69]],use("wood"))}
+      ${panel([[211,10,42],[211,296,42],[211,296,70],[211,10,70]],shade(wood,.55))}
+      ${shape(contour(pad.map(([u,v,z])=>[u,v+1,z-15])),shade(linen,.49),shade(linen,.39),1)}
+      ${shape(contour(pad),use("ticking"),shade(linen,.51),1.8)}
+      ${curve([7,29,75],[7,156,67],[8,277,68],shade(linen,1.21),1.4)}
+      ${detail?stitch(seam,shade(linen,1.07)):edge(seam,shade(linen,.85),.92)}
+      ${width>1.12?pillow(13,104,1)+pillow(114,204,-2):pillow(26,181,5)}
+      ${shape(quiltD,use("cloth"),shade(blanket,.47),1.8)}
+      <g clip-path="${use("quilt")}">
+        ${folds.slice(0,detail?6:3).map(([a,b,c])=>curve(a,b,c,shade(blanket,.57),3.8) +
+          curve(a.map((v,i)=>i===0?v-4:v),b.map((v,i)=>i===0?v-4:v),c.map((v,i)=>i===0?v-4:v),shade(blanket,1.24),1.3)).join("")}
+        ${high?Array.from({length:19},(_,i)=>curve([6,107+i*9,77],[114,99+i*9,78],[218,110+i*9,79],shade(blanket,i%2?.87:1.10),.72)).join(""):""}
+      </g>
+      ${curve([0,154,62],[3,259,55],[61,299,61],shade(blanket,.64),1.4)}
+      ${curve([83,299,60],[151,301,56],[213,289,62],shade(blanket,1.17),1.18)}
+      ${shape(contour(scotch),use("throw"),shade(throwColor,.57),1.2)}
+      ${curve([5,221,81],[117,215,86],[219,215,81],shade(throwColor,1.42),1.9)}
+      ${detail?stitch([[4,258,69],[33,264,78],[93,260,80],[148,260,80],[197,264,76],[216,254,72]],shade(throwColor,1.36)):""}
+      ${high?Array.from({length:18},(_,i)=>{const u=15+i*11,v=267+(i%4===0?-1:2),z=76+(i%4);
+        return curve([u,v,z],[u+2,v+5,z-4],[u+1,v+7,z-6],shade(throwColor,i%2?.58:1.18),.86);}).join(""):""}
+      ${foot(4,293,92)}${foot(202,293,92)}
+      ${shape(contour([[9,296,44],[216,296,43],[214,296,54],[215,296,82],[199,296,87],[90,296,85],[11,296,88]]),use("wood"),shade(wood,.47),2)}
+      ${curve([10,297,85],[111,296,90],[215,297,83],shade(wood,1.46),2.3)}
+      ${detail?Array.from({length:5},(_,i)=>curve([29,297,59+i*3],[108-i*4,297,49+i*4],[189,297,58+i*2],shade(wood,.66+i*.08),.9)).join(""):""}
+      ${[22,195].map(u=>`<circle cx="${p(u,297,66)[0]}" cy="${p(u,297,66)[1]}" r="${1.7*scale}" fill="${shade(wood,1.41)}" stroke="${shade(wood,.46)}"/>`).join("")}
+    </g>`;
+  }
+
+  function chair(id, x, y, { wood = "#67452c", fabric = "#766a46" } = {}) {
+    const gd = id+"-furniture";
+    const f = key => `url(#${gd}-${key})`;
+    const detail=Settings.get("quality")!=="low";
+    const leg=(x,y,lx,ly,color)=>`<path d="M${x} ${y}L${lx} ${ly}q2 4 7 0l${x-lx+4} ${y-ly}Z" fill="${color}" stroke="#241913" stroke-width="2"/>`;
+    return `<g id="v_${id}" transform="translate(${x} ${y})" data-furniture="chair">
+      <defs>${ramp(gd+"-frame",wood,[[0,.58],[.29,1.36],[.57,.94],[1,.49]],"100%","25%")}${ramp(gd+"-pile",fabric,[[0,1.33],[.4,1.09],[.72,.75],[1,.62]],"81%","100%")}</defs>
+      <path d="M-46-1q19-9 77-6 37 1 32 8-22 9-74 11-41-2-35-13Z" fill="#1f1814" opacity=".71"/>
+      ${leg(-32,-104,-37,-12,shade(wood,.64))}${leg(19,-99,28,-8,shade(wood,.61))}
+      <path d="M-34-80l57 4m-56 21 57 5" fill="none" stroke="#302319" stroke-width="5"/>
+      <path d="M-39-115q5-29 2-51 3-8 9-3l4 54zm62 1q-9-31-10-54l9-1 11 55Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
+      <path d="M-35-169q23-17 52-9l7 9-52 13Z" fill="${f("frame")}" stroke="#2a1e17" stroke-width="2"/>
+      <path d="M-26-155q19-5 42-8l4 30-49 9Z" fill="${f("pile")}" stroke="#392b1f" stroke-width="3"/>
+      <path d="M-24-152q21-5 38-7l3 24-44 8Z" fill="none" stroke="#a39470" stroke-width="1.3"/>
+      ${leg(-23,-87,-27,0,f("frame"))}${leg(35,-83,45,3,f("frame"))}
+      <path d="M-25-88q26 4 61 5l12-16-68-5-18 13Z" fill="${f("frame")}" stroke="#2c2118" stroke-width="3"/>
+      <path d="M-34-102q3-11 14-10 30 3 53-4 12 2 15 14l-9 9q-37 8-67 1-9-2-6-10Z" fill="${f("pile")}" stroke="#342a1d" stroke-width="2"/>
+      <path d="M-31-101q27 12 71 2m-62-12q17 6 29 5 13-2 23-5" fill="none" stroke="#aea17f" opacity=".75" stroke-width="1.35"/>
+      ${detail?`<path d="M-28-98q25 9 65 0m-61-52q18-5 34-7" fill="none" stroke="#c2a881" stroke-width=".85" stroke-dasharray="1.8 2"/>
+        <path d="M-31-172q27-12 44-5m-38 86q12 2 35 2m33 77-2-27" fill="none" stroke="#a6825a" opacity=".66"/>
+        <circle cx="-9" cy="-145" r="1.8" fill="#453726"/><circle cx="6" cy="-149" r="1.8" fill="#453726"/>`:""}
     </g>`;
   }
 
@@ -151,5 +230,5 @@ const RoomArt = (() => {
   function consume(id) { return motion.delete(id) && !Settings.get("reducedMotion"); }
   function clearMotion() { motion.clear(); }
 
-  return { doorRatio, layout, aperture, door, doorHit, doorCaption, frontFace, hinge, bed, garden, trigger, consume, clearMotion };
+  return { doorRatio, layout, aperture, door, doorHit, doorCaption, frontFace, hinge, bed, chair, garden, trigger, consume, clearMotion };
 })();

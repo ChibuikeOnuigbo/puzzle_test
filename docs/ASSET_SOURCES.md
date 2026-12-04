@@ -37,3 +37,9 @@ Net gives live feedback on a connected network. Black Box checks an answer again
 The file data/puzzle-library.jsonl contains 1,176 original generated variants across contradiction, clocks, ordering, substitution, rotated CCTV frames, parity lamps and paired weights. Each line has an ID, title, category, setup, clue, solution, hint and structured parameters. The generator keeps cases with exactly one solution under its checker and distinct clue text. The library is an authoring source for the campaign. The live rooms use their own staged puzzles. [Puzzle library](../data/puzzle-library.jsonl)
 
 Run npm run puzzles:check to verify the committed file. Run npm run puzzles:generate to regenerate it from the fixed seed. To regenerate the vector garden, run node scripts/gen/guestgarden.js.
+
+### Bedroom beds and the Back Landing chair
+
+Original vector geometry in `js/room-art.js` replaces the three bedroom beds and the Back Landing chair. Pillow contours, compressed seams, pile highlights, foot placement, woodgrain, and contact shadows are drawn in the existing room projection. High quality adds quilt rows and fringes; low keeps the shape, material lighting and interaction targets. No downloaded image, tracing, or reproduced prop ships.
+
+For visual reference, reviewed the 9 publisher screenshots in [FM Studio’s Forgotten Hill First Steps Steam gallery](https://store.steampowered.com/app/1425130/Forgotten_Hill_First_Steps/) and 8 in its [Forgotten Hill Disillusion gallery](https://store.steampowered.com/app/1133930/Forgotten_Hill_Disillusion/). In gallery order, First Steps screenshots 7–8 contrast soft bedding with distinct hard joints and clean wall geometry; Disillusion 1 and 8 use readable chair silhouettes, warm highlights and scuffed rather than uniformly lit wood. These are art-direction observations, not imported art or a gameplay watch.
