@@ -1,0 +1,9 @@
+.wash-board .work-illustration,.wash-cradle-art {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.wash-board .work-illustration svg,.wash-cradle-art svg { max-height:200px; }
+@media(max-width:440px) {
+  .wash-board .work-illustration svg,.wash-cradle-art svg { max-height:160px; }
+}

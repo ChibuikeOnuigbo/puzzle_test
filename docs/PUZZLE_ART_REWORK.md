@@ -41,3 +41,13 @@ requests. Real focusable buttons share the paper and lever's hit areas.
 The existing receipt condition, ordinary key-to-door action in the current
 campaign, and old-save entry paths are unchanged. Verify with
 `node scripts/qa/porch-retainer.js` against the game.
+
+### Washhouse Carrier
+The wall catch and the carrier now share pitted brass; the pressed receipt
+has a real clipped corner, wet folds, and its original changing seal marks.
+An inset carrier sits on the wash bench. The fitted receipt appears in this
+room view; a wrong feed drops a felt shutter over the actual tray, while a
+filed original leaves the tray empty with its copper arm pulled back. The
+existing Cold Pantry reset, clue rules, access paths and save flags are
+unchanged. The art uses original two-tier SVG material passes without
+external textures or clicks on decorative scenery.

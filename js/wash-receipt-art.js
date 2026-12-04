@@ -59,6 +59,8 @@ const WashReceiptArt=(()=>{
   }
   function wash(hs){
     const jam=!!WashReceipt.get("jam"), wet=!WashReceipt.get("paper");
+    const state=jam?"jammed":WashReceipt.get("filed")?"filed":WashReceipt.get("fit")?"seated":"empty";
+    const view=WashReceipt.get("view")||{};
     const spots=[spot("pantry",51,149,164,334,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
     if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
@@ -74,12 +76,7 @@ const WashReceiptArt=(()=>{
       ${wet?`<g id="${id("paper")}"><path d="M891 219h200v118H891Z" fill="#40353d" stroke="#7e6b65" stroke-width="6"/>
         <path d="m910 232 146 12 23 79-163-5-13-31Z" fill="#bba384" stroke="#6a4b4b" stroke-width="5"/>
         <path d="M927 257l100 12m-98 12 110 12m-92 4 88 10" stroke="#896962" stroke-width="5" fill="none"/></g>`:""}
-      <g id="${id("carrier")}"><path d="M406 397l76-48h233l144 82-50 85-347 8-67-58Z" fill="#5c514e" stroke="#3e383a" stroke-width="8"/>
-        <path d="M461 428l49-42h174l96 52-34 39-246 12Z" fill="#b5a07f" stroke="#786257" stroke-width="6"/>
-        <path d="M490 428l42-31h145l61 37-21 29-185 11Z" fill="#534544"/>
-        <path d="m541 448 45-11 10 22 49-11 21 19" stroke="#ac8c79" stroke-width="5" fill="none"/>
-        <path d="M801 449l39-32m-23 18 17 28" stroke="#b18b73" stroke-width="10" stroke-linecap="round"/></g>
-      ${jam?'<path d="M406 442l366-22 50 53-343 38Z" fill="#663b42" opacity=".86"/><path d="M430 449l359-19m-348 33 352-13m-331 32 350-13" stroke="#a37264" stroke-width="5"/>':""}`,spots);
+      <g id="${id("carrier")}">${WashStockFixtures.mounted(state,WashReceipt.edition(),view)}</g>`,spots);
   }
   const entryArt=()=>!WashReceipt.pending()?"":portal("entry",807,111,140,226)+
     '<path d="M905 337v31l-44 14" stroke="#987459" stroke-width="5" fill="none"/>';

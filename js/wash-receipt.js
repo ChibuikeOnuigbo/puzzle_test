@@ -70,13 +70,9 @@ const WashReceipt=(()=>{
   function readCradle(){
     if(!active()||!inRoom(wash))return;
     set("cradle");
-    const ed=edition(), pos=[[60,37],[184,37],[184,110],[60,110]], [x,y]=pos[ed.dock];
+    const ed=edition();
     panel("THE DRAIN CRADLE",`<p>Seat the clipped corner at the catch. Start there and follow the drain arrow: ${ed.reverse?"counterclockwise":"clockwise"}.</p>
-      <div class="work-illustration"><svg role="img" aria-label="Catch: ${corners[ed.dock]}" viewBox="0 0 244 145" data-stock-cradle="${ed.dock}" data-stock-reverse="${Number(ed.reverse)}">
-       <path d="M14 13h216v119H14Z" fill="#ad9675" stroke="#625445" stroke-width="6"/>
-       ${pos.map(([a,b])=>`<rect x="${a-10}" y="${b-10}" width="20" height="20" fill="#625447"/>`).join("")}
-       <path d="M${x-9} ${y-8}l18 17h-18Z" fill="#dbc093"/>
-       <path d="${ed.reverse?"M149 74a27 27 0 1 0-9 19m3-14-3 15 15-2":"M95 74a27 27 0 1 1 9 19m-3-14 3 15-15-2"}" stroke="#4d3b33" stroke-width="4" fill="none"/></svg></div>
+      <div class="work-illustration wash-cradle-art">${WashStockFixtures.cradle(ed.dock,ed.reverse,"Catch: "+corners[ed.dock])}</div>
        <details><summary>Read the fixture</summary><p>Catch: ${corners[ed.dock]}.</p></details>`);
   }
   function readInstruction(){
@@ -113,11 +109,9 @@ const WashReceipt=(()=>{
       <button type="button" class="btn small primary" data-stock-test>Feed the original</button><p role="status"></p>`;
     const art=content.querySelector("[data-stock-art]"), status=content.querySelector("[role=status]");
     const paint=()=>{
-      const plate=display(ed,state.back,state.rotate), pos=[[64,37],[179,37],[179,107],[64,107]],[x,y]=pos[plate.clip];
-      art.innerHTML=`<svg role="img" aria-label="${state.back?"Pressed back":"Ink face"}. Clip ${corners[plate.clip]}." viewBox="0 0 244 144" data-stock-clip="${plate.clip}" data-stock-mounted="${plate.place.join("")}" data-stock-back="${Number(state.back)}">
-        <path d="M10 9h224v126H10Z" fill="#aa906f" stroke="#695744" stroke-width="5"/>
-        ${pos.map(([a,b],i)=>`<rect x="${a-23}" y="${b-19}" width="46" height="38" rx="2" fill="${state.back?"#393339":"#533f42"}"/>${glyph(plate.place[i],a,b)}`).join("")}
-        <path d="M${x-23} ${y-19}l17 0-17 14Z" fill="#ddbd82"/><path d="M${pos[ed.dock][0]-28} ${pos[ed.dock][1]-23}h12v5h-12Z" fill="#252229"/></svg>`;
+      const plate=display(ed,state.back,state.rotate);
+      art.innerHTML=WashStockFixtures.inspection(plate,state.back,ed.dock,
+        `${state.back?"Pressed back":"Ink face"}. Clip ${corners[plate.clip]}.`);
       content.querySelector("[data-stock-read]").textContent=`${state.back?"Pressed back":"Ink face"}; clip ${corners[plate.clip]}. ${plate.place.map((seal,i)=>corners[i]+": "+labels[seal]).join("; ")}.`;
       content.querySelector("[data-stock-flip]").setAttribute("aria-pressed",String(state.back));
       content.querySelector("[data-stock-pick]").textContent=pick.map(i=>labels[i]).join(" → ");
