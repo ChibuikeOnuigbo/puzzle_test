@@ -1248,3 +1248,9 @@ body.reduced #scene-holder.arrival > svg { animation: none; }
 .campaign-wing-shell iframe { display:block; flex:1; width:100%; min-height:0; border:0; background:#111411; }
 body:has(.campaign-wing-panel) #cursor { display:none; }
 body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !important; }
+
+/* Close inspections use the same accessible captions as the outdoor fixtures. */
+.lantern-cut-mark{display:block;width:min(150px,100%);height:auto;margin:0 auto 4px;border-radius:5px}
+.lantern-cut-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:center}
+.lantern-cut-plates h3{min-height:2.5em;margin:0 0 5px;line-height:1.25;overflow-wrap:anywhere}
+.lantern-cut-plates p{font-size:.88em;line-height:1.35}

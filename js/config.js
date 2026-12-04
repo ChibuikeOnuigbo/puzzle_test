@@ -11,13 +11,16 @@ const GAME_CONFIG = {
   hintCooldown: 0,
 };
 
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Transfer Book", "The Cut Frames", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
   porch:    { ripple: "#8ea4b8", name: "The Porch" },
+  lanterncut: { ripple: "#b29974", name: "The Lantern Cut" },
+  waitingroom: { ripple: "#c2976a", name: "The Waiting Room" },
+  tramsteps: { ripple: "#a0a58a", name: "The Tram Steps" },
   hallway:  { ripple: "#c9a35f", name: "The Hallway" },
   diningroom: { ripple: "#b8a888", name: "The Dining Room" },
   kitchen:  { ripple: "#b8c98f", name: "The Kitchen" },
@@ -187,7 +190,10 @@ const HINTS = {
    See docs/ROOM_GRAPH.md for the drawn map.
 ===================================================================== */
 const HOUSE_GRAPH = {
-  porch:     ["hallway", "sluice"],
+  porch:     ["hallway", "sluice", "lanterncut"],
+  lanterncut: ["porch", "waitingroom", "tramsteps"],
+  waitingroom: ["lanterncut"],
+  tramsteps: ["lanterncut"],
   hallway:   ["porch", "kitchen", "landing", "basement", "dispatchcage"],
   kitchen:   ["hallway", "diningroom"],
   diningroom: ["kitchen", "servicepassage"],

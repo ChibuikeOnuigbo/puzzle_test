@@ -142,6 +142,9 @@ const Annex = (() => {
   const actions = {
     dispatchcage: DispatchCage.actions,
     sluice: SluiceEscape.actions,
+    lanterncut: LanternCut.streetActions,
+    waitingroom: LanternCut.waitingActions,
+    tramsteps: LanternCut.tramActions,
     nightroster: NightRoster.actions,
     handoff: SurveyHandoff.actions,
     streetindex: StreetIndex.actions,
@@ -281,6 +284,9 @@ const Annex = (() => {
   const rooms = {
     dispatchcage: DispatchCage.scene,
     sluice: SluiceEscape.scene,
+    lanterncut: LanternCutArt.street,
+    waitingroom: LanternCutArt.waitingRoom,
+    tramsteps: LanternCutArt.tramSteps,
     nightroster: NightRoster.scene,
     handoff: SurveyHandoff.scene,
     streetindex: StreetIndex.scene,
@@ -443,19 +449,21 @@ const Annex = (() => {
   };
 
   function floorPlan() {
+    const current = State.get().room;
+    const canMapTramSteps = LanternCut.complete() || current === "tramsteps";
     const floors = {
       Outside: ["porch"],
       "Ground floor": ["hallway", "kitchen", "diningroom", "servicepassage"],
       Upstairs: ["landing", "gallery", "study", "childroom", "frontbedroom", "westbedroom", "linenroom", "conservatory", "bathroom", "attic"],
       Basement: ["basement", "projection", "vault", "memory"],
     };
+    if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
-    const current = State.get().room;
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
     const blocked = {
       childroom: State.flag("roomDeleted_child") && "door missing",
@@ -472,6 +480,8 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
+          if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "nightroster") return NightRoster.available();
