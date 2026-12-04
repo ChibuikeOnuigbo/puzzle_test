@@ -102,3 +102,8 @@ warnings, captions, or keyboard and touch controls to make the screen quieter.
 ### Art first in puzzle close-ups
 
 Show the clue and feedback on the object: relief, slots, shadows, arrows, loaded parts, broken catches, and stamped shapes. Don't repeat a puzzle title, a name, or a paragraph beside a fixture that already tells the player what it does. Keep concise, useful actions; put expanded directions and clue descriptions in collapsed Help or the notes. It must still be possible to understand and solve the puzzle with color-blind settings, muted sound, keyboard, touch, and assistive technology. Don't hide genuinely actionable warnings, consequences or labels without giving players an equivalent signal. Inspect a real 360px run before shipping.
+
+An art-first close-up still gets one short visible nudge when the controls
+or the next step are not self-evident. Let it follow the current puzzle stage.
+Don't name the puzzle again or give away the answer; keep full directions
+and accessible descriptions in Help. Never make Help the only way to spot a jam.

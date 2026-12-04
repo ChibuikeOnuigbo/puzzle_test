@@ -144,7 +144,7 @@ const NightRoster = (() => {
     const panel=document.createElement("div");
     panel.className="survey-workbench roster-work";
     panel.dataset.rosterWork="";
-    panel.innerHTML='<div data-roster-view></div><p role="status" class="recorder-feedback"></p>';
+    panel.innerHTML='<p class="puzzle-glance"></p><div data-roster-view></div><p role="status" class="recorder-feedback"></p>';
     const view=panel.querySelector("[data-roster-view]"),status=panel.querySelector("[role=status]");
     let overlay=false;
     const button=(id,text,glyph="")=>`<button type="button" class="btn small ${glyph?"puzzle-glyph-control":""}" aria-label="${text}" title="${text}" data-roster-act="${id}">${glyph||text}</button>`;
@@ -155,6 +155,8 @@ const NightRoster = (() => {
       <path d="${cut}" fill="#584332" stroke="#49382d" stroke-width="3"/><path d="M108 35h42m-31 13h23" stroke="#77624c" stroke-width="3"/>
     </svg>`;
     function draw(){
+      panel.querySelector(".puzzle-glance").textContent = !get("assembled") ? "Check which edge can pass the pins." :
+        trouble()===3 ? "Lift the pins to free the card." : !get("mural") ? "Look for the mural before punching." : "The mural and card face opposite ways.";
       if(!get("assembled")){
         view.innerHTML=`${mountingCard}<label>Free edge <select name="roster-edge"><option value="">Choose</option><option value="left">Left</option><option value="right">Right</option></select></label> ${button("fit","Mount the card")}`;
         return;

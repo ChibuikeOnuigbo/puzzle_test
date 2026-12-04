@@ -27,3 +27,9 @@
 .puzzle-fault-marks span[data-puzzle-fault="1"] { background: #d98d72; outline: 1px solid #efaa8c; }
 .quiet-puzzle .roster-controls .puzzle-glyph-control:focus-visible,
 .quiet-puzzle .puzzle-control-row .puzzle-glyph-control:focus-visible { outline: 2px solid #f6c286; outline-offset: 2px; }
+/* One next-step nudge without repeating the dialog name or the full clue. */
+.quiet-puzzle .puzzle-glance {
+  margin: 0 0 .5rem; font-size: .875rem; line-height: 1.4;
+  color: #e4ccb0; overflow-wrap: anywhere;
+}
+.quiet-puzzle .puzzle-glance[hidden] { display: none; }

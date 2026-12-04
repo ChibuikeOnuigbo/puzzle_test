@@ -140,7 +140,7 @@ const SurveyHandoff = (() => {
     const panel=document.createElement("div");
     panel.className="survey-workbench";
     panel.dataset.handoffWork="";
-    panel.innerHTML='<div data-handoff-view></div><p class="work-response" role="status"></p>';
+    panel.innerHTML='<p class="puzzle-glance"></p><div data-handoff-view></div><p class="work-response" role="status"></p>';
     const view=panel.querySelector("[data-handoff-view]"), status=panel.querySelector("[role=status]");
     const {copies,correct}=spec();
     let slot=-1, front=false;
@@ -155,6 +155,8 @@ const SurveyHandoff = (() => {
       <path d="M136 13v15m-6-5 6 5 6-5" stroke="#d2a775" stroke-width="2.5" fill="none"/>
     </svg>`;
     function draw() {
+      panel.querySelector(".puzzle-glance").textContent = !get("fit") ? "Which side of the tape will leave a mark?" :
+        !get("read") ? "Find the original rubbing by the press." : "Compare the crease and pin on the same face.";
       if(!get("fit")) {
         view.innerHTML=`${tapeArt}<label>Face to paper <select name="tape-face"><option value="">Choose</option><option value="felt">Felt</option><option value="wax">Wax</option></select></label> ${btn("fit","Mount the transfer tape")}`;
         return;

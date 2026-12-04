@@ -148,7 +148,7 @@ const OfficeGallery = (() => {
     function redraw(focus) {
       const sight=read(s);
       const wasHelp=body.querySelector("details")?.open;
-      body.innerHTML=`<svg viewBox="0 0 420 160" role="img" aria-label="Three sockets and a felt return at ${symbols[sight.target]}.">
+      body.innerHTML=`<p class="puzzle-glance">${s.tool?"Watch what the real lamp leaves in shadow.":"Look for two pieces that fit under the lamp."}</p><svg viewBox="0 0 420 160" role="img" aria-label="Three sockets and a felt return at ${symbols[sight.target]}.">
         <path d="M14 104 72 68h278l56 36v35H14Z" fill="#4d3e37" stroke="#262125" stroke-width="6"/>
         <path d="M31 113h358" stroke="#8c6c57" stroke-width="4"/>
         <path d="M174 74V29h69v45Z" fill="#615048" stroke="#262125" stroke-width="4"/>

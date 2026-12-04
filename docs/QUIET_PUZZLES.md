@@ -11,3 +11,8 @@ This pass changes how existing puzzles communicate, not their answers, inventory
 | Transfer Landing | The spring and wax tape, three stamped tray positions, lighter ink face vs recessed back, and the pressed crease and pin. | Compare the original drawing on demand, then expand its description for the orientation rule and exact mark positions. |
 
 The quiet dialog style is opt-in. It does not make unrelated tooltips, danger warnings, story notes or useful action labels disappear. Normal keys, Standard Visit and legacy saves are not changed. Inline glyphs are original and never require a network font.
+
+Each active fixture keeps a short visible nudge. Where a mechanism changes
+state, the nudge follows the new stage rather than showing several lines of
+instructions. It directs attention to the evidence without supplying the
+solution. The Watch Gallery service light uses the same approach.

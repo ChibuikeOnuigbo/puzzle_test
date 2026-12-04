@@ -98,7 +98,7 @@ const WashReceipt=(()=>{
     const ed=edition(), old=get("view"), state=old&&Number.isInteger(old.rotate)?{back:!!old.back,rotate:wrapping(old.rotate)}:{back:false,rotate:0};
     let pick=[];
     const content=document.createElement("div");content.className="wash-board";
-    content.innerHTML=`<div data-stock-art class="work-illustration"></div>
+    content.innerHTML=`<p class="puzzle-glance">Use the catch and drain to orient the receipt.</p><div data-stock-art class="work-illustration"></div>
       <div class="work-options"><button type="button" class="btn small" data-stock-flip aria-pressed="false">Turn over</button>
         <button type="button" class="btn small" data-stock-rotate>Turn a quarter</button></div>
       <details><summary>Read the mounted receipt</summary><p data-stock-read></p></details>

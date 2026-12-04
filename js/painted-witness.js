@@ -68,12 +68,15 @@ const PaintedWitness = (() => {
     const panel = document.createElement("div");
     panel.className = "survey-workbench paint-board";
     panel.dataset.paintedWitness = "";
-    panel.innerHTML = '<div data-paint-body></div><p class="recorder-feedback" role="status"></p>';
+    panel.innerHTML = '<p class="puzzle-glance"></p><div data-paint-body></div><p class="recorder-feedback" role="status"></p>';
     const view=panel.querySelector("[data-paint-body]"), status=panel.querySelector("[role=status]");
     let rake=false, turn=(turnGoal()+2)%4, choices=[];
     const button = (id,text) => `<button type="button" class="btn small" data-paint-act="${id}">${text}</button>`;
     const title = "THE PAINTED WITNESS";
     function draw() {
+      panel.querySelector(".puzzle-glance").textContent = spent() === 3
+        ? "Clear the lens before looking again."
+        : read("erased") ? "Line up the groove before reading the cube." : "Notice where the light falls on the floor.";
       if (spent() === 3) {
         view.innerHTML = "<p>Lamp clouded.</p>"+button("rinse","Wipe the lens with the dry edge");
       } else if (!read("erased")) {

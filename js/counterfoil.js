@@ -106,7 +106,7 @@ const Counterfoil = (() => {
     body.className = "counterfoil";
     const button = (op, title, attrs = "", show = false) => `<button type="button" class="btn small ${show ? "" : "puzzle-glyph-control"}" data-cf="${op}" aria-label="${title}" title="${title}" ${attrs}>${show ? title : icon(op)}</button>`;
     const disabled = condition => condition ? "disabled" : "";
-    body.innerHTML = `<div class="counterfoil-image"></div>
+    body.innerHTML = `<p class="puzzle-glance"></p><div class="counterfoil-image"></div>
       <div class="counterfoil-reference" aria-label="Reference marks">
         <span role="img" aria-label="Calibration card: only the center mark"><b>Test</b>${contacts([0,0,1,0,0])}</span>
         <span role="img" aria-label="8:16 tape: four inspection strikes and a separate spare"><b>8:16</b>${contacts([1,1,1,1,0])}</span>
@@ -129,6 +129,10 @@ const Counterfoil = (() => {
         ${button("stop", s.parts & 2 ? "Depth stop lifted" : "Lift steel depth stop", disabled(s.parts & 2))}
         ${button("join", "Fit feeler and stop", disabled(s.parts !== 3))}</div>`;
       const jam = s.jaw !== "open";
+      const glance = body.querySelector(".puzzle-glance");
+      glance.hidden = filed();
+      glance.textContent = jam ? "Free the handle before testing again." : !s.armed ? "The empty slots take two different parts." :
+        !s.tested[0] ? "Test the stop on the spare card first." : "Compare pressure marks, not ink.";
       body.querySelector(".counterfoil-reference").hidden = filed();
       body.querySelector(".counterfoil-proof-note").textContent = filed() ? proofText : "";
       controls.innerHTML = filed() ? "" : `

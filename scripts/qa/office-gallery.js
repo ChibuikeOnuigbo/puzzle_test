@@ -42,11 +42,16 @@ async function run(browser,code,mode) {
     await go("office-gallery","officegallery");
     await shot("entry");
     assert.equal(await page.locator('#scene-holder [data-hs^="gallery-lane"]').count(),0);
-    await hit("gallery-visor"); await act("part0"); await close();
+    await hit("gallery-visor");
+    assert.equal(await board.locator(".puzzle-glance").count(),1);
+    assert.equal(await board.locator(".puzzle-glance").isVisible(),true);
+    assert.equal(await board.locator(".puzzle-glance").textContent(),"Look for two pieces that fit under the lamp.");
+    await act("part0"); await close();
     assert.equal((await goal()).parts,1);
     await reload();await hit("gallery-visor");
     await act("part1");await act("join");
     assert.equal((await goal()).tool,true);
+    assert.equal(await board.locator(".puzzle-glance").textContent(),"Watch what the real lamp leaves in shadow.");
     const expected=Number(await board.locator("[data-gallery-return]").getAttribute("data-gallery-return"));
     assert.equal(await board.locator("details").getAttribute("open"),null);
     await act(String((expected+1)%3));await act("test");
