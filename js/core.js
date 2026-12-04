@@ -362,7 +362,6 @@ const State = (() => {
       st.notes.push({ t: Date.now(), note, room: st.room });
       save();
       EVENTS.emit("checkpoint", note);
-      try { toast("Checkpoint · " + note); } catch (e) {}
       if (typeof Game !== "undefined" && Game.refreshHUD) Game.refreshHUD();
     },
     respawnCheckpoint() {
@@ -614,9 +613,10 @@ const Dialogue = (() => {
   function refreshKeycap() {
     const k = keycap();
     if (!k) return;
-    const key = (typeof Controls !== "undefined" ? Controls.get("skip") : "Enter");
-    k.textContent = (typeof Controls !== "undefined" ? Controls.label(key) : "Enter");
-    k.setAttribute("aria-label", "Next line (" + Controls.label(key) + ")");
+    const key = typeof Controls !== "undefined" ? Controls.get("skip") : "Enter";
+    const label = typeof Controls !== "undefined" ? Controls.label(key) : key;
+    k.title = "Next line (" + label + ")";
+    k.setAttribute("aria-keyshortcuts", key === " " ? "Space" : key);
   }
 
   function say(lines) {
@@ -684,7 +684,7 @@ const Dialogue = (() => {
   function initEvents() {
     box().addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      if (e.target === keycap() || Popups.count() || (e.target === txt() && txt().scrollHeight > txt().clientHeight)) return;
+      if (keycap().contains(e.target) || Popups.count() || (e.target === txt() && txt().scrollHeight > txt().clientHeight)) return;
       skipOrAdvance(false);
     });
     const k = keycap();
@@ -695,7 +695,7 @@ const Dialogue = (() => {
     }
     // A tap can end a scroll fling without generating a click.
     k?.addEventListener("pointerup", event => {
-      if (event.pointerType === "touch" && event.isPrimary && document.elementFromPoint(event.clientX, event.clientY) === k) {
+      if (event.pointerType === "touch" && event.isPrimary && k.contains(document.elementFromPoint(event.clientX, event.clientY))) {
         advanceFromButton();
       }
     });
@@ -781,25 +781,26 @@ const Stage = (() => {
 
 /* ---------------- Small helpers ---------------- */
 function $(sel) { return document.querySelector(sel); }
-function toast(msg) {
-  const t = document.createElement("div");
-  t.className = "secret-toast"; t.textContent = msg;
-  $("#stage").appendChild(t);
-  setTimeout(() => t.remove(), 3100);
-}
-/* an unrecorded mini-mission: a transient nudge to help the player along.
-   Never written to objectives or notes, never saved. */
-function mission(text) {
-  const t = document.createElement("div");
-  t.className = "mission-toast";
-  const tag = document.createElement("span");
-  tag.className = "mission-tag"; tag.textContent = "a small task";
-  const msg = document.createElement("span");
-  msg.textContent = text;
-  t.appendChild(tag); t.appendChild(msg);
-  $("#stage").appendChild(t);
-  setTimeout(() => t.remove(), 4600);
-}
+// One room notice at a time. Optional ambient captions cannot replace action feedback.
+const RoomFeedback = (() => {
+  const line = () => $("#room-feedback");
+  let timer = null, activeAction = false;
+  function clear() {
+    clearTimeout(timer);
+    timer = null;
+    activeAction = false;
+    line().textContent = "";
+  }
+  function show(text, ambient = false) {
+    if (ambient && (activeAction || !$("#dialogue").classList.contains("hidden"))) return;
+    clearTimeout(timer);
+    activeAction = !ambient;
+    line().textContent = text;
+    timer = setTimeout(clear, 3100);
+  }
+  return { show, clear };
+})();
+function toast(msg) { RoomFeedback.show(msg); }
 let fadeTimer, fadeRelease;
 function cancelFade() {
   clearTimeout(fadeTimer);

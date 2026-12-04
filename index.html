@@ -62,7 +62,8 @@
     </div>
 
     <!-- dialogue -->
-    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><button type="button" id="dialogue-key" class="dialogue-keycap" title="Next line">Enter</button></div>
+    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><button type="button" id="dialogue-key" class="dialogue-keycap" aria-label="Next line" title="Next line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div id="room-feedback" aria-live="polite" aria-atomic="true"></div>
 
     <div id="fader"></div>
   </div>
@@ -83,7 +84,6 @@
         </svg>
       </div>
       <h1>HOUSE&nbsp;17</h1>
-      <p class="tagline">Empty for eleven years. Not idle.</p>
       <div class="menu-buttons">
         <button class="btn primary" id="btn-full-survey">Full Survey</button>
         <button class="btn" id="btn-new">Standard Visit</button>

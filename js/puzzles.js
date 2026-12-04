@@ -352,36 +352,6 @@ const Puzzles = (() => {
 })();
 
 /* =====================================================================
-   MINI-MISSIONS: unrecorded, unimportant nudges that only exist to help.
-   They are never written to objectives or notes and never saved; the
-   in-memory "shown" set means each fires at most once per session.
-===================================================================== */
-const MiniMissions = (() => {
-  const shown = {};
-  function hint(text) {
-    if (typeof mission === "function") mission(text);
-  }
-  function onRoom(room) {
-    if (room !== "hallway") return;
-    const lampOn = State.flag("hallLampOn") === true;
-    if (!lampOn && !shown.lamp) {
-      shown.lamp = true;
-      hint("Turn on the hallway light. It is too dark to trust, and this house keeps its doors in the dark.");
-    } else if (lampOn && !shown.clock) {
-      shown.clock = true;
-      hint("Check the grandfather clock. It has been keeping a time, and I should know what time that is.");
-    }
-  }
-  function lampOn() {
-    if (!shown.clock) {
-      shown.clock = true;
-      hint("Check the grandfather clock. It has been keeping a time, and I should know what time that is.");
-    }
-  }
-  return { onRoom, lampOn };
-})();
-
-/* =====================================================================
    HOUSE TRICKS: the house acts on rooms as the player enters them.
    Small tamperings escalate in count (one, three, four... seventeen),
    a false copy of the kitchen can appear, and one room can be deleted
@@ -473,8 +443,6 @@ const HouseTricks = (() => {
 
   function onEnter(room) {
     if (ReturnDelivery.active()) return;
-    /* unrecorded nudges first: they never compete with the house's own lines */
-    MiniMissions.onRoom(room);
     /* the satchel is the house's pocket: paper stored in it gets eaten */
     if (State.bagList().includes("notePage") && !State.flag("pageEaten")) {
       const n = (State.flag("bagRooms") || 0) + 1;
@@ -820,10 +788,7 @@ const RoomActions = {
     mat() {
       if (ReturnDelivery.active()) { ReturnDelivery.openCard(); return; }
       const first = State.foundSecret("drawing");
-      if (first) {
-        AudioM.discover();
-        toast("Discovery · A survey slip");
-      }
+      if (first) AudioM.discover();
       if (Survey.work("route")) return;
       if (first) {
         Puzzles.paperPopup("UNDER THE DOORMAT", `
@@ -882,7 +847,6 @@ const RoomActions = {
       const n = State.bumpClick("gclock");
       if (n >= 2 && State.foundSecret("gclock")) {
         AudioM.discover();
-        toast("Discovery · An engraving");
         Puzzles.paperPopup("THE GRANDFATHER CLOCK", `
           <p>Stopped at <b>8:17</b>. But the pendulum is still swinging, patient as breathing.</p>
           <p>The hands do not move. The pendulum does. One of them is lying.</p>
@@ -955,24 +919,9 @@ const RoomActions = {
       }
     },
     hlamp() {
-      const on = State.flag("hallLampOn") === true; // default off
-      if (on) {
-        State.setFlag("hallLampOn", false);
-        AudioM.close();
-        Dialogue.say(Dialogue.pick("hlampOff", [
-          "Click. The hallway leans into shadow. I am not sure the dark here is empty.",
-          "Off. The house does not seem to mind. That bothers me more than it should.",
-        ]));
-      } else {
-        State.setFlag("hallLampOn", true);
-        AudioM.open();
-        MiniMissions.lampOn();
-        Dialogue.say(Dialogue.pick("hlampOn", [
-          "Click. Warm light again. Someone chose this bulb to be gentle.",
-          "The lamp comes back without a flicker. Steadiest thing in this house, including me.",
-          "Two flies drift up to the shade the moment it warms. This hallway is so clean it makes them look like intruders.",
-        ]));
-      }
+      const on = State.flag("hallLampOn") === true;
+      State.setFlag("hallLampOn", !on);
+      if (on) AudioM.close(); else AudioM.open();
       Rooms.render();
     },
   },
@@ -1228,11 +1177,7 @@ const RoomActions = {
     cup() {
       if (State.foundSecret("teacup")) {
         AudioM.discover();
-        toast("Discovery · The teacup");
-        Dialogue.say([
-          "The teacup is warm.",
-          "The house has been empty for eleven years, and this cup of tea is warm.",
-        ]);
+        Dialogue.say("Eleven years empty, and the tea is still warm.");
       } else {
         Dialogue.say(Dialogue.pick("cup2", [
           "Still warm. I keep touching it hoping it won't be.",
@@ -1579,16 +1524,11 @@ const RoomActions = {
     gramophone() {
       if (State.foundSecret("gramophone")) {
         AudioM.discover();
-        toast("Discovery · A song the house refuses to let end");
         Puzzles.paperPopup("THE GRAMOPHONE", `
           <p>A gramophone on a small table, its horn turned politely toward the ferns, as if the plants were the audience.</p>
           <p>The record on the turntable is still turning, very slowly. It has been turning for eleven years. The needle never reaches the last groove. Every time it gets close, the arm lifts, settles, and starts again.</p>
           <p style="font-style:italic;text-align:center;margin-top:8px">“Home on the Range.” A lullaby, played at half speed, so the words lean and stretch.</p>
           <p class="dim">The house keeps one song going the way it keeps one evening going. Neither is allowed to end.</p>`);
-        Dialogue.say([
-          "It is still playing. The same record, the same worn needle, and it will not let the song finish.",
-          "The house likes unfinished things. An evening, a song, a sentence. I am standing inside the proof of it.",
-        ]);
         State.addAware(2);
       } else {
         Dialogue.say(Dialogue.pick("gramo", [
@@ -1752,7 +1692,6 @@ const RoomActions = {
       State.addItem("torch");
       if (!State.hasItem("torch")) return;
       AudioM.pickup();
-      toast("Taken · Flashlight");
       Dialogue.say("The old cells still have a little charge. The switch is off.");
       Rooms.render();
     },
@@ -1762,7 +1701,7 @@ const RoomActions = {
       if (!State.hasItem("battery")) return;
       State.setFlag("flashlightSpareTaken");
       AudioM.pickup();
-      toast("Taken · Sealed spare batteries");
+      toast("Spare batteries");
       Rooms.render();
     },
     ahatch() {
@@ -1780,9 +1719,6 @@ const RoomActions = {
         "Up the ladder. The dark closes over me like water, and it does not part on its own.",
         Flashlight.reading().on ? "The beam picks out the trunk. It sits directly beneath the window." : "Light from the corridor still reaches the ladder.",
       ] : ["Up the ladder again. The dark has not moved."]);
-      if (!Flashlight.reading().on && Flashlight.reading().remaining > 0) {
-        try { mission("Equip the flashlight and press " + Controls.label(Controls.get("tool")) + " to switch it on."); } catch (e) {}
-      }
     },
     lwin() {
       State.addAware(2);
@@ -1894,7 +1830,7 @@ const RoomActions = {
         State.addItem("paper");
         AudioM.pickup();
         if (OfficeReport.impression()) {
-          toast("Picked up · Blank paper");
+          toast("Blank paper");
         } else {
           Dialogue.say("At the bottom of the drawing stack, one blank sheet. I can rewrite Entry 17 with this and the pen.");
         }
@@ -2026,7 +1962,6 @@ const RoomActions = {
       State.addItem("notePage");
       AudioM.pickup();
       Rooms.render();
-      toast(`Backpack found · ${Controls.label(Controls.get("inventory"))}`);
       Game.openLoosePage();
     },
     notebook() {
@@ -2085,20 +2020,13 @@ const RoomActions = {
       State.addItem("lens");
       AudioM.pickup();
       State.logEvent("item", "took the surveyor's lens");
-      toast("Taken · A surveyor's lens");
-      Dialogue.say([
-        "A surveyor's lens, brass and cool, left at the edge of the desk like someone set it down mid thought.",
-        "It is not for distance. It is for reading what the house writes on its own walls.",
-        "The little labels. The spare bedroom. The study. I can switch them on when I want them now. Or leave the walls honest.",
-        "The house will not mind either way. It would rather I looked at it, not at its handwriting.",
-      ]);
+      Dialogue.say("The lens reveals the house’s writing. Equip it and select Use to show or hide the labels.");
       Rooms.render();
       if (typeof Game !== "undefined") Game.refreshHUD();
     },
     oldphoto() {
       if (State.foundSecret("oldphoto")) {
         AudioM.discover();
-        toast("Discovery · The first inspection print");
         Puzzles.paperPopup("THE FIRST INSPECTION PRINT", `
           <p>A straight-on print of the empty porch. The number 17 sits clearly above the handle.</p>
           <p>The back is marked <b>NOV 14 · VACANT</b>, eleven years ago. Under the date: <em>Photograph the plate before the test run.</em></p>`);
@@ -2163,7 +2091,6 @@ const RoomActions = {
       if (ReturnDelivery.active()) { ReturnDelivery.streetFeed(); return; }
       if (State.foundSecret("cam05")) {
         AudioM.discover();
-        toast("Discovery · CAM 05");
         Puzzles.paperPopup("A FIFTH MONITOR", `
           <p>Unplugged, tilted face down on the floor. Its label: <b>CAM 05: STREET</b>.</p>
           <p>There is no fifth camera anywhere in this house pointing at the street.</p>

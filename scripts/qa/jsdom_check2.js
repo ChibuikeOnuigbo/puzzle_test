@@ -28,9 +28,9 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   const fail = []; const check = (n,c) => { console.log((c?"PASS":"FAIL")+"  "+n); if(!c) fail.push(n); };
   const q = sel => ev(`document.querySelector('${sel}') !== null`);
 
-  // --- dialogue: no "press enter" text, big key present, Enter skips ---
+  // --- dialogue: no "press enter" text, next arrow present, Enter skips ---
   check("no 'press Enter' hint", ev(`document.getElementById('dialogue').textContent.includes('press')`) === false);
-  check("big key present", q("#dialogue-key"));
+  check("next arrow present", q("#dialogue-key"));
   ev("Settings.set('reducedMotion', true)");
   ev("Game.newGame()"); await wait(120);
   // --- generated forest on the porch ---
@@ -51,16 +51,13 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("window.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
   check("Enter closes on last line", ev("document.getElementById('dialogue').classList.contains('hidden')"));
 
-  // --- unrecorded mini-missions: transient, never saved ---
-  check("mission helper defined", ev("typeof mission === 'function'"));
-  ev("MiniMissions.onRoom('hallway')"); await wait(20);
-  check("hallway mini-mission: turn on the light", ev("document.querySelectorAll('.mission-toast').length === 1"));
-  ev("document.querySelectorAll('.mission-toast').forEach(t => t.remove())");
-  ev("MiniMissions.lampOn()"); await wait(20);
-  check("hallway mini-mission: check the clock", ev("document.querySelectorAll('.mission-toast').length === 1"));
-  ev("document.querySelectorAll('.mission-toast').forEach(t => t.remove())");
-  ev("MiniMissions.onRoom('hallway')"); await wait(20);
-  check("mini-missions fire once per session", ev("document.querySelectorAll('.mission-toast').length === 0"));
+  // Room feedback never builds a stack; checkpoints live in the notebook.
+  ev("Dialogue.clear(); RoomFeedback.show('Battery low'); RoomFeedback.show('[Footsteps]', true)");
+  check("ambient subtitles do not replace active feedback", ev("document.querySelector('#room-feedback').textContent === 'Battery low'"));
+  ev("RoomFeedback.show('Battery empty')");
+  check("latest action replaces the previous notice", ev("document.querySelectorAll('#room-feedback').length === 1 && document.querySelector('#room-feedback').textContent === 'Battery empty'"));
+  ev("RoomFeedback.clear(); State.setCheckpoint('A saved detail')");
+  check("checkpoint saves without a room banner", ev("State.notesList().at(-1).note === 'A saved detail' && !document.querySelector('#room-feedback').textContent"));
 
   // --- edge doors removed, hotspots + arrows intact ---
   ev("State.setRoom('kitchen'); Rooms.render()"); await wait(60);

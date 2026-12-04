@@ -63,18 +63,20 @@ const Game = (() => {
      settles it. When the needle is high, the ? button glows: a quiet way of
      saying "you are not stuck. You are between ideas." */
   const Confusion = (() => {
-    let pts = 0, lastProgress = Date.now(), nudged = false;
+    let pts = 0, lastProgress = Date.now();
     const cap = 100;
-    function add(n) { const was = pts; pts = Math.min(cap, pts + n); if (was < 45 && pts >= 45 && !nudged) { nudged = true; try { toast("The hint button is warm. It wants to help."); } catch (e) {} } }
-    function onProgress() { lastProgress = Date.now(); pts = Math.max(0, pts - 34); }
-    function onWastedClick() { add(2); }
+    function paint() { document.getElementById("btn-hint").classList.toggle("glow", isStuck()); }
+    function add(n) { pts = Math.min(cap, pts + n); }
+    function onProgress() { lastProgress = Date.now(); pts = Math.max(0, pts - 34); paint(); }
+    function onWastedClick() { add(2); paint(); }
     function tick() {
       pts = Math.max(0, pts - 1);
       const idle = Date.now() - lastProgress;
       if (idle > 150000) add(2);   // more than two and a half minutes with nothing solved
       if (idle > 300000) add(3);   // five minutes: the house is the only one talking
+      paint();
     }
-    function settle() { pts = 0; lastProgress = Date.now(); nudged = false; }
+    function settle() { pts = 0; lastProgress = Date.now(); paint(); }
     function level() { return pts; }
     function isStuck() { return pts >= 45; }
     return { tick, onProgress, onWastedClick, settle, level, isStuck };
@@ -311,8 +313,16 @@ const Game = (() => {
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
     const currentLead = ReturnDelivery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
+    // Room guidance is available on request, never overlaid on arrival.
+    const room = State.get().room;
+    const earlyHall = room === "hallway" && State.get().objective === "find_study";
+    const roomHints = (earlyHall && !State.flag("hallLampOn"))
+      ? ["Try the hallway lamp first.", ...HINTS.find_study.slice(1)]
+      : room === "attic" && State.hasItem("torch") && Flashlight.reading().status !== "empty" && !Flashlight.reading().on
+        ? ["Equip the flashlight and select Use.", ...(HINTS[State.get().objective] || [])]
+        : null;
     const tiers = localHints || (BlankTrack.pending() && BlankTrack.hints) || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
-      || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
+      || roomHints || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
     el.innerHTML = `
@@ -914,11 +924,11 @@ const Game = (() => {
       else if (r < 0.66) AudioM.distantKnock();
       else if (r < 0.88) {
         if (upstairs) { AudioM.randomCreak(); } else { AudioM.footsteps(3 + Math.floor(Math.random() * 3)); }
-        if (Settings.get("subtitles") && aware > 25 && Math.random() < 0.4) toast(upstairs ? "· something shifts downstairs ·" : "· footsteps upstairs ·");
+        if (Settings.get("subtitles") && aware > 25 && Math.random() < 0.4) RoomFeedback.show(upstairs ? "[Movement downstairs]" : "[Footsteps upstairs]", true);
       } else if (aware >= 20 && now - lastRiser > 240000) {
         lastRiser = now;
         AudioM.riser(12);
-        if (Settings.get("subtitles")) toast("· a sound rising from nowhere ·");
+        if (Settings.get("subtitles")) RoomFeedback.show("[A rising sound]", true);
       }
     }
 
@@ -946,6 +956,7 @@ const Game = (() => {
   /* ---------- flow ---------- */
   function newGame(fullSurvey = false) {
     Rooms.suspend();
+    RoomFeedback.clear();
     HouseTricks.resetTimers();
     State.reset();
     if (fullSurvey) {
@@ -1015,7 +1026,7 @@ const Game = (() => {
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
     } else {
-      Dialogue.say(ReturnDelivery.active() ? "The reel is still running. The office is waiting for my receipt." : "The house again. It doesn't look surprised to see me.");
+      if (ReturnDelivery.active()) Dialogue.say("The office is still waiting for my receipt.");
     }
   }
   function toMenu(saveProgress = true) {
@@ -1023,6 +1034,7 @@ const Game = (() => {
     State.trackTime(false);
     if (saveProgress) State.save();
     Rooms.suspend();
+    RoomFeedback.clear();
     HouseTricks.resetTimers();
     paintFatigue(0);
     document.getElementById("hud").classList.add("hidden");

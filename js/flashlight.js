@@ -69,7 +69,7 @@ const Flashlight = (() => {
     AudioM.click();
     const low = reading().status === "low";
     if (low) warnedCell = savedCell();
-    toast(info.on ? "Flashlight off" : low ? "Flashlight on · battery low" : "Flashlight on");
+    if (low) toast("Flashlight battery low");
     refresh();
     return true;
   }
@@ -92,7 +92,7 @@ const Flashlight = (() => {
     warnedCell = null;
     State.removeItem("battery");
     AudioM.woodCatch();
-    toast(info.on ? "Fresh batteries fitted · flashlight on" : "Fresh batteries fitted · switch the flashlight on when needed");
+    toast("Fresh batteries fitted");
     refresh();
     return true;
   }

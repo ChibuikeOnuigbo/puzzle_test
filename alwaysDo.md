@@ -92,3 +92,9 @@ already available in the scene, inventory, or notebook. Preserve visible
 danger, item state, and clues, and give icon controls accessible names. Check
 desktop and a 320 px touch viewport with enlarged text using
 `node scripts/qa/hotbar.js`.
+
+Use one short live room notice for actions needing feedback. Let the artwork,
+tool readout, dialogue, or open panel speak for itself instead of adding a
+second message. Save checkpoint detail to the notebook without announcing it.
+Offer nudges in Hints on request. Do not remove puzzle evidence, essential
+warnings, captions, or keyboard and touch controls to make the screen quieter.

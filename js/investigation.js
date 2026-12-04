@@ -346,7 +346,7 @@ const Investigation = (() => {
         Rooms.render();
         Game.refreshHUD();
         AudioM.footsteps(3);
-        document.querySelectorAll(".mission-toast").forEach(toast => toast.remove());
+        RoomFeedback.clear();
         Dialogue.clear();
         Dialogue.say("The door folds flat. Something scrapes the skirting in short, uneven bursts. The bed is between it and me.");
       } }],

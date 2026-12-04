@@ -39,7 +39,6 @@ const Survey = (() => {
       .find(record => record[0] === room && record[1] === spot);
     if (!source || seen(source)) return;
     State.setFlag("survey-source-" + room + "-" + spot);
-    toast("Filed · " + source[2]);
     if (State.flag("surveyGate")) Game.refreshHUD();
   }
 

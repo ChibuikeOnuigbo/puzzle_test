@@ -191,16 +191,13 @@ body.touch .hand-action kbd{display:none}
 }
 #dialogue p{font-size:calc(22px * var(--stage-ui) * var(--tx));line-height:1.45;color:var(--paper);font-style:italic;flex:1 1 auto;margin:0}
 .dialogue-keycap{
-  flex:0 0 auto;
-  min-width:calc(58px * var(--stage-ui));height:calc(55px * var(--stage-ui));padding:0 calc(10px * var(--stage-ui));
-  display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#4a3e30,#2a2219);
-  border:1px solid var(--amber-dim);border-bottom-width:5px;border-radius:8px;
-  color:var(--amber);font-family:var(--font-ui);font-size:calc(17px * var(--stage-ui));font-weight:700;letter-spacing:.5px;
-  box-shadow:0 5px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07);
-  user-select:none;cursor:pointer;touch-action:manipulation;
+  flex:0 0 auto;display:grid;place-items:center;
+  width:calc(55px * var(--stage-ui));height:calc(55px * var(--stage-ui));
+  padding:0;background:transparent;border:0;border-radius:5px;color:var(--amber);
+  cursor:pointer;touch-action:manipulation;
 }
-.dialogue-keycap.pressed{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 0 20px rgba(232,160,76,.5), inset 0 1px 0 rgba(255,255,255,.07)}
+.dialogue-keycap svg{width:calc(25px * var(--stage-ui));height:auto;pointer-events:none}
+.dialogue-keycap:hover,.dialogue-keycap.pressed{background:rgba(232,160,76,.12)}
 
 /* ---------- screens ---------- */
 .screen{position:absolute;inset:0;z-index:var(--z-screen);display:flex;align-items:center;justify-content:center;background:var(--bg)}
@@ -224,15 +221,13 @@ body.touch .hand-action kbd{display:none}
 .menu-house svg{display:block;margin:0 auto 6px;width:clamp(110px,23dvh,200px);height:auto}
 #menu h1{
   font-size:clamp(34px,7.2vw,56px);letter-spacing:.2em;font-weight:normal;color:var(--paper);
-  text-shadow:0 0 30px rgba(232,160,76,.15);margin-bottom:10px;
+  text-shadow:0 0 30px rgba(232,160,76,.15);margin-bottom:22px;
 }
-.tagline{color:var(--paper-dim);font-style:italic;font-size:16px;line-height:1.6;margin-bottom:30px}
 .menu-buttons{display:flex;flex-direction:column;gap:10px;width:min(270px,100%);margin:0 auto}
 @media (orientation:landscape) and (max-height:540px){
   .menu-inner{display:grid;grid-template-columns:minmax(0,1fr) clamp(192px,35vw,270px);align-items:center;gap:0 12px}
   .menu-house svg{width:clamp(88px,34dvh,154px)}
-  #menu h1{margin-bottom:4px}
-  .tagline{margin:0}
+  #menu h1{margin-bottom:0}
   .menu-buttons{grid-column:2;grid-row:1 / span 2;gap:6px}
   .menu-buttons .btn{min-height:44px;padding-block:8px}
 }
@@ -459,31 +454,15 @@ body.reduced .kdisplay.err{animation:none}
 @keyframes rip{from{width:8px;height:8px}to{width:96px;height:96px;opacity:0}}
 body.reduced .ripple{display:none}
 
-/* secrets flash */
-.secret-toast{
+/* Brief action feedback, without a stack of banners over the scene. */
+#room-feedback{
   position:absolute;top:70px;left:50%;transform:translateX(-50%);
-  background:rgba(20,16,13,.92);border:1px solid var(--amber-dim);color:var(--amber);
-  padding:calc(8px * var(--stage-ui)) calc(14px * var(--stage-ui));border-radius:3px;
-  font-size:calc(14px * var(--stage-ui) * var(--tx));letter-spacing:1px;z-index:var(--z-toast);
-  width:max-content;max-width:calc(100% - 28px);text-align:center;
-  animation:toastIn 3s ease forwards;pointer-events:none;
+  background:rgba(20,16,13,.94);color:var(--paper);
+  padding:calc(6px * var(--stage-ui)) calc(11px * var(--stage-ui));border-radius:4px;
+  font-size:calc(17px * var(--stage-ui) * var(--tx));z-index:var(--z-toast);
+  width:max-content;max-width:calc(100% - 28px);text-align:center;pointer-events:none;
 }
-@keyframes toastIn{0%{opacity:0;transform:translate(-50%,-8px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
-
-/* unrecorded mini-missions: transient tasks that never reach the notes */
-.mission-toast{
-  position:absolute;top:118px;left:50%;transform:translateX(-50%);
-  background:rgba(20,16,13,.94);border:1px solid var(--amber-dim);color:var(--paper);
-  padding:calc(8px * var(--stage-ui)) calc(14px * var(--stage-ui));border-radius:3px;
-  font-size:calc(14.5px * var(--stage-ui) * var(--tx));letter-spacing:.4px;z-index:var(--z-toast);
-  display:flex;align-items:baseline;gap:calc(10px * var(--stage-ui));
-  width:max-content;max-width:calc(100% - 28px);
-  animation:toastIn 4.4s ease forwards;pointer-events:none;
-}
-.mission-tag{
-  color:var(--amber);font-size:calc(10.5px * var(--stage-ui));letter-spacing:2.5px;
-  text-transform:uppercase;opacity:.9;font-family:var(--font-ui);flex:none;
-}
+#room-feedback:empty{padding:0}
 
 /* touch devices: show OS cursor, bigger buttons */
 body.touch, body.touch *{cursor:auto !important}
@@ -550,8 +529,7 @@ body.reduced #fatigue.f3, body.reduced #fatigue.f4 { backdrop-filter: none; anim
     ));
     overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--amber-dim) transparent;
   }
-  .secret-toast{top:calc(8px * var(--stage-ui) - var(--room-rise))}
-  .mission-toast{top:auto;bottom:calc(8px * var(--stage-ui))}
+  #room-feedback{top:calc(8px * var(--stage-ui) - var(--room-rise))}
   .nav-arrow{
     top:auto;bottom:calc(100% + var(--room-rise) + 10px * var(--stage-ui));height:calc(56px * var(--stage-ui));
     transform:none;opacity:1;border:0;background:rgba(18,14,11,.82);

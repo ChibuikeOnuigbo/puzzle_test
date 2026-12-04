@@ -2488,7 +2488,7 @@ const Rooms = (() => {
       ${hs("goup", 938, 230, 342, 338, "Up the stairs", "v_stairs")}
       ${hs("rack", 384, 322, 84, 190, "A coat that stayed", "v_rack")}
       ${hs("leave", 0, 140, 44, 380, !capture && ReturnDelivery.active() ? "Step back onto the porch" : "The way out", "")}
-      ${hs("hlamp", 648, 356, 144, 90, "A small lamp", "v_stable")}
+      ${hs("hlamp", 648, 356, 144, 90, "Hallway lamp", "v_stable")}
       ${capture ? "" : ReferenceReplay.fieldHotspot("hallway", hs)}
       ${capture ? "" : DispatchCage.hallwayHotspot(hs)}
     </g>
@@ -4176,6 +4176,7 @@ const Rooms = (() => {
       el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
       el.setAttribute("aria-label", el.dataset.label);
+      if (el.dataset.hs === "hlamp") el.setAttribute("aria-pressed", String(State.flag("hallLampOn") === true));
       el.addEventListener("focus", () => target?.classList.add("lit"));
       el.addEventListener("blur", () => target?.classList.remove("lit"));
       el.addEventListener("keydown", event => {
@@ -4250,11 +4251,11 @@ const Rooms = (() => {
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
     moving = true;
     Dialogue.clear();
+    RoomFeedback.clear();
     fadeTransition(() => {
       moving = false;
       State.setRoom(room);
       if (checkpoint) State.setCheckpoint(checkpoint);
-      if (from !== room) document.querySelectorAll(".mission-toast").forEach(toast => toast.remove());
       Bedrooms.onTravel(from, room);
       RoomArt.clearMotion();
       Annex.visit(room);
