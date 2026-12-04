@@ -14,7 +14,7 @@ window.HTMLCanvasElement.prototype.getContext = () => null;
   window.setTimeout = function(fn, d){ return o(fn, (d||0)/20); };
 })();
 </script>`;
-const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
+const files = Array.from(html.matchAll(/<script src="((?:js|src\/engine)\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);

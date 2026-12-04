@@ -4249,6 +4249,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     moving = true;
     Dialogue.clear();
     RoomFeedback.clear();

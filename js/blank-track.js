@@ -167,6 +167,7 @@ const BlankTrack = (() => {
     "track-far":()=>map(true),"track-mask":()=>collect("mask"),"track-throw":throwPoints,"track-bridge":cross,
   };
   const receiveActions={
+    "fold-entry":()=>FoldStair.enter(),
     "track-back":()=>{if(here(receive))Rooms.goto(points);},
     "track-file":file,
     "track-service":()=>{if(here(receive)&&done())Rooms.goto("projection");},

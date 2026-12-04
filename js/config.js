@@ -12,7 +12,7 @@ const GAME_CONFIG = {
 };
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Ash Annex",
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Sealed Door", "The Splice Room", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -42,6 +42,10 @@ const ROOM_CONFIG = {
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
   sluice: { ripple: "#99a68e", name: "The Street Below" },
   dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
+  foldcourt: { ripple: "#c89f7e", name: "The Fold Court" },
+  foldrelay: { ripple: "#b68c71", name: "The Relay Cell" },
+  foldlobby: { ripple: "#b99695", name: "The Paper Lobby" },
+  foldstair: { ripple: "#d3ac82", name: "The Tenants’ Stair" },
   trackload: { ripple: "#b09871", name: "The Loading Bay" },
   trackpoints: { ripple: "#a58e6e", name: "The Points Gallery" },
   trackreceive: { ripple: "#8ea493", name: "The Cold Tray" },
@@ -223,7 +227,11 @@ const HOUSE_GRAPH = {
   projection: ["basement", "vault", "study", "trackload"],
   trackload: ["projection", "trackpoints"],
   trackpoints: ["trackload", "trackreceive"],
-  trackreceive: ["trackpoints", "projection"],
+  trackreceive: ["trackpoints", "projection", "foldcourt"],
+  foldcourt: ["trackreceive", "foldrelay", "foldlobby", "foldstair"],
+  foldrelay: ["foldcourt", "foldlobby"],
+  foldlobby: ["foldcourt", "foldrelay"],
+  foldstair: ["foldcourt"],
   vault: ["projection"],
   frontbedroom: ["landing", "gallery"],
   westbedroom: ["gallery", "refugeloft"],

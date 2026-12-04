@@ -9,7 +9,7 @@ const boot = `<script>
 window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} }));
 window.HTMLCanvasElement.prototype.getContext = () => null;
 </script>`;
-const files = Array.from(html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g), match => match[1]);
+const files = Array.from(html.matchAll(/<script src="((?:js|src\/engine)\/[^"]+)"><\/script>/g), match => match[1]);
 for (const f of files) {
   const code = fs.readFileSync(path.join(root,f), "utf8").replace(/<\/script>/gi, "<\\/script>");
   html = html.replace(`<script src="${f}"></script>`, `<script>${code}</script>`);

@@ -2124,7 +2124,9 @@ const RoomActions = {
       } else if (State.flag("finalOpen")) {
         Rooms.goto("memory");
       } else if (State.flag("keypadSolved")) {
-        if (Survey.guard("cut")) Puzzles.knockDoor();
+        if (!Survey.guard("cut")) return;
+        if (FoldStair.pending()) return FoldStair.gate();
+        Puzzles.knockDoor();
       }
       else Dialogue.say(Dialogue.pick("mdoor1", [
         "Sealed steel. The keypad beside it blinks red, politely.",

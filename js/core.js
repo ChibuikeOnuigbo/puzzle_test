@@ -113,6 +113,7 @@ const State = (() => {
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
     if (["collectorpassage","collectorstair"].includes(st.room)) return "The Collector’s Round";
+    if (["foldcourt","foldrelay","foldlobby","foldstair"].includes(st.room)) return "The Folded Stair";
     if (["trackload","trackpoints","trackreceive"].includes(st.room)) return "The Blank Track";
     if (["refugeloft","refugewalk"].includes(st.room)) return "The Empty Hammocks";
     if (["lanterncut","waitingroom","tramsteps"].includes(st.room)) return "Beyond the Last Lamp";

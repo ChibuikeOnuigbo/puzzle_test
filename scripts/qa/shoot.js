@@ -426,6 +426,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           edition: state.counts.code,
           collector: State.flag("collector-run")?.finished || false,
           transferLanding: State.flag("handoff-filed") === true,
+          foldedStair: FoldStair.done(),
+          optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
           optionalStreetIndex: State.flag("street-index-filed") === true,
           ending: state.ending,
@@ -433,8 +435,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnReceipt: text("[data-return-receipt]"),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding);
-      assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair);
+      assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && !result.optionalLastLamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
         mode: "guided browser regression, solutions known",
@@ -443,8 +445,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: "Fresh Full Survey to public REMEMBER; includes the Collector and the Transfer Landing",
-        excluded: ["Ash Annex", "Street Index", "sealed-custody alternate ending", "menu setup", "recording delays"],
+        path: "Fresh Full Survey to public REMEMBER; includes the Collector, Transfer Landing, Empty Hammocks, Blank Track, Folded Stair and Second Delivery",
+        excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, browserErrors: errors, chapterCheckpoints: marks },
         ...result,

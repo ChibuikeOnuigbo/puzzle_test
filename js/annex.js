@@ -147,6 +147,10 @@ const Annex = (() => {
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
     nightroster: NightRoster.actions,
+    foldcourt: FoldStair.courtActions,
+    foldrelay: FoldStair.relayActions,
+    foldlobby: FoldStair.lobbyActions,
+    foldstair: FoldStair.stairActions,
     trackload: BlankTrack.loadActions,
     trackpoints: BlankTrack.pointsActions,
     trackreceive: BlankTrack.receiveActions,
@@ -295,6 +299,10 @@ const Annex = (() => {
     waitingroom: LanternCutArt.waitingRoom,
     tramsteps: LanternCutArt.tramSteps,
     nightroster: NightRoster.scene,
+    foldcourt: FoldStairArt.court,
+    foldrelay: FoldStairArt.relay,
+    foldlobby: FoldStairArt.lobby,
+    foldstair: FoldStairArt.stair,
     trackload: BlankTrackArt.loading,
     trackpoints: BlankTrackArt.points,
     trackreceive: BlankTrackArt.receiving,
@@ -476,6 +484,8 @@ const Annex = (() => {
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
+    if (FoldStair.available()) floors.Basement.push("foldcourt","foldrelay",
+      ...(FoldStair.mode()==="paper"?["foldlobby"]:FoldStair.mode()==="open"?["foldstair"]:[]));
     if (BlankTrack.showEntry() || BlankTrack.active()) floors.Basement.push("trackload","trackpoints",...(BlankTrack.crossed()?["trackreceive"]:[]));
     if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
@@ -494,6 +504,7 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (FoldStair.owns(room) || FoldStair.owns(exit)) return FoldStair.linked(room,exit);
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
           if (exit === "trackreceive") return BlankTrack.crossed();
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();

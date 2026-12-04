@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const { currentLead } = require("../qa/current-lead");
 const { refugeRoute } = require("./refuge-route");
 const { blankTrackRoute } = require("./blank-track-route");
+const { foldStairRoute } = require("./fold-stair-route");
 const { firstCircuit, returnCircuit } = require("./signal");
 
 async function setRange(workbench, name, value) {
@@ -726,6 +727,7 @@ async function cutFrames(page, hit, shot) {
   await blankTrackRoute(page, id=>hit(page,id), async (id,dest)=>{await hit(page,id);await room(page,dest);}, close, shot);
   await hit(page, "returncircuit");
   await returnCircuit(page, shot);
+  await foldStairRoute(page, id=>hit(page,id), async (id,dest)=>{await hit(page,id);await room(page,dest);}, close, shot);
   await hit(page, "basement");
   await room(page, "basement");
 }

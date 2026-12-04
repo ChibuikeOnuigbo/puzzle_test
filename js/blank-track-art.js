@@ -116,7 +116,7 @@ const BlankTrackArt = (() => {
     const back=lamp(765,169)+`<path d="M403 209h511M395 194h540" fill="none" stroke="#606650" stroke-width="7"/>
       <path d="M403 179h517v36H403Z" fill="#545343" stroke="#363a32" stroke-width="6"/>
       ${Array.from({length:10},(_,i)=>`<path d="M${427+49*i} 181v31" stroke="#7d745c" stroke-width="4"/>`).join("")}`;
-    const props=`${arch("back",69,157,171)}
+    const props=`${arch("back",69,157,171)}${FoldStairArt.trayArt()}
       ${arch("service",1011,153,177,done?"steps":"void")}${done?"":cage(1017,238,165,245)}
       <g id="v_track-file"><path d="M321 557q280-40 658 3l-70 71-599 10Z" fill="#242b25" opacity=".72"/>
         <path d="M318 495l135-122h379l150 114-71 75-589-10Z" fill="url(#track-metal)" stroke="#443c2e" stroke-width="10"/>
@@ -128,6 +128,7 @@ const BlankTrackArt = (() => {
       </g>`;
     const click=spot(hs,"back",61,146,186,349,"Return across the covered bridge")
       +spot(hs,"file",419,390,470,147,"Inspect the original in the cold tray")
+      +FoldStairArt.traySpot(hs)
       +(done?spot(hs,"service",1007,145,187,355,"Take the open service steps to the Booth"):"");
     return view("cold-tray",["#31413c","#4b5e52","#283026"],back,props,click);
   }
