@@ -5,10 +5,12 @@
   const canvas = document.querySelector("#scene");
   const status = document.querySelector("#status");
   const note = document.querySelector("#note");
+  const help = document.querySelector("#help");
   const reticle = document.querySelector("#reticle");
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) {
-    status.textContent = "This preview requires a browser with WebGL enabled.";
+    status.classList.add("critical");
+    status.textContent = "WebGL is required to play the vault.";
     return;
   }
 
@@ -186,9 +188,15 @@
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
   const keys=new Set();
   const ids=Object.fromEntries(["start-trap","start-zero","yes-one","yes-two","flash","check-shadow","knock","trap-status","trap-caption","board"].map(id=>[id,document.getElementById(id)]));
-  let rehearsal, audio;
+  let rehearsal, audio, statusTimer;
+  function showStatus(message = "") {
+    clearTimeout(statusTimer);
+    status.textContent = message;
+    if (message) statusTimer = setTimeout(() => { status.textContent = ""; }, 3400);
+  }
   const trapTime=new URLSearchParams(location.search);
   function cue(message,kind){
+    showStatus();
     ids["trap-caption"].textContent=message;
     if (!audio || ["none","reveal"].includes(kind)) return;
     function knock(delay,frequency,volume){
@@ -222,7 +230,7 @@
     if(rehearsal){
       const text={invitation:"LET'S PLAY",escape:"ESCAPE :)",retreat:"REACH COVER",retry:"TRY AGAIN",escaped:"SAFE IN COVER"}[phase];
       if(ids.board.textContent!==text)ids.board.textContent=text;
-      const details=`Pardon ${rehearsal.meter.value}/100 · ${Math.ceil(rehearsal.trap.remaining)} s${rehearsal.lastDoll.frozen?" · Doll frozen":""}`;
+      const details=`Pardon ${rehearsal.meter.value}% / ${Math.ceil(rehearsal.trap.remaining)}s${rehearsal.lastDoll.frozen?" / Frozen":""}`;
       if(ids["trap-status"].textContent!==details)ids["trap-status"].textContent=details;
     }
   }
@@ -295,7 +303,7 @@
     const distance=(2.03-player.z)/ray[2];
     const x=player.x+distance*ray[0], y=player.y+distance*ray[1];
     if(player.z>=2.03 || ray[2]<=0 || distance<0 || distance*Math.hypot(...ray)>3.15 || Math.abs(x)>.49 || y<.97 || y>1.65){
-      status.textContent="No reachable prop on that ray. Face the brass plate and step closer.";
+      showStatus("Step closer to the brass plate.");
       return;
     }
     // The fixture must be the nearest intersection, not merely somewhere on the ray.
@@ -303,13 +311,13 @@
       const invX=1/ray[0],invZ=1/ray[2],a=(x0-player.x)*invX,b=(x1-player.x)*invX,c=(z0-player.z)*invZ,d=(z1-player.z)*invZ;
       const first=Math.max(Math.min(a,b),Math.min(c,d),0),last=Math.min(Math.max(a,b),Math.max(c,d));
       if(first<=last && first<distance && player.y+ray[1]*first<2) {
-        status.textContent="An opaque cabinet blocks the plate.";
+        showStatus("The cabinet blocks the plate.");
         return;
       }
     }
     player.opened=!player.opened;
     note.hidden=!player.opened;
-    status.textContent=player.opened?"Brass shutter open. A paper receipt waits beneath it.":"Brass shutter closed.";
+    showStatus(player.opened ? "" : "Shutter closed.");
   };
   const active=new Set(["w","a","s","d","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"]);
   canvas.addEventListener("keydown",event=>{
@@ -359,7 +367,7 @@
 
   let last=performance.now();
   function paint(now){
-    const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+    const dt=help.open ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     rotate((Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft")))*dt*1.82,
       (Number(keys.has("ArrowUp"))-Number(keys.has("ArrowDown")))*dt*1.32);
     const f=Number(keys.has("w"))-Number(keys.has("s")),r=Number(keys.has("d"))-Number(keys.has("a"));
@@ -371,7 +379,7 @@
     const [right,up,forward]=axes();
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
-      rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
+      if (!help.open) rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
         hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
       trapUI();
     }
@@ -395,7 +403,6 @@
     frame++;
     window.requestAnimationFrame(paint);
   }
-  status.textContent="Vault store ready. Walk toward the brass shutter on the center pedestal.";
   if(trapTime.has("qa")) {
     window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),

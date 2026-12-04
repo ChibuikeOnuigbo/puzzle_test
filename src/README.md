@@ -20,14 +20,16 @@ The last command is a release gate and must remain nonzero while Acts or evidenc
 
 ## Standalone WebGL vault
 
-Serve the repository root (for example, `python3 -m http.server 8000`), then open `http://localhost:8000/src/preview/`. Walk with W/A/S/D, look with the arrow keys or right-drag, and use E or point and click to operate the shutter. On touch, drag the view, use the direction buttons, and tap the reticle action. The room is not a replacement for the main game.
+Serve the repository root (for example, `python3 -m http.server 8000`), then open `http://localhost:8000/src/preview/`. Walk with W/A/S/D, look with the arrow keys or right-drag, and use E or point and click to operate the shutter. On touch, drag the view, use the direction buttons, and tap the reticle action. The vault fills the viewport by default. The expand icon requests native fullscreen; the question-mark icon opens a short controls guide. These changes are limited to the standalone preview.
 
 This scene exercises real perspective, freely turning movement, procedural low-poly geometry, nearest-neighbor textures, an eight-direction billboard and an in-world shutter pick. Dynamic shadows and persistent campaign inventory are not part of the preview. Use `HOUSE17_CHROMIUM=/path/to/chromium node --test tests/vault_preview.test.js` for the software-rendered browser checks.
 
 ### Optional trap rehearsal
 
-Use **Start trap rehearsal** inside the vault, or start at **0 Pardon** to try the lower timer. Accept the invitation. The shutter scene stays separate from the campaign; the rehearsal adds a real state change, not a filmed demo.
+Use the **play icon** inside the vault, or choose **Start at 0 Pardon** from the controls guide to try the lower timer. Accept the invitation. The shutter scene stays separate from the campaign; the rehearsal adds a real state change, not a filmed demo.
 
 Aim the reticle at a jamb to check the floor shadow (**Q**) and knock for an echo (**R**). Captions give the result even with sound muted. Use **F** to toggle the flashlight; the doll freezes only while the viewport and an unobstructed beam both see it. To escape, choose the solid passage, close its door behind you, and move farther into cover. Taking the void, being caught, or running out of time gives you an immediate retry.
 
 This is one fixed practice trap with a repeatable solution. It does not implement six Acts, dynamic campaign lighting/shadows, or a measured 30-minute chapter.
+
+The vault HUD uses [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2) icons by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The unmodified paths are bundled as a local SVG sprite so the preview does not need a network font or CDN.

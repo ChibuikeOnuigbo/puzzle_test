@@ -14,6 +14,8 @@ const state = page => page.evaluate(() => window.getVaultPreviewState());
 test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", async () => {
   const files = { "/preview/": ["index.html","text/html"], "/preview/scene.js": ["scene.js","text/javascript"],
     "/preview/rehearsal.js": ["rehearsal.js","text/javascript"],
+    "/preview/hud.js": ["hud.js","text/javascript"], "/preview/hud.css": ["hud.css","text/css"],
+    "/preview/icons.svg": ["icons.svg","image/svg+xml"],
     ...Object.fromEntries(["HouseDirector","PardonMeter","EntityAI"].map(name =>
       ["/engine/"+name+".js",["../engine/"+name+".js","text/javascript"]])) };
   const server = createServer((req,res)=>{
@@ -30,10 +32,32 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
       args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"] });
     const page = await browser.newPage({ viewport:{width:1000,height:720} });
     const errors=[]; page.on("pageerror",error=>errors.push(error.message));
+    const iconResponse = page.waitForResponse(r=>r.url().endsWith("/icons.svg"));
     await page.goto(url);
     await page.waitForFunction(()=>window.getVaultPreviewState?.().frame>=3);
     const initial=await state(page), canvas=page.locator("canvas");
     assert.match(initial.webgl,/WebGL 1\.0/);
+    assert.ok((await iconResponse).ok());
+    assert.deepEqual(await canvas.boundingBox(),{x:0,y:0,width:1000,height:720});
+    assert.equal(await page.getByRole("button",{name:"Walk forward"}).isVisible(),false);
+    assert.equal(await page.locator("#status").isVisible(),false);
+    const help = page.getByRole("dialog",{name:"Vault controls"});
+    assert.equal(await help.isVisible(),false);
+    await page.getByRole("button",{name:"Controls and options"}).click();
+    await help.waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await help.isVisible(),false);
+    assert.equal(await page.getByRole("button",{name:"Controls and options"}).evaluate(el=>el===document.activeElement),true);
+    await page.getByRole("button",{name:"Full screen",exact:true}).click();
+    await page.waitForFunction(()=>document.fullscreenElement===document.documentElement);
+    await page.getByRole("button",{name:"Exit full screen",exact:true}).click();
+    await page.waitForFunction(()=>!document.fullscreenElement);
+    if(process.env.HOUSE17_HUD_SCREENSHOT) {
+      await page.getByRole("button",{name:"Controls and options"}).hover();
+      await page.mouse.move(200,240);
+      await canvas.evaluate(el=>el.blur());
+      await page.screenshot({path:process.env.HOUSE17_HUD_SCREENSHOT});
+    }
     assert.equal(initial.error,0);
     assert.ok(initial.width<=480&&initial.height<=270);
     const before=await canvas.screenshot();
@@ -90,6 +114,17 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     await phone.getByRole("button",{name:"Use reticle",exact:true}).tap();
     assert.equal(await phone.locator("#note").isVisible(),true);
     assert.equal((await state(phone)).error,0);
+    assert.deepEqual(await phone.locator("canvas").boundingBox(),{x:0,y:0,width:360,height:780});
+    const clipped = await phone.locator("#touch button, #rehearsal button").evaluateAll(els=>els.filter(el=>el.getClientRects().length).some(el=>{
+      const b=el.getBoundingClientRect();return b.left<0||b.right>innerWidth||b.bottom>innerHeight||b.height<44;
+    }));
+    assert.equal(clipped,false);
+    if(process.env.HOUSE17_HUD_TOUCH_SCREENSHOT) {
+      await phone.reload();
+      await phone.waitForFunction(()=>getVaultPreviewState()?.frame>=3);
+      await phone.screenshot({path:process.env.HOUSE17_HUD_TOUCH_SCREENSHOT});
+    }
+    await phone.getByRole("button",{name:"Controls and options"}).tap();
     await phone.getByRole("button",{name:"Start at 0 Pardon"}).tap();
     await phone.getByRole("button",{name:"YES",exact:true}).nth(1).tap();
     await phone.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
@@ -103,6 +138,7 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     trap.setDefaultTimeout(8000);
     const phase=name=>trap.waitForFunction(name=>getVaultPreviewState().rehearsal?.phase===name,name);
     const desktopStart=async()=>{
+      await trap.getByRole("button",{name:"Controls and options"}).click();
       await trap.getByRole("button",{name:"Start at 0 Pardon"}).click();
       await phase("invitation");
       assert.equal(await trap.getByRole("button",{name:"YES",exact:true}).count(),2);
@@ -115,10 +151,19 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     };
     await desktopStart();
     await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
+    await trap.getByRole("button",{name:"Controls and options"}).click();
+    const frozenClock=(await state(trap)).rehearsal.remaining;
+    // Wait for a few rendered frames, not a fixed real-time delay.
+    await trap.waitForFunction(frame=>getVaultPreviewState().frame>frame+6,(await state(trap)).frame);
+    assert.equal((await state(trap)).rehearsal.remaining,frozenClock);
+    await trap.keyboard.press("Escape");
+    await trap.getByRole("dialog",{name:"Vault controls"}).waitFor({state:"hidden"});
+    await trap.locator("canvas").focus();
     const initialDoll=(await state(trap)).rehearsal.doll.position;
     await trap.keyboard.press("f");
     await trap.waitForFunction(z=>getVaultPreviewState().rehearsal?.doll.position.z<z-.08,initialDoll.z);
     await trap.keyboard.press("f");
+    assert.equal((await state(trap)).rehearsal.flashlight,true);
     await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
     const returned=(await state(trap)).rehearsal.doll.position;
     await hold("ArrowRight",()=>getVaultPreviewState().yaw>=.84);
