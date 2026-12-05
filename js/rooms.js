@@ -2798,12 +2798,7 @@ const Rooms = (() => {
       </g>
       ${capture ? "" : WashReceiptArt.entryArt()}
       <!-- lockbox -->
-      <g id="v_lockbox">
-        <rect x="780" y="384" width="118" height="52" rx="5" fill="url(#metalg)" stroke="#22262a" stroke-width="3"/>
-        ${boxOpen
-          ? `<rect x="780" y="352" width="118" height="34" rx="5" fill="#3a3e42" transform="rotate(-24 780 386)"/><rect x="792" y="396" width="94" height="30" fill="#15181b"/>${keyInBox ? `<g id="v_skey"><circle cx="826" cy="412" r="8" fill="none" stroke="#c9a35f" stroke-width="4"/><rect x="832" y="409" width="26" height="5" fill="#c9a35f"/><rect x="850" y="413" width="4" height="6" fill="#c9a35f"/><rect x="843" y="413" width="4" height="5" fill="#c9a35f"/></g>` : ""}`
-          : `<rect x="826" y="400" width="26" height="18" rx="2" fill="#15181b"/><circle cx="839" cy="407" r="3.4" fill="#c9a35f"/>`}
-      </g>
+      <g id="v_lockbox">${StorageArt.lockbox(boxOpen,keyInBox)}</g>
       <!-- Furniture layers: the first chair still moves; the copy still has an extra seat. -->
       ${FurnitureArt.seat("chair1",act2?335:271,act2?710:700,{style:"windsor",wood:"oak",angle:act2?9:-4,sx:.96,sy:.96})}
       ${FurnitureArt.seat("chair2",663,701,{style:"rush",wood:"painted",fabric:"#af9267",angle:5,sx:.94,sy:.94})}
@@ -3120,10 +3115,9 @@ const Rooms = (() => {
     <g id="layer-mid">
       <!-- stacked boxes -->
       <g id="v_boxes">
-        <rect x="150" y="470" width="150" height="130" fill="#3f2f20" stroke="#241a11" stroke-width="4"/>
-        <rect x="180" y="380" width="110" height="90" fill="#4a3826" stroke="#241a11" stroke-width="4"/>
-        <rect x="330" y="500" width="120" height="100" fill="#3a2c1e" stroke="#241a11" stroke-width="4"/>
-        <text x="238" y="545" text-anchor="middle" font-family="Georgia" font-size="16" fill="#6b5d4a">NOV</text>
+        ${StorageArt.crate("attic-base",150,470,150,130,23,{stamp:"NOV"})}
+        ${StorageArt.crate("attic-top",180,380,110,90,23)}
+        ${StorageArt.crate("attic-spare",330,500,120,100,21)}
       </g>
       <!-- The copy in the false kitchen has the same bow and stretchers. -->
       ${FurnitureArt.seat("fifthchair",880,612,{style:"windsor",wood:"oak",sx:.98,sy:1.29,angle:-4})}
