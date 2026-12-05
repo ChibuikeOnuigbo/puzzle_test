@@ -1316,3 +1316,9 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
   [data-ap-moving-panel="opening"] {animation:ap-reveal .28s ease-in-out both;transform-box:fill-box}
 }
 @keyframes ap-reveal {to {transform:translateY(-105%)}}
+
+.caller-panel {text-align:center}
+.caller-panel svg {display:block;width:min(100%,285px);height:auto;margin:0 auto .6rem}
+.caller-panel [aria-pressed="true"] {background:#65503a;color:#f9dfab}
+.caller-panel button {min-height:44px}
+.caller-panel [role="status"]:empty {display:none}

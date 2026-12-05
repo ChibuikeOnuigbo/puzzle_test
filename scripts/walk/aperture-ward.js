@@ -44,6 +44,7 @@ async function visitAperture(page,hit,shot=async()=>{}){
  await go("recess","aprecess");await go("record","aprecord");
  if(await have("file"))await tap("file");
  a.equal(await page.evaluate(()=>ApertureRoom.done()),true);
+ if(await page.evaluate(()=>CallerRoom.enabled()&&!CallerRoom.done()))await require("./absent-caller").visitCaller(page,hit,shot);
  await go("recess","aprecess");await go("gantry","apgantry");
  await go("landing","apland");await go("home","ejarchive");
 }

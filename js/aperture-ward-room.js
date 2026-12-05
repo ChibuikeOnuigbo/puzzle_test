@@ -123,7 +123,8 @@ const ApertureRoom=(()=>{
      onClose(){Rooms.render();Game.refreshHUD();}});
  }
  function scene(hs){
-   return A.scene(here(),data(),M.diagram(edition()),hs,{enabled:enabled(),reveal,link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   const raw=A.scene(here(),data(),M.diagram(edition()),hs,{enabled:enabled(),reveal,link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   return here()==="record"&&CallerRoom.enabled()?raw.replace('<g id="hotspots">',CallerRoom.homeArt()+'<g id="hotspots">'+CallerRoom.homeSpot(hs)):raw;
  }
  const actions={"ap-enter":()=>go("landing"),"ap-card":()=>inspect("card"),"ap-carrier":()=>inspect("carrier"),"ap-bench":bench,
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["ap-to-"+r,()=>go(r)])),

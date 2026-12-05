@@ -642,3 +642,20 @@ public source tree. Times on different clue editions cannot be used
 to estimate the playtime gained or to compare browser speed. None of
 these completes the three-run 210-minute qualification, and there are
 still no uncoached first-time receipts.
+
+## Optional investigation: The Absent Caller
+
+- In the post-Aperture exchange, compare two actual recorder views,
+  confirm a separate thread mark, repair the earpiece, and use a
+  correct tone to move the caller away from the damper. The log tells
+  which room the office mistakenly used as evidence.
+- Two orders to find the original parts, short pursuit to the protected
+  vent, optional hold and restore with exact actor state after reload.
+  Rule checks include a dropped critical original preventing deletion
+  of its temporary room. No extra condition on a matching key.
+- [Encounter and verification scope](docs/ABSENT_CALLER.md). Next:
+  test narrow portrait and real wall-cue legibility, then verify the
+  guide including this optional route. Initial screenshot review
+  replaced a flat placeholder with an original grainy bitmap and
+  physically grounded boot motion before publishing. Do not use it to infer main
+  campaign first-play duration.
