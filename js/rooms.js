@@ -3349,6 +3349,7 @@ const Rooms = (() => {
         ${power && ReferenceReplay.pending() ? '<path d="M679 437h17v18h-17Z" fill="#b99b62"/><path d="M685 441v10m5-10v10" stroke="#3a3024" stroke-width="2"/>' : ""}
       </g>` : ""}
       ${power && OfficeReport.available() ? OfficeReport.deckArt() : ""}
+      ${power ? ReferenceReplay.stripArt() : ""}
       <!-- 4 CRT monitors -->
       ${[
         { x: 350, cam: "01", t: "6:52", room: "PORCH" },
@@ -3463,6 +3464,7 @@ const Rooms = (() => {
         ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
         ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
           SluiceEscape.pending() ? "Inspect the receiver’s street lockout" : GateNegative.pending() ? "Inspect the unchecked receiver feed" : ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
+        ${ReferenceReplay.stripSpot(hs)}
         ${OfficeReport.available() ? hs("office-line", 385, 421, 111, 78, "Play the original office recordings", "v_office-line") : ""}
         ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
         ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}

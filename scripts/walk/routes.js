@@ -348,8 +348,34 @@ async function receiver(page, hit, shot, onPorch) {
   await work.locator("[data-log-plate]").click();
   await next(work);
   await referenceReplay(page, hit, shot);
+  await contactStrip(page, hit, shot);
   await travel("goup", "hallway");
   await travel("goup", "landing");
+}
+
+async function contactStrip(page,hit,shot){
+  await hit(page,"cam03-strip");
+  const panel=page.getByRole("dialog", {name:"CAM 03 · AFTER THE LIGHT RETURNS"});
+  const frames=panel.locator("[data-contact-frame]"),figure=panel.locator("[data-contact-figure]");
+  for(let i=0;i<4;i++){
+    await frames.nth(i).click();
+    assert.equal(await figure.count(),i<2?0:1);
+    if(i===2){
+      const before=await figure.getAttribute("transform");
+      await frames.nth(3).click();
+      assert.equal(await figure.getAttribute("transform"),before);
+    }
+  }
+  const x=await figure.evaluate(el=>{const b=el.getBoundingClientRect();return b.left+b.width/2;});
+  const seen=await panel.locator("[data-contact-area]").evaluateAll((zones,x)=>zones.filter(el=>{
+    const b=el.getBoundingClientRect();return b.left<=x&&x<=b.right;
+  }).map(el=>el.dataset.contactArea),x);
+  assert.equal(seen.length,1,"the surviving figure can be read from the rendered image");
+  await panel.locator(`[data-contact-area="${seen[0]}"]`).click();
+  await shot(page,"walk-contact-after-return");
+  await panel.getByRole("button",{name:"File the sighting"}).click();
+  assert.match(await panel.getByRole("status").textContent(),/The lamp recovered; the figure remained/);
+  await close(page);
 }
 
 async function referenceReplay(page, hit, shot, resume = async () => {}) {

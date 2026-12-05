@@ -2100,6 +2100,7 @@ const RoomActions = {
       if (DocketRoom.pending()) { Survey.work("receiver"); return; }
       if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver");
     },
+    "cam03-strip"() { ReferenceReplay.openStrip(); },
     "handoff-lift-return": SurveyHandoff.climb,
     "office-line"() { OfficeReport.deck(); },
     mon5() {

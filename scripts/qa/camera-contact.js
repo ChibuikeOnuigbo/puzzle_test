@@ -40,12 +40,17 @@ async function run(browser, variant, mobile) {
     }, variant);
 
     const receiver = page.locator(".hotspot[data-hs=receiver]");
+    const strip = page.locator('.hotspot[data-hs="cam03-strip"]');
+    assert.equal(await strip.count(),0,"not visible before filing");
     await action(receiver);
-    assert.equal(await page.locator("[data-open-contact]").count(), 0);
     await page.keyboard.press("Escape");
-    await page.evaluate(() => State.setFlag("referenceReplayComplete"));
+    await page.evaluate(() => {State.setFlag("referenceReplayComplete");Rooms.render();});
+    assert.equal(await page.locator("[data-cam03-strip]").count(),1);
     await action(receiver);
-    await action(page.locator("[data-open-contact]"));
+    assert.equal(await page.locator("[data-open-contact]").count(),0,"no duplicate control in the filed modal");
+    await page.keyboard.press("Escape");
+    await page.locator(".popup-overlay").last().waitFor({state:"hidden"});
+    await action(strip);
     await hold();
     const appendix = page.getByRole("dialog", { name: "CAM 03 · AFTER THE LIGHT RETURNS" });
     const exposures = appendix.locator("[data-contact-frame]");
@@ -100,8 +105,7 @@ async function run(browser, variant, mobile) {
     await action(page.locator("#btn-continue"));
     assert.equal(await page.evaluate(() => State.flag("hallContactFiled")), zone);
     assert.equal(await page.evaluate(() => ReferenceReplay.pending()), false);
-    await action(receiver);
-    await action(page.getByRole("button", { name: "Review filed appendix" }));
+    await action(strip);
     assert.match(await status.innerText(), /Filed/);
     assert.equal(await submit.isDisabled(), true);
     assert.deepEqual(errors, []);

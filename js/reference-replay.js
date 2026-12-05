@@ -108,17 +108,29 @@ const ReferenceReplay = (() => {
   const contactTimes = ["8:18:10", "8:18:12", "8:18:14", "8:18:16"];
   const contactFiled = () => contactZones.find(zone => State.flag("hallContactFiled") === zone.id);
 
+  const stripAvailable = () => complete() && available() && State.flag("basementPower") === true;
+  function stripArt() {
+    if(!stripAvailable())return "";
+    return `<g id="v_cam03-strip" data-cam03-strip="" transform="translate(752 412)">
+      <path d="M4 6h108l-9 43H5Z" fill="#282125" opacity=".61"/>
+      <path d="M0 4h109l-11 41H2Z" fill="#6c6555" stroke="#302923" stroke-width="2"/>
+      <path d="M5 7h99l-3 28H6Z" fill="#262b2a" stroke="#978469" stroke-width="1.2"/>
+      ${[11,33,55,77].map((x,i)=>`<path d="M${x} 12h17v19H${x}Z" fill="${i===1?"#30332d":"#57635a"}" stroke="#282829"/> <path d="M${x+2} 27l8-8 6 8" fill="none" stroke="#90947c" stroke-width="1.1" opacity="${i===1?".28":".75"}"/>`).join("")}
+      <path d="M11 37h53m-52 3h66" stroke="#8b7a60" stroke-width="1.3"/>
+      ${contactFiled()?'<path d="M86 34h14v9H84Z" fill="#a48d62"/><path d="M87 39l3 2 6-5" fill="none" stroke="#422e29" stroke-width="1.35"/>':'<path d="M85 34h15l-2 9H84Z" fill="#ad966a"/>'}
+      <path d="M4 0h9v16H4Z" fill="#a99c7d" stroke="#4d4338" stroke-width="1.5"/>
+    </g>`;
+  }
+  function stripSpot(hs) {
+    return stripAvailable()?hs("cam03-strip",738,401,135,68,contactFiled()?"Review the filed CAM 03 strip":"Lift Mara’s CAM 03 strip","v_cam03-strip"):"";
+  }
+  function openStrip() {
+    if(State.get().room==="basement"&&stripAvailable()&&!Popups.count())contactSheet();
+  }
   function filed(showNote = false) {
     const body = document.createElement("div");
-    body.innerHTML = `${journal()}
-      ${showNote ? "<p>The last pin makes an earlier note legible. Mara Hale wrote that the copy reached the west door ahead of her. She left the next check on the back of the room plates.</p>" : ""}
-      <section class="investigation-journal">
-        <h3>After the light returns</h3>
-        <p>Mara set this hallway strip aside. The relay can explain the lamp, but not everything left on the tape. This appendix is optional.</p>
-        <button type="button" class="btn small" data-open-contact>${contactFiled() ? "Review filed appendix" : "Inspect the discarded CAM 03 strip"}</button>
-      </section>`;
+    body.innerHTML = journal()+(showNote ? "<p>Mara wrote that the copy reached the west door ahead of her. She left the next check on the back of the room plates.</p>" : "");
     Popups.open({ title: "SECOND PASS · FILED", bodyEl: body });
-    body.querySelector("[data-open-contact]").addEventListener("click", contactSheet);
   }
 
   function contactSheet() {
@@ -140,7 +152,7 @@ const ReferenceReplay = (() => {
         </div>
       </div>
       <aside class="recorder-side recorder-report" aria-label="Hallway contact report">
-        <p>Mara: “Compare the first lit frame with the last two. A bad relay explains a dark lamp. If something stays after the light returns, mark where.”</p>
+        <p>Mara: “I marked what was still there after the lamp came back.”</p>
         <details class="recorder-transcript"><summary>Frame transcript</summary><p data-contact-transcript></p></details>
         <form data-contact-report>
           <label>Location<select name="location" required>
@@ -415,8 +427,8 @@ const ReferenceReplay = (() => {
       State.setFlag("referenceReplayComplete");
       State.setCheckpoint("Filed the second pass. The copier was already following the route into the west rooms.");
       AudioM.discover();
-      Game.refreshHUD();
       Popups.closeAll();
+      Rooms.render(); Game.refreshHUD();
       filed(true);
     });
     draw();
@@ -427,5 +439,5 @@ const ReferenceReplay = (() => {
       "The first channel has the smallest corrected second. Use the pins to check your order."] }) });
   }
 
-  return { open, pending, objective, journal, checks, fieldTag, fieldHotspot, inspect };
+  return { open, pending, objective, journal, checks, fieldTag, fieldHotspot, inspect, stripArt, stripSpot, openStrip };
 })();
