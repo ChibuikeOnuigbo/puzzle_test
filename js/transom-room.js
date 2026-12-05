@@ -80,6 +80,7 @@ const TransomRoom=(()=>{
    const s=data(),p=A.anchors[s.room],dist=Math.hypot(actor.position.x-p.x,actor.position.z-p.z);
    const see=s.notice>0&&!s.covered&&s.room==="screen-room"&&dist<5&&S.see(s,[p.x,p.z],[actor.position.x,actor.position.z]);
    figure.setAttribute("visibility",see?"visible":"hidden");
+   figure.setAttribute("data-transom-pace",actor.pace);
    if(see)figure.setAttribute("transform","translate("+Math.round(971+(actor.position.z-p.z)*24)+" 495) scale("+Math.max(.25,.8-dist*.1)+")");
  }
  function tick(now){

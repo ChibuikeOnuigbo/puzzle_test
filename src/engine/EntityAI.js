@@ -68,7 +68,7 @@ const EntityAI = (() => {
   }
 
   return class EntityAI {
-    constructor({ position = empty, room = null, speed = 4, hearingRadius = 14, memorySeconds = 12 } = {}) {
+    constructor({ position = empty, room = null, speed = 4, hearingRadius = 14, memorySeconds = 12, unseenPace = null } = {}) {
       if (!good(position) || !Number.isFinite(speed) || speed <= 0 || !Number.isFinite(hearingRadius) ||
           hearingRadius <= 0 || !Number.isFinite(memorySeconds) || memorySeconds <= 0) {
         throw new TypeError("Invalid entity tuning");
@@ -76,6 +76,13 @@ const EntityAI = (() => {
       this.position = { ...position };
       this.room = room;
       this.speed = speed;
+      if (unseenPace != null && (![unseenPace.creep, unseenPace.delay, unseenPace.ramp].every(Number.isFinite) ||
+          unseenPace.creep <= 0 || unseenPace.creep >= 1 || unseenPace.delay < 0 || unseenPace.ramp <= 0)) {
+        throw new TypeError("Invalid stalking pace");
+      }
+      this.unseenPace = unseenPace ? { ...unseenPace } : null;
+      this.unseenSeconds = 0;
+      this.pace = "still";
       this.hearingRadius = hearingRadius;
       this.memorySeconds = memorySeconds;
       this.time = 0;
@@ -101,6 +108,7 @@ const EntityAI = (() => {
       const observed = () => good(camera?.position) && inFrustum(this.position, camera) &&
         sight(camera.position, this.position) && inLight(this.position, camera, flashlight, sight);
       this.frozen = !!observed();
+      if(this.frozen) this.unseenSeconds=0;
 
       const canSeePlayer = good(player?.position) && sight(this.position, player.position);
       if (canSeePlayer) {
@@ -120,7 +128,10 @@ const EntityAI = (() => {
       this.noises = [];
 
       if (this.target?.expires <= this.time) this.target = null;
+      if(!this.target) this.unseenSeconds=0;
       if (!this.frozen && this.target && dt > 0) {
+        const profile=this.unseenPace,start=this.unseenSeconds;
+        if(profile)this.unseenSeconds=Math.min(profile.delay+profile.ramp,start+dt);
         const route = acousticPath(this.room, this.target.room, neighbors);
         let toward = this.target.position;
         if (this.target.room !== this.room) {
@@ -132,13 +143,16 @@ const EntityAI = (() => {
         for (let i = 0; i < steps; i++) {
           const delta = sub(toward, this.position), distance = length(delta);
           if (distance <= 0.00001) break;
-          const proposal = add(this.position, mul(delta, Math.min(1, this.speed * dt / steps / distance)));
+          const elapsed=start+(i+.5)*dt/steps;
+          const progress=profile?Math.max(0,Math.min(1,(elapsed-profile.delay)/profile.ramp)):1;
+          const stride=profile?profile.creep+(1-profile.creep)*progress:1;
+          const proposal = add(this.position, mul(delta, Math.min(1, this.speed * stride * dt / steps / distance)));
           // The adapter owns world collision and room transitions. False means blocked.
           const resolved = world.nextPosition ? world.nextPosition(proposal, this.position, this.room) : proposal;
           if (!resolved || !good(resolved.position ?? resolved)) break;
           this.position = { ...(resolved.position ?? resolved) };
           this.room = resolved.room ?? this.room;
-          if (observed()) { this.frozen = true; break; }
+          if (observed()) { this.frozen = true; this.unseenSeconds=0; break; }
           if (route?.next === this.room) break;
         }
         if (!canSeePlayer && this.room === this.target.room && length(sub(this.target.position, this.position)) < 0.0001) {
@@ -151,7 +165,10 @@ const EntityAI = (() => {
     snapshot(camera) {
       const offscreen = good(camera?.position) && !inFrustum(this.position, camera);
       this.threat = !!(offscreen && !this.frozen && this.target && length(sub(this.position, camera.position)) < 4);
-      return { position: { ...this.position }, room: this.room, frozen: this.frozen,
+      const p=this.unseenPace;
+      this.pace=this.frozen?"frozen":!this.target?"still":!p?"pursuit":
+        this.unseenSeconds<=p.delay?"creep":this.unseenSeconds<p.delay+p.ramp?"quickening":"pursuit";
+      return { position: { ...this.position }, room: this.room, frozen: this.frozen, pace:this.pace,
         target: this.target?.kind ?? null, heartbeat: this.threat };
     }
 

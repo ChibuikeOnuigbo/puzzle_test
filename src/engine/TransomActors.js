@@ -21,7 +21,8 @@ const TransomActors=(EntityAI,Rules,Spatial)=>{
    return Object.keys(anchors).filter(to=>Rules.linked({...s,room:r},to)).map(room=>({room,attenuation:.68}));
  }
  function begin(room="screen-room"){
-   return new EntityAI({room,position:{...anchors[room]},speed:1.45,memorySeconds:7,hearingRadius:16});
+   return new EntityAI({room,position:{...anchors[room]},speed:1.45,memorySeconds:7,hearingRadius:16,
+     unseenPace:{creep:.34,delay:2,ramp:.65}});
  }
  function run(s,e,p,dt){
    if(p.paused||p.inspecting)return {held:true,room:e.room,position:{...e.position}};

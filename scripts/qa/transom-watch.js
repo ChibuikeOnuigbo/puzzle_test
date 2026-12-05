@@ -105,7 +105,14 @@ async function test(browser,width,code,{gpu=false,legacy=false,standard=false}={
    }
    a.ok(await hot("to-annex").count());a.equal(await hot("to-sill").count(),0);
    await hit("aim-"+(target+1)%3);
-   for(let i=0;i<3;i++)await hit("inspect");
+   await hit("inspect");
+   if(width===1280){
+     const watcher=p.locator("[data-transom-actor]");
+     await p.waitForFunction(()=>document.querySelector("[data-transom-pace]")?.dataset.transomPace==="creep");
+     await p.waitForFunction(()=>["quickening","pursuit"].includes(document.querySelector("[data-transom-pace]")?.dataset.transomPace));
+     a.ok(await watcher.count(),"the real scene, not a mock actor, exposes the pace");
+   }
+   for(let i=0;i<2;i++)await hit("inspect");
    a.equal((await state()).notice,3);
    await p.reload();await operate(p.locator("#btn-continue"));await wait("transombench");
    a.equal((await state()).notice,3);a.equal((await state()).joined,true);

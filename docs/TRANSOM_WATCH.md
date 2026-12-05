@@ -44,3 +44,12 @@ local HTTP server run `node scripts/qa/transom-watch.js` using the
 `HOUSE17_QA_URL` and `HOUSE17_CHROMIUM` set for the other browser tests.
 `npm run benchmark:guided` is a known-answer public REMEMBER path, not
 evidence of how long an uncoached first attempt takes.
+
+### Watcher pacing
+The live watcher uses the same actual visibility cone, physical screen,
+and lamp test as before. It starts at 34% of its normal chase pace and,
+after two continuous seconds out of that lit gaze while it has a target,
+ramps up over 0.65 seconds. It never exceeds its former top speed. One
+clear look freezes its world position and resets the creep window. Paused
+or hidden tabs do not add unseen time. The other House actors still use
+their previous speed. Refuge and the alternate route are unchanged.
