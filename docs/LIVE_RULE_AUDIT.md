@@ -1,4 +1,4 @@
-# Repeatable tests for four live room rules
+# Repeatable tests for five live room rules
 
 Run from the repo root:
 
@@ -11,7 +11,7 @@ The Python output has two distinct sections:
 - **Campaign model:** the current modeled opening slice through first
   physical basement entry. The explicit release blockers still apply.
 - **Live room rules:** actions against the actual Service Chime, Tether
-  Court, Aperture Ward and Absent Caller JavaScript. Each scenario
+  Court, Aperture Ward, Absent Caller and Printmaker Survey JavaScript. Each scenario
   completes with its own seeded exceptions and counters. It does not
   boot the browser, rate clue quality, or measure first-play duration.
 
@@ -23,6 +23,9 @@ the Absent Caller's muted-compatible deduction, forced retreat, exact
 held actor and veto against deleting a room containing the original.
 The synthetic Tether bag is a stress input to that room's rules, not a
 claim that the whole browser game uses a six-item inventory limit.
+The Printmaker replay mixes which clue and part is handled first,
+continues a held press and a dropped original after reload, and proves
+unguarded reprinting cannot sever the last route to that original.
 
 Omit `--allow-incomplete` for an intentionally failing release check
 while coverage is partial. Previous automation using

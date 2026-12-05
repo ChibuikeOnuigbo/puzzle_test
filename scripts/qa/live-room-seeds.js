@@ -3,6 +3,7 @@ const a=require("node:assert/strict");
 const T=require("../../src/engine/TetherCourt");
 const A=require("../../src/engine/ApertureWard");
 const C=require("../../src/engine/AbsentCaller");
+const P=require("../../src/engine/PrintmakerSurvey");
 const {audit:chime}=require("./service-chime-seeds");
 const num=(i,m,offset=17)=>((Math.imul(i+offset,1664525)+1013904223)>>>0)%m;
 const pass=(model,s,...states)=>states.forEach(r=>a.equal(model.step(s,r),true));
@@ -94,6 +95,42 @@ function caller(edition,tally,n){
  go("booth","switch","echo");a.equal(C.take(s,"log"),true);go("switch","sump");a.equal(C.record(s),true);
  go("switch","booth","vent","stair");
 }
+function printmaker(edition,tally,n){
+ let s=P.fresh();const d=P.design(edition);
+ const go=(...rooms)=>rooms.forEach(r=>a.equal(P.travel(s,r),true));
+ if(num(n,2)===0){
+  go("ledger");a.equal(P.look(s,"pin"),true);
+  go("plate");a.equal(P.look(s,"drain"),true);a.equal(P.take(s,"linen"),true);
+  go("gantry","atelier");a.equal(P.take(s,"roller"),true);
+ }else{
+  go("atelier");a.equal(P.take(s,"roller"),true);
+  go("gantry","plate");a.equal(P.look(s,"drain"),true);a.equal(P.take(s,"linen"),true);
+  go("ledger");a.equal(P.look(s,"pin"),true);go("stair","atelier");tally.reversedEvidence++;
+ }
+ a.equal(P.join(s),true);go("gantry");
+ if(num(n,3)===0){
+  const wrong=P.bays.find(b=>b!==d.upper);
+  for(const outcome of ["miss","miss","clamped"])a.equal(P.align(s,wrong,edition,true),outcome);
+  s=JSON.parse(JSON.stringify(s));a.equal(P.align(s,d.upper,edition,true),"unready");
+  go("atelier");a.equal(P.unjam(s),true);go("gantry");tally.heldReloads++;
+ }
+ for(const [bank,bay] of [["gantry",d.upper],["plate",d.lower]]){
+  a.equal(s.room,bank);a.equal(P.align(s,bay,edition,true),"aligned");
+  go(bay);a.equal(P.imprint(s,edition),true);
+  a.ok(P.graph(s).d.reachable(s.room,[]).has("stair"));
+  if(bay!=="hold")go("hold");
+  go("gantry","plate");
+ }
+ go("archive");a.equal(P.take(s,"record"),true);go("plate");
+ const remote=s.records.find(b=>b!=="hold"),alternate=s.records.find(b=>b!==remote);
+ a.equal(P.reprint(s,remote),"restored");go(remote);
+ a.equal(P.drop(s,"record"),true);go("hold","gantry","plate");
+ if(num(n,2)===0){s=JSON.parse(JSON.stringify(s));tally.originalReloads++;}
+ a.equal(P.reprint(s,alternate),"protect-record");
+ a.equal(s.visible,remote);tally.droppedOriginalVetoes++;
+ go(remote);a.equal(P.take(s,"record"),true);go("plate","archive");a.equal(P.seal(s),true);
+ go("plate","ledger","stair");
+}
 function audit({seeds=1000,seedStart=0}={}){
  a.ok(Number.isSafeInteger(seeds)&&seeds>0&&seeds<=100000);
  a.ok(Number.isSafeInteger(seedStart)&&seedStart>=0&&seedStart+seeds<=Number.MAX_SAFE_INTEGER);
@@ -102,6 +139,7 @@ function audit({seeds=1000,seedStart=0}={}){
   ["TetherCourt",tether,{fullBags:0,fullProofRecoveries:0,recoveredJams:0,coverRestores:0,droppedItemVetoes:0}],
   ["ApertureWard",aperture,{reversedParts:0,hotReloads:0}],
   ["AbsentCaller",caller,{zeroStarts:0,retreated:0,heldReloads:0,logVetoes:0}],
+  ["PrintmakerSurvey",printmaker,{reversedEvidence:0,heldReloads:0,originalReloads:0,droppedOriginalVetoes:0}],
  ]){
   const scope={scope:"Rules exercised via the actual "+name+" module",implementation:"src/engine/"+name+".js",
    seeds,seedStart,passed:0,failed:0,browserTrials:0,humanTrials:0,...extra};

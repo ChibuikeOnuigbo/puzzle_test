@@ -750,3 +750,13 @@ still no uncoached first-time receipts.
   carrier's five checks, both matching receipts and a withheld address.
 - The four excluded optional/ending paths are distinct from puzzle
   blueprint schema checks. First-play duration remains unknown.
+
+## Seeded replay: Printmaker Survey
+
+- Added the actual Printmaker engine to the five-module replay suite.
+  Across 1,000 seeds it completed both imprints, protected every original
+  dropped beyond a movable arch, and retained the fixed return. The
+  run included 500 reversed collection orders, 333 held press reloads,
+  and 500 dropped-original reloads.
+- The Python runner still marks total campaign coverage incomplete.
+  These are rule replays, not 1,000 full game clears or human playtests.

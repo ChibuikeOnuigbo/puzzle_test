@@ -575,7 +575,7 @@ def main(argv=None):
     parser.add_argument("--with-live-service-chime", action="store_true",
                         help="also exercise the real JS Act I service chime rules; not a browser or campaign trial")
     parser.add_argument("--with-live-room-rules", action="store_true",
-                        help="also exercise four live room rule modules, separately from the campaign model")
+                        help="also exercise five live room rule modules, separately from the campaign model")
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.data.read_text(encoding="utf-8"))
@@ -589,7 +589,7 @@ def main(argv=None):
             need(bool(result.stdout.strip()), "Live room rule run did not produce evidence")
             decoded = json.loads(result.stdout)
             live = decoded if args.with_live_room_rules else [decoded]
-            expected = ["ServiceChime", "TetherCourt", "ApertureWard", "AbsentCaller"] if args.with_live_room_rules else ["ServiceChime"]
+            expected = ["ServiceChime", "TetherCourt", "ApertureWard", "AbsentCaller", "PrintmakerSurvey"] if args.with_live_room_rules else ["ServiceChime"]
             need(isinstance(live, list) and len(live) == len(expected), "Unexpected live rule scope")
             for record, module in zip(live, expected):
                 need(isinstance(record, dict) and record.get("implementation") == f"src/engine/{module}.js"

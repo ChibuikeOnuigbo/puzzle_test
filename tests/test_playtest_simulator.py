@@ -164,7 +164,8 @@ class ModelTests(unittest.TestCase):
         report = json.loads(out.getvalue())
         self.assertFalse(report["releaseReady"])
         self.assertEqual(report["productionRuntimeTrials"], 0)
-        self.assertEqual(len(report["liveRuleModules"]), 4)
+        self.assertEqual(len(report["liveRuleModules"]), 5)
+        self.assertEqual(report["liveRuleModules"][-1]["droppedOriginalVetoes"], 7)
         for scope in report["liveRuleModules"]:
             self.assertEqual((scope["seeds"], scope["seedStart"], scope["passed"], scope["failed"]), (7, 391, 7, 0))
             self.assertEqual((scope["browserTrials"], scope["humanTrials"]), (0, 0))
