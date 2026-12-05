@@ -77,7 +77,23 @@ async function run(browser,n,mode="fresh"){
     assert.equal((await read()).route,approach);assert.equal((await read()).alert,n<2?1:0);
     await shot("bell-stair");
     await hit("collector-bell");await dialog("THE UNLINED BELL").waitFor();await close();
+    const shelf=page.locator("[data-collector-shelf]");
+    const shelfShadow=page.locator("[data-collector-shelf-shadow]");
+    if(approach==="grate"){
+      assert.equal(await shelf.getAttribute("data-collector-shelf"),"watched");
+      assert.equal(await shelfShadow.count(),1);
+      for(let i=0;i<2;i++){await hit("collector-clapper");assert.equal((await read()).clapper,undefined);}
+      assert.equal((await read()).alert,1,"a cautious reach must not silently escalate the chase");
+      await page.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("shadow covers the shelf"));
+      await hide("collector-cabinet","UNDER THE CABINET");
+      assert.equal(await shelfShadow.count(),0);
+      await reload("collectorstair");
+    }
+    assert.equal(await shelf.getAttribute("data-collector-shelf"),"clear");
+    await shot("clear-shelf");
     await hit("collector-clapper");await dialog("THE LOOSE CLAPPER").waitFor();await close();
+    assert.equal((await read()).clapper,true);
+    assert.equal(await hs("collector-clapper").count(),0);
     await hit("collector-bell");
     await bench.locator("select").selectOption("back");await act("fit");assert.match(await bench.getByRole("status").innerText(),/heel slips/);
     await bench.locator("select").selectOption("face");await act("fit");await act("left");
@@ -88,8 +104,9 @@ async function run(browser,n,mode="fresh"){
     assert.equal(correct,n%2?"right":"left");
     const bad=correct==="left"?"right":"left";
     await hit("collector-bell");await act(bad);await gone();
-    assert.equal((await read()).alert,(n<2?2:1));
+    assert.equal((await read()).alert,1);
     if(n<2){
+      await hit("collector-ladder");assert.equal((await read()).alert,2);
       await hit("collector-ladder");await dialog("THE COLLECTOR FINDS THE SOUND").waitFor();
       await input(page.getByRole("button",{name:"Return to cover"}));await gone();
       assert.equal((await read()).fit,true);assert.equal((await read()).plan,true);
@@ -128,6 +145,6 @@ async function run(browser,n,mode="fresh"){
  try{
    for(let n=0;n<4;n++)await run(browser,n);
    for(const m of ["standard","legacy"])await run(browser,0,m);
-   console.log("Collector: real bedroom trigger, two refuge rooms, both crossings and exits, both pipe layouts, failure/reload/recovery, mounted baffle animation/reduced motion, ear-free 360px touch, legacy and Standard passed.");
+   console.log("Collector: real bedroom trigger, watched shelf and quiet reach, both refuge rooms and crossings and exits, both pipe layouts, failure/reload/recovery, mounted baffle animation/reduced motion, ear-free 360px touch, legacy and Standard passed.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

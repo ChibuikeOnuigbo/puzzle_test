@@ -5,6 +5,9 @@ const CollectorRun=(()=>{
   const available=()=>State.flag("collectorRunRequired")===true&&(!!get()||State.flag("collector-run-armed")===true);
   const active=()=>available()&&!get()?.finished&&[passage,stair].includes(here());
   const put=values=>State.setFlag(key,{...get(),...values});
+  // A low reach from the duct is outside the search line. On a loud approach
+  // the shadow crosses the shelf until the player takes cover and lets it pass.
+  const shelfWatched=s=>!!s&&!s.baffle&&!s.lured&&s.alert>0;
   const far=()=>Math.abs(Number(State.get().counts?.code)||0)%2?"right":"left";
   const say=line=>{Dialogue.clear();Dialogue.say(line);};
   const status=()=>{
@@ -17,7 +20,9 @@ const CollectorRun=(()=>{
     return ["The aisle is clear.","It scrapes along the far jamb.","Its shadow is on the rail. Another loud move would give you away."][s.alert];
   };
   const objective=()=>active()?(get().caught?"Return to the nearest cover":get().baffle?"Climb the ladder or return to the soft seam":
-    get().lured?"Lower the padded baffle":here()===stair?"Trace the bell lines and divert the Collector":"Find the felt and cross to the Bell Stair"):null;
+    get().lured?"Lower the padded baffle":here()===stair?!get().clapper?
+      (shelfWatched(get())?"Use the cabinet until the shelf clears":"Recover the clapper from the low shelf"):
+      "Trace the bell lines and divert the Collector":"Find the felt and cross to the Bell Stair"):null;
   function move(dest,values){
     Dialogue.clear();State.get().flags[key]={...get(),...values};State.setRoom(dest);
     Rooms.render();Game.refreshHUD();
@@ -57,6 +62,15 @@ const CollectorRun=(()=>{
   function take(key,title,body){
     if(!safe()||get()[key])return;
     put({[key]:true});AudioM.pickup();Rooms.render();Puzzles.paperPopup(title,`<p>${body}</p>`);
+  }
+  function reachClapper(){
+    if(!safe()||here()!==stair||get().clapper)return;
+    if(shelfWatched(get())){
+      AudioM.footsteps(Math.min(2,get().alert));
+      say("Its shadow covers the shelf. I can wait behind the cabinet.");
+      return;
+    }
+    take("clapper","THE LOOSE CLAPPER","The plain heel seats into the mount. Felt belongs across the round striking face.");
   }
   function cross(kind){
     if(!safe())return;
@@ -99,7 +113,7 @@ const CollectorRun=(()=>{
   function work(){
     if(!safe())return;
     if(get().lured)return Puzzles.paperPopup("THE FAR BELL","<p>The sound has gone down the far line. Pull the padded baffle lever before you leave.</p>");
-    if(!get().felt||!get().clapper)return Puzzles.paperPopup("THE UNLINED BELL","<p>A strip of felt hangs off the linen screen. There is a loose clapper on this cabinet. Bare metal would ring down both lines.</p>");
+    if(!get().felt||!get().clapper)return Puzzles.paperPopup("THE UNLINED BELL","<p>A strip of felt hangs off the linen screen. The loose clapper sits on the low shelf beside the cabinet. Bare metal would ring down both lines.</p>");
     const title="THE BELL IN THE WALL",panel=document.createElement("div");
     panel.className="survey-workbench";panel.dataset.collectorBell="";
     panel.innerHTML='<div data-collector-view></div><p role="status" class="work-response"></p>';
@@ -202,7 +216,25 @@ const CollectorRun=(()=>{
       <g id="v_collector-cabinet"><path d="M299 259h194v252H299Z" fill="url(#collect-wood)" stroke="#2c251d" stroke-width="9"/>
         <path d="M311 279h170v69H311Zm0 82h170v46H311Z" fill="#765b3f" stroke="#4e3a2a" stroke-width="4"/>
         <path d="M376 314h33m-33 71h33" stroke="#bb9c71" stroke-width="4"/><path d="M310 427h172v73H310Z" fill="#1e2119"/><path d="M310 429h172" stroke="#9e805e" stroke-width="4"/></g>
-      ${s.clapper?"":'<g id="v_collector-clapper"><path d="M393 243q13-19 28-17l15 18-18 11-27-4Z" fill="#b5a182" stroke="#493928" stroke-width="4"/><path d="M413 229l11-16" stroke="#9d7b51" stroke-width="6"/></g>'}
+      <g data-collector-shelf="${shelfWatched(s)?"watched":"clear"}">
+        <path d="M517 371h120v100H517Z" fill="#1e201a" stroke="#292118" stroke-width="7"/>
+        <path d="M526 379h101v64H526Z" fill="#313027" stroke="#514331" stroke-width="2"/>
+        <path d="M515 446h124l10 16H509Z" fill="#796447" stroke="#302719" stroke-width="3"/>
+        <path d="M509 461h140v10H509Z" fill="#4b3b2c" stroke="#2a231b" stroke-width="2"/>
+        <path d="M517 469h14l-8 20Zm114 0h12l-9 20Z" fill="#544833" stroke="#2b261f" stroke-width="2"/>
+        <path d="M540 451h20m42 2h27" fill="none" stroke="#b49c74" stroke-width="1.2" opacity=".54"/>
+        <path d="M581 389m-11 0h22v16h-22z" fill="#615237" stroke="#3b3324" stroke-width="1"/>
+      </g>
+      ${s.clapper?"":`<g id="v_collector-clapper">
+        <ellipse cx="579" cy="447" rx="24" ry="5" fill="#100f0c" opacity=".72"/>
+        <path d="M561 441l18-29 10 3-11 26Z" fill="#98764b" stroke="#4e3d29" stroke-width="3"/>
+        <path d="M552 444q8-14 23-10l15 9-10 6-19 1Z" fill="#b29a70" stroke="#55442e" stroke-width="3"/>
+        <path d="M563 440l10-2 9 5" fill="none" stroke="#d0b88c" stroke-width="1.3"/>
+      </g>`}
+      ${shelfWatched(s)?`<g aria-hidden="true" data-collector-shelf-shadow="" pointer-events="none">
+        <path d="M633 380l8 29-55 56h-42l29-30 25-46Z" fill="#0b100f" opacity=".65"/>
+        <path d="M635 398l-28 32 13 31h-13l-23-28 12-24Z" fill="#0b100f" opacity=".5"/>
+      </g>`:""}
       <g id="v_collector-plan"><path d="M522 165h160v139H522Z" fill="#805f40" stroke="#30271e" stroke-width="7"/><path d="M534 178h136v113H534Z" fill="#a88b63"/><path d="M550 194v20l102 28v30m0-78v21l-102 30v27" fill="none" stroke="#5a4b39" stroke-width="4"/></g>
       <g id="v_collector-bell"><path d="M676 314h111v124H676Z" fill="#465342" stroke="#282821" stroke-width="7"/>
         <path d="M691 352q37-44 78 0l8 24h-96Z" fill="#8b7754" stroke="#372d20" stroke-width="4"/><path d="M705 372v57m51-57v57" stroke="#bbac86" stroke-width="4"/></g>
@@ -214,7 +246,7 @@ const CollectorRun=(()=>{
       ${opening("collector-ladder",1026,154,169,364,`<path d="M1049 506l24-293m95 293-12-293${Array.from({length:8},(_,i)=>`M${1073-i*2} ${219+i*37}h${83+i*3}`).join("")}" fill="none" stroke="#9c8563" stroke-width="7"/>`)}`,
       hs("collector-back",125,428,165,122,"Crawl back to the Linen Passage","v_collector-back")+
       hs("collector-cabinet",293,267,206,250,"Hide under the cabinet’s solid plinth","v_collector-cabinet")+
-      (s.clapper?"":hs("collector-clapper",379,203,64,61,"Take the loose bell clapper","v_collector-clapper"))+
+      (s.clapper?"":hs("collector-clapper",526,403,104,58,"Reach for the clapper on the low shelf","v_collector-clapper"))+
       hs("collector-plan",513,157,176,153,"Inspect the section drawing of the bell pipes","v_collector-plan")+
       hs("collector-bell",667,304,127,142,"Work the padded bell","v_collector-bell")+
       hs("collector-baffle",803,161,178,367,"Lower the padded baffle lever","v_collector-baffle")+
@@ -225,7 +257,7 @@ const CollectorRun=(()=>{
     "collector-grate":()=>cross("grate"),"collector-duct":()=>cross("duct"),"collector-seam":()=>escape("seam")
   };
   const stairActions={
-    "collector-back":()=>cross("duct"),"collector-cabinet":()=>hide(stair),"collector-clapper":()=>take("clapper","THE LOOSE CLAPPER","The plain heel seats into the mount. Felt belongs across the round striking face."),
+    "collector-back":()=>cross("duct"),"collector-cabinet":()=>hide(stair),"collector-clapper":reachClapper,
     "collector-plan":plan,"collector-bell":work,"collector-baffle":drop,"collector-ladder":()=>escape("ladder")
   };
   const journal=()=>get()?.finished?`<section class="investigation-journal"><h3>The Collector’s round</h3><p>${evidence}</p></section>`:"";
@@ -234,7 +266,7 @@ const CollectorRun=(()=>{
     "The grate makes noise; the low duct lets you reach the Bell Stair quietly.",
     "The soft seam opens once the Collector is diverted and the baffle is down."
   ]:[
-    "You can shelter under the cabinet. Its plinth blocks the view from the stair.",
+    "Look at the low shelf beside the cabinet. If the Collector’s shadow covers it, shelter behind the plinth and let it pass.",
     "Pad the clapper’s striking face and trace which pipe sounds behind the brick turn.",
     "Lower the baffle after the lure. Climb the ladder or head back through the duct to the soft seam."
   ];

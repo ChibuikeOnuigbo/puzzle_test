@@ -21,6 +21,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Put the Collector’s clapper on a watched shelf
+
+- The clapper now rests on a low, grounded shelf at the Bell Stair rather than
+  floating above the cabinet. The shadow visibly crosses it on a loud approach.
+- Taking cover clears the line without a wall-clock wait; a quiet duct route
+  keeps the reach open. Wrong reaches do not increase the chase, and existing
+  saves with the clapper already picked up retain it.
+- Next: expand the early investigation with an original scene and tangible
+  story clue, not another multi-part bell or timed wait.
+
 ## 2026-12-05: Put the Wire Stair in the floor
 
 - Replaced the narrow Wire Stair door and detached sign with its own floor bay,
