@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **7:21.933 active** (7:22.171 wall), at [53281f5](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/53281f58c604e4078f6638db23d7876ef7c84e71). Known solutions, 21/21 cases, Rain and prior story proofs, both closing receipts, no captured browser errors. Mile of Rain chapter bucket 10.135 seconds. [Raw receipt](docs/benchmarks/guided-53281f5.json). No first-play estimate. |
+| Exact guided main-route benchmark | **6:42.634 active** (6:42.836 wall), pinned to [2dbe4d4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/2dbe4d4c0f5ace9ddad5f80c428c7b36b2b7fb70). Known solutions, 21/21 cases, Transom and prior story proofs, both closing receipts, and no captured browser errors. [Raw receipt](docs/benchmarks/guided-2dbe4d4.json). Does not estimate first play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -323,11 +323,38 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Added a third-state seam/occupied-sweep check, route recovery with the
   same tools, and a distinct Draped watcher with depth and directional
   art. See [Transom Watch](docs/TRANSOM_WATCH.md).
-- The Rain receipt remains the last archived comparator until a new
-  exact-tree receipt is captured. Human first-play evidence remains at
-  zero, and the 210-minute gate remains 0/3.
+- The exact Transom tree was timed separately and is the current
+  known-answer result above. Human first-play evidence remains at zero,
+  and the 210-minute gate remains 0/3.
 - Next: vet the actual published tree, then create a new story beat with
   a different deduction than the optical rail. Continue private gameplay
   reference sampling without shipping source material. Preserve ordinary
   first-use keys, touch/readability, pre-feature saves, and the reference
   and playable-duration workstreams separately.
+
+### Transom exact-tree verification
+
+- [Raw test receipt](docs/benchmarks/guided-2dbe4d4.json):
+  `0dbea75d-92d7-479a-b677-e74ad4000167`, edition `3144`.
+  The tested tree is `5d4480f25f888ae604209f1e4f897977b506d6ae`,
+  exactly matching published `2dbe4d4`. The local harness commit and
+  GitHub commit have different metadata, not different source. The
+  chapter bucket was 6.800 active seconds with known answers. The prior
+  Rain run (edition `5344`) is a historical comparator; these runs do
+  not isolate the gameplay effect of a chapter or predict human time.
+- Freshly pulled the exact published checkout and repeated eight
+  focused mechanics tests, desktop and 320/360px phone routes,
+  context-loss, native screen drag and close, both save modes, direct
+  first-use matching keys, and the 436-file syntax/asset audit.
+  Same-tree pre-push checks also passed 54 Node and 10 Python tests,
+  both DOM suites, Office Report, 1,176 authored clues, 89 registered
+  rooms (19 Standard), 30 door proportions, 58 mounted props, and
+  320px enlarged-text settings.
+- The receipt passes the scope/provenance checker, but strict duration
+  qualification is **0 of 3** for the 210-minute criterion. It excludes
+  Ash Annex, Street Index, Beyond the Last Lamp, the sealed-custody
+  alternate, setup and capture. No first-time observation or global
+  zero-critical-bug claim.
+- Next: fit a portable room tether in a fixed court, change which bay
+  is absent without cutting the protected return, and preserve the
+  moving occupant’s exact state until restoration.
