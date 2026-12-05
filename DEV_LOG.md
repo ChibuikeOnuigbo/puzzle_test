@@ -1288,3 +1288,10 @@ All listed guides filed 21/21 survey cases, both receipts and three closing chec
 - `e5d358b` [Grounded ceramic toilet and neglected bathroom](docs/benchmarks/guided-e5d358b-toilet-and-bathroom-atmosphere.json): 541.390 s active / 543.284 s wall, 200 checked responses.
 
 Both runs filed all 21 cases and both receipts, three closing checks and no browser errors. Native desktop and touch kept the routes, cabinet, seat and floor/pipe projection. The room wear remains decorative, and the update does not add playtime. The first-play cohort is still unmeasured.
+
+## December 5: Impression Archive and bathroom housekeeping
+
+- `2de4641` [Impression Archive receipt](docs/benchmarks/guided-2de4641-impression-archive.json): 572.298 s active / 573.626 s wall, 204 source responses checked, 21/21 cases, three closing checks, both receipts and no browser errors. The optional new Copy Store follows three physical sheets, two separately fitted tools and a reversible bench jam. It does not gate the ordinary Watch Gallery report.
+- `be6e3dc` [Bathroom housekeeping](docs/BATHROOM_HOUSEKEEPING.md): raised the toilet's seat without moving its floor contact. The unattended room is wiped, its cloth folded, and the mess later returns after the player has witnessed the change. No route, clue or existing prop is reset by this event. Keyboard, touch, all visual presets, pause/reload, 141 Node and 16 Python tests, the repository audit and matching-key routes passed. The new exact guided regression is a separate run.
+
+No new human first-play timing data. Continue with the Copy Store materials and task light, then reopen the highest-impact environmental puzzle or route uncovered by another native audit. A known-solution replay or a 1,000-seed model does not establish the 210–240 minute first-play target.
