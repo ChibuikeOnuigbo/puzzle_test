@@ -81,21 +81,29 @@ const FurnitureArt=(()=>{
     const point=(u,v)=>[n(x+w*u+(u*2-1)*splay*v),n(y+depth*v)];
     const path=(u,v,uu,vv)=>"M"+point(u,v).join(" ")+"L"+point(uu,vv).join(" ");
     const slab=x+","+y+" "+(x+w)+","+y+" "+r+","+base+" "+l+","+base;
-    const dx=Math.min(33,w*.085);
+    const dx=Math.min(33,w*.085),workshop=style==="workshop";
+    const support=(x0,y0,y1,ww,lean)=>{
+      if(!workshop)return turned(x0,y0,y1,ww,leg,lean);
+      const shoulder=x0+lean,other=x0-lean;
+      return '<path d="M'+n(x0-ww*.52)+' '+n(y0)+'H'+n(x0+ww*.52)+'L'+n(shoulder+ww*.42)+' '+n(y1)+'h-'+n(ww*.86)+'Z" fill="'+leg+'" stroke="#29221c" stroke-width="2"/>'+
+        '<path d="M'+n(x0+ww*.34)+' '+n(y0+5)+'L'+n(other+ww*.38)+' '+n(y1-5)+'" stroke="'+rail+'" stroke-width="'+n(ww*.53)+'"/>'+
+        '<path d="M'+n(x0-ww*.18)+' '+n(y0+5)+'L'+n(shoulder-ww*.2)+' '+n(y1-5)+'" stroke="'+p[3]+'" stroke-width="1.4" opacity=".54"/>';
+    };
     const baseArt='<defs>'+gradient(g+"-top",[[0,p[1]],[.25,p[2]],[.55,p[3]],[.78,p[2]],[1,p[1]]],"45%","100%")+
       gradient(g+"-rail",[[0,p[2]],[.28,p[1]],[1,p[0]]],"0%","100%")+gradient(g+"-leg",[[0,p[0]],[.27,p[2]],[.55,p[1]],[1,p[0]]])+
       '<clipPath id="'+g+'-top-clip"><polygon points="'+slab+'"/></clipPath></defs>'+
       '<ellipse cx="'+n(m)+'" cy="'+n(floor+2)+'" rx="'+n((r-l)*.51)+'" ry="'+n(Math.max(4,Math.min(12,depth/5)))+'" fill="#15120e" opacity=".48"/>'+
-      turned(x+dx,y+4,rear,Math.max(7,dx*.36),leg,-4)+turned(x+w-dx,y+4,rear,Math.max(7,dx*.36),leg,4)+
+      support(x+dx,y+4,rear,Math.max(7,dx*.45),-8)+support(x+w-dx,y+4,rear,Math.max(7,dx*.45),8)+
       '<path d="M'+n(l+dx+4)+' '+n(base+apron+Math.max(7,(floor-base-apron)*.61))+'H'+n(r-dx-4)+'" stroke="'+rail+'" stroke-width="'+n(Math.min(8,Math.max(4,w*.02)))+'" opacity=".77"/>'+
       '<ellipse cx="'+n(l+dx-3)+'" cy="'+(floor+1)+'" rx="'+n(Math.max(6,dx*.55))+'" ry="3.5" fill="#181410" opacity=".7"/><ellipse cx="'+n(r-dx+3)+'" cy="'+(floor+1)+'" rx="'+n(Math.max(6,dx*.55))+'" ry="3.5" fill="#181410" opacity=".7"/>'+
-      turned(l+dx,base+apron-3,floor,Math.max(9,dx*.63),leg,-3)+turned(r-dx,base+apron-3,floor,Math.max(9,dx*.63),leg,3)+
+      support(l+dx,base+apron-3,floor,Math.max(9,dx*(workshop?.76:.63)),-(workshop?12:3))+support(r-dx,base+apron-3,floor,Math.max(9,dx*(workshop?.76:.63)),workshop?12:3)+
       '<polygon data-furniture-top points="'+slab+'" fill="'+top+'" stroke="'+p[0]+'" stroke-width="2.2"/>'+
       '<g clip-path="url(#'+g+'-top-clip)">'+grain(id,l,y,r-l,depth,Math.min(depth*.25,11))+
       [.21,.41,.64,.83].map((v,i)=>'<path d="'+path(.005,v,.995,v)+'" stroke="'+p[0]+'" stroke-width="'+(i%2?1.35:.9)+'" opacity=".48"/><path d="'+path(.005,v+.022,.995,v+.022)+'" stroke="'+p[3]+'" stroke-width=".92" opacity=".35"/>').join("")+
       '</g><path d="M'+l+' '+base+'H'+r+'l-2 '+apron+'H'+(l+2)+'Z" fill="'+rail+'" stroke="'+p[0]+'" stroke-width="1.8"/>'+
       '<path d="M'+(l+1)+' '+(base+.8)+'H'+(r-1)+'m-'+(r-l-8)+' '+n(Math.max(3,apron-2))+'h'+(r-l-9)+'" stroke="'+p[3]+'" stroke-width="1.15" opacity=".63"/>'+
       (style==="refectory"?'<path d="M'+(l+15)+' '+(base+apron*.66)+'h'+(r-l-30)+'" stroke="#d0a66b" opacity=".45" stroke-width="1.4"/>':"")+
+      (workshop?'<path d="M'+(l+dx-10)+' '+(base+2)+'h20v'+(apron-3)+'h-20Zm'+(r-l-dx*2)+' 0h20v'+(apron-3)+'h-20Z" fill="#403d34" stroke="#2b2721" stroke-width="1.4"/>'+"":"")+
       (detail()?joint(l+dx,base+apron*.68)+joint(r-dx,base+apron*.68):"");
     return (wrap?'<g id="v_'+id+'" data-furniture="table" data-table-style="'+style+'">':"")+baseArt+extra+(wrap?"</g>":"");
   }
@@ -142,5 +150,37 @@ const FurnitureArt=(()=>{
       ledges.map(yy=>'<path d="M'+(x+10)+' '+yy+'h'+(w-20)+'v11H'+(x+10)+'Z" fill="'+panel+'" stroke="#272019" stroke-width="2"/><path d="M'+(x+13)+' '+(yy+1.5)+'h'+(w-26)+'" stroke="#a17b55" stroke-width="1.3" opacity=".53"/>').join("")+
       '<path d="M'+(x-5)+' '+(y+h-10)+'h'+(w+10)+'v12H'+(x-5)+'Z" fill="'+panel+'" stroke="#261c16" stroke-width="2"/></g>';
   }
-  return {seat,table,sideboard,gardenBench,shelfFrame};
+  function chest(id,x,y,w,h,{material="walnut",strapped=false,lid=true,depth=12}={}){
+    const g="furn-"+id,p=colors(material),panel="url(#"+g+"-case)",shine="url(#"+g+"-lid)";
+    const foot= Math.max(3,Math.min(10,h*.14));
+    return '<g id="v_'+id+'" data-furniture="chest" data-chest-style="'+(strapped?"travelling":"linen")+'">'+
+      '<defs>'+gradient(g+"-case",[[0,p[2]],[.28,p[1]],[.62,p[0]],[.86,p[1]],[1,p[0]]],"40%","100%")+
+      gradient(g+"-lid",[[0,p[1]],[.25,p[3]],[.72,p[2]],[1,p[1]]],"28%","100%")+'</defs>'+
+      '<ellipse cx="'+n(x+w*.52)+'" cy="'+(y+h-2)+'" rx="'+n(w*.57)+'" ry="'+n(Math.max(5,depth*.5))+'" fill="#161310" opacity=".58"/>'+
+      '<path d="M'+(x+w)+' '+(y+3)+'l'+depth+' -'+n(depth*.64)+'v'+(h-foot-2)+'l-'+depth+' '+n(depth*.64)+'Z" fill="'+p[0]+'" stroke="#241c18" stroke-width="2.5"/>'+
+      '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(h-foot)+'" rx="4" fill="'+panel+'" stroke="#2b211a" stroke-width="3"/>'+
+      '<path d="M'+(x+8)+' '+(y+10)+'h'+(w-16)+'m-'+(w-16)+' '+(h-foot-20)+'h'+(w-16)+'" fill="none" stroke="'+p[2]+'" opacity=".55" stroke-width="2"/>'+
+      (lid?'<path d="M'+x+' '+(y+2)+'q'+n(depth*.4)+' -'+depth+' '+depth+' -'+depth+'h'+w+'l-'+depth+' '+depth+'Z" fill="'+shine+'" stroke="#31261c" stroke-width="2.4"/><path d="M'+(x+3)+' '+(y+2)+'h'+(w-5)+'" stroke="'+p[3]+'" stroke-width="1.45" opacity=".75"/>':"")+
+      [.07,.83].map(t=>'<path d="M'+n(x+w*t)+' '+(y+h-foot-2)+'h'+n(w*.10)+'l-2 '+foot+'h-'+n(w*.10-3)+'Z" fill="'+panel+'" stroke="#251d19" stroke-width="1.5"/>').join("")+
+      (strapped?[.12,.82].map(t=>{const xx=x+w*t;return '<path d="M'+n(xx)+' '+(y+2)+'h9v'+(h-foot-3)+'h-9Z" fill="#554b37" stroke="#29241d" stroke-width="1.2"/>'+[y+8,y+h-foot-9].map(yy=>joint(xx+4.5,yy,1.8)).join("");}).join(""):"")+
+      '<path d="M'+n(x+w/2-12)+' '+(y+9)+'h24v12q-12 5-24 0Z" fill="#6d583d" stroke="#362b22" stroke-width="1.6"/>'+
+      '<circle cx="'+n(x+w/2)+'" cy="'+(y+13)+'" r="2.4" fill="#241d17"/><path d="M'+n(x+w/2)+' '+(y+13)+'v5" stroke="#241d17" stroke-width="1.3"/></g>';
+  }
+  function wallShelf(id,x,y,w){
+    const g="furn-"+id,p=colors("oak"),rail="url(#"+g+"-wall)";
+    return '<g data-furniture="shelf"><defs>'+gradient(g+"-wall",[[0,p[2]],[.25,p[3]],[1,p[0]]],"40%","100%")+'</defs>'+
+      '<path d="M'+x+' '+y+'h'+w+'l-9 10H'+(x+4)+'Z" fill="'+rail+'" stroke="#34291f" stroke-width="2"/>'+
+      '<path d="M'+(x+3)+' '+(y+8)+'h'+(w-11)+'v8H'+(x+3)+'Z" fill="#51402e" stroke="#2c2119" stroke-width="1.8"/>'+
+      [.18,.82].map(k=>{const xx=x+w*k;return '<path d="M'+n(xx-5)+' '+(y+15)+'h15q-5 16-12 19Z" fill="'+rail+'" stroke="#2d251d" stroke-width="2"/>'+joint(xx+2,y+20,1.4);}).join("")+'</g>';
+  }
+  function raisedPanel(id,side,h){
+    const g="furn-"+id,p=colors("painted"),x=side===1?0:-58;
+    return '<defs>'+gradient(g+"-door",[[0,p[0]],[.28,p[2]],[.58,p[1]],[1,p[0]]],"100%","20%")+'</defs>'+
+      '<rect x="'+x+'" width="58" height="'+h+'" fill="url(#'+g+'-door)" stroke="#282722" stroke-width="2.8"/>'+
+      [[19,132],[166,121]].map(([y,height])=>'<rect x="'+(x+7)+'" y="'+y+'" width="44" height="'+height+'" rx="2.6" fill="#354039" stroke="#252a24" stroke-width="3"/>'+
+      '<path d="M'+(x+11)+' '+(y+height-4)+'V'+(y+5)+'h36" fill="none" stroke="#8a8d74" opacity=".59" stroke-width="1.3"/>'+
+      '<path d="M'+(x+14)+' '+(y+11)+'h29v'+(height-22)+'h-29Z" fill="#4e594e" stroke="#757a66" stroke-width=".95"/>').join("")+
+      (detail()?'<path d="M'+(x+9)+' 28l2 26m30 78-2 18m-26 67 1 17" stroke="#b0a586" stroke-width=".85" opacity=".44"/>':"");
+  }
+  return {seat,table,sideboard,gardenBench,shelfFrame,chest,wallShelf,raisedPanel};
 })();

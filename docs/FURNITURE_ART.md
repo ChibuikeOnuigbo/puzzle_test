@@ -8,3 +8,13 @@ Form references (no images or external meshes shipped):
 - [Museum of the Home: bowed Windsor chair](https://collections.museumofthehome.org.uk/object15970).
 - [National Trust: scrubbed pine kitchen table](https://www.nationaltrustcollections.org.uk/object/1288401).
 - [Smithsonian Gardens: cast iron and wooden rollback bench](https://gardens.si.edu/collections/explore/object/hac_1974.006).
+
+
+## Upstairs casework
+
+The Spare Bedroom has a painted dresser under the music box and a bracketed book ledge. The West Bedroom folio stays on a low linen chest; the Front Bedroom gains a different drawer cabinet with its own lamp. The attic's travelling trunk retains its opening and paper. The landing's cupboard keeps its hinged doors, underside shelf-holds, mounted knobs, lamp pickup and spare-battery pickup, while the faces now have inset painted panels. Existing quilts, labels, footprints and other evidence are unchanged.
+
+
+## Working rooms
+
+The Hanging Docket, Margin of Error, Printmaker, Washhouse and Watch Gallery use square-braced trestles instead of the household turned legs. Their captions, footprints, controls and clue overlays stay at the existing positions. The stock pantry uses a substantial timber rack, not a flat shelving panel. Copper equipment, the original plates and the signal screens are retained.

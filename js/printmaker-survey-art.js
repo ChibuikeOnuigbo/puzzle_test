@@ -29,8 +29,7 @@ const PrintmakerArt=(()=>{
     Array.from({length:n1.lowerTurns},(_,i)=>'<circle cx="'+(133+i*22)+'" cy="40" r="7" fill="#40332b" stroke="#ae956b" stroke-width="3"/>').join("");
    return '<svg viewBox="0 0 290 165" aria-hidden="true">'+board+stops.map((_,i)=>ink(i,51+i*92,80)).join("")+block+'</svg>';
  }
- const worktable=frame(466,381,358,112)+'<path d="M448 366h393l-18 43H469Z" fill="#9e8566" stroke="#624e3c" stroke-width="7"/>'+
-   '<path d="M483 484v57m316-57v57" stroke="#69503c" stroke-width="16"/>';
+ const worktable=()=>FurnitureArt.table("printmaker-press-table",{x:467,y:366,w:355,depth:43,splay:20,apron:21,floor:546,material:"walnut",style:"workshop"});
  const cutter='<path d="M533 411v-91q0-26 28-26h179q27 0 26 26v91Z" fill="#685247" stroke="#432e2d" stroke-width="9"/>'
    +'<path d="M553 361h194l-9 29H563Z" fill="#c2ae87"/><path d="M582 327h126" stroke="#ab8e6c" stroke-width="14"/><path d="M607 302v-75h75v77" stroke="#886b55" stroke-width="9" fill="none"/>';
  const homeArt=()=>'<g id="v-pm-enter"><path d="M867 495l24-134h266l20 134Z" fill="#393134" stroke="#5c4734" stroke-width="8"/><path d="M902 477l20-91h208l20 91Z" fill="#211a20"/><path d="M895 494h269" stroke="#b28e60" stroke-width="6"/></g>';
@@ -53,7 +52,7 @@ const PrintmakerArt=(()=>{
    tap("to-"+to,x,245,w,265,captions[to],'<g data-pm-width="'+w+'" data-pm-height="260">'+opening(x,251,w,260,stops.indexOf(to))+'</g>');
   }
   if(r==="atelier"){
-   a+=worktable+cutter;
+   a+=worktable()+cutter;
    if(s.items.roller===r&&!s.joined)tap("roller",607,285,148,78,"Keep the inked roller",'<path d="M605 310h139v29H605Z" fill="#503942" stroke="#8a664d" stroke-width="7"/>');
    if(!s.joined&&s.items.roller==="inventory"&&s.items.linen==="inventory")tap("join",550,416,179,91,"Roll the linen onto the plate",frame(552,421,174,73));
    if(s.held)tap("unjam",448,538,374,107,"Release the clamped press",frame(533,553,205,75));

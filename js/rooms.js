@@ -2887,8 +2887,7 @@ const Rooms = (() => {
           ${hasTorch ? "" : `<g id="v_torch"><rect x="986" y="346" width="52" height="14" rx="7" fill="#565b60"/><circle cx="1040" cy="353" r="9" fill="#3a3e42"/><circle cx="1042" cy="353" r="4" fill="#c9a35f" opacity="0.7"/></g>`}
         ` : ""}
         ${[1, -1].map(side => RoomArt.hinge(side === 1 ? 951 : 1069, 181, closetOpen, closetMoving, [-.30, side * .11], `
-          <rect x="${side === 1 ? 0 : -58}" y="0" width="58" height="306" fill="#51402f" stroke="#261d16" stroke-width="3"/>
-          <path d="M${side * 7} 14h${side * 45}v278h${side * -45}Z" fill="#3d3026" stroke="#2c231c" stroke-width="2"/>
+          ${FurnitureArt.raisedPanel("landing-linen-"+side,side,306)}
           <circle cx="${side * 47}" cy="160" r="4" fill="#9c8056" data-door-mounted="handle"/>
           ${side === 1 ? RoomArt.frontFace(RoomArt.doorCaption("closet",29,55,{lens:true}),closetOpen,closetMoving) : ""}
         `)).join("")}
@@ -2993,9 +2992,8 @@ const Rooms = (() => {
           <path d="M750 253h9m6 0h18m6 0h13m4 0h13" stroke="#6e513d" stroke-width="2.4"/>` : ""}
       </g>
       <!-- music box on the dresser -->
-      <g id="v_musicbox">
-        <rect x="880" y="430" width="230" height="180" fill="url(#woodg)" stroke="#221a12" stroke-width="4"/>
-        <rect x="896" y="450" width="198" height="40" rx="3" fill="#33261a"/><rect x="896" y="500" width="198" height="40" rx="3" fill="#33261a"/>
+      <g id="v_musicbox" data-furniture="dresser">
+        ${FurnitureArt.sideboard("small-dresser",884,428,222,180,{material:"painted",wrap:false})}
         <rect x="940" y="392" width="80" height="40" rx="6" fill="#8a6a4a" stroke="#5d4a35" stroke-width="3"/>
         <circle cx="1032" cy="412" r="7" fill="none" stroke="#c9a35f" stroke-width="3"/>
         <rect x="1039" y="410" width="12" height="4" fill="#c9a35f"/>
@@ -3003,7 +3001,7 @@ const Rooms = (() => {
       </g>
       <!-- shelf of unread books -->
       <g id="v_cbooks">
-        <rect x="70" y="180" width="200" height="14" fill="#33261a"/>
+        ${FurnitureArt.wallShelf("spare-room-ledge",70,180,200)}
         ${[...Array(8)].map((_, i) => `<rect x="${82 + i * 22}" y="${132 + (i % 2) * 6}" width="16" height="${48 - (i % 2) * 6}" fill="${["#5d4a35", "#4a5568", "#6b5544", "#46503a"][i % 4]}"/>`).join("")}
       </g>
       ${WeightRoom.entryArt()}
@@ -3069,7 +3067,7 @@ const Rooms = (() => {
       <!-- the trunk -->
       <g id="v_trunk">
         <ellipse cx="590" cy="622" rx="130" ry="10" fill="#000" opacity="0.5"/>
-        <rect x="480" y="500" width="220" height="118" rx="8" fill="#4a3222" stroke="#241a11" stroke-width="5"/>
+        ${FurnitureArt.chest("attic-trunk-body",480,500,216,121,{material:"walnut",strapped:true,lid:false})}
         ${trunkOpen
           ? `<rect x="480" y="440" width="220" height="66" rx="8" fill="#3a2818" transform="rotate(-28 480 506)"/><rect x="492" y="512" width="196" height="20" fill="#15100b"/><rect x="540" y="520" width="120" height="86" fill="#d8c9a8" transform="rotate(-3 600 563)"/>`
           : `<rect x="480" y="482" width="220" height="26" rx="8" fill="#3a2818" stroke="#241a11" stroke-width="5"/><rect x="576" y="494" width="28" height="24" rx="3" fill="#8a7148"/><circle cx="590" cy="506" r="4" fill="#191309"/>`}
@@ -3769,18 +3767,10 @@ const Rooms = (() => {
             <path d="M${x + 12} 233l9 7 13-17" fill="none" stroke="#3e5b51" stroke-width="3"/>`).join("")}
         </g>`}
         ${front ? `<g>
-          <path d="M802 468h137v77H802Z" fill="#463429" stroke="#211a17" stroke-width="5"/>
-          <path d="M806 469l18-21h125l-13 20Z" fill="#73553a" stroke="#31251e" stroke-width="3"/>
-          <path d="M820 493h103m-87-4h72m-98 65v-11m118 11v-11" stroke="#7d644c" stroke-width="3"/>
-          <path d="M872 450v-47m-24 3l13-27h23l14 27Z" fill="#4a3b29" stroke="#a68a60" stroke-width="2"/>
-          <path d="M847 405q24 11 52 0" fill="none" stroke="#d4af73" stroke-width="3"/>
+          ${FurnitureArt.sideboard("bedside-front",809,449,127,105,{material:"walnut"})}
+          ${FixtureLight.desk("bedside-front-lamp",872,428,true,"#675740")}
         </g>` : `<g>
-          <path d="M347 534h153l21 16H339Z" fill="#141311" opacity=".65"/>
-          <path d="M349 486h151v55H349Z" fill="#513c31" stroke="#2d251f" stroke-width="4"/>
-          <path d="M349 486l12-18h151l-12 18Z" fill="#6c5948" stroke="#332920" stroke-width="4"/>
-          <path d="M500 486l12-18v54l-12 19Z" fill="#3f352c" stroke="#2d251f" stroke-width="3"/>
-          <path d="M355 501h139m-112 5h16m56 0h16" stroke="#9c805c" fill="none" stroke-width="2"/>
-          <path d="M409 496h22v20h-22Z" fill="#594d3b" stroke="#a1875d"/><path d="M421 503v7" stroke="#201c17" stroke-width="3"/>
+          ${FurnitureArt.chest("west-linen-chest",349,484,151,63,{material:"oak",depth:14})}
           ${Survey.enabled() ? `<g id="v_surveyfolio">
             <path d="M377 473l77-2 17 13-95-1Z" fill="#291f18" opacity=".78"/>
             <path d="M376 474l11-14h62l17 18-87 4Z" fill="#916344" stroke="#45362a"/>

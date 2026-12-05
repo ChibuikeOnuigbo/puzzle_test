@@ -146,7 +146,7 @@ const DocketRoom=(()=>{
    art+=RoomArt.threshold("docket-"+p,{x,y:204,width:151,height:317},{arch:true,leaf:!ok,open:false,wood:"#655045",stone:r==="press"?"#5c594e":"#6b5d54"});
    if(ok)hot+=hs("hd-go-"+p,x-2,201,155,323,title[p],"v_docket-"+p);
   }
-  const fixture=(x,y)=>'<path d="M'+x+' '+y+'h300l55 51H'+(x-43)+'Z" fill="#665446" stroke="#3c3233" stroke-width="6"/><path d="M'+(x-20)+' '+(y+51)+'v131m333-131v131" stroke="#382b2c" stroke-width="17"/>';
+  const fixture=(x,y)=>FurnitureArt.table("docket-treadle-"+r,{x,y,w:300,depth:51,splay:45,apron:19,floor:y+182,material:"oak",style:"workshop"});
   if(r==="under"||r==="landing")target(r,442,295,385,207,r==="under"?"Inspect the lower dents and brass jaw":"Trace the upper ropes and lift the cord",
    fixture(480,390)+'<path d="M494 328h279v67H494Z" fill="#4f4243" stroke="#967b60" stroke-width="6"/><path d="M526 342v42m97-42v42m103-42v42" stroke="#b19572" stroke-width="5"/>');
   if(r==="press"){

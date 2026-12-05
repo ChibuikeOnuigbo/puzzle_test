@@ -110,7 +110,7 @@ const MarginRoom=(()=>{
   }[room]||[];
   const target=room==="bench"?"work":room==="proof"?"file":room==="recess"?"reset":room;
   const canUse=target!=="vestibule"&&(target!=="file"||!s.filed);
-  const props=canUse?'<g id="v-mo-fixture"><ellipse cx="615" cy="613" rx="360" ry="48" fill="#161517" opacity=".84"/><path d="M395 410h421l106 70H307Z" fill="url(#mo-top)" stroke="#3e312c" stroke-width="6"/><path d="M309 478h611v27H309Zm34 27h25v101h-25Zm522 0h26v101h-26Z" fill="#383031"/><path d="M482 391h151l48 47H447Z" fill="#65544b" stroke="#ae8c64" stroke-width="5"/><path d="M505 397h110l33 29H475Z" fill="'+(room==="proof"?"#d3ab79":"#907458")+'"/><circle cx="603" cy="396" r="8" fill="#c48f61"/></g>':"";
+  const props=canUse?'<g id="v-mo-fixture">'+FurnitureArt.table("margin-routing-top",{x:395,y:410,w:421,depth:70,splay:94,apron:23,floor:610,material:"walnut",style:"workshop"})+'<path d="M482 391h151l48 47H447Z" fill="#65544b" stroke="#ae8c64" stroke-width="5"/><path d="M505 397h110l33 29H475Z" fill="'+(room==="proof"?"#d3ab79":"#907458")+'"/><circle cx="603" cy="396" r="8" fill="#c48f61"/></g>':"";
   const fixtures={
    vestibule:'<path d="M475 226h137v249H475Z" fill="#3e3436" stroke="#634c41" stroke-width="7"/><path d="M484 276h119m-119 55h119m-119 59h119" stroke="#896754" stroke-width="5"/><path d="M512 246h32v17h-32zm47 50h29v26h-29zm-59 60h55v24h-55z" fill="#a58c6d"/>',
    handoff:'<path d="M937 197h226v330H937Z" fill="#362d30" stroke="#785a49" stroke-width="7"/><path d="M953 245h194m-194 91h194m-194 92h194" stroke="#9f7b61" stroke-width="7"/><path d="M976 218h48v19h-48zm66 68h71v30h-71zm-76 99h48v28h-48z" fill="#a1896d"/>',

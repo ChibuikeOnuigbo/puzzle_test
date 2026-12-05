@@ -43,8 +43,8 @@ const WashReceiptArt=(()=>{
     if(clip)spots.push(spot("clip",442,365,145,111,"Take the copper clip"));
     if(jam)spots.push(spot("muffler",721,255,238,260,"Close the pantry muffler"));
     return scene("pantry",hs,"#777563",`${portal("kitchen",56,152,149,327)}${portal("wash",1054,152,150,327)}
-        <path d="M278 332h666v231H278Z" fill="#473e37" stroke="#3b3031" stroke-width="9"/>
-        <path d="M282 332v231m151-177v178m503-232v231M282 357h655M286 466h647M281 549h654" stroke="#998268" stroke-width="10"/>
+        ${FurnitureArt.shelfFrame("stock-rack",278,332,666,231,[357,466,549])}
+        <path d="M433 383v170" stroke="#796249" stroke-width="9"/>
         ${Array.from({length:7},(_,i)=>`<path d="M${302+i*17} 389h12l2 65h-17Z" fill="${["#82765e","#5f6c66","#6d4b46"][i%3]}" stroke="#483630" stroke-width="3"/>`).join("")}
         <g id="${id("ledger")}"><path d="M419 181h248v119H419Z" fill="#a89275" stroke="#57463c" stroke-width="7"/>
           <path d="M439 204h197m-194 16h197m-198 18h116m-112 34h162" stroke="#6d5546" stroke-width="4"/>
@@ -65,8 +65,7 @@ const WashReceiptArt=(()=>{
     if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
     return scene("wash",hs,"#617473",`${portal("pantry",55,150,152,329)}
-      <path d="M289 416h713v154H289Z" fill="#403a3a" stroke="#383037" stroke-width="9"/>
-      <path d="M303 546v76m586-83v77m95-77v98" stroke="#716055" stroke-width="13"/>
+      ${FurnitureArt.table("wash-copper-stand",{x:324,y:489,w:632,depth:54,splay:31,apron:20,floor:631,material:"painted",style:"workshop"})}
       <path d="M254 478l146-89h517l112 85-55 59-600 18-119-45Z" fill="url(#stock-copper)" stroke="#4a3d3b" stroke-width="9"/>
       <path d="M759 149v125q3 36 36 36h31v43m-89-204v136q-2 48 48 48h19v20" fill="none" stroke="#93796c" stroke-width="7"/>
       <g id="${id("cradle")}"><path d="M416 190h274v107H416Z" fill="#b49f81" stroke="#63554d" stroke-width="6"/>

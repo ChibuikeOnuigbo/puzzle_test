@@ -101,8 +101,7 @@ const OfficeGallery = (() => {
         </g>
         <g id="v_gallery-back"><path d="M70 422V242h106v180Z" fill="#383034" stroke="#786757" stroke-width="6"/>
         <path d="M85 417V253h75v164Z" fill="#252126"/><path d="M146 408v-16" stroke="#8e755d" stroke-width="5"/></g>
-        <g id="v_gallery-visor"><path d="M1035 530h155l51 116h-237Z" fill="#4c3b3b" stroke="#2c252d" stroke-width="7"/>
-        <path d="M1041 538h145l12 24h-170Z" fill="#7d6753"/>
+        <g id="v_gallery-visor">${FurnitureArt.table("office-visor-stand",{x:1037,y:532,w:151,depth:45,splay:20,apron:12,floor:648,material:"oak",style:"workshop"})}
         ${!(s.parts&1)?'<path d="M1064 556h51l18 11h-76Z" fill="#372a32" stroke="#b29c7d" stroke-width="3"/>':""}
         ${!(s.parts&2)?'<path d="M1150 580l20-11 12 4-9 17Z" fill="#b58967" stroke="#372a2b" stroke-width="3"/>':""}
         ${s.tool ? '<path d="M1080 555h67v39h-67Z" fill="#716058" stroke="#b59571" stroke-width="4"/>' : ""}

@@ -55,6 +55,39 @@ async function run(browser,width,mobile){
     assert.equal(await page.locator("#v_gramophone [data-furniture-top]").count(),1);
     await scene("attic");
     assert.equal(await page.locator("#v_fifthchair").getAttribute("data-seat-style"),"windsor");
+    assert.equal(await page.locator("#v_trunk [data-chest-style=travelling]").count(),1);
+    await page.evaluate(()=>{State.setFlag("atticTruth");Dialogue.clear();Rooms.render();});
+    assert.equal(await page.locator("#v_trunk [data-chest-style=travelling]").count(),1);
+    assert.equal(await page.locator("#v_trunk rect[transform]").count(),2);
+    await scene("childroom");
+    assert.equal(await page.locator("#v_musicbox[data-furniture=dresser]").count(),1);
+    assert.equal(await page.locator("#v_cbooks [data-furniture=shelf]").count(),1);
+    assert.equal(await page.locator("#v_bed").count(),1);
+    await scene("frontbedroom");
+    assert.equal(await page.locator("#v_bedside-front[data-furniture=sideboard]").count(),1);
+    assert.equal(await page.locator("#v_bed").count(),1);
+    await scene("westbedroom");
+    assert.equal(await page.locator("#v_west-linen-chest[data-chest-style=linen]").count(),1);
+    assert.equal(await page.locator("#v_surveyfolio").count(),1);
+    await scene("landing");
+    assert.equal(await page.locator("#v_closet").getAttribute("data-prop-state"),"closed");
+    assert.equal(await page.locator("#v_closet [data-door-leaf] [data-door-mounted=handle]").count(),2);
+    await press(spot("closet"));
+    await page.waitForFunction(()=>document.querySelector("#v_closet")?.dataset.propState==="open");
+    assert.equal(await page.locator("#v_closet [data-door-leaf] [data-door-mounted=handle]").count(),2);
+    await page.evaluate(()=>State.setFlag("sluice-escaped"));
+    for(const [room,table,prop] of [
+      ["hdpress","#v_docket-treadle-press","#v-hd-work"],
+      ["mobench","#v_margin-routing-top","#v-mo-fixture"],
+      ["pmatelier","#v_printmaker-press-table","[data-furniture-top]"],
+      ["stockwash","#v_wash-copper-stand","#v_stock-carrier"],
+      ["officegallery","#v_office-visor-stand","#v_gallery-visor"],
+    ]){
+      await scene(room);
+      const rendered=page.locator(table+"[data-table-style=workshop] > [data-furniture-top]");
+      assert.equal(await rendered.count(),1,room);
+      assert.equal(await page.locator(prop).count(),1,room+" clue prop");
+    }
     assert.deepEqual(errors,[]);
     console.log("PASS furniture at "+width+": distinct silhouettes, unchanged clue counts and layering, moving chairs, attic copy, desk and garden bench.");
   }finally{await page.close();}
