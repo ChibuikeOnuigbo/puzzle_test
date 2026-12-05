@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **6:38.163 active** (6:38.316 wall), at [07107f2](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/07107f2940c4a3b30be748b8696666b9756539ba). Known solutions, 21/21 cases, earlier route proofs, both closing receipts, no captured browser errors. [Raw receipt](docs/benchmarks/guided-07107f2.json). No first-play sample. |
+| Exact guided main-route benchmark | **7:21.933 active** (7:22.171 wall), at [53281f5](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/53281f58c604e4078f6638db23d7876ef7c84e71). Known solutions, 21/21 cases, Rain and prior story proofs, both closing receipts, no captured browser errors. Mile of Rain chapter bucket 10.135 seconds. [Raw receipt](docs/benchmarks/guided-53281f5.json). No first-play estimate. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -290,3 +290,19 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   the timing or counting unplayed plans.
 
 - Prior exact published trees: [Second Bell Exchange](docs/benchmarks/guided-5624130.json) 395.138s active / 395.320s wall (Bell bucket 8.606 seconds), and [local timing mode](docs/benchmarks/guided-07107f2.json) 398.163s active / 398.316s wall. These are preserved source receipts, not measurements of this new candidate. Do not interpret timing differences as added human play.
+## Exact Rain timing and separate QA scope
+
+- The receipt above is the unmodified exact gameplay tree's automated
+  run, not a new run for this documentation-only change. Different
+  editions and host pacing mean no direct inference about added human
+  time. The 210-minute consecutive automated gate is **0/3**; no
+  completed self-attested human samples have been obtained.
+- Separate checks covered the ordinary one-use matching keys, standard
+  timing download, reflected sealed-window custody, optional Lantern
+  Cut and Street Index, Ash Annex no-WebGL/lifecycle, intro button/slider
+  alignment, optional landscape tip, and 58 physically mounted door
+  decals across 83 registered rooms. These checks are not full timings
+  for those optional branches. Reduced motion preserved the clues and
+  the actual normal room routes.
+- The independent Python model passed 1,000 cautious and 1,000 speedrunner seeds with no failure and 298 recoverable modeled states for its current Act I scope. It covers four required puzzle models, not the actual browser runtime, and still has no Act II–VI model. It is not a release-readiness check.
+- Next build: Transom Watch. Make moving cover truly occlude a shadow and the searcher's sight, support a six-room alternate approach, and keep the illustrated route equivalent to the true first-person controls. Audit the width and mobile framing of the new scene, not just input taps.
