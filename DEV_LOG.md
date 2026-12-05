@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **8:01.359 active (8:01.539 wall)**, pinned to [32d6b90](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/32d6b90427b70982791c22b8dd171bc2ccb20d21). Known solutions, 21/21 cases, Aperture Ward and prior story proofs, both closing receipts and no captured browser errors. [Raw receipt](docs/benchmarks/guided-32d6b90.json). Does not estimate first play. |
+| Exact guided main-route benchmark | **9:15.166 active (9:15.327 wall)**, [public REMEMBER](docs/benchmarks/guided-7584098.json) on the tree published at `7584098`, with 21/21 and both receipts. The distinct [sealed-custody replay](docs/benchmarks/guided-79b65bc-sealed.json) took **8:15.207 active** on its own pinned tree; 21/21 and 5/5 closing. Both were played with the answers known. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -784,3 +784,22 @@ still no uncoached first-time receipts.
 - Next model checkpoint: Dispatch Cage and original receiver proof.
   Mirror timer pauses, catching and resets through actual engine replays,
   rather than inventing elapsed puzzle times.
+
+## Raw browser receipts and next checks
+
+- Archived the exact application trees for public REMEMBER with Absent
+  Caller, and public REMEMBER with both Caller and Printmaker. The
+  first one is [8:28.459 active](docs/benchmarks/guided-af3cf90.json).
+  Archived [sealed custody](docs/benchmarks/guided-79b65bc-sealed.json)
+  separately. Each receipt is unchanged and retains the tested local
+  commit; the corresponding GitHub object has the same source tree.
+- The two public runs reached 21/21, both receipts, no captured browser
+  errors. Sealed custody additionally recorded 5/5 closing checks and
+  verified the public plate still withheld the number. Machine load,
+  starting edition and route differ; do not subtract these times to
+  estimate the length of new content.
+- Queue: extend the parity model to the Dispatch Cage and receiver;
+  time Ash Annex, Street Index and Beyond the Last Lamp independently;
+  close the first-play evidence gap without adding delays or mandatory
+  backtracking. The 210-minute guided streak is still 0/3, and the
+  first-play cohort has no confirmed participants.

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "routeVariant": "sealed-custody",
+  "runId": "dc48467c-cae5-4ebf-b102-d4112b4964e2",
+  "startedAt": "2026-12-05T06:28:42.124Z",
+  "completedAt": "2026-12-05T06:36:57.899Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "fe86b53add2e95c9a0d4a5b8bcd6116433c87b45",
+  "tree": "da164d9c0cc1c5622b6b20fd1b21c7bd972f7624",
+  "elapsedMs": 495680,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to sealed-custody REMEMBER; includes the Service Chime, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Beyond the Last Lamp",
+    "public-register ending",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "closingChecks": 5,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 8725
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 57529
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 58513
+      },
+      {
+        "chapter": 2,
+        "wallMs": 90171
+      },
+      {
+        "chapter": 3,
+        "wallMs": 130048
+      },
+      {
+        "chapter": 4,
+        "wallMs": 141698
+      },
+      {
+        "chapter": 5,
+        "wallMs": 167353
+      },
+      {
+        "chapter": 6,
+        "wallMs": 182885
+      },
+      {
+        "chapter": 7,
+        "wallMs": 265893
+      },
+      {
+        "chapter": 8,
+        "wallMs": 468617
+      },
+      {
+        "chapter": 9,
+        "wallMs": 478319
+      }
+    ]
+  },
+  "activeMs": 495207,
+  "chapterMs": {
+    "The Delivery": 14487,
+    "Four in the Frame": 42227,
+    "The Washhouse Receipt": 3032,
+    "The Iron Key": 27369,
+    "A Door That Breathes": 4055,
+    "The Dispatch Cage": 1944,
+    "The Reference Frames": 38634,
+    "The Gate Negative": 727,
+    "The Street Below": 3448,
+    "The West Door": 6668,
+    "The Room That Goes Missing": 1655,
+    "The Collector’s Round": 3592,
+    "Where Things Go": 19457,
+    "The Transfer Book": 9397,
+    "The Empty Hammocks": 4151,
+    "The Sealed Door": 10481,
+    "The Cut Frames": 69071,
+    "The Blank Track": 6656,
+    "The Unsent Report": 25506,
+    "The Folded Stair": 5250,
+    "The Weighing Junction": 10898,
+    "The Return Pump": 1632,
+    "The Cork Walk": 5023,
+    "The Night Roster": 2087,
+    "The Transfer Landing": 1870,
+    "The Watch Gallery": 1465,
+    "The Stone Hoist": 7883,
+    "The Breath Register": 8092,
+    "The Blind Landing": 6621,
+    "The Lintel Survey": 11801,
+    "The Last Procession": 9913,
+    "The Second Bell Exchange": 9371,
+    "The Mile of Rain": 10794,
+    "Transom Watch": 7455,
+    "Tether Court": 10620,
+    "The Long Ward": 9998,
+    "Witness Quarters": 8774,
+    "The Echo Joint": 9304,
+    "The Aperture Ward": 9311,
+    "The Absent Caller": 12733,
+    "The Printmaker’s Survey": 13785,
+    "The Splice Room": 7681,
+    "The Uncut Carrier": 3348,
+    "The Second Delivery": 12535,
+    "The Window Archive": 4406
+  },
+  "edition": "4362",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "lintelSurvey": true,
+  "lastProcession": true,
+  "bellExchange": true,
+  "mileOfRain": true,
+  "transomWatch": true,
+  "tetherCourt": true,
+  "longWard": true,
+  "witnessQuarters": true,
+  "echoJoint": true,
+  "apertureWard": true,
+  "absentCaller": true,
+  "printmakerSurvey": true,
+  "serviceChime": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "ending": "remember",
+  "dispatchReceipt": "The office has sealed the whole print. The public return shows the street with the address held for review.",
+  "returnReceipt": "Mara Hale’s custody note reached the window archive with the original impression."
+}
