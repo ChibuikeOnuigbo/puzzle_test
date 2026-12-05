@@ -1,0 +1,56 @@
+/* Tabletop decoration. Keep the original count clue positions and hit areas. */
+"use strict";
+const TablewareArt=(()=>{
+ const tier=()=>Settings.get("quality")||"high";
+ const fmt=n=>+n.toFixed(2);
+ function appleLayout(n){
+   // At six, each fruit's horizontal bounding box has 3.6 units of breathing room.
+   const diameter=n>4?22:28;
+   return Array.from({length:n},(_,i)=>({
+     x:n===1?478:Math.round(414+i*128/(n-1)),y:i%2===0?585:578,diameter,angle:i%3
+   }));
+ }
+ function sprite(name,x,baseline,w,h,q){
+   return `<image data-tableware-sprite="${name}" x="${fmt(x-w/2)}" y="${fmt(baseline-h)}" width="${w}" height="${h}" href="art/tableware/${name}-${q}.webp" preserveAspectRatio="none"/>`;
+ }
+ function appleBowl(n){
+   const q=tier();
+   return `<g data-tableware="apples" data-tier="${q}" pointer-events="none">
+    <ellipse cx="478" cy="624" rx="79" ry="6" fill="#261e18" opacity=".49"/>
+    <ellipse cx="478" cy="595" rx="86" ry="13" fill="#383d32" stroke="#897c64" stroke-width="1.7"/>
+    <ellipse cx="478" cy="596" rx="77" ry="9" fill="#35302a"/>
+    ${appleLayout(n).map(({x,y,diameter:d,angle},i)=>`<g data-count-item="apple">
+      <ellipse cx="${x+.7}" cy="${y+d/2-1}" rx="${d*.4}" ry="4" fill="#29221b" opacity=".68"/>
+      ${q==="low"?`<path d="M${x} ${y-d*.4}c${-d*.66} ${-d*.37} ${-d*.71} ${d*.69} 0 ${d*.86}c${d*.66} ${-d*.11} ${d*.67} ${-d*1.13} 0 ${-d*.86}Z" fill="${["#a34d36","#8f4737","#a06542"][angle]}"/><path d="M${x} ${y-d*.4}q1-5 4-6" stroke="#604831" stroke-width="1.5" fill="none"/>`:sprite("apple-"+"abc"[angle],x,y+d/2,d,q==="high"?d:d-1,q)}
+    </g>`).join("")}
+    <path d="M392 596q85 20 172 0q-15 32-86 32q-68 0-86-32Z" fill="${q==="low"?"#655548":"url(#fruit-glaze)"}" stroke="#493c32" stroke-width="1.2"/>
+    <path d="M395 597q83 19 165 0" stroke="#a3967a" stroke-width="1.7" fill="none" opacity=".77"/>
+    ${q==="high"?'<path d="M410 609q42 16 109 8m7-2 15-4m-83 10 23 .4" fill="none" stroke="#997f61" stroke-width="1.2" opacity=".46"/>':""}
+    ${q!=="low"?'<defs><linearGradient id="fruit-glaze" x2=".3" y2="1"><stop stop-color="#85765f"/><stop offset=".43" stop-color="#695747"/><stop offset="1" stop-color="#40352d"/></linearGradient></defs>':""}
+   </g>`;
+ }
+ function plate(x,i){
+   const q=tier();
+   return `<g data-tableware="dinner-plate" pointer-events="none" transform="translate(${x} 635.5) rotate(${[-1.6,1.2,-.6,2][i]})">
+    <ellipse cy="2.9" rx="34" ry="10" fill="#211813" opacity=".55"/>
+    <ellipse cy="1.8" rx="33" ry="10.2" fill="#a99c7f"/>
+    <ellipse rx="33" ry="10.4" fill="#d8ceb2"/>
+    <ellipse cy="-.7" rx="24" ry="6.9" fill="#e3d9be"/>
+    ${q==="low"?"":`<ellipse rx="28.9" ry="8.5" fill="none" stroke="#606b6a" stroke-width=".82" opacity=".74"/>
+     <path d="M-22 -3Q0-9 23-3M-18 3Q0 7 19 3" stroke="#afa184" stroke-width=".8" opacity=".62" fill="none"/>
+     ${q==="high"?`<path d="M-29 2l5 .9-2.9 1.9m46-10-1.1 1.3 4 1.2m-26 8 4 .25" fill="none" stroke="#6f634f" stroke-width=".85"/><path d="M-21 3q6 4 17 4m-21-11 5-1" fill="none" stroke="#f6e6c4" stroke-width=".75" opacity=".74"/>`:""}`}
+   </g>`;
+ }
+ function pastryBasket(){
+   const q=tier();
+   return `<g data-tableware="pastry-basket" pointer-events="none">
+    <ellipse cx="713" cy="618" rx="29" ry="5" fill="#2a2018" opacity=".55"/>
+    <ellipse cx="714" cy="612" rx="28" ry="7.6" fill="#53432f" stroke="#8e7353" stroke-width="1.1"/>
+    ${[700,718,735].map((x,i)=>q==="low"?`<ellipse cx="${x}" cy="${608-(i%2)*3}" rx="8" ry="5" fill="#c09051"/>`:sprite("roll-"+"ab"[i%2],x,615-(i%2)*4,18,10,q)).join("")}
+    <path d="M686 614q27 7 56 0l-6 7q-23 7-45-1Z" fill="#705439"/>
+    ${q==="low"?"":'<path d="M691 616l6 4m3-2 6 4m3-3 6 4m3-4 6 3m3-4 5 2m1-4 5 2" stroke="#9f7850" stroke-width="1" opacity=".69"/>'}
+   </g>`;
+ }
+ return {appleLayout,appleBowl,plate,pastryBasket};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=TablewareArt;

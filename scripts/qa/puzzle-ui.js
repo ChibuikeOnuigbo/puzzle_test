@@ -22,7 +22,7 @@ async function kitchenCombination(page, inspect, dismiss) {
   const sources = {
     milk: ["milk", "#v_milk > g"],
     bread: ["bread", '#v_bread > path[fill="#b98d54"]'],
-    apples: ["bowl", "#v_bowl > circle"],
+    apples: ["bowl", "#v_bowl [data-count-item=apple]"],
     batteries: ["drawer", '#v_drawer > rect[fill="#b8b0a0"]'],
   };
   const found = new Map();

@@ -1228,11 +1228,8 @@ const Rooms = (() => {
         <polygon points="452,636 868,636 872,643 448,643" fill="#8a5a44" opacity="0.5"/>
         <path d="M436,662 l-5,9 M452,662 l-5,9 M468,662 l-4,9 M852,662 l5,9 M868,662 l4,9" stroke="#5d3028" stroke-width="2" opacity="0.8"/>
         <!-- four plates with rims and wells, and cutlery laid by each -->
-        ${[430, 560, 690, 820].map(x => `
-        <ellipse cx="${x}" cy="637" rx="33" ry="10.5" fill="#a89d84"/>
-        <ellipse cx="${x}" cy="635.5" rx="33" ry="10.5" fill="#d8cfb6"/>
-        <ellipse cx="${x}" cy="634.5" rx="23" ry="7" fill="#e8dfc8"/>
-        <ellipse cx="${x}" cy="633.6" rx="20" ry="5.8" fill="#cfc4a8" opacity="0.55"/>
+        ${[430, 560, 690, 820].map((x,i) => `
+        ${TablewareArt.plate(x,i)}
         <rect x="${x - 45}" y="628" width="3.6" height="17" rx="1.8" fill="#9aa0a6"/>
         <rect x="${x + 41}" y="628" width="3.6" height="17" rx="1.8" fill="#9aa0a6"/>
         <ellipse cx="${x + 34}" cy="620" rx="6" ry="3" fill="#b8c4c9" opacity="0.7"/>`).join("")}
@@ -1280,13 +1277,7 @@ const Rooms = (() => {
         <circle cx="586" cy="613" r="4" fill="#c9762c"/>
         <circle cx="598" cy="614" r="3.4" fill="#d8862c"/>
         <path d="M584,609 l2,-3 M596,607 l2,-3" stroke="#4a6a3a" stroke-width="1.4"/>
-        <!-- a basket of rolls -->
-        <path d="M686,616 q14,10 56,0 q-4,-12 -28,-12 q-24,0 -28,12 Z" fill="#6b5544"/>
-        <circle cx="700" cy="608" r="8.5" fill="#c99a58"/>
-        <circle cx="718" cy="606" r="8" fill="#d3a563"/>
-        <circle cx="735" cy="609" r="8.5" fill="#c99a58"/>
-        <path d="M696,604 q4,-4 8,0 M714,602 q4,-4 8,0 M731,605 q4,-4 8,0" stroke="#8a6238" stroke-width="1.6" fill="none"/>
-        <path d="M700,610 l0,3 M718,608 l0,3 M735,611 l0,3" stroke="#8a6238" stroke-width="1.4"/>
+        ${TablewareArt.pastryBasket()}
         <!-- a jug and two candles, lit -->
         <path d="M806,600 q-3,-24 13,-26 q16,2 13,26 Z" fill="#c9d4d8" opacity="0.92"/>
         <path d="M804,606 q-5,9 3,11" stroke="#c9d4d8" stroke-width="3.4" fill="none"/>
@@ -2840,18 +2831,8 @@ const Rooms = (() => {
       ${falseK ? FurnitureArt.seat("chair3",921,706,{style:"windsor",wood:"oak",angle:-4,sx:.96,sy:.96}) : ""}
       ${FurnitureArt.table("table",{x:322,y:584,w:300,depth:62,splay:32,apron:14,floor:705,material:"pine",style:"farm"})}
 
-      <!-- fruit bowl: 4 apples, clearly separated (counting puzzle: must be unambiguous) -->
-      <g id="v_bowl">
-        <path d="M392,592 q86,38 172,0 q-16,36 -86,36 q-70,0 -86,-36" fill="#6b5544"/>
-        ${(() => {
-          const n = C.apples, r = n > 4 ? 11 : 14;
-          return [...Array(n)].map((_, i) => {
-            const x = n === 1 ? 478 : Math.round(414 + i * (128 / (n - 1)));
-            const y = i % 2 === 0 ? 585 : 578;
-            return `<circle cx="${x}" cy="${y}" r="${r}" fill="#a5503c"/><path d="M${x},${y - r + 1} q3,-7 7,-8" stroke="#46503a" stroke-width="3" fill="none"/>`;
-          }).join("");
-        })()}
-      </g>
+      <!-- Count all fruit silhouettes without covering the clue. -->
+      <g id="v_bowl">${TablewareArt.appleBowl(C.apples)}</g>
       <!-- teacup, still steaming -->
       <g id="v_cup">
         <path d="M558,588 L592,588 L587,610 L563,610 Z" fill="#d8c9a8"/>
