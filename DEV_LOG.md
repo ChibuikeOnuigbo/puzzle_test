@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Milk, cake, porch and Transom glass, and bath depth](docs/benchmarks/guided-9f1a683-milk-porch-and-bath-depth.json): 560.710 s active / 561.815 s wall, 199 checked responses. Known-answer run; not a first-play time. |
+| Exact guided main-route benchmark | [Grounded ceramic toilet and neglected bathroom](docs/benchmarks/guided-e5d358b-toilet-and-bathroom-atmosphere.json): 541.390 s active / 543.284 s wall, 200 checked responses. Known-answer run, not first-play duration. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1281,3 +1281,10 @@ All listed guides filed 21/21 survey cases, both receipts and three closing chec
 - The latest opt-in first-play export passed separate-save, pause,
   reload and no-upload tests. Recruit independent first-time players
   on one unchanged build before publishing a duration claim.
+
+## December 5: smaller room and fixture follow-ups
+
+- `0ae23b2` [Dining strip removal](docs/benchmarks/guided-0ae23b2-dining-survey-strip.json): 529.363 s active / 531.080 s wall, 199 checked responses.
+- `e5d358b` [Grounded ceramic toilet and neglected bathroom](docs/benchmarks/guided-e5d358b-toilet-and-bathroom-atmosphere.json): 541.390 s active / 543.284 s wall, 200 checked responses.
+
+Both runs filed all 21 cases and both receipts, three closing checks and no browser errors. Native desktop and touch kept the routes, cabinet, seat and floor/pipe projection. The room wear remains decorative, and the update does not add playtime. The first-play cohort is still unmeasured.
