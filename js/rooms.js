@@ -1154,6 +1154,8 @@ const Rooms = (() => {
         <rect x="116" y="246" width="208" height="98" fill="#4a525c"/>
         <rect x="116" y="228" width="208" height="20" fill="#a8935f" opacity="0.4"/>
         ${windowBirds("dwin", { x: 116, y: 126, w: 208, h: 218 }, { scale: 1.05, band: [0.05, 0.5], flock: true, color: "#3a3f46" })}
+        ${WindowFinish.pane("dining-dawn",116,126,208,218)}
+        ${WindowFinish.frame("dining-dawn",116,126,208,218,{rim:8,glazing:true})}
         <line x1="220" y1="120" x2="220" y2="350" stroke="#2c241c" stroke-width="7"/>
         <line x1="110" y1="235" x2="330" y2="235" stroke="#2c241c" stroke-width="7"/>
         <path d="M101 348H338l-3 8H104Z" fill="#625443" stroke="#33281f" stroke-width="2"/>
@@ -1510,6 +1512,8 @@ const Rooms = (() => {
       <g id="v_conroof">
         <polygon points="0,150 640,34 640,80 0,196" fill="url(#conglass)" opacity="0.95"/>
         <polygon points="640,34 1280,150 1280,196 640,80" fill="#172731" opacity="0.95"/>
+        <defs><clipPath id="conservatory-finish-roof"><path d="M0 150l640-116 640 116v46L640 80 0 196Z"/></clipPath></defs>
+        <g clip-path="url(#conservatory-finish-roof)">${WindowFinish.pane("conservatory-roof",1,32,1278,164,{damp:true})}</g>
         ${(() => {
           let s = "";
           for (let i = 1; i < 12; i++) {
@@ -1522,6 +1526,9 @@ const Rooms = (() => {
         <line x1="640" y1="34" x2="1280" y2="150" stroke="#2c424e" stroke-width="5" opacity="0.6"/>
       </g>
       <!-- glass side walls: muntins, panes, and honest condensation -->
+      <g data-conservatory-walls="">
+        ${Array.from({length:8},(_,i)=>WindowFinish.pane("con-wall-"+i,44+i*150,200,146,316,{damp:true})).join("")}
+      </g>
       ${[...Array(9)].map((_, i) => `<line x1="${40 + i * 150}" y1="196" x2="${40 + i * 150}" y2="520" stroke="#0c141a" stroke-width="5" opacity="0.5"/>`).join("")}
       ${[...Array(8)].map((_, i) => `<rect x="${44 + i * 150}" y="200" width="146" height="316" fill="#1c2e38" opacity="0.13"/>`).join("")}
       ${[...Array(16)].map((_, i) => `<line x1="${64 + i * 82}" y1="${212 + (i % 5) * 58}" x2="${60 + i * 82}" y2="${302 + (i % 6) * 46}" stroke="#9fc0d0" stroke-width="2" opacity="0.16"/>`).join("")}
@@ -2881,6 +2888,9 @@ const Rooms = (() => {
         <line x1="540" y1="216" x2="760" y2="216" stroke="#2c241c" stroke-width="7"/>
         <circle cx="600" cy="172" r="20" fill="#f2e3b8" opacity="0.95"/>
         <path d="M548,300 q46,-20 90,0 q40,-16 76,0 q26,-10 40,0 Z" fill="#8a915f" opacity="0.75"/>
+        ${WindowFinish.pane("landing-daylight",545,135,210,170)}
+        ${WindowFinish.frame("landing-daylight",545,135,210,170,{rim:8,glazing:true})}
+        <path d="M650 135v170M545 216h210" stroke="#352a20" stroke-width="4.2" fill="none" opacity=".94"/>
       </g>
     </g>
     <g id="layer-mid">
@@ -3107,10 +3117,15 @@ const Rooms = (() => {
       <rect x="0" y="600" width="1280" height="120" fill="#100c09"/>
       ${[...Array(7)].map((_, i) => `<line x1="${i * 200}" y1="620" x2="${i * 200 + 90}" y2="720" stroke="#000" stroke-width="2" opacity="0.5"/>`).join("")}
       <!-- tiny round window: a coin of moonlight -->
-      <circle cx="640" cy="180" r="42" fill="url(#nightg)" stroke="#2c241c" stroke-width="8"/>
-      ${windowBirds("awin", { cx: 640, cy: 180, r: 40 }, { scale: 0.7, band: [0.15, 0.7] })}
-      <line x1="640" y1="140" x2="640" y2="220" stroke="#2c241c" stroke-width="5"/>
-      <line x1="600" y1="180" x2="680" y2="180" stroke="#2c241c" stroke-width="5"/>
+      <g id="v_awin">
+        <circle cx="640" cy="180" r="42" fill="url(#nightg)" stroke="#2c241c" stroke-width="8"/>
+        ${windowBirds("awin", { cx: 640, cy: 180, r: 40 }, { scale: 0.7, band: [0.15, 0.7] })}
+        <defs><clipPath id="attic-finish-round"><circle cx="640" cy="180" r="39"/></clipPath></defs>
+        <g clip-path="url(#attic-finish-round)">${WindowFinish.pane("attic-round",601,141,78,78)}</g>
+        <line x1="640" y1="140" x2="640" y2="220" stroke="#2c241c" stroke-width="5"/>
+        <line x1="600" y1="180" x2="680" y2="180" stroke="#2c241c" stroke-width="5"/>
+        ${quality()!=="low"?'<path d="M611 150q29-32 58-2m-62 63q32 28 60 2" stroke="#977f63" stroke-width="1.6" fill="none" opacity=".53"/>':""}
+      </g>
     </g>
     <g id="layer-mid">
       <!-- stacked boxes -->
@@ -3150,7 +3165,7 @@ const Rooms = (() => {
       ${hs("fifthchair", 816, 350, 130, 270, "A chair, up here alone", "v_fifthchair")}
       ${hs("tally", 344, 280, 190, 60, "Marks on the beam", "v_tally")}
       ${hs("boxes", 138, 368, 320, 240, "Stacked boxes", "v_boxes")}
-      ${hs("awin", 586, 128, 110, 110, "A round window", "v_boxes")}
+      ${hs("awin", 586, 128, 110, 110, "A round window", "v_awin")}
       ${hs("aback", 1150, 400, 130, 320, "Climb back down", "v_aback")}
     </g>
     </svg>`;

@@ -20,3 +20,17 @@ Planks map](https://polyhaven.com/a/wood_planks) (1k diffuse JPG MD5
 procedural art. Only small WebPs ship. Build them with
 `python scripts/gen/window-materials.py WOOD_JPG art/window-materials`.
 Native desktop and phone: `node scripts/qa/window-finish.js`.
+
+## Sloped glass and the remaining central house openings
+
+The dining dawn and the landing daylight keep their different skies.
+Both gain weathered timber reveals. The attic's circular fill is
+masked by its actual glass; its hotspot points at the window, not the
+crate stack. The conservatory uses the same subtle film inside the
+two sloped roof planes and eight wall panes. Muntins and posts remain
+in front of the film and glass, and Low makes no glass texture request.
+
+Aperture checks on desktop and phone:
+`node scripts/qa/window-apertures.js`. Checks scope to the
+central room windows and conservatory, not every illustrated or 3D
+window in later optional modules.
