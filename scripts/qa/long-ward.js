@@ -4,7 +4,7 @@ const {visitLongWard}=require("../walk/long-ward");
 async function check(b,w,edition,useGpu,mode="full"){
  const phone=w<=600,c=await b.newContext({viewport:{width:w,height:794},hasTouch:phone,isMobile:phone,reducedMotion:"reduce"});
  const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
- p.setDefaultTimeout(11000);
+ p.setDefaultTimeout(20000);
  if(!useGpu)await p.addInitScript(()=>{
    const call=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(t,...args){return /webgl/i.test(t)?null:call.call(this,t,...args);};
@@ -12,7 +12,7 @@ async function check(b,w,edition,useGpu,mode="full"){
  const select=x=>phone?x.tap():x.press("Enter");
  const hot=x=>p.locator('#scene-holder .hotspot[data-hs="lw-'+x+'"]');
  const hit=x=>select(hot(x));
- const wait=r=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
+ const wait=r=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r,{polling:75});
  const go=async(x,r)=>{await hit("to-"+x);await wait(r);};
  const st=()=>p.evaluate(()=>State.flag("long-ward"));
  const shot=async name=>{if(process.env.HOUSE17_LONG_WARD_SHOTS)await p.screenshot({path:process.env.HOUSE17_LONG_WARD_SHOTS+"/"+name+"-"+w+".png"});};

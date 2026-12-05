@@ -28,6 +28,9 @@ class VaultRehearsal {
     this.flashlight = true;
     this.cues = { staff: {shadow:false, knock:false}, test: {shadow:false, knock:false} };
     this.ages = 0;
+    // One short cue-reading window, measured in active time. It belongs to
+    // the Act I rehearsal, not later chases, and cannot be refreshed by taps.
+    this.braceUntil = this.initialPardon <= 0 ? 5.75 : 6.5;
     this.closed = false;
     this.lastWarning = "";
     Object.assign(player,{ x: -1.32, z:-2.15, yaw:0, pitch:0 });
@@ -38,7 +41,7 @@ class VaultRehearsal {
     if (this.phase!=="invitation") return false;
     this.trap = this.director.acceptTrap(this.trap);
     this.phase = this.trap.status;
-    this.onCue("The entrance slams. Two knocks come from behind you. Check a door for both shadow and echo before unlatching it.", "slam");
+    this.onCue("The entrance slams. The brace will not hold long. Check the door’s shadow and echo.", "slam");
     return true;
   }
 
@@ -93,7 +96,10 @@ class VaultRehearsal {
     if (prior>15 && this.trap.remaining<=15) this.onCue("Fifteen seconds remain.", "dry");
     const eye={x:player.x,y:player.y,z:player.z};
     const camera={position:eye,forward,up,fovY:2*Math.atan(1/1.55),aspect,near:.08,far:24};
-    const stable=this.ages<2.5;
+    const stable=this.ages<this.braceUntil;
+    if(this.phase==="escape"&&this.ages>=this.braceUntil&&this.ages-dt<this.braceUntil&&!this.cues.staff.shadow&&!this.cues.test.shadow) {
+      this.onCue("The brace gives. Keep the doll in the flashlight.", "dry");
+    }
     const audioPosition={x:player.x,y:1.41,z:player.z};
     if(!stable && !this.closed && this.ages%1.4<dt) this.doll.hear({ position:audioPosition, room:"rehearsal", loudness:1, kind:"footsteps" });
     this.lastDoll=this.doll.update(stable ? 0 : dt,{camera,

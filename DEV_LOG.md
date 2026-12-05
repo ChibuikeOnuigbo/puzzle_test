@@ -720,3 +720,15 @@ still no uncoached first-time receipts.
   chapter areas, reloads, and verifies the exported sum equals the
   foreground clock. This is a measurement fix, not evidence that the
   campaign now reaches the requested duration.
+
+## Standalone Vault: time to read its two tells
+
+- Reproduced an intermittent mobile Vault test on the already-published
+  base. The doll could leave its opening brace and reach the player
+  before a normal series of touch inputs finished the two door tells.
+- The Act I standalone rehearsal now gives a single, short active-time
+  approach window before its brace releases. It is 6.5 seconds normally
+  and 5.75 at zero Pardon, under the same overall time limit. Taps do
+  not restart it. The doll resumes the actual sight and light rules.
+- This is a tutorial fairness adjustment, not a change to the main
+  campaign, its playtime, or later-Act difficulty.
