@@ -70,13 +70,18 @@ const PaintedWitness = (() => {
     panel.dataset.paintedWitness = "";
     panel.innerHTML = '<p class="puzzle-glance"></p><div data-paint-body></div><p class="recorder-feedback" role="status"></p>';
     const view=panel.querySelector("[data-paint-body]"), status=panel.querySelector("[role=status]");
-    let rake=false, turn=(turnGoal()+2)%4, choices=[];
+    const snapshot=read("cube-draft");
+    const hasDraft=snapshot?.edition===version()&&Number.isInteger(snapshot.turn)&&snapshot.turn>=0&&snapshot.turn<4;
+    let rake=false,turn=hasDraft?snapshot.turn:(turnGoal()+2)%4;
+    let choices=hasDraft&&Array.isArray(snapshot.choices)?snapshot.choices.filter(v=>Number.isInteger(v)&&v>=0&&v<pigments.length).slice(0,3):[];
+    let drag=null;
+    const saveDraft=()=>save("cube-draft",{edition:version(),turn,choices:choices.slice()});
     const button = (id,text) => `<button type="button" class="btn small" data-paint-act="${id}">${text}</button>`;
     const title = "THE PAINTED WITNESS";
     function draw() {
       panel.querySelector(".puzzle-glance").textContent = spent() === 3
         ? "Clear the lens before looking again."
-        : read("erased") ? "Line up the groove before reading the cube." : "Notice where the light falls on the floor.";
+        : read("erased") ? "Drag the cube to turn it." : "Notice where the light falls on the floor.";
       if (spent() === 3) {
         view.innerHTML = "<p>Lamp clouded.</p>"+button("rinse","Wipe the lens with the dry edge");
       } else if (!read("erased")) {
@@ -86,9 +91,8 @@ const PaintedWitness = (() => {
           ${!read("tool") ? button("fit","Fit pad to grip") : rake ? titles.map((title,i)=>button("lift-"+i,"Lift "+title)).join("") : ""}</div>`;
       } else {
         const names = facets(turn);
-        view.innerHTML = `<div class="paint-display">${stencil()}${cube(turn)}</div>
+        view.innerHTML = `<div class="paint-display">${stencil()}<button type="button" class="paint-cube-grip" data-paint-cube-grip aria-label="Turn cube with the left and right arrow keys">${cube(turn)}</button></div>
           <details class="recorder-transcript"><summary>Read the tracing</summary>
-          <p>Orient the cube using the groove. Follow its arrow across the marked faces.</p>
           <p data-paint-tracing>Put the ${pigments[chipFace()].pattern.toLowerCase()} mark to the ${chipSide().toLowerCase()}. The groove runs ${requestedOrder().join(" → ")}.</p>
           <p data-paint-facets>${Object.entries(names).map(([position,id])=>`${position}: ${pigments[id].label} / ${pigments[id].pattern}`).join(". ")}.</p></details>
           <div class="paint-controls">${button("ccw","Turn left")}${button("cw","Turn right")}</div>
@@ -133,7 +137,7 @@ const PaintedWitness = (() => {
           if (turn!==turnGoal() || choices.some((value,index)=>value!==key[index])) {
             fail("The seal does not follow the groove at the chipped mark."); choices=[];
           } else {
-            State.setFlag("portraitSorted"); State.setFlag("portraitDetour",false);
+            save("cube-draft",false);State.setFlag("portraitSorted"); State.setFlag("portraitDetour",false);
             State.setCheckpoint("The restored painting puts the West Bedroom back on the Back Landing.");
             AudioM.unlock(); Popups.close(handle); Rooms.render(); Game.refreshHUD();
             Puzzles.paperPopup("THE WEST DOORWAY","<p>The forged figure lifts from the old plan. In the restored corner, the west room finally belongs to the Back Landing again.</p>");
@@ -142,7 +146,45 @@ const PaintedWitness = (() => {
         } else return;
       } else return;
       if(spent()===3) focus="rinse";
+      if(read("erased"))saveDraft();
       draw(); view.querySelector(`[data-paint-act="${focus}"]`)?.focus({preventScroll:true});
+    });
+    function nudge(step){
+      if(!read("erased")||spent()===3||!pending()||!inFront())return;
+      const details=view.querySelector("details")?.open;
+      turn=(turn+step+4)%4;AudioM.woodCatch();saveDraft();draw();
+      if(details)view.querySelector("details").open=true;
+      view.querySelector("[data-paint-cube-grip]")?.focus({preventScroll:true});
+    }
+    panel.addEventListener("pointerdown",event=>{
+      const grip=event.target.closest("[data-paint-cube-grip]");
+      if(!grip||!event.isPrimary||event.button!==0)return;
+      drag={grip,id:event.pointerId,x:event.clientX,y:event.clientY,armed:false};
+    });
+    panel.addEventListener("pointermove",event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      const x=event.clientX-drag.x,y=event.clientY-drag.y;
+      if(!drag.armed&&Math.abs(y)>Math.abs(x)+10){drag=null;return;}
+      if(Math.abs(x)<8&&!drag.armed)return;
+      if(!drag.armed){drag.grip.setPointerCapture(event.pointerId);drag.armed=true;}
+      if(!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        drag.grip.style.setProperty("--paint-turn",Math.max(-14,Math.min(14,x*.34))+"deg");
+      }
+    });
+    const cancelDrag=()=>{
+      if(drag)drag.grip.style.removeProperty("--paint-turn");drag=null;
+    };
+    panel.addEventListener("pointercancel",cancelDrag);
+    panel.addEventListener("lostpointercapture",cancelDrag);
+    panel.addEventListener("pointerup",event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      const current=drag;cancelDrag();
+      const dx=event.clientX-current.x,dy=event.clientY-current.y;
+      if(current.armed&&Math.abs(dx)>=27&&Math.abs(dx)>Math.abs(dy))nudge(Math.sign(dx));
+    });
+    panel.addEventListener("keydown",event=>{
+      if(!event.target.matches("[data-paint-cube-grip]")||!["ArrowLeft","ArrowRight"].includes(event.key))return;
+      event.preventDefault();event.stopPropagation();nudge(event.key==="ArrowRight"?1:-1);
     });
     draw();
     const handle = Popups.open({title,bodyEl:panel,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title,hints})});

@@ -115,10 +115,12 @@ async function test(browser,mode,n=1000){
       await button("file"); // Correct colors in a wrong physical orientation.
       assert.equal(await end(),false);
       await button("cw"); await button("cw");
+      const aligned=await panel.locator(".paint-cube").getAttribute("data-witness-turn");
       await fill([...key].reverse()); await button("file"); // Right orientation, wrong direction/order.
       await control("rinse").waitFor();
       await reload(); await control("rinse").waitFor();
-      await button("rinse"); await button("ccw"); await button("ccw");
+      await button("rinse");
+      assert.equal(await panel.locator(".paint-cube").getAttribute("data-witness-turn"),aligned,"wiping the lens after reload keeps the actual cube orientation");
       assert.equal((await faces())[side].mark,mark);
       if(mobile&&process.env.HOUSE17_PAINT_CUBE)await page.screenshot({path:process.env.HOUSE17_PAINT_CUBE});
       await fill(key); await button("file");

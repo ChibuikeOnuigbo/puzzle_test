@@ -682,3 +682,13 @@ still no uncoached first-time receipts.
   uses idle poses while the patrol physically keeps moving.
   [Scope and QA](docs/LONG_WARD.md). Next: verify the exact route,
   then reevaluate evidence readability in the home study.
+
+## Direct handling for the Painted Witness cube
+
+- Turn the cube by dragging it on the artwork, including with a finger
+  on narrow phones. Arrow keys and the existing turn buttons still
+  work. A drag is one quarter turn; vertical gestures can still scroll.
+- A partial impression and orientation survive closing the panel or
+  Continue on the same edition. The true pigment order, clue checks,
+  strikes and key paths do not change. One repeated hint moved out of
+  the main puzzle view. Native 320/360 and keyboard fixtures verified.

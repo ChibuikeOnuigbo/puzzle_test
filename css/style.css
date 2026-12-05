@@ -1322,3 +1322,8 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .caller-panel [aria-pressed="true"] {background:#65503a;color:#f9dfab}
 .caller-panel button {min-height:44px}
 .caller-panel [role="status"]:empty {display:none}
+
+.paint-cube-grip {appearance:none;display:block;width:100%;min-width:0;border:0;border-radius:4px;background:none;padding:0;color:inherit;touch-action:pan-y;cursor:grab;perspective:286px}
+.paint-cube-grip:active {cursor:grabbing}
+.paint-cube-grip .paint-cube {transform:rotateY(var(--paint-turn,0deg));pointer-events:none}
+.paint-cube-grip:focus-visible {outline:2px solid #c9ad81;outline-offset:2px}
