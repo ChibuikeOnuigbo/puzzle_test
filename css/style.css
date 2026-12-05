@@ -1281,3 +1281,10 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .first-play-attest input{margin-right:.45rem}
 .first-play-result:empty{display:none}
 .first-play-result{display:block;margin-top:.35rem;color:#cabbab}
+
+.service-chime-clock{display:flex;align-items:center;gap:10px;min-height:20px;margin:2px 0 13px;color:var(--paper-dim)}
+.service-chime-clock progress{width:min(170px,52%);height:6px;accent-color:#ad875d}
+.service-chime-clock span{font:12px var(--font-ui);font-variant-numeric:tabular-nums}
+
+.service-wing-panel [data-service-retreat-stage] svg {display:block;width:100%;height:auto;max-height:9rem;margin:.3rem auto .6rem}
+.service-wing-panel [data-service-retreat-stage] [hidden] {display:none}

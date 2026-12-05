@@ -57,6 +57,11 @@ async function serviceWing(page, hit, shot = async () => {}) {
     await panel.locator("[data-service-cross]").click(); found = true; break;
   }
   assert.equal(found, true);
+  const latch=panel.locator("[data-service-close-latch]");
+  if(await latch.isVisible()){
+    await latch.click();
+    await panel.locator("[data-service-take-cover]").click();
+  }
   await room(page, "linenroom");
   await hit(page, "service-receipt");
   await page.getByRole("dialog", { name: "MARA’S SERVICE RECEIPT" }).waitFor();

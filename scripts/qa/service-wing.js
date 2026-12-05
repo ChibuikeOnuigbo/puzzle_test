@@ -99,7 +99,12 @@ async function trial(browser, mode, variant=0) {
       const evidence=await routes.locator("[data-service-evidence]").innerText();
       assert.equal(evidence.includes(theoryWear+" side")&&evidence.includes(theoryKnock),i===realIndex(1));
     }
-    await select(realIndex(1)); await cross(); await ready("linenroom");
+    await select(realIndex(1)); await cross();
+    const latch=routes.locator("[data-service-close-latch]");
+    if(await latch.isVisible()){
+      await act(latch);await act(routes.locator("[data-service-take-cover]"));
+    }
+    await ready("linenroom");
     await open("service-receipt");
     await page.getByRole("dialog",{name:"MARA’S SERVICE RECEIPT"}).waitFor();
     await close();

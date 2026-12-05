@@ -11,6 +11,10 @@ const ServiceWing = (() => {
   const seed = () => (Number(State.get().counts?.code) || 0) % 4;
   const attempts = () => Number(State.flag("service-wing-attempts")) || 0;
   const directions = ["top","right","bottom","left"];
+  const Chime=ServiceChime(HouseDirector,PardonMeter);
+  const timedScope=()=>State.flag("serviceChimeTimerRequired")===true;
+  const timerKey="service-wing-chime";
+  const pardonKey="service-wing-pardon";
   const pairs = [
     ["left", "single then pair"], ["right", "pair then single"],
     ["right", "single then pair"], ["left", "pair then single"],
@@ -132,56 +136,132 @@ const ServiceWing = (() => {
   function showRoutes() {
     const body = panel();
     const routes = choices();
+    const storedPardon=State.flag(pardonKey);
+    const timer=timedScope()?Chime.start(routes.findIndex(x=>x.live),typeof storedPardon==="number"?storedPardon:100,State.flag(timerKey)):null;
+    let raf=0,last=0,lastSaved=-1,finished=false,handle=null;
+    const lifecycle=new AbortController();
+    const checkpoint=()=>{
+      if(timer&&!finished)State.setFlag(timerKey,timer.save());
+    };
+    const triggerVoid=reason=>{
+      if(finished)return;
+      finished=true;
+      if(timer){State.setFlag(pardonKey,timer.pardon());State.setFlag(timerKey,false);}
+      State.setFlag("service-wing-attempts",attempts()+1);
+      State.setFlag("service-wing-void-reason",reason);
+      put("void");Popups.close(handle);AudioM.error();recovery();
+    };
     const [wear, knock] = pairs[seed()];
     const sills = new Set(), sounds = new Set();
     const knownBoth = n => sills.has(n) && sounds.has(n);
     let selected = 0;
     body.dataset.serviceRoutes = "";
-    body.innerHTML = `<p>The latch plate flips from <b>LET’S PLAY</b> to <b>ESCAPE :)</b>. Two copies rise out of the wall.</p>
-      <details><summary>Open the sight card</summary><p>Wear: <b data-card-wear>${wear}</b> side. Return tap: <b data-card-knock>${knock}</b>.</p></details>
+    body.innerHTML = `${timer?'<div class="service-chime-clock"><progress max="'+timer.get().allottedSeconds+'" value="'+timer.get().remaining+'" aria-label="Service chime time remaining"></progress><span data-service-clock aria-hidden="true"></span></div>':'<p>The latch plate flips from <b>LET’S PLAY</b> to <b>ESCAPE :)</b>. Two copies rise out of the wall.</p>'}
+      <div data-service-deduction><details><summary>Open the sight card</summary><p>Wear: <b data-card-wear>${wear}</b> side. Return tap: <b data-card-knock>${knock}</b>.</p></details>
       <div data-service-door-picture></div>
       <div class="work-options">${routes.map((_,i) => `<button type="button" class="btn small" data-service-door="${i}" aria-pressed="false">Door ${i+1}</button>`).join("")}</div>
       <div class="work-options">
         <button type="button" class="btn small" data-service-sill>Inspect the sill</button>
         <button type="button" class="btn small" data-service-knock>Tap the jamb</button>
         <button type="button" class="btn small primary" data-service-cross>Lift the latch and cross</button>
-      </div><p data-service-evidence aria-live="polite"></p><p role="status"></p>`;
+      </div><p data-service-evidence aria-live="polite"></p><p role="status"></p></div>
+      ${timer?`<div data-service-retreat-stage hidden><svg viewBox="0 0 430 146" width="430" aria-hidden="true">
+      <path d="M0 0h430v146H0Z" fill="#221b16"/><path d="M44 15h76v116H44Z" fill="#0c0b0d" stroke="#6b5141" stroke-width="5"/>
+      <path data-service-retreat-leaf d="M45 19l32 10v88l-32 12Z" fill="#664a37" stroke="#9e795c" stroke-width="2"/>
+      <path d="M191 36h196v91H191Z" fill="#37292c" stroke="#654b3e" stroke-width="4"/>
+      <path d="M189 38h201v54H189Z" fill="#754947"/><path d="M202 41v49m26-49v49m19-49v49m33-49v49m28-49v49m37-49v49m28-49v49" stroke="#4d3232" stroke-width="3"/>
+      <path d="M188 94h203M151 130h239" stroke="#b08c68" stroke-width="2"/></svg>
+      <div class="work-options"><button type="button" class="btn small" data-service-close-latch>Shut the latch</button>
+      <button type="button" class="btn small primary" data-service-take-cover hidden>Duck behind the linen press</button></div></div>`:""}`;
     const status = body.querySelector("[role=status]");
     const evidence = body.querySelector("[data-service-evidence]");
     const picture = body.querySelector("[data-service-door-picture]");
     const buttons = [...body.querySelectorAll("[data-service-door]")];
+    const notes=body.querySelector("details"),count=body.querySelector("[data-service-clock]"),bar=body.querySelector("progress");
+    function renderClock(){
+      if(!timer)return;
+      const trap=timer.get(),seconds=Math.ceil(trap.remaining);
+      if(count.textContent!==seconds+"s")count.textContent=seconds+"s";
+      bar.value=trap.remaining;bar.setAttribute("aria-valuetext",seconds+" seconds left");
+    }
+    function tick(now){
+      raf=0;
+      const dt=last?Math.min(.25,(now-last)/1000):0;last=now;
+      if(!finished&&timer){
+        const state=timer.time(dt,{hidden:document.hidden,paused:Popups.top()!==handle,help:notes.open});
+        if(state.status==="retry"){triggerVoid("time");return;}
+        renderClock();
+        const mark=Math.floor(state.remaining);
+        if(mark!==lastSaved){lastSaved=mark;checkpoint();}
+        raf=requestAnimationFrame(tick);
+      }
+    }
     function draw() {
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i===selected)));
       const d = routes[selected];
+      const absent=Boolean(timer?.tells(selected).length);
       evidence.textContent = [sills.has(selected) && `The ${d.wear} side of the sill is worn.`,
-        sounds.has(selected) && `The jamb answers: ${d.knock}.`].filter(Boolean).join(" ");
+        sounds.has(selected) && `The jamb answers: ${d.knock}.`,
+        timer&&sills.has(selected)&&(absent?"No threshold shadow.":"The sill casts a shadow."),
+        timer&&sounds.has(selected)&&(absent?"The cord stays slack.":"The cord pulls.")].filter(Boolean).join(" ");
       picture.innerHTML = `<svg viewBox="0 0 430 146" aria-hidden="true"><path d="M0 0h430v146H0Z" fill="#221b16"/>
         ${routes.map((door,i) => `<g transform="translate(${52+i*134} 13)"><path d="M0 0h58v113H0Z" fill="${i===selected?"#645040":"#47372d"}" stroke="#31261d" stroke-width="6"/>
         <path d="M6 106h46" fill="none" stroke="#95785a" stroke-width="4"/>
         ${sills.has(i) ? `<path d="M${door.wear === "left" ? 7 : 35} 109h15" stroke="#ccb07a" stroke-width="3"/>` : ""}
+        ${timer&&sills.has(i)&&door.live?'<path d="M5 111h46l17 14H12Z" fill="#100e14" opacity=".71"/>':""}
+        ${timer&&sounds.has(i)?'<path d="M43 23'+(door.live?'q-19 26-6 59':'v59')+'" fill="none" stroke="#b39070" stroke-width="2"/>':""}
         <circle cx="48" cy="57" r="3" fill="#a38654"/></g>`).join("")}</svg>`;
     }
     buttons.forEach((btn,i) => btn.addEventListener("click", () => { selected=i; status.textContent=""; draw(); }));
     body.querySelector("[data-service-sill]").addEventListener("click", () => { sills.add(selected); draw(); });
     body.querySelector("[data-service-knock]").addEventListener("click", () => { sounds.add(selected); knockDoor(routes[selected].knock); draw(); });
-    body.querySelector("[data-service-cross]").addEventListener("click", () => {
-      if (!pending() || phase() !== "routes" || State.get().room !== "servicepassage") return;
-      if (!knownBoth(selected)) { status.textContent = "Check both the sill and the return tap before crossing."; return; }
+    const stage=body.querySelector("[data-service-retreat-stage]");
+    const closeLatch=stage?.querySelector("[data-service-close-latch]"),cover=stage?.querySelector("[data-service-take-cover]");
+    function showRetreat(focus=false){
+      if(!stage||timer.get().status!=="retreat")return;
+      body.querySelector("[data-service-deduction]").hidden=true;notes.open=false;stage.hidden=false;
+      closeLatch.hidden=timer.closed();cover.hidden=!timer.closed();
+      if(timer.closed())stage.querySelector("[data-service-retreat-leaf]").setAttribute("d","M45 18h72v110H45Z");
+      if(focus)(timer.closed()?cover:closeLatch).focus();
+    }
+    function deliver(){
+      if(finished||Rooms.transitioning()||State.get().room!=="servicepassage")return;
+      finished=true;
+      if(timer){State.setFlag(timerKey,false);put("chime-cleared");}
       Popups.close(handle);
-      if (!routes[selected].live) {
-        State.setFlag("service-wing-attempts", attempts() + 1);
-        put("void");
-        AudioM.error();
-        recovery();
-        return;
-      }
       put("crossed");
       State.setCheckpoint("Crossed the true service door into the Linen Room.");
       AudioM.creakDoor();
       Rooms.goto("linenroom", "The Linen Room holds its shape. A folded receipt hangs where the false doors had no wall.");
+    }
+    closeLatch?.addEventListener("click",()=>{
+      if(timer.get().status!=="retreat")return;
+      timer.closeLatch();AudioM.woodCatch();checkpoint();showRetreat(true);
     });
-    const handle = wrap("ESCAPE :)",body);
+    cover?.addEventListener("click",()=>{
+      if(timer.get().status==="retreat"&&!Rooms.transitioning()&&timer.takeCover().status==="escaped")deliver();
+    });
+    body.querySelector("[data-service-cross]").addEventListener("click", () => {
+      if (!pending() || phase() !== "routes" || State.get().room !== "servicepassage") return;
+      if (!knownBoth(selected)) { status.textContent = "Check both the sill and the return tap before crossing."; return; }
+      if(timer){
+        const selectedTrap=timer.choose(selected,true);
+        if(selectedTrap.status==="retry"){triggerVoid("copy");return;}
+        if(selectedTrap.status!=="retreat")return;
+        checkpoint();showRetreat(true);return;
+      }else if(!routes[selected].live){triggerVoid("copy");return;}
+      deliver();
+    });
+    handle = wrap("ESCAPE :)",body,{onClose(){
+      checkpoint();lifecycle.abort();if(raf)cancelAnimationFrame(raf);raf=0;
+    }});
     draw();
+    if(timer){
+      renderClock();showRetreat();checkpoint();
+      document.addEventListener("visibilitychange",()=>{checkpoint();last=0;},{signal:lifecycle.signal});
+      window.addEventListener("pagehide",checkpoint,{signal:lifecycle.signal});
+      raf=requestAnimationFrame(tick);
+    }
   }
 
   function recovery() {
@@ -192,7 +272,7 @@ const ServiceWing = (() => {
       <path d="M131 146V12h105v134Z" fill="#0a0b0a"/><path d="M249 5h10v141h-10Z" fill="#473727"/>
       <path d="M247 54q19 6 14 17-12 15 0 24 21 14 56 16" stroke="#ad966b" fill="none" stroke-width="3"/>
       <path d="M245 52l10 0m-7 6 10-3" stroke="#d4b981" stroke-width="2"/>
-      </svg></div><p>The false door shuts. The jamb is gone, but the tether still leads to the real passage.</p>
+      </svg></div><p>${State.flag("service-wing-void-reason")==="time"?"The chime goes cold. Follow the tether back before the doorway goes blank.":"The false door shuts. The jamb is gone, but the tether still leads to the real passage."}</p>
       <button class="btn small primary" type="button" data-service-retreat>Follow the tether back</button>`;
     body.querySelector("button").addEventListener("click", () => {
       if (!pending() || !has("void") || State.get().room !== "servicepassage") return;

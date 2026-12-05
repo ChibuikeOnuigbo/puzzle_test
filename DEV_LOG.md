@@ -547,3 +547,22 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Keep the last archived guide separate until a new exact-source receipt
   and remote checks are available. Next: complete actual browser path,
   compare scoped regressions, then audit the live route and move on.
+
+## Act I: the Service Chime
+
+- Existing sight card now proves a timed threshold, with independently
+  observable shadow and cord behavior on each false door. Fresh Full
+  Survey gets 90 active seconds, 85 at zero local Pardon. Pausing or
+  reading the card does not discard elapsed time.
+- Correct selection now leads to two distinct retreat actions: shut the
+  latch and get behind the linen press. Reload preserves a seated latch
+  and remaining time. Timeout or a false copy leaves the assembled card
+  and reachable tether intact. Standard and pre-feature saves retain
+  their original behavior. Ordinary matching keys remain first-use.
+- [Rules and QA commands](docs/SERVICE_CHIME.md). The live rule runner
+  is a separate 1,000-seed layer beside the Python campaign model. It does
+  not turn four modeled Act I puzzles into six verified acts.
+- Next: run the exact browser route after the change, compare old saves,
+  then audit retreat cues, pressure, and input on narrow screens. Next
+  content candidate: hear and triangulate a live hall patrol without
+  requiring audio or repeating the service-door puzzle.

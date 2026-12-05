@@ -13,6 +13,7 @@ import json
 import math
 from pathlib import Path
 import random
+import subprocess
 import sys
 from typing import NamedTuple
 
@@ -567,11 +568,28 @@ def main(argv=None):
     parser.add_argument("--seed-start", type=int, default=0)
     parser.add_argument("--allow-incomplete", action="store_true",
                         help="return success for a passing scoped model; never certify release")
+    parser.add_argument("--with-live-service-chime", action="store_true",
+                        help="also exercise the real JS Act I service chime rules; not a browser or campaign trial")
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.data.read_text(encoding="utf-8"))
         report = audit(raw, args.seeds, args.allow_incomplete, args.seed_start)
-    except (ModelError, OSError, ValueError, TypeError, RecursionError) as exc:
+        if args.with_live_service_chime:
+            result = subprocess.run(
+                ["node", "scripts/qa/service-chime-seeds.js",
+                 f"seeds={args.seeds}", f"seedStart={args.seed_start}"],
+                cwd=ROOT, capture_output=True, text=True, timeout=40,
+            )
+            need(bool(result.stdout.strip()), "Service chime rule run did not produce evidence")
+            live = json.loads(result.stdout)
+            need(live.get("seeds") == args.seeds and live.get("seedStart") == args.seed_start
+                 and live.get("passed", -1) + live.get("failed", -1) == args.seeds,
+                 "Service chime rule output did not match the requested seeds")
+            report["liveRuleModules"] = [live]
+            if result.returncode or live.get("failed"):
+                report["modelPassed"] = False
+                report["releaseBlockers"].append("The live service chime rule check failed")
+    except (ModelError, OSError, ValueError, TypeError, RecursionError, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"modelPassed": False, "releaseReady": False, "error": str(exc)}, indent=2))
         return 2
     print(json.dumps(report, indent=2))
