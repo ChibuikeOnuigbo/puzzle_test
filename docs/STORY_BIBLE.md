@@ -24,6 +24,15 @@ Mara did not erase Nell; the house's record confused an empty approach
 with the real place where Nell was still moving. Her name adds evidence
 to the reconstruction, without changing which ending the player chooses.
 
+At the already-open ward hatch, the returning bay still contains the
+person who wore the coat. Its original sill tore the hem as Nell
+crossed. A lift contact keeps the original cuts, while the copied bay
+holds the shadow of the passage. The player recovers both surfaces,
+interrupts the copy and wheels a privacy screen so Nell can cross by
+choice. She leaves the hem on the bench, a second fact beyond the name
+on the tab. The clerk's report can now distinguish an occupied ward
+losing its recorded approach from a room that was vacant all along.
+
 ## Present-day delivery
 
 Eleven years later, the office asks a new property inspector to collect a red notebook. Its field request repeats a key instruction from the old route card. On the street, a streetlamp lights numbers 16 and 18. Water runs between their gates. The inspector follows an older plan to a third gate, with an intact bulb lighting only its own steps. Under the pot outside the lamp's reach lies the key. If the inspector looks under the mat, a survey slip shows a frame edge neatly cut off. The porch door opens with the small weight of an ordinary lock.

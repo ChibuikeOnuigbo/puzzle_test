@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:05.488 active (9:05.722 wall)** on [the perspective and interaction build](docs/benchmarks/guided-732c8d8-perspective.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
+| Exact guided main-route benchmark | **8:19.601 active (8:19.749 wall)** on [The Returned Hem](docs/benchmarks/guided-749f1bb-returned-hem.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1120,3 +1120,27 @@ There are still 0 of 3 qualifying duration passes.
 - Next: review the continuity from the returned hem through the loaded
   rail and the surviving accounts, then expand the witness route with
   a new decision grounded in the contradictory physical records.
+
+### Pinned Returned Hem evidence
+
+- Published runtime [749f1bb](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/749f1bbe354ef61a0e3ecf15ee77312ee685f871).
+  The exact tested commit is identified in its [source-attested receipt](docs/benchmarks/guided-749f1bb-returned-hem.json);
+  the served files are byte-identical to the published tree.
+- Fresh known-solution Full Survey took **8:19.601 active / 8:19.749 wall**.
+  The run recorded **0:12.052** in the chapter. The replay earned the hem with native game input and reached
+  the public REMEMBER ending: 21/21 Survey cases, all three closing
+  checks, both real receipts, no browser errors. First-play remains
+  unmeasured; 0/3 qualified 210-minute passes.
+- 117 Node and 16 Python tests passed; JS DOM check, catalog, tracked
+  asset scan, 179 registered rooms, five navigation viewports and
+  browser puzzle UI passed. Focused chapter replay passed desktop,
+  320 px portrait and 568×320 landscape, Standard untouched and legacy
+  Full Survey optionally playable. It tested a three-strike jam across
+  reload, paused local clock, lever return and real 17-second return.
+- [Finite reachability](docs/benchmarks/returned-hem-reachability.json):
+  89,808 reachable modeled states (2,592 jammed, 6,000 missing a bay),
+  24 editions, none without a route to completion or the fixed return.
+  This is a chapter model, not a campaign-wide soft-lock certificate.
+- [Quality geometry](docs/benchmarks/returned-hem-quality.json): five
+  rooms use 974/791/662 SVG primitives on High/Medium/Low with unchanged
+  hotspot bounds. These are not measurements of FPS.

@@ -44,3 +44,5 @@ With the game served locally, run `node scripts/qa/nell-passage.js` for
 mouse and touch, a jam through reload, pause and real clock restoration.
 The pinned fresh Full Survey guide visits this chapter without seeding
 its state. Guided timings are not uncoached first-play data.
+
+Published verification: [pinned browser replay](benchmarks/guided-749f1bb-returned-hem.json), [finite UI reachability](benchmarks/returned-hem-reachability.json) and [quality geometry](benchmarks/returned-hem-quality.json). Re-run the finite check with `node scripts/qa/nell-reachability.js`.
