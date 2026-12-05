@@ -11,7 +11,17 @@ const HangingDocket=(Director,Watcher)=>{
  const fresh=()=>({room:"entry",seen:{under:false,landing:false},items:{...starts},joined:false,held:false,safe:false,filed:false,
    attempts:0,atCover:false,actor:{id:"beam-climber",room:"under",position:point("under"),time:0,aim:null},caught:0});
  const mod=(n,m)=>((n%m)+m)%m;
- function edition(token){
+ function edition(token,version=1){
+  if(version===2){
+   const base=Math.abs(Math.trunc(Number(token)||0));
+   let seed=(base^0x5281723)>>>0;
+   const draw=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>9)%n;};
+   const map=[0,1,2,3,4];
+   for(let i=map.length-1;i>0;i--){const j=draw(i+1);[map[i],map[j]]=[map[j],map[i]];}
+   const a=draw(5),other=draw(4),b=other+(other>=a?1:0);
+   const low=[a,b];
+   return {low,map,load:low.map(i=>map[i]),ordered:true,treadles:5};
+  }
   const n=Math.abs(Math.trunc(Number(token)||0))%36;
   const low=[n%3,(n+1)%3].sort();
   const turn=Math.floor(n/3)%3,reverse=Math.floor(n/9)%2===1;
@@ -33,11 +43,12 @@ const HangingDocket=(Director,Watcher)=>{
  function take(s,item){if(!Object.hasOwn(starts,item)||s.items[item]!==s.room)return false;s.items[item]="carried";return true;}
  function join(s){if(s.room!=="press"||s.joined||!Object.keys(starts).every(i=>s.items[i]==="carried"))return false;
   s.joined=true;s.items={jaw:"mounted",cord:"mounted"};return true;}
- function press(s,load,token){
+ function press(s,load,token,version=1){
+  const rule=edition(token,version);
   if(s.room!=="press"||s.safe||s.held||!s.joined||!s.seen.under||!s.seen.landing||
-    !Array.isArray(load)||load.length!==2||new Set(load).size!==2||!load.every(x=>[0,1,2].includes(x)))return "unready";
-  const wanted=edition(token).load;
-  if(!load.every(x=>wanted.includes(x))){s.held=++s.attempts>=3;s.actor.aim="press";return s.held?"jammed":"rattle";}
+    !Array.isArray(load)||load.length!==2||new Set(load).size!==2||!load.every(x=>Number.isInteger(x)&&x>=0&&x<(rule.treadles||3)))return "unready";
+  const wanted=rule.load;
+  if(!load.every((x,i)=>rule.ordered?x===wanted[i]:wanted.includes(x))){s.held=++s.attempts>=3;s.actor.aim="press";return s.held?"jammed":"rattle";}
   s.safe=true;s.actor.aim="under";return "crossing";
  }
  function cover(s){if(s.room!=="recess")return false;s.atCover=true;s.held=false;s.attempts=0;s.actor.aim="under";return true;}

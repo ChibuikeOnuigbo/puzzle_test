@@ -37,3 +37,28 @@ test("creature climbs its own link, the light can hold it, and cover preserves t
  a.equal(D.tick(s,.05,{light:false}),"move");a.equal(s.room,"press");
  a.equal(D.press(s,d.load,0),"crossing");
 });
+
+test("new five-treadle surveys reject reversed load; old saves keep unordered settings",()=>{
+ const seen=new Set();
+ for(let id=0;id<1000;id++){
+  const s=D.fresh(),r=D.edition(id,2);
+  a.equal(r.treadles,5);
+  a.equal(new Set(r.map).size,5);
+  a.deepEqual(r.low.map(i=>r.map[i]),r.load);
+  a.notEqual(r.load[0],r.load[1]);
+  seen.add(r.load.join(""));
+  prepare(s);
+  const reversed=[...r.load].reverse();
+  a.equal(D.press(s,r.load,id,2),"crossing");
+  const cautious=D.fresh();prepare(cautious);
+  a.equal(D.press(cautious,reversed,id,2),"rattle");
+  a.equal(D.press(cautious,reversed,id,2),"rattle");
+  a.equal(D.press(cautious,reversed,id,2),"jammed");
+  a.equal(D.press(cautious,r.load,id,2),"unready");
+  go(cautious,"recess");a.equal(D.cover(cautious),true);go(cautious,"press");
+  a.equal(D.press(cautious,r.load,id,2),"crossing");
+  const legacy=D.fresh();prepare(legacy);
+  a.equal(D.press(legacy,[...D.edition(id).load].reverse(),id),"crossing");
+ }
+ a.equal(seen.size,20);
+});

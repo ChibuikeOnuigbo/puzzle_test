@@ -7,10 +7,12 @@ const DocketRoom=(()=>{
  const enabled=()=>State.flag("fullSurvey")===true&&State.flag("hangingDocketRequired")===true&&SluiceEscape.done();
  const done=()=>State.flag(key)?.filed===true,pending=()=>enabled()&&!done();
  const edition=()=>State.get().counts.code;
+ const revision=()=>State.flag("hangingDocketLoadRevision")===2?2:1;
+ const treadles=()=>revision()===2?["outer left","inner left","centre","inner right","outer right"]:["left","middle","right"];
  const note="The relief crew held the real receiver cable under tension while a dummy register took the old call. Mara kept the hanging docket so both lines couldn’t be filed as one.";
  const hints=["Look under the beam to see which two contacts carried tension.",
-  "The upper rim traces each lower contact to a different treadle. Turn your view to account for those crossings.",
-  "Fit the jaw and cord, then load the two matching treadles. If the beam rattles, light the upper door or retreat behind the felt."];
+  "The upper rim traces each lower contact to a different treadle. Follow the crossings and check which dent the foot made first.",
+  "Fit the jaw and cord, then load the matching treadles in order if the beam has run-up scratches. If it rattles, light the upper door or retreat behind the felt."];
  const objective=()=>pending()&&(here()||State.get().room==="basement")?"Recover the hanging wire docket":"";
  const journal=()=>done()?'<section class="investigation-journal"><h3>The Hanging Docket</h3><p>'+note+'</p></section>':"";
  const listed=()=>enabled()?Object.values(ids).filter(r=>r!==ids.proof||State.flag(key)?.safe):[];
@@ -66,22 +68,26 @@ const DocketRoom=(()=>{
   Rooms.goto(target);
  }
  function popup(title,b){return Popups.open({title,bodyEl:b,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title,hints})});}
- const tags=["Circle","Twin groove","Notch"];
- const glyphs=['<circle r="12" fill="none"/>','<path d="M-11-13v26m22-26v26"/>','<path d="M-12 12v-20h22v7H2v13Z"/>'];
+ const tags=["Circle","Twin groove","Notch","Split diamond","Crossbar"];
+ const glyphs=['<circle r="12" fill="none"/>','<path d="M-11-13v26m22-26v26"/>','<path d="M-12 12v-20h22v7H2v13Z"/>','<path d="M-11 0 0-11 11 0 0 11ZM0-11v22"/>','<path d="M-11-8h22M-11 8h22M0-8V8"/>'];
  const glyph=(i,x,y)=>'<g transform="translate('+x+' '+y+')" fill="none" stroke="#d0aa73" stroke-width="4">'+glyphs[i]+'</g>';
  function observe(r){
   if(!data||here()!==r||Popups.count())return;
   E.read(data,r);E.take(data,r==="under"?"jaw":"cord");save();
-  const rules=E.edition(edition()),b=document.createElement("div");
+  const rules=E.edition(edition(),revision()),b=document.createElement("div"),
+    marks=tags.slice(0,rules.map.length),names=treadles(),slot=i=>marks.length===5?51+i*54:65+i*95;
   if(r==="under"){
-   b.innerHTML='<svg viewBox="0 0 320 134" role="img" aria-label="Beam underside with two dark contact rings"><path d="M0 0h320v134H0Z" fill="#372d2b"/><path d="M24 24h272v80H24Z" fill="#645142"/>'+
-      tags.map((tag,i)=>glyph(i,65+i*95,64)+(rules.low.includes(i)?'<path d="M'+(47+i*95)+' 83h37l-5 15h-27Z" fill="#201c22"/>':"")).join("")+'</svg>'+
-      '<details><summary>Check the contact dents</summary><p>The beam pressed down at '+rules.low.map(i=>tags[i]).join(" and ")+'. Two feet held the weight.</p></details>';
+   b.innerHTML='<svg viewBox="0 0 320 134" role="img" aria-label="Beam underside with two contact dents; one is scarred by run-up scratches"><path d="M0 0h320v134H0Z" fill="#372d2b"/><path d="M24 24h272v80H24Z" fill="#645142"/>'+
+      marks.map((tag,i)=>glyph(i,slot(i),64)+(rules.low.includes(i)?'<path d="M'+(slot(i)-18)+' 83h37l-5 15h-27Z" fill="#201c22"/>':"")+
+       (rules.ordered&&rules.low[0]===i?'<path d="M'+(slot(i)-17)+' 101l7-7m2 7 7-7m1 7 7-7" stroke="#c4a477" stroke-width="2"/>':"")).join("")+'</svg>'+
+      '<details><summary>Check the contact dents</summary><p>'+(rules.ordered?
+        'The run-up scratches reach '+marks[rules.low[0]]+' first. The unscored stop is '+marks[rules.low[1]]+'.':
+        'The beam pressed down at '+rules.low.map(i=>marks[i]).join(" and ")+'. Two feet held the weight.')+'</p></details>';
   }else{
    b.innerHTML='<svg viewBox="0 0 320 155" role="img" aria-label="Upper cords cross between the carved beam and the treadle slots"><path d="M0 0h320v155H0Z" fill="#332b2a"/>'+
-     tags.map((tag,i)=>glyph(i,65+i*95,32)+'<path d="M'+(65+i*95)+' 49Q'+(65+i*95)+' 74 '+(65+rules.map[i]*95)+' 117" stroke="#b9a58b" stroke-width="3" fill="none"/>').join("")+
-     [0,1,2].map(i=>'<path d="M'+(48+i*95)+' 120h34v16h-34Z" fill="#ba8060"/>').join("")+'</svg>'+
-     '<details><summary>Follow each upper cord</summary><p>'+tags.map((tag,i)=>tag+' feeds the '+["left","middle","right"][rules.map[i]]+' treadle').join(". ")+'.</p></details>';
+     marks.map((tag,i)=>glyph(i,slot(i),32)+'<path d="M'+slot(i)+' 49C'+slot(i)+' '+(57+i*8)+' '+slot(rules.map[i])+' '+(100-i*6)+' '+slot(rules.map[i])+' 117" stroke="'+["#b9a58b","#857a68","#d0ab82","#9e8a75","#bab493"][i]+'" stroke-width="3" fill="none"/>').join("")+
+     names.map((_,i)=>'<path d="M'+(slot(i)-17)+' 120h34v16h-34Z" fill="#ba8060"/>').join("")+'</svg>'+
+     '<details><summary>Follow each upper cord</summary><p>'+marks.map((tag,i)=>tag+' feeds the '+names[rules.map[i]]+' treadle').join(". ")+'.</p></details>';
   }
   popup(r==="under"?"Under the loaded beam":"Behind the upper pulley",b);
  }
@@ -89,7 +95,7 @@ const DocketRoom=(()=>{
   if(!data||here()!=="press"||Popups.count()||data.safe)return;
   const b=document.createElement("div");b.dataset.hdBench="";
   b.innerHTML='<div class="work-options"><button type="button" class="btn small" data-hd-join>Fit jaw and cord</button></div>'+
-   '<div class="work-options">'+["Left","Middle","Right"].map((name,i)=>'<button type="button" class="btn small" data-hd-load="'+i+'" aria-pressed="false">'+name+'</button>').join("")+'</div>'+
+   '<div class="work-options">'+treadles().map((name,i)=>'<button type="button" class="btn small" data-hd-load="'+i+'" aria-pressed="false">'+name[0].toUpperCase()+name.slice(1)+'</button>').join("")+'</div>'+
    '<button type="button" class="btn primary" data-hd-pull>Set the load</button><p role="status"></p>';
   const picked=new Set(),status=b.querySelector("[role=status]");
   b.addEventListener("click",event=>{
@@ -99,9 +105,14 @@ const DocketRoom=(()=>{
    }else if(btn.hasAttribute("data-hd-load")){
     const i=Number(btn.dataset.hdLoad);
     if(picked.has(i))picked.delete(i);else if(picked.size<2)picked.add(i);
-    btn.setAttribute("aria-pressed",String(picked.has(i)));
+    for(const control of b.querySelectorAll("[data-hd-load]")){
+     const index=Number(control.dataset.hdLoad),rank=[...picked].indexOf(index);
+     control.setAttribute("aria-pressed",String(rank>=0));
+     const label=treadles()[index];
+     control.textContent=(revision()===2&&rank>=0?(rank+1)+". ":"")+label[0].toUpperCase()+label.slice(1);
+    }
    }else{
-    const result=E.press(data,[...picked],edition());
+    const result=E.press(data,[...picked],edition(),revision());
     if(result==="unready"){status.textContent=data.held?"Free the ratchet in the felt recess.":"Read both beam views and seat the jaw and cord.";return;}
     save();Popups.close(controlled);controlled=null;paint();
     if(result!=="crossing"){AudioM.woodCatch();RoomFeedback.show("Something takes the short climb.");}

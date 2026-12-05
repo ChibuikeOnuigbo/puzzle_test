@@ -17,16 +17,18 @@ async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
  };
  await move("hd-enter","hdentry");await move("hd-go-under","hdunder");
  const dents=await words("hd-under");
- const tags=["Circle","Twin groove","Notch"],treadles=["left","middle","right"];
- const held=tags.filter(k=>dents.includes(k));a.equal(held.length,2);
+ const ordered=dents.includes("run-up scratches"),tags=ordered?["Circle","Twin groove","Notch","Split diamond","Crossbar"]:["Circle","Twin groove","Notch"];
+ const treadles=ordered?["outer left","inner left","centre","inner right","outer right"]:["left","middle","right"];
+ const held=ordered?[dents.match(/scratches reach (.*?) first/)?.[1],dents.match(/unscored stop is (.*?)\./)?.[1]]:tags.filter(k=>dents.includes(k));
+ a.equal(held.length,2);a.ok(held.every(k=>tags.includes(k)));
  await move("hd-go-entry","hdentry");await move("hd-go-landing","hdlanding");
  const rope=await words("hd-landing");
- const picked=held.map(k=>treadles.indexOf(rope.match(new RegExp(k+" feeds the (left|middle|right) treadle"))?.[1]));
+ const picked=held.map(k=>treadles.indexOf(rope.match(new RegExp(k+" feeds the ("+treadles.join("|")+") treadle"))?.[1]));
  a.equal(new Set(picked).size,2);a.ok(picked.every(x=>x>=0));
  await move("hd-go-press","hdpress");await act("hd-work");
  const bench=tab.locator("[data-hd-bench]");await bench.locator("[data-hd-join]").click();
  if(enforceThreat){
-  const wrong=[[0,1],[0,2],[1,2]].find(set=>!set.every(x=>picked.includes(x)));
+  const wrong=ordered?[...picked].reverse():[[0,1],[0,2],[1,2]].find(set=>!set.every(x=>picked.includes(x)));
   for(const i of wrong)await bench.locator('[data-hd-load="'+i+'"]').click();
   await bench.locator("[data-hd-pull]").click();await bench.waitFor({state:"hidden"});
   await act("hd-light");
