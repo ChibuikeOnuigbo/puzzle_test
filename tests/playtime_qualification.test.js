@@ -6,7 +6,7 @@ const tree="b".repeat(40);
 const iso=n=>new Date(Date.UTC(2026,11,5)+n).toISOString();
 function sample(name,options={}){
   const slot=name.charCodeAt(0)-96, offset=slot*(gateMs+3000);
-  return {file:name,data:{schemaVersion:2,runId:"00cc0000-0000-4000-8000-"+slot.toString(16).padStart(12,"0"),
+  return {file:name,data:{schemaVersion:3,commit:"a".repeat(40),sourceCheck:{verifiedResponses:181,sha256:"d".repeat(64)},runId:"00cc0000-0000-4000-8000-"+slot.toString(16).padStart(12,"0"),
     startedAt:iso(offset),completedAt:iso(offset+gateMs+1200),mode:guidedMode,tree,activeMs:gateMs,elapsedMs:gateMs+1,
     excluded:["alternate ending"],ending:"remember",dispatchReceipt:"dispatch",returnReceipt:"return",
     checks:{surveyCasesFiled:21,surveyCasesTotal:21,browserErrors:[]},...options}};
@@ -33,6 +33,13 @@ test("invalid, incomplete, and errored receipts cannot count",()=>{
 test("archived V1 receipts show smoke evidence but cannot qualify",()=>{
   const d=sample("a");delete d.data.schemaVersion;delete d.data.runId;
   const r=summarize([d]).runs[0];assert.equal(r.guidedPass,true);assert.equal(r.durationPass,false);
+});
+test("archived V2 is smoke evidence, and V3 without a pinned response proof is invalid",()=>{
+  const older=sample("a",{schemaVersion:2,sourceCheck:undefined});
+  const adapted=sample("b",{sourceCheck:{verifiedResponses:2,sha256:"not a real fingerprint"}});
+  const got=summarize([older,adapted]).runs;
+  assert.equal(got[0].guidedPass,true);assert.equal(got[0].durationPass,false);
+  assert.equal(got[1].guidedPass,false);assert.equal(got[1].durationPass,false);
 });
 test("rewrapped copies and overlapping runs cannot inflate a streak",()=>{
   const x=sample("a"), y=sample("b"), z=sample("c");

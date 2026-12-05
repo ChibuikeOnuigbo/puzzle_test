@@ -6,6 +6,7 @@ const { chromium } = require("playwright-core");
 const fs = require("fs");
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
+const {createGuidedSource}=require("./guided-source");
 const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
 const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BENCHMARK === "1";
@@ -73,6 +74,7 @@ async function keypadEnter(page, code) {
 async function waitFade(page) { await page.waitForTimeout(700); }
 
 (async () => {
+  const source=benchmark?createGuidedSource(path.join(__dirname,"../.."),URL):null;
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   const errors = [];
   const marks = [];
@@ -91,6 +93,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     }
   }, { lowMotion: process.env.HOUSE17_QA_LOW_MOTION === "1", recording, benchmark });
   const page = await ctx.newPage();
+  if(source)ctx.on("response",source.observe);
   page.on("pageerror", e => errors.push("PAGEERROR: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text()); });
 
@@ -427,6 +430,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   if (benchmark) await page.locator(`#ending[data-ending="${ending}"]`).waitFor({ state: "visible" });
   else await page.waitForTimeout(900);
   const finished = performance.now();
+  const runCompletedAt=benchmark?new Date().toISOString():null;
   assert.equal(await page.locator("#ending").getAttribute("data-ending"), ending);
   assert.match(await page.locator("#ending").innerText(), erase ? /THE EVENING, LOST/ : /EPILOGUE/);
   await shot(page, "25-ending");
@@ -497,14 +501,12 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       });
       assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(result.optionalAshAnnex === ash && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
-      const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
-      const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
+      const sourceProof=await source.finish();
       const data = {
-        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
+        schemaVersion: 3, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : "public-register", runId, startedAt: runStartedAt, completedAt: runCompletedAt,
         mode: "guided browser regression, solutions known",
         purpose: "Reproducible comparison, not first-play duration or a speedrun",
-        commit,
-        tree,
+        ...sourceProof,
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",

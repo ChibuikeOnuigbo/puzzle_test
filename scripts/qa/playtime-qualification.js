@@ -30,22 +30,25 @@ function summarize(receipts,expectedTree=null){
       Array.isArray(d.checks.browserErrors)&&!d.checks.browserErrors.length&&
       typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.trim().length>0&&(isErase||typeof d.returnReceipt==="string"&&d.returnReceipt.trim().length>0);
     const start=parseTime(d.startedAt),end=parseTime(d.completedAt);
-    const hasProvenance=d.schemaVersion===2&&validId(d.runId)&&Number.isFinite(start)&&Number.isFinite(end)&&
+    const hasProvenance=[2,3].includes(d.schemaVersion)&&validId(d.runId)&&Number.isFinite(start)&&Number.isFinite(end)&&
       end>=start&&end-start+250>=elapsed&&end-start<=elapsed+5000;
-    const guidedPass=allChecks&&!duplicate;
+    const pinnedBuild=d.schemaVersion===3&&/^[a-f0-9]{40}$/.test(d.commit||"")&&
+      /^[a-f0-9]{64}$/.test(d.sourceCheck?.sha256||"")&&
+      Number.isSafeInteger(d.sourceCheck?.verifiedResponses)&&d.sourceCheck.verifiedResponses>=2;
+    const guidedPass=allChecks&&!duplicate&&(d.schemaVersion!==3||pinnedBuild);
     if(d.tree!==tree){tree=d.tree;consecutive=0;lastEnd=-Infinity;}
     const followsLastRun=hasProvenance&&start>=lastEnd;
-    const durationPass=isPublic&&guidedPass&&hasProvenance&&followsLastRun&&active>=gateMs;
+    const durationPass=isPublic&&guidedPass&&hasProvenance&&pinnedBuild&&followsLastRun&&active>=gateMs;
     if(guidedPass&&hasProvenance)lastEnd=Math.max(lastEnd,end);
     consecutive=durationPass?consecutive+1:0;
     return {file,tree:d.tree,route,activeMinutes:structurallyValid?Number((active/60000).toFixed(3)):null,
-      mode:d.mode,excluded:d.excluded,guidedPass,durationPass,duplicate,hasProvenance,followsLastRun};
+      mode:d.mode,excluded:d.excluded,guidedPass,durationPass,duplicate,hasProvenance,pinnedBuild,followsLastRun};
   });
   const meetsExpectedTree=expectedTree===null||tree===expectedTree;
   return {guidedGateMinutes:gateMs/60000,runs,latestReceiptTree:tree,expectedTree,meetsExpectedTree,
     consecutiveDurationPassesOnLatestTree:consecutive,
     threeGuidedPasses:consecutive>=3&&meetsExpectedTree,firstPlayVerified:false,allModesCovered:false,
-    note:"Only ordered, distinct guided runs of the public REMEMBER route with recorded run provenance can qualify; old receipts remain smoke evidence. Optional branches, other endings, and first-time experience need independent evidence."};
+    note:"Only ordered, distinct guided runs of the public REMEMBER route with a pinned source fingerprint can qualify; older receipts remain smoke evidence. Optional branches, other endings, and first-time experience need independent evidence."};
 }
 if(require.main===module){
   try {

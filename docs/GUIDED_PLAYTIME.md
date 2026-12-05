@@ -84,3 +84,18 @@ Run `npm run benchmark:guided -- --erase-reel` for the intentional
 loss of the original. A good run files all 21 investigative cases and
 sees the stopped-dispatch ending without a returned proof, public street
 frame, or closing audit. This outcome is regression evidence only.
+
+### Pin the served source
+
+Guided receipts now take the Git commit and tree **before** starting.
+The head cannot change during the run, and tracked runtime paths must
+be clean at both ends. Loaded same-origin HTML, JavaScript, and CSS
+responses are checked against the original commit's blobs, including
+code loaded again or by a later route. A stale server, mid-run change
+to a loaded file, or wrong checkout fails the run without emitting a
+new receipt. Use a dedicated immutable local worktree for each replay.
+
+Schema 3 adds the browser response count and source digest. Schema 1
+and 2 receipts still count as historical regression evidence, but not
+toward the new three-run time gate. It verifies served code, not each
+image byte, independent players, or human playtime.
