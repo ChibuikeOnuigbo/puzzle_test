@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **6:42.634 active** (6:42.836 wall), pinned to [2dbe4d4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/2dbe4d4c0f5ace9ddad5f80c428c7b36b2b7fb70). Known solutions, 21/21 cases, Transom and prior story proofs, both closing receipts, and no captured browser errors. [Raw receipt](docs/benchmarks/guided-2dbe4d4.json). Does not estimate first play. |
+| Exact guided main-route benchmark | **6:56.221 active** (6:56.399 wall), pinned to [e94e793](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/e94e793c481daae8d6be97705af86cb8f7505c02). Known solutions, 21/21 cases, Tether and earlier story proofs, both closing receipts, and no captured browser errors. [Raw receipt](docs/benchmarks/guided-e94e793.json). Does not estimate first play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -381,9 +381,32 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   route, guarded shifts, two threshold tells and separately modeled
   six-slot condition. Original fixtures and sprites; one small licensed
   [checker-steel texture](docs/ASSET_SOURCES.md#tether-court-checker-steel).
-- Until a new exact pinned receipt is available, the known-answer
-  Transom result remains the newest archived time; no human
-  first-play measurement and no duration qualification claimed.
+- The latest exact known-answer receipt is archived below. No human
+  first-play measurement or duration qualification has been claimed.
 - Next: fresh branch re-verification. Then introduce a substantial
   story beat following the returned ledger. Prefer an evidence-rich
   investigation with a different interaction, not another room swap.
+
+### Tether exact-tree and independent remote checks
+
+- [Raw receipt](docs/benchmarks/guided-e94e793.json):
+  `2cb0d0be-4d72-40c8-8a18-ea565d8aeb0a`, edition `3243`,
+  exact tree `f174ab09f42531c1c6041bbea8cad51c023e17ee`. The public
+  REMEMBER route had 21/21 cases, both closing receipts, and no
+  browser errors. The Tether chapter bucket is 9.906 active seconds
+  with the solution known. The receipt keeps its original local commit
+  metadata; its source tree matches the public gameplay commit.
+- 60 Node tests, 10 Python tests, 1,176 authored clue entries,
+  445 tracked file checks, both DOM suites, Office Report, 98 rooms
+  including 19 Standard, 30 door proportions, and 58 mounted props passed.
+  Fresh exact-public-tree tests repeated the 1,000-layout suite,
+  desktop and 320/360px physical controls, stalled mechanism reload,
+  actual watcher capture/restore and lower retreat, Standard/legacy,
+  ordinary first-use keys and the repository audit.
+- The strict duration result is still **0 of 3** at 210 minutes. No
+  first-time player has been timed. Optional Ash Annex, Street Index,
+  Beyond the Last Lamp, sealed alternate, setup and capture are excluded.
+- Next: the Long Ward starts from the returned ledger and connects
+  original furniture physics to a shelter and a new patient account.
+  The zero-Pardon, geometry and save prototypes are not campaign content
+  until actual rooms, artwork and browser routes are tested.
