@@ -191,6 +191,19 @@
     gl.bufferData(gl.ARRAY_BUFFER,shape,gl.DYNAMIC_DRAW);
     gl.drawArrays(gl.TRIANGLES,0,shape.length/6);
   };
+  function batch(list){
+    const groups=new Map();
+    for(const [v,t] of list){
+      if(!groups.has(t))groups.set(t,[]);
+      groups.get(t).push(v);
+    }
+    return [...groups].map(([texture,parts])=>{
+      const mesh=new Float32Array(parts.reduce((n,p)=>n+p.length,0));
+      let i=0;
+      for(const p of parts){mesh.set(p,i);i+=p.length;}
+      return [mesh,texture];
+    });
+  }
   const room=[], shutter=[], staffDoor=[], copyDoor=[], passage=[], staffShadow=[], originalBack=[];
   const doors={staff:{x:2.52},test:{x:-2.55}};
   const shaftTexture=texture(2,(x,y)=>rgb(21+noise(x,y),20+noise(x,y),27+noise(x,y)));
@@ -235,7 +248,7 @@
   box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
   const huntGeometry=()=>{
-    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[],tag=[];
+    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[],tag=[],census=[],censusClosed=[],censusOpen=[];
     const {hubX,hubZ,roomH,wingEnd,wingZ,sideOpening,sideLintel,jambInner,jambOuter,jambDepth,jambHeight,jambCapFloor,stairHalf,stairZ,stairH,
       dadoStart,dadoOuter,dadoInner,dadoBottom,dadoTop}=PreviewSpatial.grid;
     const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
@@ -258,11 +271,18 @@
       const end=side*wingEnd, lo=Math.min(x,end),hi=Math.max(x,end);
       surface(wing,floor,lo,-wingZ,hi,wingZ,0,.70);
       surface(wing,mural,lo,-wingZ,hi,wingZ,roomH,.41);
-      face(wing,mural,[x,-wingZ],[end,-wingZ]);face(wing,mural,[end,-wingZ],[end,wingZ]);
+      if(returnMode&&side>0){
+        const g=AshReturn.gallery;
+        face(wing,mural,[x,g.z],[g.lo,g.z]);
+        face(wing,mural,[g.hi,g.z],[end,g.z]);
+        face(wing,mural,[g.lo,g.z],[g.hi,g.z],roomH,g.head);
+      }else face(wing,mural,[x,-wingZ],[end,-wingZ]);
+      face(wing,mural,[end,-wingZ],[end,wingZ]);
       face(wing,mural,[end,wingZ],[x,wingZ]);
       // The hub-side partition is already visible from both sides. A
       // second coplanar face here would fight it in the depth buffer.
-      box(wing,tex,Math.min(end,side*dadoStart),dadoBottom,dadoOuter,Math.max(end,side*dadoStart),dadoTop,dadoInner);
+      if(!returnMode||side<0)
+        box(wing,tex,Math.min(end,side*dadoStart),dadoBottom,dadoOuter,Math.max(end,side*dadoStart),dadoTop,dadoInner);
       box(wing,tex,Math.min(end,x+side*.65),1.85,2.39,Math.max(end,x+side*.65),2.05,2.44);
       box(wing,brass,side*5.42-.27,2.54,.55,side*5.42+.27,2.68,.84);
       box(hub,tex,side*2.53-.19,1.12,1.14,side*2.53+.19,1.6,1.34);
@@ -271,8 +291,12 @@
     if(returnMode){
       const v=AshReturn.box, trim=.035, header=AshReturn.refuge;
       const plaster=texture(32,(x,y)=>{
-        const chip=(x*13+y*31)%39, s=noise(x,y);
-        return chip<3?rgb(49+s,42+s,42+s):rgb(84+s+(y%4===0?7:0),96+s,91+s);
+        const n=noise(x,y),joint=(x+((y>>3)&1)*8)%16;
+        const damp=Math.sin(x*.63+Math.sin(y*.25))*(y<9?6:13)+Math.sin(y*.23)*6;
+        const chip=((Math.imul(x+13,4021)^Math.imul(y+23,2579)^Math.imul(x*y+37,1753))>>>0)%51;
+        if(y%8===0||joint===0||chip===0)return rgb(53+n+damp*.4,55+n+damp*.4,49+n);
+        const wear=y%8===1?11:0;
+        return rgb(89+n+damp+wear,93+n+damp+wear,81+n+damp*.7+wear);
       });
       box(east,plaster,v.minX,0,v.minZ,v.maxX,v.height,v.maxZ);
       box(east,metal,v.minX-trim,0,v.minZ,v.maxX+trim,.12,v.maxZ);
@@ -295,6 +319,60 @@
         box(east,brass,m.x-.17,m.y-.20,m.z-.033,m.x+.17,m.y+.20,m.z+.033);
         box(east,paper,m.x-.112,m.y-.138,Math.min(m.z-.038*side,m.z-.033*side),m.x+.112,m.y+.138,Math.max(m.z-.038*side,m.z-.033*side));
       }
+      const g=AshReturn.gallery;
+      const ceramic=texture(32,(x,y)=>{
+        const n=noise(x,y), edge=x%16===0||y%16===0;
+        return edge?rgb(40+n,44+n,41+n):rgb(89+n,98+n,91+n);
+      });
+      const iron=texture(32,(x,y)=>{
+        const n=noise(x,y),groove=x%8<2,bound=y===0||y===31;
+        return groove||bound?rgb(61+n,48+n,44+n):rgb(86+n,65+n,53+n);
+      });
+      const tex={plaster,metal,brass,cobalt};
+      for(const item of g.fixed)if(item!==g.bellHandle)
+        box(census,tex[item.material],item.x0,item.y0,item.z0,item.x1,item.y1,item.z1);
+      const b=g.bellHandle, bx=(b.x0+b.x1)/2, bz=(b.z0+b.z1)/2;
+      const point=(a,y,r)=>[bx+Math.cos(a)*(b.x1-b.x0)*r,b.y0+(b.y1-b.y0)*y,bz+Math.sin(a)*(b.z1-b.z0)*r];
+      const bellRim=[[0,.5],[.13,.47],[.65,.31],[.92,.21],[1,.08]];
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6,c=(i+1)*Math.PI/6;
+        for(let j=1;j<bellRim.length;j++){
+          const [yl,rl]=bellRim[j-1],[yh,rh]=bellRim[j];
+          quad(census,brass,point(a,yh,rh),point(c,yh,rh),point(c,yl,rl),point(a,yl,rl),
+            .78+.29*Math.cos(a));
+        }
+      }
+      box(census,metal,bx-.014,b.y0-.06,bz-.015,bx+.014,b.y0+.01,bz+.015);
+      const drawGate=(layer,item)=>box(layer,iron,item.x0,item.y0,item.z0,item.x1,item.y1,item.z1);
+      drawGate(censusClosed,g.shutter);drawGate(censusOpen,g.raised);
+      surface(census,ceramic,g.lo,g.end,g.right,g.z,0,.88);
+      surface(census,plaster,g.lo,g.end,g.right,g.z,g.h,.57);
+      // Directional tracks emerge from under the portal and bend towards
+      // the shutter. Plane decals cannot become ghost collision volumes.
+      surface(census,brass,4.84,-4.66,4.91,g.z+.14,.007,.77);
+      surface(census,brass,4.91,-4.66,7.45,-4.59,.008,.67);
+      surface(census,brass,4.95,-4.85,7.45,-4.80,.007,.70);
+      const plateInk=texture(64,(x,y)=>{
+        const n=noise(x,y);
+        if(x<3||x>60||y<3||y>60)return rgb(71+n,28+n,20+n);
+        if(y<9||y>55||x===4||x===59)return rgb(166+n,114+n,60+n);
+        const col=Math.floor((x-5)/8),local=(x-5)%8-3;
+        const person=col>=0&&col<7&&((Math.hypot(local,y-22)<2.3)||(Math.abs(local)<2.3&&y>25&&y<38)||(Math.abs(local)===1&&y>=38&&y<44));
+        const erase=col===6&&((local+y-21)%6===0||Math.abs(local-y+34)<1.5)&&y>17&&y<51;
+        if(erase)return rgb(169+n,49+n,31+n);
+        if(person||y===48&&col<6&&local===0)return rgb(49+n,34+n,26+n);
+        return rgb(190+n,156+n,108+n);
+      },false);
+      const {plate}=g, inkX=plate.x0-.006;
+      quad(census,plateInk,[inkX,1.84,plate.z1-.05],[inkX,1.84,plate.z0+.05],
+        [inkX,1.13,plate.z0+.05],[inkX,1.13,plate.z1-.05],1.35);
+      // Visible fittings are either mounted flush to the stone or above
+      // head height; brushed metal and copper contrast with the old wing.
+      box(census,brass,4.93,2.54,-3.97,5.21,2.71,-3.72);
+      box(census,brass,7.11,2.54,-4.84,7.41,2.71,-4.58);
+      const amber=texture(8,(x,y)=>rgb(224+noise(x,y),167+noise(x,y),86+noise(x,y)));
+      box(census,amber,4.98,2.49,-3.93,5.16,2.54,-3.77);
+      box(census,amber,7.18,2.48,-4.79,7.34,2.54,-4.63);
     }
     face(hub,mural,[-hubX,hubZ],[-stairHalf,hubZ]);face(hub,mural,[stairHalf,hubZ],[hubX,hubZ]);
     face(hub,mural,[-stairHalf,hubZ],[stairHalf,hubZ],roomH,stairH);
@@ -357,7 +435,7 @@
     }
     box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
     box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
-    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag};
+    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag,census:batch(census),censusClosed:batch(censusClosed),censusOpen:batch(censusOpen)};
   };
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
@@ -380,13 +458,24 @@
       gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+.15);
       oscillator.connect(gain).connect(audio.destination);oscillator.start(start);oscillator.stop(start+.16);
     }
+    if(kind==="census-chime"){
+      // Two inharmonic modes give the little bronze bell a distinct ring.
+      [440,1097,1632].forEach((frequency,i)=>{
+        const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime;
+        osc.frequency.value=frequency;
+        gain.gain.setValueAtTime(.038/(i+1),at);
+        gain.gain.exponentialRampToValueAtTime(.0005,at+.49-i*.10);
+        osc.connect(gain).connect(audio.destination);osc.start(at);osc.stop(at+.50);
+      });
+      return;
+    }
     knock(0,kind==="slam"?88:160,.1);
     if(kind==="echo"||kind==="slam")knock(.27,104,.065);
   }
   const huntMode=trapTime.has("hunt");
   const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
   const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
-  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false, huntLight=true, priorHide=false;
+  let hunt=null, world=null, turn=0, sentFolio=false, sentCensus=false, sentPause=false, huntLight=true, priorHide=false;
   const huntCover=document.getElementById("hunt-hide"),huntReturn=document.getElementById("hunt-return");
   const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
@@ -403,7 +492,7 @@
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
     if(returnMode){
-      const danger=hunt.won?"Safe in the Study":hunt.returnSeal?"Seal recovered · reach the arch":hunt.frozen?"Held by the light":
+      const danger=hunt.won?"Safe in the Study":hunt.p.z<AshReturn.gallery.z?"":hunt.returnSeal?"Seal recovered · reach the arch":hunt.frozen?"Held by the light":
         hunt.enemy.mode==="pursuing"?"Pursued":hunt.enemy.mode==="quickening"?"Closing in":hunt.side?"Round the partition":"Break its line of sight";
       if(huntBar.textContent!==danger)huntBar.textContent=danger;
       return;
@@ -563,7 +652,7 @@
         return d>.07&&d<2.2&&perpendicular<p.r&&hunt.visible(origin,p)?[{p,d}]:[];
       }).sort((a,b)=>a.d-b.d);
       if(targets.length){huntTask(targets[0].p.id);return;}
-      cue(returnMode?"Move closer and point at the brass seal.":hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
+      cue(returnMode?"Move closer and aim at the fitting.":hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
     }
     if(rehearsal){
       const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
@@ -749,6 +838,7 @@
       paintHunt();
       if(!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
+      if(embedded&&hunt.censusRead&&!sentCensus){sentCensus=true;reportToCampaign("census");}
       if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag});}
     }
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
@@ -768,6 +858,7 @@
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
+        ...(returnMode?[world.census,hunt.censusOpen?world.censusOpen:world.censusClosed]:[]),
         hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
         ...(!hunt.parts.has("print")?[world.print]:[]),...(hunt.tagLoose&&!hunt.searchTag?[world.tag]:[])];
       for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
@@ -808,7 +899,7 @@
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
-        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};
         Object.assign(player,eye);

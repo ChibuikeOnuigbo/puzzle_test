@@ -22,6 +22,32 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Erased Census (Ash Return)
+
+The north bend of the 3D dream now has a short optional side passage
+behind a low brass lintel. A worn floor lead turns towards a chime; its
+ring replaces the closed shutter with the overhead leaf, revealing a
+room that should not fit behind the Archive wall. This is a deliberate
+dream change, not a camera jump. The player walks in and out normally.
+Mara’s seven-figure plate is physically mounted, with the last figure
+scratched red. Reading it records optional evidence in the Study
+journal. The return seal, both old escape bends, shortcut, ordinary
+key use and original Deleted Wing topology remain separate.
+
+- The seam, jambs, body sweep, shutter and elevated sight rays share
+  coordinates. The keeper cannot enter the low passage, the occupied
+  bay never closes, and the original seal cannot be forged by the
+  optional discovery. No third-party art or external requests.
+- Geometry harness: 1,000 offsets across both directions and the
+  raised/shut shutter with actual stepped motion, missing sightlines,
+  corner contact and unchanged chase boundary. Live browser entry
+  coverage is in `scripts/qa/ash-census.js`: keyboard and native touch,
+  high and low/reduced settings, visual shutter, journal and save.
+- This is a playable encounter detour, not a first-time length sample.
+  Next: vet both exits and the chime in the freshly published build,
+  then grow a longer original route with environmental evidence. Keep
+  optional scenes out of the main-route duration claim until measured.
+
 ## 2026-12-05: Projection sight at tile corners
 
 - The pixel raycast could see through the corner of a wall from one

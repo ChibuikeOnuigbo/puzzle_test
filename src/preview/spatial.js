@@ -59,16 +59,22 @@ const PreviewSpatial=(()=>{
     const dx=x-clamp(x,box.x0,box.x1),dz=z-clamp(z,box.z0,box.z1);
     return dx*dx+dz*dz<r*r;
   }
-  function dreamPassage(x,z,r,westOpen,eastOpen,stairOpen) {
+  function dreamPassage(x,z,r,westOpen,eastOpen,stairOpen,branch=null) {
     if(!Number.isFinite(x)||!Number.isFinite(z))return false;
     const side=Math.abs(x), wingOpen=x<0?westOpen:eastOpen;
     const {hubX,hubZ,wingZ,wingEnd,stairHalf,stairZ}=grid;
+    // A branch owns its own floor and walls beyond the east wing seam.
+    if(branch&&eastOpen&&z< -wingZ+r&&x>hubX){
+      if(z<=-wingZ){if(!branch.contains(x,z,r))return false;}
+      if(Math.abs(z+wingZ)<r&&branch.seam.some(b=>overlaps(b,x,z,r)))return false;
+      if(z<=-wingZ||x>=branch.lo&&x<=branch.hi)return true;
+    }
     if(z< -hubZ+r)return false;
     if(z>hubZ){
       if(!stairOpen||side>stairHalf-r||z>stairZ-r)return false;
     }else if(side>hubX){
       if(!wingOpen||side>wingEnd-r||Math.abs(z)>wingZ-r)return false;
-      if(z<grid.dadoInner+r&&overlaps(dadoBox,side,z,r))return false;
+      if(!(branch&&x>0)&&z<grid.dadoInner+r&&overlaps(dadoBox,side,z,r))return false;
     }
     if(side>hubX-grid.jambDepth-r&&side<hubX+grid.jambDepth+r) {
       if(wingOpen ? sideOpenBoxes.some(b=>overlaps(b,side,z,r)) : overlaps(sideClosedBox,side,z,r))return false;
@@ -89,7 +95,7 @@ const PreviewSpatial=(()=>{
     }
     return true;
   }
-  function dreamVisible(a,b,westOpen,eastOpen,stairOpen) {
+  function dreamVisible(a,b,westOpen,eastOpen,stairOpen,branch=null) {
     const {hubX,hubZ,wingZ,wingEnd,roomH,sideOpening,sideLintel,stairHalf,stairZ,stairH}=grid;
     const crosses=(axis,plane,wall)=>{
       const delta=b[axis]-a[axis];
@@ -107,9 +113,10 @@ const PreviewSpatial=(()=>{
       if(crosses("x",side*hubX,(z,y)=>wallSpan(z,y,hubZ)&&(!open||Math.abs(z)>=sideOpening||y>=sideLintel)))return false;
       if(open){
         const start={...a,x:a.x*side},end={...b,x:b.x*side};
-        if(sideJambs.some(jamb=>rayHits(jamb,start,end))||rayHits(jambCap,start,end)||rayHits(dadoBox,start,end))return false;
+        if(sideJambs.some(jamb=>rayHits(jamb,start,end))||rayHits(jambCap,start,end)||(!(branch&&side===1)&&rayHits(dadoBox,start,end)))return false;
         if(crosses("x",side*wingEnd,(z,y)=>wallSpan(z,y,wingZ)))return false;
-        for(const z of [-wingZ,wingZ])if(crosses("z",z,(x,y)=>x*side>=hubX&&x*side<=wingEnd&&y>=0&&y<=roomH))return false;
+        for(const z of [-wingZ,wingZ])if(crosses("z",z,(x,y)=>x*side>=hubX&&x*side<=wingEnd&&y>=0&&y<=roomH
+          &&!(branch&&side===1&&z===-wingZ&&x>branch.lo&&x<branch.hi&&y<branch.head)))return false;
       }
       if(stairOpen&&crosses("x",side*stairHalf,(z,y)=>z>=hubZ&&z<=stairZ&&y>=0&&y<=stairH))return false;
     }
@@ -126,6 +133,6 @@ const PreviewSpatial=(()=>{
     }
     return startX!==p.x||startZ!==p.z;
   }
-  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,actorRadius,watcherRadius,grid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
+  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PreviewSpatial;

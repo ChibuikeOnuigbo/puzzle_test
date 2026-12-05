@@ -9,6 +9,42 @@ const AshReturn=(()=>{
  const start=Object.freeze({x:6.66,y:1.54,z:0,yaw:Math.PI/2,pitch:0});
  const watch=Object.freeze({x:8.04,y:1.22,z:0,mode:"search"});
  const edge=1.49;
+ // The erased census chamber lives off the north way around the stone.
+ // Keep all world-space planes and contact bounds here, including the
+ // entrance and the movable folio shutter. Nothing teleports the camera.
+ const S=AshReturnSpace,{grid,solid}=S;
+ const gallery=(()=>{
+   const lo=4.43,hi=5.67,head=1.96,z=-grid.wingZ,end=-5.83,right=8.00,h=2.72;
+   const gap=[-5.34,-4.02], jamb=5.86;
+   const wall=(x0,z0,x1,z1,y0=0,y1=h)=>solid("plaster",x0,y0,z0,x1,y1,z1);
+   const seam=[wall(grid.hubX,z,lo,z),wall(hi,z,grid.wingEnd,z)];
+   const trim=[
+     solid("metal",lo-.075,0,z-.08,lo+.035,head+.10,z+.08),
+     solid("metal",hi-.035,0,z-.08,hi+.075,head+.10,z+.08)
+   ];
+   const frame=solid("brass",lo-.075,head,z-.08,hi+.075,head+.12,z+.08);
+   // Avoid intersecting the old dado with the walk-through opening.
+   const dado=[[grid.dadoStart,lo-.075],[hi+.075,grid.wingEnd]].map(([a,b])=>
+      solid("cobalt",a,grid.dadoBottom,grid.dadoOuter,b,grid.dadoTop,grid.dadoInner));
+   const walls=[
+     wall(lo,end,lo+.09,z-.002),wall(lo,end,right,end+.09),
+     wall(hi,z-.09,right,z-.009),wall(right-.09,end,right,z),
+     wall(jamb-.09,end,jamb+.09,gap[0]),wall(jamb-.09,gap[1],jamb+.09,z-.09),
+     wall(jamb-.09,gap[0],jamb+.09,gap[1],2.11,h)
+   ];
+   const shutter=solid("metal",jamb-.075,0,gap[0],jamb+.075,2.11,gap[1]);
+   const raised=solid("metal",jamb-.075,2.11,gap[0],jamb+.075,h-.02,gap[1]);
+   const bellBack=solid("brass",lo+.087,1.09,-4.78,lo+.21,1.62,-4.32);
+   const bellHandle=solid("brass",lo+.20,1.23,-4.65,lo+.31,1.48,-4.45);
+   const plate=solid("metal",right-.18,1.05,-5.34,right-.087,1.92,-4.09);
+   const bell={id:"census-bell",x:lo+.32,z:-4.55,y:1.36,r:.32,label:"Ring the census bell"};
+   const record={id:"census-plate",x:right-.19,z:-4.72,y:1.48,r:.46,label:"Read the witness’s erased census plate"};
+   const fixed=[...walls,...trim,frame,...dado,bellBack,bellHandle,plate];
+   const contains=(x,at,r)=>x>=lo&&x<=right-r&&at>=end+r&&(at<z-r||x<=hi);
+   return Object.freeze({lo,hi,head,z,end,right,h,gap:Object.freeze(gap),jamb,
+     seam:Object.freeze([...seam,...trim]),trim:Object.freeze(trim),frame,contains,shutter,raised,
+     bellHandle,plate,bell:Object.freeze(bell),record:Object.freeze(record),fixed:Object.freeze(fixed)});
+ })();
  // Both side recesses have low lintels. The shorter corridor player clears
  // them; the 2.04 m watcher can't enter either lofted beam pocket.
  const refuge=Object.freeze({minX:3.51,maxX:4.72,minZ:1.41,height:1.94});
@@ -63,30 +99,55 @@ const AshReturn=(()=>{
      this.calibrated=false;this.focus="";this.p={...start};this.enemy={...watch};
      this.parts=new Set(["frame","print"]);this.layout=Base.topology("","east",this.parts);
      this.frozen=false;this.unseen=0;this.side=0;this.returnSeal=false;
-     this.won=false;this.caught=0;this.panel=false;this.hidden=false;
+     this.won=false;this.caught=0;this.panel=false;this.censusOpen=false;this.censusRead=false;this.hidden=false;
    }
    get remaining(){return 0;}
    get targetRoom(){return "east";}
    room(x,z){return x>3.15?"east":x< -3.15?"west":"hub";}
    walkable(x,z,enemy=false){
      if(!Number.isFinite(x)||!Number.isFinite(z)||inside(x,z))return false;
-     if(enemy)return x>refuge.maxX&&this.base.passageWalkable(x,z,true);
-     return this.base.walkable(x,z);
+     if(enemy)return x>refuge.maxX&&this.base.passageWalkable(x,z,true)
+       &&!gallery.trim.some(b=>S.overlaps(b,x,z,S.watcherRadius));
+     const r=S.actorRadius;
+     if(x<=grid.hubX||z>=grid.dadoInner+S.actorRadius)return this.base.walkable(x,z);
+     if(!S.dreamPassage(x,z,r,true,true,false,gallery))return false;
+     return !gallery.fixed.some(b=>b.y0<1.84&&S.overlaps(b,x,z,r))
+       &&(this.censusOpen||!S.overlaps(gallery.shutter,x,z,r));
    }
    clear(a,b,enemy=false){
      if(!clear(a,b,enemy?.15:.04))return false;
-     return this.base.clear(a,b,enemy);
+     const n=Math.ceil(hypot(a,b)/.08);
+     for(let i=1;i<n;i++)if(!this.walkable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,enemy))return false;
+     return true;
    }
-   visible(a,b){return clear(a,b,.025)&&this.base.visible(a,b);}
+   visible(a,b){
+     if(a.z>=gallery.z+.2&&b.z>=gallery.z+.2)return clear(a,b,.025)&&this.base.visible(a,b);
+     return clear(a,b,.025)&&S.dreamVisible(a,b,true,true,false,gallery)
+       &&!gallery.fixed.some(s=>S.rayHits(s,a,b))
+       &&!S.rayHits(this.censusOpen?gallery.raised:gallery.shutter,a,b)
+       &&!S.hubBoxes.some(s=>S.rayHits(s,a,b));
+   }
    targets(){
-     if(this.returnSeal||!this.side||this.p.x>4.83)return [];
-     return marks.filter(m=>m.side===this.side);
+     const here=this.p.z<gallery.z, targets=[];
+     if(!this.returnSeal&&this.side&&this.p.x<=4.83)
+       targets.push(...marks.filter(m=>m.side===this.side));
+     if(here&&!this.censusOpen)targets.push(gallery.bell);
+     if(here&&this.censusOpen&&!this.censusRead&&this.p.x>gallery.jamb)targets.push(gallery.record);
+     return targets;
    }
    act(id){
      const m=this.targets().find(n=>n.id===id);
      if(!m||this.won||hypot(this.p,m)>1.28||!this.visible(this.p,m))return false;
-     this.returnSeal=true;
-     this.cue("The witness’s seal. Take the open arch back to the Study.","reveal");
+     if(id===gallery.bell.id){
+       this.censusOpen=true;
+       this.cue("One ring. A room on the far side of the stone.", "census-chime");
+     }else if(id===gallery.record.id){
+       this.censusRead=true;
+       this.cue("Mara’s census: seven inside. The House recorded six. The seventh was never a guest.", "reveal");
+     }else{
+       this.returnSeal=true;
+       this.cue("The witness’s seal. Take the open arch back to the Study.", "reveal");
+     }
      return true;
    }
    step(dt,view){
@@ -102,7 +163,7 @@ const AshReturn=(()=>{
      // end lets either seal remain reachable rather than trapping a turn.
      if(p.x<4.72&&p.x>3.58&&Math.abs(p.z)>1.5)this.side=side;
      if(p.x<2.62&&this.returnSeal){this.won=true;this.cue("You reach the Study with the witness’s seal.","reveal");return;}
-     if(refugeAt(p.x)){e.mode="search";this.frozen=false;this.unseen=0;return;}
+     if(refugeAt(p.x)||p.z<gallery.z){e.mode="search";this.frozen=false;this.unseen=0;return;}
      this.frozen=observed(p,e,view);
      if(this.frozen){this.unseen=0;e.mode="frozen";return;}
      this.unseen+=dt;
@@ -123,6 +184,6 @@ const AshReturn=(()=>{
      AshReturnSpace.slide(e,x-e.x,z-e.z,(x,z)=>this.walkable(x,z,true));
    }
  }
- return {ReturnPath,box,marks,start,watch,inside,clear,observed,detour,refuge,refugeAt};
+ return {ReturnPath,box,gallery,marks,start,watch,inside,clear,observed,detour,refuge,refugeAt};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AshReturn;

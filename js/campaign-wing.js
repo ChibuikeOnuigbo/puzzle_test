@@ -6,6 +6,7 @@ const CampaignWing = (() => {
     &&State.flag("annexProof")===true&&State.flag("signalReturnComplete")===true&&!State.flag("finalOpen");
   const witnessTag=()=>complete()&&State.flag("wing-witness-tag")===true;
   const returnSeal=()=>complete()&&State.flag("wing-return-seal")===true;
+  const census=()=>complete()&&State.flag("wing-erased-census")===true;
   const shortcut=()=>available()&&complete();
   const clockPaused=()=>!!active&&(active.phase!=="ready"||active.paused);
   const isOpen=()=>!!active;
@@ -36,7 +37,7 @@ const CampaignWing = (() => {
     if(shortcut()&&room()==="study") Rooms.goto("projection","The schoolroom stair still meets the Projection Booth.");
   }
   function journal(){
-    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+(returnSeal()?"<p>The witness’s return seal marks a path around either end of the stone partition, out of sight of the keeper.</p>":"")+'</section>':"";
+    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+(returnSeal()?"<p>The witness’s return seal marks a path around either end of the stone partition, out of sight of the keeper.</p>":"")+(census()?"<p>Mara’s erased census pictured seven figures. The last face was scratched out; the House counted six. She marked that seventh place as occupied, but not by a guest.</p>":"")+'</section>':"";
   }
 
   function open(){launch(false);}
@@ -90,6 +91,9 @@ const CampaignWing = (() => {
         State.logTime();visit.paused=data.paused;
       }else if(data.kind==="leave"&&visit.phase==="ready"){
         Popups.close(visit.handle);
+      }else if(data.kind==="census"&&returning&&visit.phase==="ready"&&room()==="study"&&shortcut()&&!census()){
+        State.setFlag("wing-erased-census");
+        State.logEvent("survey","Read the seven figures in Mara’s erased census");
       }else if(data.kind==="return-seal"&&returning&&visit.phase==="ready"&&room()==="study"&&shortcut()){
         State.logTime();visit.phase="finished";
         if(!returnSeal()){
@@ -127,5 +131,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,openReturn,available,complete,witnessTag,returnSeal,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,openReturn,available,complete,witnessTag,returnSeal,census,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();
