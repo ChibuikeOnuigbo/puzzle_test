@@ -7,9 +7,7 @@ const EchoJointArt=(()=>{
  const dg=(i,x,y,k=1)=>'<path d="'+shape[i]+'" fill="'+ink[i]+'" stroke="#3e3236" stroke-width="2" transform="translate('+x+' '+y+') scale('+k+')"/>';
  const grain='<pattern id="ej-wood" width="320" height="320" patternUnits="userSpaceOnUse"><image href="art/echo-joint/joinery.webp" width="320" height="320"/></pattern>';
  function door(x,y,w,h){
-   return '<path d="M'+x+' '+(y+h)+'V'+(y+42)+'l31-42h'+(w-62)+'l31 42v'+(h-42)+'Z" fill="url(#ej-metal)" stroke="#4d3e38" stroke-width="8"/>'+
-    '<path d="M'+(x+14)+' '+(y+h)+'V'+(y+50)+'l26-31h'+(w-79)+'l25 31v'+(h-50)+'Z" fill="#201e25"/>'+
-    '<path d="M'+(x+17)+' '+(y+h-7)+'h'+(w-35)+'" stroke="#876f59" stroke-width="6"/>';
+   return RoomArt.threshold("ej-portal-"+x+"-"+y,{x,y,width:w,height:h},{arch:true,leaf:false,wood:"#584c47",stone:"#77645d"});
  }
  const frame=(x,y,w,h)=>'<path d="M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z" fill="url(#ej-metal)" stroke="#4d413e" stroke-width="6"/>'+
    '<path d="M'+(x+11)+' '+(y+10)+'h'+(w-22)+'m-'+(w-22)+' '+(h-23)+'h'+(w-22)+'" stroke="#a48a70" opacity=".55" stroke-width="4"/>';

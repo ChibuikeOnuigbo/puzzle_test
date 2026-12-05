@@ -868,3 +868,17 @@ still no uncoached first-time receipts.
 - This optional variant has its own known-answer receipt and cannot
   qualify for public duration. The Ward, Annex and final ERASE paths
   still require independent coverage at the campaign level.
+
+## Door construction pass
+
+- Rebuilt the reported Routing Table arches so stone casing, rounded
+  slab, hinge pin, lever and sill agree. The lever stays on the
+  free edge and moves with the leaf. Angled leaves recede into the
+  opening instead of cutting through the frame.
+- Reused the opening profiles in the Dispatch Cage, Long Ward, Echo
+  Joint, Aperture Ward and Printmaker spaces, distinguishing open
+  masonry passages from actual doors. Ordinary matching keys and
+  all story and puzzle progression remain as before.
+- Added browser geometry checks for both hinge sides, arch vs flat
+  profiles, clip bounds, visual pose and actual use. Existing
+  mounted-label, regular door and room replay checks remain in scope.

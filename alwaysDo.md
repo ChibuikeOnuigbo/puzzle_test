@@ -115,3 +115,14 @@ the title screen or the standalone 3D entrance, not in the middle of a puzzle.
 Keep title animation short and decorative. Make the menu live as soon as
 it is ready, and leave controls at fixed locations while artwork settles.
 Respect OS and in-game Reduced Motion; never delay play for a decorative reveal.
+
+An arched door is a single built assembly: casing, recessed jamb,
+sill and matching curved leaf drawn from one opening profile. The
+hinge axis stays on the jamb at every pose. Put the lever and lock
+plate on the leaf's free edge, never near the hinge or on the wall.
+Recessed leaves clip to the inner opening and visibly clear the
+threshold. Keep a genuinely open masonry arch leafless; keep an
+intended grating in front of the creature behind it. Audit the
+clear aperture, not the outside trim. Test both handednesses at a
+closed, partly open and open pose, and verify the same opening
+still responds to touch and keyboard.

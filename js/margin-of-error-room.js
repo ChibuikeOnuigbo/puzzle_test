@@ -25,13 +25,11 @@ const MarginRoom=(()=>{
  const panel=(title,bodyEl)=>Popups.open({title,bodyEl,className:"work-panel quiet-puzzle",...Game.puzzleGuide({title:"The Margin of Error",hints})});
  const markLabel={"split-hook":"Split hook","paired-fork":"Paired fork","bent-ridge":"Bent ridge"};
  const texture='art/printmaker-survey/plaster.webp';
- function passage(x,y,w,h,id,open=true){
-  const leaf=open?'<path d="M12 12 54 50v'+(h-62)+'l-42 31Z" fill="#3b302e" stroke="#654c3a" stroke-width="3"/><circle cx="44" cy="'+Math.round(h*.54)+'" r="4" fill="#a47854"/>':
-    '<path d="M12 13h'+(w-24)+'v'+(h-23)+'H12Z" fill="#453b3b"/><path d="M22 54h'+(w-44)+'m-'+(w-44)+' 94h'+(w-44)+'" stroke="#604a3d" stroke-width="5"/>';
-  return '<g id="'+id+'" transform="translate('+x+' '+y+')"><path d="M0 '+h+'V40Q'+(w/2)+' -35 '+w+' 40v'+(h-40)+'Z" fill="url(#mo-depth) #211d21" stroke="#826d58" stroke-width="7"/>'+leaf+'</g>';
+ function passage(x,y,w,h,id,open=true,options={}){
+  return RoomArt.threshold(id,{x,y,width:w,height:h},{arch:true,open,...options});
  }
- function homeArt(){return enabled()?passage(24,223,111,235,"v-mo-enter"):"";}
- function homeSpot(hs){return enabled()?hs("mo-enter",24,222,111,235,"Walk through the service arch","v-mo-enter"):"";}
+ function homeArt(){return enabled()?passage(22,221,111,235,"mo-enter",true,{leaf:false}):"";}
+ function homeSpot(hs){return enabled()?hs("mo-enter",24,222,111,235,"Walk through the service arch","v_mo-enter"):"";}
  function go(room){
   const dst=room==="home"?HOME:ids[room];
   if(Popups.count()||Rooms.transitioning()||!linked(State.get().room,dst))return;
@@ -96,7 +94,7 @@ const MarginRoom=(()=>{
     if(M.turn(s)){save(s);refresh();AudioM.woodCatch();}
    }else if(action==="test"){
     const result=M.attempt(s,State.get().counts.code);
-    if(result==="opened"){save(s);Popups.close(handle);update();AudioM.creakDoor();return;}
+    if(result==="opened"){save(s);RoomArt.trigger("margin-proof");Popups.close(handle);update();AudioM.creakDoor();return;}
     if(result==="unready")return say("Read both original drawers and set all three routes.");
     if(result==="slipped"){save(s);update();AudioM.error();say("A footstep. The treadle slipped ("+s.mistakes+"/3).");}
     if(result==="jammed"){save(s);update();AudioM.error();say("The treadle is caught. Pull its pin behind the felt curtain.");}
@@ -108,7 +106,7 @@ const MarginRoom=(()=>{
   const room=here(),s=state(),doors={
    vestibule:[["home",45],["handoff",309],["foil",632],["bench",975]],
    handoff:[["vestibule",74]],foil:[["vestibule",946]],
-   bench:[["vestibule",63],["recess",906],["proof",1080]],recess:[["bench",983]],proof:[["bench",69]]
+   bench:[["vestibule",63],["recess",906],["proof",1096]],recess:[["bench",983]],proof:[["bench",69]]
   }[room]||[];
   const target=room==="bench"?"work":room==="proof"?"file":room==="recess"?"reset":room;
   const canUse=target!=="vestibule"&&(target!=="file"||!s.filed);
@@ -133,8 +131,11 @@ const MarginRoom=(()=>{
    '<path d="M-12-112l-7 18 19 18 9-14-11-19m-17 41 5 16m40-59 11 17" fill="none" stroke="#6f594e" stroke-width="3"/>'+
    '<path d="M-53-56l-8 15m10-12-4 17m7-17-1 14M54-66l6 16m-4-14 9 9" stroke="#79645d" stroke-width="2" stroke-linecap="round"/></g>':"";
 
-  const rendered=doors.map(([r,x])=>passage(x,173,r==="proof"?122:151,348,"v-mo-"+r,r!=="proof"||s.opened)).join("");
-  const clicks=doors.filter(([r])=>linked(State.get().room,r==="home"?HOME:ids[r])).map(([r,x])=>hs("mo-go-"+r,x,178,r==="proof"?120:150,343,labels[r],"v-mo-"+r)).join("");
+  const rendered=doors.map(([r,x],i)=>passage(x,r==="proof"?195:173,r==="proof"?145:152,r==="proof"?326:348,"mo-"+r,r!=="proof"||s.opened,{
+   hinge:i%2?"right":"left",wood:r==="proof"?"#594741":"#5e473b",swing:r==="proof"?.21:.24,
+   moving:r==="proof"&&RoomArt.consume("margin-proof"),
+  })).join("");
+  const clicks=doors.filter(([r])=>linked(State.get().room,r==="home"?HOME:ids[r])).map(([r,x])=>hs("mo-go-"+r,x,178,r==="proof"?120:150,343,labels[r],"v_mo-"+r)).join("");
   const caption={work:"Examine the routing table",file:"Read the sealed original",reset:"Pull the treadle pin","handoff":"Inspect the held paper and clamp",foil:"Inspect the diverted copy and foil"}[target];
   const nums=Array.from({length:94},(_,i)=>{const x=(i*137+17)%1280,y=90+(i*61)%398;return '<path d="M'+x+' '+y+'l'+(5+(i%22))+' 1" stroke="'+(i%2?"#322b2d":"#6c5b51")+'" opacity=".35"/>';}).join("");
   return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mo-depth"><stop stop-color="#110f15"/><stop offset="1" stop-color="#2b2228"/></linearGradient><linearGradient id="mo-top" x2=".4" y2="1"><stop stop-color="#806951"/><stop offset="1" stop-color="#4a3a34"/></linearGradient><radialGradient id="mo-pool"><stop stop-color="#a67048" stop-opacity=".54"/><stop offset="1" stop-color="#3a3025" stop-opacity="0"/></radialGradient></defs>'+

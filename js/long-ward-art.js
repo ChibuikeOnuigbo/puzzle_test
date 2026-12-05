@@ -12,9 +12,7 @@ const LongWardArt=(()=>{
    return '<path d="M'+a+' '+b+'l'+(3+i%9)+' '+(i%9-4)+'" stroke="'+(i%3?"#c9b090":"#261b28")+'"/>';
  }).join("")+"</g>";
  function door(x,y,w,h){
-   return '<path d="M'+x+' '+(y+h)+'V'+(y+42)+'l30-42h'+(w-60)+'l30 42v'+(h-42)+'Z" fill="url(#lw-oak)" stroke="#302628" stroke-width="8"/>'+
-     '<path d="M'+(x+16)+' '+(y+h)+'V'+(y+50)+'l21-31h'+(w-75)+'l21 31v'+(h-50)+'Z" fill="#1c1c22"/>'+
-     '<path d="M'+(x+12)+' '+(y+h-5)+'h'+(w-24)+'" stroke="#88705c" stroke-width="6"/>';
+   return RoomArt.threshold("lw-portal-"+x+"-"+y,{x,y,width:w,height:h},{arch:true,leaf:false,wood:"#66534a",stone:"#6a655c"});
  }
  function bed(b,occupied=false){
    let out="",m=b.parts.find(p=>p.kind==="mattress");

@@ -35,6 +35,16 @@ const RoomArt = (() => {
     </g>`;
   }
 
+  function latchSet(x,y){
+    return `<g data-door-mounted="handle" transform="translate(${x} ${y})">
+     <path d="M-5-13Q5-16 6-10V10Q5 15-5 13Z" fill="#513928" stroke="#271c18" stroke-width="1.75"/>
+     <path d="M-4-12Q4-14 4-9v17" fill="none" stroke="#bd9666" stroke-width="1.6"/>
+     <circle cy="-9" r="1" fill="#e1b882"/><circle cy="9" r="1" fill="#e1b882"/>
+     <path d="M1-2q-7 1-14-1q-4-1-4 2t4 3q7 0 14-1Z" fill="#756047" stroke="#34251b" stroke-width="1.2"/>
+     <path d="M-13-1L1-1" stroke="#d0aa76" stroke-width="1.4"/>
+    </g>`;
+  }
+
   function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false } = {}) {
     const floor = y + height, hingeId = `v_${id}-opening`;
     const plate = label ? doorCaption(label,width/2,30.5) : "";
@@ -50,10 +60,81 @@ const RoomArt = (() => {
           <rect x="13" y="58" width="${width-26}" height="${height-82}" rx="2" fill="#171311" opacity=".24"/>
           <path d="M14 ${height-25}V59h${width-28}" fill="none" stroke="#211815" stroke-width="2" opacity=".65"/>
           <path d="M14 ${height-25}h${width-28}V59" fill="none" stroke="#b99c76" stroke-width="1.5" opacity=".32"/>
-          <circle cx="${width-13}" cy="${height*.61}" r="5" fill="#d3aa70" stroke="#6b4e35" stroke-width="1.5" data-door-mounted="handle"/>
+          <path d="M${width-4} 2v${height-3}" stroke="#392921" stroke-width="5"/>
+          <path d="M4 4v${height-7}" stroke="#aa8a66" stroke-width="2" opacity=".5"/>
+          ${[height*.25,height*.74].map(v=>`<g data-door-mounted="hinge"><rect x="0" y="${v-6}" width="11" height="12" rx="1.2" fill="#664e3d" stroke="#2b211c"/><circle cx="6.5" cy="${v}" r="1.35" fill="#be986b"/></g>`).join("")}
+          ${latchSet(width-15,height*.54)}
           ${plate}`)}
       </g>
       <path d="M${x - 6} ${floor}h${width + 12}" stroke="#ac8b63" stroke-width="2.5" opacity=".44"/>
+    </g>`;
+  }
+
+  // Outer casing, lining, stop, leaf and hardware share one measured profile.
+  // Inset changes shrink both rims of the arch, not only the uprights.
+  function threshold(id, box, options={}) {
+    const {x,y,width:w,height:h}=box;
+    if(![x,y,w,h].every(Number.isFinite)||w<34||h<65||w>h||!/^[-a-zA-Z0-9_]+$/.test(id))throw TypeError("Invalid threshold geometry");
+    const arched=options.arch!==false, open=options.open!==false, leaf=options.leaf!==false;
+    const moving=leaf&&options.moving===true,flip=options.hinge==="right", trim=Math.min(11,w*.081);
+    const r=arched?Math.min(w*.48,h*.24):0, skin=options.wood||"#5d4639",stone=options.stone||"#766653";
+    const prefix="v-"+id+"-joinery", inner=trim+4, leafInset=inner+1.8, handed=flip?-1:1;
+    const fmt=n=>+n.toFixed(3);
+    const profile=(a,b,wide,tall,rise)=>{
+      const cx=a+wide/2,spring=b+rise,bottom=b+tall;
+      if(!rise)return `M${fmt(a)} ${fmt(bottom)}V${fmt(b)}H${fmt(a+wide)}V${fmt(bottom)}Z`;
+      return `M${fmt(a)} ${fmt(bottom)}V${fmt(spring)}C${fmt(a)} ${fmt(b+rise*.42)} ${fmt(cx-wide*.27)} ${fmt(b)} ${fmt(cx)} ${fmt(b)}C${fmt(cx+wide*.27)} ${fmt(b)} ${fmt(a+wide)} ${fmt(b+rise*.42)} ${fmt(a+wide)} ${fmt(spring)}V${fmt(bottom)}Z`;
+    };
+    const rim=profile(-trim,-trim,w+2*trim,h+trim,r?r+trim:0);
+    const reveal=profile(trim,trim,w-2*trim,h-trim,r?Math.max(1,r-trim):0);
+    const bore=profile(inner,inner,w-2*inner,h-inner,r?Math.max(1,r-inner):0);
+    const leafW=w-2*leafInset,leafH=h-leafInset-2,leafR=r?Math.max(1,r-leafInset):0;
+    const outline=profile(0,0,leafW,leafH,leafR), stile=Math.max(6,leafW*.097), latch=leafW-stile*.95;
+    const handleY=Math.max(leafR+20,leafH*.55), crestHeight=leafR+Math.max(15,leafH*.065);
+    const planks=Array.from({length:5},(_,i)=>{
+      const u=i*leafW/5,n=leafW/5;
+      return `<rect x="${fmt(u)}" width="${fmt(n+.15)}" height="${leafH}" fill="${shade(skin,.76+((i*13)%6)*.078)}"/>`+
+        `<path d="M${fmt(u+n-.7)} 4V${leafH}" stroke="#251a19" stroke-width="1.4" opacity=".68"/><path d="M${fmt(u+n+1)} 4V${leafH}" stroke="#a48266" stroke-width=".75" opacity=".31"/>`;
+    }).join("");
+    const grain=Array.from({length:48},(_,i)=>{
+      const a=fmt(3+(i*41%73)/73*(leafW-6)),b=fmt(8+(i*37%113)/113*(leafH-25)),len=5+(i*11)%26;
+      return `<path d="M${a} ${b}q${(i%3-1)*3.1} ${fmt(len/2)} ${(i%5-2)*.85} ${len}" fill="none" stroke="${i%3?"#bf986e":"#201518"}" stroke-width="${i%3?1:1.4}" opacity="${i%3?.13:.4}"/>`;
+    }).join("");
+    const hingeY=[leafH*.32,leafH*.76];
+    const leafScrews=hingeY.map(v=>`<g fill="#695746" stroke="#251c18" stroke-width="1">
+      <rect x="0" y="${v-6}" width="${Math.max(9,leafW*.13)}" height="12" rx="1.6"/>
+      <circle cx="${Math.max(6,leafW*.084)}" cy="${v}" r="1.6" fill="#b39571"/>
+    </g>`).join("");
+    const pins=hingeY.map(v=>`<rect data-door-hinge-pin x="${flip?w-leafInset-1.95:leafInset-1.95}" y="${leafInset+v-7}" width="3.9" height="14" rx="1.8" fill="#aa8b68" stroke="#302221"/>`).join("");
+    const hardware=latchSet(latch,handleY);
+    const xhinge=flip?w-leafInset:leafInset, opening=Math.max(.12,Math.min(.39,options.swing??.25));
+    const slab=leaf?`<g clip-path="url(#${prefix}-opening)"><g transform="translate(${xhinge} ${leafInset}) scale(${handed} 1)">
+     ${hinge(0,0,open,moving,[opening,-.42],`<g clip-path="url(#${prefix}-slab)">
+       ${planks}${grain}<path data-door-outline d="${outline}" fill="none" stroke="#2d201e" stroke-width="6"/>
+       <path d="M${stile} ${crestHeight}h${leafW-stile*2}v${leafH-crestHeight-18}H${stile}Z" fill="#30211c" opacity=".3" stroke="#211a17" stroke-width="2"/>
+       <path d="M${stile} ${leafH-18}h${leafW-stile*2}V${crestHeight}" fill="none" stroke="#a58467" opacity=".44" stroke-width="1.7"/>
+       <path d="M0 ${leafH-16}h${leafW}v11H0Z" fill="#3a2d28" opacity=".62"/>${leafScrews}${hardware}
+     </g>`)}
+    </g></g>`:"";
+    const wedges=arched?Array.from({length:7},(_,i)=>{
+      const a=i*Math.PI/6, px=w/2-Math.cos(a)*(w/2+4),py=r-Math.sin(a)*(r+4);
+      return `<path d="M${fmt(px)} ${fmt(py)}l${fmt(Math.cos(a)*9)} ${fmt(Math.sin(a)*9)}" stroke="#3c332e" stroke-width="1.7" opacity=".72"/>`;
+    }).join(""):"";
+    return `<g id="v_${id}" transform="translate(${x} ${y})" data-fitted-threshold="${arched?"arch":"rect"}"
+        ${aperture(fmt(w-2*inner),fmt(h-inner))} data-door-pose="${!leaf?"passage":open?"ajar":"closed"}" data-hinge-side="${flip?"right":"left"}">
+      <defs><clipPath id="${prefix}-opening"><path d="${bore}"/></clipPath><clipPath id="${prefix}-slab"><path d="${outline}"/></clipPath>
+        <linearGradient id="${prefix}-depth" x2="0%" y2="100%"><stop stop-color="#1b151b"/><stop offset=".58" stop-color="#201c21"/><stop offset="1" stop-color="#43342c"/></linearGradient>
+        <linearGradient id="${prefix}-casing" x2="100%" y2="18%"><stop stop-color="${shade(stone,.88)}"/><stop offset=".34" stop-color="${shade(stone,1.21)}"/><stop offset=".77" stop-color="${stone}"/><stop offset="1" stop-color="${shade(stone,.65)}"/></linearGradient>
+      </defs>
+      <path data-door-aperture d="${bore}" fill="url(#${prefix}-depth)"/>
+      <g clip-path="url(#${prefix}-opening)"><path d="M${inner-2} ${h}l${w*.29} -${h*.23}h${w*.24}L${w-inner} ${h}Z" fill="#4b3d34" opacity=".5"/><path d="M${w*.34} ${h*.76}h${w*.32}" stroke="#6c5844" opacity=".38" stroke-width="2"/></g>
+      <path data-door-casing fill="url(#${prefix}-casing)" fill-rule="evenodd" d="${rim} ${reveal}" stroke="#302a27" stroke-width="2.4"/>
+      <path fill="#58493b" fill-rule="evenodd" d="${reveal} ${bore}" stroke="#261f1d" stroke-width="1.6"/>
+      <path d="${rim}" fill="none" stroke="${shade(stone,1.23)}" stroke-width="1.2" opacity=".53"/>
+      <path d="${reveal}" fill="none" stroke="#a29077" stroke-width="1.1" opacity=".39"/>
+      ${wedges}${slab}${leaf?pins:""}
+      <path data-door-sill d="M${-trim} ${h}H${w+trim}l${trim*.55} 9H${-trim*1.55}Z" fill="#4a4139" stroke="#2c2522" stroke-width="2"/>
+      <path d="M${-trim} ${h}H${w+trim}" stroke="#a1907c" stroke-width="1.8" opacity=".72"/>
     </g>`;
   }
 
@@ -247,5 +328,5 @@ const RoomArt = (() => {
   function consume(id) { return motion.delete(id) && !Settings.get("reducedMotion"); }
   function clearMotion() { motion.clear(); }
 
-  return { doorRatio, layout, aperture, door, doorHit, doorCaption, frontFace, hinge, bed, chair, garden, trigger, consume, clearMotion };
+  return { doorRatio, layout, aperture, door, threshold, latchSet, doorHit, doorCaption, frontFace, hinge, bed, chair, garden, trigger, consume, clearMotion };
 })();

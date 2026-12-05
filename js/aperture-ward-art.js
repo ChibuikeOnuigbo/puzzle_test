@@ -7,12 +7,8 @@ const ApertureWardArt=(()=>{
  const icon=(i,x=0,y=0,scale=1,ink="#ba9b76")=>'<path fill="'+ink+'" fill-rule="evenodd" d="'+shapes[i]+'" transform="translate('+x+' '+y+') scale('+scale+')"/>';
  const board=(x,y,w,h)=>'<path d="M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z" fill="url(#ap-panel)" stroke="#544638" stroke-width="6"/>';
  function door(x,y,w,h,light=false){
-   return '<g><path d="M'+(x-12)+' '+(y+h)+'h'+(w+24)+'v14h-'+(w+24)+'Z" fill="#181218" opacity=".8"/>'+
-    board(x,y,w,h)+'<path d="M'+(x+10)+' '+(y+11)+'h'+(w-20)+'v'+(h-14)+'h-'+(w-20)+'Z" fill="url(#ap-inner)"/>'+
-    '<path d="M'+(x+13)+' '+(y+18)+'l22 21v'+(h-68)+'l-22 24Z" fill="#695447" opacity=".61"/>'+
-    '<path d="M'+(x+15)+' '+(y+15)+'h'+(w-30)+'m-'+(w-31)+' 0v'+(h-21)+'" fill="none" stroke="#b89063" stroke-width="3" opacity=".58"/>'+
-    '<path d="M'+(x+17)+' '+(y+h-9)+'h'+(w-34)+'l6 10H'+(x+13)+'Z" fill="'+(light?"#a0825f":"#69574a")+'"/>'+
-    '<path d="M'+(x+23)+' '+(y+h+1)+'h'+(w-46)+'l28 15h-'+(w+10)+'Z" fill="#b89063" opacity="'+(light?".28":".11")+'"/></g>';
+    return RoomArt.threshold("ap-portal-"+x+"-"+y,{x,y,width:w,height:h},{arch:false,leaf:false,wood:"#65554c",stone:"#564b46"})+
+      (light?'<path d="M'+(x+19)+' '+(y+h+1)+'h'+(w-38)+'l19 13h-'+w+'Z" fill="#b89063" opacity=".28"/>':"");
  }
  const lens='<path d="M-67 29l49-95 79 75-26 38Z" fill="#4c6961" stroke="#9b9472" stroke-width="7"/><path d="M-49 22l35-67 52 51" stroke="#aecab7" stroke-width="3" opacity=".6" fill="none"/>';
  const shoe='<path d="M-63-33v64H61v-15H-35v-49Z" fill="#988062" stroke="#504137" stroke-width="6"/><path d="M-27 24h68" stroke="#d3ad87" stroke-width="3"/>';

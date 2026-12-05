@@ -15,11 +15,9 @@ const PrintmakerArt=(()=>{
  const captions={home:"Return to the caller’s proof",stair:"Go back to the fixed stair",atelier:"Enter the printing room",ledger:"Enter the survey cabinet",gantry:"Follow the upper track",plate:"Reach the lower tracing table",hold:"Cross onto the fixed platform",dry:"Walk into the dry relief",wet:"Walk into the flooded relief",archive:"Reach the uncopied plan"};
  const frame=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#pm-oak)" stroke="#403231" stroke-width="6"/>';
  function opening(x,y,w,h,n){
-   return '<path d="M'+(x-8)+' '+(y+h)+'h'+(w+16)+'l21 13h-'+(w+58)+'Z" fill="#22191d" opacity=".82"/>'+
-     '<path d="M'+x+' '+(y+h)+'V'+(y+39)+'l28-39h'+(w-56)+'l28 39v'+(h-39)+'Z" fill="url(#pm-oak)" stroke="#402f2b" stroke-width="7"/>'+
-     '<path d="M'+(x+13)+' '+(y+h-7)+'V'+(y+46)+'l23-33h'+(w-72)+'l23 33v'+(h-48)+'Z" fill="url(#pm-shadow)"/>'+
-     '<path d="M'+(x+15)+' '+(y+h-7)+'h'+(w-30)+'" stroke="#9a7d5b" stroke-width="6"/>'+
-     (n>=0?ink(n,x+w/2,y+23,.63):"");
+    // The glyph is engraved into the fixed outer lintel, not on a leaf.
+    return RoomArt.threshold("pm-arch-"+x+"-"+y,{x,y,width:w,height:h},{arch:true,leaf:false,wood:"#685544"})+
+      (n>=0?'<g data-frame-mounted="relief">'+ink(n,x+w/2,y-4,.58)+'</g>':"");
  }
  function sheet(n1,mode){
    const board='<rect width="290" height="165" fill="#352e28"/><path d="M11 13l265-7 8 149-267 4Z" fill="#8c805f"/>'+
@@ -42,7 +40,7 @@ const PrintmakerArt=(()=>{
     a+='<g id="v-pm-'+id+'">'+form+'</g>';
     if(o.enabled)h+=hs("pm-"+id,x,y,w,q,label,"v-pm-"+id);
   };
-  const panel=(x)=>frame(x,250,148,256)+'<path d="M'+(x+13)+' 272h122v222h-122Z" fill="#51433a"/>';
+  const panel=(x)=>RoomArt.threshold("pm-hold-"+x,{x,y:251,width:148,height:260},{arch:true,open:false,wood:"#57463a"});
   if((r==="gantry"&&!["dry","wet"].some(o.link))||(r==="plate"&&!stops.some(o.link))){
     a+=panel(r==="gantry"?1009:805);
   }

@@ -56,18 +56,16 @@ const DispatchCage = (() => {
   }
   function linenArt() {
     if (!available()) return "";
-    return `<g id="v_cage-entry"><path d="M878 188h78v272h-78Z" fill="#292923" stroke="#5e5646" stroke-width="5"/>
-      <path d="M888 199h55v253h-55Z" fill="#605644"/><path d="M899 217v220m33-220v220" stroke="#3d332b" stroke-width="3"/>
-      <path d="M898 316h36" stroke="#3f392d" stroke-width="6"/><circle cx="928" cy="349" r="5" fill="#baa276"/></g>`;
+    return RoomArt.threshold("cage-entry",{x:836,y:195,width:132,height:264},
+      {arch:false,open:false,hinge:"left",wood:"#594837",stone:"#665548"});
   }
-  const linenSpots = () => available() ? [["cage-entry",866,187,94,265,"Enter the Dispatch Cage"]] : [];
+  const linenSpots = () => available() ? [["cage-entry",831,186,142,278,"Enter the Dispatch Cage"]] : [];
   function hallwayArt() {
-    return available() && done() ? `<g id="v_cage-shortcut"><path d="M800 268h89v222h-89Z" fill="#33281f" stroke="#6c5039" stroke-width="6"/>
-      <path d="M810 280h65v198h-65Z" fill="#66513b"/><path d="M815 479h57" stroke="#a38453" stroke-width="6"/>
-      <circle cx="825" cy="405" r="5" fill="#d1b17b"/></g>` : "";
+    return available() && done() ? RoomArt.threshold("cage-shortcut",{x:792,y:269,width:120,height:222},
+      {arch:false,open:true,leaf:false,stone:"#6b5142"}) : "";
   }
   function hallwayHotspot(hs) {
-    return available() && done() ? hs("cage-shortcut",796,269,94,222,"Enter the Dispatch Cage shortcut","v_cage-shortcut") : "";
+    return available() && done() ? hs("cage-shortcut",789,263,126,231,"Enter the Dispatch Cage shortcut","v_cage-shortcut") : "";
   }
 
   function scene(hs) {
@@ -83,9 +81,8 @@ const DispatchCage = (() => {
         <path d="M535 137h84" stroke="#edbd76" stroke-width="8"/>
       </g>
       <g id="layer-mid">
-        <g id="v_cage-linen"><path d="M144 178h163v339H144Z" fill="#2a211a" stroke="#937351" stroke-width="7"/>
-          <path d="M157 190h140v324H157Z" fill="#543d2b"/><path d="M182 225h87v211h-87Z" fill="#614832" stroke="#34281f" stroke-width="5"/>
-          <path d="M158 508h140" stroke="#a3845e" stroke-width="6"/><circle cx="275" cy="364" r="8" fill="#a2874d"/></g>
+        ${RoomArt.threshold("cage-linen",{x:145,y:177,width:163,height:340},
+          {arch:false,open:false,hinge:"right",wood:"#654d36",stone:"#735a48"})}
         <g id="v_cage-frame"><path d="M364 200h166v170H364Z" fill="#513f2e" stroke="#252019" stroke-width="6"/>
           <path d="M381 221h131v23H381ZM381 300h131v20H381Z" fill="#7a5f42"/>
           ${known("frame") ? "" : '<path d="M395 253h91v43h-91Zm12 10h67v24h-67Z" fill="#c39d60" fill-rule="evenodd" stroke="#aa7e48" stroke-width="2"/>'}</g>
@@ -99,10 +96,12 @@ const DispatchCage = (() => {
         <g id="v_cage-carbon"><path d="M755 196h75v147h-75Z" fill="#534433" stroke="#272018" stroke-width="7"/>
           <path d="M765 214h54v78h-54Z" fill="#80745a"/>
           ${known("carbon") ? "" : '<path d="M773 233l40-3 1 53-40 5Z" fill="#988567" stroke="#504231"/>'}</g>
-        <g id="v_cage-hall"><path d="M928 174h202v345H928Z" fill="#2a2a23" stroke="#4b4337" stroke-width="6"/>
-          ${pressed ? '<path d="M950 497V206h155v291Z" fill="#5b4c38"/><path d="M950 497h155" stroke="#ab8959" stroke-width="7"/>' :
-            '<path d="M956 186v322m31-322v322m34-322v322m34-322v322m34-322v322m30-322v322M937 441h190" stroke="#565246" stroke-width="6"/>'}
-          ${pressed ? "" : figure(1025,322,1+Math.min(distance(),2)*.13)}</g>
+        ${RoomArt.threshold("cage-hall",{x:928,y:173,width:194,height:345},
+            {arch:false,open:true,leaf:false,stone:"#62594c"})}
+        ${pressed ? "" : `<g id="v_cage-grille">${figure(1025,322,1+Math.min(distance(),2)*.13)}
+          <path d="M951 194v305m29-305v305m28-305v305m28-305v305m28-305v305m29-305v305M951 446h148"
+            stroke="#252624" stroke-width="11"/><path d="M954 195v299m29-299v299m28-299v299m28-299v299m28-299v299m29-299v299"
+            stroke="#676157" stroke-width="2" opacity=".7"/></g>`}
         ${MarginRoom.homeArt()}
       </g><g id="layer-front"></g>
       <g id="hotspots">
