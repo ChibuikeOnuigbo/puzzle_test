@@ -524,3 +524,26 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: the Echo Joint's actual floor alignment. Keep chapter
   duration separate from the known-answer campaign guide and
   never count the private reference footage.
+
+## The Echo Joint: a continuous bearing
+
+- Nine linked spaces after the separated witness accounts. An original
+  rubbing and a separate rim show the departure-side reversal and the
+  height response. Two components fit a joint that actually changes
+  bearing and turns as the player sets it. Correct load lets the player
+  travel across the floor in the optional 3D view or with room controls.
+- Scoped tests match 1,000 valid endpoints and legal crossings, prevent
+  an occupied sweep, check continuous movement and integer alignment,
+  and preserve the fixed return during wrong seating. Actual tests
+  include a closed passage, saving while jammed, reachable relief,
+  native portrait slope walk, graphical context loss on the far side,
+  older saves, and the optional lookout.
+- The mounted trim and grip move with the illustrated joint. The
+  illustrated endpoint was moved to the same physical dock as the
+  path proof after a screenshot revealed a misleading visual gap. Motion can
+  be suppressed; it is not a puzzle-time requirement. The chapter does
+  not add an ordinary key condition or a claimed new hostile role.
+  [Chapter notes](docs/ECHO_JOINT.md) and [CC0 joinery credit](docs/ASSET_SOURCES.md#echo-joint-worn-joinery).
+- Keep the last archived guide separate until a new exact-source receipt
+  and remote checks are available. Next: complete actual browser path,
+  compare scoped regressions, then audit the live route and move on.

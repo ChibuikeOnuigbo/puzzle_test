@@ -29,6 +29,7 @@ async function visitWitnessQuarters(page,hit,shot=async()=>{}){
  await tap("seal");await shot(page,"walk-witness-quarters");await go("testimony","wqrecord");
  if(await have("proof"))await tap("proof");
  a.equal(await page.evaluate(()=>WitnessRoom.done()),true);
+ if(await page.evaluate(()=>EchoJointRoom.pending()))await require("./echo-joint").visitEcho(page,hit,shot);
  await go("table","wqtable");await go("crossing","wqcross");await go("home","longrecord");
 }
 module.exports={visitWitnessQuarters};

@@ -84,3 +84,12 @@ original generated ImageGen material (worn linen, brass tacks and dark
 wood), without source-image inputs. The cloth is purely a material;
 the in-game marks, folds and interactions are original separate
 geometry. No private Drive file or reference-game image is included.
+
+## Echo Joint worn joinery
+
+`art/echo-joint/joinery.webp` is a 320×320 derivative of [Fine Grained
+Wood](https://polyhaven.com/a/fine_grained_wood) by Rob Tuytel, CC0.
+The [official API listing](https://api.polyhaven.com/files/fine_grained_wood)
+specifies the downloaded 1K JPG diffuse map, 336,305 bytes, MD5
+`3db9decdde678e087e67ff99d30c0a73`; the actual source matched. Reduced
+and subdued for the room's original boards. No reference-game frames.
