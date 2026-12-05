@@ -1017,6 +1017,43 @@ There are still 0 of 3 qualifying duration passes.
   Collect real active minutes for an uncoached first-time run; a solved
   script or a design estimate is not a qualifying result.
 
+### Repair Room verification receipt
+
+- Published runtime `d1df5a5`, tree `63ec4cc0933022c9da50f0dec73846beedcf72a1`.
+  [Guided replay](docs/benchmarks/guided-d1df5a5-repair-room.json):
+  523.429 seconds active, 523.634 elapsed, 21/21 public survey cases,
+  all three closing checks, both receipts, and no browser errors. The
+  known route does not visit the optional Repair Room; it has its own
+  desktop and 320 × 568 / 568 × 320 touch tests, including Continue with
+  a jammed press, fitting on the actual coordinates, and the return
+  shortcut. A fresh post-publish run repeated all three.
+- Node: 106 passed. Python: 16 passed. Repository and puzzle validators,
+  168 registered rooms, puzzle UI flow and five navigation layouts
+  passed. A [finite model audit](docs/benchmarks/repair-room-reachability.json)
+  found a safe return and a filed-letter path from 34,048 reachable
+  workshop states; it is not engine-wide no-soft-lock certification.
+- The 1,000-seed scoped campaign simulation exercises only modeled Act I.
+  It explicitly reports Acts II–VI not modeled and cannot certify
+  duration or the full runtime. Published content and verified actual
+  playtime are separate measures.
+
+## Timing evidence pinned to browser source
+
+- Published QA `83b730e` pins the Git tree before starting and verifies
+  served same-origin HTML, JS and CSS against the starting commit. A stale
+  served script was rejected in Chromium, as were dirty or changed trees
+  in unit tests. Previously guessing the revision at export could attach
+  the wrong tree to an otherwise healthy replay.
+- [Exact schema 3 receipt](docs/benchmarks/guided-83b730e-pinned-source.json):
+  508.951 seconds active, 509.085 elapsed, 180 code resources verified,
+  21/21 cases filed, all three close checks, both receipts and no browser
+  errors. 111 Node and 16 Python tests passed. The older receipt is still
+  a regression result, but only pinned-source runs can now count toward
+  the guided threshold.
+- Status remains **0/3 qualifying guided duration runs** with no verified
+  uncoached sample. The known-answer replay did not visit the two optional
+  Lantern and Repair wings, which have separate live browser checks.
+
 ## Next cycle
 
 1. Test a later narrative consequence for the repaired shortcut.

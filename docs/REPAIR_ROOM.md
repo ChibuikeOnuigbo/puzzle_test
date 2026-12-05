@@ -13,3 +13,15 @@ This fictional wood-and-felt mechanism uses original SVG geometry. It does not r
 ## Verification
 
 Run `node --test tests/repair_room.test.js` and `node scripts/qa/repair-room.js` with the repository served locally. The model checks 512 seeds covering all 16 fitting editions. The browser checks the real room and popup on desktop, 320 × 568 portrait and 568 × 320 landscape. It also checks the room is absent in Standard, a wrong third pull survives Continue, cover releases it, cut positions match the rendered marks, the slider is animated, and the final return remains available. These are guided regressions, not uncoached first-play measurements.
+
+For exhaustive recovery, run `node scripts/qa/repair-room-reachability.js`.
+It traverses the production rule model, then proves an exit and a
+reachable filed-letter ending from every one of the 34,048 reachable
+states across the 16 editions, including all 3,840 jammed states. This
+ignores the DOM and unrelated scripts by design. The [raw scoped result](benchmarks/repair-room-reachability.json)
+is not a claim of zero soft-locks in the full campaign.
+
+Across the five new illustrated rooms, a Chromium pass counted 788
+scene SVG primitives on High, 529 on Medium and 362 on Low,
+with an identical set of named targets. [Per-room counts](benchmarks/repair-room-quality.json)
+compare geometry submitted, not hardware frame rates.
