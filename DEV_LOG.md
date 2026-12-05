@@ -1108,3 +1108,15 @@ There are still 0 of 3 qualifying duration passes.
 3. Add a substantial original story arc with real, connected changes
    to rooms. Collect fresh human completion receipts separately from
    tests with known solutions; current comparable sample count is zero.
+
+## The Returned Hem
+
+- Added five playable main-report rooms in new Full Survey saves. Nell's
+  coat traces, a two-part contact lift, a reversible occupied-bay test,
+  and the moving privacy screen give the second witness her own scene.
+- Keep the archive evidence and exact fresh guide receipt distinct
+  from the local model and browser tests. First-play duration and the
+  210-minute streak are still unverified.
+- Next: review the continuity from the returned hem through the loaded
+  rail and the surviving accounts, then expand the witness route with
+  a new decision grounded in the contradictory physical records.

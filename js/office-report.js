@@ -44,6 +44,7 @@ const OfficeReport = (() => {
     if (BellRoom.pending()) return "Follow the bell stair behind the casting";
     if (ProcessionRoom.pending()) return "Follow the rail stair below Nell’s plate";
     if (LintelRoom.pending()) return "Look behind the stairs off the Blind Landing";
+    if (NellRoom.pending()) return "Follow the open ward hatch beside Nell’s tab";
     if (BlindRoom.pending()) return "Check the open stair off the Quiet Ward";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
@@ -365,6 +366,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE MENDED TAB","<p>The open stair is off the Quiet Ward.</p>");
       return;
     }
+    if (NellRoom.pending()) {
+      Puzzles.paperPopup("THE RETURNED HEM","<p>The open ward hatch beside Nell’s tab leads back to where she waited.</p>");
+      return;
+    }
     if (LintelRoom.pending()) {
       Puzzles.paperPopup("THE FAR FACE","<p>There is another stair off the Blind Landing, behind Nell’s mended tab.</p>");
       return;
@@ -568,6 +573,7 @@ const OfficeReport = (() => {
       ${HoistRoom.receipt()}
       ${BreathRoom.receipt()}
       ${BlindRoom.receipt()}
+      ${NellRoom.receipt()}
       ${LintelRoom.receipt()}
       ${ProcessionRoom.receipt()}
       ${BellRoom.receipt()}

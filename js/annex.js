@@ -153,6 +153,11 @@ const Annex = (() => {
     repairwall: RepairWing.actions,
     repairscreen: RepairWing.actions,
     repairletter: RepairWing.actions,
+    nellstair: NellRoom.actions,
+    nellwork: NellRoom.actions,
+    nellwest: NellRoom.actions,
+    nelleast: NellRoom.actions,
+    nellcover: NellRoom.actions,
     reliefentry: ReliefWing.actions,
     reliefstock: ReliefWing.actions,
     reliefrub: ReliefWing.actions,
@@ -199,7 +204,7 @@ const Annex = (() => {
     breathward: BreathRoom.actions,
     breathregister: BreathRoom.actions,
     quietward: {...BreathRoom.actions,"blind-entry":BlindRoom.enter},
-    blindlanding: {...BlindRoom.actions,"lintel-enter":LintelRoom.actions["lintel-enter"]},
+    blindlanding: {...BlindRoom.actions,"np-enter":NellRoom.enter,"lintel-enter":LintelRoom.actions["lintel-enter"]},
     lintelthreshold: LintelRoom.actions,
     lintelbay: LintelRoom.actions,
     lintelrecess: LintelRoom.actions,
@@ -470,6 +475,11 @@ const Annex = (() => {
     repairwall: RepairWing.scene,
     repairscreen: RepairWing.scene,
     repairletter: RepairWing.scene,
+    nellstair: NellRoom.scene,
+    nellwork: NellRoom.scene,
+    nellwest: NellRoom.scene,
+    nelleast: NellRoom.scene,
+    nellcover: NellRoom.scene,
     reliefentry: ReliefWing.scene,
     reliefstock: ReliefWing.scene,
     reliefrub: ReliefWing.scene,
@@ -779,7 +789,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -835,6 +845,7 @@ const Annex = (() => {
           if (BellRoom.owns(room) || BellRoom.owns(exit)) return BellRoom.linked(room,exit);
           if (ProcessionRoom.owns(room) || ProcessionRoom.owns(exit)) return ProcessionRoom.linked(room,exit);
           if (LintelRoom.owns(room) || LintelRoom.owns(exit)) return LintelRoom.linked(room,exit);
+          if (NellRoom.owns(room) || NellRoom.owns(exit)) return NellRoom.linked(room,exit);
           if (BlindRoom.owns(room) || BlindRoom.owns(exit)) return BlindRoom.linked(room,exit);
           if (BreathRoom.owns(room) || BreathRoom.owns(exit)) return BreathRoom.linked(room,exit);
           if (HoistRoom.owns(room) || HoistRoom.owns(exit)) return HoistRoom.linked(room,exit);

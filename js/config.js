@@ -14,7 +14,7 @@ const GAME_CONFIG = {
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -57,6 +57,11 @@ const ROOM_CONFIG = {
   breathhall: {ripple:"#9c7656",name:"The Fitting Bay"},
   breathward: {ripple:"#89765e",name:"The Folded Ward"},
   breathregister: {ripple:"#987862",name:"The Breath Register"},
+  nellstair: {ripple:"#869075",name:"The Landing of Coats"},
+  nellwork: {ripple:"#869075",name:"Lift Workbench"},
+  nellwest: {ripple:"#869075",name:"West Coat Bay"},
+  nelleast: {ripple:"#869075",name:"East Coat Bay"},
+  nellcover: {ripple:"#869075",name:"The Folding Curtain"},
   quietward: {ripple:"#8b735c",name:"The Quiet Ward"},
   raingallery: {ripple:"#a6b3a2",name:"The Rain Gallery"},
   rainworkshop: {ripple:"#9e8772",name:"The Dry Workshop"},
@@ -375,7 +380,12 @@ const HOUSE_GRAPH = {
   breathward: ["breathhall"],
   breathregister: ["breathhall","quietward"],
   quietward: ["breathregister","blindlanding"],
-  blindlanding: ["quietward","blindrecessleft","blindrecessright","lintelthreshold"],
+  blindlanding: ["quietward","blindrecessleft","blindrecessright","lintelthreshold","nellstair"],
+  nellstair: ["blindlanding","nellwork","nellwest","nelleast","nellcover"],
+  nellwork: ["nellstair"],
+  nellwest: ["nellstair"],
+  nelleast: ["nellstair"],
+  nellcover: ["nellstair"],
   lintelthreshold: ["blindlanding","lintelbay"],
   lintelbay: ["lintelthreshold","lintelrecess","lintelhall"],
   lintelrecess: ["lintelbay"],

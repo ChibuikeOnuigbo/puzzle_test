@@ -28,6 +28,7 @@ async function visitBlindLanding(page,hit,shot=async()=>{}){
   await go("blind-"+side,"blindrecess"+side);await hit(page,"blind-receipt");
   a.equal(await page.evaluate(()=>BlindRoom.done()),true);
   await go("blind-landing","blindlanding");
+  if(await page.evaluate(()=>NellRoom.pending()))await require("./nell-passage").visitNellPassage(page,hit,shot);
   if(await page.evaluate(()=>LintelRoom.pending()))await require("./lintel-survey").visitLintelSurvey(page,hit,shot);
   await go("blind-stair","quietward");
   await go("br-register","breathregister");await go("br-floor","breathhall");await go("br-home","hoistledger");

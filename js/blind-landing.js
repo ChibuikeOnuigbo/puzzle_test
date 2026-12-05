@@ -79,7 +79,7 @@ const BlindRoom=(()=>{
         if(linked(ids.landing,ids[side]))hit(side,x,198,267,286,"Step into the "+side+" recess");
       }
       door("stair",19,471,150,203,"Return to the Quiet Ward");
-      art+=LintelRoom.homeArt();spots+=LintelRoom.homeSpot(hs);
+      art+=LintelRoom.homeArt()+NellRoom.homeArt();spots+=LintelRoom.homeSpot(hs)+NellRoom.homeSpot(hs);
       if(!s.selected)obj("down",514,406,235,170,"Look down at the shutter stand",
         '<path d="M527 476l36-67h151l26 66v74H527Z" fill="#5a4439" stroke="#312831" stroke-width="7"/><path d="M545 475h171m-161 22h157" stroke="#9b7e64" stroke-width="5"/>');
     }else if(down){

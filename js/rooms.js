@@ -4337,6 +4337,8 @@ const Rooms = (() => {
         if (!ProcessionRoom.linked(from,room)) return;
       } else if (LintelRoom.owns(from) || LintelRoom.owns(room)) {
         if (!LintelRoom.linked(from,room)) return;
+      } else if (NellRoom.owns(from) || NellRoom.owns(room)) {
+        if (!NellRoom.linked(from,room)) return;
       } else if (BlindRoom.owns(from) || BlindRoom.owns(room)) {
         if (!BlindRoom.linked(from,room)) return;
       } else if (BreathRoom.owns(from) || BreathRoom.owns(room)) {

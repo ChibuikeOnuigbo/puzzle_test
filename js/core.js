@@ -129,6 +129,7 @@ const State = (() => {
     if (typeof BellRoom !== "undefined" && BellRoom.owns(st.room)) return "The Second Bell Exchange";
     if (typeof ProcessionRoom !== "undefined" && ProcessionRoom.owns(st.room)) return "The Last Procession";
     if (typeof LintelRoom !== "undefined" && LintelRoom.owns(st.room)) return "The Lintel Survey";
+    if (typeof NellRoom !== "undefined" && NellRoom.owns(st.room)) return "The Returned Hem";
     if (typeof BlindRoom !== "undefined" && BlindRoom.owns(st.room)) return "The Blind Landing";
     if (typeof BreathRoom !== "undefined" && BreathRoom.owns(st.room)) return "The Breath Register";
     if (typeof HoistRoom !== "undefined" && HoistRoom.owns(st.room)) return "The Stone Hoist";
