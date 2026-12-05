@@ -128,3 +128,18 @@ intended grating in front of the creature behind it. Audit the
 clear aperture, not the outside trim. Test both handednesses at a
 closed, partly open and open pose, and verify the same opening
 still responds to touch and keyboard.
+
+## Visible clues, simple controls (December 5 rating)
+Use the Kitchen count-and-order puzzle as the benchmark for a medium puzzle:
+the player sees the objects and deduces what someone meant, then performs a
+simple action at the answer. Paint clues directly on the relevant object or
+room; don't hide an immediately visible marking behind a separate Inspect
+button or require a modal to prove that the player looked at it. Interaction
+with the actual note, object, or sightline is still appropriate. A voluntary
+zoom or accessible description can supplement, but not replace, the art.
+Vary the route: diary/history interpretation, visual arrangement, sound with
+an equivalent visual tell, and grabbing a meaningful item in a watched space.
+Keep dense, multi-rail machines rare. A watcher starts with creeping movement
+when unseen, becomes fast only after roughly two continuous seconds unseen,
+and visibly freezes when watched. Break and restore sightlines fairly;
+don't use teleporting or excessive pursuit speeds as difficulty.

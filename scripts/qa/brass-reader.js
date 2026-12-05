@@ -25,7 +25,12 @@ async function run(b,touch,wide=false){
    State.get().investigation.encounter="restored";
    State.setRoom("basement");State.save();Dialogue.clear();Rooms.render();Game.refreshHUD();
   },{touch});
-  await hit("keypad");await control("read");
+  await hit("keypad");
+  await panel.locator("[data-reader-scar]").waitFor({state:"visible"});
+  a.equal(await panel.getByRole("button",{name:"Inspect scars"}).count(),0);
+  a.equal(await panel.locator('[data-reader-action="stop"]').count(),4);
+  a.equal(await panel.locator('[data-reader-action="pin"]').count(),15);
+  await control("read");
   a.match(await panel.getByRole("status").textContent(),/incomplete/i);a.equal((await state()).fault,0);
   await close();
   await go("goup","hallway");
@@ -38,12 +43,13 @@ async function run(b,touch,wide=false){
   await go("sback","landing");await go("godown","hallway");await go("udoor","basement");
   await hit("brass-lug");await hit("keypad");await control("mount","shoe");await control("mount","lug");
   a.equal(await panel.locator("[data-reader-tool]").count(),2);
-  await control("scar");await use(panel.locator("details summary"));
+  await use(panel.locator("details summary"));
   const signs=panel.locator("[data-reader-scar]"),base=+await signs.getAttribute("data-reader-scar"),turn=+await signs.getAttribute("data-reader-direction");
   const clock=(await panel.locator("[data-reader-clock]").innerText()).replace(":","").split("").map(Number);
   const target=(base+400+turn*clock.reduce((sum,v,i)=>sum+v*(i+1),0))%4;
   await use(panel.locator("details summary"));
-  const wrong=(target+1)%4;for(let i=0;i<wrong;i++)await control("advance",1);
+  const wrong=(target+1)%4;await control("stop",wrong);
+  a.equal((await state()).sled,wrong);
   async function pins(){
    for(let i=0;i<3;i++){
     const raised=await panel.locator(`[data-reader-rail="${i}"] [data-reader-stud]:has([data-reader-witness])`).getAttribute("data-reader-stud");
@@ -52,13 +58,18 @@ async function run(b,touch,wide=false){
   }
   await pins();for(let i=0;i<3;i++)await control("read");
   a.equal((await state()).held,true);a.equal(await stays(),true);
-  await control("scar");a.equal((await state()).fault,3,"inspection never spends another attempt");
+  a.equal(await panel.locator("[data-reader-scar]").isVisible(),true);
+  a.equal((await state()).fault,3,"looking at the frame never spends another attempt");
   await close();await page.reload();await page.locator("#loader").waitFor({state:"detached"});await use(page.locator("#btn-continue"));await room("basement");
   await hit("keypad");a.equal((await state()).held,true);
   await control("release");a.deepEqual((await state()).mounted,["shoe","lug"]);
-  await control("advance",-1);await pins();
+  await control("stop",target);await pins();
   a.equal(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
-  if(capture&&!touch&&!wide)await page.screenshot({path:capture+"/01-sealed-reader.png",animations:"disabled"});
+  a.ok((await panel.locator('[data-reader-action="pin"]').first().boundingBox()).width>=24,"contact target at least 24px");
+  if(capture){
+   await page.evaluate(()=>document.activeElement.blur());
+   await page.screenshot({path:capture+"/brass-visible-"+(wide?"landscape":touch?"phone":"desktop")+".png",animations:"disabled"});
+  }
   await control("read");await page.waitForFunction(()=>State.flag("keypadSolved")===true);
   await hit("mdoor");for(const beat of ["short","short","long"])await use(page.locator(`.knock-btn[data-t="${beat}"]`));await room("memory");
   a.equal(await page.evaluate(()=>State.flag("finalOpen")),true);

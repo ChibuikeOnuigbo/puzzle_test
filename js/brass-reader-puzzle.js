@@ -56,42 +56,34 @@ const BrassReaderPuzzle=(()=>{
   const e=edition(),body=document.createElement("div");
   body.className="brass-reader";
   const handle=Popups.open({title:"THE BRASS READER",bodyEl:body,className:"work-panel quiet-puzzle brass-reader-panel"});
-  let scars=false;
-  const btn=(id,v,label,{pressed=false,disabled=false,aria=label}={})=>`<button type="button" class="btn small" data-reader-action="${id}" data-reader-value="${v}" aria-pressed="${pressed}" aria-label="${aria}"${disabled?" disabled":""}>${label}</button>`;
+  if(!save().seen.includes("scar"))apply("look","scar");
   function draw(n="",focus=null){
    const s=save(),open=body.querySelector("details")?.open;
    body.innerHTML=`<div class="work-illustration">${A.drawing(e,s)}</div>
-    <div class="reader-toolbar">${btn("scar","","Inspect scars",{pressed:scars})}
-    ${s.taken.filter(k=>!s.mounted.includes(k)).map(k=>btn("mount",k,"Fit "+items[k].name,{disabled:s.held})).join("")}
-    ${btn("advance",-1,"Previous stop",{disabled:s.held})}${btn("advance",1,"Next stop",{disabled:s.held})}</div>
-    ${scars?`<div class="reader-cue" data-reader-scar="${e.detent}" data-reader-direction="${e.hand}">
-      <svg viewBox="0 0 230 47" role="img" aria-label="Screw scars at stop ${e.detent+1}. Cam travels ${e.hand===1?"forward":"backward"}.">
-       ${Array.from({length:4},(_,i)=>`<circle cx="${32+i*43}" cy="16" r="6" fill="${i===e.detent?"#b39872":"#584b42"}" stroke="#aa8660"/>
-       ${i===e.detent?`<path d="M${25+i*43} 7l14 18m-14 2 14-19" stroke="#cfba91" fill="none" stroke-width="1"/>`:""}`).join("")}
-       ${e.hand===1?'<path d="M94 35h43m-6-5 6 5-6 5" fill="none" stroke="#cead79" stroke-width="2"/>':'<path d="M94 35h43m-37-5-6 5 6 5" fill="none" stroke="#cead79" stroke-width="2"/>'}
-      </svg></div>`:""}
-    <div class="reader-rails">${s.pins.map((pin,rail)=>`<div class="reader-rail" aria-label="Rail ${rail+1}">
-      ${Array.from({length:5},(_,tooth)=>btn("pin",rail+":"+tooth,String(tooth+1),{pressed:pin===tooth,disabled:s.held,aria:"Rail "+(rail+1)+", tooth "+(tooth+1)})).join("")}</div>`).join("")}</div>
-    <div class="reader-toolbar">${s.held?btn("release","","Ease the safety catch"):btn("read","","Press the reader")}</div>
     <p role="status" class="puzzle-feedback">${feedback[n]||""}</p>
     <details${open?" open":""}><summary>Help</summary>
      <p>${State.flag("clue_gclock")?`Clock: <span data-reader-clock>${e.ticks[0]}:${e.ticks.slice(1).join("")}</span>.`:"Check the stopped Hallway clock."}
         ${State.flag("backplate-service-note")?"Read first digit once, second twice and third three times. Follow the direction cut beside the screw scars.":"Find the service sketch in the Study drawer."}</p></details>`;
-   if(focus)(body.querySelector(`[data-reader-action="${focus.id}"][data-reader-value="${focus.value}"]:not(:disabled)`)||body.querySelector("button:not(:disabled)"))?.focus({preventScroll:true});
+   if(focus)(body.querySelector(`[data-reader-action="${focus.id}"][data-reader-value="${focus.value}"]:not(:disabled):not([aria-disabled="true"])`)||body.querySelector('[data-reader-action="read"],[data-reader-action="release"]'))?.focus({preventScroll:true});
   }
-  body.addEventListener("click",ev=>{
+  function activate(ev){
    if(Popups.top()!==handle)return;
-   const button=ev.target.closest("button[data-reader-action]");if(!button||button.disabled)return;
+   const button=ev.target.closest("[data-reader-action]");if(!button||button.disabled||button.getAttribute("aria-disabled")==="true")return;
    const id=button.dataset.readerAction,value=button.dataset.readerValue;
    let notice="";
-   if(id==="scar"){scars=!scars;if(scars)apply("look","scar");}
-   else if(id==="advance")notice=apply(id,+value).notice;
+   if(id==="stop")notice=apply(id,+value).notice;
    else if(id==="pin"){const [rail,tooth]=value.split(":").map(Number);notice=apply(id,{rail,tooth}).notice;}
    else notice=apply(id,value).notice;
    if(notice==="accepted"){Popups.close(handle);AudioM.unlock();onSolve();return;}
    if(notice==="held"||notice==="no-contact")AudioM.error();
-   else if(id==="mount"||notice==="released"||id==="advance")AudioM.woodCatch();
+   else if(id==="mount"||notice==="released"||id==="stop")AudioM.woodCatch();
    draw(notice,{id,value});
+  }
+  body.addEventListener("click",activate);
+  body.addEventListener("keydown",ev=>{
+   if(ev.target.matches(".reader-hardware")&&(ev.key==="Enter"||ev.key===" ")){
+    ev.preventDefault();ev.stopPropagation();if(!ev.repeat)activate(ev);
+   }
   });
   draw();return true;
  }

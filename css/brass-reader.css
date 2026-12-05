@@ -1,13 +1,7 @@
 .brass-reader-panel .work-illustration svg{display:block;width:min(100%,32rem);margin-inline:auto}
-.reader-toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:.33rem;margin-block:.36rem}
-.reader-rails{display:grid;gap:.24rem}
-.reader-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem}
-.reader-rail button,.reader-toolbar button{min-height:44px}
-.reader-rail button[aria-pressed=true]{border-color:#d1af79;background:#65503a}
-.reader-cue svg{display:block;width:min(100%,15rem);margin-inline:auto}
-@media (max-height:530px) and (min-width:580px){
- .brass-reader-panel .work-illustration svg{max-height:27vh}
- .reader-rail button,.reader-toolbar button{min-height:34px}
-}
-
+.reader-hardware{cursor:pointer}
+.reader-hardware[aria-disabled=true]{cursor:default}
+.reader-hardware:focus-visible{outline:none}
+.reader-hardware:focus-visible .reader-hit{stroke:#f1dbab;stroke-width:2.4}
+@media (hover:hover){.reader-hardware:not([aria-disabled=true]):hover .reader-hit{fill:#e7d2a512}}
 .reader-service-sketch{display:block;inline-size:min(100%,27rem);block-size:auto;margin-inline:auto}

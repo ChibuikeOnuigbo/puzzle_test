@@ -32,3 +32,14 @@ test("the real stopped time changes the phase, and both directions remain distin
   a.notEqual(e.notch,other);
  }
 });
+test("stops are direct, don't spend attempts, and cannot move while the catch holds",()=>{
+ const e=R.edition(12);
+ let s=R.fresh();
+ for(const i of [3,1,0,2]){
+  s=R.apply(e,s,"stop",i).state;
+  a.equal(s.sled,i);
+  a.equal(s.fault,0);
+ }
+ for(const invalid of [-1,4,1.2,"0",null])a.equal(R.apply(e,s,"stop",invalid).state.sled,2);
+ a.equal(R.apply(e,{...s,fault:3},"stop",1).state.sled,2);
+});

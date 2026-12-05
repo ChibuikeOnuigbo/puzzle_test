@@ -36,6 +36,7 @@ function apply(e,raw,act,arg){
  if(s.held)return answer("held");
  if(act==="take"&&tools.includes(arg)){if(!s.taken.includes(arg))s.taken.push(arg);return answer("taken");}
  if(act==="mount"&&s.taken.includes(arg)){if(!s.mounted.includes(arg))s.mounted.push(arg);return answer("mounted");}
+ if(act==="stop"&&Number.isInteger(arg)&&arg>=0&&arg<4){s.sled=arg;return answer("set");}
  if(act==="advance"&&Number.isSafeInteger(arg)){s.sled=wrap(s.sled+arg,4);return answer("set");}
  if(act==="pin"&&Number.isInteger(arg?.rail)&&arg.rail>=0&&arg.rail<3&&Number.isSafeInteger(arg?.tooth)){s.pins[arg.rail]=wrap(arg.tooth,5);return answer("set");}
  if(act==="read"){

@@ -127,14 +127,11 @@ async function doorBackplate(page, hit, shot = async () => {}) {
     const panel=page.getByRole("dialog",{name:"THE BRASS READER"});
     const act=(id,v="")=>panel.locator(`[data-reader-action="${id}"][data-reader-value="${v}"]`).click();
     for(const part of ["shoe","lug"])if(await panel.locator(`[data-reader-action="mount"][data-reader-value="${part}"]`).count())await act("mount",part);
-    await act("scar");
     await panel.locator("details summary").click();
     const marks=(await panel.locator("[data-reader-clock]").innerText()).replace(":","").split("").map(Number);
     const cue=panel.locator("[data-reader-scar]"),base=Number(await cue.getAttribute("data-reader-scar")),side=Number(await cue.getAttribute("data-reader-direction"));
     const target=(base+side*marks.reduce((sum,v,i)=>sum+v*(i+1),0)+400)%4;
-    const l=await panel.locator("[data-reader-sled]").getAttribute("transform");
-    const current = Number(/translate\((\d+)/.exec(l)[1])/13;
-    for(let i=0;i<(target-current+4)%4;i++)await act("advance",1);
+    await act("stop",target);
     for(let i=0;i<3;i++){
       const stud=await panel.locator(`[data-reader-rail="${i}"] [data-reader-stud]:has([data-reader-witness])`).getAttribute("data-reader-stud");
       await act("pin",i+":"+stud);
