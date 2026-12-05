@@ -61,3 +61,13 @@ test("sealed custody is independent smoke evidence, never a public duration pass
   assert.equal(summarize([sample("x",{...alternate,returnReceipt:"Mara Hale’s signature"})]).runs[0].guidedPass,false);
   assert.equal(summarize([sample("x",{routeVariant:"unexpected"})]).runs[0].guidedPass,false);
 });
+
+test("Last Lamp verifies the optional proof without joining the public gate",()=>{
+  const lamp={routeVariant:"last-lamp",optionalLastLamp:true,
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:3,browserErrors:[]},
+    dispatchReceipt:"The register has accepted number 17.",returnReceipt:"Mara Hale’s signature is on the plate."};
+  const r=summarize([sample("x",lamp)]).runs[0];
+  assert.equal(r.guidedPass,true);
+  assert.equal(r.durationPass,false);
+  assert.equal(summarize([sample("x",{...lamp,optionalLastLamp:false})]).runs[0].guidedPass,false);
+});

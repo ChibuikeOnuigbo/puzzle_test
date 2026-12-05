@@ -47,3 +47,12 @@ own receipt only after the real ending, all 21 survey cases, all five
 closing checks, both custody receipts, a withheld street address and a
 clean browser error scan. This is a known-answer alternate, not
 first-play evidence and not part of the three-pass public duration gate.
+
+### Beyond the Last Lamp
+
+Run `npm run benchmark:guided -- --last-lamp` for another fresh route.
+At the genuine street exit the runner walks the Lantern Cut, reads the
+reversed lamp, uses cover, records the tram tracks and comes back
+through the real drain before completing public REMEMBER. It requires
+the optional proof in addition to both regular receipts. Its evidence
+does not count for the plain public-route duration gate.

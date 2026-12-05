@@ -850,3 +850,11 @@ still no uncoached first-time receipts.
   committed wrong pulls. Its feet and shadow agree in each pose and
   the physical felt-recess recovery clears it. Native browser fixtures
   assert all three spots, the held pose after Continue, and its removal.
+
+## Optional timing route: Beyond the Last Lamp
+
+- Added a fresh browser route through the actual street exit with both
+  lantern parts, the reflected crossing pair, cover, recorded tracks
+  and a return to the receiver. It requires the optional completion
+  flag and both public receipts. It reports its own known-answer scope
+  and never counts toward the plain public duration gate.

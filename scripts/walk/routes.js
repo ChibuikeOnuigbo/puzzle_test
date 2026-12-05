@@ -262,7 +262,7 @@ async function gateNegative(page, hit, shot = async () => {}) {
   assert.fail("No exposure passed both registration marks and the blacked-out address");
 }
 
-async function sluiceEscape(page, hit, shot = async () => {}) {
+async function sluiceEscape(page, hit, shot = async () => {}, onPorch = async () => {}) {
   if (!await page.locator('#scene-holder [data-hs="sluice-inlet"]').count() ||
       await page.evaluate(() => SluiceEscape.done())) return;
   const wait = name => page.locator(`#scene-holder [data-sluice-view="${name}"]`).waitFor();
@@ -290,16 +290,17 @@ async function sluiceEscape(page, hit, shot = async () => {}) {
   await deck.locator(`[data-sluice-route="${open}"]`).click();
   await hit(page, "sluice-cross"); await wait("grille");
   await hit(page, "sluice-latch"); await hit(page, "sluice-ladder"); await room(page, "porch");
+  await onPorch(page, hit, shot);
   await hit(page, "sluice-porch"); await wait("grille");
   await hit(page, "sluice-shortcut"); await room(page, "basement");
 }
 
-async function receiver(page, hit, shot) {
+async function receiver(page, hit, shot, onPorch) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   await travel("godown", "hallway");
   await travel("udoor", "basement");
   await gateNegative(page, hit, shot);
-  await sluiceEscape(page, hit, shot);
+  await sluiceEscape(page, hit, shot, onPorch);
   await hit(page, "receiver");
   const work = bench(page, "receiver");
   await work.locator("[data-play-call]").click();
