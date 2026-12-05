@@ -4,7 +4,6 @@ const PlumbingFixtures = (() => {
   const detail = () => Settings.get("quality") || "high";
   const animate = () => !Settings.get("reducedMotion");
   const tapMotion = { opener: 0, flushUntil: 0, timer: null, owner: null };
-  const shift = (open, motion) => motion ? `<animateTransform attributeName="transform" type="scale" values="${open ? "1 1;1 -1.45" : "1 -1.45;1 1"}" dur=".24s" fill="freeze"/>` : "";
   const clock = () => performance.now();
   const seatOpen = () => !!State.flag("bathToiletOpen");
   const flushingNow = () => tapMotion.owner === State.get() && clock() < tapMotion.flushUntil;
@@ -52,44 +51,113 @@ const PlumbingFixtures = (() => {
     </g>`;
   }
 
+  const FLUSH_MS = 1930;
+  const LEVER_MS = 265;
+  const systemReducesMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const ceramic = (depth, id, fallback) => depth ? `url(#bfixture-${id})` : fallback;
+  const waterKeys = [0, .16, .49, .64, .84, 1];
+  const bowlWater = {
+    cx: [74, 73, 72, 71, 73, 74],
+    cy: [75, 73.6, 76.1, 78, 76.6, 75],
+    rx: [24, 30, 21, 7, 15, 24],
+    ry: [5.1, 6.4, 4.6, 2.0, 4.3, 5.1]
+  };
+  // Resume from the elapsed flush time when a room re-render replaces the SVG.
+  // Interpolate the first keyframe rather than replaying the flush from its start.
+  function waterTrack(attribute, samples, progress) {
+    const i=waterKeys.findIndex(key=>key>progress);
+    if (i<1) return { initial: samples.at(-1), animation: "" };
+    const t=(progress-waterKeys[i-1])/(waterKeys[i]-waterKeys[i-1]);
+    const start=samples[i-1]+t*(samples[i]-samples[i-1]);
+    const remaining=1-progress;
+    const keys=[0, ...waterKeys.slice(i).map(key=>(key-progress)/remaining)];
+    const values=[start, ...samples.slice(i)];
+    return {initial:start,animation:`<animate attributeName="${attribute}" values="${values.join(";")}" keyTimes="${keys.join(";")}" dur="${remaining*FLUSH_MS}ms" fill="freeze"/>`};
+  }
+
+  function toiletWater({moving, flushing, depth, high, progress}) {
+    const tracks=Object.entries(bowlWater).map(([key,values])=>[key,
+      flushing&&moving?waterTrack(key,values,progress):{initial: values[flushing?1:0], animation:""}
+    ]);
+    // The back rim feeds water into the bowl first. After draining, a small
+    // rear trickle restores the waterline; there is never spray outside the bowl.
+    const surge=waterTrack("opacity",[.2,.95,.4,0,0,0],progress);
+    const refill=waterTrack("opacity",[0,0,0,0,.72,0],progress);
+    return `<g clip-path="url(#bfixture-water-clip)" data-bowl-interior>
+      <ellipse data-bowl-water ${tracks.map(([key,track])=>`${key}="${track.initial}"`).join(" ")}
+        fill="${ceramic(depth,"water","#617578")}" stroke="#889b91" stroke-width=".55">${tracks.map(([,track])=>track.animation).join("")}</ellipse>
+      ${!flushing?'<path d="M57 75q11-2 22-1m4 0 5 1" fill="none" stroke="#c1c6ad" stroke-width=".85" opacity=".47"/>':`
+        <g data-flush-water>
+          ${!moving?'<path d="M47 73q11-5 30-4m9 1q18 3 13 5-8 4-26 4m-2-1q-9 0-12-2" stroke="#d4dec9" stroke-width="1.2" opacity=".7" fill="none"/>':`
+            <g opacity="${surge.initial}" data-flush-surge>
+              ${surge.animation}
+              <path d="M41 68c3 7 8 11 19 13m31 0q16-5 17-11m-60-4q3 4 8 5m41-5-4 5" stroke="#bacfc1" stroke-width="1.25" stroke-linecap="round" fill="none" opacity=".67"/>
+              <path d="M47 73C63 68 99 67 102 72s-26 11-44 7c-10-2 2-7 18-7 9 0 12 3 4 5-4 1-10 1-11 0"
+                fill="none" stroke="#d4e1cf" stroke-width="1.4" stroke-dasharray="11 6">
+                <animate attributeName="stroke-dashoffset" from="${-115*progress}" to="-115" dur="${(1-progress)*FLUSH_MS}ms" fill="freeze"/>
+              </path>
+              ${high?'<path d="M51 71l3 .4m5 8 3 .2m17-5 3 .1m12 3 5-1m-26-6 4-.2" stroke="#d9e2d6" stroke-width=".9" stroke-linecap="round" opacity=".81"/>':""}
+            </g>
+            <g opacity="${refill.initial}" data-flush-refill>
+              ${refill.animation}
+              <path d="M77 66q-3 4-3 10m-8 1q6 3 16 0" fill="none" stroke="#bdcdbf" stroke-width="1" stroke-linecap="round"/>
+            </g>`}
+        </g>`}
+    </g>`;
+  }
+
   function toilet() {
-    const open=seatOpen(), quality=detail(), high=quality==="high", depth=quality!=="low", moving=animate();
+    const open=seatOpen(), quality=detail(), high=quality==="high", depth=quality!=="low";
+    const moving=animate()&&!systemReducesMotion();
     const flushing=flushingNow();
-    const anim=tapMotion.opener>0&&clock()-tapMotion.opener<260&&moving;
+    const elapsed=flushing ? FLUSH_MS-(tapMotion.flushUntil-clock()) : 0;
+    const progress=Math.min(1,Math.max(0,elapsed/FLUSH_MS));
+    const down=flushing&&elapsed<LEVER_MS;
+    const lidElapsed=tapMotion.seatOwner===State.get() ? clock()-tapMotion.opener : 250;
+    const lidTo=open?-1.45:1;
+    const lidFrom=open?1:-1.45;
+    const lidAnim=moving&&lidElapsed<240 ? `<animateTransform attributeName="transform" type="scale" from="1 ${lidFrom+(lidTo-lidFrom)*lidElapsed/240}" to="1 ${lidTo}" dur="${240-lidElapsed}ms" fill="freeze"/>` : "";
+    const handleAngle=down ? (moving ? 24*(1-elapsed/LEVER_MS) : 24) : 0;
+    const handleReturn=down&&moving ? `<animateTransform attributeName="transform" type="rotate" from="${handleAngle} 62 28" to="0 62 28" dur="${LEVER_MS-elapsed}ms" fill="freeze"/>` : "";
     return `<g id="v_btoilet" transform="translate(962 510)" data-quality="${quality}" data-prop-state="${open?"open":"closed"}" data-flush-state="${flushing?"flushing":"idle"}">
-      ${depth?`<defs><linearGradient id="bfixture-porcelain" x2=".92" y2=".83"><stop stop-color="#a8ada6"/><stop offset=".43" stop-color="#838c83"/><stop offset="1" stop-color="#4d5752"/></linearGradient>
-      <linearGradient id="bfixture-inner" x2=".12" y2="1"><stop stop-color="#263935"/><stop offset=".57" stop-color="#607872"/><stop offset="1" stop-color="#3b5553"/></linearGradient></defs>`:""}
-      <ellipse cx="57" cy="126" rx="72" ry="9" fill="#121717" opacity=".54"/>
-      <path d="M8 18h49v65H8Z" fill="#222b28"/>
-      <path d="M8 7h56q6 0 6 7v47q0 8-8 8H9q-7 0-7-7V18q0-9 6-11Z" fill="${depth?"url(#bfixture-porcelain)":"#848f85"}" stroke="#3a4740" stroke-width="2"/>
-      <path d="M5 7l6-5h55l7 7v7H1v-4Z" fill="#aeb1a1" stroke="#63705f" stroke-width="1.1"/>
-      <path d="M10 23v34q0 4 4 6m19-46h28" fill="none" stroke="#c2c5b4" stroke-width="1.2" opacity=".6"/>
-      <g id="v_bflush" data-lever="${flushing?"down":"up"}" transform="rotate(${flushing?24:0} 62 28)">
-        <circle cx="62" cy="28" r="4.5" fill="#6a6249" stroke="#b3a478" stroke-width=".8"/>
-        <path d="M62 28h13" fill="none" stroke="#b9a578" stroke-width="3" stroke-linecap="round"/>
+      <defs>
+        <clipPath id="bfixture-water-clip"><ellipse cx="72" cy="72.5" rx="36.4" ry="11.6"/></clipPath>
+        ${depth?`<linearGradient id="bfixture-porcelain" x2="1" y2=".73"><stop stop-color="#c4c5ac"/><stop offset=".36" stop-color="#a0a692"/><stop offset=".72" stop-color="#747e70"/><stop offset="1" stop-color="#4c5750"/></linearGradient>
+        <linearGradient id="bfixture-lip" x2=".1" y2="1"><stop stop-color="#bdc1a9"/><stop offset=".66" stop-color="#a5ad98"/><stop offset="1" stop-color="#6f7b6e"/></linearGradient>
+        <linearGradient id="bfixture-inner" x2=".12" y2="1"><stop stop-color="#35413d"/><stop offset=".5" stop-color="#687e71"/><stop offset="1" stop-color="#374f4d"/></linearGradient>
+        <linearGradient id="bfixture-water" x2="0" y2="1"><stop stop-color="#597c7d"/><stop offset=".44" stop-color="#85a5a1"/><stop offset="1" stop-color="#416265"/></linearGradient>`:""}
+      </defs>
+      <ellipse cx="67" cy="129" rx="61" ry="8" fill="#111514" opacity=".46"/>
+      <ellipse cx="71" cy="128" rx="44" ry="4" fill="#121614" opacity=".57"/>
+      ${depth?'<path data-toilet-inlet d="M13 57v42h33m-24-13h16" fill="none" stroke="#3b4035" stroke-width="6" stroke-linejoin="round"/><path d="M13 66v33h25" fill="none" stroke="#78735a" stroke-width="1.5" opacity=".61"/>':""}
+      <path d="M8 8h53q7 0 7 8l-1 42q0 10-9 11H12Q3 67 3 59V17q0-6 5-9Z" fill="${ceramic(depth,"porcelain","#91998a")}" stroke="#414d44" stroke-width="1.8"/>
+      <path d="M7 7 12 2h49l8 4 3 6-3 4H3v-5Z" fill="${ceramic(depth,"lip","#b0b39f")}" stroke="#586357" stroke-width="1.1"/>
+      ${depth?'<path d="M8 20v34q0 6 5 9m-5-51h53m-37 48q11 2 27 0" fill="none" stroke="#d0cead" stroke-width="1.05" opacity=".56"/>':""}
+      <circle data-flush-mount cx="62" cy="28" r="5.2" fill="#535244" stroke="#a09570" stroke-width="1.1"/>
+      <g id="v_bflush" data-lever="${down?"down":"up"}" transform="rotate(${handleAngle} 62 28)">${handleReturn}
+        <path d="M61 26l12-.6q3 0 3 2.2t-3 2.4h-11q-1.6 0-1.6-1.7Z" fill="#a4976d" stroke="#4b4736" stroke-width=".8"/>
+        ${depth?'<path d="M63 26.75l10-.45" stroke="#e4cf91" stroke-width=".7" stroke-linecap="round"/>':""}
       </g>
-      <path d="M31 77q13 18 14 37l-8 6q-17 12 2 13h65q15-.8 9-9l-18-13 7-34Z" fill="${depth?"url(#bfixture-porcelain)":"#77867a"}" stroke="#3b4841" stroke-width="2"/>
-      <path d="M45 116q15 9 25 6" stroke="#c0c3ab" fill="none" opacity=".52"/>
-      <path d="M27 74q2 24 24 29l34 1q19-4 30-25l1-8Z" fill="${depth?"url(#bfixture-porcelain)":"#88958a"}" stroke="#46554b" stroke-width="2"/>
-      <ellipse cx="72" cy="71" rx="45" ry="16" fill="#a2a99a" stroke="#55675d" stroke-width="1.7"/>
-      <ellipse cx="72" cy="72" rx="38" ry="11.5" fill="${depth?"url(#bfixture-inner)":"#425c58"}"/>
-      ${open?`<ellipse cx="74" cy="75" rx="24" ry="5.5" fill="#426e6b" opacity=".85"/><path d="M65 78q15-3 29-1" fill="none" stroke="#719b8c" opacity=".62"/>
-      ${flushing?`<g data-flush-water>
-        <path d="M45 72c7-8 52-10 57-2 4 8-36 13-50 8-11-4 20-9 32-7 15 3-11 6-19 7" fill="none" stroke="#a1d0c2" stroke-width="1.65" stroke-dasharray="8 4">
-          ${moving?`<animate attributeName="stroke-dashoffset" from="0" to="-36" dur=".80s" repeatCount="indefinite"/>`:""}
-        </path>
-        ${depth?`<ellipse cx="77" cy="75" rx="22" ry="5" fill="none" stroke="#8dbbb1" opacity=".66">
-          ${moving?`<animate attributeName="rx" values="14;23;15;8" dur=".84s" repeatCount="indefinite"/>`:""}
-        </ellipse>`:""}
-        ${high?`<path d="M60 76l-1-2m20 4 2-2m-8 3 2-2m20-1 2-2" stroke="#d0e1d1" opacity=".75"/>`:""}
-      </g>`:""}`:""}
+      <path d="M37 82q9 15 15 22l-1 10q-2 7-13 10-7 4-1 7h65q8-2 3-7l-11-7q-5-5-4-13l3-22Z" fill="${ceramic(depth,"porcelain","#7c8577")}" stroke="#414c44" stroke-width="1.8"/>
+      ${depth?'<path data-toilet-trapway d="M59 100q11 11 8 20 9-4 11-12l-2-8M43 124q25 4 56 0" fill="none" stroke="#c0bc9e" stroke-width="1.25" opacity=".48"/>':""}
+      <path d="M28 74q3 25 26 30 14 4 31 0 22-4 31-27l-2-5Z" fill="${ceramic(depth,"porcelain","#939c8b")}" stroke="#46544b" stroke-width="1.65"/>
+      <ellipse cx="72" cy="72" rx="45" ry="16" fill="${ceramic(depth,"lip","#adb19c")}" stroke="#5e6d60" stroke-width="1.3"/>
+      <ellipse cx="72" cy="72.5" rx="37" ry="12.1" fill="${ceramic(depth,"inner","#4d625b")}"/>
+      ${open?toiletWater({moving,flushing,depth,high,progress}):""}
       <g transform="translate(29 62)">
-        <g transform="scale(1 ${open?"-1.45":"1"})" data-toilet-lid>${shift(open,anim)}
-          <path d="M0 0q29-7 65-2 25 3 24 12-2 11-37 14-41 2-49-11Z" fill="#99a393" stroke="#596b5f" stroke-width="2"/>
-          ${depth?`<path d="M3 2q43-9 73 1m-51 16 21 2" fill="none" stroke="#c7c7af" stroke-width="1.2" opacity=".7"/>`:""}
+        <g transform="scale(1 ${lidTo})" data-toilet-lid>${lidAnim}
+          <path d="M1 1Q21-6 44-6q24 0 37 8 15 8 6 16-12 10-44 10Q11 28 2 16-4 8 1 1Z" fill="${ceramic(depth,"lip","#a4ab99")}" stroke="#5f6d60" stroke-width="1.65"/>
+          ${depth?'<path d="M5 3q17-6 41-5t34 8m-65 14q18 6 43 4" fill="none" stroke="#d4d2b8" stroke-width="1.05" opacity=".62"/>':""}
+          ${high?'<path data-porcelain-crazing d="m16 11 3 2-1 3 4 .4m45-12 3 2-.6 1.6 3 .9m-14 9 4-.7" fill="none" stroke="#6e705a" stroke-width=".7" opacity=".56"/>':""}
         </g>
       </g>
-      ${high?`<path d="M18 64q5 3 12 4m66 19 9-5m-57 46 12 1m-35-98 8 1" fill="none" stroke="#cfc5a7" opacity=".48"/>`:""}
+      <path d="M34 60h8v4h-8zm57 0h8v4h-8z" fill="#687063" stroke="#465346" stroke-width=".6"/>
+      ${high?`<g data-toilet-weathering fill="none" stroke-linecap="round">
+        <path d="M42 85q12 6 29 5m22-2 10-4m-55 43 13 1m-44-102 5-1m5 1 3-.4" stroke="#d5cab2" stroke-width=".8" opacity=".7"/>
+        <path d="M52 92q11 9 26 8m-60-35 5 1m67 53 4 3m7-41 4-1.3" stroke="#847456" stroke-width="1.2" opacity=".62"/>
+        <path data-ceramic-seam d="M36 129q6 3 25 3h31q7 0 13-2" stroke="#6d6d55" stroke-width="1"/>
+        <path d="M54 126v-2m-3 1h6m38-1h4" stroke="#af9872" stroke-width="1.1"/>
+      </g>`:""}
     </g>`;
   }
 
@@ -97,25 +165,24 @@ const PlumbingFixtures = (() => {
     const open=!seatOpen();
     State.setFlag("bathToiletOpen",open);
     tapMotion.opener=clock();
+    tapMotion.seatOwner=State.get();
     AudioM.woodCatch();
     Rooms.render();
-    Dialogue.say(open ? "The porcelain lid lifts. There is water in the bowl, clear and cold." : "The lid settles against the rim with a hollow tap.");
   }
   function flush() {
     if (flushingNow()) return;
     tapMotion.owner=State.get();
-    tapMotion.flushUntil=clock()+1930;
+    tapMotion.flushUntil=clock()+FLUSH_MS;
     clearTimeout(tapMotion.timer);
     AudioM.toiletFlush();
     Rooms.render();
-    Dialogue.say(seatOpen() ? "Water circles the bowl and drops away. The pipe knocks once behind the tile." : "The handle pulls down. Behind the closed lid, water rushes and the pipe knocks once.");
     tapMotion.timer=setTimeout(()=>{
       tapMotion.flushUntil=0;
       tapMotion.timer=null;
       const owner=tapMotion.owner;
       tapMotion.owner=null;
       if(State.get()===owner && owner.room==="bathroom") Rooms.render();
-    },1940);
+    },FLUSH_MS+10);
   }
   return { kitchenSink,toilet,toggleSeat,flush,seatOpen };
 })();

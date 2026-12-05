@@ -50,10 +50,38 @@ async function capture(browser,mobile) {
     assert.equal(await attribute(bowl,"data-prop-state"),"closed");
     assert.equal(await bowl.locator("#bfixture-porcelain").count(),1);
     assert.equal(await page.locator("#v_bstand").count(),1);
+    assert.equal(await bowl.locator("[data-toilet-inlet]").count(),1);
+    assert.equal(await bowl.locator("[data-toilet-weathering]").count(),1);
+    assert.equal(await bowl.locator("[data-flush-mount]").count(),1);
+    assert.equal(await bowl.locator("[data-bowl-water]").count(),0);
     if(mobile) await hit("btoilet");
     else await spot("btoilet").press("Enter");
     assert.equal(await attribute(bowl,"data-prop-state"),"open");
     assert.equal(await attribute(spot("btoilet"),"aria-label"),"Close the toilet lid");
+    assert.equal(await bowl.locator("[data-bowl-interior]").getAttribute("clip-path"),"url(#bfixture-water-clip)");
+    assert.equal(await bowl.locator("[data-bowl-water]").getAttribute("rx"),"24");
+    if(output && !mobile) {
+      await page.evaluate(()=>{Dialogue.clear();document.activeElement?.blur();});
+      await page.mouse.move(1200,735);
+      await page.screenshot({path:`${output}/bathroom-high-idle.png`});
+    }
+    // Watch actual SVG animated values rather than counting motion tags only.
+    // Start the sample in the same browser task as the native hotspot click.
+    if(!mobile) await page.evaluate(()=>{
+      const widths=[], levers=[];
+      const sample=()=>{
+        const water=document.querySelector("[data-bowl-water]");
+        const lever=document.querySelector("#v_bflush");
+        widths.push(water?.rx.animVal.value);
+        levers.push(lever?.transform.animVal.getItem(0).angle);
+      };
+      window.fixtureMotionSample=new Promise(resolve=>{
+        document.querySelector('[data-hs="bflush"]').addEventListener("click",()=>{
+          for(const wait of [110,340,1240,1710]) setTimeout(sample,wait);
+          setTimeout(()=>resolve({widths,levers}),1770);
+        },{once:true});
+      });
+    });
     await hit("bflush");
     assert.equal(await attribute(bowl,"data-flush-state"),"flushing");
     assert.equal(await attribute(bowl.locator("#v_bflush"),"data-lever"),"down");
@@ -63,6 +91,13 @@ async function capture(browser,mobile) {
       await page.mouse.move(1200,735);
       await page.screenshot({path:`${output}/bathroom-flushing.png`});
     }
+    if(!mobile) {
+      const {widths,levers}=await page.evaluate(()=>window.fixtureMotionSample);
+      assert.ok(widths[1]>26, `A running tank feeds a surge: ${widths}`);
+      assert.ok(widths[2]<11, `The siphon drains the visible water: ${widths}`);
+      assert.ok(widths[3]>widths[2]+6, `The inlet restores the waterline: ${widths}`);
+      assert.ok(levers[0]>3 && Math.abs(levers[1])<.01, `Momentary lever, stationary mount: ${levers}`);
+    }
     await page.waitForFunction(()=>document.querySelector("#v_btoilet")?.dataset.flushState==="idle");
     assert.equal(await attribute(bowl.locator("#v_bflush"),"data-lever"),"up");
     assert.equal(await bowl.locator("[data-flush-water]").count(),0);
@@ -70,6 +105,12 @@ async function capture(browser,mobile) {
     await page.locator("#btn-continue").click();
     assert.equal(await attribute(bowl,"data-prop-state"),"open","Seat persists like adjacent room props");
     await render("bathroom","medium",true);
+    assert.equal(await bowl.locator("[data-toilet-inlet]").count(),1);
+    assert.equal(await bowl.locator("[data-toilet-weathering]").count(),0);
+    if(output && !mobile) {
+      await page.evaluate(()=>document.activeElement?.blur());
+      await page.screenshot({path:`${output}/bathroom-medium-idle.png`});
+    }
     await hit("bflush");
     assert.equal(await attribute(bowl,"data-flush-state"),"flushing");
     assert.equal(await bowl.locator("[data-flush-water] animate").count(),0);
@@ -77,6 +118,26 @@ async function capture(browser,mobile) {
     await hit("btoilet");
     assert.equal(await attribute(bowl,"data-prop-state"),"closed");
     assert.equal(await bowl.locator("[data-flush-water]").count(),0);
+    await page.waitForFunction(()=>document.querySelector("#v_btoilet")?.dataset.flushState==="idle");
+    // OS preference wins even when the game setting hasn't requested reduced motion.
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await render("bathroom","low",false);
+    await hit("btoilet");
+    assert.equal(await bowl.locator("[data-toilet-inlet], [data-toilet-weathering], linearGradient").count(),0);
+    assert.equal(await bowl.locator("animateTransform").count(),0);
+    await hit("bflush");
+    assert.equal(await attribute(bowl,"data-flush-state"),"flushing");
+    assert.equal(await bowl.locator("[data-flush-surge], [data-flush-refill], animate").count(),0);
+    assert.equal(await bowl.locator("[data-flush-water] path").count(),1);
+    if(output && !mobile) {
+      await page.evaluate(()=>document.activeElement?.blur());
+      await page.mouse.move(1200,735);
+      await page.screenshot({path:`${output}/bathroom-low-reduced-flush.png`});
+    }
+    await page.reload();
+    await page.locator("#btn-continue").click();
+    assert.equal(await attribute(bowl,"data-flush-state"),"idle","A transient flush is not saved");
+    assert.equal(await attribute(bowl,"data-prop-state"),"open","The saved seat is still open after reloading a flush");
     assert.deepEqual(errors,[]);
     console.log(`PASS ${mobile?"360×780 touch":"1280×800 desktop"}: kitchen tap on/off, quality and reduced motion; flush/open/close and seat reload.`);
   } finally { await page.close(); }
