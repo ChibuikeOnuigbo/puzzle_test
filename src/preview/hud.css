@@ -90,3 +90,6 @@ button[aria-pressed="true"] { color:#ffd693; background:#493821e6; }
 #viewport.hunt-touch #touch [data-key="s"] { grid-area:2/2; }
 #viewport.hunt-touch #touch [data-key="d"] { grid-area:2/3; }
 #viewport.hunt-touch #rehearsal { display:grid; grid-template-columns:repeat(2,44px); }
+
+/* Still allow browser zoom; dedicated vault actions use one deliberate release. */
+#use, #flash, #check-shadow, #knock { touch-action: manipulation; }

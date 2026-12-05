@@ -454,7 +454,7 @@
       ids.flash.setAttribute("aria-pressed",String(huntLight));
     } else if(rehearsal) { rehearsal.flashlightToggle();trapUI(); }
   }
-  ids.flash.addEventListener("click",toggleLight);
+  thumbAction(ids.flash,toggleLight);
   let drag=null, frame=0;
   const aim=(event)=>{
     const mouse=event?.pointerType==="mouse" && event.buttons!==2;
@@ -594,9 +594,37 @@
     button.addEventListener("keydown",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.add(k);}});
     button.addEventListener("keyup",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.delete(k);}});
   });
-  document.querySelector("#use").addEventListener("click",()=>use());
-  ids["check-shadow"].addEventListener("click",()=>use(undefined,undefined,"shadow"));
-  ids.knock.addEventListener("click",()=>use(undefined,undefined,"knock"));
+  function thumbAction(button,action){
+    let start=null,lastTouch=-Infinity;
+    button.addEventListener("pointerdown",event=>{
+      if(event.isPrimary&&event.pointerType==="touch"&&!button.disabled){
+        start={id:event.pointerId,x:event.clientX,y:event.clientY};
+      }
+    });
+    function clear(event){if(start?.id===event.pointerId)start=null;}
+    button.addEventListener("pointercancel",clear);
+    button.addEventListener("lostpointercapture",clear);
+    button.addEventListener("pointermove",event=>{
+      if(start?.id===event.pointerId&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>12)clear(event);
+    });
+    button.addEventListener("pointerup",event=>{
+      if(start?.id!==event.pointerId)return;
+      const tap=start;start=null;
+      if(button.disabled||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12||
+          !button.contains(document.elementFromPoint(event.clientX,event.clientY)))return;
+      // A touch immediately after looking around can have no compatibility click.
+      // The release is authoritative; mouse and keyboard still use click.
+      lastTouch=performance.now();action();
+    });
+    button.addEventListener("click",event=>{
+      if(event.detail>0&&(event.pointerType==="touch"||event.sourceCapabilities?.firesTouchEvents)&&
+          performance.now()-lastTouch<500)return;
+      action();
+    });
+  }
+  thumbAction(document.querySelector("#use"),()=>use());
+  thumbAction(ids["check-shadow"],()=>use(undefined,undefined,"shadow"));
+  thumbAction(ids.knock,()=>use(undefined,undefined,"knock"));
 
   const annexSprite=hunt?AnnexCreature.upload(gl):null;
   const lamp=hunt?AnnexLight.model():null;

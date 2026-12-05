@@ -202,6 +202,11 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     await waitTouchPhase("retreat");
     await pressTouch("Walk forward",()=>getVaultPreviewState().z>=4.60);
     await faceBackTouch();
+    // Chromium sometimes withholds the compatibility click immediately after
+    // a thumb look. Exercise that input route without relying on a flaky delay.
+    await phone.evaluate(()=>{
+      document.querySelector("#use").addEventListener("touchend",event=>event.preventDefault(),{once:true,passive:false});
+    });
     await tap("Use reticle");
     assert.equal((await state(phone)).rehearsal.closed,true);
     await pressTouch("Walk backward",()=>getVaultPreviewState().rehearsal.phase==="escaped");
