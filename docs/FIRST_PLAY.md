@@ -61,3 +61,9 @@ The browser export regression checks recorded time in ten formerly
 unlisted areas, reload, and exact reconciliation of the exported
 chapter total with the total foreground clock. Its old-save example is
 a test fixture, not a player's recorded time.
+
+The receipt comparison also lists how many recorded visits contributed
+to each chapter. A chapter median is only shown with five valid
+receipts for that chapter on the same build. A player who skipped an
+optional chapter does not contribute a zero. Earlier unassigned time
+stays in the aggregate but does not produce a guessed room statistic.

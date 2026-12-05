@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("node:fs");
 const MIN=5,THRESHOLD=210*60000;
+const UNASSIGNED="Earlier time (chapter not recorded)";
 const sha=value=>typeof value==="string"&&/^[a-f0-9]{64}$/.test(value);
 const uuid=value=>typeof value==="string"&&/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(value);
 const iso=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)?Date.parse(value):NaN;
@@ -28,26 +29,39 @@ function median(values){
  return arr.length%2?arr[i]:(arr[i-1]+arr[i])/2;
 }
 function summarize(entries,expected=null){
- const ids=new Set(),builds=new Map();
+ const ids=new Set(), builds=new Map();
  const receipts=entries.map(({data,file})=>{
    const invalid=reasons(data,expected);
    if(!invalid.length&&ids.has(data.runId))invalid.push("Duplicate run");
    if(!invalid.length){
      ids.add(data.runId);
      const key=data.runtimeAtStart,list=builds.get(key)||[];
-     list.push(data.foregroundMilliseconds);builds.set(key,list);
+     list.push(data);builds.set(key,list);
    }
    return {file,usable:invalid.length===0,excluded:invalid};
  });
  const minutes=ms=>Number((ms/60000).toFixed(3));
- const cohorts=[...builds].map(([runtime,samples])=>{
-   const middle=median(samples);
+ const cohorts=[...builds].map(([runtime,runs])=>{
+   const samples=runs.map(r=>r.foregroundMilliseconds),middle=median(samples);
+   const chapters=new Map();
+   let earlier=0;
+   for(const {chapterMilliseconds} of runs){
+     if(chapterMilliseconds[UNASSIGNED]>0)earlier++;
+     for(const [chapter,ms] of Object.entries(chapterMilliseconds)){
+       if(ms<=0||chapter===UNASSIGNED)continue;
+       const seen=chapters.get(chapter)||[];
+       seen.push(ms);chapters.set(chapter,seen);
+     }
+   }
+   const chapterTiming=Object.fromEntries([...chapters.entries()].sort(([left],[right])=>left.localeCompare(right)).map(([chapter,seen])=>[chapter,
+     {receiptsWithTime:seen.length,timeMedianMinutes:seen.length>=MIN?minutes(median(seen)):null}]));
    return {runtime,samples:samples.length,medianMinutes:minutes(middle),shortestMinutes:minutes(Math.min(...samples)),longestMinutes:minutes(Math.max(...samples)),
-     minimumSampleMet:samples.length>=MIN,medianTargetMet:samples.length>=MIN&&middle>=THRESHOLD};
+     minimumSampleMet:samples.length>=MIN,medianTargetMet:samples.length>=MIN&&middle>=THRESHOLD,
+     receiptsWithEarlierUnassignedTime:earlier,chapterTiming};
  });
  return {minimumSample:MIN,targetActiveMinutes:THRESHOLD/60000,receipts,cohorts,
    independentlyVerified:false,
-   note:"Receipts are volunteered, self-attested timing evidence. Confirm distinct first-time players independently before claiming a verified duration. Foreground clocks include thinking and any idle time left unpaused."};
+   note:"Receipts are volunteered, self-attested timing evidence. Confirm distinct first-time players independently before claiming a verified duration. Foreground clocks include thinking and any idle time left unpaused. Chapter medians use only recorded visits in this build and need five receipts for the chapter itself; they are not completion rates."};
 }
 if(require.main===module)try{
  const argv=process.argv.slice(2),prefix="--fingerprint=";

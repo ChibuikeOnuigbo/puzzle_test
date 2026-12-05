@@ -732,3 +732,12 @@ still no uncoached first-time receipts.
   not restart it. The doll resumes the actual sight and light rules.
 - This is a tutorial fairness adjustment, not a change to the main
   campaign, its playtime, or later-Act difficulty.
+
+## First-play audit: chapter coverage
+
+- The receipt tool now separates a chapter with five recorded visits
+  from one with a single partial visit. Optional rooms absent from a
+  run are not treated as zero seconds and unmatched older time stays
+  out of per-chapter estimates. Each cohort still uses one fingerprint.
+- Synthetic receipt fixtures check mixed builds and duplicate IDs
+  without adding any actual playtime evidence. No human duration estimate.

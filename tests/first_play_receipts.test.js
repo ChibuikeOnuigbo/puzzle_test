@@ -24,3 +24,23 @@ test("duplicate, changed, partial, older and inconsistent receipts do not inflat
  a.equal(cfg.cohorts[0].samples,1);a.equal(cfg.receipts.filter(r=>r.usable).length,1);
  a.equal(summarize([sample(1),other]).cohorts.length,2);
 });
+
+test("chapter coverage does not turn an optional absence, a duplicate or an old gap into time",()=>{
+ const runs=Array.from({length:6},(_,i)=>sample(i+31));
+ for(const [i,r] of runs.entries()){
+  if(i>=2){
+   r.data.chapterMilliseconds.A+=r.data.chapterMilliseconds.B;
+   delete r.data.chapterMilliseconds.B;
+  }
+ }
+ runs[2].data.chapterMilliseconds["Earlier time (chapter not recorded)"]=15000;
+ runs[2].data.chapterMilliseconds.A-=15000;
+ const result=summarize([runs[0],runs[0],...runs.slice(1),sample(40,211,"2".repeat(64))],hash);
+ const group=result.cohorts[0];
+ a.equal(group.samples,6);
+ a.equal(group.receiptsWithEarlierUnassignedTime,1);
+ a.deepEqual(group.chapterTiming.B,{receiptsWithTime:2,timeMedianMinutes:null});
+ a.equal(group.chapterTiming.A.receiptsWithTime,6);
+ a.equal(group.chapterTiming.A.timeMedianMinutes,210.875);
+ a.equal(Object.hasOwn(group.chapterTiming,"Earlier time (chapter not recorded)"),false);
+});
