@@ -114,6 +114,15 @@ class Shift:
 
 
 @dataclass(frozen=True)
+class Jam:
+    id: str
+    room: str
+    limit: int
+    windows: tuple[tuple[frozenset[str], frozenset[str]], ...]
+    blocks: frozenset[str]
+
+
+@dataclass(frozen=True)
 class State:
     room: str
     done: frozenset[str]
@@ -124,6 +133,7 @@ class State:
     consumed: frozenset[str] = frozenset()
     cleared_traps: frozenset[str] = frozenset()
     traversed: frozenset[str] = frozenset()
+    faults: tuple[tuple[str, int], ...] = ()
 
 
 class Action(NamedTuple):
@@ -137,6 +147,9 @@ class Act:
     def __init__(self, raw):
         self.id = raw.get("id")
         need(type(self.id) is int and 1 <= self.id <= 6, "Act id must be 1–6")
+        self.title = raw.get("title", f"Act {self.id}")
+        self.timing_mode = raw.get("timingMode", "authored")
+        need(self.timing_mode in ("authored", "structural-only"), f"Act {self.id}: unknown timing mode")
         self.rooms = records(raw.get("rooms"), f"Act {self.id} rooms")
         self.start, self.exit = raw.get("start"), raw.get("exit")
         need(self.start in self.rooms and self.exit in self.rooms and self.start != self.exit,
@@ -275,6 +288,23 @@ class Act:
                                  f"step {key} requiresTrapClears", trap_ids))
             for key, entry in self.step_annotations.items()
         }
+        self.jams = {}
+        for key, row in records(raw.get("jams", []), "local jams").items():
+            loc, limit = row.get("room"), row.get("strikeLimit")
+            need(loc in self.rooms and type(limit) is int and 2 <= limit <= 6,
+                 f"jam {key}: room and usable strike limit required")
+            blocked = frozenset(names(row.get("blocks", []), key + " blocked steps", self.steps))
+            need(blocked and all(self.steps[step].room == loc for step in blocked),
+                 f"jam {key}: blocked local steps required")
+            windows = []
+            for name, window in records(row.get("windows"), key + " windows").items():
+                before = frozenset(names(window.get("after", []), name + " after", self.steps))
+                until = frozenset(names(window.get("until", []), name + " until", self.steps))
+                need(before and until and before.isdisjoint(until),
+                     f"jam {key}/{name}: independent start and end needed")
+                windows.append((before, until))
+            need(windows, f"jam {key}: no valid failure window")
+            self.jams[key] = Jam(key, loc, limit, tuple(windows), blocked)
         self.initial = State(self.start, frozenset(),
                              tuple(sorted((key, item["room"]) for key, item in self.items.items())),
                              frozenset())
@@ -361,8 +391,23 @@ class Act:
                                                           cleared_traps=cleared, done=state.done.difference(edge.clear_steps),
                                                           traversed=used),
                                   edge.seconds + (trap.required if trap else 0)))
+        faults = dict(state.faults)
+        blocked = set()
+        for key, jam in self.jams.items():
+            count = faults.get(key, 0)
+            if state.room != jam.room:
+                continue
+            if count == jam.limit:
+                blocked.update(jam.blocks)
+                actions.append(Action("recover", key, replace(state, faults=tuple(
+                    (name, n) for name, n in state.faults if name != key)), 0))
+            elif any(before <= state.done and not until.intersection(state.done)
+                     for before, until in jam.windows):
+                updated = {**faults, key: count + 1}
+                actions.append(Action("wrong-commit", key, replace(
+                    state, faults=tuple(sorted(updated.items()))), 0))
         for id_, step in self.steps.items():
-            if (id_ not in state.done and step.room == state.room and step.requires <= state.done
+            if (id_ not in blocked and id_ not in state.done and step.room == state.room and step.requires <= state.done
                     and self.step_opening[id_] <= state.opened
                     and self.step_traps[id_] <= state.cleared_traps
                     and all(self.solved(state, p) for p in self.puzzle_prerequisites[self.step_puzzles[id_]])
@@ -421,8 +466,12 @@ class Act:
         agenda = deque([self.initial])
         winners = []
         denied = Counter()
+        jammed = Counter()
         while agenda:
             state = agenda.popleft()
+            for key, count in state.faults:
+                if count == self.jams[key].limit:
+                    jammed[key] += 1
             if self.win(state):
                 winners.append(state)
                 continue
@@ -462,7 +511,7 @@ class Act:
             traceback.reverse()
         return {"states": len(parents), "recoverableStates": len(recoverable),
                 "deadStates": len(unacceptable), "counterexample": traceback,
-                "guardVetoesByShift": dict(denied)}
+                "guardVetoesByShift": dict(denied), "jammedStates": dict(jammed)}
 
     def simulate(self, seed, mode):
         rng = random.Random(seed)
@@ -563,7 +612,9 @@ def audit(raw, seeds=1000, allow_incomplete=False, seed_start=0):
         rows = []
         act_tallies = Counter()
         errors = []
-        for mode in ("cautious", "speedrunner"):
+        if act.timing_mode == "structural-only":
+            blockers.append(f"Act {act.id} is a structural slice without a timing estimate")
+        for mode in (() if act.timing_mode == "structural-only" else ("cautious", "speedrunner")):
             times = []
             zero_pardon_runs = 0
             for number in range(seed_start, seed_start + seeds):
@@ -590,7 +641,7 @@ def audit(raw, seeds=1000, allow_incomplete=False, seed_start=0):
         under_target = [r["mode"] for r in rows if r["minutesP50"] is not None and r["minutesP50"] < 30]
         if under_target:
             blockers.append(f"Act {act.id} model median is below 30 minutes: {', '.join(under_target)}")
-        reports.append({"act": act.id, "trialModes": rows, "counts": dict(act_tallies),
+        reports.append({"act": act.id, "title": act.title, "timingMode": act.timing_mode, "trialModes": rows, "counts": dict(act_tallies),
                         "puzzles": len(act.by_puzzle), "requiredPuzzles": len(act.required),
                         "traps": len(act.traps), "shifts": len(act.shifts), "failureExamples": errors,
                         "graphAudit": graph_audit})
@@ -603,11 +654,12 @@ def audit(raw, seeds=1000, allow_incomplete=False, seed_start=0):
         blockers.append(f"Modeled puzzles: {core_count} required and {puzzle_count-core_count} optional; requested 300 and 100")
     return {
         "audit": "scoped-model" if allow_incomplete else "release-request",
+        "coverage": raw.get("coverage", "unspecified model scope"),
         "releaseReady": False,
         "modelPassed": not model_failed,
         "seedStart": seed_start,
         "seedsPerModePerAct": seeds,
-        "timingScope": "Action estimates using authored durations and seeded variance; not measured playtime.",
+        "timingScope": "Only authored slices have action estimates with seeded variance. Structural slices deliberately have no timings. Neither is human playtime.",
         "safetyScope": "Exhaustive finite modeled states plus sampled routes; not a proof about the game runtime.",
         "missingActs": missing,
         "modeledPuzzleCounts": {"required": core_count, "optional": puzzle_count-core_count},

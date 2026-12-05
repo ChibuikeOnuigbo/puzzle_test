@@ -1322,3 +1322,21 @@ These remain solution-known regression records, not first-play or campaign durat
 - `e8fb917` [Brass reader](docs/benchmarks/guided-e8fb917-brass-reader.json): 549.100 s active / 550.975 s wall and 213 checked runtime responses.
 
 Both exact browser regressions completed 21/21 cases, three closing checks, both ending receipts, and reported no browser errors. The fresh survey reader now depends on two installed parts and the clock, scars and service drawing. Incorrect completed readings seize a recoverable catch; older Full Surveys and Standard preserve their original path. No existing matching key waits for any of these steps. These are guide receipts, not first-player completion timings.
+
+## December 5: bounded Act II route audit
+
+The second-pass cassette and Painted Witness now have a separate
+structural model through the restored West Bedroom. All 14,673 modeled
+states (2,144 with a clouded lens) remained recoverable. The connected
+native test also exercises the actual cassette, room movement,
+jam, reload, recovery and rerouted exit. See [Act II scope and limits](docs/ACT_TWO_REACHABILITY.md).
+This does not assign Act II an estimated duration or prove the full game
+free of softlocks. First-player timing is still unmeasured.
+
+The live return check also exposed a touch-only Painted Witness bug:
+after reload, wiping the jam redraws the cube, and a compatibility click
+from that same tap used to turn it once. Now a single touch is handled
+once, even if the browser retargets the click after redraw. Keyboard
+actions and separate touch taps are unchanged. The retained-angle
+assertion verifies both the saved angle and the visible angle after the
+wipe.

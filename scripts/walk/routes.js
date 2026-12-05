@@ -459,13 +459,16 @@ function room(page, expected) {
 async function paintedWitness(page, hit, shot = async () => {}) {
   const board = page.locator("[data-painted-witness]");
   const control = id => board.locator(`button[data-paint-act="${id}"]`);
-  await hit(page,"paint-grip"); await close(page);
+  if(!await page.evaluate(()=>!!State.flag("paint-grip"))){await hit(page,"paint-grip");await close(page);}
   await hit(page,"witnesses");
-  await control("fit").click(); await control("light").click();
-  const noShadow = (await board.locator("[data-paint-shadows]").textContent()).split(". ").findIndex(line=>line.includes("no cast shadow"));
-  assert.ok(noShadow>=0);
-  await shot(page,"walk-paint-shadows");
-  await control("lift-"+noShadow).click();
+  if(await control("fit").count())await control("fit").click();
+  if(await control("light").count()){
+    if(!await board.locator("[data-paint-shadows]").count())await control("light").click();
+    const noShadow = (await board.locator("[data-paint-shadows]").textContent()).split(". ").findIndex(line=>line.includes("no cast shadow"));
+    assert.ok(noShadow>=0);
+    await shot(page,"walk-paint-shadows");
+    await control("lift-"+noShadow).click();
+  }
   const trace = await board.locator("[data-paint-tracing]").textContent();
   const [, mark, side, order] = trace.match(/Put the (\w+) mark to the (left|right)\. The groove runs (.*)\./);
   let faces;

@@ -1,13 +1,16 @@
 {
   "schemaVersion": 1,
-  "coverage": "partial-act-1",
+  "coverage": "partial-acts-1-and-2",
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
     "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
     "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
     "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope.",
-    "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model."
+    "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model.",
+    "Act II is structural only. It starts after the gate record, drain, hanging docket and three original reference cases are filed and assumes the normal study and basement keys have already been used. It ends at the restored West Bedroom; it is not a complete Act II campaign or a time estimate.",
+    "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
+    "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time."
   ],
   "acts": [
     {
@@ -832,6 +835,332 @@
               "channel": "spatial",
               "description": "The hanging cord does not tug when the false jamb is tapped.",
               "deterministic": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Second-pass calibration and the West Door",
+      "timingMode": "structural-only",
+      "start": "basement",
+      "exit": "westbedroom",
+      "rooms": [
+        {
+          "id": "basement",
+          "name": "Basement recorder"
+        },
+        {
+          "id": "hallway",
+          "name": "Hallway lamp"
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen refrigerator"
+        },
+        {
+          "id": "landing",
+          "name": "Upstairs landing"
+        },
+        {
+          "id": "study",
+          "name": "Study drawer"
+        },
+        {
+          "id": "gallery",
+          "name": "Back Landing"
+        },
+        {
+          "id": "linenroom",
+          "name": "Linen Room"
+        },
+        {
+          "id": "frontbedroom",
+          "name": "Front Bedroom portrait"
+        },
+        {
+          "id": "westbedroom",
+          "name": "Restored West Bedroom"
+        }
+      ],
+      "edges": [
+        {
+          "id": "basement-to-hallway",
+          "from": "basement",
+          "to": "hallway"
+        },
+        {
+          "id": "hallway-to-kitchen",
+          "from": "hallway",
+          "to": "kitchen"
+        },
+        {
+          "id": "hallway-to-landing",
+          "from": "hallway",
+          "to": "landing"
+        },
+        {
+          "id": "landing-to-study",
+          "from": "landing",
+          "to": "study"
+        },
+        {
+          "id": "landing-to-gallery",
+          "from": "landing",
+          "to": "gallery"
+        },
+        {
+          "id": "gallery-to-linenroom",
+          "from": "gallery",
+          "to": "linenroom"
+        },
+        {
+          "id": "gallery-to-frontbedroom",
+          "from": "gallery",
+          "to": "frontbedroom",
+          "oneWay": true,
+          "closesWhen": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "frontbedroom-to-gallery",
+          "from": "frontbedroom",
+          "to": "gallery",
+          "oneWay": true,
+          "closesWhen": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "frontbedroom-to-landing",
+          "from": "frontbedroom",
+          "to": "landing",
+          "oneWay": true,
+          "requires": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "gallery-to-westbedroom",
+          "from": "gallery",
+          "to": "westbedroom",
+          "requires": [
+            "painted-witness"
+          ]
+        }
+      ],
+      "items": [],
+      "puzzles": [
+        {
+          "id": "reference-replay",
+          "title": "The second-pass cassette",
+          "steps": [
+            {
+              "id": "receiver",
+              "room": "basement",
+              "kind": "observe",
+              "clue": "Play the second-pass cassette and expose the three counter runs.",
+              "requires": []
+            },
+            {
+              "id": "mark-hallway",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the lamp cuts out once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-hallway",
+              "room": "hallway",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "mark-kitchen",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the fridge opens once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-kitchen",
+              "room": "kitchen",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "mark-study",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the sheet drops once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-study",
+              "room": "study",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "align",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Use all observed offsets to put the three changes on the same desk clock.",
+              "requires": [
+                "mark-hallway",
+                "mark-kitchen",
+                "mark-study",
+                "tag-hallway",
+                "tag-kitchen",
+                "tag-study"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "basement",
+              "kind": "file",
+              "clue": "File the first changed camera after checking the corrected event order.",
+              "requires": [
+                "align"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "painted-witness",
+          "title": "The Painted Witness",
+          "steps": [
+            {
+              "id": "pad",
+              "room": "linenroom",
+              "kind": "collect",
+              "clue": "Lift the dry pad from the restorer's rack; it stays part of the puzzle.",
+              "requires": []
+            },
+            {
+              "id": "grip",
+              "room": "frontbedroom",
+              "kind": "collect",
+              "clue": "Take the empty lifting grip below the witness painting.",
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "frontbedroom",
+              "kind": "combine",
+              "clue": "Seat the pad in the brass fingers before lifting the overpaint.",
+              "requires": [
+                "pad",
+                "grip"
+              ]
+            },
+            {
+              "id": "shadow",
+              "room": "frontbedroom",
+              "kind": "observe",
+              "clue": "Rake the lamp across the layers and compare the three figures' shadows.",
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "find",
+              "room": "frontbedroom",
+              "kind": "deduce",
+              "clue": "Identify the later witness whose shadow is absent from the original ground.",
+              "requires": [
+                "shadow"
+              ]
+            },
+            {
+              "id": "lift",
+              "room": "frontbedroom",
+              "kind": "apply",
+              "clue": "Lift the overpaint from the unshadowed figure with the assembled pad.",
+              "requires": [
+                "find"
+              ]
+            },
+            {
+              "id": "read",
+              "room": "frontbedroom",
+              "kind": "observe",
+              "clue": "Read the exposed chipped glyph and the groove around the cube.",
+              "requires": [
+                "lift"
+              ]
+            },
+            {
+              "id": "align",
+              "room": "frontbedroom",
+              "kind": "align",
+              "clue": "Rotate to put the chipped glyph on the etched side, then read the face order.",
+              "requires": [
+                "read"
+              ]
+            },
+            {
+              "id": "stamp",
+              "room": "frontbedroom",
+              "kind": "file",
+              "clue": "Stamp the three visible pigment shapes in the original order.",
+              "requires": [
+                "align"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": [
+        {
+          "id": "clouded-lens",
+          "room": "frontbedroom",
+          "strikeLimit": 3,
+          "blocks": [
+            "painted-witness/shadow",
+            "painted-witness/find",
+            "painted-witness/lift",
+            "painted-witness/read",
+            "painted-witness/align",
+            "painted-witness/stamp"
+          ],
+          "windows": [
+            {
+              "id": "wrong-lift",
+              "after": [
+                "painted-witness/shadow"
+              ],
+              "until": [
+                "painted-witness/lift"
+              ]
+            },
+            {
+              "id": "wrong-impression",
+              "after": [
+                "painted-witness/read"
+              ],
+              "until": [
+                "painted-witness/stamp"
+              ]
             }
           ]
         }

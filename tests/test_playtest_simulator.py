@@ -39,6 +39,64 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result["acts"][0]["trialModes"][0]["passed"], 100)
         self.assertIn("model median", " ".join(result["releaseBlockers"]))
 
+    def test_act_two_is_structural_and_never_reports_placeholder_times(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        result = audit(raw, seeds=1, allow_incomplete=True)
+        self.assertTrue(result["modelPassed"])
+        self.assertFalse(result["releaseReady"])
+        self.assertEqual(result["missingActs"], [3, 4, 5, 6])
+        act = next(report for report in result["acts"] if report["act"] == 2)
+        self.assertEqual(act["timingMode"], "structural-only")
+        self.assertEqual(act["trialModes"], [])
+        graph = act["graphAudit"]
+        self.assertEqual(graph["deadStates"], 0)
+        self.assertGreater(graph["jammedStates"]["clouded-lens"], 0)
+
+    def test_the_clouded_lens_survives_a_return_trip_without_losing_evidence(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(next(row for row in raw["acts"] if row["id"] == 2))
+        route = model.shortest(model.initial)
+        def move(state, kind, name):
+            return next(a.state for a in model.admissible_actions(state) if a.kind == kind and a.name == name)
+        for trigger in ("shadow", "read"):
+            start = next(a.state for a in route if a.name == "painted-witness/" + trigger)
+            caught = start
+            for n in range(3):
+                caught = move(caught, "wrong-commit", "clouded-lens")
+                self.assertEqual(dict(caught.faults)["clouded-lens"], n + 1)
+            notes = caught.done
+            self.assertFalse(any(a.kind == "step" and a.name.startswith("painted-witness/")
+                                 for a in model.admissible_actions(caught)))
+            gallery = move(caught, "travel", "gallery")
+            returned = move(gallery, "travel", "frontbedroom")
+            self.assertEqual(returned.faults, caught.faults)
+            cleared = move(returned, "recover", "clouded-lens")
+            self.assertEqual(cleared.done, notes)
+            self.assertFalse(cleared.faults)
+            self.assertIsNotNone(model.shortest(cleared))
+
+    def test_a_local_jam_cannot_block_other_rooms_or_have_no_trigger(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = deepcopy(next(row for row in raw["acts"] if row["id"] == 2))
+        model["jams"][0]["blocks"].append("reference-replay/file")
+        with self.assertRaisesRegex(ModelError, "blocked local steps"):
+            Act(model)
+        model["jams"][0]["blocks"].pop()
+        model["jams"][0]["windows"] = []
+        with self.assertRaisesRegex(ModelError, "no valid failure window"):
+            Act(model)
+
+    def test_restoring_the_witness_changes_the_west_door_but_preserves_the_exit(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(next(row for row in raw["acts"] if row["id"] == 2))
+        stamp = next(a.state for a in model.shortest(model.initial) if a.name == "painted-witness/stamp")
+        exits = [a for a in model.admissible_actions(stamp) if a.kind == "travel"]
+        self.assertEqual([a.name for a in exits], ["landing"])
+        gallery = replace(exits[0].state, room="gallery")
+        routes = {a.name for a in model.admissible_actions(gallery) if a.kind == "travel"}
+        self.assertIn("westbedroom", routes)
+        self.assertNotIn("frontbedroom", routes)
+
     def test_earned_item_and_protected_critical_drop(self):
         model = Act(fixture()["acts"][0])
         state = next(a.state for a in model.admissible_actions(model.initial) if a.name == "recess")

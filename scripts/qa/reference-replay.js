@@ -32,6 +32,7 @@ async function fixture(browser, { code, mobile = false, legacy = false }) {
     for (const file of ["reference", "west"]) {
       for (let i = 0; i < 3; i++) State.setFlag("survey-case-" + file + "-" + i);
     }
+    State.setFlag("hanging-docket", {filed:true}); // The earlier physical receiver gate is already complete.
     State.get().counts.code = code;
     State.get().investigation.cases = { hallway: "confirmed", kitchen: "confirmed", study: "confirmed" };
     if (legacy) delete State.get().flags.demonstrationRequired;
