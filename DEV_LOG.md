@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Offset Print public route](docs/benchmarks/guided-offset-public.json): 586.035 s active, 586.563 s wall, 3.262 s in the scripted Offset Print chapter. Public REMEMBER, 21/21 cases, three closing checks, 229 source-matched responses and no browser errors. Pinned to 52ad242, before Waiting Signal. [Earlier Neighbour run](docs/benchmarks/guided-neighbour-full-route.json). Not first-play timing. |
+| Exact guided main-route benchmark | [Waiting Signal public route](docs/benchmarks/guided-waiting-public.json): 591.939 s active, 592.423 s wall, 3.676 s in the scripted street branch. Public REMEMBER, 21/21 cases, three closing checks, 231 source-matched responses and no browser errors. Pinned runtime 19c41c1. [Earlier Offset Print public route](docs/benchmarks/guided-offset-public.json). Not first-play timing. |
 | Exact guided sealed alternate | [Offset Print sealed route](docs/benchmarks/guided-offset-sealed.json): 590.776 s active, 591.503 s wall, 2.773 s in the scripted Offset Print chapter. Sealed REMEMBER, 21/21 cases, five closing checks, 229 source-matched responses, the public number remains masked, and no browser errors. Pinned to 52ad242, before Waiting Signal. Not first-play timing. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. Known-answer public and sealed replays are recorded separately. They exclude Ash Annex, Street Index, Beyond the Last Lamp, setup and capture. ERASE and other alternates need their own current receipts. |
@@ -40,7 +40,9 @@ increase the number.
   and export. Same-origin previous-version saves retained return flags,
   inventory and clocks for the public mouse and sealed native-touch
   entries, and completed a round trip through the new rooms. Exact
-  whole-route timing is tracked independently.
+  whole-route timing is tracked independently. The exact public replay
+  includes the encounter and returns with both receipts; the archived
+  sealed route above predates Waiting Signal, rather than covering it.
 
 ## 2026-12-05: The Offset Print
 
