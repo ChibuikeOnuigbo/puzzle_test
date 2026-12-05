@@ -594,3 +594,14 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - [Mechanism and boundaries](docs/APERTURE_WARD.md). Next: independently
   reverify the narrower input and integrate the exact guided time before
   publication. No first-play duration estimate from its authored steps.
+
+## Flashlight dust in real 3D
+
+- Added one small depth-tested flashlight pass to Transom Watch and the
+  Long Ward. Dots stay in the current room, disappear when the flashlight
+  is off, and do not show through opaque props or block movement.
+- Browser checks sampled the actual backbuffer and verified low graphics
+  and reduced motion have no particle draws. No device FPS or battery
+  estimate. [Renderer notes](docs/SHARED_WEBGL_BUDGET.md).
+- Next: verify exact guided behavior, and keep timing qualification
+  separate from game-mode and particle tests.

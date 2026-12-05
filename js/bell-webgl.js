@@ -70,7 +70,22 @@ const BellWebGL=(()=>{
    p.fillStyle="#ad8765";p.fillRect(23,67,23,2);p.fillRect(29,60,18,2);
    return c;
  }
- function open(canvas,world){
+ // Seeded room coordinates stay in the room when the camera turns.
+ function motePoints(s,{boxes,contains,count=176}){
+   const out=[];let seed=0x4217db9;
+   const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+   const spans=boxes.map(b=>(b.x1-b.x0)*(b.z1-b.z0)),total=spans.reduce((a,b)=>a+b,0);
+   if(!(total>0))return new Float32Array(0);
+   for(let n=0;n<count*3&&out.length<3*count;n++){
+     let mark=next()*total,i=0;
+     while(i<boxes.length-1&&mark>=spans[i]){mark-=spans[i];i++;}
+     const b=boxes[i],x=b.x0+.12+next()*Math.max(0,b.x1-b.x0-.24),z=b.z0+.12+next()*Math.max(0,b.z1-b.z0-.24);
+     if(!contains(s,x,z))continue;
+     out.push(x,.34+next()*2.07,z);
+   }
+   return new Float32Array(out);
+ }
+ function open(canvas,world,moteMode=false){
    let gl;
    try{gl=canvas.getContext("webgl",{antialias:false,alpha:false});}catch{return null;}
    if(!gl)return null;
@@ -108,7 +123,7 @@ const BellWebGL=(()=>{
        float d=length(rel),cone=smoothstep(.80,.98,dot(normalize(rel),axisZ));
        return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
      }`;
-   let shell,entity,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
+   let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0;
    const actorVertices=new Float32Array(18);
    const shadowVertices=world.contactShadow?new Float32Array(162):null;
@@ -158,6 +173,27 @@ const BellWebGL=(()=>{
        initBuffer(shadowPosBuf,shadowVertices.byteLength,gl.DYNAMIC_DRAW);
        initBuffer(shadowColorBuf,inks,gl.STATIC_DRAW);
      }
+     if(moteMode&&world.moteVolume){
+       // Cosmetic shader failure leaves geometry and controls available.
+       try{
+         motes=program(perspective+`
+           uniform float time;
+           varying float alpha;
+           void main(){
+            vec3 drift=vec3(sin(point.z*11.4+time*.42)*.034,sin(point.x*7.7+time*.54)*.046,cos(time*.42+point.y*7.)*.028);
+            rel=point+drift-eye;worldPoint=point+drift;
+            float d=length(rel), n=dot(rel,axisZ);
+            gl_Position=vec4(dot(rel,axisX)*focal.x,dot(rel,axisY)*focal.y,n*1.00669-.160535,n);
+            gl_PointSize=n<1.5?2.:1.;
+            alpha=smoothstep(.868,.976,dot(normalize(rel),axisZ))*smoothstep(.45,.85,d)*(1.-smoothstep(3.3,5.,d))*.32;
+           }`,
+           `precision mediump float; varying float alpha;
+           void main(){if(alpha<.014)discard;gl_FragColor=vec4(.89,.77,.57,alpha);}`);
+         moteSlots=attrSlots(motes,"paint");
+         moteSlots.time=gl.getUniformLocation(motes,"time");
+         moteBuf=buffer();
+       }catch{moteSlots=null;}
+     }
      tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -180,6 +216,10 @@ const BellWebGL=(()=>{
      if(replace){
        data=geometry(s,world);prior=signature;
        initBuffer(worldBuf,data.pos,gl.STATIC_DRAW);initBuffer(colorBuf,data.color,gl.STATIC_DRAW);
+       if(moteSlots){
+         const points=motePoints(s,world.moteVolume);
+         initBuffer(moteBuf,points,gl.STATIC_DRAW);moteCount=points.length/3;
+       }
      }
      const sy=Math.sin(v.yaw),cy=Math.cos(v.yaw),sp=Math.sin(v.pitch),cp=Math.cos(v.pitch);
      const uniforms=t=>{
@@ -218,12 +258,21 @@ const BellWebGL=(()=>{
        attr(actorSlots.point,actorBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,actorVertices);
        attr(actorSlots.paint,uvBuf,2);gl.drawArrays(gl.TRIANGLES,0,6);
      }
+     if(moteSlots&&moteCount&&v.lamp){
+       // Color is translucent; walls and sprites already own the depth buffer.
+       // Restore states before another room draws; motes never block actors.
+       uniforms(moteSlots);gl.uniform1f(moteSlots.time,v.moteSeconds||0);
+       attr(moteSlots.point,moteBuf,3);
+       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+       gl.drawArrays(gl.POINTS,0,moteCount);
+       gl.depthMask(true);gl.disable(gl.BLEND);
+     }
      // Context loss is checked each draw and has its own event. Avoid a
      // synchronous driver query every frame while keeping a fallback probe.
      return frames++%120!==0||gl.getError()===gl.NO_ERROR;
    }
    return {draw,close};
  }
- return {open,mesh};
+ return {open,mesh,motePoints};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BellWebGL;

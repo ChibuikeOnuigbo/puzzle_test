@@ -136,7 +136,8 @@ const TransomView=(()=>{
      const facing=a.facing||Math.PI;
      return (Math.round((bearing-facing)*4/Math.PI)+16)%8+8*(a.step||0);
    };
-   const mesh={buildMesh:geometry,signature:st=>[st.screen,st.hood,st.joined,st.opened,st.proof].join("/"),sprite,angle:nextAngle,spriteSize:[.44,1.86],contactShadow:true};
+   const mesh={buildMesh:geometry,signature:st=>[st.screen,st.hood,st.joined,st.opened,st.proof].join("/"),sprite,angle:nextAngle,spriteSize:[.44,1.86],contactShadow:true,
+     moteVolume:{boxes:S.boxes,contains:(st,x,z)=>S.floor(st,x,z)}};
    const space={fresh:()=>({}),move:walk,pick};
    const moveRail=(item,v,offset)=>{
      if(item?.name!=="rail"||!s.joined)return false;

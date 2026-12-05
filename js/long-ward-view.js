@@ -80,7 +80,8 @@ const LongWardView=(()=>{
      if(G.slide(s,next,v)==="moved")AudioM.woodCatch();
      return true;
    }
-   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite,spriteSize:[.78,2.68],contactShadow:true};
+   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite,spriteSize:[.78,2.68],contactShadow:true,
+     moteVolume:{boxes:[{x0:-2.75,x1:2.75,z0:-1.65,z1:3.65}],contains:(q,_x,z)=>q.crossed||z<2.81}};
    return BellView.open({position:()=>start,state:()=>s,actor:()=>actor,
      advance(v,dt){
        const scan=M.tick(s,dt);

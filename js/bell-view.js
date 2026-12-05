@@ -24,7 +24,8 @@ const BellView=(()=>{
      scene.dataset.walkPortrait=String(!!vertical);
    };
    layout();
-   const gpu=BellWebGL.open(canvas,mode.mesh||space);
+   const motes=Settings.get("quality")!=="low"&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const gpu=BellWebGL.open(canvas,mode.mesh||space,motes);
    if(!gpu){RoomFeedback.show(mode.fallback||"3D is unavailable. The illustrated tower is fully playable.");return false;}
    const position=api.position();
    const view={...space.fresh(),...position,lamp:true,aspect:canvas.width/canvas.height};
@@ -121,6 +122,7 @@ const BellView=(()=>{
        space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt},dt);
        const result=api.advance(view,dt);
        if(result.caught){interact=null;Popups.close(handle);return;}
+       if(motes&&view.lamp)view.moteSeconds=((view.moteSeconds||0)+dt)%900;
        snapshot=api.actor();
        interact=space.pick(api.state(),view);
        if(!gpu.draw(api.state(),view,snapshot)){lost=true;interact=null;Popups.close(handle);return;}
