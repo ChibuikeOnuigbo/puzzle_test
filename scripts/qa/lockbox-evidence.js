@@ -17,6 +17,7 @@ async function solve(browser, mode) {
   const open = () => page.evaluate(() => State.flag("lockboxOpen"));
   async function submit(code) {
     const keypad = page.locator(".keypad-lock");
+    if (await keypad.locator(".stock-type:not([open])").count()) await keypad.locator(".stock-type summary").click();
     await use(keypad.getByRole("button", { name: "Clear digits" }));
     for (const digit of code) await use(keypad.getByRole("button", { name: digit, exact: true }));
     await use(keypad.getByRole("button", { name: "Submit code" }));

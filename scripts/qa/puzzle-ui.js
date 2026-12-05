@@ -128,6 +128,7 @@ async function main() {
     const combination = await kitchenCombination(page, id => hit(page, id), close);
 
     await hit(page, "lockbox");
+    await popup.locator(".stock-type summary").click();
     await page.keyboard.press("1");
     await page.keyboard.press("Enter");
     assert.match(await status.innerText(), /all 4 digits/);
@@ -255,6 +256,7 @@ async function main() {
     });
     const panel = mobile.locator(active);
     await mobile.locator(roomSpot("lockbox")).tap();
+    await panel.locator(".stock-type summary").tap();
     await panel.locator('[data-k="1"]').tap();
     await panel.getByRole("button", { name: "Submit code" }).tap();
     await panel.getByRole("status").filter({ hasText: "all 4 digits" }).waitFor();
@@ -396,6 +398,7 @@ async function main() {
     await mobile.waitForFunction(left => document.getElementById("scene-view").scrollLeft > left, priorPan[0]);
     assert.equal(await mobile.evaluate(() => State.get().room), "kitchen");
     await tap("lockbox");
+    await panel.locator(".stock-type summary").tap();
     for (const digit of touchCombination) await panel.locator(`[data-k="${digit}"]`).tap();
     await panel.getByRole("button", { name: "Submit code" }).tap();
     await mobile.locator("#v_skey").waitFor({ state: "attached" });

@@ -68,6 +68,8 @@ async function closeTopPopup(page) {
   await page.waitForTimeout(250);
 }
 async function keypadEnter(page, code) {
+  const collapsed = page.locator(".stock-type:not([open]) summary");
+  if (await collapsed.count()) await collapsed.click();
   for (const c of code) await page.click(`.kbtn[data-k="${c}"]`);
   await page.click('.kbtn[data-k="OK"]');
   await page.waitForTimeout(700);

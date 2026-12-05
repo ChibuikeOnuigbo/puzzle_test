@@ -50,7 +50,7 @@ const Puzzles = (() => {
     return groups.length ? `<section class="investigation-journal"><h3>Clues collected</h3>${groups.join("")}</section>` : "";
   }
 
-  function keypad({ title, prompt, code, onSolve, hints, beforeSubmit, accessory }) {
+  function keypad({ title, prompt, code, onSolve, hints, beforeSubmit, accessory, stockWheels = false }) {
     let entry = "", timer;
     let accepted = false;
     let rejected = false;
@@ -73,7 +73,20 @@ const Puzzles = (() => {
     }
     const display = el.querySelector("#kd");
     const status = el.querySelector("[role=status]");
+    let showWheels;
+    if (stockWheels) {
+      el.querySelector(".puzzle-prompt").insertAdjacentHTML("afterend", StockWheels.markup(length));
+      const alternate = el.querySelector(".stock-type");
+      alternate.append(display, el.querySelector(".keypad"));
+      showWheels = StockWheels.bind(el, (index, value) => {
+        if (accepted || Popups.top() !== handle) return;
+        const values=entry.padEnd(length,"0").split("");
+        values[index]=String(value);entry=values.join("");
+        rejected=false;status.textContent="";AudioM.click();paint();
+      });
+    }
     const paint = () => {
+      showWheels?.(entry);
       display.textContent = entry || "\u00A0";
       display.classList.remove("err", "ok");
     };
@@ -1130,9 +1143,8 @@ const RoomActions = {
       const C = State.get().counts || { milk: 3, bread: 1, apples: 4, batteries: 2, code: "3142" };
       Puzzles.keypad({
         title: "THE STEEL LOCKBOX",
-        prompt: State.flag("lockboxEvidenceRequired")
-          ? "The inventory tag on the lid reads: Count what is here. Enter one digit per line, in shopping-list order."
-          : "Four digits. An inventory tag is clipped to the lid.",
+        stockWheels: true,
+        prompt: "Four wheels. The stock tag points back to the list.",
         code: C.code,
         beforeSubmit: () => {
           if (!State.flag("lockboxEvidenceRequired")) return;
