@@ -73,13 +73,14 @@ async function testEdition(browser, { code, mobile, savedLetter, ...expected }, 
       ["walk-cork-ledger","corkwalk"],["walk-office-light-0","officegallery"],
       ["walk-office-light-1","officegallery"],["walk-office-attendance","officegallery"],
       ["walk-hoist-porter","stonehoist"],["walk-hoist-open","stonehoist"],["walk-hoist-ledger","hoistledger"],
+      ["walk-breath-chart","breathregister"],["walk-breath-leaf","quietward"],
     ]);
     const shot = async (tab, name) => {
       // These checkpoints are the physical rooms after operating a fixture,
       // not popup dialogs. Keep asserting modal bounds everywhere else.
       const expectedRoom=inScene.get(name);
       const panel = expectedRoom
-        ? await tab.locator("#scene-holder svg").boundingBox()
+        ? await tab.locator("#scene-holder > svg").boundingBox()
         : await tab.locator(".popup-overlay:not(.closing) .popup-panel").last().boundingBox();
       if (expectedRoom) assert.equal(await tab.locator("#stage").getAttribute("data-room"),expectedRoom);
       const viewport = tab.viewportSize();

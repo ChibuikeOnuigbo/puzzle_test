@@ -164,7 +164,11 @@ const Annex = (() => {
     handoff: {...SurveyHandoff.actions,"hoist-entry":HoistRoom.enter},
     stonehoist: HoistRoom.hubActions,
     hoistapron: HoistRoom.apronActions,
-    hoistledger: HoistRoom.ledgerActions,
+    hoistledger: {...HoistRoom.ledgerActions,"br-entry":BreathRoom.enter},
+    breathhall: BreathRoom.actions,
+    breathward: BreathRoom.actions,
+    breathregister: BreathRoom.actions,
+    quietward: BreathRoom.actions,
     officegallery: OfficeGallery.actions,
     weightjunction: WeightRoom.hubActions,
     weightbell: {...WeightRoom.bellActions,...PumpRoom.bellActions},
@@ -332,6 +336,10 @@ const Annex = (() => {
     stonehoist: HoistRoom.scene,
     hoistapron: HoistRoom.scene,
     hoistledger: HoistRoom.scene,
+    breathhall: BreathRoom.scene,
+    breathward: BreathRoom.scene,
+    breathregister: BreathRoom.scene,
+    quietward: BreathRoom.scene,
     officegallery: OfficeGallery.scene,
     weightjunction: WeightRoom.scene,
     weightbell: WeightRoom.scene,
@@ -513,7 +521,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -552,6 +560,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (BreathRoom.owns(room) || BreathRoom.owns(exit)) return BreathRoom.linked(room,exit);
           if (HoistRoom.owns(room) || HoistRoom.owns(exit)) return HoistRoom.linked(room,exit);
           if (CorkRoom.owns(room) || CorkRoom.owns(exit)) return CorkRoom.linked(room,exit);
           if (PumpRoom.owns(room) || PumpRoom.owns(exit)) return PumpRoom.linked(room,exit);

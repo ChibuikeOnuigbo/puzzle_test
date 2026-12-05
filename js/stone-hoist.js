@@ -121,10 +121,10 @@ const HoistRoom=(()=>{
         spots+=hs("hoist-bob",938,378,95,82,"Take the hanging plumb bob","v_hoist-bob");
       }
     } else {
-      props=arch("hoist-back",953,219,false)+
+      props=arch("hoist-back",953,219,false)+BreathRoom.homeArt()+
         '<g id="v_hoist-proof"><path d="M420 289h276l63 106v114H391V396Z" fill="#634737" stroke="#2c2225" stroke-width="9"/>'+
         (!s.filed?'<path d="M487 343l150 1 34 50H459Z" fill="#b8996c" stroke="#5b4034" stroke-width="3"/><path d="M496 356h117m-128 12h140m-149 13h162" stroke="#6f5140" stroke-width="3"/>':'')+'</g>';
-      spots=hs("hoist-back",950,219,204,220,"Return across the landing","v_hoist-back")+
+      spots=hs("hoist-back",950,219,204,220,"Return across the landing","v_hoist-back")+BreathRoom.homeSpot(hs)+
         (!s.filed?hs("hoist-proof",389,282,367,231,"Take the porter’s clearance ledger","v_hoist-proof"):"");
     }
     const bricks=Array.from({length:5},(_,row)=>Array.from({length:11},(_,col)=>{

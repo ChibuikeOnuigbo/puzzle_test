@@ -134,3 +134,21 @@ increase the number.
 
 See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 [verification layers](docs/OVERHAUL_QA.md).
+
+## Breath Register candidate
+
+- A fitting bay, folded ward, twin-return chamber and quiet ward extend the
+  porter’s trail. Rebuild the reed and mouthpiece; compare a retained mark
+  with a real feeder and tether. The copy leaves the same mark at one port,
+  but it shakes two surfaces at once. Sound is optional and the ceramic
+  traces stay until the device moves again.
+- Each wrong seal brings a silhouette closer. It has a bounded three-strike
+  stop; backtrack through the unchanged path to bleed it, with no lost parts.
+  The correct port opens the otherwise inaccessible Quiet Ward and a second
+  witness impression. Ordinary key doors are unchanged. Modeled 1,000 seeds.
+- Fresh Full Survey only adds the gate after the porter has filed his
+  ledger. Legacy surveys may enter with no new prerequisite. This content
+  includes an original compact ceramic grain tile, shaded iron and brass,
+  and a legible tether path. The report check now selects the outer room
+  SVG, not the nested ceramic card. The exact full browser and clean
+  published review are still required before this is a shipped result.

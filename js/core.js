@@ -112,6 +112,7 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (typeof BreathRoom !== "undefined" && BreathRoom.owns(st.room)) return "The Breath Register";
     if (typeof HoistRoom !== "undefined" && HoistRoom.owns(st.room)) return "The Stone Hoist";
     if (typeof CorkRoom !== "undefined" && CorkRoom.owns(st.room)) return "The Cork Walk";
     if (typeof PumpRoom !== "undefined" && PumpRoom.owns(st.room)) return "The Return Pump";
