@@ -38,11 +38,13 @@ nothing about first-time duration or the rest of the six-act campaign.
 New Full Survey runs enter the closed service foyer once the soot
 rubbing and the stencil have been fitted together. Nothing counts down
 until you pull the bell. Compare the joined card with the wear and
-return tap of each physical doorway; the original also casts a sill
-shadow and draws its jamb thread. The clock pauses while reading the
-card or inspecting a sill/jamb, in the pause menu, during room
-transitions and while the tab is hidden. The dial is mounted on the
-wall, not a separate always-on HUD.
+return tap of each physical doorway. The two marks are painted on the
+sight card in the room, and wear and threshold shadows are visible on
+arrival. Tapping the actual jamb plays the reply and exposes a dot
+rhythm and thread pose right there, with no popup. A copy can borrow one
+clue, not both. The clock pauses in the optional sight-card close-up,
+in pause, during travel, and when the tab is hidden; tapping does not
+interrupt it. The dial stays mounted on the wall.
 
 Step through the real threshold to the Linen Landing. Shut and latch
 the actual door leaf, go around the heavy press, and take cover behind

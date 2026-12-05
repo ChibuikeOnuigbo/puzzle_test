@@ -12,15 +12,12 @@ async function visitChimeHall(page,hit,shot=async()=>{}){
  await close();await tap("ring");await wait("chimehall");
  let found=-1;
  for(let i=0;i<3;i++){
-   await tap("sill-"+i);const sill=page.locator('[data-chime-observation="sill"]').last();
-   const [wear,clear]=[await sill.getAttribute("data-wear"),(await sill.textContent()).includes("casts a shadow")];
-   await close();await tap("tap-"+i);const tapMark=page.locator('[data-chime-observation="tap"]').last();
-   const [knock,draft]=[await tapMark.getAttribute("data-knock"),(await tapMark.textContent()).includes("cord pulls")];
-   await close();
-   if(wear===m[1]&&knock===m[2]){
-     assert.ok(clear&&draft);found=i;break;
-   }
-   assert.ok(!clear&&!draft);
+   const sill=page.locator('[data-chime-threshold="'+i+'"]');
+   const [wear,shadow]=[await sill.getAttribute("data-wear"),await sill.getAttribute("data-shadow")];
+   await tap("tap-"+i);const tapMark=page.locator('[data-chime-reply="'+i+'"]');
+   const [knock,cord]=[await tapMark.getAttribute("data-knock"),await tapMark.getAttribute("data-cord")];
+   assert.equal(shadow==="cast",wear===m[1]);assert.equal(cord==="pulled",knock===m[2]);
+   if(wear===m[1]&&knock===m[2]){found=i;break;}
  }
  assert.ok(found>=0);
  await shot(page,"walk-service-chime-thresholds");

@@ -3,7 +3,7 @@
 const ChimeHall=Chime=>{
   const rooms=Object.freeze({ready:"chimefoyer",escape:"chimehall",landing:"chimelanding",cover:"chimepress",retry:"chimetether",escaped:"linenroom"});
   const source=[0,1,2];
-  function create(correct,pardon=100,saved=null){
+  function create(correct,pardon=100,saved=null,{visibleSills=false}={}){
     const logic=Chime.start(correct,pardon,saved?.timer);
     const inspect=source.map(i=>source.concat(3).includes(saved?.inspect?.[i])?saved.inspect[i]:0);
     let abort=["time","copy"].includes(saved?.failed)?saved.failed:logic.get().status==="retry"?"time":"";
@@ -17,7 +17,7 @@ const ChimeHall=Chime=>{
           return kind;
         }
         if(kind==="cross"){
-          if(inspect[index]!==3)return "need-tells";
+          if(visibleSills?!(inspect[index]&2):inspect[index]!==3)return "need-tells";
           const next=logic.choose(index,true);
           if(next.status==="retreat"){phase="landing";return "crossed";}
           if(next.status==="retry"){phase="retry";abort="copy";return "failed";}

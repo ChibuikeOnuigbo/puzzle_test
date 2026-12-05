@@ -14,24 +14,20 @@ const ChimeArt=(()=>{
    '<text x="79" y="31" fill="#d8be92" font-family="serif" font-size="19" text-anchor="middle">'+msg+'</text></g>';
  const rhythm=(p,x,y,spacing=21)=>{
   const beats=p==="single then pair"?[0,2,3]:[0,1,3];
-  return beats.map(n=>'<circle cx="'+(x+n*spacing)+'" cy="'+y+'" r="5.5" fill="#c8ab79" stroke="#544535" stroke-width="2"/>').join("");
+  const radius=Math.min(5.5,spacing*.38);
+  return beats.map(n=>'<circle cx="'+(x+n*spacing)+'" cy="'+y+'" r="'+radius+'" fill="#c8ab79" stroke="#544535" stroke-width="'+(spacing<10?1:2)+'"/>').join("");
  };
+ function roomCard(wear,knock,x,y){
+   return '<g data-chime-world-card="" data-card-wear="'+wear+'" data-card-knock="'+knock+'">'+
+    '<path d="M'+(x+(wear==="left"?0:31))+' '+y+'h17" stroke="#d8b983" stroke-width="4" stroke-linecap="round"/>'+
+    rhythm(knock,x+59,y,6)+'</g>';
+ }
  function card(wear,knock){
    const left=wear==="left";
    return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wear at the '+wear+' side. Return tap: '+knock+'." viewBox="0 0 310 119" data-chime-card="">'+
     '<path d="M3 5h304v110H3Z" fill="#534738" stroke="#a8956e" stroke-width="4"/><path d="M25 36h260v25H25Z" fill="#a39879" stroke="#383028" stroke-width="4"/>'+
     '<path d="M'+(left?34:231)+' 52h46" stroke="#e1c38a" stroke-width="6"/><path d="M'+(left?34:231)+' 56h46" stroke="#514536" stroke-width="2"/>'+
     rhythm(knock,110,88,24)+'</svg><p>'+wear[0].toUpperCase()+wear.slice(1)+'-side wear. '+knock[0].toUpperCase()+knock.slice(1)+'.</p>';
- }
- function observation(kind,route){
-   const wear=route.wear,knock=route.knock;
-   if(kind==="sill")return '<p data-chime-observation="sill" data-wear="'+wear+'">The '+wear+' edge is worn. '+(route.live?'The sill casts a shadow.':'No threshold shadow.')+'</p>'+
-     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 82" aria-hidden="true"><path d="M15 29h251l15 32H4Z" fill="#826b51" stroke="#493a31" stroke-width="4"/>'+
-     '<path d="M'+(wear==="left"?29:214)+' 52h42" stroke="#ccb27d" stroke-width="5"/>'+
-     (route.live?'<path d="M14 62h267l-81 15H33Z" fill="#251f24"/>':"")+'</svg>';
-   return '<p data-chime-observation="tap" data-knock="'+knock+'">The return tap is '+knock+'. '+(route.live?'The cord pulls.':'The cord stays slack.')+'</p>'+
-     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 91" aria-hidden="true"><path d="M11 6h39v78H11Z" fill="#7d634b" stroke="#392e2d" stroke-width="4"/>'+
-     '<path d="M42 14'+(route.live?'q20 16 21 49':'v49')+'" fill="none" stroke="#cbad79" stroke-width="3"/>'+rhythm(knock,116,54,28)+'</svg>';
  }
  function pressArt(hidden,q){
   return '<g data-chime-press=""><ellipse cx="733" cy="557" rx="246" ry="21" fill="#231d21" opacity=".58"/><ellipse cx="571" cy="561" rx="25" ry="6" fill="#211b1f" opacity=".9"/><ellipse cx="934" cy="560" rx="26" ry="6" fill="#211b1f" opacity=".9"/>'+
@@ -65,25 +61,35 @@ const ChimeArt=(()=>{
        '<ellipse cx="633" cy="509" rx="120" ry="15" fill="#2a2326" opacity=".62"/><path d="M596 238h73v23h-73Z" fill="#8d704e" stroke="#3b322d" stroke-width="5"/><path d="M633 260v49" stroke="#b49a68" stroke-width="7"/>'+
        '<path d="M590 362q20-5 21-39 4-24 22-24 27 0 30 25 4 31 25 38Z" fill="#a78a57" stroke="#5b4735" stroke-width="5"/>'+
        '<path d="M604 348h69m-52 27h27m-15 8v61q13 20 1 44" stroke="#c9af7e" stroke-width="7" fill="none"/>');
-     add("card",833,334,144,93,"Inspect the joined service sight card",'<path d="M845 348h116v60H845Z" fill="#89836e" stroke="#453a33" stroke-width="5"/><path d="M860 374h25v16h-25Zm44-10h42v23h-42Z" fill="#312b2a"/>');
+     add("card",833,334,144,93,"Read the joined sight card: "+state.sight[0]+" wear, "+state.sight[1],
+       '<path d="M845 348h116v60H845Z" fill="#89836e" stroke="#453a33" stroke-width="5"/><path d="M856 366h93v26h-93Z" fill="#312b2a"/>'+
+       roomCard(...state.sight,860,379));
      if(!snap)add("panel",905,541,230,64,"Use the alternate panel view before arming",'<path d="M907 547h210l17 41H897Z" fill="#6d5948" stroke="#453832" stroke-width="4"/><path d="M946 566h136" stroke="#b7a07c" stroke-width="3"/>');
    }else if(room===floor){
      door("foyer",{x:46,y:280,width:114,height:220},"Step back to the fixed chime foyer",{leaf:false});
      mid+=timeRead(clock)+cue(1036,179,"ESCAPE :)");
+     const [cardWear,cardKnock]=state.sight;
      doors.forEach((b,i)=>{
-       const seen=snap?.inspect?.[i]||0,r=mat[i],{x,y,width:w}=b, end=x+w;
-       const id="cross-"+i;
+       const seen=snap?.inspect?.[i]||0,r=mat[i],{x,y,width:w}=b,end=x+w,id="cross-"+i;
        door(id,b,null,{open:false});
-       spots+=hs("chime-"+id,x+14,y+32,w-38,249,"Lift door "+(i+1)+" and cross","v_chime-"+id);
-       const sx=r.wear==="left"?x+20:end-54;
-       const sill=(seen&1)?'<path data-chime-wear="'+i+'" d="M'+sx+' 506h33" stroke="#c1a477" stroke-width="5"/>'+
-       (r.live?'<path data-chime-sill-shadow="'+i+'" d="M'+(x+11)+' 510h142l-31 20h-115Z" fill="#282029" opacity=".9"/>':""):"";
-       add("sill-"+i,x-4,500,w+9,57,"Inspect the stone sill of door "+(i+1),'<path d="M'+(x-5)+' 511h'+(w+10)+'" stroke="#8b7357" stroke-width="4" opacity=".62"/>'+sill);
-       const cord=(seen&2)?'<path data-chime-cord="'+(r.live?"pulled":"slack")+'" d="M'+(end+15)+' 257'+(r.live?'q-11 39 10 77':'v77')+'" fill="none" stroke="#b49b77" stroke-width="3"/>'+
-        rhythm(r.knock,end+2,380,9):"";
-       add("tap-"+i,end+3,243,54,161,"Tap door "+(i+1)+" jamb",'<path d="M'+(end+12)+' 256v85" stroke="#8f7a60" stroke-width="3"/><circle cx="'+(end+16)+'" cy="355" r="7" fill="#94794f"/>'+cord);
+       const cast=r.wear===cardWear,pull=r.knock===cardKnock,worn=r.wear==="left"?x+22:end-63;
+       const heard=(seen&2)?" The return is "+r.knock+".":"";
+       spots+=hs("chime-"+id,x+14,y+32,w-38,249,
+        "Lift door "+(i+1)+" and cross. Its "+r.wear+" sill is worn."+heard,"v_chime-"+id);
+       mid+='<g data-chime-threshold="'+i+'" data-wear="'+r.wear+'" data-shadow="'+(cast?"cast":"flat")+'">'+
+         '<path d="M'+(x-5)+' 511h'+(w+10)+'" stroke="#8b7357" stroke-width="4" opacity=".62"/>'+
+         (cast?'<path d="M'+(x+11)+' 510h142l-31 20h-115Z" fill="#252029" opacity=".8"/>':"")+
+         '<path d="M'+worn+' 506h43m-37 4h25m-18 4h12" fill="none" stroke="#ccb179" stroke-width="3.5" stroke-linecap="round"/>'+
+         '<path d="M'+(worn+5)+' 504l7 9m16-9 5 7" stroke="#765c45" stroke-width="1.7"/></g>';
+       const cord=(seen&2)?'<g data-chime-reply="'+i+'" data-knock="'+r.knock+'" data-cord="'+(pull?"pulled":"slack")+'">'+
+        '<path d="M'+(end+15)+' 257'+(pull?'q-11 39 10 77':'v77')+'" fill="none" stroke="#b49b77" stroke-width="3"/>'+
+        rhythm(r.knock,end+2,380,9)+'</g>':"";
+       add("tap-"+i,end+3,243,54,161,"Tap door "+(i+1)+" jamb. Its "+r.wear+" sill is worn."+heard,
+        '<path d="M'+(end+12)+' 256v85" stroke="#8f7a60" stroke-width="3"/><circle cx="'+(end+16)+'" cy="355" r="7" fill="#94794f"/>'+cord);
      });
-     add("card",546,575,174,69,"Check the sight card; pauses the chime",'<path d="M556 632l25-35h104l26 35Z" fill="#282224" opacity=".56"/><path d="M559 625l24-34h103l22 34Z" fill="#827963" stroke="#443832" stroke-width="4"/><path d="M583 600h23v12h-31Zm55 0h35l11 12h-46Z" fill="#302a27"/>');
+     add("card",546,575,174,69,"Read the sight card: "+cardWear+" wear, "+cardKnock+". Close-up pauses the chime.",
+       '<path d="M556 632l25-35h104l26 35Z" fill="#282224" opacity=".56"/><path d="M559 625l24-34h103l22 34Z" fill="#827963" stroke="#443832" stroke-width="4"/><path d="M582 599h105l9 17H569Z" fill="#302a27"/>'+
+       roomCard(cardWear,cardKnock,585,608));
    }else if(room===landing){
      const box={x:161,y:196,width:168,height:304};
      door("linen-leaf",box,null,{hinge:"right",open:!closed,moving:RoomArt.consume("chime-linen-leaf")});
@@ -116,5 +122,5 @@ const ChimeArt=(()=>{
     FixtureLight.hang("service-hall-practical",room===landing?739:473,151,{enamel:"#66604f",wide:.83,roof:73,spill:[room===landing?739:473,481,243]})+
     '</g><g id="layer-mid">'+mid+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
- return {small,opts,card,observation,draw};
+ return {small,opts,card,draw};
 })();

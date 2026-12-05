@@ -21,7 +21,7 @@ const ChimeRoom=(()=>{
     const edition=ServiceWing.routeChoices().findIndex(r=>r.live);
     const correct=[0,1,2].includes(saved?.timer?.correct)?saved.timer.correct:edition;
     const p=typeof saved.pardon==="number"?saved.pardon:100;
-    instance=M.create(correct,p,saved);savedRef=saved;saveOwner=owner;
+    instance=M.create(correct,p,saved,{visibleSills:true});savedRef=saved;saveOwner=owner;
     return instance;
   }
   function saveRun(next,more={}){
@@ -50,7 +50,7 @@ const ChimeRoom=(()=>{
   const listed=()=>enabled()?[R.ready,...(run()?[run().room()]:[])]:[];
   const hints=[
     "The soot rubbing and iron stencil must share the V notch and the round pin.",
-    "Ring the chime at the service clock. Inspect a stone sill and tap the same door’s jamb. Both marks must fit the sight card; the real door has a shadow and a thread pulled by air.",
+    "The worn stone is visible beneath each door. Tap the jamb and compare both cues with the sight card. Either cue can be copied on its own.",
     "Close the leaf behind you on the linen landing, then round the linen press and take cover. The tether returns you to safety if the room goes dark."
   ];
   const focus=()=>document.activeElement?.dataset?.hs;
@@ -75,7 +75,7 @@ const ChimeRoom=(()=>{
     if(!next){
       const expected=ServiceWing.routeChoices().findIndex(r=>r.live);
       const before=State.flag("service-wing-pardon");
-      next=M.create(expected,typeof before==="number"?before:100);
+      next=M.create(expected,typeof before==="number"?before:100,null,{visibleSills:true});
       saveRun(next,{"service-wing-void":false});
       AudioM.receiverCall();
     }
@@ -102,7 +102,7 @@ const ChimeRoom=(()=>{
     const result=next.act(action,i);
     if(result==="blocked")return;
     if(result==="need-tells"){
-      RoomFeedback.show("Read the sill and tap this jamb first.");return;
+      RoomFeedback.show("Tap this jamb and match its reply to the sight card.");return;
     }
     if(result==="failed"){fail(next);return;}
     if(result==="escaped"){
@@ -117,11 +117,10 @@ const ChimeRoom=(()=>{
     if(result==="crossed"){AudioM.creakDoor();go(R.landing);return;}
     if(result==="latched"){RoomArt.trigger("chime-linen-leaf");AudioM.woodCatch();repaint();return;}
     if(result==="moved"){go(R.cover);return;}
-    if(result==="sill"||result==="tap"){
+    if(result==="tap"){
       const route=ServiceWing.routeChoices()[i];
-      if(result==="tap")ServiceWing.playJamb(route.knock);
-      repaint();
-      detail(result==="sill"?"The stone sill":"The jamb",ChimeArt.observation(result,route));
+      ServiceWing.playJamb(route.knock);
+      repaint();RoomFeedback.show(route.knock==="single then pair"?"One, then two.":"Two, then one.");
     }
   }
   function updateDial(){
@@ -164,12 +163,12 @@ const ChimeRoom=(()=>{
     const next=run(),snapshot=next?.snapshot();
     const r=here(),artRoom=r===R.ready?r:parent()===R.escaped?R.cover:parent();
     return ChimeArt.draw(hs,artRoom,{clock:next?.clock(),snap:snapshot,linked,actual:r,
-      closed:next?.closed(),completed:completed(),mat:ServiceWing.routeChoices()});
+      closed:next?.closed(),completed:completed(),mat:ServiceWing.routeChoices(),sight:ServiceWing.sightMarks()});
   };
   const actions={"chime-ring":ring,"chime-card":card,"chime-panel":panel,"chime-retreat":recovery,
     "chime-back":()=>go(home),"chime-foyer":()=>go(R.ready),"chime-recover":()=>go(R.retry),
     "chime-latch":()=>choose("latch"),"chime-walk":()=>choose("walk"),"chime-hide":()=>choose("hide"),
     "chime-linen":()=>go(R.escaped),
-    ...Object.fromEntries([0,1,2].flatMap(i=>["sill","tap","cross"].map(kind=>["chime-"+kind+"-"+i,()=>choose(kind,i)])))};
+    ...Object.fromEntries([0,1,2].flatMap(i=>["tap","cross"].map(kind=>["chime-"+kind+"-"+i,()=>choose(kind,i)])))};
   return {enabled,enter,owns,listed,linked,hints,scene,actions};
 })();

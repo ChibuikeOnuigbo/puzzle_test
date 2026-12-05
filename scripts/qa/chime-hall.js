@@ -19,7 +19,6 @@ async function run(b,width,height,mobile,edition,mode){
    assert.ok(all.length);
    for(const [id,ratio] of all)assert.ok(ratio>=.36,id+" "+ratio);
  };
- const waitPopup=kind=>p.locator('[data-chime-observation="'+kind+'"]').last().waitFor();
  async function seed(){
    await p.goto(url);
    await use(p.locator(mode==="standard"?"#btn-new":"#btn-full-survey"));
@@ -58,21 +57,27 @@ async function run(b,width,height,mobile,edition,mode){
   const first=await clock();assert.ok(first<=85&&first>82);
   await tap("chime-cross-0");await wait("chimehall");
   assert.equal((await p.evaluate(read)).inspect[0],0);
-  async function take(i){
-    await tap("chime-sill-"+i);await waitPopup("sill");
-    const sill=p.locator('[data-chime-observation="sill"]').last(),wear=await sill.getAttribute("data-wear");
-    const shadow=(await sill.textContent()).includes("casts a shadow");
-    if(mode==="stress"&&i===0){
-      const t=await clock();await p.waitForTimeout(540);
-      assert.equal(await clock(),t,"observation pauses the local clock");
-    }
-    await close();await tap("chime-tap-"+i);await waitPopup("tap");
-    const mark=p.locator('[data-chime-observation="tap"]').last(),knock=await mark.getAttribute("data-knock");
-    const cord=(await mark.textContent()).includes("cord pulls");
+  assert.equal(await p.locator("[data-chime-threshold]").count(),3);
+  const plaque=p.locator("[data-chime-world-card]");
+  assert.equal(await plaque.getAttribute("data-card-wear"),words[1]);
+  assert.equal(await plaque.getAttribute("data-card-knock"),words[2]);
+  assert.equal(await p.locator('[data-hs^="chime-sill-"]').count(),0);
+  assert.equal(await p.locator('[data-chime-threshold][data-wear="'+words[1]+'"]').count(),2,
+    "a visible clue alone still allows two thresholds");
+  if(mode==="stress"){
+    await tap("chime-card");const t=await clock();await p.waitForTimeout(540);
+    assert.equal(await clock(),t,"the optional sight card still pauses the local clock");
     await close();
-    const correct=wear===words[1]&&knock===words[2];
-    assert.equal(correct,shadow);assert.equal(correct,cord);
-    return correct;
+  }
+  async function take(i){
+    const sill=p.locator('[data-chime-threshold="'+i+'"]');
+    const [wear,shadow]=[await sill.getAttribute("data-wear"),await sill.getAttribute("data-shadow")];
+    await tap("chime-tap-"+i);
+    const mark=p.locator('[data-chime-reply="'+i+'"]'),knock=await mark.getAttribute("data-knock");
+    assert.equal(await p.evaluate(()=>Popups.count()),0,"the real jamb answers without a modal");
+    assert.equal(shadow==="cast",wear===words[1]);
+    assert.equal((await mark.getAttribute("data-cord"))==="pulled",knock===words[2]);
+    return wear===words[1]&&knock===words[2];
   }
   if(mode==="stress"){
     let fake=-1;
@@ -111,7 +116,7 @@ async function run(b,width,height,mobile,edition,mode){
   await tap("service-receipt");await p.getByRole("dialog",{name:"MARA’S SERVICE RECEIPT"}).waitFor();
   assert.equal(await p.evaluate(()=>State.flag("service-wing-filed")),true);
   assert.deepEqual(errors,[]);
-  console.log("PASS "+width+"×"+height+" actual fitted doorway, latch and physical cover at zero Pardon"+(mode==="stress"?", two failures, reloads and paused observation":" with touch"));
+  console.log("PASS "+width+"×"+height+" actual fitted doorway, latch and physical cover at zero Pardon"+(mode==="stress"?", two failures, reloads and paused sight card":" with touch"));
  }catch(e){
   console.error(await p.evaluate(()=>({room:State.get().room,physical:State.flag("service-chime-physical-v1"),popups:Popups.count()})),errors);throw e;
  }finally{await p.close();}

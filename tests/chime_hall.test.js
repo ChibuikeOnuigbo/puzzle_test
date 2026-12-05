@@ -47,3 +47,12 @@ test("old canonical retreat snapshots and malformed inspection metadata remain s
  const wrong=M.create(1,25,{timer:{correct:1,remaining:70,retreat:false,closed:false},cover:true});
  a.equal(wrong.room(),R.escape);a.equal(wrong.act("hide"),"blocked");
 });
+
+test("with the stone visible, the physical route accepts a direct jamb tap without recording an Inspect step",()=>{
+ const hall=M.create(1,0,null,{visibleSills:true});
+ a.equal(hall.act("cross",1),"need-tells");
+ a.equal(hall.act("tap",1),"tap");
+ a.equal(hall.snapshot().inspect[1],2);
+ const restored=M.create(1,0,JSON.parse(JSON.stringify(hall.snapshot())),{visibleSills:true});
+ a.equal(restored.act("cross",1),"crossed");
+});
