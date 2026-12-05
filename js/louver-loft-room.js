@@ -122,6 +122,7 @@ const LouverRoom=(()=>{
       mid+=allowed?door(id,x,y,w,h):RoomArt.door(id,{x,y,width:w,height:h},{label:"LEDGER",color:"#544c3e"});
       if(allowed)spots+=RoomArt.doorHit(hs,id,{x,y,width:w,height:h},"Go to "+names[dest]);
     }
+    if(r==="recess"){mid+=RepairWing.homeArt();spots+=RepairWing.homeSpots(hs);}
     const item=r==="rack"&&s.items.casing==="rack"?"casing":r==="catwalk"&&s.items.shutter==="catwalk"?"shutter":r==="witness"?"witness":r==="bench"?"bench":r==="recess"?"reset":r==="proof"&&!s.filed?"proof":"";
     if(item){
       const label={casing:"Pick up the lamp casing",shutter:"Pick up the perforated shutter",witness:"Read the scored witness plaster",bench:"Work on the semaphore bench",reset:"Pull the covered counterweight",proof:"File the relief clerk's ledger margin"}[item];

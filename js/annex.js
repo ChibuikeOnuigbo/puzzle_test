@@ -147,7 +147,12 @@ const Annex = (() => {
     lovcatwalk: LouverRoom.actions,
     lovwitness: LouverRoom.actions,
     lovbench: LouverRoom.actions,
-    lovrecess: LouverRoom.actions,
+    lovrecess: {...LouverRoom.actions,...RepairWing.fromHome},
+    repairbench: RepairWing.actions,
+    repairrack: RepairWing.actions,
+    repairwall: RepairWing.actions,
+    repairscreen: RepairWing.actions,
+    repairletter: RepairWing.actions,
     lovproof: LouverRoom.actions,
     hdentry: DocketRoom.actions,
     hdunder: DocketRoom.actions,
@@ -453,6 +458,11 @@ const Annex = (() => {
     lovwitness: LouverRoom.scene,
     lovbench: LouverRoom.scene,
     lovrecess: LouverRoom.scene,
+    repairbench: RepairWing.scene,
+    repairrack: RepairWing.scene,
+    repairwall: RepairWing.scene,
+    repairscreen: RepairWing.scene,
+    repairletter: RepairWing.scene,
     lovproof: LouverRoom.scene,
     hdentry: DocketRoom.scene,
     hdunder: DocketRoom.scene,
@@ -751,7 +761,7 @@ const Annex = (() => {
     };
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed());
+    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -795,6 +805,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (RepairWing.owns(room) || RepairWing.owns(exit)) return RepairWing.linked(room,exit);
           if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);
           if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
           if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);

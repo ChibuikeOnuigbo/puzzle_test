@@ -1335,3 +1335,35 @@ body.q-low #scene-holder .fixture-detail,
 body.q-low #scene-holder .fixture-bloom,
 body.q-low #scene-holder [data-player-lamp] #torch-shaft{display:none}
 body.q-low #scene-holder [data-player-lamp] #torch-hole{mix-blend-mode:normal!important}
+
+/* The Repair Room close-up keeps the hardware in view on short touch screens. */
+.repair-panel .repair-plate { display:block; width:min(100%,380px); margin:0 auto; }
+.repair-panel .repair-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:9px 0 0; }
+.repair-controls .btn { min-height:38px; }
+.repair-controls .btn[hidden] { display:none; }
+.repair-panel .work-response:empty { display:none; }
+.repair-caption { text-align:center; margin:7px 0 0; }
+.repair-cheek { transform-origin:50% 50%; transform-box:fill-box; transition:transform .16s ease-out; }
+.repair-empty { display:flex; align-items:center; justify-content:center; gap:9px; min-height:100px; background:#272420; }
+.repair-empty span { width:66px; height:66px; border:2px dashed #a88d6f; }
+@media (max-height:460px) and (orientation:landscape) {
+  .repair-panel .repair-plate { width:min(100%,245px); }
+}
+body.reduced .repair-cheek { transition:none; }
+@media (prefers-reduced-motion:reduce) { .repair-cheek { transition:none; } }
+.repair-comparison details { margin:5px auto 0; max-width:370px; }
+.repair-comparison details summary { cursor:pointer; text-align:center; }
+.repair-comparison details[open] { margin:0; }
+@media (min-width:620px), (orientation:landscape) {
+  .repair-comparison:has(details[open]) { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:7px; }
+}
+.repair-sliding-panel { animation:repair-slide-away .52s cubic-bezier(.32,.21,.62,1) forwards; }
+@keyframes repair-slide-away { from{transform:translateY(0)} to{transform:translateY(-298px)} }
+.repair-apron-passed { transform-box:fill-box; transform-origin:50% 0; animation:repair-apron-settle .46s ease-out; }
+@keyframes repair-apron-settle { 0%{transform:skewX(-3deg)} 52%{transform:skewX(1deg)} 100%{transform:skewX(0deg)} }
+body.reduced .repair-sliding-panel { animation:none; transform:translateY(-298px); }
+body.reduced .repair-apron-passed { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  .repair-sliding-panel { animation:none; transform:translateY(-298px); }
+  .repair-apron-passed { animation:none; }
+}

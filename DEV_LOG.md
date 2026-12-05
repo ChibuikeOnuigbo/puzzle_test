@@ -1002,9 +1002,24 @@ There are still 0 of 3 qualifying duration passes.
   were exercised. A full solved replay remains regression evidence,
   not a measurement of a first-time campaign.
 
+## The Repair Room
+
+- Five linked Full Survey locations after Lantern Semaphore. Two independent
+  environmental traces identify one real fit; test-fitting is free. The
+  panels and felt need to be combined before the press can release Mara’s
+  letter. A three-strike shadow and apron recovery preserve the fitted
+  parts and leave the original return open; the letter adds a shortcut.
+- Mode and save compatibility, all 16 generated fittings, interactivity
+  on desktop/portrait/landscape, and the slider are covered in
+  [The Repair Room](docs/REPAIR_ROOM.md). No new campaign-length claim.
+- Next cycle: take the story consequence out of the annex and place it on
+  a later lived traversal without adding a chore at a normal keyed door.
+  Collect real active minutes for an uncoached first-time run; a solved
+  script or a design estimate is not a qualifying result.
+
 ## Next cycle
 
-1. Build a connected story chapter that changes the main route naturally.
+1. Test a later narrative consequence for the repaired shortcut.
    Give it a recognizable landmark, different clue modalities and fair
    off-route recovery. Ordinary matching keys must still open their doors.
 2. Extend the live-model parity beyond the Sluice and audit enemy
