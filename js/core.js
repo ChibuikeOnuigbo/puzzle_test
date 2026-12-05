@@ -112,6 +112,7 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (typeof WitnessRoom !== "undefined" && WitnessRoom.owns(st.room)) return "Witness Quarters";
     if (typeof LongWardRoom !== "undefined" && LongWardRoom.owns(st.room)) return "The Long Ward";
     if (typeof TetherRoom !== "undefined" && TetherRoom.owns(st.room)) return "Tether Court";
     if (typeof TransomRoom !== "undefined" && TransomRoom.owns(st.room)) return "Transom Watch";

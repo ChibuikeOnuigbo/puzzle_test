@@ -451,3 +451,27 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: Witness Quarters with two independent deductions whose physical
   placements and flipped faces reconcile a witness account. The local
   1,000-layout constraint check is planning evidence, not playable content.
+
+## Witness Quarters: two independent accounts
+
+- Seven spaces after the original patient record. The cloth and pantry
+  each establish a different relative relation. Fit two pieces, change
+  the viewing angle in the recess, then physically place and turn the
+  three table plates. Every clue is necessary in the scoped 1,000
+  model editions. The aligned passage grants an actual testimony.
+- Fixed a native SVG drag/click cancellation issue: touch events near
+  the plates now resolve exactly one tap or drag; the rest of the stage
+  still scrolls and pans. Keyboard still swaps two selected plates.
+  The testimony passage sits at floor level with a clear approach,
+  not above a second door or floating behind the table.
+  Malformed/partial witness data can't skip its clue requirements.
+- Recover any wrong-catch jam from two accessible rooms, with both
+  physical materials and the table state retained after reload.
+  Standard and previous Full Survey saves remain compatible. See
+  [Witness Quarters](docs/WITNESS_QUARTERS.md).
+- An original generated linen surface carries code-authored marks;
+  none of the private reference games is shipped. The current exact
+  Long Ward benchmark stays above until a new source receipt passes.
+- Next: exact guide, independent public-tree vet, then grow a genuinely
+  distinct next story sequence. Do not count the number of authored
+  clues or existing reference clips toward first-time gameplay.

@@ -76,3 +76,11 @@ lists the 1K JPG diffuse file's MD5 as
 `bd9daf4c04046ca392a38b8df955ed26`; the downloaded original matched it.
 The derivative is Lanczos-scaled with subdued saturation and brightness,
 used on authored steel walkways, not on the signs or clue plates.
+
+## Witness Quarters cloth
+
+`art/witness-quarters/linen.webp` is a 512×416 WebP derivative of an
+original generated ImageGen material (worn linen, brass tacks and dark
+wood), without source-image inputs. The cloth is purely a material;
+the in-game marks, folds and interactions are original separate
+geometry. No private Drive file or reference-game image is included.

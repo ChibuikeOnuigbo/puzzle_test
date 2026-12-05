@@ -17,6 +17,7 @@ async function visitLongWard(page,hit,shot=async()=>{}){
  await tap("slide-"+target);await tap("seat");await shot(page,"walk-long-ward");
  await go("lower","longshadow");await tap("cover");await go("record","longrecord");await tap("proof");
  a.equal(await page.evaluate(()=>LongWardRoom.done()),true);
+ if(await page.evaluate(()=>WitnessRoom.pending()))await require("./witness-quarters").visitWitnessQuarters(page,hit,shot);
  await go("lower","longshadow");await go("press","longbed");await go("east","longrub");await go("entry","longward");await go("home","tetherdispatch");
 }
 module.exports={visitLongWard};
