@@ -12,15 +12,21 @@ const NeighbourRoom=(()=>{
   const settled=()=>read().phase===M.phases.crossed;
   const go=to=>{if(ready(here())&&linked(here(),to))Rooms.goto(to);};
   let animatedRoom="";
+  const failedPull=s=>{
+    AudioM.woodCatch();
+    RoomFeedback.show(s.slider===null?"The grip is in neutral. Its shoe grips neither line.":
+      s.phase===M.phases.echo?"Something taps back inside the blind duct. The resident’s shutter does not move.":
+      "The resident’s shutter lifts a finger’s width. The receiving bolt stops it.");
+  };
   function change(id,action){
     if(!active()||!ready(id))return;
     const s=read(),next=M.step(s,seed(),id,action);
     if(JSON.stringify(s)===JSON.stringify(next)){
-      if(action==="pull"&&s.slider===null){AudioM.woodCatch();RoomFeedback.show("The grip is in neutral. Its shoe grips neither line.");}
+      if(action==="pull"&&!settled())failedPull(s);
       return;
     }
     const focus=document.activeElement?.dataset?.hs;
-    Dialogue.clear();State.setFlag(M.key,next);
+    Dialogue.clear();RoomFeedback.clear();State.setFlag(M.key,next);
     if(s.phase!==M.phases.crossed&&next.phase===M.phases.crossed)animatedRoom=id;
     Rooms.render();Game.refreshHUD();
     if(focus){
@@ -30,9 +36,7 @@ const NeighbourRoom=(()=>{
     }
     if(action==="pull"){
       if(next.phase===M.phases.crossed){AudioM.footsteps(3);RoomFeedback.show("The semaphore drops. Footsteps cross behind the grille.");}
-      else {AudioM.woodCatch();RoomFeedback.show(next.phase===M.phases.echo?
-        "Something taps back inside the blind duct. The resident’s shutter does not move.":
-        "The resident’s shutter lifts a finger’s width. The receiving bolt stops it.");}
+      else failedPull(next);
     }else if(action==="meet"){
       AudioM.open();Dialogue.say(State.flag("drying-passage")?.passed?
         "You left the blanket. I knew the house hadn’t fooled everyone.":

@@ -30,7 +30,7 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
     ["abstair","The Absent Caller"],["pmstair","The Printmaker’s Survey"],
     ["handoff","The Transfer Landing"],["streetindex","The Street Index"],
     ["rainbench","The Rain Bench"],["chalkyard","The Chalk Yard"],
-    ["sillwitness","The Green Sill"],["dryingdrop","The Blanket Drop"],["neighbourlanding","The Neighbour’s Landing"]];
+    ["sillwitness","The Green Sill"],["dryingdrop","The Blanket Drop"],["neighbourlanding","The Neighbour’s Landing"],["offsetprint","The Offset Print"]];
   for(const [room,name] of chapters){
     await p.evaluate(room=>State.setRoom(room),room);
     await p.waitForTimeout(42);

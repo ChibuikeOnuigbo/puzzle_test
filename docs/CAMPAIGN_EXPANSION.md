@@ -278,3 +278,27 @@ two-bell crank board](https://collection.sciencemuseumgroup.org.uk/objects/co493
 is a reference for physical signaling hardware. The drawings and audio use
 the game's own compounds; no museum photo or external art ships. There is no
 uncoached playtime measurement for this chapter yet.
+
+## The Offset Print: find the witness from both sides
+
+After inspecting the real banister in the Folded Stair, Full Survey can
+continue through an optional printing workshop. The three carriers have
+physically mounted emblems. From each marked footplate, two carriers
+align with the witness hairline. Change sides and use the carrier that
+still aligns. Its two decoys occupy different depths on the two sight
+rays; the rendering and answer share the same pinhole projection.
+The station has a spoken-equivalent text description without requiring
+color, motion, hearing, or an extra inspection to clear it.
+
+The wrong exposure ejects the carrier and leaves the stair link open.
+The right carrier opens a small observation passage. Here the true
+stair, which the copied frame replaced with a flat wall, gives Mara a
+way past the office without using the main door. Neither result adds a
+new lock to an existing player route. The room and view state survive
+reload. Standard Visit has neither optional room.
+
+The National Gallery’s account of [Holbein’s *The Ambassadors*](https://www.nationalgallery.org.uk/paintings/hans-holbein-the-younger-the-ambassadors)
+illustrates how changing where you stand changes what a mark reveals.
+The original mechanism here uses foreground and background parallax,
+not the painting or a scanned asset. It adds no third-party art. Guided
+test times do not estimate a first-time player’s length.

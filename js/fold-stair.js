@@ -123,7 +123,7 @@ const FoldStair = (() => {
   function file(){
     if(!active()||!inRoom(stair)||mode()!=="open")return;
     if(!done()){
-      set("filed");State.setCheckpoint("The original recovers the tenants’ stair. Eleven notches score the real banister.");AudioM.discover();
+      set("filed");State.setCheckpoint("The original recovers the tenants’ stair. Eleven notches score the real banister.");AudioM.discover();redraw();
     }
     panel("THE TENANTS’ STAIR",`<p>${story}</p>`);
   }

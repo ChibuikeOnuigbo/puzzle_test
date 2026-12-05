@@ -42,7 +42,7 @@ const FoldStairArt = (() => {
         const x=(i*127+147)%1270,y=124+i*37%515;return `<path d="M${x} ${y}l${7+i*9%25} ${i%3-1}"/>`;
       }).join("")}</g>`}${back}
      </g><g id="layer-mid">${details}</g><g id="layer-front"></g>
-     <g id="hotspots">${spots.map(([name,x,y,w,h,label])=>hs("fold-"+name,x,y,w,h,label,id(name))).join("")}</g>
+     <g id="hotspots">${spots.filter(Boolean).map(([name,x,y,w,h,label,target])=>hs(target?name:"fold-"+name,x,y,w,h,label,target||id(name))).join("")}</g>
     </svg>`;
   }
   function court(hs){
@@ -106,7 +106,7 @@ const FoldStairArt = (() => {
       <path d="M311 447v150m158-196v162m189-207v159m170-206v156m127-198v136" stroke="#6c4a3a" stroke-width="15"/>
       ${Array.from({length:11},(_,i)=>`<path d="M${465+i*24} ${384-i*6}l7 14" stroke="#523129" stroke-width="3"/>`).join("")}
       <path d="M927 275l60-16 39 19-78 26Z" fill="#d0ae84" stroke="#5c4431" stroke-width="5"/></g>`;
-    return view("stair",hs,props,[mark("court",50,150,177,341,"Return to the Fold Court"),mark("banister",298,248,744,198,"Inspect the real banister")],"#8c7167",led(833,158));
+    return view("stair",hs,props+OffsetRoom.entryArt(),[mark("court",50,150,177,341,"Return to the Fold Court"),mark("banister",298,248,744,198,"Inspect the real banister"),OffsetRoom.entryMark()],"#8c7167",led(833,158));
   }
   const trayArt=()=>FoldStair.available()?arch("entry",270,168,116):"";
   const traySpot=hs=>FoldStair.available()?hs("fold-entry",264,166,128,317,"Enter the Fold Court",id("entry")):"";

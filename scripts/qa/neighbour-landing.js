@@ -55,7 +55,12 @@ async function visit(browser,edition,input="mouse",standard=false){
     await hit("neighbour-pull");a.equal((await progress()).phase,"rest");
     await hit("neighbour-"+(1-edition));await hit("neighbour-pull");
     a.equal((await progress()).phase,"echo");a.equal(await p.locator("[data-neighbour-echo]").count(),1);
-    await hit("neighbour-"+edition);await hit("neighbour-pull");
+    await p.evaluate(()=>RoomFeedback.clear());
+    await hit("neighbour-pull");
+    a.match(await p.locator("#room-feedback").innerText(),/blind duct/);
+    await hit("neighbour-"+edition);
+    a.equal(await p.locator("#room-feedback").innerText(),"");
+    await hit("neighbour-pull");
     a.equal((await progress()).phase,"blocked");a.equal(await p.locator("[data-neighbour-shutter=down]").count(),1);
     await go("neighbour-refuge",shelter);
     a.equal(await spot("neighbour-meet").count(),0);

@@ -21,6 +21,25 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Offset Print
+
+- Two optional late Full Survey rooms off the real Folded Stair. Move to
+  either footplate; the witness line appears to match two carriers from
+  that position, but only one from both. The clue and answer share one
+  projection. Use the matching carrier in the platen to reveal Mara’s
+  stair in the observation passage.
+- Wrong exposures return the carrier. Previously accessible player doors
+  retain their routes and ordinary keys. The release adds no timer or
+  title-card tutorial. The optional description works without relying
+  on color or hearing.
+- Post-PR vetting fixed stale prompt feedback on successive failed pulls
+  at the Neighbour’s Landing, without another state write or new lock.
+- Coverage: both viewpoints across tested editions, one thousand model
+  seeds, no bad branch merges, recoverable wrong exposure, saved view
+  and selected carrier, Standard-mode exclusion. Aim next to replay the
+  exact full campaign through this station and beyond public and sealed
+  return paths; this does not supply first-play data.
+
 ## 2026-12-05: The Neighbour’s Landing
 
 - Optional two-room rescue off the restored West Bedroom. Trace which line

@@ -201,7 +201,9 @@ const Annex = (() => {
     foldcourt: FoldStair.courtActions,
     foldrelay: FoldStair.relayActions,
     foldlobby: FoldStair.lobbyActions,
-    foldstair: FoldStair.stairActions,
+    foldstair: {...FoldStair.stairActions,"offset-entry":OffsetRoom.actions["offset-entry"]},
+    offsetprint: OffsetRoom.actions,
+    offsetwindow: OffsetRoom.actions,
     trackload: BlankTrack.loadActions,
     trackpoints: BlankTrack.pointsActions,
     trackreceive: BlankTrack.receiveActions,
@@ -550,6 +552,8 @@ const Annex = (() => {
     foldrelay: FoldStairArt.relay,
     foldlobby: FoldStairArt.lobby,
     foldstair: FoldStairArt.stair,
+    offsetprint: OffsetRoom.bay,
+    offsetwindow: OffsetRoom.view,
     trackload: BlankTrackArt.loading,
     trackpoints: BlankTrackArt.points,
     trackreceive: BlankTrackArt.receiving,
@@ -849,6 +853,7 @@ const Annex = (() => {
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
       ...(MinuteCarrier.phase()==="through"?["minutemouth"]:[]));
+    floors.Basement.push(...OffsetRoom.listed());
     if (FoldStair.available()) floors.Basement.push("foldcourt","foldrelay",
       ...(FoldStair.mode()==="paper"?["foldlobby"]:FoldStair.mode()==="open"?["foldstair"]:[]));
     if (BlankTrack.showEntry() || BlankTrack.active()) floors.Basement.push("trackload","trackpoints",...(BlankTrack.crossed()?["trackreceive"]:[]));
@@ -873,6 +878,7 @@ const Annex = (() => {
           if (exit === "streetindex") return StreetIndex.available();
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);
+          if (OffsetRoom.owns(room) || OffsetRoom.owns(exit)) return OffsetRoom.linked(room,exit);
           if (FoldStair.owns(room) || FoldStair.owns(exit)) return FoldStair.linked(room,exit);
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
           if (exit === "trackreceive") return BlankTrack.crossed();

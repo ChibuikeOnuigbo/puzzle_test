@@ -12,7 +12,7 @@ async function jambFor(page, code) {
   assert.equal(await matched.count(),1);
   return (await matched.getAttribute("id")).slice(2);
 }
-async function foldStairRoute(page,hit,travel,close,shot=async()=>{},click=el=>el.click()){
+async function foldStairRoute(page,hit,travel,close,shot=async()=>{},click=el=>el.click(),afterBanister){
   if(!await page.evaluate(()=>FoldStair.pending()))return;
   await travel("track-entry","trackload");
   await travel("track-points","trackpoints");
@@ -36,6 +36,7 @@ async function foldStairRoute(page,hit,travel,close,shot=async()=>{},click=el=>e
   await page.getByRole("dialog",{name:"THE TENANTS’ STAIR",exact:true}).waitFor();
   await shot(page,"walk-folded-stair");
   await close(page);
+  if(afterBanister)await afterBanister(page,hit,travel,shot);
   await travel("fold-court","foldcourt");
   await travel("fold-tray","trackreceive");
   await travel("track-service","projection");

@@ -3860,6 +3860,8 @@ const Rooms = (() => {
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
     neighbourlanding:()=>NeighbourRoom.landing(()=>""),
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""),
+    offsetprint:()=>OffsetRoom.bay(()=>""),
+    offsetwindow:()=>OffsetRoom.view(()=>""),
     dryingservice:()=>DryingPassageRoom.annex(()=>""),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
@@ -4235,7 +4237,11 @@ const Rooms = (() => {
     if (from !== room && (ChimeRoom.owns(from) || ChimeRoom.owns(room)) && !ChimeRoom.linked(from,room)) return;
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
-    if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
+
+    if (from!==room){
+      if(OffsetRoom.owns(from)||OffsetRoom.owns(room)){if(!OffsetRoom.linked(from,room))return;}
+      else if((FoldStair.owns(from)||FoldStair.owns(room))&&!FoldStair.linked(from,room))return;
+    }
     if (from !== room) {
       if (ReliefWing.owns(from) || ReliefWing.owns(room)) {
         if (!ReliefWing.linked(from,room)) return;
