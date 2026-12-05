@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **8:37.997 active (8:38.156 wall)** on [the Lantern Semaphore build](docs/benchmarks/guided-00ae530-lantern-semaphore.json). 21/21 cases, both receipts, no browser errors. The table below distinguishes other routes. None are first-play results. |
+| Exact guided main-route benchmark | **9:05.488 active (9:05.722 wall)** on [the perspective and interaction build](docs/benchmarks/guided-732c8d8-perspective.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -925,6 +925,7 @@ still no uncoached first-time receipts.
 | Public route after the seating and table pass | 8:56.148 | [Exact tree published as 409ae2b](docs/benchmarks/guided-409ae2b-furniture.json) |
 | Public route after upstairs casework and workshop furniture | 8:44.578 | [Exact tree published as 1a0a140](docs/benchmarks/guided-1a0a140-casework.json) |
 | Public route after adding the optional Lantern Semaphore detour, without entering it | 8:37.997 | [Exact tree published as 00ae530](docs/benchmarks/guided-00ae530-lantern-semaphore.json) |
+| Public route after the perspective and interaction pass | 9:05.488 | [Exact source published as 732c8d8](docs/benchmarks/guided-732c8d8-perspective.json) |
 
 These all filed 21/21 cases and captured no browser errors. The REMEMBER
 runs preserved both public receipts; ERASE deliberately kept the dispatch
@@ -976,6 +977,30 @@ There are still 0 of 3 qualifying duration passes.
   furniture anchors several kinds of object interaction. No source
   footage, images, or puzzle layouts were added. See the
   [developer's game overview](https://pinestudio.com/games/escape-simulator/).
+
+## Perspective, physical props, and presets
+
+- The Routing Table and its mounted platen now use one shallow projection.
+  An actual footprint stays on its surface at all settings. Fitted arch
+  leaves use less exaggerated tilt; ordinary door behavior and mounted
+  hardware are intact.
+- Bench, kitchen sink, porcelain toilet, two drawers, timber stairs,
+  eleven exterior window views, and mirrors received separate passes.
+  The staircase sightline does not create a hidden exit. Mirrors are
+  authored, fixed-angle views. Reduced Motion removes optional effects
+  without losing state, parts, routes or evidence.
+- Geometry audit: 163 rendered rooms in each of three presets and
+  19 tagged tabletops. Fitted-door grain strokes across those snapshots:
+  High 1,344, Medium 448, Low 0. Six sample views used 4,440 vector
+  shapes on High and 2,835 on Low; this is a scene-complexity comparison,
+  not an FPS or hardware performance benchmark. See
+  [perspective and navigation rules](docs/PERSPECTIVE_PASS.md).
+- Live Chromium checked desktop, portrait and landscape shortcuts,
+  including a 568×320 case and a rotation without reload. Window
+  shutters, tap and toilet water, both guest drawers, mirror crack,
+  cabinet poses, camera contact, furniture, and the normal room route
+  were exercised. A full solved replay remains regression evidence,
+  not a measurement of a first-time campaign.
 
 ## Next cycle
 
