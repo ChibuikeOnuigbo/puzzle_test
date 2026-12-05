@@ -3,9 +3,9 @@
   "coverage": "partial-act-1",
   "releaseVerified": false,
   "notes": [
-    "Structural cross-check of the existing Full Survey opening from the porch to first basement entry. It models meaningful actions in the real browser game, not every button or animation.",
-    "Seconds are transparent model inputs rather than measured human performance. This is not a full Act, and the live renderer, traps, Pardon and entity AI modules are not exercised by this route model.",
-    "Shifts and traps are intentionally absent: none occur in this exact opening route. A no-shift sample cannot certify later dynamic rooms or the full game."
+    "Structural model of the fresh Full Survey opening to first physical basement entry. The key acquisition chains remain distinct from the ordinary key-to-door interactions.",
+    "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
+    "Seconds are authored inputs, not measured human performance. The slice is not a complete Act. The separate service chime live-module runner covers one real trap; it is not a trap model inside this slice."
   ],
   "acts": [
     {
@@ -25,6 +25,14 @@
         {
           "id": "kitchen",
           "name": "Kitchen"
+        },
+        {
+          "id": "stockpantry",
+          "name": "Cold Pantry"
+        },
+        {
+          "id": "stockwash",
+          "name": "Washhouse"
         },
         {
           "id": "diningroom",
@@ -48,9 +56,7 @@
           "id": "front-door",
           "from": "porch",
           "to": "hallway",
-          "requires": [
-            "key-counterfoil"
-          ],
+          "requires": [],
           "item": "house-key",
           "consumeItem": true
         },
@@ -58,6 +64,29 @@
           "id": "kitchen-door",
           "from": "hallway",
           "to": "kitchen",
+          "requires": []
+        },
+        {
+          "id": "cold-stair",
+          "from": "kitchen",
+          "to": "stockpantry",
+          "requires": [],
+          "oneWay": true,
+          "closesWhen": [
+            "washhouse-receipt"
+          ]
+        },
+        {
+          "id": "cold-stair-return",
+          "from": "stockpantry",
+          "to": "kitchen",
+          "requires": [],
+          "oneWay": true
+        },
+        {
+          "id": "wash-passage",
+          "from": "stockpantry",
+          "to": "stockwash",
           "requires": []
         },
         {
@@ -76,10 +105,7 @@
           "id": "study-door",
           "from": "landing",
           "to": "study",
-          "requires": [
-            "kitchen-lockbox",
-            "inventory-field-file"
-          ],
+          "requires": [],
           "item": "study-key",
           "consumeItem": true
         },
@@ -87,12 +113,7 @@
           "id": "iron-hatch",
           "from": "hallway",
           "to": "basement",
-          "requires": [
-            "key-counterfoil",
-            "kitchen-lockbox",
-            "inventory-field-file",
-            "red-notebook"
-          ],
+          "requires": [],
           "item": "iron-key",
           "consumeItem": true
         }
@@ -111,7 +132,7 @@
           "room": "kitchen",
           "critical": true,
           "requires": [
-            "kitchen-lockbox"
+            "washhouse-receipt"
           ]
         },
         {
@@ -170,36 +191,63 @@
           ]
         },
         {
-          "id": "kitchen-lockbox",
-          "title": "The steel lockbox",
+          "id": "washhouse-receipt",
+          "title": "The Washhouse Receipt",
           "required": true,
           "steps": [
             {
-              "id": "read-tag",
-              "room": "kitchen",
-              "kind": "observe",
-              "clue": "Read the shopping tag for the four categories and their required order.",
-              "seconds": 12,
+              "id": "clip",
+              "room": "stockpantry",
+              "kind": "collect",
+              "clue": "Take the copper clip shaped to the missing corner of the folded carbon.",
+              "seconds": 13,
               "requires": []
             },
             {
-              "id": "count-stock",
-              "room": "kitchen",
-              "kind": "deduce",
-              "clue": "Distinguish actual stock from empty spaces and count the four current quantities.",
-              "seconds": 32,
+              "id": "paper",
+              "room": "stockwash",
+              "kind": "collect",
+              "clue": "Lift the wet carbon with an inked front and a pressed reverse.",
+              "seconds": 13,
+              "requires": []
+            },
+            {
+              "id": "ledger",
+              "room": "stockpantry",
+              "kind": "observe",
+              "clue": "Read why only an original receipt leaves ridges on its back.",
+              "seconds": 16,
+              "requires": []
+            },
+            {
+              "id": "cradle",
+              "room": "stockwash",
+              "kind": "observe",
+              "clue": "Read the cut alignment catch and which way the drain points around the cradle.",
+              "seconds": 15,
+              "requires": []
+            },
+            {
+              "id": "orient",
+              "room": "stockwash",
+              "kind": "align",
+              "clue": "Clip the carbon in, turn to the raised back and rotate until the cut corner meets the catch.",
+              "seconds": 31,
               "requires": [
-                "read-tag"
+                "clip",
+                "paper",
+                "ledger",
+                "cradle"
               ]
             },
             {
-              "id": "apply-order",
-              "room": "kitchen",
+              "id": "feed",
+              "room": "stockwash",
               "kind": "apply",
-              "clue": "Compose the combination in the tag's order and open the lockbox for the brass Study key.",
-              "seconds": 16,
+              "clue": "Start at the clipped corner and follow the drain direction, then file the four pressed seals.",
+              "seconds": 21,
               "requires": [
-                "count-stock"
+                "orient"
               ]
             }
           ]
@@ -207,7 +255,7 @@
         {
           "id": "inventory-field-file",
           "title": "The inventory field file",
-          "required": true,
+          "required": false,
           "steps": [
             {
               "id": "subtract-returns",

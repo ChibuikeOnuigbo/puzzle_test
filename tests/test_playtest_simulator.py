@@ -1,11 +1,12 @@
 """Tool regression only. These small graphs are not campaign playtest results."""
 from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from playtest_simulator import Act, ModelError, audit, main
+from playtest_simulator import Act, DEFAULT_DATA, ModelError, audit, main
 
 
 def fixture():
@@ -72,6 +73,34 @@ class ModelTests(unittest.TestCase):
         options = model.admissible_actions(unlocked, drops=True)
         self.assertTrue(any(a.name == "parlor" for a in options))
         self.assertFalse(any(a.kind == "drop" and a.name == "key" for a in options))
+
+    def test_fresh_route_models_current_key_sources_and_first_use(self):
+        raw=json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model=Act(raw["acts"][0])
+        self.assertIn("washhouse-receipt",model.required)
+        self.assertNotIn("kitchen-lockbox",model.by_puzzle)
+        self.assertNotIn("inventory-field-file",model.required)
+        route=model.shortest(model.initial)
+        self.assertIsNotNone(route)
+        self.assertTrue(any(order.name=="washhouse-receipt/feed" for order in route))
+        self.assertFalse(any(order.name.startswith("inventory-field-file/") for order in route))
+        filed=next(action.state for action in route if action.name=="washhouse-receipt/feed")
+        from_kitchen=replace(filed,room="kitchen")
+        from_pantry=replace(filed,room="stockpantry")
+        self.assertFalse(any(a.kind=="travel" and a.name=="stockpantry" for a in model.admissible_actions(from_kitchen)))
+        self.assertTrue(any(a.kind=="travel" and a.name=="kitchen" for a in model.admissible_actions(from_pantry)))
+        for key,from_,to,door in [("house-key","porch","hallway","front-door"),
+                                  ("study-key","landing","study","study-door"),
+                                  ("iron-key","hallway","basement","iron-hatch")]:
+            at=replace(model.initial,room=from_)
+            no_key=model.admissible_actions(at)
+            self.assertFalse(any(a.kind=="travel" and a.name==to for a in no_key))
+            holding=replace(at,ground=tuple((n,r) for n,r in at.ground if n!=key))
+            first=next(a.state for a in model.admissible_actions(holding) if a.kind=="travel" and a.name==to)
+            self.assertIn(key,first.consumed)
+            self.assertIn(door,first.opened)
+            self.assertFalse(first.done)
+            self.assertTrue(any(a.kind=="travel" and a.name==from_ for a in model.admissible_actions(first)))
 
     def test_shift_guard_and_sampled_paths(self):
         model = Act(fixture()["acts"][0])

@@ -79,6 +79,7 @@ class Edge(NamedTuple):
     seconds: float
     item: str | None
     consume: bool
+    closes_when: tuple[str, ...]
 
 
 class Step(NamedTuple):
@@ -256,7 +257,8 @@ class Act:
             edges.append(Edge(identity, first, second,
                               names(room.get("requires", []), f"edge {identity} requires", self.by_puzzle),
                               room.get("oneWay") is True,
-                              seconds(room.get("seconds", 3), f"edge {identity} seconds", 0.01), item, consume))
+                              seconds(room.get("seconds", 3), f"edge {identity} seconds", 0.01), item, consume,
+                              names(room.get("closesWhen", []), f"edge {identity} closesWhen", self.by_puzzle)))
         return tuple(edges)
 
     def solved(self, state, puzzle):
@@ -298,6 +300,8 @@ class Act:
             if trap and dest != trap.safe_exit:
                 continue
             if any(not self.solved(state, p) for p in edge.requires):
+                continue
+            if any(self.solved(state, p) for p in edge.closes_when):
                 continue
             opened, consumed = state.opened, state.consumed
             if edge.item and edge.id not in opened:

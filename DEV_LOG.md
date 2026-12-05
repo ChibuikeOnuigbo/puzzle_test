@@ -605,3 +605,25 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   estimate. [Renderer notes](docs/SHARED_WEBGL_BUDGET.md).
 - Next: verify exact guided behavior, and keep timing qualification
   separate from game-mode and particle tests.
+
+## Act I model parity: separate opening a door from earning its key
+
+- The old model required survey files at the front, Study, and basement
+  doors even while carrying the correct key. The live browser does not.
+  The model now consumes a matching key on first use, subsequently allows
+  the unlocked doorway in either direction, and has no puzzle flag on
+  these door edges.
+- Fresh Full Survey no longer uses the legacy kitchen keypad to earn
+  the Study key. The model includes the Cold Pantry, the Washhouse,
+  both distinct sources and clue faces, and the actual press. Once it
+  opens the kitchen box, the stair home stays open; the kitchen cannot
+  send the player back into the completed pantry route. The reserve
+  inventory file does not gate the first physical entry to the basement.
+- Ran 1,000 cautious and 1,000 speedrunner seeds with no failure on
+  this exact slice; all 1,096 finite modeled states reached a win.
+  Three progression puzzles and one optional modeled file. The
+  separate Service Chime live-rule suite passed 1,000 seeds. No browser
+  full-Act proof comes from either model. Acts II–VI are absent from
+  this model, not thereby absent from all playable game content.
+- Next: add another model only after mapping an actual played route,
+  including failure recovery. Keep authored seconds out of first-play estimates.
