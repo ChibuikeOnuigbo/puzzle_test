@@ -181,7 +181,7 @@ const Annex = (() => {
     lanterncut: LanternCut.streetActions,
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
-    nightroster: NightRoster.actions,
+    nightroster: {...NightRoster.actions,...PressureArchive.leads.nightroster},
     stockpantry: WashReceipt.pantryActions,
     stockwash: WashReceipt.washActions,
     minuterack: MinuteCarrier.rackActions,
@@ -196,7 +196,7 @@ const Annex = (() => {
     trackreceive: BlankTrack.receiveActions,
     refugeloft: Refuge.loftActions,
     refugewalk: Refuge.walkActions,
-    handoff: {...SurveyHandoff.actions,"hoist-entry":HoistRoom.enter},
+    handoff: {...SurveyHandoff.actions,"hoist-entry":HoistRoom.enter,...PressureArchive.leads.handoff},
     stonehoist: HoistRoom.hubActions,
     hoistapron: HoistRoom.apronActions,
     hoistledger: {...HoistRoom.ledgerActions,"br-entry":BreathRoom.enter},
@@ -304,7 +304,8 @@ const Annex = (() => {
 
     blindrecessleft: BlindRoom.actions,
     blindrecessright: BlindRoom.actions,
-    officegallery: OfficeGallery.actions,
+    officegallery: {...OfficeGallery.actions,...PressureArchive.leads.officegallery},
+    impressionarchive: PressureArchive.actions,
     weightjunction: WeightRoom.hubActions,
     weightbell: {...WeightRoom.bellActions,...PumpRoom.bellActions},
     weightledger: {...WeightRoom.ledgerActions,...PumpRoom.ledgerActions},
@@ -637,6 +638,7 @@ const Annex = (() => {
     blindrecessleft: BlindRoom.scene,
     blindrecessright: BlindRoom.scene,
     officegallery: OfficeGallery.scene,
+    impressionarchive: PressureArchive.scene,
     weightjunction: WeightRoom.scene,
     weightbell: WeightRoom.scene,
     weightledger: WeightRoom.scene,
@@ -808,7 +810,7 @@ const Annex = (() => {
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
-    if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
+    if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName());
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
@@ -849,6 +851,7 @@ const Annex = (() => {
           if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
+          if (exit === "impressionarchive" || room === "impressionarchive") return PressureArchive.hereLink(room,exit);
           if (exit === "officegallery") return OfficeGallery.available();
           if (ChimeRoom.owns(room) || ChimeRoom.owns(exit)) return ChimeRoom.linked(room,exit);
           if (ReliefWing.owns(room) || ReliefWing.owns(exit)) return ReliefWing.linked(room,exit);

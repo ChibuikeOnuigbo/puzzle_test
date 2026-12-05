@@ -22,6 +22,7 @@ async function visitOfficeGallery(page, hit, shot = async () => {}) {
   await hit(page,"gallery-roller");
   await page.locator('[data-gallery-filed="true"]').waitFor();
   await shot(page,"walk-office-attendance");
-  await hit(page,"gallery-back");await room("handoff");
+  if(await page.evaluate(()=>PressureArchive.available())) await require("./pressure-archive").visitPressureArchive(page,hit,shot);
+  else {await hit(page,"gallery-back");await room("handoff");}
 }
 module.exports = { visitOfficeGallery };

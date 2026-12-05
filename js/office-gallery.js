@@ -106,6 +106,8 @@ const OfficeGallery = (() => {
         ${!(s.parts&2)?'<path d="M1150 580l20-11 12 4-9 17Z" fill="#b58967" stroke="#372a2b" stroke-width="3"/>':""}
         ${s.tool ? '<path d="M1080 555h67v39h-67Z" fill="#716058" stroke="#b59571" stroke-width="4"/>' : ""}
         </g>
+        ${PressureArchive.entryArt()}
+        ${PressureArchive.pageArt("letter")}
         ${s.position===2? `<g id="v_gallery-roller" data-gallery-filed="${s.filed}"><path d="M805 211h230v218H805Z" fill="#40353a" stroke="#231c24" stroke-width="6"/>
         <path d="M830 252h178v43H830Z" fill="#554638" stroke="#957353" stroke-width="6"/><path d="M849 262h140v24H849Z" fill="#aa8567"/>
         <path d="M852 269h131m-131 5h131m-131 5h131" stroke="#665045" stroke-width="2" opacity=".65"/>
@@ -116,6 +118,8 @@ const OfficeGallery = (() => {
       </g>
       <g id="layer-front"></g><g id="hotspots">
         ${hs("gallery-back",64,236,117,183,returnLabel(s),"v_gallery-back")}
+        ${PressureArchive.entrySpot(hs)}
+        ${PressureArchive.pageSpot("letter",hs)}
         ${s.held? hs("gallery-cover",8,496,226,164,"Duck completely behind cover","v_gallery-cover") : ""}
         ${!s.filed && !s.held && s.position < 2 ? hs("gallery-visor",1030,530,207,131,"Inspect the loose lamp parts","v_gallery-visor") : ""}
         ${canCross(s)? xs.map((x,i)=>hs("gallery-lane-"+i,x-91,592,182,75,"Cross "+positions[i].toLowerCase()+" · "+(lit(i)?"in the beam":"shadow"),"v_gallery-lane-"+i)).join(""):""}

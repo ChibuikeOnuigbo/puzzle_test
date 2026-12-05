@@ -146,6 +146,7 @@ const State = (() => {
     if (["lanterncut","waitingroom","tramsteps"].includes(st.room)) return "Beyond the Last Lamp";
     if (st.room === "streetindex" && !st.flags["street-index-filed"]) return "The Street Index";
     if (st.room === "officegallery" && !st.flags["office-gallery"]?.filed) return "The Watch Gallery";
+    if (st.room === "impressionarchive") return "The Impression Archive";
     if (st.room === "handoff" && !st.flags["handoff-filed"]) return "The Transfer Landing";
     if (st.room === "nightroster" && !st.flags["roster-filed"]) return "The Night Roster";
     if (st.flags.returnDelivery) return st.flags.windowCustodyTaken ? "The Window Archive" : "The Second Delivery";

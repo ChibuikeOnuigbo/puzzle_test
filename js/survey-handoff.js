@@ -104,10 +104,12 @@ const SurveyHandoff = (() => {
           <path d="M${[0,1087,1064,1031][faults()]} 332q15-6 38 0" stroke="#94735d" stroke-width="3"/></g>`:""}
         ${StreetIndex.landingArt()}
         ${OfficeGallery.entryArt()}
+        ${PressureArchive.pageArt("statements")}
         ${HoistRoom.homeArt()}
       </g><g id="layer-front"></g><g id="hotspots">
         ${StreetIndex.landingSpots(hs)}
         ${OfficeGallery.entry(hs)}
+        ${PressureArchive.pageSpot("statements",hs)}
         ${HoistRoom.homeSpot(hs)}
         ${hs("handoff-back",135,252,182,238,"Return to the Night Roster","v_handoff-back")}
         ${done()?hs("handoff-down",945,252,183,241,"Take the unlocked stair to the basement","v_handoff-down"):""}

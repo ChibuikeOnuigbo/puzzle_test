@@ -340,6 +340,7 @@ const Game = (() => {
         ${DemoRecords.journal()}
         ${Counterfoil.journal()}
         ${OfficeGallery.journal()}
+        ${PressureArchive.journal()}
         ${WeightRoom.journal()}
         ${PumpRoom.journal()}
         ${CorkRoom.journal()}
