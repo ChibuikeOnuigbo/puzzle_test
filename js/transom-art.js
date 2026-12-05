@@ -40,6 +40,7 @@ const TransomArt=(()=>{
       }
       const rack='<path d="M488 502h330l25 24H470Z" fill="#4e392c"/>';
       const fixture=plate(524,198,264,181)+'<path d="M548 340v-113h217v113Z" fill="'+(first?'#414b46':'#594940')+'"/>'+
+        (first&&typeof WindowFinish!=="undefined"?'<g opacity=".42">'+WindowFinish.pane("transom-witness",549,229,215,109)+'</g>':"")+
         position.map((_,i)=>'<path d="M'+(567+i*79)+' 238v87" stroke="#29282a" stroke-width="20"/>'+notch(567+i*79,325,i,12)).join("")+
         '<path data-transom-trace="'+idx+'" d="M'+(567+idx*79)+' 234v73" stroke="'+(first?'#ecd39e':'#a38360')+'" stroke-width="'+(first?8:16)+'"/>'+
         '<path d="M548 245l109-18m-109 39 160-39" stroke="#c9bd9b" opacity=".2" stroke-width="3"/>';

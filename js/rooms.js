@@ -1929,10 +1929,16 @@ const Rooms = (() => {
         </g>`).join("")}
       </g>` : ""}
       <!-- dark windows -->
-      <g id="v_win1"><rect x="270" y="210" width="120" height="150" fill="#0d1015" stroke="#171310" stroke-width="7"/><line x1="330" y1="210" x2="330" y2="360" stroke="#171310" stroke-width="5"/><line x1="270" y1="285" x2="390" y2="285" stroke="#171310" stroke-width="5"/></g>
+      <g id="v_win1"><rect x="270" y="210" width="120" height="150" fill="#0d1015" stroke="#171310" stroke-width="7"/>
+        ${WindowFinish.pane("porch-west",274,214,112,142)}
+        ${WindowFinish.frame("porch-west",270,210,120,150,{cold:true,rim:6})}
+        <path d="M264 357h132l-4 8H267Z" fill="#514741" stroke="#291f1b" stroke-width="1.5"/><line x1="330" y1="210" x2="330" y2="360" stroke="#171310" stroke-width="5"/><line x1="270" y1="285" x2="390" y2="285" stroke="#171310" stroke-width="5"/></g>
       <g id="v_win2"><rect x="900" y="210" width="120" height="150" fill="#0b0e13" stroke="#171310" stroke-width="7"/>
+        ${WindowFinish.pane("porch-east",904,214,112,142)}
+        ${WindowFinish.frame("porch-east",900,210,120,150,{cold:true,rim:6})}
+        <path d="M894 357h132l-4 8H897Z" fill="#514741" stroke="#291f1b" stroke-width="1.5"/>
         <!-- a dim, softly-blurred hint of a lit room inside (lower-right pane) -->
-        <g ${reducedMotion ? "" : 'filter="url(#fxblur4)"'}>
+        <g data-porch-window-glow="" ${reducedMotion ? "" : 'filter="url(#fxblur4)"'}>
           <rect x="964" y="292" width="52" height="62" fill="#caa05a" opacity="0.16"/>
           <rect x="970" y="330" width="20" height="24" fill="#3a2f22" opacity="0.5"/>
           <circle cx="1002" cy="308" r="5" fill="#f0d18a" opacity="0.22"/>

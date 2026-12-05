@@ -34,3 +34,12 @@ Aperture checks on desktop and phone:
 `node scripts/qa/window-apertures.js`. Checks scope to the
 central room windows and conservatory, not every illustrated or 3D
 window in later optional modules.
+
+## Exterior windows and the Transom inspection
+
+The two Porch frames now have shallow exterior sills and fine weathering.
+The right-hand window's warm, lower-pane light still sits on top of the
+glass treatment, and both windows remain inspect-only. In the optional
+Transom rooms, only the real witness pane receives a faint glass layer.
+The painted screen stays matte. The witness and decoy traces both draw
+above the base and remain the same contrast, positions and puzzle data.

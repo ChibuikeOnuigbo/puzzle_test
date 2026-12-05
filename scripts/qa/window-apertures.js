@@ -8,11 +8,20 @@ const a=require("node:assert/strict"),{chromium}=require("playwright-core");
    await p.goto(process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000");
    const button=p.locator("#btn-new");if(mobile)await button.tap();else await button.click();
    for(const [room,id,sel] of [["diningroom","dining-dawn","#v_dwin"],["landing","landing-daylight","#v_lwin"],
-    ["attic","attic-round","#v_awin"],["conservatory","conservatory-roof","#v_conroof"]]){
+    ["attic","attic-round","#v_awin"],["conservatory","conservatory-roof","#v_conroof"],["porch","porch-west","#v_win1"],["porch","porch-east","#v_win2"],["transomglass","transom-witness","#v-transom-profile"],["transomdrapes","transom-witness","#v-transom-shade"]]){
      for(const tier of ["high","medium","low"]){
       await p.evaluate(({room,tier})=>{Settings.set("quality",tier);Settings.set("fog",false);State.setRoom(room);Rooms.render();Dialogue.clear();},{room,tier});
       const part=p.locator(sel),layer=part.locator('[data-pane-finish="'+id+'"]');
-      a.equal(await layer.count(),tier==="low"?0:1);
+      a.equal(await layer.count(),tier==="low"||room==="transomdrapes"?0:1);
+      if(id==="porch-east"){
+        a.equal(await p.locator('#hotspots [data-hs="win"]').getAttribute("data-target"),"v_win2");
+        a.equal(await part.locator("[data-porch-window-glow]").count(),1);
+        if(tier!=="low")a.equal(await part.locator('[data-pane-finish] ~ [data-porch-window-glow]').count(),1);
+      }
+      if(room==="transomglass"||room==="transomdrapes"){
+        a.equal(await part.locator("[data-transom-trace]").count(),1);
+        if(room==="transomglass"&&tier!=="low")a.equal(await layer.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('[data-transom-trace]'))&4)),true);
+      }
       if(room==="attic"){
         a.equal(await p.locator('#hotspots [data-hs="awin"]').getAttribute("data-target"),"v_awin");
         if(tier!=="low")a.equal(await layer.evaluate(e=>e.parentElement.getAttribute("clip-path")),"url(#attic-finish-round)");
