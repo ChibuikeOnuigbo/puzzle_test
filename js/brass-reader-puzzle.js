@@ -40,7 +40,7 @@ const BrassReaderPuzzle=(()=>{
   }
   if(which==="lug"){
    if(hs)return hs("brass-lug",1005,205,65,56,"Lift the stepped lug from its bracket","v_brass-lug");
-   return '<g id="v_brass-lug" transform="translate(-70 -329)"><path d="M1078 544h62v28h-62Z" fill="#454347" stroke="#2a282b" stroke-width="2"/><path d="M1087 560v-6h14v-5h12v-5h14v16Z" fill="#a6a799" stroke="#57574f" stroke-width="1.2"/><path d="M1088 570h44" fill="none" stroke="#76706a" stroke-width="1.35"/></g>';
+   return '<g id="v_brass-lug" transform="translate(-70 -329)"><path d="M1079 539h59v34h-59Z" fill="#36362e" stroke="#201f19" stroke-width="2"/><path d="M1084 544h49v23h-49Zm-4 25h58l-3 4h-53Z" fill="#514a3a" stroke="#302b20"/><circle cx="1083" cy="543" r="2" fill="#887859"/><circle cx="1134" cy="543" r="2" fill="#887859"/><path d="M1088 561v-6h14v-5h12v-5h14v16Z" fill="#7f7055" stroke="#27271d" stroke-width="1.25"/><path d="M1087 559v-6h14v-5h12v-5h14v16Z" fill="#a49676" stroke="#544a39" stroke-width="1.2"/><path d="M1089 557h35" fill="none" stroke="#c1b18b" stroke-width="1.15"/></g>';
   }
   return "";
  }

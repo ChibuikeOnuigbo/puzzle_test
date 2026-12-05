@@ -2461,22 +2461,9 @@ const Rooms = (() => {
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
       ${hallStairArt()}
-      <!-- basement entrance: a hatch lying flat in the floor, lowered so it sits clear of the staircase -->
-      <g id="v_udoor">
-        <ellipse cx="949" cy="662" rx="126" ry="15" fill="#0d0a08" opacity="0.4"/>
-        <polygon points="874,584 1024,584 1062,654 836,654" fill="url(#woodg)"/>
-        <polygon points="874,584 1024,584 1062,654 836,654" fill="#0b0806" opacity="0.25"/>
-        <path d="M912,584 L890,654 M950,584 L948,654 M988,584 L1006,654" stroke="#191309" stroke-width="2.5" opacity="0.8"/>
-        <polygon points="874,584 1024,584 1062,654 836,654" fill="none" stroke="#191309" stroke-width="5"/>
-        <polygon points="836,654 1062,654 1062,665 836,665" fill="#171008"/>
-        <rect x="896" y="579" width="26" height="8" rx="2" fill="#3a3e42"/>
-        <rect x="978" y="579" width="26" height="8" rx="2" fill="#3a3e42"/>
-        <circle cx="949" cy="632" r="11" fill="none" stroke="#565b60" stroke-width="5"/>
-        <rect x="941" y="618" width="16" height="7" rx="3" fill="#3a3e42"/>
-        ${act2
-          ? `<rect x="914" y="598" width="26" height="16" rx="3" fill="#0d0a07" stroke="#8a7148" stroke-width="2.5"><animate attributeName="stroke-opacity" values="1;0.4;1" dur="3s" repeatCount="indefinite"/></rect><circle cx="927" cy="606" r="3" fill="#191309"/>`
-          : `<rect x="914" y="598" width="26" height="16" rx="3" fill="#12100c"/>`}
-      </g>
+      <!-- Recessed flush to the Hallway floor; lock and pull share the cover plane. -->
+      ${FloorHatchArt.draw({id:"udoor",x:833,y:583,w:232,h:82,kind:"lid",trim:"wood",
+        lock:act2?(flag("basementUnlocked")?"#91856a":"#b68a59"):"#28221a"})}
       ${capture ? "" : DispatchCage.hallwayArt()}
       ${capture?"":BrassReaderPuzzle.prop("shoe")}
       <!-- coat rack -->
@@ -3025,7 +3012,7 @@ const Rooms = (() => {
             values="${encounter === "pursuit" ? "180 0;0 0" : "14 0;0 0"}" dur=".8s" fill="freeze"/>`}
         </g>` : ""}
       ` : ""}
-      ${RoomArt.bed("bed", { x: 125, y: 498, scale: 1.08, wood: "#654b3a",
+      ${RoomArt.bed("bed", { x: 329, y: 498, scale: 1.12, drift: -39, wood: "#654b3a",
         linen: "#b9ae9e", blanket: "#666271", throwColor: "#805c59" })}
       ${Investigation.trapped() ? '<path d="M201 586l38 10m-16-6 7 4" stroke="#a35648" stroke-width="3" opacity=".9"/>' : ""}
       <!-- Brass survey weights rest on the floor. -->
@@ -3812,7 +3799,7 @@ const Rooms = (() => {
           </g>` : ""}
         </g>`}
         ${front ? PaintedWitness.partArt() : ""}
-        ${RoomArt.bed("bed", { x: front ? 353 : 925, y: 473, scale: front ? 1.04 : 1.085, width: front ? 1 : 1.26, mirror: !front, wood: oak,
+        ${RoomArt.bed("bed", { x: front ? 577 : 714, y: 482, scale: front ? 1.04 : 1.085, width: front ? 1.12 : 1.26, drift: front ? -14 : 19, wood: oak,
           linen: front ? "#c5b597" : "#b6b4a8", blanket: front ? "#727656" : "#4d6461", throwColor: front ? "#80534c" : "#86734d" })}
       </g>
       <g id="layer-front"><path d="M0 0h24v720H0Zm1256 0h24v720h-24Z" fill="#191517" opacity=".6"/></g>

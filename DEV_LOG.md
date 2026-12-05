@@ -21,6 +21,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Put the Wire Stair in the floor
+
+- Replaced the narrow Wire Stair door and detached sign with its own floor bay,
+  recessed treads, rails, and a plate mounted to the sill.
+- Applied the same floor-plane construction to the Transfer and Sluice stairs,
+  porch return grate, and Hallway cellar lid. Preserved all route gates.
+- Reprojected the Front, West, and Spare bedroom beds toward the camera while
+  keeping the existing furniture interactions and Spare room hiding area.
+- Next gameplay improvement: visible Collector retrieval and physical cover;
+  separately continue checking room objects against their floor/wall planes.
+
 ## 2026-12-05: Rebuild the basement security bay
 
 - Replaced flat monitor boxes with depth-built CRTs, four channel previews,

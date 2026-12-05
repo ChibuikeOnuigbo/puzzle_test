@@ -76,6 +76,19 @@ async function check(browser,{width,height,quality,touch=false},before=false){
     });
     assert.deepEqual(collision,{pairs:[],unclickable:[]});
     for(const key of ["projectionentry","hd-enter","sluice-inlet","handoff-lift-return","mdoor","goup","mon2","mon5","keypad"])assert.equal(await hit(key).count(),1,key);
+    const fitting = await page.evaluate(() => {
+      const ids = ["hd-entry","sluice-inlet","handoff-lift-return"];
+      return ids.map(id => {
+        const hatch = document.getElementById("v_"+id);
+        const base = hatch.querySelector("[data-hatch-sill]").getBBox();
+        const plate = hatch.querySelector("[data-hatch-mounted=label]").getBBox();
+        return {id, kind:hatch.dataset.floorHatch,
+          mounted:plate.x>=base.x && plate.x+plate.width<=base.x+base.width
+            && plate.y>=base.y && plate.y+plate.height<=base.y+base.height};
+      });
+    });
+    assert.deepEqual(fitting, ["hd-entry","sluice-inlet","handoff-lift-return"].map(id=>({id,kind:"stair",mounted:true})));
+    assert.equal(await page.locator("#v_hd-entry[data-fitted-threshold]").count(),0);
     await go("projectionentry","projection");
     await go("basement","basement");
     await go("hd-enter","hdentry");
@@ -88,6 +101,7 @@ async function check(browser,{width,height,quality,touch=false},before=false){
     await use(page.locator("#btn-continue"));
     await room("basement");
     await go("goup","hallway");
+    assert.equal(await page.locator("#v_udoor[data-floor-hatch=lid] [data-hatch-mounted=lock]").count(),1);
     await go("udoor","basement");
     await page.evaluate(()=>{State.setFlag("keypadSolved");State.setFlag("finalOpen");Rooms.render();});
     await go("mdoor","memory");

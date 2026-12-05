@@ -137,26 +137,7 @@ const BasementArt = (() => {
     return `<defs><clipPath id="security-skin-${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#security-skin-${id})">${image(file,x,y,w,h,opacity)}</g>`;
   }
 
-  function opening({id,x,y,w,h,label,right=false}){
-    const top=x+w*.23, topW=w*.54, end=y+h;
-    const topD=`M${top} ${y}h${topW}L${x+w} ${end}H${x}Z`;
-    const inD=`M${top+5} ${y+5}h${topW-10}L${x+w-12} ${end-6}H${x+12}Z`;
-    let steps="";
-    for(let n=0;n<6;n++){
-      const t=n/6,s=(n+1)/6, cy=y+18+(h-25)*s*s, prior=y+18+(h-25)*t*t;
-      const xl=top+5+(x-top+9)*(cy-y)/h, xr=x+w-(xl-x);
-      steps+=`<path d="M${xl} ${cy}l5 ${prior-cy}H${xr-5}l5 ${cy-prior}Z" fill="${["#0e1410","#191d17","#252720","#302f26","#3d372c","#484032"][n]}"/><path d="M${xl} ${cy}H${xr}" stroke="#a59772" stroke-width="${1+n*.19}" opacity=".56"/>`;
-    }
-    return `<g id="v_${id}"><path d="${topD}" fill="#5e594a" stroke="#1b1d18" stroke-width="5"/>
-      <path d="${inD}" fill="url(#security-stairs)" stroke="#151814" stroke-width="2"/>
-      <path d="M${top+7} ${y+8}h${topW-14}l10 10H${top-3}Z" fill="#090e0c"/>
-      ${steps}<path d="M${x+4} ${end-1}h${w-8}" stroke="#746b56" stroke-width="3"/>
-      <path d="M${top} ${y}v-19m0-2 ${x-top+6} ${h-16}v${36}m${w-12} 0v-36L${top+topW} ${y-21}v21" fill="none" stroke="#242823" stroke-width="5"/>
-      <path d="M${top} ${y-21} ${x+6} ${end-36}M${top+topW} ${y-21} ${x+w-6} ${end-36}" fill="none" stroke="#776d53" stroke-width="1.9"/>
-      ${bolts([[x+11,end-4],[x+w-11,end-4],[top+9,y+2],[top+topW-8,y+2]],1.5)}
-      ${RoomArt.doorCaption(label,right?x+w-55:x+w/2,right?end-4:end+16,{width:right?68:94})}
-    </g>`;
-  }
+  const opening = box => FloorHatchArt.draw({...box,rail:true});
 
   return {defs,wall,boiler,breaker,bench,crt,floorMonitor,texture,opening};
 })();

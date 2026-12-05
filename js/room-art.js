@@ -172,12 +172,14 @@ const RoomArt = (() => {
       `<stop offset="${at}" stop-color="${shade(color, value)}"/>`).join("")}</linearGradient>`;
   }
 
-  function bed(id, { x, y, scale = 1, width = 1, wood = "#6d4d36", linen = "#b6a889", blanket = "#696b50", throwColor = "#795248", mirror = false } = {}) {
-    // The headboard sits against the wall. All feet use the same floor projection.
+  function bed(id, { x, y, scale = 1, width = 1, wood = "#6d4d36", linen = "#b6a889", blanket = "#696b50", throwColor = "#795248", drift = 0 } = {}) {
+    // Keep the headboard parallel to the back wall. The mattress widens toward
+    // the camera; lateral drift follows each room's floorboards.
     const p = (u, v, z) => {
-      const across = (u - 105) * width * (0.82 + v / 1400);
-      return [+(x + (mirror ? -1 : 1) * (104 + across + v * 0.54) * scale).toFixed(1),
-        +(y + (v * .44 + u * .075 - z) * scale).toFixed(1)];
+      const depth = v / 296;
+      const across = (u - 105) * width * (.87 + depth * .24);
+      return [+(x + (across + depth * drift) * scale).toFixed(1),
+        +(y + (v * .44 - z) * scale).toFixed(1)];
     };
     const points = coords => coords.map(c => p(...c).join(",")).join(" ");
     const mid = (a,b) => a.map((v,i)=>(v+b[i])/2);

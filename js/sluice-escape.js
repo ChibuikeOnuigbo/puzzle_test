@@ -27,14 +27,14 @@ const SluiceEscape = (() => {
   // Draw only the props of this side chapter. No changes to existing windows, light loops, or crop recordings.
   function basementArt() {
     if (!available()) return "";
-    return `${BasementArt.opening({id:"sluice-inlet",x:681,y:581,w:240,h:71,label:"SLUICE",right:true})}
+    return `${BasementArt.opening({id:"sluice-inlet",x:681,y:581,w:240,h:71,label:"SLUICE"})}
       ${flag("coil") || done() ? "" : '<g id="v_sluice-coil" transform="translate(948 509)"><path d="M-29 49H36l8 7h-78Z" fill="#513a26"/><circle cx="1" cy="23" r="20" stroke="#8d623d" stroke-width="5" fill="#332d23"/><circle cx="1" cy="23" r="13" stroke="#b48c57" stroke-width="3" fill="none"/><path d="M1 44v7h14" stroke="#a67b48" fill="none" stroke-width="3"/></g>'}`;
   }
   const basementHotspots = hs => !available() ? "" :
     hs("sluice-inlet",679,563,247,95,"Climb into the street sluice","v_sluice-inlet") +
     (!flag("coil") && !done() ? hs("sluice-coil",925,515,70,47,"Take the ringing coil","v_sluice-coil") : "");
   function porchArt() {
-    return available() && done() ? '<g id="v_sluice-porch"><path d="M223 610h111l38 27H188Z" fill="#313936" stroke="#807964" stroke-width="3"/><path d="M230 613l-22 21m45-21-13 21m39-21-3 21m30-21 9 21m17-21 20 21" stroke="#766e5a" stroke-width="2"/></g>' : "";
+    return available() && done() ? FloorHatchArt.draw({id:"sluice-porch",x:188,y:609,w:185,h:29,kind:"grate"}) : "";
   }
   const porchHotspot = hs => available() && done() ? hs("sluice-porch",189,606,185,62,"Take the drain back to the basement","v_sluice-porch") : "";
   function enter(from) {
