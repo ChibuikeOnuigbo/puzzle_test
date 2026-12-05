@@ -10,8 +10,29 @@ window.matchMedia = window.matchMedia || (q => ({ matches:false, media:q, addEve
 window.HTMLCanvasElement.prototype.getContext = () => null;
 // time-scaled clock: run every delay 20x faster so the flood timeline is testable
 (function(){
-  var o = window.setTimeout.bind(window);
-  window.setTimeout = function(fn, d){ return o(fn, (d||0)/20); };
+  var o = window.setTimeout.bind(window), c = window.clearTimeout.bind(window);
+  var active = false, current = 0, serial = 0, tasks = new Map();
+  window.setTimeout = function(fn, d, ...args){
+    if (!active) return o(fn, (d||0)/20, ...args);
+    var id = --serial;
+    tasks.set(id, {id, at: current+(Number(d)||0), fn, args});
+    return id;
+  };
+  window.clearTimeout = function(id){ if(id<0)tasks.delete(id);else c(id); };
+  window.__qaTimeline = {
+    begin(){active=true;current=0;tasks.clear();},
+    at(t){
+      var count=0;
+      for (;;) {
+        var a=Array.from(tasks.values()).filter(x=>x.at<=t).sort((a,b)=>a.at-b.at||b.id-a.id)[0];
+        if (!a) break;
+        if (++count>10000) throw Error("Fixture timer did not settle");
+        tasks.delete(a.id);current=a.at;a.fn(...a.args);
+      }
+      current=t;
+    },
+    end(){active=false;tasks.clear();}
+  };
 })();
 </script>`;
 const files = Array.from(html.matchAll(/<script src="((?:js|src\/engine)\/[^"]+)"><\/script>/g), match => match[1]);
@@ -81,68 +102,51 @@ const w = dom.window, wait = ms => new Promise(r=>setTimeout(r,ms)), ev = c => w
   ev("State.setRoom('study'); Rooms.render()"); await wait(60);
   check("study: no edge door visual, hotspot remains", ev("document.querySelectorAll('#v_sback').length===0 && !!document.querySelector('.hotspot[data-hs=sback]')"));
 
-  // --- kitchen tap flood timeline (scaled 20x): slow drips, slow-then-fast
+  // --- kitchen tap flood timeline (advance fixture time deterministically): slow drips, slow-then-fast
   // spread, draining sink with a hold-then-sink delay, silent evaporation ---
   ev("State.setRoom('kitchen'); State.setFlag('tapOn',false); Rooms.render()");
-  ev("RoomActions.kitchen.tap()"); await wait(40);
+  ev("window.__qaTimeline.begin(); RoomActions.kitchen.tap(); window.__qaTimeline.at(800)");
   check("tap on: full stream", ev("document.querySelector('#v_tap').innerHTML.includes('dasharray')"));
-  await wait(1350); // ~26s scaled -> tapOverflow (slow drips)
+  ev("window.__qaTimeline.at(26100)");
   check("26s: sink overflows", ev("State.flag('tapOverflow')===true"));
   check("overflow: slow falling drops rendered", ev("document.querySelectorAll('#v_tap animate[attributeName=cy]').length>=3"));
   check("overflow: drips ease in as they fall", ev("document.querySelector('#v_tap').innerHTML.includes('keySplines')"));
-  await wait(1300); // ~52s -> house off, spread starts SLOW
+  ev("window.__qaTimeline.at(52100)");
   check("52s: house turned tap off", ev("State.flag('tapHouseOff')===true && State.flag('tapOn')===false"));
   check("52s: floor water slow first", ev("State.flag('wetFloor')===true && State.flag('tapFloodFast')===false"));
   ev("Rooms.render()");
   check("52s: no tap stream after off", ev("document.querySelector('#v_tap').innerHTML.includes('dasharray')") === false);
   check("52s: slow ripple on floor", ev("document.querySelectorAll('#v_puddle ellipse').length===1"));
-  await wait(500); // ~62s -> spread turns FAST
+  ev("window.__qaTimeline.at(62100)");
   check("62s: spread turns fast", ev("State.flag('tapFloodFast')===true"));
   ev("Rooms.render()");
   check("62s: fast ripples on floor", ev("document.querySelectorAll('#v_puddle ellipse').length>=2"));
-  await wait(500); // ~72s -> settle
+  ev("window.__qaTimeline.at(72100)");
   check("72s: spread settles", ev("State.flag('tapFloodFast')===false"));
-  // ~34s -> sink starts draining (holds, then sinks). The draining window is
-  // narrow, and render overhead makes fixed waits flaky, so poll for it.
-  let drainingSaw = false;
-  for (let i = 0; i < 30 && !drainingSaw; i++) {
-    await wait(20);
-    drainingSaw = ev("State.flag('tapDrained')===true && State.flag('tapOverflow')===true");
-  }
-  check("84s: sink draining, drips still falling", drainingSaw);
+  ev("window.__qaTimeline.at(84100)");
+  check("84s: sink draining, drips still falling", ev("State.flag('tapDrained')===true && State.flag('tapOverflow')===true"));
   ev("Rooms.render()");
   check("84s: final drips rendered while draining", ev("document.querySelectorAll('#v_tap animate[attributeName=cy]').length>=2"));
   check("84s: basin holds then sinks", ev("document.querySelector('#v_tap').innerHTML.includes('0;0.35;1')"));
-  let drainDone = false; // ~90s -> drips stop, floor keeps water
-  for (let i = 0; i < 30 && !drainDone; i++) {
-    await wait(20);
-    drainDone = ev("State.flag('tapOverflow')===false");
-  }
-  check("90s: drips stopped", drainDone);
+  ev("window.__qaTimeline.at(90100)");
+  check("90s: drips stopped", ev("State.flag('tapOverflow')===false"));
   ev("Rooms.render()");
   check("90s: drips gone, water stays", ev("document.querySelectorAll('#v_tap animate[attributeName=cy]').length===0 && State.flag('wetFloor')===true"));
-  let evapSaw = false; // ~150s -> evaporate
-  for (let i = 0; i < 150 && !evapSaw; i++) {
-    await wait(20);
-    evapSaw = ev("State.flag('wetFloor')===false && State.flag('tapMoist')===true");
-  }
-  check("150s: evaporated, moisture left", evapSaw);
+  ev("window.__qaTimeline.at(150100)");
+  check("150s: evaporated, moisture left", ev("State.flag('wetFloor')===false && State.flag('tapMoist')===true"));
   ev("Rooms.render()");
   check("moisture patch rendered", q("#v_moist"));
-  let goneSaw = false; // ~165s -> moisture gone
-  for (let i = 0; i < 90 && !goneSaw; i++) {
-    await wait(20);
-    goneSaw = ev("State.flag('tapMoist')===false");
-  }
-  check("165s: moisture gone", goneSaw);
+  ev("window.__qaTimeline.at(165100)");
+  check("165s: moisture gone", ev("State.flag('tapMoist')===false"));
   ev("Rooms.render()");
   check("no moisture after", ev("document.querySelectorAll('#v_moist').length===0"));
 
   // --- stove auto-off ---
-  ev("State.setFlag('stoveOn',false); RoomActions.kitchen.stove()"); await wait(40);
+  ev("State.setFlag('stoveOn',false); RoomActions.kitchen.stove()");
   check("stove on", ev("State.flag('stoveOn')===true"));
-  await wait(2020); // ~40s
+  ev("window.__qaTimeline.at(205200)");
   check("40s: house put stove out", ev("State.flag('stoveOn')===false && State.flag('stoveHouseOff')===true"));
+  ev("window.__qaTimeline.end()");
 
   // Old saves can still carry the retired cleanup flags.
   ev("State.setFlag('diningTidied',true); State.setFlag('diningCatchup',true); Rooms.goto('diningroom', null)"); await wait(40);
