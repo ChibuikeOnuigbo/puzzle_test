@@ -9,10 +9,10 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Waiting Signal public route](docs/benchmarks/guided-waiting-public.json): 591.939 s active, 592.423 s wall, 3.676 s in the scripted street branch. Public REMEMBER, 21/21 cases, three closing checks, 231 source-matched responses and no browser errors. Pinned runtime 19c41c1. [Earlier Offset Print public route](docs/benchmarks/guided-offset-public.json). Not first-play timing. |
+| Exact guided main-route benchmark | [Ash Return public route](docs/benchmarks/guided-ash-return-public.json): 970.965 s active, 974.229 s wall, including both Ash visits and Waiting Signal. Public REMEMBER, 21/21 cases, three closing checks, 240 source-matched responses and no browser errors. Pinned runtime 8c117fe. [Earlier Waiting Signal run](docs/benchmarks/guided-waiting-public.json). Not first-play timing. |
 | Exact guided sealed alternate | [Offset Print sealed route](docs/benchmarks/guided-offset-sealed.json): 590.776 s active, 591.503 s wall, 2.773 s in the scripted Offset Print chapter. Sealed REMEMBER, 21/21 cases, five closing checks, 229 source-matched responses, the public number remains masked, and no browser errors. Pinned to 52ad242, before Waiting Signal. Not first-play timing. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
-| Consecutive qualified automated duration passes | **0 of 3**. Known-answer public and sealed replays are recorded separately. They exclude Ash Annex, Street Index, Beyond the Last Lamp, setup and capture. ERASE and other alternates need their own current receipts. |
+| Consecutive qualified automated duration passes | **0 of 3**. Known-answer routes are not first-play evidence. The optional Ash variant and prior sealed route are recorded separately. ERASE and other alternates need their own current receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
 
 Playtime bounds: count active exploration, puzzle attempts and reading,
@@ -35,6 +35,15 @@ increase the number.
   evidence-safe capture, existing foil and ordinary shortcut preserved.
 - Hold Shift or the touch run control. Exact source paths are tested on
   browser mouse/keys and touch; estimated duration is not first-play time.
+
+- Exact browser replay: [raw receipt](docs/benchmarks/guided-ash-return-public.json)
+  includes both WebGL Ash visits, Waiting Signal, the public ending and
+  both closing receipts. It timed 67.299 s within the combined
+  Ash chapter on a known route, not an individual first-play estimate.
+  The current qualification remains 0/3; human first-play timing is unmeasured.
+- Post-PR desktop and native touch checked both bends using opposite
+  controls and migrated the prior same-origin save without changing the
+  original foil or tag, including cancel and both shortcut directions.
 
 ## 2026-12-05: The Waiting Signal
 

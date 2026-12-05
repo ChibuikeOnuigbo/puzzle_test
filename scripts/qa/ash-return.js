@@ -97,7 +97,12 @@ async function play(browser,mobile,side,embedded=false){
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",
    args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
  try{
-   await play(b,false,-1,true);
-   await play(b,true,1);
+   if(process.argv.includes("--cross")){
+     await play(b,false,1);
+     await play(b,true,-1);
+   }else{
+     await play(b,false,-1,true);
+     await play(b,true,1);
+   }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
