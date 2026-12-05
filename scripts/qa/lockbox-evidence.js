@@ -20,7 +20,14 @@ async function solve(browser, mode) {
     if (await keypad.locator(".stock-type:not([open])").count()) await keypad.locator(".stock-type summary").click();
     await use(keypad.getByRole("button", { name: "Clear digits" }));
     for (const digit of code) await use(keypad.getByRole("button", { name: digit, exact: true }));
-    await use(keypad.getByRole("button", { name: "Submit code" }));
+    const submit = keypad.getByRole("button", { name: "Submit code" });
+    const closeButton = page.locator(".popup-panel").filter({ has: keypad }).getByRole("button", { name: "Close", exact: true });
+    for (const control of [submit, closeButton]) {
+      assert.equal(await control.locator('svg[aria-hidden="true"] path').count(),1);
+      assert.equal((await control.textContent()).trim(),""); // icons must not depend on a font glyph
+    }
+    if(touch) assert.ok((await closeButton.boundingBox()).width>=44);
+    await use(submit);
     return keypad.getByRole("status");
   }
   try {

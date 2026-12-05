@@ -64,12 +64,11 @@ const Puzzles = (() => {
         ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="kbtn" data-k="${n}">${n}</button>`).join("")}
         <button type="button" class="kbtn" data-k="C" aria-label="Clear digits">C</button>
         <button type="button" class="kbtn" data-k="0">0</button>
-        <button type="button" class="kbtn" data-k="OK" aria-label="Submit code">✓</button>
+        <button type="button" class="kbtn kbtn-accept" data-k="OK" aria-label="Submit code"><svg class="ui-control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
       </div>${enteredStatus}`;
     if (accessory) {
       el.classList.add("with-backplate");
       el.querySelector(".puzzle-prompt").after(accessory);
-      el.querySelector('[data-k="OK"]').textContent = "OK";
     }
     const display = el.querySelector("#kd");
     const status = el.querySelector("[role=status]");

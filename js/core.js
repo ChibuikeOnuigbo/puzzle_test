@@ -478,7 +478,9 @@ const Popups = (() => {
       if (opts.closable !== false) {
         const x = document.createElement("button");
         x.type = "button";
-        x.className = "popup-close"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
+        x.className = "popup-close";
+        x.setAttribute("aria-label", "Close");
+        x.innerHTML = '<svg class="ui-control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>';
         x.addEventListener("click", () => close(handle));
         head.appendChild(x);
       }

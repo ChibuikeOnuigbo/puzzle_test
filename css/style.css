@@ -278,8 +278,10 @@ body.reduced .popup-overlay,body.reduced .popup-panel{animation:none}
 .popup-head h2{font-size:calc(18px * var(--tx));font-weight:normal;letter-spacing:2px;color:var(--amber)}
 .popup-close{
   width:34px;height:34px;border:1px solid transparent;border-radius:3px;background:none;
-  color:var(--paper-dim);font-size:17px;font-family:var(--font-ui);transition:all .12s;
+  color:var(--paper-dim);display:inline-grid;place-items:center;flex:none;transition:color .12s,border-color .12s;
 }
+.ui-control-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse) and (min-height:541px) { .popup-close{width:44px;height:44px} }
 .popup-close:hover{color:var(--red);border-color:var(--panel-edge)}
 .popup-panel:focus, #stage:focus { outline: none; }
 .popup-panel :is(button, select, input, summary, a, canvas):focus-visible {
@@ -356,6 +358,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
   font-family:var(--font-body);background:#2c241c;border:1px solid #453a2e;border-radius:3px;color:var(--paper);
   font-size:20px;width:58px;height:52px;transition:all .1s;
 }
+.kbtn-accept{display:inline-grid;place-items:center;vertical-align:top}
 .kbtn:hover{border-color:var(--amber-dim);color:var(--amber)}
 .kbtn:active{transform:scale(.94);background:#3a2f24}
 .keypad{display:grid;grid-template-columns:repeat(3,58px);gap:8px;justify-content:center;margin:14px 0}
