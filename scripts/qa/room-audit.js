@@ -143,7 +143,7 @@ async function main() {
     assert.ok(await page.evaluate(() => {
       const bounds = selector => document.querySelector(selector).getBoundingClientRect();
       return bounds("#v_dwin").bottom < bounds("#v_fire").top
-        && bounds("#v_dtable polygon").right < bounds("#v_serviceentry rect").left;
+        && bounds("#v_dtable [data-furniture-top]").right < bounds("#v_serviceentry rect").left;
     }));
     await hit("portrait");
     await hit("portrait");

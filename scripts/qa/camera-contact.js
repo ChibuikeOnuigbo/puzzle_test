@@ -30,6 +30,9 @@ async function run(browser, variant, mobile) {
       Settings.set("quality", "low");
       State.get().counts.code = variant;
       for (const flag of ["entered", "act2", "basementUnlocked", "basementPower", "demo-filed"]) State.setFlag(flag);
+      // This is a fixture for the appendix, not a replay of the earlier receiver gates.
+      for (const flag of ["service-wing-filed", "cage-filed", "gate-negative-filed", "sluice-escaped"]) State.setFlag(flag);
+      State.setFlag("hanging-docket", { filed: true });
       for (let i = 0; i < 3; i++) State.setFlag("survey-case-reference-" + i);
       State.setRoom("basement");
       Rooms.render();

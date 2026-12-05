@@ -1147,67 +1147,10 @@ const Rooms = (() => {
       ${SkyArchive.trayArt()}` : `
       <!-- the long table, laid for five, plates for four -->
       <g transform="translate(${settingOffset} 0)">
-      <g id="v_smallchair" transform="translate(${moved ? -258 : 0},0) rotate(3.4 868 600)">
-        <ellipse cx="868" cy="688" rx="42" ry="7" fill="#0d0a08" opacity="0.4"/>
-        <!-- a service chair: the back posts mortise into the seat rail, three
-             slats, turned legs joined front to back, a worn cushion -->
-        <rect x="842" y="470" width="7" height="132" rx="3" fill="#4a3826"/>
-        <rect x="887" y="470" width="7" height="132" rx="3" fill="#4a3826"/>
-        <circle cx="845.5" cy="468" r="4.5" fill="#5d4a35"/>
-        <circle cx="890.5" cy="468" r="4.5" fill="#5d4a35"/>
-        <rect x="847" y="480" width="42" height="7" rx="3" fill="#5d4a35"/>
-        <rect x="847" y="498" width="42" height="6" rx="3" fill="#4a3826"/>
-        <rect x="847" y="516" width="42" height="6" rx="3" fill="#42311f"/>
-        <rect x="845" y="534" width="46" height="5" rx="2.5" fill="#3a2c1e"/>
-        <polygon points="838,596 900,596 904,606 834,606" fill="#4a3826"/>
-        <polygon points="840,588 898,588 901,597 837,597" fill="#a5503c"/>
-        <polygon points="840,588 898,588 899,592 839,592" fill="#b8664f" opacity="0.85"/>
-        <path d="M846,592 q22,4 46,0" stroke="#7d3a2c" stroke-width="1.4" fill="none" opacity="0.7"/>
-        <rect x="836" y="604" width="8" height="78" rx="3" fill="#3a2c1e"/>
-        <rect x="892" y="604" width="8" height="78" rx="3" fill="#3a2c1e"/>
-        <rect x="840" y="640" width="58" height="7" rx="3" fill="#42311f"/>
-        <rect x="842" y="616" width="54" height="6" rx="3" fill="#3a2c1e"/>
-      </g>
-      ${[420, 560, 700].map((x, ci) => `
-      <g transform="translate(${x},0) rotate(${[-3.4, 2.6, -2.0][ci]} 40 604)">
-        <ellipse cx="40" cy="692" rx="48" ry="7" fill="#0d0a08" opacity="0.35"/>
-        <!-- a dining chair with a real back: posts run INTO the seat, finials,
-             three rails, an angled seat slab, legs joined by stretchers -->
-        <rect x="4" y="466" width="9" height="140" rx="3" fill="#3a2c1e"/>
-        <rect x="67" y="466" width="9" height="140" rx="3" fill="#3a2c1e"/>
-        <circle cx="8.5" cy="464" r="5.5" fill="#4a3826"/>
-        <circle cx="71.5" cy="464" r="5.5" fill="#4a3826"/>
-        <rect x="10" y="478" width="60" height="11" rx="4" fill="#4a3826"/>
-        <rect x="12" y="480" width="56" height="3" rx="1.5" fill="#5d4a35" opacity="0.8"/>
-        <rect x="10" y="502" width="60" height="7" rx="3" fill="#42311f"/>
-        <rect x="10" y="524" width="60" height="7" rx="3" fill="#3a2c1e"/>
-        <polygon points="0,598 80,598 84,610 -4,610" fill="#4a3826"/>
-        <polygon points="2,590 78,590 82,600 -2,600" fill="#6b4a3a"/>
-        <polygon points="2,590 78,590 79,594 1,594" fill="#7d5a46" opacity="0.85"/>
-        <rect x="2" y="608" width="9" height="76" rx="3" fill="#33261a"/>
-        <rect x="69" y="608" width="9" height="76" rx="3" fill="#33261a"/>
-        <rect x="6" y="646" width="68" height="7" rx="3" fill="#3a2c1e"/>
-        <rect x="8" y="606" width="64" height="6" rx="3" fill="#42311f" opacity="0.9"/>
-      </g>`).join("")}
+      ${FurnitureArt.seat("smallchair",moved?610:868,689,{style:"servant",wood:"oak",fabric:"#93523e",angle:3.4,sx:.69,sy:1.18})}
+      ${[460,600,740].map((x,i)=>FurnitureArt.seat("dining-seat-"+i,x,690,{style:i===2?"rush":"carved",wood:"walnut",fabric:i===2?"#92784b":"#614b42",angle:[-3.4,2.6,-2.0][i],sx:.83,sy:1.24})).join("")}
       <g id="v_dtable" transform="rotate(-0.7 660 640)">
-        <ellipse cx="660" cy="704" rx="372" ry="16" fill="#0d0a08" opacity="0.45"/>
-        <!-- the slab: lit top, thick front edge, apron, turned legs -->
-        <polygon points="360,610 960,610 1014,666 306,666" fill="url(#woodg)"/>
-        <polygon points="360,610 960,610 1014,666 306,666" fill="#5d4a35" opacity="0.3"/>
-        <path d="M368,620 L952,620 M352,636 L968,636 M338,652 L982,652" stroke="#33261a" stroke-width="1.2" opacity="0.5" fill="none"/>
-        <path d="M430,616 q70,10 140,4 M690,648 q90,-8 160,2 M520,660 q60,6 120,0" stroke="#241a11" stroke-width="1" opacity="0.4" fill="none"/>
-        <polygon points="306,666 1014,666 1014,679 306,679" fill="#2c2115"/>
-        <polygon points="306,666 1014,666 1014,670.5 306,670.5" fill="#6b5544" opacity="0.75"/>
-        <polygon points="360,610 960,610 966,616 354,616" fill="#241a11" opacity="0.55"/>
-        <path d="M306,666 L1014,666" stroke="#7d6248" stroke-width="1.6" opacity="0.5"/>
-        <rect x="336" y="679" width="648" height="9" fill="#241a11"/>
-        <g fill="#2c2115">
-          <rect x="342" y="688" width="16" height="36" rx="3"/><rect x="340" y="694" width="20" height="5" rx="2.5" fill="#3a2c1e"/>
-          <rect x="964" y="688" width="16" height="36" rx="3"/><rect x="962" y="694" width="20" height="5" rx="2.5" fill="#3a2c1e"/>
-          <rect x="450" y="688" width="13" height="30" rx="3"/><rect x="860" y="688" width="13" height="30" rx="3"/>
-        </g>
-        <ellipse cx="350" cy="725" rx="14" ry="4" fill="#0d0a08" opacity="0.5"/>
-        <ellipse cx="972" cy="725" rx="14" ry="4" fill="#0d0a08" opacity="0.5"/>
+        ${FurnitureArt.table("dining-surface",{x:360,y:610,w:600,depth:56,splay:54,apron:13,floor:721,material:"walnut",style:"refectory",wrap:false})}
         <!-- runner with a woven band and fringe -->
         <polygon points="470,610 850,610 884,662 436,662" fill="#6f3a30" opacity="0.95"/>
         <polygon points="470,610 850,610 856,619 464,619" fill="#84483a" opacity="0.9"/>
@@ -1308,9 +1251,7 @@ const Rooms = (() => {
       </g>
       <!-- sideboard -->
       <g id="v_sideboard">
-        <rect x="1000" y="404" width="180" height="120" rx="4" fill="#3a2c1e" stroke="#241a11" stroke-width="4"/>
-        <rect x="1014" y="418" width="152" height="34" rx="3" fill="#33261a" stroke="#241a11" stroke-width="3"/>
-        <rect x="1076" y="430" width="28" height="7" rx="3" fill="#8a7148"/>
+        ${FurnitureArt.sideboard("dining-buffet",1004,402,172,149,{material:"walnut",wrap:false})}
         ${sbOpen ? `
         <rect x="1006" y="456" width="168" height="40" rx="3" fill="#241a11"/>
         <rect x="1020" y="466" width="60" height="20" fill="#cfc4a8" opacity="0.9"/>
@@ -1319,8 +1260,7 @@ const Rooms = (() => {
         ${showLetter ? `<g id="v_report-letter"><rect x="1128" y="466" width="38" height="24" fill="#d8c9a8"/>
           <path d="M1128,466 l19,13 l19,-13" stroke="#8a7148" stroke-width="2" fill="none"/>
           ${officeLetter ? '<path d="M1148 471h13" stroke="#7f5141" stroke-width="2"/>' : ""}</g>` : ""}` : ""}
-        <rect x="1008" y="524" width="12" height="30" fill="#241a11"/>
-        <rect x="1160" y="524" width="12" height="30" fill="#241a11"/>
+
         <ellipse cx="1042" cy="398" rx="26" ry="7" fill="#cfc4a8"/>
         <ellipse cx="1042" cy="392" rx="26" ry="7" fill="#cfc4a8"/>
         <ellipse cx="1130" cy="396" rx="18" ry="6" fill="#8f9691"/>
@@ -1574,20 +1514,10 @@ const Rooms = (() => {
         ${fernBunch(888, 196, 0.9)}${fernBunch(918, 200, 0.8)}
         <path d="M880,214 q10,40 26,74 M916,216 q-6,44 -16,78" stroke="#3a5a3c" stroke-width="3" fill="none" stroke-linecap="round"/>
       </g>
-      <!-- a wrought iron bench, dew on every bar -->
-      <g id="v_bench">
-        <ellipse cx="640" cy="640" rx="220" ry="10" fill="#0a120f" opacity="0.5"/>
-        ${[-150, -110, -70, -30, 10, 50, 90, 130].map(dx => `<line x1="${640 + dx}" y1="606" x2="${640 + dx}" y2="648" stroke="#0f1516" stroke-width="5"/>`).join("")}
-        <path d="M470,560 q170,-34 340,0" stroke="#0f1516" stroke-width="10" fill="none" stroke-linecap="round"/>
-        <path d="M480,600 q160,-20 320,0" stroke="#0f1516" stroke-width="6" fill="none" stroke-linecap="round"/>
-        ${[0, 1, 2, 3, 4].map(i => `<circle cx="${480 + i * 80}" cy="578" r="2.2" fill="#9fc0d0" opacity="0.5"/>`).join("")}
-      </g>
+      ${FurnitureArt.gardenBench("bench",640,648,354)}
       <!-- a small table with the gramophone: the song that will not end -->
       <g id="v_gramophone">
-        <ellipse cx="1120" cy="612" rx="86" ry="9" fill="#0a120f" opacity="0.5"/>
-        <rect x="1052" y="566" width="136" height="10" rx="4" fill="#241a10"/>
-        <rect x="1062" y="576" width="10" height="40" fill="#1a130d"/><rect x="1168" y="576" width="10" height="40" fill="#1a130d"/>
-        <rect x="1056" y="606" width="128" height="8" rx="3" fill="#1a130d"/>
+        ${FurnitureArt.table("gramophone-stand",{x:1062,y:566,w:116,depth:8,splay:10,apron:8,floor:616,material:"painted",wrap:false})}
         <circle cx="1120" cy="556" r="34" fill="#2b241d" stroke="#0f1416" stroke-width="3"/>
         <circle cx="1120" cy="556" r="26" fill="#3a3128"/>
         <circle cx="1120" cy="556" r="9" fill="#0f1416"/>
@@ -2416,7 +2346,7 @@ const Rooms = (() => {
       </g>
       <!-- side table + lamp -->
       <g id="v_stable" data-prop-state="${hallLampOn ? "lit" : "dark"}">
-        <rect x="660" y="420" width="120" height="12" fill="#3f2f20"/><rect x="672" y="432" width="10" height="70" fill="#33261a"/><rect x="758" y="432" width="10" height="70" fill="#33261a"/>
+        ${FurnitureArt.table("hall-lamp-stand",{x:664,y:418,w:112,depth:8,splay:6,apron:9,floor:501,material:"oak",wrap:false})}
         ${FixtureLight.desk("hall-table-lamp",720,396,hallLampOn,"#63523c")}
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
@@ -2597,10 +2527,19 @@ const Rooms = (() => {
           ${RoomArt.frontFace('<path d="M-145 20H-12V215H-145Z" fill="#585e56" stroke="#969a88" stroke-width="3"/><path d="M-140 103H-17m-123 66h123" stroke="#aeb0a0" stroke-width="9"/>',!fridgeOpen,fridgeMoving,"rear")}
         `)}
       </g>
-      <!-- counter run -->
-      <rect x="60" y="430" width="860" height="22" fill="#4a3826"/>
-      <rect x="60" y="452" width="860" height="120" fill="url(#woodg)"/>
-      ${[1, 2, 3, 4].map(i => `<rect x="${80 + i * 170}" y="466" width="150" height="92" rx="3" fill="#33261a" stroke="#241a11" stroke-width="3"/>`).join("")}
+      <g data-furniture="counter">
+        <defs><linearGradient id="counter-enamel" x2="12%" y2="100%"><stop stop-color="#797969"/><stop offset=".5" stop-color="#4c5348"/><stop offset="1" stop-color="#292e28"/></linearGradient>
+        <linearGradient id="counter-wood" x2="25%" y2="100%"><stop stop-color="#a48a5e"/><stop offset=".36" stop-color="#776444"/><stop offset="1" stop-color="#463926"/></linearGradient></defs>
+        <path d="M63 427h852l8 15H57Z" fill="url(#counter-wood)" stroke="#392e23" stroke-width="2"/>
+        <rect x="58" y="441" width="865" height="11" rx="2" fill="#59472e"/>
+        <path d="M62 443h858" stroke="#9e8760" opacity=".69"/>
+        <rect x="60" y="452" width="860" height="119" fill="url(#counter-enamel)" stroke="#2e2d26" stroke-width="2"/>
+        ${[235,584,751].map((x,i)=>`<rect x="${x}" y="463" width="149" height="91" rx="3" fill="#42473d" stroke="#292b25" stroke-width="2.6"/>
+          <rect x="${x+6}" y="469" width="137" height="79" rx="3" fill="url(#counter-enamel)" stroke="#82806c" stroke-width="1.2"/>
+          <rect x="${x+14}" y="477" width="120" height="65" rx="2" fill="none" stroke="#353a30" stroke-width="2"/>
+          <circle cx="${x+(i===0?127:21)}" cy="507" r="4" fill="#a18556" stroke="#342c22" stroke-width="1.3"/>`).join("")}
+        <path d="M61 559h857v12H61Z" fill="#2d3027"/><path d="M63 558h855" stroke="#72715d" opacity=".54"/>
+      </g>
       <!-- stove: burner knob turns the flame on and off -->
       <g id="v_stove">
         <ellipse cx="155" cy="576" rx="90" ry="9" fill="#0d0a08" opacity="0.5"/>
@@ -2793,63 +2732,12 @@ const Rooms = (() => {
           ? `<rect x="780" y="352" width="118" height="34" rx="5" fill="#3a3e42" transform="rotate(-24 780 386)"/><rect x="792" y="396" width="94" height="30" fill="#15181b"/>${keyInBox ? `<g id="v_skey"><circle cx="826" cy="412" r="8" fill="none" stroke="#c9a35f" stroke-width="4"/><rect x="832" y="409" width="26" height="5" fill="#c9a35f"/><rect x="850" y="413" width="4" height="6" fill="#c9a35f"/><rect x="843" y="413" width="4" height="5" fill="#c9a35f"/></g>` : ""}`
           : `<rect x="826" y="400" width="26" height="18" rx="2" fill="#15181b"/><circle cx="839" cy="407" r="3.4" fill="#c9a35f"/>`}
       </g>
-      <!-- chairs sit BEHIND the table: drawn first, table covers them -->
-      <g id="v_chair1" transform="translate(110,0)${act2 ? ' translate(64,10) rotate(9 170 650)' : ''}">
-        <ellipse cx="161" cy="701" rx="60" ry="7" fill="#0d0a08" opacity="0.45"/>
-        <rect x="118" y="540" width="10" height="160" fill="#3a2c1e"/>
-        <rect x="194" y="540" width="10" height="160" fill="#3a2c1e"/>
-        <circle cx="123" cy="537" r="5" fill="#4a3826"/>
-        <circle cx="199" cy="537" r="5" fill="#4a3826"/>
-        <rect x="128" y="552" width="66" height="9" rx="3" fill="#4a3826"/>
-        <rect x="128" y="574" width="66" height="8" rx="3" fill="#4a3826"/>
-        <polygon points="116,586 206,586 214,606 108,606" fill="#4a3826"/>
-        <polygon points="108,606 214,606 214,613 108,613" fill="#33261a"/>
-        <rect x="108" y="613" width="10" height="87" fill="#33261a"/>
-        <rect x="204" y="613" width="10" height="87" fill="#33261a"/>
-        <rect x="118" y="662" width="86" height="6" fill="#2c2115"/>
-      </g>
-      <g id="v_chair2" transform="translate(502,0)">
-        <ellipse cx="161" cy="701" rx="60" ry="7" fill="#0d0a08" opacity="0.45"/>
-        <rect x="118" y="540" width="10" height="160" fill="#3a2c1e"/>
-        <rect x="194" y="540" width="10" height="160" fill="#3a2c1e"/>
-        <circle cx="123" cy="537" r="5" fill="#4a3826"/>
-        <circle cx="199" cy="537" r="5" fill="#4a3826"/>
-        <rect x="128" y="552" width="66" height="9" rx="3" fill="#4a3826"/>
-        <rect x="128" y="574" width="66" height="8" rx="3" fill="#4a3826"/>
-        <polygon points="116,586 206,586 214,606 108,606" fill="#4a3826"/>
-        <polygon points="108,606 214,606 214,613 108,613" fill="#33261a"/>
-        <rect x="108" y="613" width="10" height="87" fill="#33261a"/>
-        <rect x="204" y="613" width="10" height="87" fill="#33261a"/>
-        <rect x="118" y="662" width="86" height="6" fill="#2c2115"/>
-      </g>
-      ${falseK ? `
-      <!-- a chair that was never there -->
-      <g id="v_chair3" transform="translate(760,6)">
-        <ellipse cx="161" cy="701" rx="60" ry="7" fill="#0d0a08" opacity="0.45"/>
-        <rect x="118" y="540" width="10" height="160" fill="#332619"/>
-        <rect x="194" y="540" width="10" height="160" fill="#332619"/>
-        <circle cx="123" cy="537" r="5" fill="#413021"/>
-        <circle cx="199" cy="537" r="5" fill="#413021"/>
-        <rect x="128" y="552" width="66" height="9" rx="3" fill="#413021"/>
-        <rect x="112" y="586" width="98" height="14" rx="3" fill="#413021"/>
-        <rect x="118" y="600" width="10" height="100" fill="#332619"/>
-        <rect x="194" y="600" width="10" height="100" fill="#332619"/>
-      </g>` : ""}
-      <!-- table: perspective top, apron, four legs, contact shadows -->
-      <g id="v_table">
-        <ellipse cx="472" cy="706" rx="190" ry="11" fill="#0d0a08" opacity="0.45"/>
-        <polygon points="348,646 360,646 356,690 346,690" fill="#241a11"/>
-        <polygon points="584,646 596,646 600,690 590,690" fill="#241a11"/>
-        <polygon points="322,584 622,584 654,646 290,646" fill="#4a3826"/>
-        <polygon points="322,584 622,584 654,646 290,646" fill="url(#woodg)" opacity="0.3"/>
-        <path d="M338,598 L630,598 M330,614 L640,614 M318,632 L650,632" stroke="#33261a" stroke-width="1.6" opacity="0.5"/>
-        <polygon points="290,646 654,646 654,660 290,660" fill="#33261a"/>
-        <polygon points="302,660 318,660 314,704 298,704" fill="#33261a"/>
-        <polygon points="626,660 642,660 646,704 630,704" fill="#33261a"/>
-        <ellipse cx="306" cy="705" rx="12" ry="3" fill="#0d0a08" opacity="0.55"/>
-        <ellipse cx="638" cy="705" rx="12" ry="3" fill="#0d0a08" opacity="0.55"/>
-      </g>
-      
+      <!-- Furniture layers: the first chair still moves; the copy still has an extra seat. -->
+      ${FurnitureArt.seat("chair1",act2?335:271,act2?710:700,{style:"windsor",wood:"oak",angle:act2?9:-4,sx:.96,sy:.96})}
+      ${FurnitureArt.seat("chair2",663,701,{style:"rush",wood:"painted",fabric:"#af9267",angle:5,sx:.94,sy:.94})}
+      ${falseK ? FurnitureArt.seat("chair3",921,706,{style:"windsor",wood:"oak",angle:-4,sx:.96,sy:.96}) : ""}
+      ${FurnitureArt.table("table",{x:322,y:584,w:300,depth:62,splay:32,apron:14,floor:705,material:"pine",style:"farm"})}
+
       <!-- fruit bowl: 4 apples, clearly separated (counting puzzle: must be unambiguous) -->
       <g id="v_bowl">
         <path d="M392,592 q86,38 172,0 q-16,36 -86,36 q-70,0 -86,-36" fill="#6b5544"/>
@@ -3175,20 +3063,9 @@ const Rooms = (() => {
         <rect x="330" y="500" width="120" height="100" fill="#3a2c1e" stroke="#241a11" stroke-width="4"/>
         <text x="238" y="545" text-anchor="middle" font-family="Georgia" font-size="16" fill="#6b5d4a">NOV</text>
       </g>
-      <!-- THE FIFTH CHAIR: identical to the kitchen chairs -->
-      <g id="v_fifthchair">
-        <ellipse cx="880" cy="612" rx="58" ry="7" fill="#000" opacity="0.5"/>
-        <rect x="838" y="380" width="10" height="230" fill="#3a2c1e"/>
-        <rect x="912" y="380" width="10" height="230" fill="#3a2c1e"/>
-        <rect x="848" y="396" width="64" height="10" rx="3" fill="#4a3826"/>
-        <rect x="848" y="420" width="64" height="8" rx="3" fill="#4a3826"/>
-        <rect x="848" y="442" width="64" height="8" rx="3" fill="#4a3826"/>
-        <polygon points="836,504 926,504 934,524 828,524" fill="#4a3826"/>
-        <polygon points="828,524 934,524 934,531 828,531" fill="#33261a"/>
-        <rect x="828" y="531" width="10" height="80" fill="#33261a"/>
-        <rect x="924" y="531" width="10" height="80" fill="#33261a"/>
-        <rect x="864" y="360" width="14" height="18" fill="#d8c9a8" opacity="0.5" transform="rotate(6 871 369)"/>
-      </g>
+      <!-- The copy in the false kitchen has the same bow and stretchers. -->
+      ${FurnitureArt.seat("fifthchair",880,612,{style:"windsor",wood:"oak",sx:.98,sy:1.29,angle:-4})}
+      <path d="M865 363l14 2-2 14-12-2Z" fill="#c4aa7f" stroke="#6a5439" stroke-width="1.1" opacity=".7"/>
       <!-- the trunk -->
       <g id="v_trunk">
         <ellipse cx="590" cy="622" rx="130" ry="10" fill="#000" opacity="0.5"/>
@@ -3260,14 +3137,14 @@ const Rooms = (() => {
     <g id="layer-mid">
       <!-- bookshelf -->
       <g id="v_shelf">
-        <rect x="60" y="110" width="250" height="400" fill="url(#woodg)" stroke="#221a12" stroke-width="5"/>
-        ${[0, 1, 2, 3].map(r => `<rect x="72" y="${128 + r * 96}" width="226" height="10" fill="#241a11"/>`).join("")}
+        ${FurnitureArt.shelfFrame("study-books",60,110,250,400,[128,224,320,416])}
         ${[0, 1, 2, 3].map(r => [...Array(9)].map((_, i) => {
           const cols = ["#6b3f33", "#4a5568", "#5d6b4a", "#8a6238", "#46503a", "#7a5a50"];
           const h = 58 + ((i * 13 + r * 7) % 22);
           const yb = 138 + r * 96 + 76 - h;
           const tilt = ((i + r * 3) % 7 === 0) ? `transform="rotate(-7 ${90 + i * 24} ${138 + r * 96 + 70})"` : "";
-          return `<rect x="${80 + i * 24}" y="${yb}" width="20" height="${h}" fill="${cols[(i + r) % 6]}" ${tilt}/>`;
+          const x=80+i*24, high=Settings.get("quality")!=="low";
+          return `<g ${tilt}><rect x="${x}" y="${yb}" width="20" height="${h}" rx="1.4" fill="${cols[(i+r)%6]}" stroke="#302820" stroke-width="1.1"/>${high?`<path d="M${x+3} ${yb+3}v${h-6}m2 -${h-10}h11m-11 4h11m-11 ${h-26}h11" fill="none" stroke="#b39971" stroke-width=".85" opacity=".62"/>`:""}</g>`;
         }).join("")).join("")}
       </g>
       <!-- The photographs are hung out of time order. -->
@@ -3279,14 +3156,7 @@ const Rooms = (() => {
         <path d="M75 52h21v20H75Z" fill="#27221b"/>
         <text x="85.5" y="66" text-anchor="middle" font-size="12" fill="#e6c087">${mark}</text>
       </g>`).join("")}
-      <!-- desk -->
-      <g id="v_desk">
-        <rect x="380" y="400" width="480" height="24" fill="#4a3826"/>
-        <rect x="396" y="424" width="120" height="150" fill="url(#woodg)"/>
-        <rect x="724" y="424" width="120" height="150" fill="url(#woodg)"/>
-        <rect x="404" y="438" width="104" height="30" rx="3" fill="#33261a" stroke="#241a11" stroke-width="2"/>
-        <rect x="404" y="476" width="104" height="30" rx="3" fill="#33261a" stroke="#241a11" stroke-width="2"/>
-      </g>
+      ${FurnitureArt.sideboard("desk",394,398,452,177,{material:"walnut",kneehole:true})}
       ${satchelPresent ? `
       <!-- An inspection kit, pushed into the desk's knee space. -->
       <g id="v_satchel">
@@ -3317,7 +3187,7 @@ const Rooms = (() => {
       </g>
       <!-- side table with tape recorder -->
       <g id="v_tape">
-        <rect x="900" y="440" width="150" height="14" fill="#3f2f20"/><rect x="912" y="454" width="10" height="90" fill="#33261a"/><rect x="1030" y="454" width="10" height="90" fill="#33261a"/>
+        ${FurnitureArt.table("tape-stand",{x:909,y:438,w:132,depth:10,splay:9,apron:10,floor:544,material:"walnut",wrap:false})}
         <rect x="916" y="396" width="118" height="46" rx="5" fill="#3c4043" stroke="#22262a" stroke-width="3"/>
         <circle cx="948" cy="414" r="13" fill="#22262a" stroke="#8a8378" stroke-width="3"/>
         <circle cx="1000" cy="414" r="13" fill="#22262a" stroke="#8a8378" stroke-width="3"/>
@@ -3405,8 +3275,7 @@ const Rooms = (() => {
       </g>
       ${GateNegative.shelfArt()}
       <!-- monitor desk -->
-      <rect x="330" y="400" width="560" height="20" fill="#3f2f20"/>
-      <rect x="350" y="420" width="18" height="160" fill="#2c211a"/><rect x="852" y="420" width="18" height="160" fill="#2c211a"/>
+      ${FurnitureArt.table("monitor-desk",{x:344,y:398,w:532,depth:13,splay:14,apron:13,floor:579,material:"painted"})}
       ${Survey.enabled() ? `<g id="v_receiver">
         <path d="M499 415v57m229-57v57" stroke="#222822" stroke-width="7"/>
         <path d="M491 437h242l-8 34H499Z" fill="#1e2621" stroke="#664c35" stroke-width="2"/>
@@ -3580,8 +3449,7 @@ const Rooms = (() => {
       ${MinuteCarrierArt.entryArt()}
       <!-- table with reel machine -->
       <g id="v_machine">
-        <rect x="500" y="430" width="300" height="18" fill="#3f2f20"/>
-        <rect x="520" y="448" width="14" height="120" fill="#2c211a"/><rect x="766" y="448" width="14" height="120" fill="#2c211a"/>
+        ${FurnitureArt.table("reel-machine-stand",{x:508,y:427,w:284,depth:12,splay:8,apron:13,floor:568,material:"walnut",wrap:false})}
         <rect x="540" y="350" width="220" height="82" rx="8" fill="#3c4043" stroke="#22262a" stroke-width="4"/>
         <circle cx="600" cy="384" r="24" fill="#22262a" stroke="#8a8378" stroke-width="4"/>
         <circle cx="600" cy="384" r="9" fill="#15181b"/>
