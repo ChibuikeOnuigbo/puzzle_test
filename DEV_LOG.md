@@ -1308,3 +1308,10 @@ The Claim Room adds a real three-room detour, two fitted optical parts, two inco
 
 - `b93b8ac`: replaced the dialog close and numeric keypad submit text glyphs with SVG, keeping their labels and behavior. Both controls passed live keyboard and touch checks; the close target is larger on tall touch screens without crowding the short landscape keypad. The independent puzzle UI replay, lockbox evidence/legacy paths, room scan, boot check, 144 Node and 16 Python tests passed. An exact guided replay of this last visual-only build is separate from the receipts above.
 - The supplemental 1,000-seed-per-mode Act I model found no sampled soft-locks in its own scope. Acts II–VI are not represented by that model, and it does not run the full browser campaign. No qualifying independently timed first plays have been recorded.
+
+## December 5: face-on bathroom hinge
+
+- `b93b8ac` [Exact keypad and dialog icon replay](docs/benchmarks/guided-b93b8ac-keypad-icons.json): 531.266 s active / 533.561 s wall, 208 checked source responses, 21/21 cases, three closing checks, both receipts and no browser errors.
+- `a2449c3`: the lid now travels edge-on and rises around the two stationary rear pins without horizontal drift. The flush handle sits clear on the visible face of the tank. Native plumbing confirmed eight animation frames, flush/water, timing preferences, keyboard/touch, and reload. Bathroom housekeeping and existing routes remained unchanged. A full source-pinned replay of this additional fixture change is running separately.
+
+These remain solution-known regression records, not first-play or campaign duration.
