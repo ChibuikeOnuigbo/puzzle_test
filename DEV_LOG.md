@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:34.607 active (9:34.799 wall)** on [the textured-climber build](docs/benchmarks/guided-3b08c7e-climber.json). 21/21 cases, both receipts, no browser errors. The table below distinguishes other routes. None are first-play results. |
+| Exact guided main-route benchmark | **8:37.997 active (8:38.156 wall)** on [the Lantern Semaphore build](docs/benchmarks/guided-00ae530-lantern-semaphore.json). 21/21 cases, both receipts, no browser errors. The table below distinguishes other routes. None are first-play results. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -921,6 +921,10 @@ still no uncoached first-time receipts.
 | Public route with the actual WebGL Ash Annex detour | 9:36.026 | [Standalone native-light build ac84593](docs/benchmarks/guided-ac84593-native-ash.json) |
 | Public route with textured climber and WebGL Ash Annex | 9:36.402 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-ash.json) |
 | ERASE closes the reel without sending the dispatch | 9:12.692 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-erase.json) |
+| Public route after new-save Docket revisions | 8:14.469 | [Exact tree published as b5f445b](docs/benchmarks/guided-b5f445b-docket-v2.json) |
+| Public route after the seating and table pass | 8:56.148 | [Exact tree published as 409ae2b](docs/benchmarks/guided-409ae2b-furniture.json) |
+| Public route after upstairs casework and workshop furniture | 8:44.578 | [Exact tree published as 1a0a140](docs/benchmarks/guided-1a0a140-casework.json) |
+| Public route after adding the optional Lantern Semaphore detour, without entering it | 8:37.997 | [Exact tree published as 00ae530](docs/benchmarks/guided-00ae530-lantern-semaphore.json) |
 
 These all filed 21/21 cases and captured no browser errors. The REMEMBER
 runs preserved both public receipts; ERASE deliberately kept the dispatch
@@ -943,13 +947,43 @@ There are still 0 of 3 qualifying duration passes.
   recoverable. This is still not a whole Act or full-browser result.
 
 
+## December 5: furniture, clue integrity and priority
+
+- Reworked everyday seating, kitchen and dining tables, study furniture,
+  upstairs storage and heavier workshop benches. Kept the original beds,
+  breakable Back Landing chair and clue locations. [Furniture art notes](docs/FURNITURE_ART.md).
+- Browser checks used mouse at 1280px and touch at 360px and 320px; the
+  runtime preset check found stable seat placement, tabletop geometry
+  and hit areas in seven rooms across high, medium and low.
+- The Docket revision now separates treadle timing and placement clues.
+  New saves use five candidates; existing cases retain their three.
+  QA checked reversed strokes and recovery from three wrong attempts.
+
+## Lantern Semaphore
+
+- Seven optional rooms off the Back Landing open once a Full Survey save
+  resolves the West Bedroom. Lantern casing and shutter go together; a
+  separate witness gives the two ordered impressions and the crossed
+  gutter that must stay dark. Resetting the jam never removes fitted
+  components. The ledger tells what happened to the relief clerk.
+- Direct browser tests at 1280 px, 360 px, 320 px and 667 × 375 landscape
+  covered the live projections, reversed input, reload, jam recovery and
+  safe return. 999 generated editions were checked for an unambiguous
+  solution; this separate QA does not measure first-time duration.
+  See [Lantern Semaphore](docs/LOUVER_LOFT.md).
+- For a follow-up tactile interaction pass, reviewed 31 spaced frames
+  from a supplied Escape Simulator tutorial to note how recognizable
+  furniture anchors several kinds of object interaction. No source
+  footage, images, or puzzle layouts were added. See the
+  [developer's game overview](https://pinestudio.com/games/escape-simulator/).
+
 ## Next cycle
 
-1. Start from the current PR and compare the latest main, review the
-   normal-key rule and hunt/flashlight recovery on fresh and older saves.
-2. Audit the lower wire stair clue chain for repeated guessing.
-   Add an original follow-on scene with a short sightline, two separately
-   recovered tool parts, and an environmental load-order deduction,
-   rather than adding a riddle to an ordinary locked door.
-3. Extend partial live graph coverage through the receiver, and keep
-   any actual first-time receipts distinct from known-answer QA timings.
+1. Build a connected story chapter that changes the main route naturally.
+   Give it a recognizable landmark, different clue modalities and fair
+   off-route recovery. Ordinary matching keys must still open their doors.
+2. Extend the live-model parity beyond the Sluice and audit enemy
+   pursuit and recovery across the newly combined routes.
+3. Add a substantial original story arc with real, connected changes
+   to rooms. Collect fresh human completion receipts separately from
+   tests with known solutions; current comparable sample count is zero.
