@@ -33,6 +33,14 @@ choice. She leaves the hem on the bench, a second fact beyond the name
 on the tab. The clerk's report can now distinguish an occupied ward
 losing its recorded approach from a room that was vacant all along.
 
+Much later the two accounts separate the two people who saw the same
+patient. The older contact glass holds the wheel's previous pass; a vane
+only moves in the living view. Their track-facing marks let the player
+send the trolley along the still-weighted rail and recover the handoff
+slip. This confirms the transfer occurred between the two sightings. It
+does not settle which voice came back through the later echo, and the
+cloth hall's tapestry does not stand in for Nell's torn coat.
+
 ## Present-day delivery
 
 Eleven years later, the office asks a new property inspector to collect a red notebook. Its field request repeats a key instruction from the old route card. On the street, a streetlamp lights numbers 16 and 18. Water runs between their gates. The inspector follows an older plan to a third gate, with an intact bulb lighting only its own steps. Under the pot outside the lamp's reach lies the key. If the inspector looks under the mat, a survey slip shows a frame edge neatly cut off. The porch door opens with the small weight of an ordinary lock.

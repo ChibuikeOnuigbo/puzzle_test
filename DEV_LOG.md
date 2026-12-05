@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **8:19.601 active (8:19.749 wall)** on [The Returned Hem](docs/benchmarks/guided-749f1bb-returned-hem.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
+| Exact guided main-route benchmark | **9:43.921 active (9:44.104 wall)** on [The Second Crossing](docs/benchmarks/guided-62bb7f4-second-crossing.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1156,3 +1156,32 @@ There are still 0 of 3 qualifying duration passes.
 - The porch and its matching key have not acquired a new condition.
   Next: verify the handoff and replay paths, then develop a longer
   sequence that does not repeat the two-glass proof.
+
+### Pinned Second Crossing evidence
+
+- [Published gameplay 62bb7f4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/62bb7f425644380cf88bbc5af5034dddab669ef6),
+  with the same runtime tree attested in the [fresh guided replay](docs/benchmarks/guided-62bb7f4-second-crossing.json).
+  The replay took **9:43.921 active / 9:44.104 wall**, including
+  **0:11.217** in this known-solution chapter. It filed 21/21 cases,
+  ran all three closing checks and reached both real ending receipts
+  with no browser errors. This is not first-time play evidence; 0/3
+  qualified 210-minute guided passes and zero uncoached verified runs.
+- 120 Node and 16 Python tests, the repository asset check, 184 registered
+  rooms, five navigation viewports and a first-use matching-key route
+  passed. A focused live replay exercised both moving and frozen panes,
+  paper from the physically chosen pane, track-facing marks, all three
+  groove positions, three wrong releases, retreat after reload, and
+  previous-version and Standard save behavior on mouse/keyboard and touch.
+- [Local finite reachability](docs/benchmarks/second-crossing-reachability.json):
+  516,864 states over 32 editions, including 9,216 jammed and 50,688 with
+  the wrong print, with a finish and a return from every state. The
+  [graphics audit](docs/benchmarks/second-crossing-quality.json) counted
+  719/538/400 SVG primitives in High/Medium/Low across five rooms with
+  identical hit geometry. Neither audit certifies global soft-lock
+  absence, memory use, frame rate or first-play length.
+- The separate 1,000-seed-per-mode Python model still covers only the
+  Act I route and 9 abstract puzzles. It passed both local modes and
+  did not qualify for release. Its calculated medians (12.086 cautious,
+  9.973 speedrunner minutes) are authored-action estimates, not game or
+  human time. Next: map and expand the live early campaign as linked
+  encounter sequences, without padding or changing ordinary key rules.

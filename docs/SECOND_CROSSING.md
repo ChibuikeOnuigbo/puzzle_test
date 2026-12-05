@@ -43,3 +43,5 @@ physical controls, safe retreat, restore across reload, and Standard and
 legacy Full Survey modes. The pinned full guided replay visits it when
 required without seeding the chapter. Known-solution runtime is not an
 uncoached first-play measurement.
+
+Published evidence: [source-pinned guide](benchmarks/guided-62bb7f4-second-crossing.json), [finite route audit](benchmarks/second-crossing-reachability.json), and [quality geometry](benchmarks/second-crossing-quality.json).
