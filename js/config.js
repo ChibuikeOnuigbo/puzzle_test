@@ -15,7 +15,7 @@ const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
-  "The Absent Caller", "The Printmaker’s Survey", "The Transfer Landing", "The Street Index", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
+  "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Transfer Landing", "The Street Index", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -146,6 +146,12 @@ const ROOM_CONFIG = {
   servicepassage: { ripple: "#c0a078", name: "The Service Passage" },
   linenroom: { ripple: "#b5b696", name: "The Linen Room" },
   sluice: { ripple: "#99a68e", name: "The Street Below" },
+  movest:{ripple:"#a98b66",name:"Receiving Passage"},
+  mohandoff:{ripple:"#a98b66",name:"The Hold Tray"},
+  mofoil:{ripple:"#a98b66",name:"The Transfer Bay"},
+  mobench:{ripple:"#a98b66",name:"The Routing Table"},
+  morecess:{ripple:"#a98b66",name:"Felt Recess"},
+  moproof:{ripple:"#a98b66",name:"The Original Record"},
   dispatchcage: { ripple: "#c7a477", name: "The Dispatch Cage" },
   minuterack: { ripple: "#b6a089", name: "The Stock Rack" },
   minutegantry: { ripple: "#ac9493", name: "The Splice Gantry" },
@@ -437,7 +443,13 @@ const HOUSE_GRAPH = {
   sluice:    ["basement", "porch"],
   servicepassage: ["diningroom", "linenroom"],
   linenroom: ["servicepassage", "gallery", "dispatchcage"],
-  dispatchcage: ["linenroom", "hallway"],
+  dispatchcage: ["linenroom", "hallway", "movest"],
+  movest:["dispatchcage","mohandoff","mofoil","mobench"],
+  mohandoff:["movest"],
+  mofoil:["movest"],
+  mobench:["movest","morecess","moproof"],
+  morecess:["mobench"],
+  moproof:["mobench"],
   projection: ["basement", "vault", "study", "trackload"],
   trackload: ["projection", "trackpoints"],
   trackpoints: ["trackload", "trackreceive"],

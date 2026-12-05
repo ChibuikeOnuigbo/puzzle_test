@@ -829,3 +829,17 @@ still no uncoached first-time receipts.
   deliberate touch release with a movement limit. Keyboard and mouse
   still use click. This restores reliable input, not easier hitboxes,
   an extended timer, or a different escape route.
+
+## The Margin of Error
+
+- Built six optional spaces off the existing Dispatch Cage. Two
+  physical views distinguish preserving a person’s original from
+  diverting a copied report. Assemble the separate foil and clamp,
+  orient the working edge, and apply the three route operations to
+  the actual archive arch. Regular keys, stair and cage shortcut do
+  not change.
+- Three committed bad pulls catch the treadle. The open felt recess
+  releases it without erasing evidence or choices, including after
+  Continue. First-play duration is not established by this addition.
+- Next: vet visual contrast on a small phone and compare its new
+  guide checkpoint with the isolated scope, not with human duration.

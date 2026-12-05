@@ -25,7 +25,7 @@ async function next(workbench, readySelector) {
   else await workbench.waitFor({ state: "hidden" });
 }
 
-async function serviceWing(page, hit, shot = async () => {}) {
+async function serviceWing(page, hit, shot = async () => {}, beforeHall) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   await travel("gokitchen", "kitchen");
   await travel("godining", "diningroom");
@@ -66,14 +66,14 @@ async function serviceWing(page, hit, shot = async () => {}) {
   await hit(page, "service-receipt");
   await page.getByRole("dialog", { name: "MARA’S SERVICE RECEIPT" }).waitFor();
   await close(page);
-  if (await page.locator('.hotspot[data-hs="cage-entry"]').count()) return dispatchCage(page, hit, shot);
+  if (await page.locator('.hotspot[data-hs="cage-entry"]').count()) return dispatchCage(page, hit, shot, beforeHall);
   await travel("service", "servicepassage");
   await travel("dining", "diningroom");
   await travel("dback", "kitchen");
   await travel("goback", "hallway");
 }
 
-async function dispatchCage(page, hit, shot = async () => {}) {
+async function dispatchCage(page, hit, shot = async () => {}, beforeHall) {
   await hit(page, "cage-entry"); await room(page, "dispatchcage");
   await hit(page, "cage-frame");
   await page.getByRole("dialog", { name: "THE DISPATCH PRESS FRAME" }).waitFor();
@@ -99,6 +99,7 @@ async function dispatchCage(page, hit, shot = async () => {}) {
   await press.locator("[data-cage-file]").click();
   await page.getByRole("dialog", { name: "THE FIRST DISPATCH" }).waitFor();
   await close(page);
+  await beforeHall?.(page,hit,shot);
   await hit(page, "cage-hall"); await room(page, "hallway");
 }
 

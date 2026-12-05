@@ -350,7 +350,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "18d-mirror-returned");
 
   // basement
-  if (recording) await routes.serviceWing(page, clickHotspot, shot);
+  if (recording) await routes.serviceWing(page, clickHotspot, shot, benchmark ? require("../walk/margin-of-error").visitMargin : undefined);
   await clickHotspot(page, "udoor");
   await page.waitForFunction(() => State.get().room === "basement" && !document.querySelector("#fader.on"));
   await shot(page, "19-basement-dark");
@@ -464,6 +464,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           apertureWard: ApertureRoom.done(),
           absentCaller: CallerRoom.done(),
           printmakerSurvey: PrintmakerRoom.done(),
+          marginOfError: MarginRoom.done(),
           serviceChime: State.flag("service-wing-chime-cleared") === true,
           weighingJunction: WeightRoom.done(),
           returnPump: PumpRoom.done(),
@@ -477,7 +478,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnReceipt: text("[data-return-receipt]"),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && !result.optionalLastLamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
@@ -490,7 +491,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery`,
+        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the optional Margin of Error, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery`,
         excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", sealed ? "public-register ending" : "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },

@@ -142,6 +142,12 @@ const Annex = (() => {
 
   const actions = {
     dispatchcage: DispatchCage.actions,
+    movest: MarginRoom.actions,
+    mohandoff: MarginRoom.actions,
+    mofoil: MarginRoom.actions,
+    mobench: MarginRoom.actions,
+    morecess: MarginRoom.actions,
+    moproof: MarginRoom.actions,
     sluice: SluiceEscape.actions,
     lanterncut: LanternCut.streetActions,
     waitingroom: LanternCut.waitingActions,
@@ -403,6 +409,12 @@ const Annex = (() => {
 
   const rooms = {
     dispatchcage: DispatchCage.scene,
+    movest: MarginRoom.scene,
+    mohandoff: MarginRoom.scene,
+    mofoil: MarginRoom.scene,
+    mobench: MarginRoom.scene,
+    morecess: MarginRoom.scene,
+    moproof: MarginRoom.scene,
     sluice: SluiceEscape.scene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
@@ -697,6 +709,7 @@ const Annex = (() => {
     };
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
+    floors.Upstairs.push(...MarginRoom.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -740,6 +753,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);
           if (PrintmakerRoom.owns(room) || PrintmakerRoom.owns(exit)) return PrintmakerRoom.linked(room,exit);
           if (CallerRoom.owns(room) || CallerRoom.owns(exit)) return CallerRoom.linked(room,exit);
           if (ApertureRoom.owns(room) || ApertureRoom.owns(exit)) return ApertureRoom.linked(room,exit);

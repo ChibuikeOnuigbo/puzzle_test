@@ -103,8 +103,10 @@ const DispatchCage = (() => {
           ${pressed ? '<path d="M950 497V206h155v291Z" fill="#5b4c38"/><path d="M950 497h155" stroke="#ab8959" stroke-width="7"/>' :
             '<path d="M956 186v322m31-322v322m34-322v322m34-322v322m34-322v322m30-322v322M937 441h190" stroke="#565246" stroke-width="6"/>'}
           ${pressed ? "" : figure(1025,322,1+Math.min(distance(),2)*.13)}</g>
+        ${MarginRoom.homeArt()}
       </g><g id="layer-front"></g>
       <g id="hotspots">
+        ${MarginRoom.homeSpot(hs)}
         ${hs("cage-linen",139,170,180,351,"Return to the Linen Room","v_cage-linen")}
         ${hs("cage-frame",355,196,180,177,"Inspect the brass press frame","v_cage-frame")}
         ${hs("cage-carbon",735,182,103,164,"Look in the small dispatch pocket","v_cage-carbon")}
@@ -218,6 +220,7 @@ const DispatchCage = (() => {
 
   const actions = {
     "cage-linen": () => exit("linenroom"), "cage-hall": () => exit("hallway"),
+    "mo-enter": () => MarginRoom.actions["mo-enter"](),
     "cage-frame": () => part("frame"), "cage-carbon": () => part("carbon"), "cage-press": press,
   };
   return { available, pending, done, objective, recorderMessage, enter, linenArt, linenSpots, hallwayArt, hallwayHotspot, actions, scene };

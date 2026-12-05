@@ -112,6 +112,7 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
     if (typeof PrintmakerRoom !== "undefined" && PrintmakerRoom.owns(st.room)) return "The Printmaker’s Survey";
     if (typeof CallerRoom !== "undefined" && CallerRoom.owns(st.room)) return "The Absent Caller";
     if (typeof ApertureRoom !== "undefined" && ApertureRoom.owns(st.room)) return "The Aperture Ward";
