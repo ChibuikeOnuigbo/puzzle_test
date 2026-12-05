@@ -7,6 +7,9 @@ flowchart LR
   Porch <--> Hallway
   Porch <-->|optional side path after first entry| RainBench[The Rain Bench]
   RainBench <--> ChalkYard[The Chalk Yard]
+  RainBench <-->|green floor hatch| GreenSill[The Green Sill]
+  GreenSill <--> WashAlcove[The Wash Recess]
+  GreenSill <-->|unwatched shift and a seated floor bolt| SillWitness[The Night Room]
   ChalkYard <-->|board seated on intact bearings| DryStore[The Dry Store]
   Hallway <--> Kitchen
   Kitchen <--> Dining[Dining Room / Archive]

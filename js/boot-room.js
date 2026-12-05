@@ -122,6 +122,7 @@ const RainBench=(()=>{
     </g>
     <g id="layer-mid">
        ${ChalkYard.benchArt()}
+       ${GreenSillRoom.benchArt()}
        ${RoomArt.door("rain-back",{x:126,y:126,width:131,height:265},{label:"PORCH",color:"#50574a"})}
        <g id="v_rain-model">
          <path d="M499 155h189v159H499Z" fill="#332b22" stroke="#2b241d" stroke-width="5"/>
@@ -146,6 +147,7 @@ const RainBench=(()=>{
     <g id="layer-front"><path d="M0 0h1280v720H0Z" fill="url(#rain-bench-vignette)" pointer-events="none"/></g>
     <g id="hotspots">
       ${ChalkYard.benchSpot(hs)}
+      ${GreenSillRoom.benchSpot(hs)}
       ${hs("rain-back",120,117,146,279,"Back to the porch","v_rain-back")}
       ${hs("rain-model",494,154,191,150,"Describe the sole and visible floor impressions","v_rain-model")}
       ${hs("rain-lamp",292,s.low?399:253,113,31,s.low?"Raise the work lamp":"Lower the work lamp","v_rain-lamp")}

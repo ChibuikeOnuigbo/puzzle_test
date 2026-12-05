@@ -21,6 +21,23 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Build the Green Sill's shifting passage
+
+- Optional early wing off the Rain Bench: two fixed bays and the Night Room.
+  Close the running tap while facing the wash recess, then read the real
+  opening by its depth, worn hinge cuts and drafted cloth. Seat its foot bolt
+  to stabilize the crossing and recover Mara's night slate.
+- The House Director rewires only the unobserved opening. The occupied room,
+  exit, and unfiled slate remain reachable in the graph. The route home is
+  never part of the shift. Wrong bolts cost nothing; matching doors elsewhere
+  keep their existing rules. Room labels are native to their door art.
+- Tests exercise both shifts across desktop pointer, mobile tap and keyboard,
+  plus reload, access denial and retreat, 1,000 model seeds and ordinary key
+  traversal. The known-answer route is not a measure of first-play length.
+- Next: use the three missing shelter names in a later narrative payoff
+  without turning the slate into a required gate, and keep collecting timing
+  evidence from separate routes.
+
 ## 2026-12-05: Add the Chalk Yard crossing and Dry Store
 
 - Two optional early rooms off the Rain Bench. Early Full Survey now returns

@@ -63,6 +63,19 @@ release. A plain description of both banks is available without forcing an
 extra inspection. The six tested layouts and solo route are regression
 coverage, not a first-play duration sample.
 
+## The Green Sill and the Night Room
+
+The hatch at the Rain Bench leads down to a pair of fixed jambs. The room
+behind them moves when the player faces the separate wash recess to stop
+the tap. On return, the player can tell the open passage from the bricked-up
+copy by actual depth, a cloth that leans into the draft, and worn hinge
+cuts. The opened view uses the Night Room's art through a clipped off-axis
+projection. There is no wrong-guess damage, code or separate required
+inspection. The foot bolt on the live opening can hold it; wrong bolts
+just meet brick. Both editions preserve the occupied room, night slate
+and the only way home. The slate stays optional and records Mara's three
+missing shelter entries in Mission Notes.
+
 ## First playable slice: The Witness Desk
 
 The matching reel establishes which line was active, but it cannot establish what the street office actually received. On a new Full Survey run, the Witness Desk opens at the basement office recorder after the matching reel and before the reconstruction bench. Consult the three documents together: Mara’s carbon ties the address to its original batch, the transfer register distinguishes possible copies, and the independent street intake record provides a physical match. This gives Mara’s report evidence of delivery, not just a description of a faulty machine.

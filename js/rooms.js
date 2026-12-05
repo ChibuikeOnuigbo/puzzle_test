@@ -3854,6 +3854,8 @@ const Rooms = (() => {
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     chalkstore:()=>ChalkYard.storeScene(()=>""),
+    sillalcove:()=>GreenSillRoom.bayScene(()=>""),
+    sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
@@ -4216,7 +4218,8 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
-    if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}
+    if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
+    else if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}
     else if(from!==room&&(RainBench.owns(from)||RainBench.owns(room))&&!RainBench.linked(from,room))return;
     if (from !== room && (StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room))) {
       if(!StillLifeWorkshop.linked(from,room))return;

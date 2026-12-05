@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
@@ -24,6 +24,9 @@ const ROOM_CONFIG = {
   waitingroom: { ripple: "#c2976a", name: "The Waiting Room" },
   tramsteps: { ripple: "#a0a58a", name: "The Tram Steps" },
   rainbench:{ ripple: "#a59168", name: "The Rain Bench" },
+  greensill:{ ripple: "#798c76", name: "The Green Sill" },
+  sillalcove:{ ripple: "#858678", name: "The Wash Recess" },
+  sillwitness:{ ripple: "#93a381", name: "The Night Room" },
   chalkyard:{ ripple: "#8a967c", name: "The Chalk Yard" },
   chalkstore:{ ripple: "#a79576", name: "The Dry Store" },
   hallway:  { ripple: "#c9a35f", name: "The Hallway" },
@@ -359,7 +362,10 @@ const HINTS = {
 ===================================================================== */
 const HOUSE_GRAPH = {
   porch:     ["hallway", "sluice", "lanterncut", "rainbench"],
-  rainbench: ["porch","chalkyard"],
+  rainbench: ["porch","chalkyard","greensill"],
+  greensill: ["rainbench","sillalcove","sillwitness"],
+  sillalcove: ["greensill"],
+  sillwitness: ["greensill"],
   chalkyard: ["rainbench","chalkstore"],
   chalkstore: ["chalkyard"],
   lanterncut: ["porch", "waitingroom", "tramsteps"],
