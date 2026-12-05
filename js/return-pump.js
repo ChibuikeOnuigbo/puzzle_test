@@ -30,12 +30,27 @@ const PumpRoom = (() => {
     return `<path d="${d}" fill="none" stroke="#202222" stroke-width="12"/>
       <path d="${d}" fill="none" stroke="${pipeColor[i]}" stroke-width="5" stroke-dasharray="${["0","10 3","2 4"][i]}"/>${mark(i,26,a,pipeColor[i])}`;
   }).join("");
-  const traceArt=()=>`<svg viewBox="0 0 296 140" class="weight-scale-art" aria-hidden="true">
-       <rect x="1" y="1" width="294" height="138" rx="13" fill="#2b2d2d" stroke="#927455" stroke-width="2"/>
-       <path d="M231 24v92m12-78h28m-28 32h28m-28 32h28" stroke="#b1a397" stroke-width="2"/>
-       ${pipePaths(R.evidence(seed()).order)}
-       <path d="M19 121h210" stroke="#5f665f" stroke-width="3"/>
-       </svg>`;
+  // Same order, stroke patterns, and reading direction as the room fixture.
+  // Real HTML buttons sit on the glass ends rather than under a separate diagram.
+  const facePipes=()=>{
+    const pathY=[80,48,16];
+    return `<svg class="pump-pipes" viewBox="0 0 180 96" preserveAspectRatio="none" aria-hidden="true">
+      ${R.evidence(seed()).order.map((end,i)=>{
+        const from=16+i*32,to=pathY[end],bend=26+i*36;
+        const path=`M0 ${from} H${bend} C${bend+17} ${from} ${bend+24} ${to} ${bend+43} ${to} H180`;
+        return `<path d="${path}" fill="none" stroke="#202222" stroke-width="12" vector-effect="non-scaling-stroke"/>
+          <path d="${path}" fill="none" stroke="${pipeColor[i]}" stroke-width="4" stroke-dasharray="${["0","10 3","2 4"][i]}" vector-effect="non-scaling-stroke"/>`;
+      }).join("")}
+    </svg>`;
+  };
+  const controlMark=(type,i)=>{
+    if(type==="inlet")return `<svg viewBox="-13 -13 26 26" aria-hidden="true">${mark(i,0,0,"currentColor")}</svg>`;
+    return `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="${[0,1,2].slice(0,i+1).map(j=>`M6 ${19-j*6}h14`).join(" ")}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  };
+  const leverArt=`<svg viewBox="0 0 58 36" aria-hidden="true"><path d="M11 26h34v7H11Z" fill="#1a1714" stroke="#8a7055" stroke-width="2"/>
+    <path d="M34 25 47 11H23L14 4" fill="none" stroke="#33251e" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+    <path d="M34 24 47 10H23l-8-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+    <circle cx="34" cy="25" r="4" fill="#493325" stroke="#d2ac75" stroke-width="2"/></svg>`;
   const tell={
     handle:"Handle lifted.",gasket:"Gasket lifted.",fit:"The gasket seals the handle.",
     incomplete:"Check both ends of the live line and fit the draw handle first.",
@@ -75,18 +90,27 @@ const PumpRoom = (() => {
   function bench(){
     if(!active()||state().primed)return;
     action("map");
-    const body=document.createElement("div");
-    const handle=Popups.open({title:"The glass pipe bed",bodyEl:body,className:"quiet-puzzle weight-panel"});
-    const btn=(id,label,value=null,cur=null)=>`<button type="button" class="btn small" data-pump-op="${id}"${value!==null?` data-pump-value="${value}" aria-pressed="${cur===value}"`:""}>${label}</button>`;
+    RoomFeedback.clear();
+    const body=document.createElement("div");body.className="pump-workbench";
+    const handle=Popups.open({title:"The glass pipe bed",bodyEl:body,className:"quiet-puzzle weight-panel pump-panel"});
+    const port=(id,name,i,value)=>`<button type="button" class="pump-port" data-pump-op="${id}" data-pump-value="${i}" aria-label="${name}" aria-pressed="${i===value}">${controlMark(id,i)}</button>`;
     function paint(line="",focus){
       const s=state(), help=body.querySelector("details")?.open;
-      const tip=!s.bell?"Check which feed under the bell burned black.":"Follow that feed to its exit height.";
-      body.innerHTML=`<p class="puzzle-glance">${s.strikes===3?tell.held:tip}</p>${traceArt()}
-        <div class="pump-pressure" aria-label="${s.strikes} of 3 pressure strikes">${[0,1,2].map(i=>`<i aria-hidden="true" class="${i<s.strikes?"lit":""}"></i>`).join("")}</div>
-        ${s.strikes===3?"":`<div class="pump-row" role="group" aria-label="Inlet stamp">${R.names.map((n,i)=>btn("inlet",n,i,s.inlet)).join("")}</div>
-        <div class="pump-row" role="group" aria-label="Exit height">${R.heads.map((n,i)=>btn("outlet",n,i,s.outlet)).join("")}</div>
-        <div class="pump-row">${s.assembled?btn("stroke","Draw the pump"):s.parts===3?btn("fit","Seat gasket in handle"):""}</div>`}
-        <details ${help?"open":""}><summary>Read each pipe</summary><ul>${R.evidence(seed()).order.map((v,i)=>`<li data-pump-route="${i}">${R.names[i]} rises to ${R.heads[v].toLowerCase()}.</li>`).join("")}</ul>${!s.assembled?"<p>The loose handle and its gasket are both in the pump room.</p>":""}</details>
+      const tip=!s.assembled?(s.parts===3?"Seat the gasket in the handle.":"Find the handle and its gasket."):
+        !s.bell?"Check the scorched collar beneath the bell.":"Follow the scorched feed to its exit.";
+      body.innerHTML=`<p class="puzzle-glance">${s.strikes===3?tell.held:tip}</p>
+        <section class="pump-fixture" aria-label="Return Pump controls">
+          <div class="pump-glass">
+            <div class="pump-ports" role="group" aria-label="Inlet stamps">${R.names.map((n,i)=>port("inlet",n,i,s.inlet)).join("")}</div>
+            ${facePipes()}
+            <div class="pump-ports" role="group" aria-label="Exit heights (top to bottom)">${[2,1,0].map(i=>port("outlet",R.heads[i],i,s.outlet)).join("")}</div>
+          </div>
+          <div class="pump-base">
+            <div class="pump-pressure" role="img" aria-label="${s.strikes} of 3 pressure strikes">${[0,1,2].map(i=>`<i aria-hidden="true" class="${i<s.strikes?"lit":""}"></i>`).join("")}</div>
+            ${s.assembled||s.parts===3?`<button type="button" class="pump-lever" data-pump-op="${s.assembled?"stroke":"fit"}">${leverArt}<span>${s.assembled?"Draw pump":"Fit gasket"}</span></button>`:""}
+          </div>
+        </section>
+        <details ${help?"open":""}><summary>Read each pipe</summary><ul>${R.evidence(seed()).order.map((v,i)=>`<li data-pump-route="${i}">${R.names[i]} runs to the ${R.heads[v].toLowerCase()}.</li>`).join("")}</ul>${!s.assembled?"<p>The loose handle and its gasket are both in the pump room.</p>":""}</details>
         <p class="weight-notice" role="status">${line}</p>`;
       if(focus)body.querySelector(focus)?.focus({preventScroll:true});
     }

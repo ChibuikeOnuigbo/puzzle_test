@@ -5,7 +5,8 @@ const {chromium}=require("playwright-core");
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 const shots=process.env.HOUSE17_PUMP_SHOTS;
 async function run(b,seed,touch,save){
-  const c=await b.newContext({viewport:touch?{width:360,height:780}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+  const viewport=seed===19?{width:320,height:640}:seed===21?{width:740,height:360}:touch?{width:360,height:780}:{width:1280,height:800};
+  const c=await b.newContext({viewport,isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
   const p=await c.newPage();
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
@@ -63,6 +64,21 @@ async function run(b,seed,touch,save){
     a.equal(await hs("pump-cross").count(),0);
     await p.evaluate(()=>Rooms.goto("weightbell"));await wait("returnpump");
     await hit("pump-handle");await hit("pump-gasket");await hit("pump-work");
+    a.equal(await panel().getByRole("group",{name:"Inlet stamps",exact:true}).count(),1);
+    if(seed===19||seed===21)await p.evaluate(()=>document.documentElement.style.setProperty("--tx","1.35"));
+    const portLayout=await p.locator(".pump-glass").evaluate(el=>{
+      const svg=el.querySelector("svg.pump-pipes").getBoundingClientRect();
+      const center=r=>r.y+r.height/2;
+      const box=el.getBoundingClientRect();
+      const buttons=[...el.querySelectorAll(".pump-port")].map(b=>b.getBoundingClientRect());
+      return {good:buttons.every((b,i)=>b.width>=44&&b.height>=44&&b.left>=box.left&&b.right<=box.right&&
+        Math.abs(center(b)-(svg.top+((i%3)*32+16)/96*svg.height))<1.2),
+        noOverflow:box.x>=0&&box.right<=innerWidth};
+    });
+    a.deepEqual(portLayout,{good:true,noOverflow:true});
+    a.equal(await p.locator('button.pump-port').count(),6);
+    const skin=await p.request.get(new URL("art/pump/return-pump-iron.webp",url).href);
+    a.ok(skin.ok()&&skin.headers()["content-type"].includes("image/webp"));
     const pipe=await p.locator("[data-pump-route]").allTextContents();
     const feed=pipe.findIndex(x=>x.startsWith(stamp+" "));
     const end=["low","middle","high"].findIndex(w=>pipe[feed].endsWith(w+"."));
@@ -71,7 +87,10 @@ async function run(b,seed,touch,save){
     if(touch)await help.tap();else await help.press("Enter");
     a.equal((await get()).strikes,0);
     await use("fit");await use("inlet",feed);await use("outlet",(end+1)%3);
+    if(!touch) a.equal(await op("outlet",(end+1)%3).evaluate(el=>el===document.activeElement),true);
     await shot("pipe");
+    if(touch)await help.tap();else await help.press("Enter");
+    await shot("face");
     if(touch)a.ok(await panel().evaluate(el=>el.scrollWidth<=el.clientWidth+1),"mobile dialog does not cut off its controls");
     for(let j=0;j<3;j++)await use("stroke");
     await p.locator(".popup-overlay").waitFor({state:"hidden"});
@@ -96,7 +115,7 @@ async function run(b,seed,touch,save){
     a.match(await p.evaluate(()=>PumpRoom.receipt()),/boot marks/);
     await go("pump-shortcut","returnpump");await go("pump-back","weightledger");
     a.deepEqual(errors,[]);
-    console.log("PASS",seed,touch?"real 360px touch":"keyboard","evidence, closed hatch, pressure recovery, crossing and receipt");
+    console.log("PASS",seed,touch?`real ${viewport.width} px touch`:"keyboard","evidence, closed hatch, pressure recovery, crossing and receipt");
   }finally{await c.close();}
 }
 (async()=>{
