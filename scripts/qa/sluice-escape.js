@@ -6,8 +6,8 @@ const { serviceWing, deadFeed, gateNegative, sluiceEscape } = require("../walk/r
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
 
 async function attempt(browser, mode, variant=0) {
-  const mobile = mode === "fresh" && variant === 2;
-  const page = await browser.newPage({ viewport:mobile?{width:360,height:800}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce" });
+  const mobile = mode === "fresh" && variant >= 2;
+  const page = await browser.newPage({ viewport:mobile?{width:variant===3?320:360,height:800}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce" });
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror",error=>errors.push(error.message));
@@ -49,6 +49,7 @@ async function attempt(browser, mode, variant=0) {
       State.setRoom(mode==="guide"?"hallway":"basement");
       if (mode!=="guide") { State.setFlag("basementPower"); State.setFlag("gate-negative-filed"); State.setFlag("basementUnlocked"); }
       State.save(); Rooms.render(); Game.refreshHUD();
+      if(variant===3)document.documentElement.style.setProperty("--tx","1.35");
     },{mode,variant,mobile});
     if (mode==="guide") {
       await serviceWing(page,hit);
@@ -77,18 +78,19 @@ async function attempt(browser, mode, variant=0) {
     await room("sluice","intake");
     await hit(page,"sluice-fit");
     await page.getByRole("dialog",{name:"THE EMPTY LINE"}).waitFor(); await close();
-    await hit(page,"sluice-shoe"); const side = await page.locator("[data-sluice-face]").innerText(); await close();
+    await hit(page,"sluice-shoe"); const side = await page.locator("[data-sluice-face]").textContent(); await close();
     await move("sluice-out","basement");
     await hit(page,"sluice-coil"); await page.getByRole("dialog",{name:"THE RINGING COIL"}).waitFor(); await close();
     await to("sluice-inlet","intake");
     await hit(page,"sluice-fit");
-    await fit.locator("select").selectOption(side==="left"?"right":"left");
-    await act(fit.locator("[data-sluice-seat]"));
+    await act(fit.locator(`[data-sluice-seat="${side==="left"?"right":"left"}"]`));
     assert.match(await fit.getByRole("status").innerText(),/binds/);
-    await fit.locator("select").selectOption(side);
-    await act(fit.locator("[data-sluice-seat]"));
+    assert.ok(await fit.locator("button.sluice-physical").evaluateAll(list=>list.every(el=>el.getBoundingClientRect().height>=44)));
+    await act(fit.locator(`[data-sluice-seat="${side}"]`));
     await fit.waitFor({state:"hidden"});
     await to("sluice-bend","bend");
+    assert.equal(await page.locator('[data-sluice-pose="guard"]').count(),1);
+    assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),0);
     await hit(page,"sluice-line"); assert.equal(await deck.count(),0,"cannot send an untraced route");
     if (process.env.HOUSE17_SLUICE_SHOT && variant === 0) {
       await page.evaluate(()=>{ Dialogue.clear(); document.activeElement.blur(); });
@@ -104,12 +106,23 @@ async function attempt(browser, mode, variant=0) {
       const good = (await lead()).map((x,i)=>x.includes("opens into the street gutter")?i:null).filter(x=>x!==null);
       assert.deepEqual(good,[(1000+variant)%4%3]);
       assert.ok(await deck.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      assert.ok(await deck.locator("button.sluice-physical").evaluateAll(list=>list.every(el=>el.getBoundingClientRect().height>=44)));
+      if(process.env.HOUSE17_SLUICE_UI&&variant===2){
+        await act(deck.locator("summary"));
+        await page.screenshot({path:process.env.HOUSE17_SLUICE_UI});
+      }
       return good[0];
     };
     const good = await open();
     await pull((good+1)%3); await room("sluice","caught");
     await to("sluice-recover","bend");
-    await pull(await open()); await to("sluice-cross","grille");
+    await pull(await open());
+    assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
+    assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),2);
+    await to("sluice-cross","grille");
+    const pincer=page.locator('[data-sluice-pose="strike"]');
+    assert.equal(await pincer.count(),1);
+    assert.equal(await pincer.evaluate(el=>!!(el.compareDocumentPosition(el.parentNode.querySelector("[data-sluice-grate]"))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
     await to("sluice-ladder","caught");
     await to("sluice-recover","bend");
     await pull(await open()); await to("sluice-cross","grille");
@@ -136,6 +149,6 @@ async function attempt(browser, mode, variant=0) {
   try {
     for(let i=0;i<4;i++) await attempt(browser,"fresh",i);
     for(const mode of ["standard","legacy","guide"]) await attempt(browser,mode);
-    console.log("Street Below: four tool/route editions, three failure modes, save/reload recovery and latch, muted 360px touch, receiver interlock, reciprocal escape, Standard/legacy, complete guided Act I checkpoint pass.");
+    console.log("Street Below: four tool/route editions, three failure modes, save/reload recovery and latch, muted 320/360px touch, receiver interlock, reciprocal escape, Standard/legacy, complete guided Act I checkpoint pass.");
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

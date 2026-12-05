@@ -266,11 +266,10 @@ async function sluiceEscape(page, hit, shot = async () => {}) {
   await hit(page, "sluice-inlet"); await wait("intake");
   if (!await page.evaluate(() => State.flag("sluice-assembled"))) {
     await hit(page, "sluice-shoe");
-    const side = await page.locator("[data-sluice-face]").innerText();
+    const side = await page.locator("[data-sluice-face]").textContent();
     await close(page);
     await hit(page, "sluice-fit");
-    await page.locator('[name="sluice-edge"]').selectOption(side);
-    await page.locator("[data-sluice-seat]").click();
+    await page.locator(`[data-sluice-seat="${side}"]`).click();
     await page.locator("[data-sluice-fit]").waitFor({state:"hidden"});
   }
   await hit(page, "sluice-bend"); await wait("bend");
