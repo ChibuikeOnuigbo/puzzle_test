@@ -671,3 +671,14 @@ still no uncoached first-time receipts.
 - [Repeat the check](docs/LIVE_RULE_AUDIT.md). These are live rules called
   by tests, not sampled browser campaigns. Strict release still fails
   while modeled Acts II–VI and exact first-play duration are missing.
+
+## The Long Ward's eight-direction Giant
+
+- First-person art now has eight real directions and two stepping
+  phases plus idle, cached after the first draw. Original code-built
+  palette and texture, no new third-party art. Continuous patrol
+  coordinates avoid snapping when the lower aisle first sees it.
+- Same contact shadow, cover, Pardon and collision. Reduced motion
+  uses idle poses while the patrol physically keeps moving.
+  [Scope and QA](docs/LONG_WARD.md). Next: verify the exact route,
+  then reevaluate evidence readability in the home study.

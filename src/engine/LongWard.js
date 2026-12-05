@@ -7,6 +7,17 @@ const paths={entry:["east","west","linen"],east:["entry","west","press"],west:["
 const pts=[[-1.34,0],[0,0],[1.34,0]];
 const cycles=[{from:"lower",to:"gantry",len:2.3},{from:"gantry",to:"linen",len:2.7},{from:"linen",to:"turn",len:1.6},{from:"turn",to:"lower",len:2.5}];
 const mod=(n,m)=>((n%m)+m)%m;
+const patrolNodes={lower:[-1.77,3.44],gantry:[1.48,3.44],linen:[1.85,4.21],turn:[-2.03,4.07]};
+const patrolCycle=cycles.reduce((sum,r)=>sum+r.len,0);
+function patrolPose(active){
+ let time=mod(Number.isFinite(active)?active:0,patrolCycle),i=0,walk=0;
+ for(;i<cycles.length-1&&time>=cycles[i].len;i++){
+  const from=patrolNodes[cycles[i].from],to=patrolNodes[cycles[i].to];
+  walk+=Math.hypot(to[0]-from[0],to[1]-from[1]);time-=cycles[i].len;
+ }
+ const leg=cycles[i],phase=Math.min(1,time/leg.len),from=patrolNodes[leg.from],to=patrolNodes[leg.to],dx=to[0]-from[0],dz=to[1]-from[1];
+ return {x:from[0]+phase*dx,z:from[1]+phase*dz,facing:Math.atan2(dx,dz),stride:Math.floor((walk+phase*Math.hypot(dx,dz))/.31)%2+1};
+}
 function clues(seed){
  const raw=Number(seed),n=Number.isFinite(raw)?Math.trunc(raw):0,turn=mod(n,3),inside=mod(Math.floor(n/3),3);
  const strap=mod(n+1,2)?1:-1;
@@ -85,14 +96,13 @@ function tick(s,activeSeconds,{paused=false,hidden=false,inspecting=false}={}){
  const dt=Math.min(.12,activeSeconds),a=s.stalker;
  const pardon=s.pardon.advance(dt);
  a.active+=dt;
- const cycleTotal=cycles.reduce((t,r)=>t+r.len,0);
- let time=a.active%cycleTotal,i=0;
+ let time=a.active%patrolCycle,i=0;
  while(time>=cycles[i].len){time-=cycles[i].len;i++;}
  a.phase=time/cycles[i].len;a.near=cycles[i].from==="lower"||cycles[i].to==="lower"&&a.phase>.84;
  if(s.trackShock)s.trackShock=Math.max(0,s.trackShock-dt);
  return {held:false,near:a.near,world:a.near&&s.room==="lower"&&!s.covered?"danger":"clear",
   step:cycles[i],phase:a.phase,pardon,pitch:s.pardon.value<25?.92:1};
 }
-return {clues,fresh,linked,step,footprints,act,tick,pack,restore};
+return {clues,fresh,linked,step,footprints,act,tick,pack,restore,patrolPose};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=LongWard(require("./PardonMeter"),require("./LongWardGeometry"));

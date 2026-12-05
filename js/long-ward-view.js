@@ -60,19 +60,6 @@ const LongWardView=(()=>{
      }
      return {pos:new Float32Array(pos),color:new Float32Array(color)};
    }
-   let giant;
-   const sprite=()=>{
-     if(giant)return giant;
-     const c=document.createElement("canvas");c.width=76;c.height=112;const z=c.getContext("2d");
-     const poly=(color,p)=>{z.fillStyle=color;z.beginPath();p.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.closePath();z.fill();};
-     poly("#28212b",[[3,104],[13,60],[16,29],[32,12],[52,5],[64,20],[69,51],[73,108],[55,110],[48,71],[35,73],[22,109]]);
-     poly("#5a404b",[[11,93],[21,44],[27,31],[50,52],[61,32],[66,57],[59,99],[53,86],[47,72],[34,71],[25,95]]);
-     poly("#987d70",[[30,23],[38,14],[57,13],[63,28],[55,45],[37,46],[26,35]]);
-     poly("#41333a",[[35,27],[50,24],[60,30],[53,37],[40,36],[38,43]]);
-     z.fillStyle="#b58f7a";z.fillRect(34,24,7,3);z.fillRect(54,21,4,2);
-     z.fillStyle="#783b40";z.fillRect(43,40,5,13);z.fillRect(46,56,2,6);
-     giant=c;return giant;
-   };
    let actor=null,exposed=0,retreat=false;
    function moveRail(item,v,delta){
      if(item?.name!=="rail"||!s.attached)return false;
@@ -80,12 +67,15 @@ const LongWardView=(()=>{
      if(G.slide(s,next,v)==="moved")AudioM.woodCatch();
      return true;
    }
-   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite,spriteSize:[.78,2.68],contactShadow:true,
+   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite:WardGiant.sprite,
+     angle:(view,s)=>WardGiant.frameIndex(view,s,Settings.get("reducedMotion")||reduced.matches),spriteSize:[.78,2.68],contactShadow:true,
      moteVolume:{boxes:[{x0:-2.75,x1:2.75,z0:-1.65,z1:3.65}],contains:(q,_x,z)=>q.crossed||z<2.81}};
    return BellView.open({position:()=>start,state:()=>s,actor:()=>actor,
      advance(v,dt){
        const scan=M.tick(s,dt);
-       actor=s.crossed&&scan.near?{room:"lower",position:{x:-1.77+s.stalker.phase*3.25,z:3.44}}:null;
+       const pose=M.patrolPose(s.stalker.active);
+       actor=s.crossed&&scan.near?{room:"lower",position:{x:pose.x,z:pose.z},facing:pose.facing,stride:pose.stride}:null;
        exposed=actor&&v.area==="lower"&&!G.shelter(s,v)?exposed+dt:0;
        if(exposed>=1.25){
          retreat=true;Object.assign(v,{x:0,z:2.61,room:"press",area:"press",duck:false,eyeY:1.57});

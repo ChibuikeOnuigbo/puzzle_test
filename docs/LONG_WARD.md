@@ -33,3 +33,21 @@ connects to both evidence rooms, the linen gantry and the exit.
 Run `node --test tests/long_ward_*.test.js` for the 1,000-layout model,
 save restoration and physical clearance. On the development HTTP
 server, run `node scripts/qa/long-ward.js` for live route tests.
+
+## The Giant's directional sprite
+
+The first-person Giant no longer reuses one forward-facing cutout.
+Its code-drawn, textured pixels form eight actual viewing directions
+and three gait poses (24 small canvases, cached on first use).
+The WebGL view picks the camera's bearing relative to the walker's
+heading. Both shoulders and boots have side volumes so the profile
+does not collapse into a line. Its walk interpolates the same four
+patrol stops continuously, including the instant the lower aisle
+first sees it. Pardon, hiding, capture, and the protected return rules
+are unchanged. Reduced motion selects idle sprite poses without
+making the creature stop moving through the room.
+
+Tests compare all generated atlas frames, exercise a live texture
+change in desktop and 360 px touch WebGL, check contact and patrol
+boundaries, and force loss of the graphics context. The existing
+illustrated lower view is not claimed to have this 3D sprite atlas.
