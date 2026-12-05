@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Blanket Drop variant](docs/benchmarks/guided-blanket-drop-full-route.json): 554.632 s active / 555.114 s wall; the quiet Blanket Drop route 3.317 s in the chapter clock. Rain Bench, Chalk Yard, and Green Sill also included. Public REMEMBER; 21/21, three closing checks, both final receipts and no browser errors. Known-answer play, not a first-time duration. |
+| Exact guided main-route benchmark | [Neighbour’s Landing variant](docs/benchmarks/guided-neighbour-full-route.json): 584.198 s active / 584.690 s wall; 3.921 s in the scripted rescue chapter. Public REMEMBER, 21/21, three closing checks, both receipts, 227 matched runtime responses and no browser errors. [Previous Blanket Drop run](docs/benchmarks/guided-blanket-drop-full-route.json). Known answers, not first-play duration. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -35,9 +35,13 @@ increase the number.
   browser mouse/touch/keyboard, save/reload before and after rescue, immediate
   front-key entry, Standard exclusion, and first-play data export. Local
   known-answer route checks are not a first-time estimate.
-- Next: exact full public replay through the rescue and back to REMEMBER,
-  checking an older save in the restored bedroom and preserving separate
-  reported clock data. Then expand a later section that does not need this rescue.
+- Exact known-answer replay passed to public REMEMBER with the rescue and
+  earlier optional chapters. The previous runtime’s upgraded Full Survey
+  saves (mouse and touch) retained the blanket, story state, inventory and
+  chapter clocks. Standard still excludes the rescue. Reduced-motion
+  shelter updates and both desktop/mobile lighting regressions passed.
+- Next: prototype a post-exposure case using two physical viewpoints, not
+  another shutter, and keep the return route independent of new content.
 
 ## 2026-12-05: Open the Blanket Drop
 
