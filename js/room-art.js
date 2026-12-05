@@ -7,7 +7,7 @@ const RoomArt = (() => {
 
   const layout = {
     staff: { x: 855, y: 178, width: 132, height: 322 },
-    projection: { x: 892, y: 158, width: 126, height: 342 },
+    projection: { x: 39, y: 158, width: 126, height: 342 },
     linen: { x: 268, y: 160, width: 118, height: 316 },
     front: { x: 335, y: 170, width: 147, height: 322 },
     lodger: { x: 810, y: 156, width: 142, height: 320 },
@@ -133,7 +133,7 @@ const RoomArt = (() => {
       <path data-door-aperture d="${bore}" fill="url(#${prefix}-depth)"/>
       ${options.receiving && (open||!leaf||moving) && typeof DoorwayView!=="undefined"
         ? DoorwayView.slot(options.receiving,{x:inner,y:inner,width:w-2*inner,height:h-inner},{stageX:x+w/2,cut:prefix+"-opening"}) : ""}
-      <g clip-path="url(#${prefix}-opening)" opacity="${options.receiving&&(open||!leaf||moving)?".14":"1"}"><path d="M${inner-2} ${h}l${w*.29} -${h*.23}h${w*.24}L${w-inner} ${h}Z" fill="#4b3d34" opacity=".5"/><path d="M${w*.34} ${h*.76}h${w*.32}" stroke="#6c5844" opacity=".38" stroke-width="2"/></g>
+      <g clip-path="url(#${prefix}-opening)" opacity="${options.receiving&&(open||!leaf||moving)?".14":"1"}"><path d="M${inner-2} ${h}l${w*.29} -${h*.23}h${w*.24}L${w-inner} ${h}Z" fill="#4b3d34" opacity=".5"/><path d="M${w*.34} ${h*.76}h${w*.32}" stroke="#6c5844" opacity=".38" stroke-width="2"/>${options.apertureDetail||""}</g>
       <path data-door-casing fill="url(#${prefix}-casing)" fill-rule="evenodd" d="${rim} ${reveal}" stroke="#302a27" stroke-width="2.4"/>
       <path fill="#58493b" fill-rule="evenodd" d="${reveal} ${bore}" stroke="#261f1d" stroke-width="1.6"/>
       <path d="${rim}" fill="none" stroke="${shade(stone,1.23)}" stroke-width="1.2" opacity=".53"/>

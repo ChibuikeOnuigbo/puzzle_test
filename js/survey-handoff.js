@@ -51,8 +51,14 @@ const SurveyHandoff = (() => {
   }
   const rosterArt=()=>available()?stair("handoff-entry",1098,279,""):"";
   const rosterSpot=hs=>available()?hs("handoff-entry",1093,274,184,239,"Enter the open Transfer Landing","v_handoff-entry"):"";
-  const basementArt=()=>done()&&State.flag("basementPower") ? `<g transform="translate(804 391) scale(.51)">${stair("handoff-lift-return",0,0,"TRANSFER")}</g>`:"";
-  const basementSpot=hs=>done()&&State.flag("basementPower") ?hs("handoff-lift-return",801,387,96,123,"Climb the unlocked Transfer Landing stair","v_handoff-lift-return"):"";
+  const basementArt=()=>done()&&State.flag("basementPower") ? `<g id="v_handoff-lift-return">
+    <path d="M193 599h95l34 53H162Z" fill="#565249" stroke="#211e19" stroke-width="4"/>
+    <path d="M198 604h85l27 42H174Z" fill="#171714" stroke="#746858" stroke-width="2"/>
+    <path d="M181 636h122m-115-13h103m-95-12h85" fill="none" stroke="#8d7861" stroke-width="3"/>
+    <path d="M193 604v-19l-27 42v23m118-46v-19l29 42v23" fill="none" stroke="#5c584d" stroke-width="5"/>
+    ${cap("TRANSFER",242,664,101)}
+  </g>`:"";
+  const basementSpot=hs=>done()&&State.flag("basementPower") ?hs("handoff-lift-return",155,576,169,102,"Climb the unlocked Transfer Landing stair","v_handoff-lift-return"):"";
 
   function scene(hs) {
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">

@@ -3308,7 +3308,14 @@ const Rooms = (() => {
     const returning = ReturnDelivery.active();
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
-    <defs><linearGradient id="doorlight" x1="0" y1="0" x2="1" y2="0">
+    <defs>
+    <linearGradient id="basement-poured-floor" x2="0" y2="1">
+      <stop stop-color="#2d2a22"/><stop offset=".36" stop-color="#24211b"/><stop offset="1" stop-color="#141413"/>
+    </linearGradient>
+    <linearGradient id="basement-pier" x2="1" y2="0">
+      <stop stop-color="#292923"/><stop offset=".24" stop-color="#49443a"/><stop offset=".83" stop-color="#39352c"/><stop offset="1" stop-color="#24221e"/>
+    </linearGradient>
+    <linearGradient id="doorlight" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#c8d2da" stop-opacity="0.10"/>
       <stop offset="0.45" stop-color="#c8d2da" stop-opacity="0"/>
       <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
@@ -3317,7 +3324,14 @@ const Rooms = (() => {
       <rect width="1280" height="720" fill="#141210"/>
       <rect width="1280" height="500" fill="#232019"/>
       ${[...Array(16)].map((_, i) => [...Array(7)].map((_, j) => `<rect x="${i * 82 + (j % 2) * 40}" y="${70 + j * 62}" width="78" height="58" fill="none" stroke="#191612" stroke-width="3"/>`).join("")).join("")}
-      <rect x="0" y="500" width="1280" height="220" fill="#151210"/>
+      <rect x="0" y="500" width="1280" height="220" fill="url(#basement-poured-floor)"/>
+      <path d="M0 502H1280M0 558H1280M0 624H1280M0 708H1280M256 502L110 720M479 502L420 720M764 502L814 720M1018 502L1162 720" fill="none" stroke="#141311" stroke-width="3" opacity=".63"/>
+      <path d="M0 501H1280M0 559H1280M0 625H1280" stroke="#514738" opacity=".35"/>
+      <!-- Full-height brick piers separate the reel bay, workbench and lower stair service bay. -->
+      ${[181, 882].map(x => `<g><path d="M${x} 84h22v416l-7 8h-25l10-12Z" fill="url(#basement-pier)" stroke="#191813" stroke-width="3"/>
+        <path d="M${x+3} 86v407M${x} 145h21m-21 58h21m-21 58h21m-21 58h21m-21 58h21m-21 58h21" fill="none" stroke="#6b5d48" opacity=".45"/></g>`).join("")}
+      <path d="M32 515h140l13 9H18Z" fill="#4c4637" opacity=".68"/>
+      <path d="M902 508H1000M1070 508h184" stroke="#5b5241" opacity=".58" stroke-width="3"/>
       <!-- pipes -->
       <rect x="0" y="46" width="1280" height="16" fill="#3c4043"/>
       <rect x="0" y="70" width="1280" height="8" fill="#33363a"/>
@@ -3326,7 +3340,7 @@ const Rooms = (() => {
     </g>
     <g id="layer-mid" ${power ? "" : 'opacity="0.35"'}>
       <!-- boiler -->
-      <g id="v_boiler">
+      <g id="v_boiler" transform="translate(154 125) scale(.76)">
         <rect x="70" y="220" width="150" height="300" rx="16" fill="url(#metalg)" stroke="#1c1e20" stroke-width="4"/>
         <circle cx="145" cy="300" r="30" fill="#22262a" stroke="#4a4d50" stroke-width="5"/>
         <line x1="145" y1="300" x2="160" y2="284" stroke="#a5503c" stroke-width="4"/>
@@ -3334,7 +3348,7 @@ const Rooms = (() => {
         <rect x="100" y="520" width="12" height="40" fill="#33363a"/><rect x="180" y="520" width="12" height="40" fill="#33363a"/>
         <path d="M145,220 L145,120" stroke="#3c4043" stroke-width="12"/>
       </g>
-      ${GateNegative.shelfArt()}
+      <g transform="translate(138 -169)">${GateNegative.shelfArt()}</g>
       <!-- monitor desk -->
       ${FurnitureArt.table("monitor-desk",{x:344,y:398,w:532,depth:13,splay:14,apron:13,floor:579,material:"painted"})}
       ${Survey.enabled() ? `<g id="v_receiver">
@@ -3371,7 +3385,9 @@ const Rooms = (() => {
         <rect x="${m.x + 46}" y="390" width="28" height="12" fill="#33363a"/>
       </g>`).join("")}
       <!-- fifth monitor, unplugged, on floor -->
-      <g id="v_mon5">
+      <g id="v_mon5" transform="translate(-530 -2)">
+        <path d="M906 630h145l7 15H897Z" fill="#34302a" stroke="#201c19" stroke-width="3"/>
+        <path d="M908 643h10v11h-10m124-11h10v11h-10" fill="#342f29"/>
         <rect x="920" y="540" width="110" height="92" rx="8" fill="#33363a" stroke="#202326" stroke-width="4" transform="rotate(-6 975 586)"/>
         <rect x="930" y="550" width="88" height="64" rx="3" fill="${returning ? "#20352e" : "#0d0f0e"}" transform="rotate(-6 975 586)"/>
         ${returning ? `<g transform="rotate(-6 975 586)">
@@ -3384,7 +3400,7 @@ const Rooms = (() => {
         <rect x="1048" y="630" width="16" height="10" fill="#22262a"/>`}
       </g>
       <!-- breaker box -->
-      <g id="v_breaker">
+      <g id="v_breaker" transform="translate(2 -12)">
         <rect x="248" y="160" width="64" height="96" rx="4" fill="#4a4d50" stroke="#26282b" stroke-width="4"/>
         <rect x="262" y="${power ? 178 : 208}" width="36" height="30" rx="4" fill="${power ? "#9ec7a8" : "#a5503c"}"/>
         <circle cx="280" cy="172" r="4" fill="${power ? "#9ec7a8" : "#5d3a34"}">${power ? "" : '<animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>'}</circle>
@@ -3443,35 +3459,41 @@ const Rooms = (() => {
       ${DocketRoom.homeArt()}
       ${SurveyHandoff.basementArt()}
       ${Annex.entranceArt("basement")}
-      <!-- the way up is the open hatch: a shaft of light falls down from above,
-           drawn by the FX layer with drifting motes so you know which way is out -->
+      <!-- Cropped steps curl out of frame; the exit is behind the camera, not the reel door. -->
+      <g id="v_basement-up">
+        <path d="M0 548h83l53 172H0Z" fill="#42382b" stroke="#252019" stroke-width="4"/>
+        <path d="M0 562h87M0 582h94M0 608h102M0 641h113M0 682h125" stroke="#1d1915" stroke-width="7"/>
+        <path d="M0 559h83M0 579h90M0 605h98M0 638h109M0 679h121" stroke="#786247" opacity=".7" stroke-width="2"/>
+        <path d="M76 539v30m47 45v75m-54-173 59 106" fill="none" stroke="#1e1b17" stroke-width="9"/>
+        <path d="M68 514l60 107" stroke="#796c54" stroke-width="2" fill="none"/>
+      </g>
     </g>
     <g id="layer-front">
       ${power ? "" : `<rect width="1280" height="720" fill="#060505" opacity="0.55"/>`}
     </g>
     <g id="hotspots">
       ${Annex.entranceHotspot("basement", hs)}
-      ${GateNegative.shelfHotspot(hs)}
+      ${GateNegative.shelfHotspot((id,x,y,w,h,label,target)=>hs(id,x+138,y-169,w,h,label,target))}
       ${SluiceEscape.basementHotspots(hs)}
       ${DocketRoom.homeSpot(hs)}
       ${SurveyHandoff.basementSpot(hs)}
       ${BrassReaderPuzzle.prop("lug",hs)}
-      ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
+      ${hs("breaker", 244, 141, 79, 113, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
-        ${hs("mon0", 338, 278, 144, 126, "CAM 01 · 6:52", "v_mon0")}
-        ${hs("mon1", 474, 278, 144, 126, "CAM 02 · 7:46", "v_mon1")}
-        ${hs("mon2", 610, 278, 144, 126, "CAM 03 · 8:17", "v_mon2")}
-        ${hs("mon3", 746, 278, 144, 126, "CAM 04 · 9:03", "v_mon3")}
-        ${Survey.enabled() ? hs("receiver", 486, 421, 249, 57,
+        ${hs("mon0", 346, 282, 128, 118, "CAM 01 · 6:52", "v_mon0")}
+        ${hs("mon1", 482, 282, 128, 118, "CAM 02 · 7:46", "v_mon1")}
+        ${hs("mon2", 618, 282, 128, 118, "CAM 03 · 8:17", "v_mon2")}
+        ${hs("mon3", 754, 282, 128, 118, "CAM 04 · 9:03", "v_mon3")}
+        ${Survey.enabled() ? hs("receiver", 498, 426, 232, 53,
           SluiceEscape.pending() ? "Inspect the receiver’s street lockout" : GateNegative.pending() ? "Inspect the unchecked receiver feed" : ReferenceReplay.pending() ? "Use the second-pass cassette in the receiver" : "Adjust the recorder's receiver deck", "v_receiver") : ""}
         ${ReferenceReplay.stripSpot(hs)}
         ${OfficeReport.available() ? hs("office-line", 385, 421, 111, 78, "Play the original office recordings", "v_office-line") : ""}
-        ${hs("mon5", 906, 528, 150, 118, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
-        ${hs("keypad", 1008, 288, 74, 90, "A keypad", "v_keypad")}
-        ${hs("mdoor", 1064, 140, 192, 372, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
+        ${hs("mon5", 374, 532, 166, 124, returning ? "Review CAM 05 street exposures" : "A fifth monitor, unplugged", "v_mon5")}
+        ${hs("keypad", 1008, 288, 62, 90, "A keypad", "v_keypad")}
+        ${hs("mdoor", 1071, 140, 185, 371, kpOk ? "The knocker" : "A sealed metal door", "v_mdoor")}
       ` : ""}
-      ${power || DeadFeed.pending() ? hs("boiler", 58, 208, 176, 326, "The boiler", "v_boiler") : ""}
-      ${hs("goup", 0, 460, 160, 220, "Back up the stairs", "")}
+      ${power || DeadFeed.pending() ? hs("boiler", 199, 286, 129, 242, "The boiler", "v_boiler") : ""}
+      ${hs("goup", 0, 537, 143, 163, "Back up the stairs", "v_basement-up")}
     </g>
     </svg>`;
   }

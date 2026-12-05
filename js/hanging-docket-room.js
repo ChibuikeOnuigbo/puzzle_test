@@ -21,8 +21,13 @@ const DocketRoom=(()=>{
  const linked=(from,to)=>enabled()&&(from===home&&to===ids.entry||to===home&&from===ids.entry||
    owns(from)&&owns(to)&&E.travel(state(by[from]),by[to]));
  const homeArt=()=>enabled()?RoomArt.threshold("hd-entry",
-   {x:222,y:455,width:129,height:229},{arch:true,leaf:false,stone:"#595549"}):"";
- const homeSpot=hs=>enabled()?hs("hd-enter",222,455,129,229,"Take the lower wire stair","v_hd-entry"):"";
+   {x:910,y:262,width:86,height:238},{arch:true,leaf:false,stone:"#625d4f",apertureDetail:`<g>
+     <path d="M0 0h86v238H0Z" fill="#1c1c18"/>
+     <path d="M0 238v-91l25-39v118Z" fill="#3b3830"/><path d="M86 238v-91l-24-39v118Z" fill="#302c26"/>
+     <path d="M4 225h77l-10-11H14Zm12-15h54l-8-8H23Zm9-12h36l-5-6H30Z" fill="#706251"/>
+     <path d="M5 178l23-31m53 31-24-31" stroke="#88765d" stroke-width="3"/>
+   </g>`})+RoomArt.doorCaption("WIRE STAIR",953,242,{width:105}):"";
+ const homeSpot=hs=>enabled()?hs("hd-enter",906,258,94,246,"Take the lower wire stair","v_hd-entry"):"";
  let data=null,frame=0,last=0,persist=0,controlled=null,transit=false,light=false;
  const save=()=>data&&State.setFlag(key,copy(data));
  const paint=()=>{Rooms.render();Game.refreshHUD();};

@@ -27,13 +27,21 @@ const SluiceEscape = (() => {
   // Draw only the props of this side chapter. No changes to existing windows, light loops, or crop recordings.
   function basementArt() {
     if (!available()) return "";
-    return `<g id="v_sluice-inlet"><path d="M739 540h145l33 47H706Z" fill="#3b3933" stroke="#78705d" stroke-width="5"/>
-      <path d="M752 548h118l22 29H729Z" fill="#171a19"/><path d="M747 549l-23 29m46-29-14 29m48-29-4 29m36-29 6 29m28-29 18 29" stroke="#59574a" stroke-width="4"/></g>
-      ${flag("coil") || done() ? "" : '<g id="v_sluice-coil" transform="translate(784 459)"><path d="M-29 49H36l8 7h-78Z" fill="#513a26"/><circle cx="1" cy="23" r="20" stroke="#8d623d" stroke-width="5" fill="#332d23"/><circle cx="1" cy="23" r="13" stroke="#b48c57" stroke-width="3" fill="none"/><path d="M1 44v7h14" stroke="#a67b48" fill="none" stroke-width="3"/></g>'}`;
+    return `<g id="v_sluice-inlet"><path d="M735 584h132l61 69H675Z" fill="#4d493f" stroke="#191915" stroke-width="5"/>
+      <path d="M742 590h119l52 58H690Z" fill="#111516" stroke="#766b57" stroke-width="2"/>
+      <path d="M743 591h117l34 44-33-7-15-25h-91l-13 25-37 7Z" fill="#272a26"/>
+      <path d="M730 626h142l12 9H718Zm12-15h120l7 8H735Zm8-11h104l6 6H745Z" fill="#5e6155"/>
+      <path d="M690 648l13 6h197l13-6" stroke="#8b7961" fill="none" stroke-width="3"/>
+      <path d="M734 585v-22l-52 50v35m184-63v-22l55 53v32" stroke="#262723" stroke-width="6" fill="none"/>
+      <path d="M733 562l-52 50m187-50 55 53" stroke="#7d7969" stroke-width="2" fill="none"/>
+      <path d="M842 644h51l7 8h-57Z" fill="#71624a" stroke="#342c23" stroke-width="1"/>
+      <circle cx="847" cy="648" r="1.2" fill="#bdac83"/><circle cx="894" cy="649" r="1.2" fill="#bdac83"/>
+      <text x="871" y="650.5" fill="#211d17" font-size="7" font-family="monospace" letter-spacing=".65" text-anchor="middle">SLUICE</text></g>
+      ${flag("coil") || done() ? "" : '<g id="v_sluice-coil" transform="translate(948 509)"><path d="M-29 49H36l8 7h-78Z" fill="#513a26"/><circle cx="1" cy="23" r="20" stroke="#8d623d" stroke-width="5" fill="#332d23"/><circle cx="1" cy="23" r="13" stroke="#b48c57" stroke-width="3" fill="none"/><path d="M1 44v7h14" stroke="#a67b48" fill="none" stroke-width="3"/></g>'}`;
   }
   const basementHotspots = hs => !available() ? "" :
-    hs("sluice-inlet",721,537,169,71,"Climb into the street sluice","v_sluice-inlet") +
-    (!flag("coil") && !done() ? hs("sluice-coil",754,457,79,59,"Take the ringing coil","v_sluice-coil") : "");
+    hs("sluice-inlet",679,563,247,95,"Climb into the street sluice","v_sluice-inlet") +
+    (!flag("coil") && !done() ? hs("sluice-coil",925,515,70,47,"Take the ringing coil","v_sluice-coil") : "");
   function porchArt() {
     return available() && done() ? '<g id="v_sluice-porch"><path d="M223 610h111l38 27H188Z" fill="#313936" stroke="#807964" stroke-width="3"/><path d="M230 613l-22 21m45-21-13 21m39-21-3 21m30-21 9 21m17-21 20 21" stroke="#766e5a" stroke-width="2"/></g>' : "";
   }
