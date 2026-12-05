@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Ash Return public route](docs/benchmarks/guided-ash-return-public.json): 970.965 s active, 974.229 s wall, including both Ash visits and Waiting Signal. Public REMEMBER, 21/21 cases, three closing checks, 240 source-matched responses and no browser errors. Pinned runtime 8c117fe. [Earlier Waiting Signal run](docs/benchmarks/guided-waiting-public.json). Not first-play timing. |
+| Exact guided main-route benchmark | [Physical Sluice clue replay](docs/benchmarks/guided-sluice-public.json): 1051.758 s active / 1053.009 s wall; 5.365 s in the known Sluice route. Public REMEMBER, 21/21 cases, three closing checks, both receipts, 231 source-matched responses, zero browser errors. Runtime 2295e3e, before the 3D contact fixes. [Ash Return variant](docs/benchmarks/guided-ash-return-public.json). Not first-play timing. |
 | Exact guided sealed alternate | [Offset Print sealed route](docs/benchmarks/guided-offset-sealed.json): 590.776 s active, 591.503 s wall, 2.773 s in the scripted Offset Print chapter. Sealed REMEMBER, 21/21 cases, five closing checks, 229 source-matched responses, the public number remains masked, and no browser errors. Pinned to 52ad242, before Waiting Signal. Not first-play timing. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. Known-answer routes are not first-play evidence. The optional Ash variant and prior sealed route are recorded separately. ERASE and other alternates need their own current receipts. |
@@ -55,6 +55,10 @@ increase the number.
   No claim of new running time or first-play duration from this change.
 - Reference: [FM Studio's official Forgotten Hill Library walkthrough](https://www.forgotten-hill.com/videos/f-h-disillusion-the-library/).
   The original art and route here do not use material from that game.
+
+- [Exact public replay](docs/benchmarks/guided-sluice-public.json) reads the room's physical trace directly,
+  then completes the Docket handoff and public ending. The report is for
+  runtime `2295e3e`, not the later 3D changes or uncoached play.
 
 ## 2026-12-05: The Ash Return (WebGL)
 
