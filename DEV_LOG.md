@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **7:11.511 active** (7:11.645 wall), pinned to [e8b3882](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/e8b38824e4230de33e24c6002271adafd754fe6d). Known solutions, 21/21 cases, Long Ward and prior story proofs, both closing receipts, no captured browser errors. [Raw receipt](docs/benchmarks/guided-e8b3882.json). Does not estimate first play. |
+| Exact guided main-route benchmark | **7:35.909 active** (7:36.107 wall), pinned to [ecfdaae](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/ecfdaaee1a148d9ca54a3b858ad533b4fea751a2). Known solutions, 21/21 cases, Witness and prior story proofs, both closing receipts and no captured browser errors. [Raw receipt](docs/benchmarks/guided-ecfdaae.json). Does not estimate first play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -470,8 +470,8 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   Standard and previous Full Survey saves remain compatible. See
   [Witness Quarters](docs/WITNESS_QUARTERS.md).
 - An original generated linen surface carries code-authored marks;
-  none of the private reference games is shipped. The current exact
-  Long Ward benchmark stays above until a new source receipt passes.
+  none of the private reference games is shipped. The Witness exact source
+  receipt is recorded below.
 - Next: exact guide, independent public-tree vet, then grow a genuinely
   distinct next story sequence. Do not count the number of authored
   clues or existing reference clips toward first-time gameplay.
@@ -495,3 +495,32 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: continue with the actual Echo Joint investigation and its
   original, physically attached moving assembly. Audit public head and
   preserve older route checks and independent duration evidence.
+
+### Witness Quarters and renderer receipts
+
+- **Witness Quarters:** [raw run](docs/benchmarks/guided-1461cea.json),
+  `7293708b-12ae-4cbb-b335-d5df06f00940`, edition `5234`, exact tree
+  `0b967c56c6416f2ade01d292d5a4b5655036356f`: 471.344s active /
+  471.540s elapsed, Witness chapter 9.344s with the solution known.
+  Fresh-pulled release repeated native mouse/touch drag, keyboard
+  plate choice, missing evidence, three strikes, jam/reload, legal
+  recovery, exact orientation, Standard/legacy and first-use keys.
+  465 files audited on the release.
+- **Shared renderer:** [raw run](docs/benchmarks/guided-ecfdaae.json),
+  `6e2d8dca-3815-4035-b278-e617e4949a50`, edition `5133`, exact
+  tree `de4ad526ae2e6b52e597cd6bf6a649a9d06d1012`. Pixel-identical
+  comparison at 1,024×576 in the scoped Transom fixture. Fresh
+  remote check independently repeated the zero steady-frame lookup
+  budget, native 384×480 portrait resize and context-loss safe
+  return, old Bell WebGL fallback, first-use keys and 467-file audit.
+  No new play area or measured FPS claim from renderer housekeeping.
+- Both known-answer routes completed REMEMBER with 21/21 cases,
+  both original closing receipts, and no captured browser errors.
+  Tests remain scoped; no global zero-critical-bug claim. Prior
+  suites reported 69 Node and 10 Python, 112 registered rooms (19
+  Standard), 30 door proportions, 58 leaf-mounted props, and
+  1,176 authored clue entries. There are still **0/3** duration
+  passes at 210 minutes and **zero** uncoached human samples.
+- Next: the Echo Joint's actual floor alignment. Keep chapter
+  duration separate from the known-answer campaign guide and
+  never count the private reference footage.
