@@ -119,8 +119,11 @@ async function test(browser,mode,n=1000){
       await fill([...key].reverse()); await button("file"); // Right orientation, wrong direction/order.
       await control("rinse").waitFor();
       await reload(); await control("rinse").waitFor();
+      const retained=await page.evaluate(()=>State.flag("paint-cube-draft").turn);
+      assert.equal(String(retained),aligned,"the last selected orientation is saved while the lens is clouded");
       await button("rinse");
-      assert.equal(await panel.locator(".paint-cube").getAttribute("data-witness-turn"),aligned,"wiping the lens after reload keeps the actual cube orientation");
+      assert.equal(await panel.locator(".paint-cube").getAttribute("data-witness-turn"),aligned,"one wipe tap must not also turn the redrawn cube");
+      assert.equal(await page.evaluate(()=>State.flag("paint-cube-draft").turn),retained);
       assert.equal((await faces())[side].mark,mark);
       if(mobile&&process.env.HOUSE17_PAINT_CUBE)await page.screenshot({path:process.env.HOUSE17_PAINT_CUBE});
       await fill(key); await button("file");

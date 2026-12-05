@@ -151,9 +151,13 @@ const PaintedWitness = (() => {
     }
     panel.addEventListener("click",evt=>{
       const id=evt.target.closest("[data-paint-act]")?.dataset.paintAct;
-      if(id && handledTouch?.button===id && evt.detail>0 &&
-          (evt.pointerType==="touch" || evt.sourceCapabilities?.firesTouchEvents) &&
-          performance.now()-handledTouch.at<500)return;
+      // Repainting the board on pointerup replaces controls. The subsequent
+      // touch compatibility click may target a different button in that spot.
+      const touchClick=evt.pointerType==="touch"||evt.sourceCapabilities?.firesTouchEvents;
+      if(handledTouch&&evt.detail>0&&touchClick&&performance.now()-handledTouch.at<500&&
+          (evt.pointerId===handledTouch.id||distance(evt,handledTouch)<=18)){
+        handledTouch=null;evt.preventDefault();return;
+      }
       activate(id);
     });
     function nudge(step){
@@ -170,6 +174,7 @@ const PaintedWitness = (() => {
     panel.addEventListener("pointerdown",event=>{
       if(!event.isPrimary||event.button!==0)return;
       const action=event.target.closest("[data-paint-act]");
+      if(event.pointerType==="touch")handledTouch=null;
       if(event.pointerType==="touch"&&action){
         tap={id:event.pointerId,action,x:event.clientX,y:event.clientY};
         return;
@@ -209,7 +214,7 @@ const PaintedWitness = (() => {
         const target=document.elementFromPoint(event.clientX,event.clientY);
         if(distance(event,current)<=12&&target?.closest("[data-paint-act]")===current.action){
           const button=current.action.dataset.paintAct;
-          handledTouch={button,at:performance.now()};
+          handledTouch={id:event.pointerId,x:event.clientX,y:event.clientY,at:performance.now()};
           activate(button);
         }
         return;
