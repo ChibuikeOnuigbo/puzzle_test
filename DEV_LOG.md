@@ -1783,3 +1783,17 @@ normalization and wrong-room interaction. Run the separate live proof with
 First-time duration is still unmeasured; this encounter adds no claimed human
 minutes. Next: build a larger playable late-case destination or scene, then
 rerun the preserved public and sealed delivery stories.
+
+## December 5: exact guided public replay after the Projection retry repair
+
+Archived the [raw browser receipt](docs/benchmarks/guided-56f235e-projection-retry.json)
+with no edits. Runtime commit `56f235e58192f40c34fccdfb79b54bf054e0f594`,
+tree `75b00bd513b92effaa08a3db5c276db36be7f3a1`. It passed the deliberately
+lost Projection attempt after first confirming a successful dodge. The replay
+then recovered, passed both original Ash visits and the Waiting Signal, filed
+21/21 cases and all three closing checks, and generated both public REMEMBER
+receipts. There were 242 verified source responses and no reported browser
+errors. The recording is **1,078.806 s active / 1,083.088 s elapsed** (about
+18 minutes), with solutions known. It does not include the Listening Vault,
+the Painted Witness wells update, the GPU cache or The Undelivered, and is not
+an estimate of a first play. **No qualifying uncoached timing is recorded.**
