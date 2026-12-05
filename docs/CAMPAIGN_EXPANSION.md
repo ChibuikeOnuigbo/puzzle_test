@@ -157,3 +157,13 @@ The first wrong throw pulls the catch bar down; the figure crowds the crossing. 
 ### The Watch Gallery
 
 The independently checked attendance strip is now playable from the open Transfer Landing. A repeated clerk film and a real watcher occupy different layers of the space. Fit the loose vane to the spring shoe, isolate the real lamp with the marked felt return, and read the shadows from two distinct cover positions. A held search is recoverable without losing the parts or rewriting the original strip. See [encounter and tests](OFFICE_GALLERY.md).
+
+### The Weighing Junction
+
+After the Borrowed Wall, a three-room route beneath the restored Spare
+Bedroom proves that the apparatus moved real rooms. Fit two components,
+reverse the physical relief from the far recess, sound the bell, and
+substitute the Ledger Recess for the Bell Room while a marked watcher is
+inside. The original stop-strip only counts after the same watcher returns.
+See [The Weighing Junction](WEIGHING_JUNCTION.md) for the timetable, failure
+recovery, exact graph conditions and legacy behavior.

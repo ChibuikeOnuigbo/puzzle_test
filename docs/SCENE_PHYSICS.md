@@ -55,3 +55,8 @@ The original Vault rehearsal keeps its own visibility gameplay and controls.
 Run `node scripts/qa/annex-light.js` with the preview served to check real
 keyboard and 360 px touch, the on/off state, Help and reduced motion, and
 pixel-identical frame comparisons for behind-wall and off-cone samples.
+
+The Weighing Junction uses two authored positions for the same Ledger
+Recess opening. Its interaction bounds follow the opening; the empty frame
+has no travel hotspot. HouseDirector checks the replaced edge and the
+return path before the authored scene changes.

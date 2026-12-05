@@ -1808,6 +1808,7 @@ const RoomActions = {
 
   /* ============ SPARE BEDROOM ============ */
   childroom: {
+    "weight-entry": WeightRoom.enter,
     cback() { if (!Investigation.leave()) Rooms.goto("landing"); },
     bed() {
       if (Investigation.bed()) return;

@@ -1,0 +1,14 @@
+.weight-panel { width: min(42rem, calc(100vw - 22px)); }
+.weight-scale-art { display:block; width:min(100%,29rem); margin-inline:auto; }
+.weight-buttons { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.55rem; margin-block:.6rem; }
+.weight-buttons button { min-inline-size:44px; min-block-size:44px; }
+.weight-buttons .weight-choice { padding:.25rem .45rem; flex:0 1 7.2rem; }
+.weight-choice svg { width:min(100%,6.25rem); display:block; margin:auto; }
+.weight-panel summary { min-block-size:44px; padding-block:.5rem; }
+.weight-notice:empty { display:none; }
+.weight-notice { color:#edc7a5; font-size:.88rem; }
+@media (max-width:480px) {
+  .weight-panel .popup-body { padding-inline:.7rem; }
+  .weight-buttons { gap:.35rem; }
+  .weight-buttons .weight-choice { flex:1 1 4.3rem; }
+}

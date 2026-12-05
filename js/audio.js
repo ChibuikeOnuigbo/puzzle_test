@@ -76,6 +76,7 @@ const AudioM = (() => {
     unlock() { tone(420, "sine", 0.1, 0.1); tone(630, "sine", 0.12, 0.1, 0.09); tone(840, "sine", 0.2, 0.09, 0.18); },
     creakDoor(){ tone(90, "sawtooth", 0.5, 0.035, 0, null, 60); noiseBurst(0.35, 0.03, 500, 0, 2); },
     knockShort(delay = 0){ noiseBurst(0.07, 0.22, 220, delay, 1.4); tone(95, "sine", 0.09, 0.16, delay); },
+    weighingBell() { tone(186, "sine", .86, .12); tone(531, "sine", .47, .058); tone(817, "sine", .23, .028); },
     knockLong() { noiseBurst(0.16, 0.22, 170, 0, 1.4); tone(70, "sine", 0.3, 0.18); },
     flicker(){ noiseBurst(0.2, 0.05, 3000, 0, 0.6); tone(58, "sawtooth", 0.22, 0.03); },
     tapeStart(){ noiseBurst(0.4, 0.05, 900, 0, 0.5); tone(50, "sine", 0.4, 0.03); },

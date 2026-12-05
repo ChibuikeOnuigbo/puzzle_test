@@ -3125,11 +3125,13 @@ const Rooms = (() => {
         <rect x="70" y="180" width="200" height="14" fill="#33261a"/>
         ${[...Array(8)].map((_, i) => `<rect x="${82 + i * 22}" y="${132 + (i % 2) * 6}" width="16" height="${48 - (i % 2) * 6}" fill="${["#5d4a35", "#4a5568", "#6b5544", "#46503a"][i % 4]}"/>`).join("")}
       </g>
+      ${WeightRoom.entryArt()}
     </g>
     <g id="layer-front">
       <rect width="1280" height="720" fill="#0b0806" opacity="${act2 ? "0.18" : "0.08"}"/>
     </g>
     <g id="hotspots">
+      ${WeightRoom.entry(hs)}
       ${hs("blocks", 588, 550, 104, 96, "Numbered survey weights", "v_blocks")}
       ${hs("cdrawings", 548, 148, 300, 164, OfficeReport.bedroomReady() ? "Read the witness impression on the restored plans" : "Elevation plans taped to the wall", "v_cdrawings")}
       ${hs("musicbox", 928, 380, 104, 60, "A small music box", "v_musicbox")}
@@ -4262,6 +4264,7 @@ const Rooms = (() => {
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
+    if (from !== room && (WeightRoom.owns(from) || WeightRoom.owns(room)) && !WeightRoom.linked(from,room)) return;
     moving = true;
     Dialogue.clear();
     RoomFeedback.clear();
