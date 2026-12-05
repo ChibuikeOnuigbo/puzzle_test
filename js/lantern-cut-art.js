@@ -39,8 +39,8 @@ const LanternCutArt = (() => {
       <path d="M-3 13q-20 36-12 77l-11 22h53L14 91q6-42-11-78Z" fill="#151a1a" stroke="#292822" stroke-width="3"/>
       <path d="M-12 22q-6-27 13-30 18 3 12 27-3 11-13 15Z" fill="#1d211d"/>
       <path d="M-1 53q13 5 24 21" stroke="#382d24" stroke-width="7"/>
-      <path d="M${quiet?17:23} 69h15l-4 19H${quiet?20:26}Z" fill="#ffe0a1" stroke="#63563c" stroke-width="3"/>
-      <ellipse cx="29" cy="79" rx="${29+intensity*10}" ry="${20+intensity*6}" fill="url(#cut-amber)"/></g>`;
+      <ellipse cx="${quiet?23:29}" cy="79" rx="${29+intensity*10}" ry="${20+intensity*6}" fill="url(#cut-amber)"/>
+      ${FixtureLight.hand("cut-watch-lantern",quiet?23:29,79,{scale:.42})}</g>`;
   };
   function street(hs) {
     const done = LanternCut.complete(), quiet = done || LanternCut.has("covered");

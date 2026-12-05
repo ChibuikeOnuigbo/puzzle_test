@@ -882,3 +882,13 @@ still no uncoached first-time receipts.
 - Added browser geometry checks for both hinge sides, arch vs flat
   profiles, clip bounds, visual pose and actual use. Existing
   mounted-label, regular door and room replay checks remain in scope.
+
+## Mounted house lighting
+
+- Rebuilt pendant, table, and guard-cage lamp art using period museum
+  references. Anchored mapped beams to the emitter, kept dust in the
+  lit volume, and included smaller presets and reduced motion.
+- The portable flashlight now visibly points at the aim spot, retains
+  brightness falloff from the original cell, and leaves the attic
+  mask and puzzle state unchanged.
+- Scope and exact lighting checks: [Fixture lighting](docs/FIXTURE_LIGHT.md).

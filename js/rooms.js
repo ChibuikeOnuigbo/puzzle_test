@@ -1107,10 +1107,7 @@ const Rooms = (() => {
           </g>` : ""}`
           : `<g transform="translate(700 116)">${frame}</g>`}
       </g>
-      <!-- hanging lamp -->
-      <line x1="516" y1="0" x2="516" y2="96" stroke="#241c13" stroke-width="5"/>
-      <path d="M480 96H552L532 126H500Z" fill="#3a2c1e"/>
-      <ellipse cx="516" cy="130" rx="17" ry="8" fill="#e8c87a" opacity="0.9"/>
+      ${FixtureLight.hang("dining-pendant",516,130,{wide:1.04,enamel:"#4e4938"})}
       ${Annex.entranceArt("diningroom")}
       <!-- doorframe to the kitchen, height marks pencilled on it -->
       <g id="v_marks">
@@ -1999,7 +1996,7 @@ const Rooms = (() => {
            that flares slightly toward the base, two vertical mullions + a
            crossbar over warm glass, and a flat base rail. No side view, no
            hook seen from the side. -->
-      <g id="v_plight">
+      <g id="v_plight" data-fixture="porch-coach" data-fixture-on="true" data-emitter="480,320">
         <!-- rectangular wall backplate (flat to the wall) -->
         <rect x="458" y="270" width="44" height="52" rx="2" fill="#15110d"/>
         <rect x="461" y="273" width="38" height="46" rx="1.5" fill="none" stroke="#2a231c" stroke-width="1"/>
@@ -2420,8 +2417,7 @@ const Rooms = (() => {
       <!-- side table + lamp -->
       <g id="v_stable" data-prop-state="${hallLampOn ? "lit" : "dark"}">
         <rect x="660" y="420" width="120" height="12" fill="#3f2f20"/><rect x="672" y="432" width="10" height="70" fill="#33261a"/><rect x="758" y="432" width="10" height="70" fill="#33261a"/>
-        <path d="M700,372 L740,372 L732,398 L708,398 Z" fill="${hallLampOn ? "#c9a35f" : "#4a3d2c"}" opacity="0.9"/>
-        <rect x="717" y="398" width="6" height="22" fill="#2c241c"/>
+        ${FixtureLight.desk("hall-table-lamp",720,396,hallLampOn,"#63523c")}
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
       <!-- staircase pushed further right so its foot clears the hatch; the flight runs off the frame edge -->
@@ -2555,10 +2551,7 @@ const Rooms = (() => {
         `)}
         <path d="M512 302h255v7H512Z" fill="#5f5443" stroke="#342a20" stroke-width="2"/>
       </g>
-      <!-- hanging lamp: fixture only; the beam and pool come from the FX light layer -->
-      <line x1="640" y1="0" x2="640" y2="66" stroke="#1c1610" stroke-width="4"/>
-      <path d="M612,66 L668,66 L654,92 L626,92 Z" fill="#3a2f22"/>
-      <ellipse cx="640" cy="96" rx="14" ry="8" fill="#f0c884"><animate attributeName="opacity" values="1;0.85;1;1" dur="7s" repeatCount="indefinite"/></ellipse>
+      ${FixtureLight.hang("kitchen-pendant",640,96,{wide:.87})}
     </g>
     <g id="layer-mid">
       <!-- wall clock 8:17 -->
@@ -3320,8 +3313,7 @@ const Rooms = (() => {
       ${capture ? "" : ReferenceReplay.fieldTag("study")}
       <!-- desk lamp: fixture only; the beam and pool come from the FX light layer -->
       <g id="v_slamp">
-        <rect x="452" y="380" width="8" height="22" fill="#2c241c"/>
-        <path d="M436,364 L478,364 L468,384 L446,384 Z" fill="${lampOn ? "#c9a35f" : "#4a3d2c"}"/>
+        ${FixtureLight.desk("study-table-lamp",456,381,lampOn,"#4c554a")}
       </g>
       <!-- side table with tape recorder -->
       <g id="v_tape">
@@ -3399,8 +3391,7 @@ const Rooms = (() => {
       <rect x="0" y="46" width="1280" height="16" fill="#3c4043"/>
       <rect x="0" y="70" width="1280" height="8" fill="#33363a"/>
       <circle cx="300" cy="54" r="14" fill="#4a4d50"/><circle cx="880" cy="54" r="14" fill="#4a4d50"/>
-      <line x1="640" y1="62" x2="640" y2="120" stroke="#1c1610" stroke-width="4"/>
-      <ellipse cx="640" cy="126" rx="12" ry="7" fill="${power ? "#f0c884" : "#3a3428"}">${power ? '<animate attributeName="opacity" values="1;0.7;1;0.9;1" dur="4s" repeatCount="indefinite"/>' : ""}</ellipse>
+      ${FixtureLight.hang("basement-pendant",640,126,{roof:68,lit:power,wide:.71,enamel:"#45443c"})}
     </g>
     <g id="layer-mid" ${power ? "" : 'opacity="0.35"'}>
       <!-- boiler -->
@@ -4143,10 +4134,22 @@ const Rooms = (() => {
     const svg = holder.querySelector("svg");
     if (torchAim.room !== room) torchAim = { room, x: 640, y: 400 };
     if (room !== "attic" && Flashlight.reading().on) {
-      svg?.querySelector("#layer-front")?.insertAdjacentHTML("beforeend", `<g pointer-events="none" style="mix-blend-mode:screen">
-        <defs><radialGradient id="flashlight-wash"><stop stop-color="#e1bd76" stop-opacity=".34"/>
-          <stop offset=".65" stop-color="#d3a762" stop-opacity=".15"/><stop offset="1" stop-color="#c9a474" stop-opacity="0"/></radialGradient></defs>
-        <circle id="torch-hole" data-radius="178" cx="640" cy="400" r="178" fill="url(#flashlight-wash)"/>
+      svg?.querySelector("#layer-front")?.insertAdjacentHTML("beforeend", `<g data-player-lamp pointer-events="none" aria-hidden="true">
+        <defs><radialGradient id="flashlight-wash"><stop stop-color="#ffe9b4" stop-opacity=".45"/>
+          <stop offset=".24" stop-color="#e9c98d" stop-opacity=".34"/><stop offset=".66" stop-color="#d3a762" stop-opacity=".12"/>
+          <stop offset="1" stop-color="#c9a474" stop-opacity="0"/></radialGradient>
+          <linearGradient id="flashlight-cone" gradientUnits="userSpaceOnUse" x1="832" y1="696" x2="640" y2="400"><stop stop-color="#edcd9a" stop-opacity=".18"/><stop offset="1" stop-color="#edcd9a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="torch-metal" x2="0" y2="1"><stop stop-color="#524d4c"/><stop offset=".58" stop-color="#25252a"/><stop offset="1" stop-color="#141319"/></linearGradient>
+        </defs>
+        <path id="torch-shaft" fill="url(#flashlight-cone)" style="mix-blend-mode:screen"/>
+        <circle id="torch-hole" data-radius="169" cx="640" cy="400" r="169" fill="url(#flashlight-wash)" style="mix-blend-mode:screen"/>
+        <g id="torch-housing">
+          <path d="M-52-11H-13l10-7H8v36H-3l-10-7h-39Z" fill="url(#torch-metal)" stroke="#171519" stroke-width="2"/>
+          <path d="M-49-8h34m-32 2v12m7-12V6m7-12V6" stroke="#7e7469" stroke-width="1.25" opacity=".72"/>
+          <ellipse cx="8" rx="5" ry="15.3" fill="#a59b85" stroke="#534d43" stroke-width="1.6"/>
+          <ellipse cx="9" rx="3.3" ry="10.7" fill="#f4ddb2" stroke="#b99f79" stroke-width="1.6"/>
+          <path d="M10-5V4" stroke="#fff5d7" stroke-width="1.3"/>
+        </g>
       </g>`);
     }
     const hole = svg?.querySelector("#torch-hole");
@@ -4156,6 +4159,18 @@ const Rooms = (() => {
       torchAim.y = Math.max(0, Math.min(720, Math.round(y)));
       hole.setAttribute("cx", torchAim.x);
       hole.setAttribute("cy", torchAim.y);
+      const shaft = svg.querySelector("#torch-shaft"), housing = svg.querySelector("#torch-housing");
+      if (shaft && housing) {
+        const sx=932, sy=705, dx=torchAim.x-sx, dy=torchAim.y-sy, d=Math.max(1,Math.hypot(dx,dy));
+        const ux=dx/d, uy=dy/d, nx=-uy, ny=ux, tipX=sx+ux*9, tipY=sy+uy*9;
+        const spread=Math.min(71,d*.23), vertex=(px,py)=>px.toFixed(1)+" "+py.toFixed(1);
+        shaft.setAttribute("d","M"+vertex(tipX+nx*10,tipY+ny*10)+"L"+
+          vertex(torchAim.x+nx*spread,torchAim.y+ny*spread)+" "+vertex(torchAim.x-nx*spread,torchAim.y-ny*spread)+" "+
+          vertex(tipX-nx*10,tipY-ny*10)+"Z");
+        const grad=svg.querySelector("#flashlight-cone");
+        [["x1",tipX],["y1",tipY],["x2",torchAim.x],["y2",torchAim.y]].forEach(([key,value])=>grad.setAttribute(key,value));
+        housing.setAttribute("transform","translate("+sx+" "+sy+") rotate("+(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)+")");
+      }
     }
     point(torchAim.x, torchAim.y);
     Flashlight.paint();

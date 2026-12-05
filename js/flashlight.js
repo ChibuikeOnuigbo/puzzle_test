@@ -109,6 +109,9 @@ const Flashlight = (() => {
     if (beam) {
       const output = strength(info);
       beam.setAttribute("opacity", output.toFixed(3));
+      const parent = beam.closest("[data-player-lamp]");
+      parent?.querySelector("#torch-shaft")?.setAttribute("opacity",output.toFixed(3));
+      parent?.querySelector("#torch-housing ellipse:last-of-type")?.setAttribute("opacity",Math.max(.32,output).toFixed(3));
       beam.setAttribute("r", Math.round(beam.dataset.radius * (.72 + .28 * output)));
     }
     const text = label(info);

@@ -1334,3 +1334,10 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .printmaker-panel button {min-height:44px}
 .printmaker-panel button[hidden],.printmaker-panel [role="status"]:empty {display:none}
 .printmaker-panel [aria-pressed="true"] {background:#665139;color:#fcdeb0}
+
+/* Readable hardware on every preset; expensive volume and detail scale down. */
+body.q-medium #scene-holder [data-player-lamp] #torch-shaft{opacity:.68}
+body.q-low #scene-holder .fixture-detail,
+body.q-low #scene-holder .fixture-bloom,
+body.q-low #scene-holder [data-player-lamp] #torch-shaft{display:none}
+body.q-low #scene-holder [data-player-lamp] #torch-hole{mix-blend-mode:normal!important}

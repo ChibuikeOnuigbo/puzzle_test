@@ -24,18 +24,18 @@ const FX = (() => {
      cluster of drifting motes. No oval light shapes anywhere. */
   const LIGHTS = {
     porch: [
-      { src: [480, 328], floorY: 552, spread: [380, 600], color: "#e8a04c",
+      { fixture: "porch-coach", src: [480, 320], floorY: 552, spread: [380, 600], color: "#e8a04c",
         cone: [[470, 332], [490, 332], [566, 552], [392, 552]],
         pool: [[376, 552], [580, 552], [560, 576], [396, 576]], op: 0.16, poolOp: 0.22, motes: 12 },
     ],
     hallway: [
-      { src: [720, 384], floorY: 560, spread: [560, 900], color: "#e8a04c",
+      { fixture: "hall-table-lamp", src: [720, 396], floorY: 560, spread: [560, 900], color: "#e8a04c",
         cone: [[706, 382], [736, 382], [820, 566], [600, 566]],
         pool: [[600, 566], [820, 566], [800, 592], [622, 592]], op: 0.14, poolOp: 0.2, motes: 14,
         when: () => State.flag("hallLampOn") === true },
     ],
     kitchen: [
-      { src: [640, 96], floorY: 500, spread: [360, 940], color: "#e8a04c",
+      { fixture: "kitchen-pendant", src: [640, 96], floorY: 500, spread: [360, 940], color: "#e8a04c",
         cone: [[624, 96], [656, 96], [740, 500], [540, 500]],
         pool: [[540, 500], [740, 500], [720, 528], [560, 528]], op: 0.16, poolOp: 0.22, motes: 16 },
       // moon shaft from the window over the sink, drifting with a cloud shadow
@@ -45,7 +45,7 @@ const FX = (() => {
         shadow: { pts: [[560, 478], [720, 478], [710, 506], [570, 506]], drift: 22 , core: false} },
     ],
     diningroom: [
-      { src: [516, 130], floorY: 560, spread: [236, 816], color: "#e8c87a",
+      { fixture: "dining-pendant", src: [516, 130], floorY: 560, spread: [236, 816], color: "#e8c87a",
         cone: [[500, 128], [532, 128], [636, 560], [396, 560]],
         pool: [[396, 560], [636, 560], [612, 588], [420, 588]], op: 0.14, poolOp: 0.2, motes: 14 },
       // dawn window: a slanted shaft of cold light, with a drifting curtain shadow
@@ -55,9 +55,9 @@ const FX = (() => {
         shadow: { pts: [[180, 560], [340, 560], [330, 592], [190, 592]], drift: 26 , core: false} },
     ],
     study: [
-      { src: [520, 396], floorY: 560, spread: [330, 720], color: "#e8a04c",
-        cone: [[512, 396], [530, 396], [600, 566], [420, 566]],
-        pool: [[420, 566], [600, 566], [584, 590], [436, 590]], op: 0.15, poolOp: 0.2, motes: 12,
+      { fixture: "study-table-lamp", src: [456, 381], floorY: 560, spread: [320, 610], color: "#e8a04c",
+        cone: [[447, 381], [465, 381], [577, 566], [346, 566]],
+        pool: [[346, 566], [577, 566], [557, 590], [362, 590]], op: 0.15, poolOp: 0.2, motes: 12,
         when: () => State.flag("studyLampOn") !== false },
     ],
     landing: [
@@ -78,6 +78,10 @@ const FX = (() => {
         cone: [[996, 118], [1024, 118], [1090, 500], [930, 500]],
         pool: [[930, 500], [1090, 500], [1070, 526], [950, 526]], op: 0.08, poolOp: 0.1, motes: 8, core: false },
     ],
+    mobench: [
+      { fixture: "margin-pendant", src:[599,140], floorY:582, spread:[328,865], color:"#ebaf70",
+        cone:[[579,140],[619,140],[864,582],[337,582]], pool:[[337,582],[864,582],[833,618],[368,618]], op:.24,poolOp:.23,motes:14 },
+    ],
     servicepassage: [
       { src: [580, 110], floorY: 568, spread: [390, 745], color: "#e7bc86",
         cone: [[556, 113], [604, 113], [747, 569], [382, 569]],
@@ -96,7 +100,7 @@ const FX = (() => {
         op: .06, poolOp: .08, motes: 5, core: false },
     ],
     basement: [
-      { src: [640, 126], floorY: 500, spread: [300, 980], color: "#e8a04c",
+      { fixture: "basement-pendant", src: [640, 126], floorY: 500, spread: [300, 980], color: "#e8a04c",
         cone: [[624, 126], [656, 126], [740, 500], [540, 500]],
         pool: [[540, 500], [740, 500], [720, 528], [560, 528]], op: 0.13, poolOp: 0.18, motes: 12,
         when: () => !!State.flag("basementPower") },
@@ -164,8 +168,16 @@ const FX = (() => {
   const flyStore = {};
 
   function lightLayer(spec, i) {
+    const quality = Settings.get("quality"), moving = AnimReg.on("roomLights");
     const g = mk("g", { class: "fx-light", "data-fx": "light" });
-    const fl = "url(#fxblur8)";
+    const [sx,sy] = spec.src, named = !!spec.fixture;
+    if (named) g.setAttribute("data-fixture-beam", spec.fixture);
+    const conePoints = spec.cone.map(([x,y],i) => named && i<2 ? [sx+(i?1:-1)*Math.abs(spec.cone[1][0]-spec.cone[0][0])*.5,sy] : [x,y]);
+    const points = ps => ps.map(p => p.join(",")).join(" ");
+    const clipId = "fx-light-clip"+i;
+    const clip = mk("clipPath",{id:clipId,clipPathUnits:"userSpaceOnUse"},g);
+    mk("polygon",{points:points(conePoints)},clip);
+    const fl = quality === "low" ? "none" : "url(#house-cone-soft)";
     const gradId = "fxcone" + i;
     const poolId = "fxpool" + i;
 
@@ -175,27 +187,30 @@ const FX = (() => {
     mk("stop", { offset: "1", "stop-color": spec.color, "stop-opacity": "0" }, cg);
     g.appendChild(cg);
 
-    const pg = mk("linearGradient", { id: poolId, x1: "0", y1: "0", x2: "1", y2: "0" });
-    mk("stop", { offset: "0", "stop-color": spec.color, "stop-opacity": "0" }, pg);
-    mk("stop", { offset: "0.5", "stop-color": spec.color, "stop-opacity": "0.9" }, pg);
+    const pg = mk("radialGradient", { id: poolId, cx: ".5", cy: ".46", r: ".5" });
+    mk("stop", { offset: "0", "stop-color": spec.color, "stop-opacity": "0.9" }, pg);
+    mk("stop", { offset: "0.53", "stop-color": spec.color, "stop-opacity": "0.5" }, pg);
     mk("stop", { offset: "1", "stop-color": spec.color, "stop-opacity": "0" }, pg);
     g.appendChild(pg);
 
     // the beam: slanted trapezium, softened, breathing and drifting
     const cone = mk("polygon", {
-      points: spec.cone.map(p => p.join(",")).join(" "),
+      points: points(conePoints), "data-beam-cone": "",
       fill: "url(#" + gradId + ")", filter: fl, opacity: spec.op, "mix-blend-mode": "screen",
     }, g);
-    const moving = AnimReg.on("roomLights");
     if (moving) {
       mk("animate", { attributeName: "opacity", values: `${spec.op};${spec.op * 0.72};${spec.op * 0.9};${spec.op}`, dur: `${rnd(4, 8)}s`, repeatCount: "indefinite" }, cone);
-      mk("animateTransform", { attributeName: "transform", type: "translate", values: "0,0;-6,0;0,0;6,0;0,0", dur: `${rnd(9, 16)}s`, repeatCount: "indefinite" }, cone);
+      if (!named) mk("animateTransform", { attributeName: "transform", type: "translate", values: "0,0;-6,0;0,0;6,0;0,0", dur: "14s", repeatCount: "indefinite" }, cone);
+      else if (quality === "high") {
+        const sway = d => points(conePoints.map(([x,y],j)=>[x+(j>1?d:0),y]));
+        mk("animate",{attributeName:"points", values:[0,-6,0,6,0].map(sway).join(";"),dur:"13s",repeatCount:"indefinite"},cone);
+      }
     }
 
     // the floor pool: slanted parallelogram, never an oval
     const pool = mk("polygon", {
       points: spec.pool.map(p => p.join(",")).join(" "),
-      fill: "url(#" + poolId + ")", filter: "url(#fxblur10)", opacity: spec.poolOp, "mix-blend-mode": "screen",
+      fill: "url(#" + poolId + ")", filter: quality === "low" ? "none" : "url(#house-cone-soft)", opacity: spec.poolOp, "mix-blend-mode": "screen",
     }, g);
     if (moving) mk("animate", { attributeName: "opacity", values: `${spec.poolOp};${spec.poolOp * 0.7};${spec.poolOp}`, dur: `${rnd(5, 9)}s`, repeatCount: "indefinite" }, pool);
 
@@ -214,22 +229,22 @@ const FX = (() => {
     if (spec.core === false) return g;
     const core = mk("polygon", {
       points: `${spec.src[0] - 5},${spec.src[1] - 4} ${spec.src[0] + 5},${spec.src[1] - 4} ${spec.src[0] + 4},${spec.src[1] + 5} ${spec.src[0] - 4},${spec.src[1] + 5}`,
-      fill: "#ffd894", filter: "url(#fxblur8)", opacity: 0.55,
+      fill: "#ffd894", filter: quality === "low" ? "none" : "url(#house-core-soft)", opacity: 0.68,
     }, g);
     if (moving) mk("animate", { attributeName: "opacity", values: "0.55;0.42;0.52;0.55", dur: `${rnd(3, 6)}s`, repeatCount: "indefinite" }, core);
 
     // drifting dust motes inside the beam
-    const n = AnimReg.on("motes") ? (spec.motes || 10) : 0;
-    const bx = Math.min(spec.cone[0][0], spec.cone[3][0]);
-    const bw = Math.max(spec.cone[1][0], spec.cone[2][0]) - bx;
-    const by = Math.min(spec.cone[0][1], spec.cone[1][1]);
-    const bh = Math.max(spec.cone[2][1], spec.cone[3][1]) - by;
+    const n = AnimReg.on("motes") && quality !== "low" ? Math.max(1, Math.round((spec.motes || 10)*(quality === "medium" ? .35 : 1))) : 0;
+    const dust = mk("g",{"clip-path":"url(#"+clipId+")","data-light-dust":""},g);
     for (let k = 0; k < n; k++) {
-      const mx = bx + rnd(0, bw), my = by + rnd(0, bh), o = rnd(0.2, 0.7);
+      const height = rnd(.08,.96), ray = rnd(.09,.91);
+      const [a,b,c,d] = conePoints, blend=(v,w,t)=>v+(w-v)*t;
+      const mx = blend(blend(a[0],d[0],height),blend(b[0],c[0],height),ray),
+        my = blend(blend(a[1],d[1],height),blend(b[1],c[1],height),ray), o = rnd(.25,.56);
       const m = mk("circle", {
         class: "fx-mote", cx: mx, cy: my,
-        r: rnd(0.7, 1.5), fill: spec.color, opacity: o, filter: "url(#fxblur2)",
-      }, g);
+        r: rnd(0.7, 1.5), fill: spec.color, opacity: o,
+      }, dust);
       motes.push({
         el: m, x0: mx, y0: my, x: mx, y: my, paintedX: String(mx), paintedY: String(my),
         ph: rnd(0, Math.PI * 2), sp: rnd(0.12, 0.34), amp: rnd(3, 8), up: rnd(0.08, 0.2), o,
@@ -242,6 +257,7 @@ const FX = (() => {
     const root = svgEl.querySelector("#fx-lights");
     (LIGHTS[room] || []).forEach((spec, i) => {
       if (spec.when && !spec.when()) return;
+      if (spec.fixture && !svgEl.querySelector('[data-fixture="'+spec.fixture+'"][data-fixture-on="true"]')) return;
       root.appendChild(lightLayer(spec, i));
     });
   }
@@ -341,6 +357,14 @@ const FX = (() => {
     mk("g", { id: "fx-cobwebs" }, fx);
     mk("g", { id: "fx-flies" }, fx);
 
+    const quality=Settings.get("quality");
+    if ((LIGHTS[room] || []).length && quality !== "low") {
+      const defs=mk("defs",{},fx);
+      for (const [id,std] of [["house-cone-soft",quality==="high"?5.6:1.8],["house-core-soft",quality==="high"?2.3:1.2]]) {
+        const f=mk("filter",{id,x:"-24%",y:"-25%",width:"148%",height:"150%"},defs);
+        mk("feGaussianBlur",{stdDeviation:std},f);
+      }
+    }
     buildLights(room);
     buildCobwebs(room);
     spawnFlies(room);
