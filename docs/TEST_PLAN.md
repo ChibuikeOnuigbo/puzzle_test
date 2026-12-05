@@ -135,3 +135,12 @@ Targeted Chromium probes also passed older-save loading, the whole mirror return
 - `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/street-carrier.js` tests the porch carrier’s reversible shift, correct scale, both wrong-setting responses, saved measurements and synchronized enlarged controls. It uses a keyboard and 320 × 568 touch.
 - `HOUSE17_CHROMIUM=/usr/bin/chromium node scripts/qa/window-custody.js` derives the unique reflected rail for each of three visits. It tries a wrong fit and early latch, reloads the carried and seated sleeve, and files the masked end at 1280 × 800 and on touch at 390 × 844, 320 × 568 and 844 × 390. The drawer remains clickable during enlarged narration with equipment carried.
 - The media pass checks the split clips with ffprobe. The ending receipt gives the foreground game time separately. [Walkthrough folder](../game_walk/PROGRESS.md)
+
+### Green Sill browser regression
+
+Serve the pinned build and run `npm run benchmark:guided -- --green-sill`.
+This variant also completes the Rain Bench and Chalk Yard before
+resuming the main route. The [archived replay](benchmarks/guided-green-sill-full-route.json)
+shows a guided playthrough with the answers known. It is not a first-play
+duration. Run `node scripts/qa/green-sill.js` separately for wrong-jamb recovery,
+load and input coverage, and the optional night-slate appendix.
