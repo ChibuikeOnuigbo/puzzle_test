@@ -41,7 +41,7 @@ const WetFixtureArt=(()=>{
  }
  function bathtubShadow(){
    const q=quality();
-   const feet=[[454,618],[563,619],[762,619],[873,618]];
+   const feet=[[485,618],[563,619],[762,619],[835,618]];
    const contacts=feet.map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="15" ry="4" fill="#0a1014" opacity=".76"/>').join("");
    const at=(x,y,h)=>({...floorPoint(x,y),y:h});
    const light=at(1009,573,2.65);
@@ -53,6 +53,42 @@ const WetFixtureArt=(()=>{
      (q==="high"?'<defs><filter id="bath-contact-soft" x="-.25" width="1.5" y="-.8" height="2.6"><feGaussianBlur stdDeviation="3 2"/></filter></defs>':"")+
      '<polygon points="'+contour.map(p=>p.join(",")).join(" ")+'" fill="#0c1319" opacity="'+(q==="low"?".5":".45")+'"'+
      (q==="high"?' filter="url(#bath-contact-soft)"':"")+'/>'+contacts+'</g>';
+ }
+ function enamelTub(){
+   const q=quality(), high=q==="high", color=q!=="low",body="M421 452q-14 40 3 91 18 48 100 63h270q82-15 100-63 17-51 3-91Z";
+   const rim="M403 447q55-15 257-18 180 1 257 18 10 2 10 10t-10 10q-257 28-514 0-10-2-10-10t10-10Z";
+   const clay=color?"url(#bath-enamel-profile)":"#59666b";
+   const claw=(x,y,s,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})" data-enamel-foot="">
+     <path d="M-12-2h24v13l-5 5-1 5-5 6h-13l-5-7 4-6Z" fill="${color?"url(#bath-claw-metal)":"#6b5b41"}" stroke="#35322a" stroke-width="1.3"/>
+     <path d="M-10 1q8 2 17 0M-6 20q4 2 2 5m4-6q3 3 2 6m3-8q4 2 2 5" stroke="#ac9873" opacity=".71" stroke-width="1.35" fill="none"/>
+   </g>`;
+   // The two farside legs sit behind the shell. The visible feet touch the
+   // same floor as their existing mathematically projected shadows.
+   return `<g data-enamel-tub="${q}" pointer-events="none">
+    ${color?`<defs><clipPath id="bath-enamel-body"><path d="${body}"/></clipPath>
+    <linearGradient id="bath-enamel-profile" x1="13%" y1="0%" x2="67%" y2="96%">
+      <stop stop-color="#a9b4b4"/><stop offset=".14" stop-color="#819292"/><stop offset=".34" stop-color="#78898a"/><stop offset=".63" stop-color="#516268"/><stop offset="1" stop-color="#2f424c"/>
+    </linearGradient><linearGradient id="bath-claw-metal" x2="82%" y2="100%">
+      <stop stop-color="#c2a480"/><stop offset=".43" stop-color="#836e51"/><stop offset="1" stop-color="#473e30"/>
+    </linearGradient><linearGradient id="bath-apron-reflection" x2="100%" y2="22%">
+      <stop stop-color="#adb9b3" stop-opacity=".2"/><stop offset=".24" stop-color="#bec8ba" stop-opacity=".6"/><stop offset=".65" stop-color="#9caca4" stop-opacity=".24"/><stop offset="1" stop-color="#87999c" stop-opacity="0"/>
+    </linearGradient></defs>`:""}
+    ${claw(563,594,.92,false)}${claw(762,593,.96,true)}
+    <path d="${body}" fill="${clay}" stroke="#273237" stroke-width="2.4"/>
+    ${color?`<g clip-path="url(#bath-enamel-body)">
+      <path d="M432 493q119 43 315 27 105-8 144-30-35 46-174 49-158 8-268-27Z" fill="url(#bath-apron-reflection)" opacity=".53"/>
+      <path d="M435 538q36 58 164 67m216-9q39-9 67-33" fill="none" stroke="#263b42" stroke-width="3.5" opacity=".48"/>
+      ${high?'<path d="M449 523l7 26m28-6 8 18m294-42 1 18m20-21 2 10m50-22-3 16m-323 61 6 1m148 6 10 1" fill="none" stroke="#bbc8bf" stroke-width="1.14" opacity=".28"/><path d="M476 557l9 3m266 29h9m32-5 6-1" fill="none" stroke="#392e2a" stroke-width="1.8" opacity=".52"/>':""}
+    </g>`:""}
+    <path d="${rim}" fill="${color?"#889998":"#79898a"}" stroke="#424f52" stroke-width="2"/>
+    <path d="M404 448q256-36 513 0M403 465q243 24 511 1" fill="none" stroke="#ccd1c8" stroke-width="${high?2.5:1.35}" opacity=".58"/>
+    ${bathtubWater()}
+    ${claw(485,591,1,false)}${claw(835,591,1,true)}
+    <g data-bath-stopper="">
+      <path d="M881 450q13 16 9 29" fill="none" stroke="#a99a83" stroke-dasharray="${high?"2 1.4":"4 1.4"}" stroke-width="2"/>
+      <ellipse cx="890" cy="480" rx="5.5" ry="3.9" fill="#4a4540" stroke="#b2a58f" stroke-width="1.3"/>
+    </g>
+   </g>`;
  }
  function bathtubWater(){
    const q=quality(),moving=q==="high"&&animated();
@@ -88,6 +124,6 @@ const WetFixtureArt=(()=>{
    return '<g data-wet-water="still-washbasin" aria-hidden="true"><ellipse cx="262" cy="465" rx="30" ry="5.35" fill="#2e4b56"/>'+
      (quality()!=="low"?'<path d="M235 465q17 3 36 0m2 1 10-1" stroke="#879da2" opacity=".48" stroke-width="1" fill="none"/>':"")+'</g>';
  }
- return {floorPoint,onStage,floorShadow,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,sinkPool,washbasin};
+ return {floorPoint,onStage,floorShadow,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,enamelTub,sinkPool,washbasin};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=WetFixtureArt;

@@ -3653,17 +3653,7 @@ const Rooms = (() => {
       <!-- the clawfoot bath: full, still, and warm after eleven years -->
       <g id="v_bbath">
         ${WetFixtureArt.bathtubShadow()}
-        <path d="M420,452 q-16,80 22,120 q30,30 90,34 l256,0 q60,-4 90,-34 q38,-40 22,-120 Z" fill="url(#btub)"/>
-        <path d="M420,452 q-16,80 22,120 q30,30 90,34 l40,0 q-52,-8 -78,-40 q-30,-38 -20,-114 Z" fill="#3d4348" opacity="0.6"/>
-        <path d="M404,446 q256,-26 512,0 q10,2 10,10 q0,8 -10,10 q-256,26 -512,0 q-10,-2 -10,-10 q0,-8 10,-10 Z" fill="#7d848a"/>
-        <path d="M404,446 q256,-26 512,0" stroke="#c9cdd0" stroke-width="3" fill="none" opacity="0.35"/>
-        <path d="M884,452 q14,60 -18,104" stroke="#c9cdd0" stroke-width="3" fill="none" opacity="0.22"/>
-        ${WetFixtureArt.bathtubWater()}
-        <!-- four claw feet, brass gone brown -->
-        ${[452, 560, 760, 868].map(x => `<path d="M${x},600 q-4,18 6,22 q10,4 14,-4 q4,-10 -4,-18 Z" fill="#6b5a3a"/><path d="M${x + 2},606 q6,4 10,10" stroke="#4a3d26" stroke-width="2" fill="none"/>`).join("")}
-        <!-- the chain and plug, laid on the rim like a served utensil -->
-        <path d="M880,452 q14,10 10,26" stroke="#8a8378" stroke-width="2" fill="none"/>
-        <circle cx="890" cy="482" r="5" fill="#8a8378"/>
+        ${WetFixtureArt.enamelTub()}
         <!-- steam that the fog layer will carry; a hint left here to read -->
         ${reduced ? "" : `<path d="M560,436 q10,-18 0,-34 q-8,-14 2,-28 M660,432 q12,-20 2,-38 q-8,-14 2,-26 M760,436 q10,-18 0,-34 q-8,-14 2,-28" stroke="#9cc3dc" stroke-width="2.4" fill="none" opacity="0.14"/>`}
       </g>
