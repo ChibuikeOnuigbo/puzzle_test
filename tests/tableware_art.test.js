@@ -37,3 +37,16 @@ test("Asset payload stays small and the high and medium packs are distinct",()=>
  assert.ok(size("high")+size("medium")<32000);
  assert.ok(size("medium")<size("high")/2);
 });
+test("Bread count and the supper service hold their silhouettes in all tiers",()=>{
+ for(const tier of ["high","medium","low"]){
+   quality=tier;
+   for(let n=1;n<=3;n++){
+     const board=TablewareArt.breadBoard(n);
+     assert.equal((board.match(/data-count-item="loaf"/g)||[]).length,n);
+     assert.equal(board.includes("loaf-crust"),qHasDetail(tier));
+   }
+   assert.match(TablewareArt.roastDish(),/data-tableware="roast-dish"/);
+   assert.match(TablewareArt.vegetableBowl(),/data-tableware="vegetable-bowl"/);
+ }
+ function qHasDetail(q){return q!=="low";}
+});

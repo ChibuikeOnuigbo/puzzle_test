@@ -29,6 +29,50 @@ const TablewareArt=(()=>{
     ${q!=="low"?'<defs><linearGradient id="fruit-glaze" x2=".3" y2="1"><stop stop-color="#85765f"/><stop offset=".43" stop-color="#695747"/><stop offset="1" stop-color="#40352d"/></linearGradient></defs>':""}
    </g>`;
  }
+ function breadBoard(n){
+   const q=tier(), hw=n===1?35:n===2?27:21;
+   return `<g data-tableware="bread-board" data-tier="${q}" pointer-events="none">
+    <ellipse cx="330" cy="435" rx="75" ry="8" fill="#251d16" opacity=".56"/>
+    <path d="M262 422q67-10 136 0v11q-68 15-136 1Z" fill="#604d39" stroke="#352a20" stroke-width="1.3"/>
+    <path d="M264 422q66-7 133 0-7 10-66 11-53 0-67-11Z" fill="#8b7050"/>
+    ${q!=="low"?'<path d="M278 427q48-6 104-4m-78 7q32-2 58-2" stroke="#ad8a62" opacity=".67" fill="none"/><defs><linearGradient id="loaf-crust" x2="5%" y2="100%"><stop stop-color="#d4a772"/><stop offset=".28" stop-color="#b7874e"/><stop offset=".65" stop-color="#9b5d33"/><stop offset="1" stop-color="#6c3921"/></linearGradient></defs>':""}
+    ${Array.from({length:n},(_,i)=>{
+      const x=330+(i-(n-1)/2)*(hw*2+6), y=423-(i===1?1:0);
+      const d=`M${x-hw} ${y}q2-${hw*.22} ${hw*.42}-${hw*.35}q${hw*.63}-${hw*.29} ${hw*1.01}-${hw*.04}q${hw*.45} ${hw*.1} ${hw*.57} ${hw*.39}q-4 8-${hw} 9q-${hw-3} 0-${hw}-9Z`;
+      return `<g data-count-item="loaf"><ellipse cx="${x}" cy="${y+7}" rx="${hw*.95}" ry="3" fill="#372a20" opacity=".62"/>
+       <path d="${d}" fill="${q==="low"?"#b98d54":"url(#loaf-crust)"}" stroke="#5e3623" stroke-width="1"/>
+       ${[-.41,0,.43].map(k=>`<path d="M${x+k*hw-3} ${y-7}q2-4 5-5" stroke="#e2be8d" stroke-width="${q==="low"?1:1.65}" fill="none" opacity=".79"/>`).join("")}
+       ${q==="high"?Array.from({length:9},(_,j)=>`<circle cx="${x+(j-4)*hw*.16}" cy="${y-3-(j*37%5)}" r="${j%3? .55:.8}" fill="#ecd4af" opacity=".45"/>`).join(""):""}</g>`;
+    }).join("")}
+   </g>`;
+ }
+ function roastDish(){
+   const q=tier(),high=q==="high";
+   return `<g data-tableware="roast-dish" pointer-events="none">
+    <ellipse cx="500" cy="616" rx="47" ry="10" fill="#251b15" opacity=".54"/>
+    <ellipse cx="500" cy="611" rx="48" ry="11.4" fill="#bfac8d"/>
+    <ellipse cx="500" cy="609" rx="44" ry="9" fill="#e0cdb0"/>
+    <ellipse cx="501" cy="610" rx="33" ry="6" fill="#655139" opacity=".74"/>
+    ${q==="low"?"":`<defs><linearGradient id="roasted-skin" x1="10%" y1="0%" x2="97%" y2="88%"><stop stop-color="#d39b57"/><stop offset=".3" stop-color="#b17741"/><stop offset=".58" stop-color="#9f5e34"/><stop offset="1" stop-color="#5d3526"/></linearGradient></defs>`}
+    <path d="M475 606q-8-9 4-16 8-7 23-5 20-5 31 11 5 10-5 14-27 8-53-4Z" fill="${q==="low"?"#995f3a":"url(#roasted-skin)"}" stroke="#633a25" stroke-width="1.1"/>
+    <path d="M475 601q-8-1-12-7l-2-3m2 3-4 1" stroke="#cbbca0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${q==="low"?"":'<path d="M482 595q9-7 21-5m-8 14q5-7 26-8m-7 10 9-4" stroke="#db9b5a" fill="none" opacity=".67" stroke-width="1.65"/>'}
+    ${high?`<path d="M485 599l4-3m1 9 3-2m9-8 5-.6m6 10 7-2m3-5 5 1M491 611l12-.6m8 1 7-.4" fill="none" stroke="#5c3222" opacity=".6"/><path d="M491 582q4-7 1-12m17 12q4-7 0-13" stroke="#d8dbdc" fill="none" opacity=".27" stroke-width="1.1"/>`:""}
+   </g>`;
+ }
+ function vegetableBowl(){
+   const q=tier();
+   return `<g data-tableware="vegetable-bowl" pointer-events="none">
+    <ellipse cx="591" cy="626" rx="24" ry="5" fill="#241b14" opacity=".48"/>
+    <ellipse cx="591" cy="615" rx="23" ry="8" fill="#606951" stroke="#9a9676" stroke-width="1.2"/>
+    <path d="M574 616q-4-7 2-10 5-6 9 2 5 0 7 5-4 8-18 3Z" fill="#637e47"/>
+    <path d="M594 617q-5-6-1-9 3-4 9-3 6 1 8 6 6 8-4 9Z" fill="#556b37"/>
+    <path d="M585 611c4-5 9-4 10 1 3 3 0 7-5 8-4 .2-7-5-5-9Zm15 4q1-4 7-3 5 1 4 4-2 4-6 3-4 0-5-4Z" fill="#b97340"/>
+    <path d="M568 615q22 11 46 0-3 13-23 15-21-2-23-15Z" fill="#4b5542" stroke="#34392c" stroke-width="1.15"/>
+    <path d="M570 615q18 8 43 0" fill="none" stroke="#a09971" opacity=".72" stroke-width="1.3"/>
+    ${q==="high"?'<path d="M579 609l3 4m9-1 1 3m12-5-2 3m-19 11 6 2m4 0 9-2" fill="none" stroke="#a3a678" opacity=".58" stroke-width="1.2"/>':""}
+   </g>`;
+ }
  function plate(x,i){
    const q=tier();
    return `<g data-tableware="dinner-plate" pointer-events="none" transform="translate(${x} 635.5) rotate(${[-1.6,1.2,-.6,2][i]})">
@@ -51,6 +95,6 @@ const TablewareArt=(()=>{
     ${q==="low"?"":'<path d="M691 616l6 4m3-2 6 4m3-3 6 4m3-4 6 3m3-4 5 2m1-4 5 2" stroke="#9f7850" stroke-width="1" opacity=".69"/>'}
    </g>`;
  }
- return {appleLayout,appleBowl,plate,pastryBasket};
+ return {appleLayout,appleBowl,plate,pastryBasket,breadBoard,roastDish,vegetableBowl};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=TablewareArt;

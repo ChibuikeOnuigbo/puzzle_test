@@ -21,7 +21,7 @@ async function kitchenCombination(page, inspect, dismiss) {
   await inspect("fridge");
   const sources = {
     milk: ["milk", "#v_milk > g"],
-    bread: ["bread", '#v_bread > path[fill="#b98d54"]'],
+    bread: ["bread", '#v_bread [data-count-item=loaf]'],
     apples: ["bowl", "#v_bowl [data-count-item=apple]"],
     batteries: ["drawer", '#v_drawer > rect[fill="#b8b0a0"]'],
   };

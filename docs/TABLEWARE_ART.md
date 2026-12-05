@@ -33,3 +33,14 @@ python scripts/gen/tableware-encode.py RGBA_DIR art/tableware
 
 Checks: `node --test tests/tableware_art.test.js` and
 `node scripts/qa/tableware.js` against the browser test server.
+
+## Second supper pass
+
+One to three loaves keep separate profiles with scored crust and honest
+contact shadows; the solve harness counts semantic loaf objects rather
+than any particular SVG fill. The roast and vegetables have shallow
+ceramic dishes, separated ingredients and stronger light direction.
+High adds crust marks and small interior shadows, while Low retains the
+same count and plate positions with fewer shapes. Original still-life
+references for plating include [Georg Flegel’s *Still Life*](https://www.metmuseum.org/art/collection/search/436305);
+no third-party artwork is used on the textures or props themselves.

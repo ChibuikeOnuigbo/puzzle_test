@@ -1259,24 +1259,8 @@ const Rooms = (() => {
       </g>
       <!-- the feast: food the house keeps impossibly fresh -->
       <g id="v_feast" transform="translate(0,22)">
-        <!-- roast on a platter, bone ended, still steaming -->
-        <ellipse cx="500" cy="613" rx="48" ry="12" fill="#5a4632"/>
-        <ellipse cx="500" cy="611" rx="48" ry="11" fill="#cfc4a8"/>
-        <ellipse cx="500" cy="610" rx="40" ry="8.5" fill="#ded4bb"/>
-        <path d="M468,606 q32,-26 64,0 q-30,9 -64,0 Z" fill="#8a4f2c"/>
-        <path d="M474,600 q26,-18 52,0" fill="none" stroke="#c98a4a" stroke-width="3" opacity="0.8"/>
-        <path d="M480,604 q20,-12 40,0" fill="none" stroke="#e0b070" stroke-width="1.6" opacity="0.7"/>
-        <path d="M470,604 q-6,-2 -8,-6" stroke="#e8e0d0" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <circle cx="461" cy="597" r="3.4" fill="#e8e0d0"/>
-        <path d="M486,590 q4,-10 0,-16 M502,588 q5,-9 1,-16 M516,590 q4,-10 0,-15" stroke="#d8dce0" stroke-width="1.6" fill="none" opacity="0.35"/>
-        <!-- a bowl of vegetables, each one a different shape -->
-        <path d="M576,604 q26,20 0,28 q-26,-8 0,-28 Z" fill="#4a6a4a"/>
-        <ellipse cx="590" cy="616" rx="20" ry="7" fill="#5d7a52"/>
-        <path d="M580,610 q6,-8 12,-3 q3,7 -5,9 q-7,0 -7,-6 Z" fill="#6f9a54"/>
-        <path d="M596,608 q7,-7 12,-1 q1,7 -8,9 Z" fill="#8ab45e"/>
-        <circle cx="586" cy="613" r="4" fill="#c9762c"/>
-        <circle cx="598" cy="614" r="3.4" fill="#d8862c"/>
-        <path d="M584,609 l2,-3 M596,607 l2,-3" stroke="#4a6a3a" stroke-width="1.4"/>
+        ${TablewareArt.roastDish()}
+        ${TablewareArt.vegetableBowl()}
         ${TablewareArt.pastryBasket()}
         <!-- a jug and two candles, lit -->
         <path d="M806,600 q-3,-24 13,-26 q16,2 13,26 Z" fill="#c9d4d8" opacity="0.92"/>
@@ -2786,17 +2770,7 @@ const Rooms = (() => {
         <path d="M600,658 q60,-18 130,-8 q50,8 100,-2" stroke="#aab8bc" stroke-width="1.6" fill="none" opacity="0.4"/>
         ${[...Array(10)].map((_, i) => `<circle cx="${600 + i * 26}" cy="${656 + (i % 3) * 8}" r="1.4" fill="#9fb0b4" opacity="0.5"/>`).join("")}
       </g>` : ""}
-      <!-- bread board + 1 loaf -->
-      <g id="v_bread">
-        <ellipse cx="330" cy="432" rx="70" ry="12" fill="#5d4a35"/>
-        ${(() => {
-          const n = C.bread, hw = n === 1 ? 35 : (n === 2 ? 27 : 21);
-          return [...Array(n)].map((_, i) => {
-            const cx = 330 + (i - (n - 1) / 2) * (hw * 2 + 6);
-            return `<path d="M${cx - hw},422 q${hw},${-hw * 0.85} ${hw * 2},0 q-6,10 -${hw},10 q-${hw - 6},0 -${hw},-10" fill="#b98d54"/><path d="M${cx - hw * 0.5},${414 - hw * 0.1} q5,-5 9,-1 M${cx + hw * 0.2},${412 - hw * 0.1} q5,-5 9,-1" stroke="#8a6238" stroke-width="2.4" fill="none"/>`;
-          }).join("");
-        })()}
-      </g>
+      <g id="v_bread">${TablewareArt.breadBoard(C.bread)}</g>
       ${Survey.enabled() && !falseK ? `<g id="v_scale">
         <ellipse cx="474" cy="437" rx="41" ry="7" fill="#211a15" opacity=".62"/>
         <path d="M441 404h65l10 29h-85Z" fill="url(#metalg)" stroke="#2e3027" stroke-width="2"/>
