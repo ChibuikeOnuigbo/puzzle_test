@@ -29,9 +29,11 @@ increase the number.
   and video assets. It does not crawl for every runtime-created URL,
   audit each branch of every script, fetch external links, or replace
   full browser/performance tests. Walkthrough clips and art references
-  make up most checkout bytes; separate those from actual entry traffic
-  before seeking more optimization. The empty local shell bootstrap marker
-  was removed and ignored; it was not used by gameplay.
+  make up most checkout bytes. A cold Chromium entry reached the fresh
+  porch with 107 resource requests, 2,100,147 transferred bytes, zero video
+  requests, and zero failing responses in a plain local HTTP run. This is
+  not a production/phone performance benchmark. The empty local shell
+  bootstrap marker was removed and ignored; it was not used by gameplay.
 - Preserved a known-solution browser receipt pinned by its exact tree.
   `npm run qa:playtime -- RECEIPTS...` checks benchmark structure, outcome,
   browser errors, receipts, duplicate files and the 210-minute guided
@@ -54,6 +56,20 @@ increase the number.
 - Private study stays open. Latest reviewed batch: 35 art files and
   175 video frame views. No third-party reference or account data is
   shipped. Separate findings from game assets and verify licenses.
+
+## Dependency vetting
+
+- The lockfile audit flagged three high findings in development tools:
+  `sharp`, `ws`, and `jsdom` through `ws`. They are not production
+  dependencies of the static browser game. Upgraded Sharp 0.33.5 → 0.35.6
+  and refreshed the locked socket client 8.21.3 → 8.23.1, keeping jsdom
+  at 24.1.3. The fresh installed tree's advisory scan reports zero known
+  npm findings. That's a scoped registry result, not a security guarantee.
+- [Sharp advisory](https://github.com/advisories/GHSA-wq5f-xc86-pv6w) ·
+  [ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+  The audit tools now require Node 20.9+ because of the updated image
+  library; browser gameplay still uses no Node server. Use a current
+  Node LTS, Python 3, FFprobe, and the installed Chromium path for QA.
 
 ## Next loop
 
