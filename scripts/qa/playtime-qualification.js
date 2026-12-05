@@ -15,19 +15,20 @@ function summarize(receipts,expectedTree=null){
   const runs=receipts.map(({file,data})=>{
     const d=data||{},active=d.activeMs,elapsed=d.elapsedMs;
     const route=d.routeVariant===undefined?"public-register":d.routeVariant;
-    const isPublic=route==="public-register";
+    const isPublic=route==="public-register",isErase=route==="erase-reel";
     const routeProof=(d.routeVariant===undefined)||
-      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true||route==="street-index"&&d.optionalStreetIndex===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
+      (isErase&&d.checks?.closingChecks===0&&d.streetFrameShown===false&&d.returnReceipt===""&&typeof d.dispatchReceipt==="string"&&/dispatch stays in its slot/.test(d.dispatchReceipt))||
+      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true||route==="street-index"&&d.optionalStreetIndex===true||route==="ash-annex"&&d.optionalAshAnnex===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
       (route==="sealed-custody"&&d.checks?.closingChecks===5&&typeof d.dispatchReceipt==="string"&&/address held for review/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/window archive/.test(d.returnReceipt));
     const payload=identity(d), duplicate=seen.has(payload)||(validId(d.runId)&&ids.has(d.runId));
     seen.add(payload);
     if(validId(d.runId))ids.add(d.runId);
     const structurallyValid=d.mode===guidedMode&&/^[a-f0-9]{40}$/.test(d.tree||"")&&
       Number.isSafeInteger(active)&&active>0&&Number.isSafeInteger(elapsed)&&elapsed>=active&&
-      Array.isArray(d.excluded)&&d.ending==="remember"&&Number.isSafeInteger(d.checks?.surveyCasesTotal);
+      Array.isArray(d.excluded)&&d.ending===(isErase?"erase":"remember")&&Number.isSafeInteger(d.checks?.surveyCasesTotal);
     const allChecks=structurallyValid&&routeProof&&d.checks.surveyCasesTotal>0&&d.checks.surveyCasesFiled===d.checks.surveyCasesTotal&&
       Array.isArray(d.checks.browserErrors)&&!d.checks.browserErrors.length&&
-      typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.trim().length>0&&typeof d.returnReceipt==="string"&&d.returnReceipt.trim().length>0;
+      typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.trim().length>0&&(isErase||typeof d.returnReceipt==="string"&&d.returnReceipt.trim().length>0);
     const start=parseTime(d.startedAt),end=parseTime(d.completedAt);
     const hasProvenance=d.schemaVersion===2&&validId(d.runId)&&Number.isFinite(start)&&Number.isFinite(end)&&
       end>=start&&end-start+250>=elapsed&&end-start<=elapsed+5000;

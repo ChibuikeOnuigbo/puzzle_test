@@ -81,3 +81,23 @@ test("Street Index route must include its real index proof",()=>{
   assert.equal(r.durationPass,false);
   assert.equal(summarize([sample("x",{...extra,optionalStreetIndex:false})]).runs[0].guidedPass,false);
 });
+
+test("the Annex variant must bring back the foil, and is never a duration pass",()=>{
+  const annex={routeVariant:"ash-annex",optionalAshAnnex:true,
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:3,browserErrors:[]},
+    dispatchReceipt:"The register has accepted number 17.",returnReceipt:"Mara Hale’s signature is on the plate."};
+  const r=summarize([sample("x",annex)]).runs[0];
+  assert.equal(r.guidedPass,true);
+  assert.equal(r.durationPass,false);
+  assert.equal(summarize([sample("x",{...annex,optionalAshAnnex:false})]).runs[0].guidedPass,false);
+});
+
+test("ERASE requires its own halted-dispatch proof and cannot qualify for duration",()=>{
+  const erase={routeVariant:"erase-reel",ending:"erase",streetFrameShown:false,
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:0,browserErrors:[]},
+    dispatchReceipt:"The dispatch stays in its slot.",returnReceipt:""};
+  const r=summarize([sample("x",erase)]).runs[0];
+  assert.equal(r.guidedPass,true);
+  assert.equal(r.durationPass,false);
+  assert.equal(summarize([sample("x",{...erase,streetFrameShown:true})]).runs[0].guidedPass,false);
+});

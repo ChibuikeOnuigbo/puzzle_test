@@ -660,7 +660,7 @@ async function turnFrame(page, hit, index, frame) {
   throw new Error(`Frame slot ${index + 1} did not reach ${frame}.`);
 }
 
-async function cutFrames(page, hit, shot) {
+async function cutFrames(page, hit, shot, afterFold) {
   await hit(page, "projectionentry");
   await room(page, "projection");
   await hit(page, "cans");
@@ -734,6 +734,7 @@ async function cutFrames(page, hit, shot) {
   await hit(page, "returncircuit");
   await returnCircuit(page, shot);
   await foldStairRoute(page, id=>hit(page,id), async (id,dest)=>{await hit(page,id);await room(page,dest);}, close, shot);
+  await afterFold?.(page,hit,shot);
   await hit(page, "basement");
   await room(page, "basement");
 }

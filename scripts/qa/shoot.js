@@ -12,7 +12,9 @@ const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BE
 const sealed = benchmark && process.argv.includes("--sealed");
 const lamp = benchmark && process.argv.includes("--last-lamp");
 const index = benchmark && process.argv.includes("--street-index");
-if([lamp,sealed,index].filter(Boolean).length>1) throw Error("Benchmark one alternate route at a time");
+const ash = benchmark && process.argv.includes("--ash-annex");
+const erase = benchmark && process.argv.includes("--erase-reel");
+if([lamp,sealed,index,ash,erase].filter(Boolean).length>1) throw Error("Benchmark one alternate route at a time");
 const destination = sealed ? "sleeve" : "register";
 const recording = benchmark || process.env.HOUSE17_WALKTHROUGH === "1";
 const routes = recording ? require("../walk/routes") : null;
@@ -21,7 +23,8 @@ const demonstration = recording ? require("../walk/demo-records") : null;
 
 const OUT = path.join(__dirname, "../../artifacts", recording ? "walkthrough-visuals" : "visual-qa");
 fs.mkdirSync(OUT, { recursive: true });
-const URL = process.env.HOUSE17_QA_URL || "http://localhost:3000";
+const BASE_URL = process.env.HOUSE17_QA_URL || "http://localhost:3000";
+const URL=ash ? (()=>{const u=new globalThis.URL(BASE_URL);u.searchParams.set("wingQA","1");return u.href;})() : BASE_URL;
 
 let lastStage = "boot";
 async function shot(page, name) {
@@ -378,7 +381,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   });
   if (recording) {
     capture.mark(6);
-    await routes.cutFrames(page, clickHotspot, shot);
+    await routes.cutFrames(page, clickHotspot, shot, ash ? require("../walk/ash-annex").visitAshAnnex : undefined);
     capture.mark(7);
     await routes.officeReport(page, clickHotspot, shot, undefined, index ? require("../walk/street-index").visitStreetIndex : undefined);
   }
@@ -412,18 +415,20 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     await clickHotspot(page, "machine");
   }
   await shot(page, "24-choice");
-  await page.click(".popup-foot .btn.primary"); // remember
-  if (recording) {
+  if(erase)await page.getByRole("button",{name:"ERASE the evening",exact:true}).click();
+  else await page.click(".popup-foot .btn.primary");
+  if (recording && !erase) {
     capture.mark(9);
     const receipt = await routes.secondDelivery(page, clickHotspot, shot, destination);
     if (sealed) await routes.finishCustody(page, clickHotspot, shot, receipt);
     else await receipt.click();
   }
-  if (benchmark) await page.locator('#ending[data-ending="remember"]').waitFor({ state: "visible" });
+  const ending = erase ? "erase" : "remember";
+  if (benchmark) await page.locator(`#ending[data-ending="${ending}"]`).waitFor({ state: "visible" });
   else await page.waitForTimeout(900);
   const finished = performance.now();
-  assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
-  assert.match(await page.locator("#ending").innerText(), /EPILOGUE/);
+  assert.equal(await page.locator("#ending").getAttribute("data-ending"), ending);
+  assert.match(await page.locator("#ending").innerText(), erase ? /THE EVENING, LOST/ : /EPILOGUE/);
   await shot(page, "25-ending");
   if (recording) {
     assert.match(await page.locator("#ending").innerText(), /Survey cases filed · 21 of 21/);
@@ -431,16 +436,23 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Transfer checks filed · 5 of 5/);
     assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
-    const closingChecks = sealed ? 5 : 3;
-    assert.ok((await page.locator("#ending").innerText()).includes(`Closing checks filed · ${closingChecks} of ${closingChecks}`));
-    assert.match(await page.locator("[data-dispatch-receipt]").innerText(), sealed ? /address held for review/ : /has accepted number 17/);
-    assert.match(await page.locator("[data-return-receipt]").innerText(), sealed ? /window archive/ : /Mara Hale’s signature/);
-    assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), sealed ? "—" : "17");
+    const closingChecks = erase ? 0 : sealed ? 5 : 3;
+    if(erase){
+      assert.match(await page.locator("[data-dispatch-receipt]").innerText(),/dispatch stays in its slot/);
+      assert.match(await page.locator("#ending").innerText(),/never made it out of the room/);
+      assert.equal(await page.locator("[data-return-receipt], [data-street-frame]").count(),0);
+      assert.equal(await page.evaluate(()=>ReturnDelivery.progress()),0);
+    }else{
+      assert.ok((await page.locator("#ending").innerText()).includes(`Closing checks filed · ${closingChecks} of ${closingChecks}`));
+      assert.match(await page.locator("[data-dispatch-receipt]").innerText(), sealed ? /address held for review/ : /has accepted number 17/);
+      assert.match(await page.locator("[data-return-receipt]").innerText(), sealed ? /window archive/ : /Mara Hale’s signature/);
+      assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), sealed ? "—" : "17");
+    }
     assert.deepEqual(errors, []);
     if (benchmark) {
       const result = await page.evaluate(() => {
         const state = State.get();
-        const text = selector => document.querySelector(selector).innerText.trim();
+        const text = selector => document.querySelector(selector)?.innerText.trim() || "";
         return {
           activeMs: Math.round(state.playMs),
           chapterMs: Object.fromEntries(Object.entries(state.chapterMs).map(([chapter, ms]) => [chapter, Math.round(ms)])),
@@ -480,14 +492,15 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           ending: state.ending,
           dispatchReceipt: text("[data-dispatch-receipt]"),
           returnReceipt: text("[data-return-receipt]"),
+          streetFrameShown: Boolean(document.querySelector("[data-street-frame]")),
         };
       });
       assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
-      assert.ok(!result.optionalAshAnnex && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
+      assert.ok(result.optionalAshAnnex === ash && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
-        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
+        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
         mode: "guided browser regression, solutions known",
         purpose: "Reproducible comparison, not first-play duration or a speedrun",
         commit,
@@ -495,13 +508,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the optional Margin of Error, the Hanging Docket, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ""}`,
-        excluded: ["Ash Annex", ...(index ? [] : ["Street Index"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), sealed ? "public-register ending" : "sealed-custody alternate ending", "menu setup", "recording delays"],
-        includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the Service Chime, the optional Margin of Error, the Hanging Docket, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}`,
+        excluded: [...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
+        includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

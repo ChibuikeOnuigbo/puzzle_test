@@ -65,3 +65,22 @@ cracked state, rings the chime from outside, compares the mended
 impression, and files the correct drawer’s unclaimed departure record.
 Its receipt requires that filed proof as well as both public receipts.
 It is not part of the plain public duration gate.
+
+### Ash Annex
+
+Run `npm run benchmark:guided -- --ash-annex` for a fresh public route
+with the optional embedded WebGL challenge. The run enters through
+the Projection Booth, retrieves both parts, fits the picture, swaps
+rooms, rings the other bell and takes the physical pressure foil.
+It directly uses the same movement inputs and verifies both the
+study return and the open shortcut. The benchmark uses the built-in
+QA aiming aid and records that in its receipt. It does not measure
+human aiming time or count toward the plain public duration gate.
+
+
+### ERASE
+
+Run `npm run benchmark:guided -- --erase-reel` for the intentional
+loss of the original. A good run files all 21 investigative cases and
+sees the stopped-dispatch ending without a returned proof, public street
+frame, or closing audit. This outcome is regression evidence only.
