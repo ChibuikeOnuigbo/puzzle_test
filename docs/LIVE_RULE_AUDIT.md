@@ -9,7 +9,10 @@ python3 tests/playtest_simulator.py --seeds 1000 --seed-start 0 --allow-incomple
 The Python output has two distinct sections:
 
 - **Campaign model:** the current modeled opening slice through first
-  physical basement entry. The explicit release blockers still apply.
+  the Service Chime receipt and a return to the Basement. The modeled
+  threshold treats the chosen correct latch-and-cover route as one
+  transition. The separate engine replay covers failure, timing holds
+  and recovery; the explicit release blockers still apply.
 - **Live room rules:** actions against the actual Service Chime, Tether
   Court, Aperture Ward, Absent Caller and Printmaker Survey JavaScript. Each scenario
   completes with its own seeded exceptions and counters. It does not

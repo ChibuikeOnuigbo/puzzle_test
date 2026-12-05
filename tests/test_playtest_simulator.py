@@ -102,6 +102,37 @@ class ModelTests(unittest.TestCase):
             self.assertFalse(first.done)
             self.assertTrue(any(a.kind=="travel" and a.name==from_ for a in model.admissible_actions(first)))
 
+    def test_current_service_receipt_needs_crossing_but_not_the_regular_stair(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(raw["acts"][0])
+        route = model.shortest(model.initial)
+        prep = next(a.state for a in route if a.name == "service-sight-card/fit")
+        ordinary_linen = next(a.state for a in model.admissible_actions(prep)
+                              if a.kind == "travel" and a.name == "linenroom")
+        self.assertFalse(any(a.name == "service-sight-card/receipt"
+                             for a in model.admissible_actions(ordinary_linen)))
+        self.assertNotIn("service-chime", ordinary_linen.cleared_traps)
+        challenge = next(a.state for a in model.admissible_actions(prep)
+                         if a.name == "service-threshold")
+        genuine_linen = next(a.state for a in model.admissible_actions(challenge) if a.name == "linenroom")
+        self.assertIn("service-chime", genuine_linen.cleared_traps)
+        self.assertTrue(any(a.name == "service-sight-card/receipt"
+                            for a in model.admissible_actions(genuine_linen)))
+        for mode in ("cautious", "speedrunner"):
+            at_zero = model.simulate(0, mode)
+            self.assertTrue(at_zero.won)
+            self.assertEqual(at_zero.counts["zeroPardonTrapEscapes"], 1)
+
+    def test_bad_cross_puzzle_or_trap_prerequisites_are_rejected(self):
+        data = fixture()["acts"][0]
+        data["puzzles"][0]["requiresPuzzles"] = ["latch"]
+        with self.assertRaisesRegex(ModelError, "cyclic puzzle prerequisites"):
+            Act(data)
+        del data["puzzles"][0]["requiresPuzzles"]
+        data["puzzles"][0]["steps"][0]["requiresTrapClears"] = ["phantom"]
+        with self.assertRaisesRegex(ModelError, "unknown IDs phantom"):
+            Act(data)
+
     def test_shift_guard_and_sampled_paths(self):
         model = Act(fixture()["acts"][0])
         self.assertIsNone(model.try_shift(model.initial, model.shifts["erase-objective"]))

@@ -770,3 +770,17 @@ still no uncoached first-time receipts.
   and commit a short physical touch release over a pigment exactly once.
   Mouse and keyboard still use click, and the tracing stays open while
   entering a draft. The regression uses two immediate taps and Continue.
+
+## Act I model parity: Service Chime
+
+- The modeled endpoint now requires reading the actual receipt after
+  two parts, aligned sight card, real threshold, shut latch and cover.
+  Ordinary stairs still reach Linen before the trap, but cannot reveal
+  the unearned receipt. The iron key still opens the Basement first try.
+- 4,301 enumerated states remained recoverable. All 1,000 cautious and
+  1,000 quick modeled routes finished; 668 sequences did so at zero
+  local Pardon. Their minutes are action-budget estimates for this
+  slice. Scope still excludes the rest of Act I and Acts II–VI.
+- Next model checkpoint: Dispatch Cage and original receiver proof.
+  Mirror timer pauses, catching and resets through actual engine replays,
+  rather than inventing elapsed puzzle times.

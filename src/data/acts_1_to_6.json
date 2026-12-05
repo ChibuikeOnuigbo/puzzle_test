@@ -3,9 +3,9 @@
   "coverage": "partial-act-1",
   "releaseVerified": false,
   "notes": [
-    "Structural model of the fresh Full Survey opening to first physical basement entry. The key acquisition chains remain distinct from the ordinary key-to-door interactions.",
+    "Structural model of the fresh Full Survey opening through the Service Chime receipt and a return to the Basement. The key acquisition chains remain distinct from the ordinary key-to-door interactions.",
     "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
-    "Seconds are authored inputs, not measured human performance. The slice is not a complete Act. The separate service chime live-module runner covers one real trap; it is not a trap model inside this slice."
+    "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload."
   ],
   "acts": [
     {
@@ -49,6 +49,18 @@
         {
           "id": "basement",
           "name": "Basement"
+        },
+        {
+          "id": "servicepassage",
+          "name": "Service Passage"
+        },
+        {
+          "id": "linenroom",
+          "name": "Linen Room"
+        },
+        {
+          "id": "service-threshold",
+          "name": "Service Chime doorway (fixture phase)"
         }
       ],
       "edges": [
@@ -116,6 +128,35 @@
           "requires": [],
           "item": "iron-key",
           "consumeItem": true
+        },
+        {
+          "id": "staff-door",
+          "from": "diningroom",
+          "to": "servicepassage",
+          "requires": []
+        },
+        {
+          "id": "fixed-linen-stair",
+          "from": "servicepassage",
+          "to": "linenroom",
+          "requires": []
+        },
+        {
+          "id": "arm-side-hatch",
+          "from": "servicepassage",
+          "to": "service-threshold",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "service-sight-card/fit"
+          ]
+        },
+        {
+          "id": "genuine-threshold",
+          "from": "service-threshold",
+          "to": "linenroom",
+          "requires": [],
+          "oneWay": true
         }
       ],
       "items": [
@@ -341,10 +382,85 @@
               ]
             }
           ]
+        },
+        {
+          "id": "service-sight-card",
+          "title": "A Door That Breathes · Service Chime",
+          "required": true,
+          "requiresPuzzles": [
+            "red-notebook"
+          ],
+          "steps": [
+            {
+              "id": "rubbing",
+              "room": "servicepassage",
+              "kind": "collect",
+              "clue": "Lift the soot impression from the underside of the trolley.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "stencil",
+              "room": "linenroom",
+              "kind": "collect",
+              "clue": "Lift the folded stencil beneath the iron without bending its notch.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "servicepassage",
+              "kind": "align",
+              "clue": "Rotate both cutouts onto their matching pin and V; read the real door’s sill and return tap.",
+              "seconds": 11,
+              "requires": [
+                "rubbing",
+                "stencil"
+              ]
+            },
+            {
+              "id": "receipt",
+              "room": "linenroom",
+              "kind": "file",
+              "clue": "Unfold Mara’s service receipt after you crossed and went behind the press.",
+              "seconds": 4,
+              "requires": [
+                "fit"
+              ],
+              "requiresTrapClears": [
+                "service-chime"
+              ]
+            }
+          ]
         }
       ],
       "shifts": [],
-      "traps": []
+      "traps": [
+        {
+          "id": "service-chime",
+          "room": "service-threshold",
+          "safeExit": "linenroom",
+          "timerSeconds": 90,
+          "zeroPardonSeconds": 85,
+          "solveSeconds": 16,
+          "unlatchSeconds": 2,
+          "escapeSeconds": 2,
+          "hideSeconds": 2,
+          "reactionMarginSeconds": 3,
+          "voidTells": [
+            {
+              "channel": "shadow",
+              "description": "The copy does not project a threshold shadow.",
+              "deterministic": true
+            },
+            {
+              "channel": "spatial",
+              "description": "The hanging cord does not tug when the false jamb is tapped.",
+              "deterministic": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }

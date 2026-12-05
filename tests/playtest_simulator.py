@@ -80,6 +80,7 @@ class Edge(NamedTuple):
     item: str | None
     consume: bool
     closes_when: tuple[str, ...]
+    requires_steps: tuple[str, ...]
 
 
 class Step(NamedTuple):
@@ -118,6 +119,7 @@ class State:
     applied: frozenset[str]
     opened: frozenset[str] = frozenset()
     consumed: frozenset[str] = frozenset()
+    cleared_traps: frozenset[str] = frozenset()
 
 
 class Action(NamedTuple):
@@ -147,6 +149,8 @@ class Act:
         need(self.required, f"Act {self.id}: no progression puzzles")
         self.by_puzzle = {}
         self.steps = {}
+        self.step_puzzles = {}
+        self.step_annotations = {}
         for puzzle, row in puzzles.items():
             rows = records(row.get("steps"), f"puzzle {puzzle} steps")
             need(len(rows) >= 3, f"puzzle {puzzle}: fewer than three connected steps")
@@ -186,9 +190,21 @@ class Act:
                 item = entry.get("item")
                 need(item is None or item in self.items, f"step {full}: unknown item")
                 prereq = frozenset(f"{puzzle}/{p}" for p in entry.get("requires", []))
+                self.step_puzzles[full] = puzzle
+                self.step_annotations[full] = entry
                 self.steps[full] = Step(full, loc, prereq, kind,
                                         seconds(entry.get("seconds", row.get("seconds", 0)),
                                                 f"step {full} seconds"), item)
+        self.puzzle_prerequisites = {
+            key: names(puzzle.get("requiresPuzzles", []), f"puzzle {key} requiresPuzzles", self.by_puzzle)
+            for key, puzzle in puzzles.items()
+        }
+        def assert_acyclic(key, path=frozenset()):
+            need(key not in path, f"puzzle {key}: cyclic puzzle prerequisites")
+            for prior in self.puzzle_prerequisites[key]:
+                assert_acyclic(prior, path | {key})
+        for key in puzzles:
+            assert_acyclic(key)
         self.item_requirements = {
             key: names(item.get("requires", []), f"item {key} requires", self.by_puzzle)
             for key, item in self.items.items()
@@ -236,6 +252,12 @@ class Act:
                  f"trap {key}: 0% Pardon permits {zero:g}s, needs {required + margin:g}s including margin")
             self.traps[room] = Trap(key, room, safe, required, duration, zero)
 
+        trap_ids = {trap.id for trap in self.traps.values()}
+        self.step_traps = {
+            key: frozenset(names(entry.get("requiresTrapClears", []),
+                                 f"step {key} requiresTrapClears", trap_ids))
+            for key, entry in self.step_annotations.items()
+        }
         self.initial = State(self.start, frozenset(),
                              tuple(sorted((key, item["room"]) for key, item in self.items.items())),
                              frozenset())
@@ -258,7 +280,8 @@ class Act:
                               names(room.get("requires", []), f"edge {identity} requires", self.by_puzzle),
                               room.get("oneWay") is True,
                               seconds(room.get("seconds", 3), f"edge {identity} seconds", 0.01), item, consume,
-                              names(room.get("closesWhen", []), f"edge {identity} closesWhen", self.by_puzzle)))
+                              names(room.get("closesWhen", []), f"edge {identity} closesWhen", self.by_puzzle),
+                              names(room.get("requiresSteps", []), f"edge {identity} requiresSteps", self.steps)))
         return tuple(edges)
 
     def solved(self, state, puzzle):
@@ -299,7 +322,7 @@ class Act:
         for dest, edge in graph[state.room]:
             if trap and dest != trap.safe_exit:
                 continue
-            if any(not self.solved(state, p) for p in edge.requires):
+            if not state.done.issuperset(edge.requires_steps) or any(not self.solved(state, p) for p in edge.requires):
                 continue
             if any(self.solved(state, p) for p in edge.closes_when):
                 continue
@@ -310,10 +333,14 @@ class Act:
                 opened = opened | {edge.id}
                 if edge.consume:
                     consumed = consumed | {edge.item}
-            actions.append(Action("travel", dest, replace(state, room=dest, opened=opened, consumed=consumed),
+            cleared = state.cleared_traps | {trap.id} if trap else state.cleared_traps
+            actions.append(Action("travel", dest, replace(state, room=dest, opened=opened, consumed=consumed,
+                                                          cleared_traps=cleared),
                                   edge.seconds + (trap.required if trap else 0)))
         for id_, step in self.steps.items():
             if (id_ not in state.done and step.room == state.room and step.requires <= state.done
+                    and self.step_traps[id_] <= state.cleared_traps
+                    and all(self.solved(state, p) for p in self.puzzle_prerequisites[self.step_puzzles[id_]])
                     and (step.item is None or step.item in carried)):
                 actions.append(Action("step", id_, replace(state, done=state.done | {id_}), step.seconds))
         for key in sorted(self.items):
