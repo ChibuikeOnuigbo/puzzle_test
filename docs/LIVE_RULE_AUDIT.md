@@ -9,7 +9,7 @@ python3 tests/playtest_simulator.py --seeds 1000 --seed-start 0 --allow-incomple
 The Python output has two distinct sections:
 
 - **Campaign model:** the current modeled opening slice through the service receipt,
-  Dispatch Cage and accepted Gate Negative at the receiver. The modeled
+  Dispatch Cage, accepted Gate Negative and the actual street drain. The modeled
   threshold treats the chosen correct latch-and-cover route as one
   transition. The separate engine replay covers failure, timing holds
   and recovery; the explicit release blockers still apply.

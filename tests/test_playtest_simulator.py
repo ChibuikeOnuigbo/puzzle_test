@@ -137,8 +137,7 @@ class ModelTests(unittest.TestCase):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
         model = Act(raw["acts"][0])
         path = model.shortest(model.initial)
-        self.assertEqual(path[-1].name, "gate-negative/file")
-        after = path[-1].state
+        after = next(a.state for a in path if a.name == "gate-negative/file")
         self.assertEqual(after.room, "basement")
         for record in ("dispatch-cage", "dead-feed"):
             with self.subTest(record=record):
@@ -151,6 +150,27 @@ class ModelTests(unittest.TestCase):
         self.assertIn("iron-hatch", first_basement.opened)
         self.assertFalse(model.solved(first_basement, "dead-feed"))
         self.assertFalse(model.solved(first_basement, "gate-negative"))
+
+    def test_sluice_wrong_crossing_preserves_assembly_and_requires_real_street_return(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(raw["acts"][0])
+        path = model.shortest(model.initial)
+        fitted = next(a.state for a in path if a.name == "street-drain/fit")
+        def move(s, place):
+            return next(a.state for a in model.admissible_actions(s) if a.kind == "travel" and a.name == place)
+        original_bend = move(fitted,"sluice-bend")
+        self.assertFalse(any(a.name=="sluice-grille" for a in model.admissible_actions(original_bend)))
+        recovered = move(move(original_bend,"sluice-recess"),"sluice-bend")
+        self.assertIn("street-drain/fit",recovered.done)
+        self.assertIsNotNone(model.shortest(recovered))
+        grille = next(a.state for a in path if a.name=="sluice-grille" and "street-drain/lure" in a.state.done)
+        failed_climb = move(move(grille,"sluice-recess"),"sluice-bend")
+        self.assertNotIn("street-drain/lure",failed_climb.done)
+        finished = next(a.state for a in path if a.name=="street-drain/finish")
+        self.assertFalse(any(a.name=="basement" for a in model.admissible_actions(finished)))
+        street = move(finished,"porch")
+        self.assertIn("sluice-ladder",street.traversed)
+        self.assertTrue(model.win(move(move(street,"sluice-grille"),"basement")))
 
     def test_shift_guard_and_sampled_paths(self):
         model = Act(fixture()["acts"][0])

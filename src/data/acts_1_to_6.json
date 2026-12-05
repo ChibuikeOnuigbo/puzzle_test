@@ -3,10 +3,11 @@
   "coverage": "partial-act-1",
   "releaseVerified": false,
   "notes": [
-    "Structural model of the fresh Full Survey opening through the Dispatch Cage, the receiver’s power proof and accepted Gate Negative. Ordinary keyed openings are independent of all later receiver evidence.",
+    "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
     "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
     "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
-    "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope."
+    "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope.",
+    "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model."
   ],
   "acts": [
     {
@@ -66,6 +67,22 @@
         {
           "id": "dispatchcage",
           "name": "Dispatch Cage"
+        },
+        {
+          "id": "sluice-intake",
+          "name": "The Sluice intake"
+        },
+        {
+          "id": "sluice-bend",
+          "name": "The Sluice bend"
+        },
+        {
+          "id": "sluice-grille",
+          "name": "The street grille"
+        },
+        {
+          "id": "sluice-recess",
+          "name": "Sluice recovery recess"
         }
       ],
       "edges": [
@@ -177,6 +194,117 @@
           "to": "hallway",
           "requires": [
             "dispatch-cage"
+          ]
+        },
+        {
+          "id": "sluice-inlet",
+          "from": "basement",
+          "to": "sluice-intake",
+          "requires": [
+            "gate-negative"
+          ],
+          "oneWay": true
+        },
+        {
+          "id": "sluice-inlet-return",
+          "from": "sluice-intake",
+          "to": "basement",
+          "requires": [],
+          "oneWay": true
+        },
+        {
+          "id": "sluice-bars",
+          "from": "sluice-intake",
+          "to": "sluice-bend",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/fit"
+          ]
+        },
+        {
+          "id": "sluice-bend-back",
+          "from": "sluice-bend",
+          "to": "sluice-intake",
+          "requires": [],
+          "oneWay": true,
+          "clearSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-cross",
+          "from": "sluice-bend",
+          "to": "sluice-grille",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-caught",
+          "from": "sluice-bend",
+          "to": "sluice-recess",
+          "requires": [],
+          "oneWay": true,
+          "disabledSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-open-grille",
+          "from": "sluice-grille",
+          "to": "sluice-recess",
+          "requires": [],
+          "oneWay": true,
+          "disabledSteps": [
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-crawl",
+          "from": "sluice-recess",
+          "to": "sluice-bend",
+          "requires": [],
+          "oneWay": true,
+          "clearSteps": [
+            "street-drain/lure",
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-ladder",
+          "from": "sluice-grille",
+          "to": "porch",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-porch-return",
+          "from": "porch",
+          "to": "sluice-grille",
+          "requires": [
+            "street-drain"
+          ],
+          "oneWay": true,
+          "requiresTraversed": [
+            "sluice-ladder"
+          ]
+        },
+        {
+          "id": "sluice-safe-shortcut",
+          "from": "sluice-grille",
+          "to": "basement",
+          "requires": [
+            "street-drain"
+          ],
+          "oneWay": true,
+          "requiresTraversed": [
+            "sluice-ladder"
           ]
         }
       ],
@@ -619,6 +747,63 @@
               "seconds": 5,
               "requires": [
                 "register"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "street-drain",
+          "title": "The Street Below · the genuine drain",
+          "required": true,
+          "requiresPuzzles": [
+            "gate-negative"
+          ],
+          "steps": [
+            {
+              "id": "coil",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Inspect the ringing coil at the basement inlet. It will ring at the far outlet.",
+              "seconds": 7,
+              "requires": []
+            },
+            {
+              "id": "shoe",
+              "room": "sluice-intake",
+              "kind": "collect",
+              "clue": "Inspect the polished rail on the iron shoe; that edge must be unobstructed.",
+              "seconds": 9,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "sluice-intake",
+              "kind": "align",
+              "clue": "Fit the two parts with the worn rail kept clear so the coil can ride on it.",
+              "seconds": 10,
+              "requires": [
+                "coil",
+                "shoe"
+              ]
+            },
+            {
+              "id": "lure",
+              "room": "sluice-bend",
+              "kind": "trace",
+              "clue": "Trace the three scored routes to the actual external drain and send the sound down that channel.",
+              "seconds": 16,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "finish",
+              "room": "sluice-grille",
+              "kind": "apply",
+              "clue": "Drop the grille’s locking weight so the follower cannot reach the ladder.",
+              "seconds": 7,
+              "requires": [
+                "lure"
               ]
             }
           ]

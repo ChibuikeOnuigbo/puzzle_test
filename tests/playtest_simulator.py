@@ -81,6 +81,9 @@ class Edge(NamedTuple):
     consume: bool
     closes_when: tuple[str, ...]
     requires_steps: tuple[str, ...]
+    disabled_steps: tuple[str, ...]
+    clear_steps: tuple[str, ...]
+    requires_traversed: tuple[str, ...]
 
 
 class Step(NamedTuple):
@@ -120,6 +123,7 @@ class State:
     opened: frozenset[str] = frozenset()
     consumed: frozenset[str] = frozenset()
     cleared_traps: frozenset[str] = frozenset()
+    traversed: frozenset[str] = frozenset()
 
 
 class Action(NamedTuple):
@@ -209,10 +213,14 @@ class Act:
             key: names(item.get("requires", []), f"item {key} requires", self.by_puzzle)
             for key, item in self.items.items()
         }
+        self.edge_ids = set(records(raw.get("edges"), "edges"))
+        authored_shifts = records(raw.get("shifts", []), "shifts")
+        for raw_shift in authored_shifts.values():
+            self.edge_ids.update(records(raw_shift.get("addEdges", []), "shift edges"))
         self.edges = self.parse_edges(raw.get("edges"), "edges")
         self.shifts = {}
         all_ids = {e.id for e in self.edges}
-        for key, shift in records(raw.get("shifts", []), "shifts").items():
+        for key, shift in authored_shifts.items():
             erased = frozenset(names(shift.get("deleteRooms", []), key + " deleteRooms", self.rooms))
             removed = frozenset(names(shift.get("removeEdges", []), key + " removeEdges", all_ids))
             added = self.parse_edges(shift.get("addEdges", []), key + " addEdges")
@@ -222,6 +230,8 @@ class Act:
             self.shifts[key] = Shift(key, erased, removed, added,
                                      names(shift.get("requires", []), key + " requires", self.by_puzzle))
             all_ids.update(e.id for e in added)
+        all_edges = (*self.edges, *(edge for shift in self.shifts.values() for edge in shift.add))
+        self.tracked_traversals = frozenset(prior for edge in all_edges for prior in edge.requires_traversed)
         self.traps = {}
         for key, trap in records(raw.get("traps", []), "traps").items():
             room, safe = trap.get("room"), trap.get("safeExit")
@@ -288,7 +298,10 @@ class Act:
                               room.get("oneWay") is True,
                               seconds(room.get("seconds", 3), f"edge {identity} seconds", 0.01), item, consume,
                               names(room.get("closesWhen", []), f"edge {identity} closesWhen", self.by_puzzle),
-                              names(room.get("requiresSteps", []), f"edge {identity} requiresSteps", self.steps)))
+                              names(room.get("requiresSteps", []), f"edge {identity} requiresSteps", self.steps),
+                              names(room.get("disabledSteps", []), f"edge {identity} disabledSteps", self.steps),
+                              names(room.get("clearSteps", []), f"edge {identity} clearSteps", self.steps),
+                              names(room.get("requiresTraversed", []), f"edge {identity} requiresTraversed", self.edge_ids)))
         return tuple(edges)
 
     def solved(self, state, puzzle):
@@ -329,7 +342,9 @@ class Act:
         for dest, edge in graph[state.room]:
             if trap and dest != trap.safe_exit:
                 continue
-            if not state.done.issuperset(edge.requires_steps) or any(not self.solved(state, p) for p in edge.requires):
+            if (not state.traversed.issuperset(edge.requires_traversed)
+                    or not state.done.issuperset(edge.requires_steps) or not state.done.isdisjoint(edge.disabled_steps)
+                    or any(not self.solved(state, p) for p in edge.requires)):
                 continue
             if any(self.solved(state, p) for p in edge.closes_when):
                 continue
@@ -341,8 +356,10 @@ class Act:
                 if edge.consume:
                     consumed = consumed | {edge.item}
             cleared = state.cleared_traps | {trap.id} if trap else state.cleared_traps
+            used = state.traversed | {edge.id} if edge.id in self.tracked_traversals else state.traversed
             actions.append(Action("travel", dest, replace(state, room=dest, opened=opened, consumed=consumed,
-                                                          cleared_traps=cleared),
+                                                          cleared_traps=cleared, done=state.done.difference(edge.clear_steps),
+                                                          traversed=used),
                                   edge.seconds + (trap.required if trap else 0)))
         for id_, step in self.steps.items():
             if (id_ not in state.done and step.room == state.room and step.requires <= state.done

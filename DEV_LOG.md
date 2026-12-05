@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:15.166 active (9:15.327 wall)**, [public REMEMBER](docs/benchmarks/guided-7584098.json) on the tree published at `7584098`, with 21/21 and both receipts. The distinct [sealed-custody replay](docs/benchmarks/guided-79b65bc-sealed.json) took **8:15.207 active** on its own pinned tree; 21/21 and 5/5 closing. Both were played with the answers known. |
+| Exact guided main-route benchmark | **9:34.607 active (9:34.799 wall)** on [the textured-climber build](docs/benchmarks/guided-3b08c7e-climber.json). 21/21 cases, both receipts, no browser errors. The table below distinguishes other routes. None are first-play results. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -904,3 +904,52 @@ still no uncoached first-time receipts.
   vertical path; deliberate light and line of sight can freeze
   it, and the felt recess remains safe after a catch. No wait
   pads the correct route. Earlier saves retain their sequence.
+
+## Pinned replay receipts: post-PR review and new routes
+
+| Coverage | Known-answer active time | Raw evidence |
+| --- | ---: | --- |
+| Public route after touch repairs | 8:46.913 | [Exact tree published as b808dc3](docs/benchmarks/guided-b808dc3.json) |
+| Public route including the Margin of Error | 9:16.225 | [Exact tree published as 8ed5a11](docs/benchmarks/guided-8ed5a11.json) |
+| Public route with Margin and Beyond the Last Lamp | 9:25.550 | [Integrated route proof](docs/benchmarks/guided-lamp-watcher.json) |
+| Public route with Margin and the Street Index | 9:25.461 | [Exact tree published as 44bcfa3](docs/benchmarks/guided-44bcfa3-index.json) |
+| Public route after fitted door and hotspot repairs | 8:51.728 | [Exact tree published as cc766a8](docs/benchmarks/guided-cc766a8-doors.json) |
+| Public route after the first lighting pass | 9:14.353 | [Exact tree published as fb0d16c](docs/benchmarks/guided-fb0d16c-lighting.json) |
+| Public route with the six-room Hanging Docket | 9:38.582 | [Exact tree published as ca5df52](docs/benchmarks/guided-ca5df52-docket.json) |
+| Public route with extended fixtures and native presets | 9:39.161 | [Exact tree published as 10308f4](docs/benchmarks/guided-10308f4-fixtures.json) |
+| Public route with the textured Docket climber | 9:34.607 | [Exact tree published as 3b08c7e](docs/benchmarks/guided-3b08c7e-climber.json) |
+| Public route with the actual WebGL Ash Annex detour | 9:36.026 | [Standalone native-light build ac84593](docs/benchmarks/guided-ac84593-native-ash.json) |
+| Public route with textured climber and WebGL Ash Annex | 9:36.402 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-ash.json) |
+| ERASE closes the reel without sending the dispatch | 9:12.692 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-erase.json) |
+
+These all filed 21/21 cases and captured no browser errors. The REMEMBER
+runs preserved both public receipts; ERASE deliberately kept the dispatch
+in its slot, showed no street frame, and recorded no return receipt. The integrated Lamp receipt comes from a coordinate-
+identical playable build with additional, unused Street Index audit
+scripts. It does not certify the separate Street route, which has its
+own receipt. Times compare automation on each stated edition/build;
+they do not establish the first-time length of any part of this game.
+There are still 0 of 3 qualifying duration passes.
+
+## Act I model parity: The Street Below
+
+- The modeled drain now requires both coil and shoe, a clear rail,
+  the true gutter line, real crossing, latched grille and traversed
+  street ladder before the drain shortcut can count. The ordinary
+  basement hatch is still independent.
+- Wrong exposed crossings and premature climbs lead to the fixed
+  recess. Returning to the bend clears the temporary lure but
+  retains the assembled tool. 12,581 modeled states remained
+  recoverable. This is still not a whole Act or full-browser result.
+
+
+## Next cycle
+
+1. Start from the current PR and compare the latest main, review the
+   normal-key rule and hunt/flashlight recovery on fresh and older saves.
+2. Audit the lower wire stair clue chain for repeated guessing.
+   Add an original follow-on scene with a short sightline, two separately
+   recovered tool parts, and an environmental load-order deduction,
+   rather than adding a riddle to an ordinary locked door.
+3. Extend partial live graph coverage through the receiver, and keep
+   any actual first-time receipts distinct from known-answer QA timings.
