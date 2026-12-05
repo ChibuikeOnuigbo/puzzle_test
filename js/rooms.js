@@ -4279,7 +4279,9 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
-      if (CallerRoom.owns(from) || CallerRoom.owns(room)) {
+      if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
+        if (!PrintmakerRoom.linked(from,room)) return;
+      } else if (CallerRoom.owns(from) || CallerRoom.owns(room)) {
         if (!CallerRoom.linked(from,room)) return;
       } else if (ApertureRoom.owns(from) || ApertureRoom.owns(room)) {
         if (!ApertureRoom.linked(from,room)) return;

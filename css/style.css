@@ -1327,3 +1327,10 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .paint-cube-grip:active {cursor:grabbing}
 .paint-cube-grip .paint-cube {transform:rotateY(var(--paint-turn,0deg));pointer-events:none}
 .paint-cube-grip:focus-visible {outline:2px solid #c9ad81;outline-offset:2px}
+
+.printmaker-panel {text-align:center}
+.printmaker-panel svg {display:block;width:min(100%,290px);height:auto;margin:0 auto .4rem}
+.printmaker-panel [data-pm-bank] svg {width:38px;margin:0}
+.printmaker-panel button {min-height:44px}
+.printmaker-panel button[hidden],.printmaker-panel [role="status"]:empty {display:none}
+.printmaker-panel [aria-pressed="true"] {background:#665139;color:#fcdeb0}

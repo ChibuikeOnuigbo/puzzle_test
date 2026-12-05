@@ -29,6 +29,7 @@ async function visitCaller(page,hit,shot=async()=>{}){
  if(await have("take-log"))await tap("take-log");
  if(await have("record"))await tap("record");
  a.equal(await page.evaluate(()=>CallerRoom.done()),true);
+ if(await page.evaluate(()=>PrintmakerRoom.enabled()&&!PrintmakerRoom.done()))await require("./printmaker-survey").visitPrintmaker(page,hit,shot);
  for(const r of ["switch","booth","vent"])await travel(r);
  await tap("cover");if(await have("restore"))await tap("restore");
  await travel("stair");await travel("home");

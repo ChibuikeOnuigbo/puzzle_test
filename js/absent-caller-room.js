@@ -140,7 +140,8 @@ const CallerRoom=(()=>{
  function scene(hs){
    if(!s||transit){s=state();transit=false;}
    start();
-   return A.scene(here(),s,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   const raw=A.scene(here(),s,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   return here()==="sump"&&PrintmakerRoom.enabled()?raw.replace('<g id="hotspots">',PrintmakerRoom.homeArt()+'<g id="hotspots">'+PrintmakerRoom.homeSpot(hs)):raw;
  }
  const actions={"ab-enter":()=>go("stair"),"ab-foil":()=>evidence("foil"),"ab-thread":()=>evidence("thread"),"ab-relay":relay,
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["ab-to-"+r,()=>go(r)])),

@@ -692,3 +692,17 @@ still no uncoached first-time receipts.
   Continue on the same edition. The true pigment order, clue checks,
   strikes and key paths do not change. One repeated hint moved out of
   the main puzzle view. Native 320/360 and keyboard fixtures verified.
+
+## Optional wing: The Printmaker's Survey
+
+- Nine rooms, an actual movable route through two separately read
+  imprints, and a safe permanent landing. Fit the two parts, read both
+  physical offsets, follow the first corridor, then repeat from a
+  different level. The route appears at the wall, not only in a panel.
+- 1,000 route-rule editions check both arch states, clamps and recovery,
+  fixed exits and the held original. Native portrait fixtures cover
+  the same two connections and continuing a saved jam. Repeatable
+  at the lower table without forcing repeated travel.
+- [Room design, limits, and license](docs/PRINTMAKER_SURVEY.md).
+  Next: vet full-route integration and verify the physical arches
+  do not show work on a normal key or legacy route.
