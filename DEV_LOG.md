@@ -803,3 +803,18 @@ still no uncoached first-time receipts.
   close the first-play evidence gap without adding delays or mandatory
   backtracking. The 210-minute guided streak is still 0/3, and the
   first-play cohort has no confirmed participants.
+
+## Act I model parity: original gate record and receiver
+
+- Added the real Cage access and completed shortcut, the Dead Feed's
+  separate clamp/slip and signal comparison, and the Gate Negative's
+  fit and physical two-anchor comparison. Power alone cannot prove the
+  outside record. The matching iron key still opens the hatch before
+  any receiver proof.
+- 12,196 enumerated states were recoverable. The two 1,000-seed modes
+  and 668 zero-Pardon Service Chime instances finished. This is model
+  coverage of seven required and one optional chain, not full Act I or
+  browser clears. Cage pursuit, receiver retraction and exposed-deck
+  recovery continue to be tested in the player build, not inferred.
+- Next model boundary: actual reference frames, cutline and street
+  exit; keep the opening and original recorder prerequisites distinct.

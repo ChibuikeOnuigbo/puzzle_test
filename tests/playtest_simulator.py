@@ -252,6 +252,13 @@ class Act:
                  f"trap {key}: 0% Pardon permits {zero:g}s, needs {required + margin:g}s including margin")
             self.traps[room] = Trap(key, room, safe, required, duration, zero)
 
+        edge_ids = {edge.id for edge in self.edges if edge.item}
+        edge_ids.update(edge.id for shift in self.shifts.values() for edge in shift.add if edge.item)
+        self.step_opening = {
+            key: frozenset(names(entry.get("requiresOpened", []),
+                                 f"step {key} requiresOpened", edge_ids))
+            for key, entry in self.step_annotations.items()
+        }
         trap_ids = {trap.id for trap in self.traps.values()}
         self.step_traps = {
             key: frozenset(names(entry.get("requiresTrapClears", []),
@@ -339,6 +346,7 @@ class Act:
                                   edge.seconds + (trap.required if trap else 0)))
         for id_, step in self.steps.items():
             if (id_ not in state.done and step.room == state.room and step.requires <= state.done
+                    and self.step_opening[id_] <= state.opened
                     and self.step_traps[id_] <= state.cleared_traps
                     and all(self.solved(state, p) for p in self.puzzle_prerequisites[self.step_puzzles[id_]])
                     and (step.item is None or step.item in carried)):

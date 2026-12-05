@@ -3,9 +3,10 @@
   "coverage": "partial-act-1",
   "releaseVerified": false,
   "notes": [
-    "Structural model of the fresh Full Survey opening through the Service Chime receipt and a return to the Basement. The key acquisition chains remain distinct from the ordinary key-to-door interactions.",
+    "Structural model of the fresh Full Survey opening through the Dispatch Cage, the receiver’s power proof and accepted Gate Negative. Ordinary keyed openings are independent of all later receiver evidence.",
     "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
-    "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload."
+    "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
+    "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope."
   ],
   "acts": [
     {
@@ -61,6 +62,10 @@
         {
           "id": "service-threshold",
           "name": "Service Chime doorway (fixture phase)"
+        },
+        {
+          "id": "dispatchcage",
+          "name": "Dispatch Cage"
         }
       ],
       "edges": [
@@ -157,6 +162,22 @@
           "to": "linenroom",
           "requires": [],
           "oneWay": true
+        },
+        {
+          "id": "linen-cage",
+          "from": "linenroom",
+          "to": "dispatchcage",
+          "requires": [
+            "service-sight-card"
+          ]
+        },
+        {
+          "id": "cage-shortcut",
+          "from": "dispatchcage",
+          "to": "hallway",
+          "requires": [
+            "dispatch-cage"
+          ]
         }
       ],
       "items": [
@@ -429,6 +450,175 @@
               ],
               "requiresTrapClears": [
                 "service-chime"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dispatch-cage",
+          "title": "Dispatch Cage · preserve the original",
+          "required": true,
+          "requiresPuzzles": [
+            "service-sight-card"
+          ],
+          "steps": [
+            {
+              "id": "frame",
+              "room": "dispatchcage",
+              "kind": "collect",
+              "clue": "Inspect the press frame and learn that the cut edge must stay clear.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "carbon",
+              "room": "dispatchcage",
+              "kind": "collect",
+              "clue": "Lift the carbon from the dispatch pocket and locate the genuine cut edge.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "dispatchcage",
+              "kind": "align",
+              "clue": "Mount the carbon in the separate frame with its missing edge uncovered.",
+              "seconds": 9,
+              "requires": [
+                "frame",
+                "carbon"
+              ]
+            },
+            {
+              "id": "light",
+              "room": "dispatchcage",
+              "kind": "compare",
+              "clue": "Rake the work with light and align upper and lower ink without exhausting the safe working distance.",
+              "seconds": 15,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "dispatchcage",
+              "kind": "file",
+              "clue": "Light the watcher, use the safety chain as required, then file the continuous original impression.",
+              "seconds": 8,
+              "requires": [
+                "light"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dead-feed",
+          "title": "The receiver · connect the witness",
+          "required": true,
+          "requiresPuzzles": [
+            "red-notebook"
+          ],
+          "steps": [
+            {
+              "id": "coat",
+              "room": "hallway",
+              "kind": "collect",
+              "clue": "Read the witness timing protocol in the coat and take the folded brass clamp.",
+              "seconds": 9,
+              "requires": [],
+              "requiresOpened": [
+                "iron-hatch"
+              ]
+            },
+            {
+              "id": "boiler",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Trace the scraped gauge and take the separate smoked slip with its missing corner.",
+              "seconds": 9,
+              "requires": [],
+              "requiresOpened": [
+                "iron-hatch"
+              ]
+            },
+            {
+              "id": "assemble",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Fit the slip in the clamp without obscuring the cut corner.",
+              "seconds": 10,
+              "requires": [
+                "coat",
+                "boiler"
+              ]
+            },
+            {
+              "id": "sample",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Run the test stroke on both likely feeds; identify rise-and-hold versus a mark already held.",
+              "seconds": 17,
+              "requires": [
+                "assemble"
+              ]
+            },
+            {
+              "id": "power",
+              "room": "basement",
+              "kind": "commit",
+              "clue": "Keep the rising witness feed and cut the echo that starts on the held mark.",
+              "seconds": 5,
+              "requires": [
+                "sample"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gate-negative",
+          "title": "The Gate Negative · establish the outdoor truth",
+          "required": true,
+          "requiresPuzzles": [
+            "dispatch-cage",
+            "dead-feed"
+          ],
+          "steps": [
+            {
+              "id": "carrier",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Find the chipped glass carrier to the left of the screens.",
+              "seconds": 9,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Set the original dispatch ink up and keep the chipped corner outside the clamp.",
+              "seconds": 10,
+              "requires": [
+                "carrier"
+              ]
+            },
+            {
+              "id": "register",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Register the original’s hinge and drain positions; compare their offsets across the four exposures.",
+              "seconds": 18,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "basement",
+              "kind": "file",
+              "clue": "File the exposure that preserves both positions but obscures the number.",
+              "seconds": 5,
+              "requires": [
+                "register"
               ]
             }
           ]

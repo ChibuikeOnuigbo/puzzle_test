@@ -133,6 +133,25 @@ class ModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelError, "unknown IDs phantom"):
             Act(data)
 
+    def test_receiver_needs_original_and_power_not_extra_keys(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(raw["acts"][0])
+        path = model.shortest(model.initial)
+        self.assertEqual(path[-1].name, "gate-negative/file")
+        after = path[-1].state
+        self.assertEqual(after.room, "basement")
+        for record in ("dispatch-cage", "dead-feed"):
+            with self.subTest(record=record):
+                missing = replace(after, done=after.done - model.by_puzzle[record])
+                self.assertFalse(model.win(missing))
+                pre_gate = replace(missing, done=missing.done - model.by_puzzle["gate-negative"])
+                self.assertFalse(any(a.name == "gate-negative/carrier"
+                                     for a in model.admissible_actions(pre_gate)))
+        first_basement = next(a.state for a in path if a.kind == "travel" and a.name == "basement")
+        self.assertIn("iron-hatch", first_basement.opened)
+        self.assertFalse(model.solved(first_basement, "dead-feed"))
+        self.assertFalse(model.solved(first_basement, "gate-negative"))
+
     def test_shift_guard_and_sampled_paths(self):
         model = Act(fixture()["acts"][0])
         self.assertIsNone(model.try_shift(model.initial, model.shifts["erase-objective"]))
