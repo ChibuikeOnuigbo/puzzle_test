@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **5:55.670 active** (5:55.859 wall), at [6693bbf](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/6693bbf90239f1951d29cb8bfa19d759df5fe68c). Known solutions, 21/21 cases, both closing receipts and zero captured browser errors. Stone Hoist bucket 5.639 seconds. [Raw receipt](docs/benchmarks/guided-6693bbf.json). |
+| Exact guided main-route benchmark | **5:59.988 active** (6:00.146 wall), at [bc1b1f9](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/bc1b1f92bfb8a6b77dbf187aa21e63d275740bd3). Known solutions, 21/21 cases, both closing receipts, Stone Hoist and Breath Register, zero captured browser errors. Breath Register bucket 6.756 seconds. [Raw receipt](docs/benchmarks/guided-bc1b1f9.json). |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -135,7 +135,7 @@ increase the number.
 See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 [verification layers](docs/OVERHAUL_QA.md).
 
-## Breath Register candidate
+## Breath Register on the feature branch
 
 - A fitting bay, folded ward, twin-return chamber and quiet ward extend the
   porter’s trail. Rebuild the reed and mouthpiece; compare a retained mark
@@ -150,5 +150,18 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   ledger. Legacy surveys may enter with no new prerequisite. This content
   includes an original compact ceramic grain tile, shaded iron and brass,
   and a legible tether path. The report check now selects the outer room
-  SVG, not the nested ceramic card. The exact full browser and clean
-  published review are still required before this is a shipped result.
+  SVG, not the nested ceramic card. The exact guide reached REMEMBER
+  after both new story gates. Native touch, keyboard, legacy, report and
+  stable return were verified on this scope.
+
+## The Blind Landing
+
+- A quiet stair from the second witness’s ward leads to two playable recesses.
+  The player brings the shutter and bracket evidence to the stand, aligns
+  the tooth, then looks down before the house deletes the empty recess.
+  One passage loses both its jamb shadow and draft; the other remains
+  accessible and holds Nell’s coat tab. The fixed stair always remains.
+- Guards prevent removing a still-observed recess, occupied room or
+  unresolved critical object; all are tested over 1,000 seeds. No new
+  prerequisite on Standard or legacy saves. The wall material is credited
+  as CC0, with original authored cues and geometry.

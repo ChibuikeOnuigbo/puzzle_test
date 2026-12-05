@@ -50,7 +50,7 @@ async function run(browser,seed,mode="new"){
       // Isolate Street Index -> Witness Desk from unrelated fresh-run report gates.
       // Their real solves are covered by the full campaign and Office Report suite.
       if(mode==="new") for(const k of ["weightJunctionRequired","returnPumpRequired","corkWalkRequired",
-        "officeGalleryRequired","stoneHoistRequired","breathRegisterRequired"])delete State.get().flags[k];
+        "officeGalleryRequired","stoneHoistRequired","breathRegisterRequired","blindLandingRequired"])delete State.get().flags[k];
       for(const flag of ["entered","act2","basementUnlocked","basementPower","annexProof","signalReturnComplete","report-letter","report-impression","report-carbon","report-line","roster-filed"])State.setFlag(flag);
       if(mode!=="beforeHandoff")State.setFlag("handoff-filed");
       State.setRoom(mode==="standard"?"basement":"handoff");Rooms.render();Game.refreshHUD();Dialogue.clear();

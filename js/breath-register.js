@@ -132,6 +132,7 @@ const BreathRoom=(()=>{
       }
     } else {
       door("register",978,232,"Return to the register");
+      art+=BlindRoom.homeArt();spots+=BlindRoom.homeSpot(hs);
       if(!s.filed) add("proof",463,300,265,179,"Take the folded witness leaf",
         '<path d="M472 431h250v39H472Z" fill="#54423e" stroke="#33282e" stroke-width="5"/><path d="M515 334l128 3 55 65-154 21Z" fill="#a68764" stroke="#593b34" stroke-width="4"/>');
     }

@@ -34,6 +34,7 @@ const OfficeReport = (() => {
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
     if (BreathRoom.pending()) return "Follow the fitting-bay stair behind the porter’s ledger";
+    if (BlindRoom.pending()) return "Check the open stair off the Quiet Ward";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
@@ -350,6 +351,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE SECOND WITNESS","<p>The open fitting-bay stair is behind the porter’s ledger.</p>");
       return;
     }
+    if (BlindRoom.pending()) {
+      Puzzles.paperPopup("THE MENDED TAB","<p>The open stair is off the Quiet Ward.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -512,6 +517,7 @@ const OfficeReport = (() => {
       ${CorkRoom.receipt()}
       ${HoistRoom.receipt()}
       ${BreathRoom.receipt()}
+      ${BlindRoom.receipt()}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}

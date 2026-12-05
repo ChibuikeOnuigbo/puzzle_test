@@ -13,11 +13,12 @@
 | [Simon Tatham’s Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | Trace physical signals, keep instrument settings reversible, and give feedback when an observed result fails. | Source release under an MIT-style license |
 | [Project Euler archive](https://projecteuler.net/archives) | Use short statements to define clear numerical constraints. The demonstration record requires units and order for all three readings. | Public problem archive |
 | [CMU Puzzle Hunt archive](https://puzzlehunt.club.cc.cmu.edu/archive/) | Lead from a recognizable pattern to a checkable result, then use that result on a different object. | Public archive |
+| [Damaged Plaster, Amal Kumar for Poly Haven](https://polyhaven.com/a/damaged_plaster) | Blind Landing wall material: 1K diffuse, SHA-source MD5 `a8df39b93ebece3c1c84290e3e916ec1`; resized and toned into a 256 px WebP. | [CC0](https://polyhaven.com/license) |
 | [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) | Reference for soft highlights on wood, worn ceramic and damp surfaces. | CC0 libraries |
 | [Abandoned House](https://elbolilloduro.itch.io/abandoned-house) and [House](https://elbolilloduro.itch.io/house) | Reference for an open approach to a door and scale between furniture and building openings. | CC0 packs |
 | [Game Detectives Wiki](https://wiki.gamedetectives.net/index.php?title=Main_Page) and [ARGNet](https://www.argn.com/) | Research into reconstructing clues from recordings and comparing independent sources. | Public reference sites |
 
-Shipping scenes are drawn in the browser, with an original generated raster material on the Return Pump close-up. The generated bedroom atlas is JavaScript data that the SVG renderer paints as paths. The supplied Monster Forge file, third-party games, levels, models, images, and sounds are used as references only.
+Shipping scenes are drawn in the browser, with selected generated raster materials and the credited CC0 Blind Landing wall material. The generated bedroom atlas is JavaScript data that the SVG renderer paints as paths. The supplied Monster Forge file, third-party games, levels, models, and sounds are used as references only. Images used in the game are credited above.
 
 The game research finder maintains the play links, download origins and license records for the expanded reference set. [Research finder](../research/README.md)
 

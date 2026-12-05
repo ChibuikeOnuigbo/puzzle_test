@@ -26,6 +26,7 @@ async function visitBreathRegister(page,hit,shot=async()=>{}){
   await go("br-quietward","quietward");await hit(page,"br-proof");
   a.equal(await page.evaluate(()=>BreathRoom.done()),true);
   await shot(page,"walk-breath-leaf");
+  if(await page.evaluate(()=>BlindRoom.pending()))return;
   await go("br-register","breathregister");await go("br-floor","breathhall");await go("br-home","hoistledger");
   await go("hoist-back","stonehoist");await go("hoist-home","handoff");
 }

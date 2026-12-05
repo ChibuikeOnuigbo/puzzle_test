@@ -789,6 +789,7 @@ async function surveyHandoff(page, hit, shot = async () => {}) {
   if (await page.evaluate(() => OfficeGallery.pending())) await require("./office-gallery").visitOfficeGallery(page, hit, shot);
   if (await page.evaluate(() => HoistRoom.pending())) await require("./stone-hoist").visitStoneHoist(page, hit, shot);
   if (await page.evaluate(() => BreathRoom.pending())) await require("./breath-register").visitBreathRegister(page, hit, shot);
+  if (await page.evaluate(() => BlindRoom.pending())) await require("./blind-landing").visitBlindLanding(page, hit, shot);
   await travel("handoff-down","basement");
   await hit(page,"office-line");
 }
