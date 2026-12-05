@@ -88,6 +88,26 @@ async function check(browser,edition,standard=false){
     await go("rain-bench-side","rainbench");
     assert.equal((await read()).filed,true);
     assert.ok(await page.evaluate(()=>State.get().chapterMs["The Rain Bench"]>0));
+    if(edition===0||edition===1){
+      // Set only late-game prerequisites. Recovered evidence still comes from
+      // completing the Rain Bench through its actual props and controls above.
+      await page.evaluate(()=>{State.get().investigation.encounter="restored";
+        for(const f of ["basementPower","annexProof","signalReturnComplete","report-filed"])State.setFlag(f);
+        State.setRoom("basement");Rooms.render();Game.refreshHUD();});
+      await where("basement");
+      await hit("office-line");
+      const report=page.getByRole("dialog",{name:"THE LOST ADDRESS"});
+      await report.waitFor();
+      const appendix=report.locator("[data-rain-bench-receipt]");
+      assert.equal(await appendix.count(),1);
+      assert.match(await appendix.innerText(),/real print points out/);
+      assert.match(await appendix.locator("svg").getAttribute("aria-label"),/opposite directions/);
+      await gone();
+      await page.evaluate(()=>{delete State.get().flags["rain-bench"];Rooms.render();});
+      await hit("office-line");await report.waitFor();
+      assert.equal(await appendix.count(),0);
+      await gone();
+    }
     assert.deepEqual(errors,[]);
     console.log("Rain Bench",edition,touch?"touch":"desktop","passed");
   }finally{await page.close();}

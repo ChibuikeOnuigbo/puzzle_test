@@ -59,6 +59,22 @@ const RainBench=(()=>{
       <path d="M-11-15L0-25l11 10M-11-3 0-12 11-3M-10 8 0 0 9 8M-7 31H7" fill="none" stroke="#2d2d23" stroke-width="2.5"/>
     </g>`;
   }
+  function receipt(){
+    if(!read().filed)return "";
+    const heel=layout(seed()).split;
+    return `<figure class="work-illustration" data-rain-bench-receipt>
+      <svg viewBox="0 0 320 132" role="img" aria-label="The Porch and Office impressions have the same split heel, but face in opposite directions">
+        <path d="M6 6h308v120H6Z" fill="#8a7658" stroke="#4b3b2d" stroke-width="3"/>
+        <path d="M16 14h288v103H16Z" fill="#c0a884" stroke="#7f6a4c" stroke-width="2"/>
+        <path d="M160 17v95" stroke="#8e7559" stroke-width="1"/>
+        <g transform="translate(0 -2)" opacity=".94">
+          ${sole(84,69,heel,true,.94)}${sole(236,69,heel,false,.94)}
+        </g>
+        <text x="84" y="110" text-anchor="middle" font-family="monospace" font-size="10" fill="#40362b">PORCH</text>
+        <text x="236" y="110" text-anchor="middle" font-family="monospace" font-size="10" fill="#40362b">OFFICE</text>
+      </svg><figcaption>Mara's real print points out. The office copy points back, with the same split heel.</figcaption>
+    </figure>`;
+  }
   function porchArt(){
     return available()?`<g id="v_rain-bench-side" transform="translate(-126 0)"><path d="M1002 645l40-18h96l31 54h-120Z" fill="#292b26" stroke="#141914" stroke-width="3"/>
       <path d="M1018 648l25-15m-6 24 17-17m11 32 13-29m13 28 7-27m16 29 2-27" stroke="#686355" opacity=".64" stroke-width="2.3"/>
@@ -137,5 +153,5 @@ const RainBench=(()=>{
   }
   const actions={"rain-back":exit,"rain-model":inspect,"rain-lamp":()=>{if(works()){AudioM.woodCatch();save({low:!read().low});}},
     "rain-tray-0":()=>trace(0),"rain-tray-1":()=>trace(1),"rain-tray-2":()=>trace(2),"rain-sill":lift};
-  return {owns,linked,available,enter,porchArt,porchSpot,scene,actions,objective,hints,journal};
+  return {owns,linked,available,enter,porchArt,porchSpot,scene,actions,objective,hints,journal,receipt};
 })();

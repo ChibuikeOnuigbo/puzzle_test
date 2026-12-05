@@ -21,6 +21,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Give the Rain Bench evidence a payoff
+
+- The final office report shows the departing print beside the returned copy
+  after the player recovers Mara's sleeve. The shared heel tells what was
+  copied; the directions show why the records disagree.
+- This is corroboration in the existing report, not an extra filing step.
+  No appendix appears if the player skipped the optional Rain Bench.
+- Next: build another genuinely distinct early story route and measure it
+  separately from the scripted main-route clear.
+
 ## 2026-12-05: Add the Rain Bench to the early investigation
 
 - New optional Full Survey room off the Porch after first house entry.
