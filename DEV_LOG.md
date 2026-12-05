@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Projection sight at tile corners
+
+- The pixel raycast could see through the corner of a wall from one
+  direction but not from the other. At a simultaneous grid crossing it
+  now checks both touching cells before entering the diagonal cell.
+- Rotated and reversed checks cover the original bug, diagonal open
+  shutters, closed corner shutters and a ray that only grazes the edge.
+  The live Signal and Return runs, desktop controls, native touch and
+  unchanged surface-buffer checks passed. This changes a sightline, not
+  the room graph, the walking speed or the first-play duration.
+
 ## 2026-12-05: Dream doorframes and safe stair
 
 - Reproduced the old blue and green jamb permitting a walking body to

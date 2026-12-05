@@ -48,18 +48,33 @@ const ProjectionRun = (() => {
     let opening;
     if (!Number.isFinite(nextX)) nextX = Infinity;
     if (!Number.isFinite(nextY)) nextY = Infinity;
+    const hit = (depth, side, column, row, tile) => {
+      const along = side === 0 ? y + depth * dy : x + depth * dx;
+      return {depth, side, u: along - Math.floor(along), tx:column, ty:row, tile, opening,
+        flip: side === 0 ? sx < 0 : sy > 0};
+    };
     while (true) {
-      const side = nextX < nextY ? 0 : 1;
-      const depth = side === 0 ? nextX : nextY;
-      if (side === 0) { tx += sx; nextX += ix; }
+      // A diagonal step touches both side cells before entering its new
+      // cell. Choosing Y on ties used to see through the same masonry
+      // in one direction and hit it in the other.
+      const tolerance=Number.EPSILON*8*Math.max(nextX,nextY,1);
+      const corner=Number.isFinite(tolerance)&&Math.abs(nextX-nextY)<=tolerance;
+      const side=nextX<nextY?0:1;
+      const depth=Math.min(nextX,nextY);
+      if(!Number.isFinite(depth))return {depth:Infinity,side:0,u:0,tx,ty,tile:undefined,opening,flip:false};
+      if(corner) {
+        const acrossX=plan[ty]?.[tx+sx], acrossY=plan[ty+sy]?.[tx];
+        if(!isFloor(acrossX,shutterOpen))return hit(depth,0,tx+sx,ty,acrossX);
+        if(!isFloor(acrossY,shutterOpen))return hit(depth,1,tx,ty+sy,acrossY);
+        tx+=sx;ty+=sy;nextX+=ix;nextY+=iy;
+      } else if (side === 0) { tx += sx; nextX += ix; }
       else { ty += sy; nextY += iy; }
       const tile = plan[ty]?.[tx];
       const floor = isFloor(tile, shutterOpen);
       if (!floor || tile === "+") {
-        const along = side === 0 ? y + depth * dy : x + depth * dx;
-        const u = along - Math.floor(along);
-        if (!floor) return { depth, side, u, tx, ty, tile, opening, flip: side === 0 ? sx < 0 : sy > 0 };
-        opening ??= { depth, side, u };
+        const edge=hit(depth,side,tx,ty,tile);
+        if(!floor)return edge;
+        opening ??= { depth, side, u:edge.u };
       }
     }
   }

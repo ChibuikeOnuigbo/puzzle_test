@@ -65,7 +65,7 @@ async function play(browser, touch) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto("http://localhost:3000");
+    await page.goto(process.env.HOUSE17_QA_URL || "http://localhost:3000");
     await page.locator("#loader").waitFor({ state: "hidden" });
     if (touch) await page.locator("#btn-full-survey").tap();
     else await page.locator("#btn-full-survey").click();
