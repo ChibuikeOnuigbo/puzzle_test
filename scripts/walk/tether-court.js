@@ -24,6 +24,7 @@ async function visitTether(p,hit,shot=async()=>{}){
  await shot(p,"walk-tether-court");
  await go("cross","tethercross");await go("upper","tetherupper");await go("dispatch","tetherdispatch");await tap("proof");
  a.equal(await p.evaluate(()=>TetherRoom.done()),true);
+ if(await p.evaluate(()=>LongWardRoom.pending()))await require("./long-ward").visitLongWard(p,hit,shot);
  await go("upper","tetherupper");await go("cross","tethercross");await go("stairs","tetherstairs");await go("home","transomsill");
 }
 module.exports={visitTether};

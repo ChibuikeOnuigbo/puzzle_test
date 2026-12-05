@@ -148,7 +148,7 @@ const BellWebGL=(()=>{
      const uniforms=p=>{
        gl.useProgram(p);
        const set=(n,v)=>gl.uniform3fv(gl.getUniformLocation(p,n),v);
-       set("eye",[v.x,1.57,v.z]);set("axisX",[cy,0,-sy]);set("axisY",[-sy*sp,cp,-cy*sp]);set("axisZ",[sy*cp,sp,cy*cp]);
+       set("eye",[v.x,Number.isFinite(v.eyeY)?v.eyeY:1.57,v.z]);set("axisX",[cy,0,-sy]);set("axisY",[-sy*sp,cp,-cy*sp]);set("axisZ",[sy*cp,sp,cy*cp]);
        gl.uniform2f(gl.getUniformLocation(p,"focal"),1.48*canvas.height/canvas.width,1.48);
        gl.uniform1i(gl.getUniformLocation(p,"lamp"),v.lamp?1:0);
      };

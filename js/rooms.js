@@ -3998,6 +3998,7 @@ const Rooms = (() => {
     BellRoom.mount(holder,room);
     TransomRoom.mount(holder,room);
     TetherRoom.mount(holder,room);
+    LongWardRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4253,6 +4254,7 @@ const Rooms = (() => {
     BellRoom.suspend();
     TransomRoom.suspend();
     TetherRoom.suspend();
+    LongWardRoom.suspend();
     cancelFade();
     moving = false;
     if (document.getElementById("stage").classList.contains("room-zoomed")) setRoomZoom(false);
@@ -4275,7 +4277,9 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
-      if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
+      if (LongWardRoom.owns(from) || LongWardRoom.owns(room)) {
+        if (!LongWardRoom.linked(from,room)) return;
+      } else if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
         if (!TetherRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;

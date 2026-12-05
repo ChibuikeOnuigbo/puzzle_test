@@ -3,16 +3,18 @@
 const BellView=(()=>{
  const S=BellExchangeSpatial;
  const names={"spool":"Workbench","lookout":"Spindle","wash-folio":"Wet Archive shelf","dry-folio":"Dry Archive shelf","return":"Protected stair"};
- const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z"};
+ const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",duck:"M7 5h10M12 6v11m-6-5 6 6 6-6",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z"};
  const icon=id=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph[id]+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
  function open(api,mode={}){
    const space=mode.space||S;
    const scene=document.createElement("div");
    scene.className="bell-walk";
-   scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine and F for the lamp."></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
+   const control=mode.control??{label:"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
+   const keys=mode.control?" Press C to crouch.":" Press F for the lamp.";
+   scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine.'+keys+'"></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
      '<div class="bell-walk-tools"><div class="bell-walk-move" role="group" aria-label="Walk or turn">'+
      [["left","Turn left"],["up","Walk forward"],["down","Walk backward"],["right","Turn right"]].map(([d,n])=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+n+'">'+icon(d)+'</button>').join("")+
-     '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="true" aria-label="Flashlight">'+icon("lamp")+'</button>'+
+      '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
      '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button></div>';
    const canvas=scene.querySelector("canvas");
    const layout=()=>{
@@ -39,7 +41,7 @@ const BellView=(()=>{
      if(mode.use?.(wanted,view)){updateText(wanted.label);return;}
      requested=wanted;Popups.close(handle);
    };
-   const light=()=>{view.lamp=!view.lamp;lampBtn.setAttribute("aria-pressed",String(view.lamp));};
+   const light=()=>lampBtn.setAttribute("aria-pressed",String(control.toggle(view)));
    const ops=new Map([["KeyW","up"],["ArrowUp","up"],["KeyS","down"],["ArrowDown","down"],["ArrowLeft","left"],["ArrowRight","right"],["KeyA","strafeL"],["KeyD","strafeR"]]);
    handle=Popups.open({title:mode.title||"Bell Tower",className:"bell-walk-popup"+(mode.portrait?" transom-walk-popup":""),noHead:true,bodyEl:scene,buttons:[{label:"Room view"}],onClose(){
      controller.abort();if(raf)cancelAnimationFrame(raf);gpu.close();
@@ -77,7 +79,7 @@ const BellView=(()=>{
    scene.addEventListener("keydown",ev=>{
      const op=ops.get(ev.code);
      if(op){ev.preventDefault();keep.add(op);}
-     if(ev.code==="KeyF"&&!ev.repeat){ev.preventDefault();light();}
+     if(ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
      if(ev.code==="KeyE"&&!ev.repeat){ev.preventDefault();select();}
      if((ev.code==="KeyQ"||ev.code==="KeyR")&&!ev.repeat&&mode.shift?.(interact,view,ev.code==="KeyQ"?-1:1)){ev.preventDefault();}
    },sig);
@@ -126,7 +128,9 @@ const BellView=(()=>{
        const aim=view.yaw.toFixed(2);if(scene.dataset.bellAim!==aim)scene.dataset.bellAim=aim;
        const available=!!interact;
        if(useBtn.getAttribute("aria-disabled")!==String(!available))useBtn.setAttribute("aria-disabled",String(!available));
-       updateText(interact?(interact.label||names[interact.name]||""):"");
+       const cover=mode.shelter?mode.shelter(view,api.state()):null;
+       if(cover!==null&&scene.dataset.walkShelter!==String(cover))scene.dataset.walkShelter=String(cover);
+       updateText(interact?(interact.label||names[interact.name]||""):cover?"Under cover":"");
      }
      raf=requestAnimationFrame(step);
    }

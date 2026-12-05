@@ -93,6 +93,7 @@ const TetherArt=(()=>{
      if(s.tethers)art+='<g transform="translate(581 395)">'+jaw+'<g transform="translate(34 17)">'+swivel+'</g></g>';
    }else if(room==="dispatch"){
      route("upper",93,272,174,240,"Return to the upper catwalk");
+     art+=LongWardRoom.homeArt();spots+=LongWardRoom.homeSpot(hs);
      const document=tray(462,278,356,185)+'<path d="M490 323l285-28 18 123-274 25Z" fill="#b19a76"/>'+
        '<path d="M528 349l208-19m-196 49 185-17m-173 42 170-16" fill="none" stroke="#70614d" stroke-width="6"/>';
      if(s.items.witness==="dispatch")tap("proof",423,252,437,255,"Keep the room number from the returned witness",document);else art+=document;

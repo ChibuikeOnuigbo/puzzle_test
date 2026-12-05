@@ -410,3 +410,22 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   original furniture physics to a shelter and a new patient account.
   The zero-Pardon, geometry and save prototypes are not campaign content
   until actual rooms, artwork and browser routes are tested.
+
+## The Long Ward: physically usable cover
+
+- Seven playable spaces after the returned ledger; the bed cradle closes
+  a missing allocation in the original story. Two independently examined
+  signs, assembled felt/hinge, placement and a real low route to the proof.
+  The PardonMeter is local to this chapter; a 0% meter cannot close the
+  return. Negative paths recover under cover without enforced waiting.
+- Found and fixed the script-load order for the shared Pardon Meter,
+  the mock standing check that was firing before the player reached the
+  actual bed, and a frame-local seam that had been drawn off the mattress.
+  The same physics now drives the bed legs, sled sweep and under-bed
+  controls. First-person in the issued chapter is optional, and supported
+  at desktop and portrait without changing the illustrated puzzle.
+- See [The Long Ward](docs/LONG_WARD.md). Do not replace the last published
+  timing with a new scope until the exact guide and independent fresh pull
+  are complete. No first-time duration or global zero critical bug claim.
+- Next: check actual 0% live play, context loss and old save route; then
+  vet the published branch before adding another different puzzle family.
