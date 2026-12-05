@@ -209,3 +209,20 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   rules, graph edges, save fields, or player clues changed. Delay an AI
   diversion by pausing to prove that re-rendering and closed panels do
   not silently advance it. Deny WebGL explicitly in the 320/360px tests.
+
+## The Last Procession
+
+- Six connected usable rooms below Nell’s plate, conditional track and
+  protected brake. Compare both perspectives and pressure marks, splice
+  the weight, physically align the witness line and cross the loaded rail.
+  A wrong orientation or wrong length trips the reachable brake.
+- An actual room is removed only while unoccupied and with no critical
+  drop on it; blocked paths remain blocked after Continue. The brake restores
+  the empty rail; collecting the casting does not disappear on reset.
+- Shared 3D geometry for the stationary WebGL overview and the no-WebGL SVG.
+  A concurrent test initially hit a room-fade timeout while initializing a
+  software GPU. Keep the immediately usable SVG first, and enhance after
+  input is available; context loss retains live progress. Notes and report keep the proof.
+  Not a game-wide engine replacement or measured first-time length.
+- Next: fresh published checkout, then native browser tests for the backtrack
+  and restored gallery; continue adding original routes rather than padding.

@@ -26,8 +26,8 @@ const LintelSurveyArt=(rules)=>{
   const figure='<g data-lintel-actor visibility="hidden" pointer-events="none">'+
     '<ellipse cx="-5" cy="3" rx="84" ry="18" fill="#100b10" opacity=".72"/>'+
     '<g data-lintel-limbs><image href="art/lintel-survey/attendant.webp" x="-63" y="-406" width="126" height="410" style="image-rendering:pixelated"/></g></g>';
-  function scene(room,s,seed,hs){
-    let art="",hits="";
+  function scene(room,s,seed,hs,next={}){
+    let art=next.art||"",hits=next.spots||"";
     const tap=(id,x,y,w,h,label,body)=>{
       art+='<g id="v-lintel-'+id+'">'+body+'</g>';
       hits+=hs("lintel-"+id,x,y,w,h,label,"v-lintel-"+id);

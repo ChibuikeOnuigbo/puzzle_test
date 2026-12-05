@@ -174,7 +174,13 @@ const Annex = (() => {
     lintelbay: LintelRoom.actions,
     lintelrecess: LintelRoom.actions,
     lintelhall: LintelRoom.actions,
-    lintelplate: LintelRoom.actions,
+    lintelplate: {...LintelRoom.actions,"procession-enter":ProcessionRoom.actions["procession-enter"]},
+    processiongallery: ProcessionRoom.actions,
+    processionanchor: ProcessionRoom.actions,
+    processionbrake: ProcessionRoom.actions,
+    processionport: ProcessionRoom.actions,
+    processionstarboard: ProcessionRoom.actions,
+    processionloading: ProcessionRoom.actions,
     blindrecessleft: BlindRoom.actions,
     blindrecessright: BlindRoom.actions,
     officegallery: OfficeGallery.actions,
@@ -354,6 +360,12 @@ const Annex = (() => {
     lintelrecess: LintelRoom.scene,
     lintelhall: LintelRoom.scene,
     lintelplate: LintelRoom.scene,
+    processiongallery: ProcessionRoom.scene,
+    processionanchor: ProcessionRoom.scene,
+    processionbrake: ProcessionRoom.scene,
+    processionport: ProcessionRoom.scene,
+    processionstarboard: ProcessionRoom.scene,
+    processionloading: ProcessionRoom.scene,
     blindrecessleft: BlindRoom.scene,
     blindrecessright: BlindRoom.scene,
     officegallery: OfficeGallery.scene,
@@ -537,7 +549,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...LintelRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -576,6 +588,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (ProcessionRoom.owns(room) || ProcessionRoom.owns(exit)) return ProcessionRoom.linked(room,exit);
           if (LintelRoom.owns(room) || LintelRoom.owns(exit)) return LintelRoom.linked(room,exit);
           if (BlindRoom.owns(room) || BlindRoom.owns(exit)) return BlindRoom.linked(room,exit);
           if (BreathRoom.owns(room) || BreathRoom.owns(exit)) return BreathRoom.linked(room,exit);

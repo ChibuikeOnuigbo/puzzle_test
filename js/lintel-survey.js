@@ -156,7 +156,7 @@ const LintelRoom=(()=>{
   function scene(hs){
     const r=current();
     sync(r);
-    return A.scene(r,live,edition(),hs);
+    return A.scene(r,live,edition(),hs,r==="plate"?{art:ProcessionRoom.homeArt(),spots:ProcessionRoom.homeSpot(hs)}:{});
   }
   return {enabled,owns,listed,linked,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,mount,suspend,scene};
 })();

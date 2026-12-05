@@ -25,6 +25,7 @@ async function visitLintelSurvey(page,hit,shot=async()=>{}){
   await shot(page,"walk-lintel-alignment");await tap("seal");
   await go("hall","lintelhall");await go("plate","lintelplate");await tap("proof");
   a.equal(await page.evaluate(()=>LintelRoom.done()),true);
+  if(await page.evaluate(()=>ProcessionRoom.pending()))await require("./last-procession").visitProcession(page,hit,shot);
   await go("hall","lintelhall");await go("bay","lintelbay");await go("threshold","lintelthreshold");await go("home","blindlanding");
 }
 module.exports={visitLintelSurvey};

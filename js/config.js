@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -38,6 +38,12 @@ const ROOM_CONFIG = {
   breathward: {ripple:"#89765e",name:"The Folded Ward"},
   breathregister: {ripple:"#987862",name:"The Breath Register"},
   quietward: {ripple:"#8b735c",name:"The Quiet Ward"},
+  processiongallery: {ripple:"#a08165",name:"The Procession Gallery"},
+  processionanchor: {ripple:"#967458",name:"The Anchor Station"},
+  processionbrake: {ripple:"#8f6a58",name:"The Brake Station"},
+  processionport: {ripple:"#a17e63",name:"The Port Platform"},
+  processionstarboard: {ripple:"#997458",name:"The Starboard Platform"},
+  processionloading: {ripple:"#9e7f66",name:"The Loading Room"},
   lintelthreshold: {ripple:"#9a795f",name:"The Protected Threshold"},
   lintelbay: {ripple:"#96745e",name:"The Gauge Bay"},
   lintelrecess: {ripple:"#906952",name:"The Curtained Alcove"},
@@ -257,7 +263,13 @@ const HOUSE_GRAPH = {
   lintelbay: ["lintelthreshold","lintelrecess","lintelhall"],
   lintelrecess: ["lintelbay"],
   lintelhall: ["lintelbay","lintelplate"],
-  lintelplate: ["lintelhall"],
+  lintelplate: ["lintelhall","processiongallery"],
+  processiongallery: ["lintelplate","processionanchor","processionbrake","processionport","processionstarboard"],
+  processionanchor: ["processiongallery"],
+  processionbrake: ["processiongallery"],
+  processionport: ["processiongallery","processionloading"],
+  processionstarboard: ["processiongallery","processionloading"],
+  processionloading: ["processionport","processionstarboard"],
   blindrecessleft: ["blindlanding"],
   blindrecessright: ["blindlanding"],
   streetindex: ["handoff"],
