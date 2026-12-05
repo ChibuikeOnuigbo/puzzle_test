@@ -34,3 +34,5 @@ saved seat position, all three quality tiers and OS reduced motion. In desktop
 Chromium it checks the actual SVG water width at the surge, drain and refill,
 and the actual lever angle during the return. This is authored 2D projection and
 timing, not a fluid or plumbing simulation.
+
+Published [pinned fresh replay](benchmarks/guided-25a65cc-toilet.json), known solutions.

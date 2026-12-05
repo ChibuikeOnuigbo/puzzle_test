@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:45.134 active (9:46.508 wall)** in [the walkable Service Chime build](docs/benchmarks/guided-b3f9b58-walkable-service-chime.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
+| Exact guided main-route benchmark | **9:29.375 active (9:31.418 wall)** in [the combined doorway and toilet build](docs/benchmarks/guided-25a65cc-toilet.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1223,3 +1223,33 @@ There are still 0 of 3 qualifying duration passes.
 - Still 0/3 qualifying 210-minute same-tree guided passes and no verified
   uncoached first-play samples. A physical renderer is not a second
   copy of the puzzle and did not replace the existing causal evidence.
+
+## Fitted doorway previews and optional bathroom fixture
+
+- [Doorway and wall pass](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/298f6474697133d94cfb1858dff94ae702551950):
+  Hallway→Kitchen, Landing→Gallery, Gallery glass→Conservatory and the
+  Chime Foyer→Service Passage reuse their actual neighboring room art
+  with an off-axis view, clipped fog and source-room jamb depth. The
+  kitchen emits a separate near draught only with the stove on and sash
+  open. Fog Off and Reduced Motion were exercised; Low skips the extra
+  plaster and fog. No closed door was given a view. This is the first
+  four openings, not the entire house. Focused native arrivals pass
+  desktop, small portrait touch and landscape touch.
+- [Single playable toilet pass](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/25a65cc1c76d638eba560703c86739ef5a0ae1e5):
+  base, tank, attached handle, three actual geometry tiers, and a bowl
+  surge through real visible drawdown and refill. Same lid save and
+  controls; operating-system or game reduced motion keeps a still ripple.
+  Native desktop and 360 px touch both passed. Existing kitchen tap
+  timings and warm-bath artwork were not edited. The sink response
+  smoke test passed as before; do not count it as a new reaction.
+- [Pinned doorway replay](docs/benchmarks/guided-298f647-doorways.json):
+  **9:30.499 active / 9:31.778 wall**. [Pinned combined replay](docs/benchmarks/guided-25a65cc-toilet.json):
+  **9:29.375 active / 9:31.418 wall**. Both attest 192 loaded
+  HTML/CSS/JS responses, 21/21 Survey cases, three closing checks and
+  both ending receipts with no browser errors. These are known-solution
+  regressions; 0/3 duration-qualified checks and no first-play sample.
+- Next: carry the same framing to other documented openings and
+  add a dedicated licensed wet-wall and floor material pass, deeper
+  source-room cast shadows, bath/sink water and recognizable food. Then
+  grow real, distinct house responses with warning, safe recovery and
+  stored active-time phases. No 100-reaction implementation is claimed.

@@ -37,3 +37,5 @@ Test the focused browser route with `node scripts/qa/doorway-view.js`
 on a running local server, and source math with `node --test tests/doorway_view.test.js`.
 Next: carry the same physical opening approach into other rooms, choose
 dedicated wet-wall materials, then improve the plumbing and food assets.
+
+Published [pinned fresh replay](benchmarks/guided-298f647-doorways.json), known solutions.
