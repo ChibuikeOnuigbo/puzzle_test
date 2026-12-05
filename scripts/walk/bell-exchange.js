@@ -23,6 +23,7 @@ async function visitBell(page,hit,shot=async()=>{}){
   await shot(page,"walk-bell-absence");
   await go(proof,proof==="wash-archive"?"bellwash":"belldry");await tap("proof");
   a.equal(await page.evaluate(()=>BellRoom.done()),true);
+  if(await page.evaluate(()=>RainRoom.pending()))await require("./mile-of-rain").visitRain(page,hit,shot);
   await go("tower","belltower");await go("bench","bellbench");await tap("restore");
   a.equal(await page.evaluate(()=>State.flag("bell-exchange")?.deleted),null);
   await go("tower","belltower");await go("stairs","bellstairs");await go("home","processionloading");

@@ -130,7 +130,7 @@ const BellRoom=(()=>{
  }
  function scene(hs){
    if(enabled())sync(current());
-   return BellArt.scene(current(),enabled()?live:data(),M.edition(seed()),hs,enabled());
+   return BellArt.scene(current(),enabled()?live:data(),M.edition(seed()),hs,enabled(),{art:RainRoom.homeArt(State.get().room),spot:RainRoom.homeSpot(State.get().room,hs)});
  }
  function openWorld(){
    if(!enabled()||!["stairs","tower"].includes(current())||Rooms.transitioning()||Popups.count())return;

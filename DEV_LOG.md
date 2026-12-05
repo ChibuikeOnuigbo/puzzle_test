@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **6:41.810 active** (6:42.031 wall), at [067c815](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/067c815d4d1d6418ef88e4ce97dee9f084c2537a). Known solutions, 21/21 cases, prior route proofs, both closing receipts, no captured browser errors. Procession bucket 8.782 seconds. [Raw receipt](docs/benchmarks/guided-067c815.json). This is not first-time length or a speedrun. |
+| Exact guided main-route benchmark | **6:38.163 active** (6:38.316 wall), at [07107f2](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/07107f2940c4a3b30be748b8696666b9756539ba). Known solutions, 21/21 cases, earlier route proofs, both closing receipts, no captured browser errors. [Raw receipt](docs/benchmarks/guided-07107f2.json). No first-play sample. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -271,3 +271,22 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Browser QA verifies the normal save remains independent through opt-in
   start, pause, reload, end and download. Synthetic receipt validation
   is not evidence of human time. No real samples have been collected.
+
+## The Mile of Rain
+
+- Added seven connected outdoor and sheltered rooms behind the original
+  storage slip. A shaped tread mark and two-way spray become evidence
+  only after assembling the float and scoop. A correct pour physically
+  raises the route into the basin. Wrong direction or height floods
+  the approach and exposes the silhouette; shelter and drain remain
+  immediately reachable without losing gear.
+- The intake opens a dry secondary route after actual crossing. An
+  optional old canopy mark does not gate either route. Original
+  atmosphere, accessible shapes and credited CC0 cobblestone support
+  the fixture. This chapter does not change ordinary matching keys,
+  Standard Visit, or the separate true-3D view in the Bell tower.
+- Next: fresh published checks, preserve the exact source receipt and
+  continue growing independent playable story paths rather than padding
+  the timing or counting unplayed plans.
+
+- Prior exact published trees: [Second Bell Exchange](docs/benchmarks/guided-5624130.json) 395.138s active / 395.320s wall (Bell bucket 8.606 seconds), and [local timing mode](docs/benchmarks/guided-07107f2.json) 398.163s active / 398.316s wall. These are preserved source receipts, not measurements of this new candidate. Do not interpret timing differences as added human play.

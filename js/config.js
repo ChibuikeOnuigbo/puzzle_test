@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -38,6 +38,13 @@ const ROOM_CONFIG = {
   breathward: {ripple:"#89765e",name:"The Folded Ward"},
   breathregister: {ripple:"#987862",name:"The Breath Register"},
   quietward: {ripple:"#8b735c",name:"The Quiet Ward"},
+  raingallery: {ripple:"#a6b3a2",name:"The Rain Gallery"},
+  rainworkshop: {ripple:"#9e8772",name:"The Dry Workshop"},
+  raingutter: {ripple:"#9aaea6",name:"The Sheltered Gutter"},
+  rainwest: {ripple:"#8fa79c",name:"The West Tread"},
+  raineast: {ripple:"#9aaca8",name:"The East Tread"},
+  rainbasin: {ripple:"#93b0a4",name:"The Runoff Basin"},
+  rainarchive: {ripple:"#9f9882",name:"The Washed Record Shed"},
   belltower: {ripple:"#9a7a60",name:"The Second Bell Tower"},
   bellbench: {ripple:"#906c61",name:"The Curtained Bench"},
   bellstairs: {ripple:"#a08065",name:"The Protected Bell Stair"},
@@ -278,8 +285,15 @@ const HOUSE_GRAPH = {
   bellstairs: ["processionloading","belltower"],
   belltower: ["bellstairs","bellbench","bellwash","belldry"],
   bellbench: ["belltower"],
-  bellwash: ["belltower"],
-  belldry: ["belltower"],
+  bellwash: ["belltower","raingallery"],
+  belldry: ["belltower","raingallery"],
+  raingallery: ["bellwash","belldry","rainworkshop","raingutter","rainwest","raineast"],
+  rainworkshop: ["raingallery","rainbasin"],
+  raingutter: ["raingallery"],
+  rainwest: ["raingallery","rainbasin"],
+  raineast: ["raingallery","rainbasin"],
+  rainbasin: ["rainworkshop","rainwest","raineast","rainarchive"],
+  rainarchive: ["rainbasin"],
   blindrecessleft: ["blindlanding"],
   blindrecessright: ["blindlanding"],
   streetindex: ["handoff"],

@@ -184,8 +184,15 @@ const Annex = (() => {
     belltower: BellRoom.actions,
     bellbench: BellRoom.actions,
     bellstairs: BellRoom.actions,
-    bellwash: BellRoom.actions,
-    belldry: BellRoom.actions,
+    bellwash: {...BellRoom.actions,"rain-enter":RainRoom.actions["rain-enter"]},
+    belldry: {...BellRoom.actions,"rain-enter":RainRoom.actions["rain-enter"]},
+    raingallery: RainRoom.actions,
+    rainworkshop: RainRoom.actions,
+    raingutter: RainRoom.actions,
+    rainwest: RainRoom.actions,
+    raineast: RainRoom.actions,
+    rainbasin: RainRoom.actions,
+    rainarchive: RainRoom.actions,
     blindrecessleft: BlindRoom.actions,
     blindrecessright: BlindRoom.actions,
     officegallery: OfficeGallery.actions,
@@ -376,6 +383,13 @@ const Annex = (() => {
     bellstairs: BellRoom.scene,
     bellwash: BellRoom.scene,
     belldry: BellRoom.scene,
+    raingallery: RainRoom.scene,
+    rainworkshop: RainRoom.scene,
+    raingutter: RainRoom.scene,
+    rainwest: RainRoom.scene,
+    raineast: RainRoom.scene,
+    rainbasin: RainRoom.scene,
+    rainarchive: RainRoom.scene,
     blindrecessleft: BlindRoom.scene,
     blindrecessright: BlindRoom.scene,
     officegallery: OfficeGallery.scene,
@@ -559,7 +573,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -598,6 +612,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (RainRoom.owns(room) || RainRoom.owns(exit)) return RainRoom.linked(room,exit);
           if (BellRoom.owns(room) || BellRoom.owns(exit)) return BellRoom.linked(room,exit);
           if (ProcessionRoom.owns(room) || ProcessionRoom.owns(exit)) return ProcessionRoom.linked(room,exit);
           if (LintelRoom.owns(room) || LintelRoom.owns(exit)) return LintelRoom.linked(room,exit);

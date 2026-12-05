@@ -18,8 +18,8 @@ const BellArt=(()=>{
    '<path d="M-20-182l12-3 8 6m5 0 9-1m-26 19 16 4" fill="none" stroke="#372a2b" stroke-width="4"/>'+
    '<path d="M-56-55l40-62 85 17-15 69-77 7Z" fill="#635040" stroke="#34292d" stroke-width="7"/>'+
    '<path d="M-31-82l86 12m-71-25 62 9" stroke="#a18567" stroke-width="4"/></g>';
- function scene(room,s,e,hs,enabled){
-  let art="",hit="";
+ function scene(room,s,e,hs,enabled,next={}){
+  let art=next.art||"",hit=next.spot||"";
   const tap=(id,x,y,w,h,label,g)=>{art+='<g id="v-bell-'+id+'">'+g+'</g>';if(enabled)hit+=hs("bell-"+id,x,y,w,h,label,"v-bell-"+id);};
   const tag=(x,y,p)=>'<path data-bell-cord="'+(p?"drawn":"slack")+'" d="M'+x+' '+y+'l9 18-2 '+(p?43:2)+'" fill="none" stroke="#9d7b59" stroke-width="4"/>';
   function arch(id,x,y,w,h,label,exists=true){
@@ -95,7 +95,7 @@ const BellArt=(()=>{
     if(room===e.proofRoom&&!s.proof)tap("proof",458,270,411,240,"Preserve the unbroken storage slip",storage+
       '<path d="M579 358l125-19 65 47-159 28Z" fill="#b09275" stroke="#5e463e" stroke-width="6"/><path d="M616 373l73-14m-60 35 103-17" stroke="#72564a" stroke-width="4"/>');
     else art+=storage;
-    tap("lamp",933,318,221,186,"Raise or lower the flashlight",board(949,337,190,141)+'<path d="M1013 394l38-25 41 27-22 46h-40Z" fill="'+(s.lamp===false?"#503e39":"#bc9769")+'" stroke="#4b3737" stroke-width="7"/>');
+    tap("lamp",911,510,195,165,"Raise or lower the flashlight",board(928,531,170,122)+'<path d="M985 587l33-28 39 29-22 39h-36Z" fill="'+(s.lamp===false?"#503e39":"#bc9769")+'" stroke="#4b3737" stroke-width="7"/>');
   }
   const grain=Array.from({length:97},(_,i)=>'<path d="m'+(20+i*157%1240)+' '+(17+i*81%671)+' '+(i%12+2)+' '+(i%7-3)+'"/>').join("");
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-bell-room="'+room+'" data-bell-view="'+(s.seen?"door":"baffle")+'" data-bell-shape="'+e.material+'" data-bell-custody="'+e.proofRoom+'">'+
