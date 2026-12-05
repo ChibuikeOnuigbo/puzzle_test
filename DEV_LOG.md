@@ -1315,3 +1315,10 @@ The Claim Room adds a real three-room detour, two fitted optical parts, two inco
 - `a2449c3`: the lid now travels edge-on and rises around the two stationary rear pins without horizontal drift. The flush handle sits clear on the visible face of the tank. Native plumbing confirmed eight animation frames, flush/water, timing preferences, keyboard/touch, and reload. Bathroom housekeeping and existing routes remained unchanged. A full source-pinned replay of this additional fixture change is running separately.
 
 These remain solution-known regression records, not first-play or campaign duration.
+
+## December 5: upward lid and sealed-door reader
+
+- `a2449c3` [Toilet hinge](docs/benchmarks/guided-a2449c3-toilet-hinge.json): 545.716 s active / 547.457 s wall and 209 checked runtime responses.
+- `e8fb917` [Brass reader](docs/benchmarks/guided-e8fb917-brass-reader.json): 549.100 s active / 550.975 s wall and 213 checked runtime responses.
+
+Both exact browser regressions completed 21/21 cases, three closing checks, both ending receipts, and reported no browser errors. The fresh survey reader now depends on two installed parts and the clock, scars and service drawing. Incorrect completed readings seize a recoverable catch; older Full Surveys and Standard preserve their original path. No existing matching key waits for any of these steps. These are guide receipts, not first-player completion timings.

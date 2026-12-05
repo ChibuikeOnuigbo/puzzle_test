@@ -83,6 +83,8 @@ A matching physical key opens and passes through its ordinary door on the first 
 
 A sign painted or bolted to a door, sticker, number, pinned note, handle, decal, or crack belongs inside the moving surface group. Use `RoomArt.hinge` for hinged parts and `RoomArt.doorCaption` for door plaques. It must travel, foreshorten, and be clipped or hidden on the hidden face with its surface. Only deliberately wall-mounted or jamb-mounted fixtures stay fixed. Do not move screen-reader labels or navigation controls with artwork. Apply the same rule to cabinets, shutters, sashes and moving props. Check closed, mid-swing, open, and reduced-motion poses on a browser whenever a leaf or its art changes. Run `scripts/qa/door-labels.js` as well as the normal room checks.
 
+For a horizontal hinge facing the camera (toilet lids, hatches, lift-up covers), project rotation about the real hinge pin line. Do not use unilateral sideways screen skew to fake depth. Preserve both hinge anchors across the swing, test the edge-on frame, and check that the handle and nearby controls remain clear. Reduced motion uses the same correct end pose. `scripts/qa/plumbing-fixtures.js` checks a live example.
+
 ## Keep the room view clear
 
 Put progress summaries in Mission notes, not in a permanent objective banner.
