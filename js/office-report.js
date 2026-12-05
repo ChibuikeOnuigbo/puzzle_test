@@ -498,6 +498,7 @@ const OfficeReport = (() => {
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}
       ${CampaignWing.complete() ? "<p>The Ash Annex pressure foil backs up Mara’s account: the machine also erased a real stair after the witness escaped up it.</p>" : ""}
+      ${CampaignWing.witnessTag() ? "<p>The inside of the screen kept the witness’s marked brass tag. They had waited out a search before Mara sent them down the stair.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}`);
   }

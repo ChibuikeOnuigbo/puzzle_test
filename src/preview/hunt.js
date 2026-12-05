@@ -3,6 +3,10 @@
 
 class DeletedWing {
   static cover = Object.freeze({ minX:-2.53,maxX:-1.23,minZ:-2.49,maxZ:-2.22 });
+  // The approach is on the south side, not through or in front of the rail.
+  static pocket = Object.freeze({x:-1.84,z:-3.25,y:1.03,r:1.32});
+  static probe = Object.freeze({x:-1.86,z:-1.61});
+  static mark = Object.freeze({x:-1.42,z:-2.92,y:.123});
   static screenBlocks(x,z) {
     const w=DeletedWing.cover, margin=.13;
     return x>w.minX-margin&&x<w.maxX+margin&&z>w.minZ-margin&&z<w.maxZ+margin;
@@ -22,6 +26,9 @@ class DeletedWing {
     this.suspended="";
     this.parts=new Set();
     this.hidden=false;
+    this.screenSearch=null;
+    this.tagLoose=false;
+    this.searchTag=false;
     this.lure=null;
     this.seen=null;
     this.guessAt=0;
@@ -98,6 +105,7 @@ class DeletedWing {
     } else if(!room) this.cue("The missing room returns.","echo");
     if(room && this.room(this.enemy.x,this.enemy.z)===room) {
       this.suspended=room;
+      this.screenSearch=null;
       this.enemy.mode="suspended";
       this.seen=null;
       this.calibrated ||= this.solution;
@@ -109,6 +117,7 @@ class DeletedWing {
   resetAfterCapture() {
     this.caught++;
     this.hidden=false;
+    this.screenSearch=null;
     this.lure=null;
     this.seen=null;
     this.focus="";
@@ -124,27 +133,36 @@ class DeletedWing {
     if(this.hidden) {
       this.hidden=false;
       this.p.y=1.54;
-      this.cue("You ease out of cover.","none");
+      this.cue(this.screenSearch && this.screenSearch.arrived!==null?"It is still beside the screen.":"You ease out of cover.","none");
       return true;
     }
-    if(this.room(this.p.x,this.p.z)!=="hub"||Math.hypot(this.p.x+1.85,this.p.z+3.16)>1.32) {
-      this.cue("Get beside the screened alcove to hide.","none");return false;
+    const cover=DeletedWing.pocket;
+    if(this.room(this.p.x,this.p.z)!=="hub"||this.p.z>DeletedWing.cover.minZ-.15||Math.hypot(this.p.x-cover.x,this.p.z-cover.z)>cover.r) {
+      this.cue("Reach the space behind the screen to hide.","none");return false;
     }
     if(!this.suspended&&this.enemy.mode!=="dormant"&&Math.hypot(this.enemy.x-this.p.x,this.enemy.z-this.p.z)<1.34&&this.clear(this.enemy,this.p,true)) {
       this.cue("It can see you entering cover. Break its sight first.","none");return false;
     }
     this.hidden=true;
     this.seen=null;
-    this.p.y=1.03;
-    this.p.x=-1.84;
-    this.p.z=-3.25;
-    this.cue("Hidden. The search continues; listen before coming out.","echo");
+    Object.assign(this.p,{x:cover.x,z:cover.z,y:cover.y});
+    // Only a live, unoccupied search follows the scrape by the rail. A bell
+    // takes priority; a removed creature cannot search another room.
+    if(!this.suspended&&!this.lure&&this.enemy.mode!=="dormant"&&!this.searchTag&&!this.tagLoose&&!this.screenSearch)
+      this.screenSearch={arrived:null};
+    this.cue("Hidden. Watch the gaps in the screen.","echo");
     return true;
   }
 
   act(id) {
     if(this.won) return;
     if(id==="hide")return this.hide();
+    if(id==="sweep-tag") {
+      if(!this.hidden||!this.tagLoose||this.searchTag)return false;
+      this.searchTag=true;
+      this.cue("A witness marked this hiding place from the inside.","reveal");
+      return true;
+    }
     if(this.hidden){this.cue("Leave the screened alcove before using a fixture.","none");return;}
     const inHub=this.room(this.p.x,this.p.z)==="hub";
     if(id==="restore") {
@@ -161,6 +179,7 @@ class DeletedWing {
     if(id.startsWith("ring-")) {
       const room=id.slice(5);
       if(!inHub||!this.solution||!this.layout.rooms.has(room)||this.suspended)return this.cue("Ring a present wing while the creature is free, with the exchange tool assembled.","none");
+      this.screenSearch=null;
       this.lure={room,until:this.clock+11};
       this.seen=null;
       this.enemy.mode="checking bell";
@@ -227,10 +246,27 @@ class DeletedWing {
     const near=Math.hypot(e.x-p.x,e.z-p.z), canSee=!this.hidden&&this.clock>=(this.enemyGrace||0)&&this.clear(e,p,true);
     if(near<.48&&canSee){this.resetAfterCapture();return;}
     let goal;
+    const search=this.screenSearch;
+    if(search&&search.arrived!==null&&this.clock-search.arrived>=1.5) {
+      this.screenSearch=null;
+      this.waypoint=0;
+      if(this.hidden && !this.searchTag) {
+        this.tagLoose=true;
+        this.cue("The steps recede. Something brass slid under the rail.","echo");
+      }
+    }
     if(this.lure&&this.clock<this.lure.until&&this.layout.rooms.has(this.lure.room)){
       e.mode="checking bell";
       goal={x:this.lure.room==="east"?6.65:-6.65,z:1.45};
+    } else if(this.screenSearch&&!(canSee&&near<4.5)) {
+      e.mode="checking screen";
+      goal=DeletedWing.probe;
+      if(search.arrived===null&&Math.hypot(goal.x-e.x,goal.z-e.z)<.17) {
+        search.arrived=this.clock;
+        this.cue("It has stopped on the other side of the screen.","echo");
+      }
     } else {
+      if(canSee&&near<4.5)this.screenSearch=null;
       this.lure=null;
       if(canSee&&near<4.5){this.seen={x:p.x,z:p.z,until:this.clock+4};e.mode="pursuing";}
       if(this.seen&&this.seen.until>=this.clock){
@@ -269,7 +305,8 @@ class DeletedWing {
       {id:"print",x:.05,z:-1.75,y:1.25,r:.34, label:"Take picture slide",enabled:!this.parts.has("print")},
       {id:"frame",x:-6.4,z:-1.36,y:1.38,r:.57,label:"Take brass frame",enabled:this.layout.rooms.has("west")&&!this.parts.has("frame")},
       {id:"picture",x:.03,z:2.10,y:1.34,r:.52,label:"Fit the picture"},
-      {id:"hide",x:-1.85,z:-3.19,y:1.32,r:.52,label:this.hidden?"Leave cover":"Hide in screen alcove"},
+      {id:"hide",x:-1.85,z:-3.19,y:1.32,r:.52,label:"Hide in screen alcove",enabled:!this.hidden},
+      {id:"sweep-tag",...DeletedWing.mark,r:.23,label:"Take the witness’s brass tag",enabled:this.hidden&&this.tagLoose&&!this.searchTag},
       {id:"restore",x:1.86,z:-2.57,y:1.28,r:.44,label:"Return winch"},
       {id:"ring-west",x:-2.53,z:1.24,y:1.39,r:.36,label:"Ring Workshop bell",enabled:this.solution},
       {id:"ring-east",x:2.53,z:1.24,y:1.39,r:.36,label:"Ring Archive bell",enabled:this.solution},

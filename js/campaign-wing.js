@@ -4,6 +4,7 @@ const CampaignWing = (() => {
   const complete=()=>State.flag("wing-pressure-foil")===true;
   const available=()=>State.flag("fullSurvey")===true&&State.flag("campaignWingRequired")===true
     &&State.flag("annexProof")===true&&State.flag("signalReturnComplete")===true&&!State.flag("finalOpen");
+  const witnessTag=()=>complete()&&State.flag("wing-witness-tag")===true;
   const shortcut=()=>available()&&complete();
   const clockPaused=()=>!!active&&(active.phase!=="ready"||active.paused);
   const isOpen=()=>!!active;
@@ -27,7 +28,7 @@ const CampaignWing = (() => {
     if(shortcut()&&room()==="study") Rooms.goto("projection","The schoolroom stair still meets the Projection Booth.");
   }
   function journal(){
-    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p></section>':"";
+    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+'</section>':"";
   }
 
   function open(){
@@ -77,6 +78,7 @@ const CampaignWing = (() => {
       }else if(data.kind==="folio"&&visit.phase==="ready"&&room()==="projection"&&available()&&!complete()){
         State.logTime();visit.phase="finished";
         State.setFlag("wing-pressure-foil");
+        if(data.witnessTag===true)State.setFlag("wing-witness-tag");
         State.logEvent("survey","Recovered the Ash Annex pressure foil and marked the Study stair");
         AudioM.discover();
         Popups.close(visit.handle);
@@ -100,5 +102,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,available,complete,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,available,complete,witnessTag,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();

@@ -4,7 +4,8 @@ const {chromium}=require("playwright-core");
 const url=(process.env.HOUSE17_QA_URL||"http://localhost:3000")+"/?wingQA=1";
 
 async function trial(browser,mode){
-  const touch=mode==="touch";
+  const touch=mode==="touch"||mode==="search-touch";
+  const search=mode.startsWith("search-");
   const page=await browser.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},
     hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
   page.setDefaultTimeout(18000);
@@ -108,8 +109,29 @@ async function trial(browser,mode){
     for(let i=0;i<3;i++)await click(inner.locator("#hunt-turn"));
     await click(inner.locator("#hunt-fit"));
     await f.waitForFunction(()=>getDeletedWingState().solved&&getDeletedWingState().suspended==="east");
-    await click(inner.locator('[data-hunt="west"]'));
-    await f.waitForFunction(()=>getDeletedWingState().prior==="west"&&!getDeletedWingState().suspended);
+    if(search) {
+      // Restore the real watcher first, then walk round the south side.
+      await toward("z",-2.57);await toward("x",1.7);
+      const hide=()=>touch?click(inner.locator("#hunt-hide")):inner.locator("#scene").press("h");
+      await click(inner.locator("#hunt-return"));
+      await f.waitForFunction(()=>!getDeletedWingState().suspended);
+      await toward("z",-3.25);await toward("x",-1.76);
+      await hide();
+      assert.equal((await f.evaluate(()=>getDeletedWingState())).hidden,true);
+      await f.waitForFunction(()=>getDeletedWingState().screenSearch!==null);
+      if(!touch&&process.env.HOUSE17_SCREEN_SEARCH)await page.screenshot({path:process.env.HOUSE17_SCREEN_SEARCH});
+      await f.waitForFunction(()=>getDeletedWingState().tagLoose);
+      assert.equal((await f.evaluate(()=>getDeletedWingState())).hidden,true);
+      await control("sweep-tag");
+      assert.equal(await f.evaluate(()=>getDeletedWingState().searchTag),true);
+      assert.equal(await f.evaluate(()=>getDeletedWingState().hidden),true);
+      assert.equal(await f.evaluate(()=>getDeletedWingState().caught),0);
+      if(touch&&process.env.HOUSE17_SCREEN_TOUCH)await page.screenshot({path:process.env.HOUSE17_SCREEN_TOUCH});
+      await hide();await toward("x",0);await toward("z",.77);
+    }else {
+      await click(inner.locator('[data-hunt="west"]'));
+      await f.waitForFunction(()=>getDeletedWingState().prior==="west"&&!getDeletedWingState().suspended);
+    }
     await click(inner.locator('[data-hunt="ring-east"]'));
     await f.waitForFunction(()=>getDeletedWingState().enemy.mode==="checking bell"&&getDeletedWingState().enemy.x>3.2);
     await click(inner.locator('[data-hunt="east"]'));
@@ -129,14 +151,17 @@ async function trial(browser,mode){
     await control("folio");
     await box.waitFor({state:"hidden"});await ready("study");
     assert.equal(await won(),true);
+    assert.equal(await page.evaluate(()=>CampaignWing.witnessTag()),search);
     assert.ok(await page.evaluate(()=>State.get().chapterMs["The Ash Annex"]>0));
     await click(page.locator("#btn-notes"));
     const journal=page.getByRole("dialog",{name:"MISSION NOTES"});
     await journal.getByRole("heading",{name:"Ash Annex pressure foil"}).waitFor();
     assert.match(await journal.innerText(),/training copy erased that route/);
+    assert.equal((await journal.innerText()).includes("marked from the inside"),search);
     await page.keyboard.press("Escape");
     await page.reload();await click(page.locator("#btn-continue"));await ready("study");
     assert.equal(await won(),true);
+    assert.equal(await page.evaluate(()=>CampaignWing.witnessTag()),search);
     await go("wing-return","projection");
     await go("wing-hatch","study");
     assert.equal(await box.count(),0,"after proof the shortcut is immediate");
@@ -148,7 +173,8 @@ async function trial(browser,mode){
   const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",
     args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
   try{
-    for(const mode of ["standard","legacy","gated","no-webgl","escape","desktop","touch"])await trial(browser,mode);
+    const modes=process.env.HOUSE17_CAMPAIGN_CASES?.split(",")||["standard","legacy","gated","no-webgl","escape","desktop","touch","search-keyboard","search-touch"];
+    for(const mode of modes){await trial(browser,mode);console.log("PASS",mode);}
     console.log("Ash Annex: actual campaign entry, WebGL fallback, safe early exit, real 3D desktop and native 360px touch hunt, pressure-foil capture, paused chapter timing, reload and direct two-way shortcut passed.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

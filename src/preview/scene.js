@@ -33,7 +33,7 @@
     attribute vec3 aPosition;
     attribute vec2 aUV;
     attribute float aShade;
-    uniform vec3 uEye;
+    uniform mediump vec3 uEye;
     uniform mediump vec3 uRight;
     uniform mediump vec3 uUp;
     uniform mediump vec3 uForward;
@@ -58,6 +58,8 @@
     uniform float uFlash;
     uniform vec3 uFlashOrigin;
     uniform float uLayer;
+    uniform float uAlcove;
+    uniform mediump vec3 uEye;
     uniform mediump vec3 uForward;
     uniform mediump vec3 uRight;
     uniform mediump vec3 uUp;
@@ -94,13 +96,17 @@
         return;
       }
       vec3 direct = uFlashOrigin.z>.1 ? vec3(.68,.57,.39) : vec3(.32);
-      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct);
+      vec3 worldPoint=vPoint+uEye;
+      vec3 fromAlcove=worldPoint-vec3(-2.58,1.46,-3.14);
+      float pool=(1.-smoothstep(.16,1.84,length(fromAlcove))) *
+        (1.-smoothstep(-2.48,-2.19,worldPoint.z))*uAlcove;
+      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct + pool*vec3(.62,.32,.13));
       gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
@@ -221,7 +227,7 @@
   box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
   const huntGeometry=()=>{
-    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[];
+    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[],tag=[];
     const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
     const face=(list,tex,a,b,h=3.05,base=0,shade=.78)=>quad(list,tex,[a[0],h,a[1]],[b[0],h,b[1]],[b[0],base,b[1]],[a[0],base,a[1]],shade,Math.hypot(a[0]-b[0],a[1]-b[1])/2,2);
     const dark=texture(8,(x,y)=>rgb(19+(x+y)%3,19,27));
@@ -263,6 +269,34 @@
     const screen=DeletedWing.cover;
     box(hub,metal,screen.minX,.72,screen.minZ,screen.maxX,.95,screen.maxZ-.07);
     box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
+    // Original old-wood pattern. The slat gaps remain open, with no flat
+    // overlay obscuring sprites; the lower guard lives inside the same hull.
+    const lumber=texture(64,(x,y)=>{
+      const ripple=Math.sin(x*.27+Math.sin(y*.15)*1.6)+Math.sin(x*.91+y*.035);
+      const n=noise(x,y)+ripple*8;
+      return x%16===0?rgb(38+n,24+n,19+n):rgb(94+n,62+n*.76,43+n*.50);
+    });
+    box(hub,lumber,screen.minX,.029,screen.minZ+.02,screen.maxX,.73,screen.maxZ-.06);
+    box(hub,lumber,screen.minX,.42,screen.minZ-.01,screen.maxX,.50,screen.minZ+.034);
+    box(hub,lumber,screen.minX,.048,screen.maxZ-.09,screen.maxX,.16,screen.maxZ-.035);
+    // A single practical lamp occupies the end post and throws warm light
+    // only into the recess. Outside the screen the colder tones survive.
+    const glass=texture(8,(x,y)=>rgb(244+noise(x,y),176+noise(x,y),92+noise(x,y)),false);
+    box(hub,metal,-2.61,1.21,-3.32,-2.44,1.26,-2.97);
+    box(hub,brass,-2.60,1.27,-3.23,-2.46,1.35,-3.06);
+    box(hub,glass,-2.58,1.35,-3.20,-2.48,1.58,-3.09);
+    box(hub,brass,-2.59,1.58,-3.21,-2.47,1.63,-3.08);
+    for(const x of [-2.60,-2.48])box(hub,metal,x,1.31,-3.21,x+.018,1.60,-3.19);
+    const imprint=texture(32,(x,y)=>{
+      const edge=x<=1||y<=1||x>=30||y>=30;
+      const glyph=(x===9&&y>8&&y<23)||(x===22&&y>8&&y<23)||(y===18&&x>=9&&x<=22)||(y===12&&x===15);
+      const n=noise(x,y);
+      return edge||glyph?rgb(75+n,47+n,31+n):rgb(198+n,143+n,77+n);
+    },false);
+    const mark=DeletedWing.mark;
+    box(tag,brass,mark.x-.10,mark.y-.11,mark.z,mark.x+.10,mark.y+.10,mark.z+.035);
+    quad(tag,imprint,[mark.x-.095,mark.y+.098,mark.z-.003],[mark.x+.095,mark.y+.098,mark.z-.003],
+      [mark.x+.095,mark.y-.108,mark.z-.003],[mark.x-.095,mark.y-.108,mark.z-.003],1.35);
     // The screen is slatted. Hidden players see silhouettes pass the gaps.
     for(let i=0;i<5;i++) box(hub,metal,screen.minX+.04+i*.21,.95,screen.maxZ-.09,screen.minX+.09+i*.21,2.31,screen.maxZ);
     box(hub,floor,-.54,0,2.1,.54,1.04,2.43);
@@ -282,7 +316,7 @@
     box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
     box(west,floor,-6.85,.51,-1.68,-5.83,.78,-1.31);
     box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
-    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil};
+    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag};
   };
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
@@ -311,16 +345,25 @@
   const huntMode=trapTime.has("hunt");
   const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
   const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
-  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false, huntLight=true;
+  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false, huntLight=true, priorHide=false;
+  const huntCover=document.getElementById("hunt-hide"),huntReturn=document.getElementById("hunt-return");
   const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
     if(!hunt)return;
-    huntTools.hidden=!hunt.solution||hunt.won;
+    huntTools.hidden=!hunt.solution||hunt.won||hunt.hidden;
+    if(priorHide!==hunt.hidden) {
+      priorHide=hunt.hidden;
+      huntReturn.hidden=hunt.hidden;
+      const coverLabel=hunt.hidden?"Leave cover (H)":"Hide behind the screen (H)";
+      huntCover.setAttribute("aria-label",coverLabel);huntCover.title=coverLabel;
+      ids.flash.disabled=hunt.hidden;
+      ids.flash.setAttribute("aria-pressed",String(huntLight&&!hunt.hidden));
+    }
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
     const lost=hunt.deleted? (hunt.deleted==="east"?"Archive":"Workshop")+" gone · "+Math.ceil(hunt.remaining)+"s":"Both wings present";
     const atBell=hunt.lure&&hunt.room(hunt.enemy.x,hunt.enemy.z)===hunt.lure.room;
-    const danger=hunt.won?"Escaped":hunt.hidden?"Hidden":hunt.enemy.mode==="suspended"?"Creature trapped":hunt.enemy.mode==="pursuing"?"Pursued":
+    const danger=hunt.won?"Escaped":hunt.hidden?(hunt.screenSearch?.arrived!=null?"Hidden · at the screen":hunt.searchTag?"Hidden · tag kept":"Hidden"):hunt.enemy.mode==="suspended"?"Creature trapped":hunt.enemy.mode==="pursuing"?"Pursued":
       hunt.enemy.mode==="checking bell"?(atBell?"Creature inside the "+(hunt.lure.room==="east"?"Archive":"Workshop"):"Following the bell"):"";
     const label=danger ? lost+" · "+danger : lost;
     if(huntBar.textContent!==label)huntBar.textContent=label;
@@ -406,6 +449,7 @@
   for(const id of ["yes-one","yes-two"])ids[id].addEventListener("click",()=>{rehearsal.accept();canvas.focus();trapUI();});
   function toggleLight() {
     if(hunt) {
+      if(hunt.hidden)return;
       huntLight=!huntLight;
       ids.flash.setAttribute("aria-pressed",String(huntLight));
     } else if(rehearsal) { rehearsal.flashlightToggle();trapUI(); }
@@ -464,18 +508,18 @@
     const [right,up,forward]=axes(),[fx,fy]=lens();
     const ray=forward.map((v,i)=>v+right[i]*ndx/fx+up[i]*ndy/fy);
     if(hunt){
-      if(hunt.hidden){huntTask("hide");return;}
       const origin={x:player.x,y:player.y,z:player.z};
       const length=Math.hypot(...ray);
       const dir=ray.map(v=>v/length);
       const targets=hunt.targets().flatMap(p=>{
+        if(hunt.hidden&&p.id!=="sweep-tag")return [];
         const dx=p.x-origin.x,dy=p.y-origin.y,dz=p.z-origin.z;
         const d=dx*dir[0]+dy*dir[1]+dz*dir[2];
         const perpendicular=Math.hypot(dx-d*dir[0],dy-d*dir[1],dz-d*dir[2]);
         return d>.07&&d<2.2&&perpendicular<p.r&&hunt.clear(origin,p)?[{p,d}]:[];
       }).sort((a,b)=>a.d-b.d);
       if(targets.length){huntTask(targets[0].p.id);return;}
-      cue("Move closer and point at a fixture. H hides beside the screened alcove.","none");return;
+      cue(hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
     }
     if(rehearsal){
       const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
@@ -581,7 +625,7 @@
     };
     const near=stagedAnnex?.points??AnnexLight.dust(player,dustTime);
     const plates=[];
-    if(huntLight)for(const p of near) {
+    if(huntLight&&!hunt.hidden)for(const p of near) {
       const d=[p.x-source[0],p.y-source[1],p.z-source[2]],dist2=d[0]**2+d[1]**2+d[2]**2;
       const depth=d[0]*forward[0]+d[1]*forward[1]+d[2]*forward[2];
       if(depth<.30||dist2>41||depth*depth<dist2*.86)continue;
@@ -628,7 +672,7 @@
       paintHunt();
       if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,reducedMotion.matches);
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
-      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio");}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio",{witnessTag:hunt.searchTag});}
     }
     setFrameSize();
     const [right,up,forward]=axes();
@@ -638,7 +682,8 @@
         hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
       trapUI();
     }
-    gl.uniform1f(uniforms.Flash,hunt ? (huntLight ? .76 : 0) : rehearsal?.flashlight?1:0);
+    gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
+    gl.uniform1f(uniforms.Alcove,hunt?1:0);
     const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
     gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
@@ -648,7 +693,7 @@
     if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
         hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
-        ...(!hunt.parts.has("print")?[world.print]:[])];
+        ...(!hunt.parts.has("print")?[world.print]:[]),...(hunt.tagLoose&&!hunt.searchTag?[world.tag]:[])];
       for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
     }else{
       room.forEach(([shape,img])=>draw(shape,img));
@@ -687,7 +732,7 @@
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
-        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};
         Object.assign(player,eye);
