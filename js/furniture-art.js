@@ -187,12 +187,17 @@ const FurnitureArt=(()=>{
   function chest(id,x,y,w,h,{material="walnut",strapped=false,lid=true,depth=12}={}){
     const g="furn-"+id,p=colors(material),panel="url(#"+g+"-case)",shine="url(#"+g+"-lid)";
     const foot= Math.max(3,Math.min(10,h*.14));
+    const haveGrain=detail(),tier=rich()?"high":"medium";
+    const seam=g+"-timber-cut";
+    const weather=haveGrain?'<g pointer-events="none" data-chest-texture="'+tier+'"><defs><clipPath id="'+seam+'"><rect x="'+(x+2)+'" y="'+(y+4)+'" width="'+(w-4)+'" height="'+(h-foot-8)+'" rx="2"/></clipPath></defs><image clip-path="url(#'+seam+')" x="'+(x+2)+'" y="'+(y+4)+'" width="'+(w-4)+'" height="'+(h-foot-8)+'" href="art/window-materials/grain-'+tier+'.webp" preserveAspectRatio="none" opacity=".46"/></g>':"";
+
     return '<g id="v_'+id+'" data-furniture="chest" data-chest-style="'+(strapped?"travelling":"linen")+'">'+
       '<defs>'+gradient(g+"-case",[[0,p[2]],[.28,p[1]],[.62,p[0]],[.86,p[1]],[1,p[0]]],"40%","100%")+
       gradient(g+"-lid",[[0,p[1]],[.25,p[3]],[.72,p[2]],[1,p[1]]],"28%","100%")+'</defs>'+
       '<ellipse cx="'+n(x+w*.52)+'" cy="'+(y+h-2)+'" rx="'+n(w*.57)+'" ry="'+n(Math.max(5,depth*.5))+'" fill="#161310" opacity=".58"/>'+
       '<path d="M'+(x+w)+' '+(y+3)+'l'+depth+' -'+n(depth*.64)+'v'+(h-foot-2)+'l-'+depth+' '+n(depth*.64)+'Z" fill="'+p[0]+'" stroke="#241c18" stroke-width="2.5"/>'+
       '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(h-foot)+'" rx="4" fill="'+panel+'" stroke="#2b211a" stroke-width="3"/>'+
+      weather+
       '<path d="M'+(x+8)+' '+(y+10)+'h'+(w-16)+'m-'+(w-16)+' '+(h-foot-20)+'h'+(w-16)+'" fill="none" stroke="'+p[2]+'" opacity=".55" stroke-width="2"/>'+
       (lid?'<path d="M'+x+' '+(y+2)+'q'+n(depth*.4)+' -'+depth+' '+depth+' -'+depth+'h'+w+'l-'+depth+' '+depth+'Z" fill="'+shine+'" stroke="#31261c" stroke-width="2.4"/><path d="M'+(x+3)+' '+(y+2)+'h'+(w-5)+'" stroke="'+p[3]+'" stroke-width="1.45" opacity=".75"/>':"")+
       [.07,.83].map(t=>'<path d="M'+n(x+w*t)+' '+(y+h-foot-2)+'h'+n(w*.10)+'l-2 '+foot+'h-'+n(w*.10-3)+'Z" fill="'+panel+'" stroke="#251d19" stroke-width="1.5"/>').join("")+

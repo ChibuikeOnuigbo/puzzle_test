@@ -3141,10 +3141,7 @@ const Rooms = (() => {
       <g id="v_trunk">
         <ellipse cx="590" cy="622" rx="130" ry="10" fill="#000" opacity="0.5"/>
         ${FurnitureArt.chest("attic-trunk-body",480,500,216,121,{material:"walnut",strapped:true,lid:false})}
-        ${trunkOpen
-          ? `<rect x="480" y="440" width="220" height="66" rx="8" fill="#3a2818" transform="rotate(-28 480 506)"/><rect x="492" y="512" width="196" height="20" fill="#15100b"/><rect x="540" y="520" width="120" height="86" fill="#d8c9a8" transform="rotate(-3 600 563)"/>`
-          : `<rect x="480" y="482" width="220" height="26" rx="8" fill="#3a2818" stroke="#241a11" stroke-width="5"/><rect x="576" y="494" width="28" height="24" rx="3" fill="#8a7148"/><circle cx="590" cy="506" r="4" fill="#191309"/>`}
-        <path d="M500,500 L500,618 M680,500 L680,618" stroke="#241a11" stroke-width="6"/>
+        ${StorageArt.travelTrunk(trunkOpen)}
       </g>
       <!-- tally marks scratched on a beam -->
       <g id="v_tally">

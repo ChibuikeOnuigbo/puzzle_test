@@ -21,3 +21,12 @@ the approved Wood Planks bakes.
 Native example: `node scripts/qa/storage-art.js` verifies the real key
 pickup, full front and raised lid poses, all three crates, and Low tier
 no-texture behavior on mouse and touch.
+
+## Traveling trunk and West Bedroom linen chest
+
+The attic trunk now has actual hinge pins on its back edge and a top
+that pivots up off the same box. After the photo is picked up, the well
+shows a clean rectangular mark in the dust, not a second copy of the
+photo. Shared chassis art adds the same wood grain to the West Bedroom
+linen chest. Low keeps the construction shapes without loading a grain
+file. Native regression: `node scripts/qa/trunk-hardware.js`.
