@@ -54,10 +54,26 @@ async function capture(browser,mobile) {
     assert.equal(await bowl.locator("[data-toilet-weathering]").count(),1);
     assert.equal(await bowl.locator("[data-flush-mount]").count(),1);
     assert.equal(await bowl.locator("[data-bowl-water]").count(),0);
+    assert.equal(await bowl.locator("[data-toilet-pipe] path").count(),4);
+    assert.equal(await bowl.locator("[data-toilet-base]").count(),1);
+    if(output && !mobile) {
+      await page.evaluate(()=>{Dialogue.clear();document.activeElement?.blur();});
+      await page.mouse.move(1200,735);
+      await page.screenshot({path:`${output}/bathroom-high-lid-closed.png`});
+    }
     if(mobile) await hit("btoilet");
     else await spot("btoilet").press("Enter");
     assert.equal(await attribute(bowl,"data-prop-state"),"open");
     assert.equal(await attribute(spot("btoilet"),"aria-label"),"Close the toilet lid");
+    // A raised lid must not paint over the mounting point of the live lever.
+    await page.waitForFunction(()=>{
+      const lid=document.querySelector("[data-seat-slab]");
+      const mount=document.querySelector("[data-flush-mount]");
+      if(lid.parentElement.transform.animVal.getItem(0).matrix.d>=-2) return false;
+      const point=Object.assign(lid.ownerSVGElement.createSVGPoint(),{x:mount.cx.baseVal.value,y:mount.cy.baseVal.value});
+      return !lid.isPointInFill(point.matrixTransform(mount.getScreenCTM()).matrixTransform(lid.getScreenCTM().inverse()));
+    });
+    assert.ok(await bowl.locator("[data-seat-slab]").count()===1);
     assert.equal(await bowl.locator("[data-bowl-interior]").getAttribute("clip-path"),"url(#bfixture-water-clip)");
     assert.equal(await bowl.locator("[data-bowl-water]").getAttribute("rx"),"24");
     if(output && !mobile) {
@@ -105,7 +121,7 @@ async function capture(browser,mobile) {
       assert.ok(widths[1]>26, `A running tank feeds a surge: ${widths}`);
       assert.ok(widths[2]<11, `The siphon drains the visible water: ${widths}`);
       assert.ok(widths[3]>widths[2]+6, `The inlet restores the waterline: ${widths}`);
-      assert.ok(levers[0]>3 && Math.abs(levers[1])<.01, `Momentary lever, stationary mount: ${levers}`);
+      assert.ok(Math.abs(levers[0])>3 && Math.abs(levers[1])<.01, `Momentary lever, stationary mount: ${levers}`);
     }
     await page.waitForFunction(()=>document.querySelector("#v_btoilet")?.dataset.flushState==="idle");
     assert.equal(await attribute(bowl.locator("#v_bflush"),"data-lever"),"up");
