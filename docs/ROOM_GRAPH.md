@@ -6,6 +6,8 @@ Standard Visit has 19 playable locations, including the porch. Fresh Full Survey
 flowchart LR
   Porch <--> Hallway
   Porch <-->|optional side path after first entry| RainBench[The Rain Bench]
+  RainBench <--> ChalkYard[The Chalk Yard]
+  ChalkYard <-->|board seated on intact bearings| DryStore[The Dry Store]
   Hallway <--> Kitchen
   Kitchen <--> Dining[Dining Room / Archive]
   Dining <--> Service[Service Passage]

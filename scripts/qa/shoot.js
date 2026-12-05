@@ -16,6 +16,7 @@ const index = benchmark && process.argv.includes("--street-index");
 const ash = benchmark && process.argv.includes("--ash-annex");
 const erase = benchmark && process.argv.includes("--erase-reel");
 const relief = benchmark && process.argv.includes("--relief-clerk");
+const chalk = benchmark && process.argv.includes("--chalk-yard");
 if([lamp,sealed,index,ash,erase,relief].filter(Boolean).length>1) throw Error("Benchmark one alternate route at a time");
 const destination = sealed ? "sleeve" : "register";
 const recording = benchmark || process.env.HOUSE17_WALKTHROUGH === "1";
@@ -140,6 +141,30 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "door"); await waitFade(page);
   capture?.mark(1);
   await shot(page, "08-hallway");
+  if(chalk){
+    const here=id=>page.waitForFunction(id=>State.get().room===id&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),id);
+    const route=async (id,to)=>{await clickHotspot(page,id);await here(to);};
+    await route("leave","porch");
+    await route("rain-bench-side","rainbench");
+    const i=await page.evaluate(()=>Math.abs(Number(State.get().counts.code))%3);
+    await clickHotspot(page,"rain-lamp");
+    await clickHotspot(page,"rain-tray-"+i);
+    await clickHotspot(page,"rain-sill");
+    await closeTopPopup(page);
+    await shot(page,"walk-rain-bench-sleeve");
+    await route("chalk-to-yard","chalkyard");
+    await clickHotspot(page,"chalk-lift");
+    await clickHotspot(page,"chalk-place-"+i);
+    await route("chalk-cross","chalkstore");
+    await clickHotspot(page,"chalk-cover");
+    await clickHotspot(page,"chalk-card");
+    await closeTopPopup(page);
+    await shot(page,"walk-chalk-shelter");
+    await route("chalk-bank","chalkyard");
+    await route("chalk-home","rainbench");
+    await route("rain-back","porch");
+    await route("door","hallway");
+  }
 
   // edge arrows: fast travel along real graph edges
   await page.click("#nav-right"); await waitFade(page);   // stairs up
@@ -504,6 +529,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnPump: PumpRoom.done(),
           corkWalk: CorkRoom.done(),
           borrowedWall: State.flag("borrowed-installed") === true,
+          optionalRainBench: State.flag("rain-bench")?.filed===true,
+          optionalChalkYard: State.flag("chalk-yard")?.filed===true,
           optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
           optionalStreetIndex: State.flag("street-index-filed") === true,
@@ -519,7 +546,9 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.pressureArchive && result.stillLife && result.brassReader && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.claimRoom && result.longWard && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.hallContact && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(result.optionalAshAnnex === ash && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
       assert.equal(result.optionalReliefClerk,relief);
+      assert.equal(result.optionalRainBench,chalk);assert.equal(result.optionalChalkYard,chalk);
       if(relief)assert.ok(result.semaphoreMargin&&result.repairLetter);
+      if(chalk)assert.ok(result.chapterMs["The Rain Bench"]>0&&result.chapterMs["The Chalk Yard"]>0);
       const sourceProof=await source.finish();
       const data = {
         schemaVersion: 3, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : relief ? "relief-clerk" : "public-register", runId, startedAt: runStartedAt, completedAt: runCompletedAt,
@@ -529,13 +558,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}`,
-        excluded: [...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}`,
+        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

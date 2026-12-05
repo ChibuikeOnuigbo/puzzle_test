@@ -14,6 +14,7 @@ const DoorwayView=(()=>{
    stillworkshop:{eye:[645,395],span:580,dark:.22,mist:.13,props:["v_still-table"]},
    impressionarchive:{eye:[606,389],span:591,dark:.23,mist:.16,props:["v_pressure-press","v_pressure-index","v_pressure-shoe","v_pressure-foil"]},
    officegallery:{eye:[803,358],span:604,dark:.27,mist:.18,props:["v_gallery-roller","v_gallery-visor","v_gallery-cover"]},
+   chalkstore:{eye:[824,387],span:550,dark:.24,mist:.12,props:["v_chalk-locker","v_chalk-bunk"]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
  };
  function project(box,view,stageX){

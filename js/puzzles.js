@@ -914,6 +914,12 @@ const RoomActions = {
       ]));
     },
     leave() {
+      if (State.flag("fullSurvey") === true && State.flag("entered") && !State.flag("act2") && !ReturnDelivery.active()) {
+        // The enclosed porch is still part of the early investigation.
+        AudioM.creakDoor();
+        Rooms.goto("porch");
+        return;
+      }
       if (ReturnDelivery.active()) {
         AudioM.creakDoor();
         Rooms.goto("porch", "The rain is thinner. By the original route card, a new envelope has landed with the wrong number on it.");

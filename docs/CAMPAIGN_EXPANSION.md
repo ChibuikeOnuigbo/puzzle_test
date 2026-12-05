@@ -40,6 +40,29 @@ everyone's marks but no required extra inspect action or numeric input. Each of
 six editions changes the correct tray or heel; no new cutscene, purchase, or
 borrowed art. This optional chapter has no uncoached timing sample yet.
 
+## The Chalk Yard and Dry Store: a place they called empty
+
+The optional courtyard is through the Rain Bench's side door. After the
+first matching-key entry in Full Survey, the Hallway can return to the
+sheltered porch during Act I without reopening the front lock. Mara left one board beside the drain. Look across both
+banks: an intact bearing has a flat rubbed seat between two lips, while the
+broken one has a jagged gap. Lay the same board across the two intact seats.
+There is only one safe crossing in each edition; near and far failure each
+have a different readable tell. Testing an unsafe board rocks it without
+putting the player across the channel. Lift and try again, or leave by the
+arrival steps. The store is visible through the far jamb and its exit stays
+open. The covered card and used bedding show that the house sheltered people
+whom the office called absent. Its proof goes to Mission Notes.
+
+[Cyan’s Riven](https://cyan.com/games/riven/) deliberately rewards observation.
+Here the rule belongs to the geometry rather than a numbered door. The
+crossing and care of the shelter are original. Only existing project art was
+used; [Poly Haven’s weathered concrete](https://polyhaven.com/a/concrete) is a
+possible CC0 surface reference for later work, not an imported asset in this
+release. A plain description of both banks is available without forcing an
+extra inspection. The six tested layouts and solo route are regression
+coverage, not a first-play duration sample.
+
 ## First playable slice: The Witness Desk
 
 The matching reel establishes which line was active, but it cannot establish what the street office actually received. On a new Full Survey run, the Witness Desk opens at the basement office recorder after the matching reel and before the reconstruction bench. Consult the three documents together: Mara’s carbon ties the address to its original batch, the transfer register distinguishes possible copies, and the independent street intake record provides a physical match. This gives Mara’s report evidence of delivery, not just a description of a faulty machine.

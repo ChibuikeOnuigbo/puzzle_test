@@ -31,6 +31,12 @@ The local run and public commit `44dc8a7` have identical tree
 A short known-route run is regression evidence only; neither the subsequent
 Rain Bench nor uncoached exploration is timed by this receipt.
 
+For the early side route, use `npm run benchmark:guided -- --chalk-yard`.
+The harness enters normally, returns through the front threshold, handles the
+Rain Bench and Chalk Yard objects, files both pieces of evidence, and then
+continues to the usual ending. It records their separate active chapter
+splits; the route flag changes coverage, not the definition of first play.
+
 Use `npm run qa:playtime -- RECEIPT.json` to read the evidence. These V1
 receipts remain valid smoke tests, not qualifying reports. New runs
 include a unique run identifier and UTC start/end. Run

@@ -21,6 +21,19 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Add the Chalk Yard crossing and Dry Store
+
+- Two optional early rooms off the Rain Bench. Early Full Survey now returns
+  to the enclosed Porch without re-locking the front door. The side door is unrestricted;
+  progress inside uses a physical board across two intact channel seats.
+- Safe failure keeps the player and board on the near bank. Repositioning,
+  returning through the arrival steps, and the far store return all remain
+  available. The Dry Store card gives the occupied shelter a story payoff.
+- Six layouts, 1,000 model editions, keyboard/touch/pointer, travel, projection,
+  both failure modes, and save reload coverage. No first-time duration claim.
+- Next: keep expanding the early investigation with a different kind of
+  evidence and movement, then do independent timing of optional routes.
+
 ## 2026-12-05: Give the House independent room light cuts
 
 - Selected existing main lamps briefly dip or drop in eligible play.

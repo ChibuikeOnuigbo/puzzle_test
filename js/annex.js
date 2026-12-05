@@ -178,7 +178,9 @@ const Annex = (() => {
     morecess: MarginRoom.actions,
     moproof: MarginRoom.actions,
     sluice: SluiceEscape.actions,
-    rainbench: RainBench.actions,
+    rainbench: {...RainBench.actions,"chalk-to-yard":ChalkYard.actions["chalk-arrive"]},
+    chalkyard: ChalkYard.actions,
+    chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
@@ -517,6 +519,8 @@ const Annex = (() => {
     moproof: MarginRoom.scene,
     sluice: SluiceEscape.scene,
     rainbench: RainBench.scene,
+    chalkyard: ChalkYard.yardScene,
+    chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
     tramsteps: LanternCutArt.tramSteps,
@@ -813,6 +817,7 @@ const Annex = (() => {
       Basement: ["basement", "projection", "vault", "memory"],
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
+    floors.Outside.push(...ChalkYard.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -857,6 +862,7 @@ const Annex = (() => {
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
+          if (ChalkYard.owns(room)||ChalkYard.owns(exit)) return ChalkYard.linked(room,exit);
           if (RainBench.owns(room)||RainBench.owns(exit)) return RainBench.linked(room,exit);
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
           if (exit === "tramsteps") return canMapTramSteps;

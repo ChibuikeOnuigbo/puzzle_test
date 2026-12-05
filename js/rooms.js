@@ -2490,7 +2490,7 @@ const Rooms = (() => {
       ${hs("udoor", 824, 574, 250, 100, act2 ? "A hatch in the floor" : "An outline in the floorboards", "v_udoor")}
       ${hs("goup", 938, 230, 342, 338, "Up the stairs", "v_stairs")}
       ${hs("rack", 384, 322, 84, 190, "A coat that stayed", "v_rack")}
-      ${hs("leave", 0, 140, 44, 380, !capture && ReturnDelivery.active() ? "Step back onto the porch" : "The way out", "")}
+      ${hs("leave", 0, 140, 44, 380, !capture && (ReturnDelivery.active() || !act2 && State.flag("fullSurvey") === true) ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "Hallway lamp", "v_stable")}
       ${capture ? "" : ReferenceReplay.fieldHotspot("hallway", hs)}
       ${capture ? "" : DispatchCage.hallwayHotspot(hs)}
@@ -3853,6 +3853,7 @@ const Rooms = (() => {
   const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
+    chalkstore:()=>ChalkYard.storeScene(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
@@ -4215,7 +4216,8 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
-    if(from!==room&&(RainBench.owns(from)||RainBench.owns(room))&&!RainBench.linked(from,room))return;
+    if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}
+    else if(from!==room&&(RainBench.owns(from)||RainBench.owns(room))&&!RainBench.linked(from,room))return;
     if (from !== room && (StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room))) {
       if(!StillLifeWorkshop.linked(from,room))return;
     } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
