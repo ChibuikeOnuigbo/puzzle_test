@@ -2,6 +2,7 @@
 const RoomArt = (() => {
   const doorRatio = 0.36;
   const motion = new Set();
+  let previewDepth=0;
   const maps = {};
 
   const layout = {
@@ -128,7 +129,9 @@ const RoomArt = (() => {
         <linearGradient id="${prefix}-casing" x2="100%" y2="18%"><stop stop-color="${shade(stone,.88)}"/><stop offset=".34" stop-color="${shade(stone,1.21)}"/><stop offset=".77" stop-color="${stone}"/><stop offset="1" stop-color="${shade(stone,.65)}"/></linearGradient>
       </defs>
       <path data-door-aperture d="${bore}" fill="url(#${prefix}-depth)"/>
-      <g clip-path="url(#${prefix}-opening)"><path d="M${inner-2} ${h}l${w*.29} -${h*.23}h${w*.24}L${w-inner} ${h}Z" fill="#4b3d34" opacity=".5"/><path d="M${w*.34} ${h*.76}h${w*.32}" stroke="#6c5844" opacity=".38" stroke-width="2"/></g>
+      ${options.receiving && (open||!leaf||moving) && typeof DoorwayView!=="undefined"
+        ? DoorwayView.slot(options.receiving,{x:inner,y:inner,width:w-2*inner,height:h-inner},{stageX:x+w/2,cut:prefix+"-opening"}) : ""}
+      <g clip-path="url(#${prefix}-opening)" opacity="${options.receiving&&(open||!leaf||moving)?".14":"1"}"><path d="M${inner-2} ${h}l${w*.29} -${h*.23}h${w*.24}L${w-inner} ${h}Z" fill="#4b3d34" opacity=".5"/><path d="M${w*.34} ${h*.76}h${w*.32}" stroke="#6c5844" opacity=".38" stroke-width="2"/></g>
       <path data-door-casing fill="url(#${prefix}-casing)" fill-rule="evenodd" d="${rim} ${reveal}" stroke="#302a27" stroke-width="2.4"/>
       <path fill="#58493b" fill-rule="evenodd" d="${reveal} ${bore}" stroke="#261f1d" stroke-width="1.6"/>
       <path d="${rim}" fill="none" stroke="${shade(stone,1.23)}" stroke-width="1.2" opacity=".53"/>
@@ -326,8 +329,12 @@ const RoomArt = (() => {
   }
 
   function trigger(id) { motion.add(id); }
-  function consume(id) { return motion.delete(id) && !Settings.get("reducedMotion"); }
+  function preview(build) {
+    previewDepth++;
+    try{return build();}finally{previewDepth--;}
+  }
+  function consume(id) { return previewDepth===0 && motion.delete(id) && !Settings.get("reducedMotion"); }
   function clearMotion() { motion.clear(); }
 
-  return { doorRatio, layout, aperture, door, threshold, latchSet, doorHit, doorCaption, frontFace, hinge, bed, chair, garden, trigger, consume, clearMotion };
+  return { doorRatio, layout, aperture, door, threshold, latchSet, doorHit, doorCaption, frontFace, hinge, bed, chair, garden, trigger, consume, clearMotion, preview };
 })();

@@ -1391,6 +1391,7 @@ const Rooms = (() => {
     </defs>
     <g id="layer-back">
       <rect width="1280" height="470" fill="url(#wallg)"/>
+      ${DoorwayView.wall({x:0,y:0,width:1280,height:470},"gallery-wall",quality())}
       ${[...Array(32)].map((_, i) => `<line x1="${i * 40}" y1="80" x2="${i * 40}" y2="460" stroke="#352c23" stroke-width="12" opacity="0.3"/>`).join("")}
       <rect x="0" y="72" width="1280" height="8" fill="#241d16"/>
       <rect x="0" y="460" width="1280" height="12" fill="#1c1610"/>
@@ -1426,6 +1427,8 @@ const Rooms = (() => {
         <g data-door-leaf>
         <rect x="74" y="164" width="72" height="302" fill="#1d2e38" stroke="#0c141a" stroke-width="3"/>
         <rect x="154" y="164" width="72" height="302" fill="#1d2e38" stroke="#0c141a" stroke-width="3"/>
+        <clipPath id="gallery-door-glass"><path d="M76 166h68v298H76Zm80 0h68v298h-68Z"/></clipPath>
+        <g clip-path="url(#gallery-door-glass)">${DoorwayView.slot("conservatory",{x:74,y:164,width:152,height:302},{stageX:150,kind:"glass"})}</g>
         <line x1="110" y1="164" x2="110" y2="466" stroke="#0c141a" stroke-width="2" opacity="0.6"/>
         <line x1="190" y1="164" x2="190" y2="466" stroke="#0c141a" stroke-width="2" opacity="0.6"/>
         <line x1="74" y1="260" x2="146" y2="260" stroke="#0c141a" stroke-width="2" opacity="0.6"/>
@@ -1434,10 +1437,6 @@ const Rooms = (() => {
         <line x1="154" y1="360" x2="226" y2="360" stroke="#0c141a" stroke-width="2" opacity="0.6"/>
         <line x1="84" y1="182" x2="80" y2="240" stroke="#9fc0d0" stroke-width="1.6" opacity="0.25"/>
         <line x1="164" y1="290" x2="160" y2="350" stroke="#9fc0d0" stroke-width="1.6" opacity="0.25"/>
-        <g opacity="0.5">
-          <path d="M86,466 q12,-40 0,-70 M118,466 q10,-34 2,-64 M196,466 q-12,-40 0,-70 M166,466 q-10,-34 -2,-64" stroke="#2f4a30" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <path d="M100,430 q16,-10 26,-2 M176,420 q-16,-10 -26,-2" stroke="#3f5f40" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </g>
         <rect x="74" y="164" width="152" height="302" fill="#9cc3dc" opacity="0.05"/>
         <rect x="222" y="320" width="7" height="16" rx="2" fill="#8a7148" data-door-mounted="handle"/>
         ${RoomArt.doorCaption("the conservatory",150,214,{lens:true})}
@@ -2291,6 +2290,7 @@ const Rooms = (() => {
     </defs>
     <g id="layer-back">
       <rect width="1280" height="500" fill="url(#wallg)"/>
+      ${capture?"":DoorwayView.wall({x:0,y:0,width:1280,height:500},"hallway-wall",quality())}
       <rect x="0" y="500" width="1280" height="220" fill="url(#floorg)"/>
       ${[...Array(9)].map((_, i) => `<polygon points="${i*150},500 ${i*150+150},500 ${i*150+190},720 ${i*150+30},720" fill="none" stroke="#100c09" stroke-width="2" opacity="0.5"/>`).join("")}
       <rect x="0" y="490" width="1280" height="12" fill="#1c1610"/>
@@ -2316,7 +2316,7 @@ const Rooms = (() => {
         <rect x="60" y="170" width="180" height="330" fill="#171310"/>
         <rect x="60" y="170" width="180" height="330" fill="none" stroke="#3f342a" stroke-width="10"/>
         <!-- the kitchen, masked by the doorway so only what the eye could see shows -->
-        <g clip-path="url(#kdoorclip)">
+        ${capture ? `<g clip-path="url(#kdoorclip)">
           <!-- far wall with the window over the sink, receding to the left -->
           <rect x="66" y="176" width="168" height="150" fill="#26251f"/>
           <rect x="82" y="200" width="34" height="26" fill="#1d1c16" stroke="#14130e" stroke-width="3"/>
@@ -2351,7 +2351,7 @@ const Rooms = (() => {
           <rect x="66" y="176" width="168" height="318" fill="url(#peekdeep)"/>
           <!-- hallway lamplight spilling over the threshold -->
           <polygon points="66,494 234,494 234,472 66,486" fill="#e8a04c" opacity="0.08"/>
-        </g>
+        </g>` : DoorwayView.slot("kitchen",{x:66,y:176,width:168,height:318},{stageX:150,draught:flag("kitchenSashOpen")&&flag("stoveOn")&&!flag("falseKitchen")})}
         <!-- inner reveal of the opening -->
         <polygon points="66,176 234,176 234,494 66,494" fill="none" stroke="#1c1510" stroke-width="6" opacity="0.85"/>
         <line x1="70" y1="179" x2="230" y2="179" stroke="#4a3826" stroke-width="4" opacity="0.5"/>
@@ -2566,6 +2566,7 @@ const Rooms = (() => {
     ${DEFS}
     <g id="layer-back">
       <rect width="1280" height="480" fill="#3b3a2f"/>
+      ${capture?"":DoorwayView.wall({x:0,y:0,width:1280,height:480},"kitchen-wall",quality())}
       ${[...Array(20)].map((_, i) => `<rect x="${i * 64}" y="90" width="60" height="120" fill="#434235" opacity="0.55"/>`).join("")}
       ${[...Array(20)].map((_, i) => `<rect x="${(i * 64) + 32}" y="214" width="60" height="120" fill="#403f31" opacity="0.5"/>`).join("")}
       <rect x="0" y="480" width="1280" height="240" fill="url(#floorg)"/>
@@ -2933,6 +2934,7 @@ const Rooms = (() => {
       <g id="v_gopen" ${RoomArt.aperture(128, 352)}>
         <rect x="0" y="140" width="128" height="352" fill="#120e0a"/>
         <rect x="0" y="140" width="128" height="352" fill="url(#wallg)" opacity="0.22"/>
+        ${DoorwayView.slot("gallery",{x:0,y:140,width:123,height:350},{stageX:65})}
         <polygon points="0,492 128,492 72,700 0,700" fill="#100c09"/>
         <polygon points="0,540 89,540 43,690 0,690" fill="#3f2c22" opacity="0.7"/>
         <rect x="123" y="140" width="8" height="352" fill="#241d16"/>
@@ -3954,6 +3956,16 @@ const Rooms = (() => {
     return svg;
   }
 
+  const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
+    conservatory:()=>svgConservatory(), servicepassage:()=>Annex.rooms.servicepassage(()=>"") };
+  function doorwayDestination(room){
+    const build=doorwayBuilders[room];
+    if(!build)return null;
+    const t=document.createElement("template");
+    t.innerHTML=RoomArt.preview(build);
+    return t.content.firstElementChild;
+  }
+
   /* ---------- render + wiring ---------- */
   function render() {
     const room = State.get().room;
@@ -3967,6 +3979,7 @@ const Rooms = (() => {
     holder.inert = false;
     holder.classList.remove("has-pixel-room");
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
+    DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
     wireHotspots(holder, room);
     BorrowedWall.mount(holder,room);
     LintelRoom.mount(holder,room);

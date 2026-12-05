@@ -60,7 +60,7 @@ const ChimeArt=(()=>{
    };
    if(room===foyer){
      mid+=cue(826,258,snap?"RETURN":"LET’S PLAY");
-     door("back",{x:105,y:213,width:141,height:287},"Return to the original service stairs",{leaf:false});
+     door("back",{x:105,y:213,width:141,height:287},"Return to the original service stairs",{leaf:false,receiving:"servicepassage"});
      add("ring",525,272,229,245,snap?(snap.failed?"Return to the fixed tether":"Resume the same chime attempt"):"Ring the service chime",
        '<ellipse cx="633" cy="509" rx="120" ry="15" fill="#2a2326" opacity=".62"/><path d="M596 238h73v23h-73Z" fill="#8d704e" stroke="#3b322d" stroke-width="5"/><path d="M633 260v49" stroke="#b49a68" stroke-width="7"/>'+
        '<path d="M590 362q20-5 21-39 4-24 22-24 27 0 30 25 4 31 25 38Z" fill="#a78a57" stroke="#5b4735" stroke-width="5"/>'+
