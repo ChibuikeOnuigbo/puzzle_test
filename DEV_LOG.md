@@ -22,6 +22,19 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Make the guided Projection retry deterministic
+
+The source-pinned public replay on `2cedebd` reached the Signal Test but
+timed out after the scripted dodge, before the intentional defeat
+check. There was no complete receipt. The guide now walks back into
+the fault’s real reach after verifying the successful dodge, waits for
+observed hits, and only restarts when the browser shows failure. The
+usual solve still follows the same real input path. No gameplay or
+save-state rules changed. Run `scripts/qa/projection-encounter.js` in
+low and high graphics (`HOUSE17_PROJECTION_QUALITY=high` for the latter).
+The full replay will be rerun separately; neither this scenario nor that
+guided timing establishes first-play duration.
+
 ## 2026-12-05: The Listening Vault
 
 The Study now leads beyond the erased census into a distinct optional

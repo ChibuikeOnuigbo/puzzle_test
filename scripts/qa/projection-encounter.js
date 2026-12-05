@@ -62,7 +62,8 @@ function verifyPursuit() {
 }
 
 async function verifyBrowser(browser) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  const quality=process.env.HOUSE17_PROJECTION_QUALITY==="high"?"high":"low";
+  const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:quality==="low"?"reduce":"no-preference"});
   try {
     await context.addInitScript(() => { window.__QA__ = window.__WALKTHROUGH__ = true; });
     const page = await context.newPage();
@@ -71,13 +72,13 @@ async function verifyBrowser(browser) {
     await page.goto(process.env.HOUSE17_QA_URL || "http://localhost:3000");
     await page.locator("#loader").waitFor({ state: "hidden" });
     await page.locator("#btn-full-survey").click();
-    await page.evaluate(() => {
+    await page.evaluate(quality => {
       Settings.set("fog", false);
-      Settings.set("quality", "low");
+      Settings.set("quality", quality);
       State.setFlag("basementPower");
       State.setRoom("projection");
       Rooms.render();
-    });
+    },quality);
     await page.getByRole("button", { name: "Run the Signal Test" }).click();
     await page.evaluate(() => {
       const message = document.querySelector(".signal-message");
@@ -99,7 +100,7 @@ async function verifyBrowser(browser) {
     await page.locator("#btn-continue").click();
     assert.ok(await page.evaluate(() => State.flag("signalRunComplete")));
     assert.deepEqual(errors, []);
-    console.log("PASS Signal Test captions, dodge, fatal exposure, retry, and saved completion.");
+    console.log("PASS Signal Test ("+quality+"): captions, dodge, deliberate re-entry, fatal exposure, retry, and saved completion.");
   } finally {
     await context.close();
   }

@@ -111,7 +111,27 @@ async function firstCircuit(page, shot) {
   await until(() => document.querySelector(".signal-run").signalSnapshot().dodgeFor <= 0);
   assert.equal((await snapshot()).integrity, 4);
   await shot(page, "walk-signal-dodge");
-  await page.waitForSelector('.signal-run[data-run-state="failed"]', { timeout: 26000 });
+  // A correct dodge may take the inspector into cover. Failure is a
+  // separate QA case: re-enter the approaching fault's physical reach
+  // with real controls rather than assuming it follows around the bend.
+  for(let tries=0;tries<4;tries++){
+    const {player,enemies,integrity,status}=await snapshot();
+    if(status==="failed")break;
+    assert.equal(status,"running");
+    const fault=enemies[0],distance=Math.hypot(fault.x-player.x,fault.y-player.y);
+    if(distance>.67){
+      await face(Math.atan2(fault.y-player.y,fault.x-player.x));
+      await hold("forward",()=>until(()=>{
+        const {player,enemies,status}=document.querySelector(".signal-run").signalSnapshot();
+        return status!=="running"||Math.hypot(enemies[0].x-player.x,enemies[0].y-player.y)<=.67;
+      },null,30000));
+    }
+    await until(before=>{
+      const {integrity,status}=document.querySelector(".signal-run").signalSnapshot();
+      return status==="failed"||integrity<before;
+    },integrity,42000);
+  }
+  assert.equal((await snapshot()).status,"failed");
   await shot(page, "walk-signal-lost");
   await page.getByRole("button", { name: "Restart test" }).click();
 
