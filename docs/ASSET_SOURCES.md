@@ -93,3 +93,15 @@ The [official API listing](https://api.polyhaven.com/files/fine_grained_wood)
 specifies the downloaded 1K JPG diffuse map, 336,305 bytes, MD5
 `3db9decdde678e087e67ff99d30c0a73`; the actual source matched. Reduced
 and subdued for the room's original boards. No reference-game frames.
+
+### Impression Archive plaster and practical light
+
+`art/impression-archive/rough-plaster.webp` derives from [Rough Plaster
+Broken](https://polyhaven.com/a/rough_plaster_broken) by Rob Tuytel, [CC0](https://polyhaven.com/license).
+The [publisher's file manifest](https://api.polyhaven.com/files/rough_plaster_broken)
+lists the 1K JPG diffuse as 624,815 bytes, MD5
+`11b6e87b563107494d240649cdb04d1a`; the original downloaded file matched.
+The derivative is 320×320 grayscale at 5,390 bytes, with softened contrast.
+The room uses it only behind the fittings to keep evidence crisp; low
+quality uses no raster plaster and reduced motion keeps the lamp steady.
+Scrapes, waste paper and the metal task lamp are original paths.

@@ -94,22 +94,46 @@ const PressureArchive=(()=>{
   draw();
  }
  function scene(hs){
-  const s=save();
+  const s=save(),quality=Settings.get("quality");
   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-pressure-room="">
     <defs>
       <linearGradient id="pressure-room-wall" x2="11%" y2="100%"><stop stop-color="#211d24"/><stop offset=".62" stop-color="#3b322e"/><stop offset="1" stop-color="#2a2327"/></linearGradient>
       <linearGradient id="pressure-room-floor" x2="8%" y2="100%"><stop stop-color="#46372f"/><stop offset="1" stop-color="#251d20"/></linearGradient>
+      <clipPath id="pressure-wall-clip"><path d="M99 103H1181V482H99Z"/></clipPath>
+      <clipPath id="pressure-floor-clip"><path d="M99 501H1181L1280 720H0Z"/></clipPath>
+      <pattern id="pressure-wall-grain" patternUnits="userSpaceOnUse" width="493" height="493"><image href="art/impression-archive/rough-plaster.webp" width="493" height="493"/></pattern>
+      <filter id="pressure-practical-soft" x="-12%" y="-8%" width="124%" height="116%"><feGaussianBlur stdDeviation="11"/></filter>
+      <linearGradient id="pressure-practical" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#deba84" stop-opacity=".22"/><stop offset=".7" stop-color="#dca976" stop-opacity=".073"/><stop offset="1" stop-color="#ad714c" stop-opacity="0"/></linearGradient>
+      <linearGradient id="pressure-lamp-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#746355"/><stop offset=".55" stop-color="#41352f"/><stop offset="1" stop-color="#231e21"/></linearGradient>
       <radialGradient id="pressure-room-warm"><stop stop-color="#bb8758" stop-opacity=".47"/><stop offset="1" stop-color="#98604b" stop-opacity="0"/></radialGradient>
     </defs>
     <g id="layer-back">
       <rect width="1280" height="720" fill="#211b22"/><path d="M99 103H1181V501H99Z" fill="url(#pressure-room-wall)"/>
       <path d="M0 63l99 40v398L0 720Zm1280 0-99 40v398l99 219Z" fill="#28212a"/>
+      ${quality!=="low"?`<path data-pressure-plaster d="M99 103H1181V482H99Z" fill="url(#pressure-wall-grain)" opacity="${quality==="high"?".33":".15"}" style="mix-blend-mode:soft-light"/>`:""}
+      <g clip-path="url(#pressure-wall-clip)" data-pressure-damp="">
+       <path d="M710 103h172l-18 32-25 8-9 38-18-9-9 20-23-43-22 5-23-28Z" fill="#211f23" opacity=".4"/>
+       <path d="M810 114q6 62 1 82m22-67q1 31-5 55m25-46 2 30m277 249q7-105 12-203m-16 203q5-64 4-101" fill="none" stroke="#18191e" stroke-width="2.2" opacity=".42"/>
+       ${quality==="high"?'<path d="M741 107q13 28 32 30l19 17 7-8 17 7q9-22 31-26m-48 34-5 29m-19-38q-1 31-5 49m322 265q-18-34-6-63m25 63q-7-12-4-52" fill="none" stroke="#7a7770" stroke-width="1.2" opacity=".29"/>':""}
+      </g>
       <path d="M99 501H1181L1280 720H0Z" fill="url(#pressure-room-floor)"/>
       <path d="M83 536h1116m-1145 63h1173M17 676h1245M311 501 238 720m255-219-38 219m330-219 60 219m209-219 90 219" fill="none" stroke="#231c1f" stroke-width="4"/>
       <path d="M104 482h1076v14H104Z" fill="#46362d" stroke="#2c2228" stroke-width="3"/>
-      <ellipse cx="638" cy="354" rx="430" ry="296" fill="url(#pressure-room-warm)"/>
-      <path d="M436 107v61m-34 4 17-11h46l13 11Z" fill="#746053" stroke="#2c2221" stroke-width="4"/>
-      <path d="M420 174h45" stroke="#c99d68" stroke-width="3"/>
+      <g clip-path="url(#pressure-floor-clip)">
+       <ellipse cx="618" cy="637" rx="221" ry="38" fill="#17161a" opacity=".48"/>
+       <path d="M447 620q17-9 35-7l15-4q38 5 42 13l18 3-15 4-42-2-43 6-24-4Z" fill="#201b1b" opacity=".68"/>
+       ${quality==="high"?'<path d="M434 646l27-3-8 7-15 1ZM523 641l18-5-2 9-12 1Zm-39 11 7-1 4 1-11 3Z" fill="#877155" opacity=".42"/><path d="M448 623q15-7 38-6m12-5 17 3m-51 20 5-1m50-3 19-3" fill="none" stroke="#98706b" stroke-width="1" opacity=".46"/>':""}
+      </g>
+      <ellipse cx="619" cy="394" rx="410" ry="263" fill="url(#pressure-room-warm)"/>
+      <path d="M592 207h52l177 351H428Z" fill="url(#pressure-practical)" ${quality==="low"?'opacity=".38"':'filter="url(#pressure-practical-soft)"'} pointer-events="none">${quality==="high"&&!Settings.get("reducedMotion")?'<animate attributeName="opacity" dur="6.4s" values="1;.92;.96;.89;1" keyTimes="0;.24;.37;.65;1" repeatCount="indefinite"/>':""}</path>
+      <g data-pressure-practical="">
+       <path d="M623 95q-4 35-3 82" fill="none" stroke="#17151a" stroke-width="4.4"/><path d="M624 101q-2 44-2 65" fill="none" stroke="#967c64" stroke-width="1" opacity=".48"/>
+       <ellipse cx="621" cy="99" rx="11" ry="3" fill="#2e2526" stroke="#211a21"/>
+       <path d="M613 174h15v10h-15Z" fill="#514536" stroke="#262023" stroke-width="2.8"/>
+       <path d="M611 183h20l19 22q-29 10-59 0Z" fill="url(#pressure-lamp-metal)" stroke="#221d21" stroke-width="2.9"/>
+       <path d="M598 203q22-3 47 0m-35-16-9 13" fill="none" stroke="#ab8f73" stroke-width="1.1" opacity=".54"/>
+       <ellipse cx="621" cy="206" rx="25" ry="3.8" fill="#392a25"/><ellipse cx="621" cy="205.8" rx="17" ry="2.5" fill="#debd87"/>
+      </g>
       <path d="M761 133l23 40-9 19 23 28m-13-45 12-6m-30 234 35-14 19 3 22-18m205-180 19 26-6 20 22 32" fill="none" stroke="#211b21" stroke-width="2" opacity=".69"/>
     </g><g id="layer-mid">
       ${RoomArt.threshold("pressure-exit",A.exit,{...A.options,receiving:"officegallery"})}
