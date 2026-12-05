@@ -117,11 +117,17 @@
   gl.useProgram(program);
   const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove","AlcoveOrigin"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
-  const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
-    gl.enableVertexAttribArray(attribs[name]);
-    gl.vertexAttribPointer(attribs[name],count,gl.FLOAT,false,24,offset);
+  const buffer=gl.createBuffer(),format=[["Position",3,0],["UV",2,12],["Shade",1,20]];
+  let bound=null;
+  for(const [name] of format)gl.enableVertexAttribArray(attribs[name]);
+  function bindGeometry(next){
+    if(bound===next)return;
+    bound=next;
+    gl.bindBuffer(gl.ARRAY_BUFFER,next);
+    // WebGL 1 captures the bound buffer in the attribute definitions.
+    for(const [name,count,offset] of format)gl.vertexAttribPointer(attribs[name],count,gl.FLOAT,false,24,offset);
   }
+  bindGeometry(buffer);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.clearColor(.04,.04,.047,1);
@@ -189,11 +195,44 @@
     return new Float32Array([...point(a,0,0),...point(b,s,0),...point(c,s,t),
       ...point(a,0,0),...point(c,s,t),...point(d,0,t)]);
   };
+  const retained=new WeakMap();
+  const metrics=trapTime.has("qa")?{bufferLayers:0,retainedBytes:0,uploadCalls:0,uploadBytes:0}:null;
+  const forceStream=metrics&&trapTime.get("streamMeshes")==="1";
   const draw=(shape,image)=>{
+    bindGeometry(buffer);
     gl.bindTexture(gl.TEXTURE_2D,image);
     gl.bufferData(gl.ARRAY_BUFFER,shape,gl.DYNAMIC_DRAW);
+    if(metrics){metrics.uploadCalls++;metrics.uploadBytes+=shape.byteLength;}
     gl.drawArrays(gl.TRIANGLES,0,shape.length/6);
   };
+  function drawStatic(layer){
+    if(!layer.length)return;
+    if(forceStream){for(const [shape,img] of layer)draw(shape,img);return;}
+    let mesh=retained.get(layer);
+    if(!mesh){
+      const gpu=gl.createBuffer();
+      if(!gpu){for(const [shape,img] of layer)draw(shape,img);return;}
+      const packed=new Float32Array(layer.reduce((sum,[shape])=>sum+shape.length,0));
+      const spans=[];let offset=0;
+      for(const [shape,image] of layer){
+        const range=spans[spans.length-1];
+        packed.set(shape,offset);
+        // Adjacent surfaces of the same texture can share one draw, but
+        // never sort a layer: depth ties retain the original submission order.
+        if(range?.image===image)range.count+=shape.length/6;
+        else spans.push({image,start:offset/6,count:shape.length/6});
+        offset+=shape.length;
+      }
+      bindGeometry(gpu);gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
+      if(metrics){metrics.bufferLayers++;metrics.retainedBytes+=packed.byteLength;}
+      mesh={gpu,spans};retained.set(layer,mesh);
+    }
+    bindGeometry(mesh.gpu);
+    for(const {image,start,count} of mesh.spans){
+      gl.bindTexture(gl.TEXTURE_2D,image);
+      gl.drawArrays(gl.TRIANGLES,start,count);
+    }
+  }
   function batch(list){
     const groups=new Map();
     for(const [v,t] of list){
@@ -984,20 +1023,21 @@
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
     gl.uniform2fv(uniforms.Focal,lens());
+    if(metrics){metrics.uploadCalls=0;metrics.uploadBytes=0;}
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if(listening){
-      for(const [shape,img] of world)draw(shape,img);
+      drawStatic(world);
     }else if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
         ...(returnMode?[world.census,hunt.censusOpen?world.censusOpen:world.censusClosed]:[]),
         hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
         ...(!hunt.parts.has("print")?[world.print]:[]),...(hunt.tagLoose&&!hunt.searchTag?[world.tag]:[])];
-      for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
+      for(const layer of layers)drawStatic(layer);
     }else{
-      room.forEach(([shape,img])=>draw(shape,img));
-      if(!player.opened)shutter.forEach(([shape,img])=>draw(shape,img));
+      drawStatic(room);
+      if(!player.opened)drawStatic(shutter);
       for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
-        for(const [shape,img] of layer)draw(shape,img);
+        drawStatic(layer);
       }
     }
     const seen=hunt?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
@@ -1022,7 +1062,7 @@
     window.requestAnimationFrame(paint);
   }
   if(trapTime.has("qa")) {
-    window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
+    window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,geometry:{...metrics},
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
       creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
       light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount,lampTime,quality,maxDust} : null,

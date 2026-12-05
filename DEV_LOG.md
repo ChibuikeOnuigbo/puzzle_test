@@ -22,6 +22,18 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Retain the dream room meshes on the GPU
+
+The Vault and the three dream routes no longer upload their unchanged
+walls, lintels and props on every frame. A layer packs into one GPU
+buffer when first shown, and keeps the original texture and depth order.
+Only moving geometry still streams. A low-tier WebGL comparison against
+the old path was pixel-identical in the Vault, Deleted Wing, Ash Return,
+and Listening Vault. For these fixed poses the steady-state vertex
+bytes sent per frame fell from 5,904 to 144, 64,656 to 17,568,
+107,424 to 17,568, and 43,488 to 17,856 respectively. These numbers
+measure uploads in the QA browser, not FPS on a player's device.
+
 ## 2026-12-05: Make the Painted Witness pigments part of the bench
 
 The flat color-button row is now five touchable, glazed paint wells on a
