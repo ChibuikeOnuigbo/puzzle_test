@@ -16,7 +16,8 @@ const index = benchmark && process.argv.includes("--street-index");
 const ash = benchmark && process.argv.includes("--ash-annex");
 const erase = benchmark && process.argv.includes("--erase-reel");
 const relief = benchmark && process.argv.includes("--relief-clerk");
-const green = benchmark && process.argv.includes("--green-sill");
+const drying = benchmark && process.argv.includes("--blanket-drop");
+const green = benchmark && (drying || process.argv.includes("--green-sill"));
 const chalk = benchmark && (green || process.argv.includes("--chalk-yard"));
 if([lamp,sealed,index,ash,erase,relief].filter(Boolean).length>1) throw Error("Benchmark one alternate route at a time");
 const destination = sealed ? "sleeve" : "register";
@@ -176,6 +177,17 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       await clickHotspot(page,"sill-slate");
       await closeTopPopup(page);
       await shot(page,"walk-green-sill-slate");
+      if(drying){
+        await route("drying-entry","dryinggallery");
+        await route("drying-service","dryingservice");
+        await clickHotspot(page,"drying-felt");
+        await route("drying-quiet","dryingdrop");
+        await clickHotspot(page,"drying-send");
+        await shot(page,"walk-blanket-drop");
+        await route("drying-return","dryingservice");
+        await route("drying-back","dryinggallery");
+        await route("drying-out","sillwitness");
+      }
       await route("sill-return","greensill");
       await route("sill-out","rainbench");
     }
@@ -549,6 +561,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           optionalRainBench: State.flag("rain-bench")?.filed===true,
           optionalChalkYard: State.flag("chalk-yard")?.filed===true,
           optionalGreenSill: State.flag("green-sill")?.filed===true,
+          optionalBlanketDrop: DryingPassage.state(State.flag("drying-passage")).passed,
           optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
           optionalStreetIndex: State.flag("street-index-filed") === true,
@@ -569,6 +582,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       if(chalk)assert.ok(result.chapterMs["The Rain Bench"]>0&&result.chapterMs["The Chalk Yard"]>0);
       assert.equal(result.optionalGreenSill,green);
       if(green)assert.ok(result.chapterMs["The Green Sill"]>0);
+      assert.equal(result.optionalBlanketDrop,drying);
+      if(drying)assert.ok(result.chapterMs["The Blanket Drop"]>0);
       const sourceProof=await source.finish();
       const data = {
         schemaVersion: 3, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : relief ? "relief-clerk" : "public-register", runId, startedAt: runStartedAt, completedAt: runCompletedAt,
@@ -578,13 +593,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}`,
-        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}${drying?", plus the Blanket Drop via the felt-covered service turn":""}`,
+        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(drying ? ["Blanket Drop watched approach"] : ["The Blanket Drop"]), ...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : drying ? "guided-blanket-drop.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

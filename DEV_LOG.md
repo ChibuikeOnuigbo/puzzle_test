@@ -21,6 +21,22 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Open the Blanket Drop
+
+- Optional continuation off the Night Room, with three playable rooms and
+  two ways into the same delivery bay. The exposed route uses a cover screen
+  on a real rail. Its shadow and the visibility check share one geometry,
+  including both ends of the chalk path. The stone service turn hides the
+  player but needs felt to stop the iron grate ringing through the wall.
+- The waiting hand changes the story: a person still accepts bedding below
+  the official vacancy list. The handoff and proper return survive reload.
+  Neither route adds a required lock, repeated inputs, damage, a timer or a
+  post-key check. The Green Sill floor bolt stems now meet their guides.
+- Both mirrored editions, geometry checks across 1,000 seeds and pointer,
+  native touch and keyboard routes. Known-answer tests are not first-play data.
+- Next: play through to REMEMBER with this wing included, then match later
+  expansion to evidence and keep the main case playable without optional stops.
+
 ## 2026-12-05: Put the night slate next to the office copy
 
 - Mara's optional evidence now appears in the final report beside the

@@ -10,6 +10,10 @@ flowchart LR
   RainBench <-->|green floor hatch| GreenSill[The Green Sill]
   GreenSill <--> WashAlcove[The Wash Recess]
   GreenSill <-->|unwatched shift and a seated floor bolt| SillWitness[The Night Room]
+  SillWitness <--> DryingGallery[The Drying Gallery]
+  DryingGallery <--> ServiceTurn[The Service Turn]
+  DryingGallery <-->|continuous screen cover; return via entry route| BlanketDrop[The Blanket Drop]
+  ServiceTurn <-->|felt on grate; return via entry route| BlanketDrop
   ChalkYard <-->|board seated on intact bearings| DryStore[The Dry Store]
   Hallway <--> Kitchen
   Kitchen <--> Dining[Dining Room / Archive]

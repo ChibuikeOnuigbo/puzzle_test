@@ -121,7 +121,8 @@ const GreenSillRoom=(()=>{
             <ellipse cx="${u+86}" cy="487" rx="56" ry="12" fill="#20241d" opacity=".71"/>
             <path d="M${u+49} 461h72l17 27H${u+34}Z" fill="url(#sill-iron)" stroke="#252b22" stroke-width="3"/>
             ${live?`<path d="M${u+70} 470h35l5 10h-46Z" fill="#20271f"/>`:`<path d="M${u+68} 470h37l3 9h-44Z" fill="#6a6e5b" stroke="#2f362a"/>`}
-            <path d="M${u+74} 456v${fast?16:-36}h24v${fast?-18:37}" stroke="#8d9b81" stroke-width="5" fill="none"/>
+            <path d="M${u+74} 470V${fast?451:419}h24v${fast?19:51}" stroke="#8d9b81" stroke-width="5" fill="none"/>
+            <path d="M${u+68} 469h12v8h-12ZM${u+92} 469h12v8H${u+92}Z" fill="#555b4a" stroke="#34382e" stroke-width="1.5"/>
           </g>
         </g>`;
       }).join("")}
@@ -159,6 +160,7 @@ const GreenSillRoom=(()=>{
     const s=read();
     return shell("The Night Room",`${lamp("sill-witness-light",673)}
       ${RoomArt.door("sill-return",{x:178,y:166,width:129,height:266},{label:"SILL",color:"#54634d"})}
+      ${DryingPassageRoom.entryArt()}
       <g id="v_sill-greenlight">
        <ellipse cx="632" cy="280" rx="295" ry="140" fill="url(#sill-spill)"/>
        <path d="M498 192h286v126H498Z" fill="#252e26" stroke="#544d3d" stroke-width="8"/>
@@ -177,7 +179,7 @@ const GreenSillRoom=(()=>{
        <path d="M892 386h168l24 29H868Z" fill="#797153" stroke="#3c4234" stroke-width="4"/>
        <path d="M879 415h194m-186 0v77m177-77v77" stroke="#4b4e3a" stroke-width="13"/>
        ${!s.filed?'<path d="M929 367h86l13 33h-112Z" fill="#384940" stroke="#b49b6a" stroke-width="4"/><path d="M933 377h64m-66 8h59m-65 8h72" opacity=".85" stroke="#c0b491" stroke-width="2"/>':""}
-      </g>`,hs("sill-return",166,156,153,284,"Return to the Green Sill","v_sill-return")+
+      </g>`,DryingPassageRoom.entrySpot(hs)+hs("sill-return",166,156,153,284,"Return to the Green Sill","v_sill-return")+
         (!s.filed?hs("sill-slate",877,349,194,71,"Take Mara’s night slate","v_sill-slate"):""));
   }
   const actions={"sill-entry":()=>go(court),"sill-out":()=>go(home),"sill-hide":()=>go(bay),"sill-unhide":()=>go(court),

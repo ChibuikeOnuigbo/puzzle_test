@@ -181,7 +181,10 @@ const Annex = (() => {
     rainbench: {...RainBench.actions,"chalk-to-yard":ChalkYard.actions["chalk-arrive"],"sill-entry":GreenSillRoom.actions["sill-entry"]},
     greensill: GreenSillRoom.actions,
     sillalcove: GreenSillRoom.actions,
-    sillwitness: GreenSillRoom.actions,
+    sillwitness: {...GreenSillRoom.actions,"drying-entry":DryingPassageRoom.actions["drying-entry"]},
+    dryinggallery: DryingPassageRoom.actions,
+    dryingservice: DryingPassageRoom.actions,
+    dryingdrop: DryingPassageRoom.actions,
     chalkyard: ChalkYard.actions,
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
@@ -526,6 +529,9 @@ const Annex = (() => {
     greensill: GreenSillRoom.courtScene,
     sillalcove: GreenSillRoom.bayScene,
     sillwitness: GreenSillRoom.witnessScene,
+    dryinggallery: DryingPassageRoom.gallery,
+    dryingservice: DryingPassageRoom.annex,
+    dryingdrop: DryingPassageRoom.drop,
     chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
@@ -823,7 +829,7 @@ const Annex = (() => {
       Basement: ["basement", "projection", "vault", "memory"],
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -868,6 +874,7 @@ const Annex = (() => {
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
+          if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
           if (ChalkYard.owns(room)||ChalkYard.owns(exit)) return ChalkYard.linked(room,exit);
           if (RainBench.owns(room)||RainBench.owns(exit)) return RainBench.linked(room,exit);

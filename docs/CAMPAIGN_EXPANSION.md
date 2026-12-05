@@ -76,6 +76,22 @@ just meet brick. Both editions preserve the occupied room, night slate
 and the only way home. The slate stays optional and records Mara's three
 missing shelter entries in Mission Notes.
 
+## The Blanket Drop: two paths to one handoff
+
+From the Night Room, follow the linen door. A lamp-colored eye watches the
+chalk crossing; the screen must hide the whole route, not just one end.
+Moving the screen changes its projected shadow, and the game uses that same
+geometry to allow passage. The optional alternate route goes behind stone
+through the service turn. The grate there carries footfalls to a wall pipe;
+a roll of thick felt covers it. Wrong approaches end before the player enters
+danger and can be retried without gear loss, penalties, or a timer. Both
+paths reach the blanket drop; retreat leads back along the approach used.
+
+The four-arm [wooden clothes horse in the Science Museum Group collection](https://collection.sciencemuseumgroup.org.uk/objects/co49700/four-arm-linen-or-clothes-horse)
+informed the wooden rail and cloth construction. The room illustrations use
+project textures and original vector fixtures; no museum photo or other
+reference media is included.
+
 ## First playable slice: The Witness Desk
 
 The matching reel establishes which line was active, but it cannot establish what the street office actually received. On a new Full Survey run, the Witness Desk opens at the basement office recorder after the matching reel and before the reconstruction bench. Consult the three documents together: Mara’s carbon ties the address to its original batch, the transfer register distinguishes possible copies, and the independent street intake record provides a physical match. This gives Mara’s report evidence of delivery, not just a description of a faulty machine.
