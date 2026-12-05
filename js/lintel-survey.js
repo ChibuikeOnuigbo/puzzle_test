@@ -10,7 +10,7 @@ const LintelRoom=(()=>{
   const done=()=>State.flag(key)?.proof===true;
   const pending=()=>enabled()&&State.flag("lintelSurveyRequired")===true&&!done()&&!State.flag("finalOpen");
   const current=()=>byId[State.get().room];
-  let live,keeper,raw,last=0,frame=0,view,prior,returnNotice=false;
+  let live,keeper,raw,last=0,frame=0,view,parts=null,prior,returnNotice=false;
   const data=()=>State.flag(key)||M.fresh();
   const listed=()=>enabled()?Object.values(ids).filter(id=>![ids.plate,ids.hall].includes(id)||data().open):[];
   const linked=(from,to)=>{
@@ -82,30 +82,28 @@ const LintelRoom=(()=>{
     save();Rooms.render();Game.refreshHUD();
     if(result&&feedback[result])RoomFeedback.show(feedback[result]);
   }
+  function setAttr(el,key,value){
+    if(el&&el.getAttribute(key)!==value)el.setAttribute(key,value);
+  }
   function actorPose(r,s,e,snap){
-    const part=view?.querySelector("[data-lintel-actor]");
+    if(!parts)return;
+    const {actor,body,grille,audible,motion}=parts;
     const sees=s.watch&&(r==="bay"||r==="hall")&&!s.inspect&&(e.room==="bay"||e.room==="hall");
-    part?.setAttribute("visibility",sees?"visible":"hidden");
-    if(part&&sees){
+    setAttr(actor,"visibility",sees?"visible":"hidden");
+    if(actor&&sees){
       const d=Math.max(.18,e.position.x-M.pos[r].x), y=565-d*57;
-      const lean=prior?.x===e.position.x?0:Math.sin(e.position.x*14)*3;
-      const scale=.95/(1+d*.52);
-      const t="translate("+Math.round(727+e.position.z*56)+" "+Math.round(y)+") scale("+scale.toFixed(3)+")";
-      part.setAttribute("transform",t);
-      part.dataset.frozen=String(!!snap?.frozen);
-      const body=part.querySelector("[data-lintel-limbs]");
-      const still=Settings.get("reducedMotion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      body.setAttribute("transform","skewX("+((still||snap?.frozen)?0:lean.toFixed(1))+")");
+      const moved=prior?.x!==e.position.x||prior?.z!==e.position.z;
+      const lean=moved?Math.sin(e.position.x*14)*3:0, scale=.95/(1+d*.52);
+      setAttr(actor,"transform","translate("+Math.round(727+e.position.z*56)+" "+Math.round(y)+") scale("+scale.toFixed(3)+")");
+      setAttr(actor,"data-frozen",String(!!snap?.frozen));
+      const still=Settings.get("reducedMotion")||motion.matches;
+      setAttr(body,"transform","skewX("+((still||snap?.frozen)?0:lean.toFixed(1))+")");
     }
-    const iris=view.querySelector("[data-lintel-grille]");
-    if(iris)iris.dataset.position=e.room==="bypass"?"aside":"shut";
-    const audible=view.parentElement.querySelector("[data-lintel-status]");
-    if(audible){
-      // Report the same actionable cue on mute and to screen readers; no narration loop.
-      const status=e.room==="bypass"?"The far grille moves. The aisle is clear.":"";
-      if(audible.textContent!==status)audible.textContent=status;
-    }
-    prior={...e.position};
+    setAttr(grille,"data-position",e.room==="bypass"?"aside":"shut");
+    // The visible grille and the live region report the same event on mute.
+    const status=e.room==="bypass"?"The far grille moves. The aisle is clear.":"";
+    if(audible&&audible.textContent!==status)audible.textContent=status;
+    prior=e.position;
   }
   function tick(now){
     frame=0;
@@ -122,18 +120,22 @@ const LintelRoom=(()=>{
     }
     frame=requestAnimationFrame(tick);
   }
-  function mount(holder,r){
+  function suspend(){
     if(frame)cancelAnimationFrame(frame);
-    frame=0;last=0;view=null;
+    frame=0;last=0;view=null;parts=null;
+  }
+  function mount(holder,r){
+    suspend();
     if(!owns(r)||!enabled())return;
     view=holder.querySelector("[data-lintel]");
-    for(const parent of [view?.parentElement])if(parent){
-      const status=document.createElement("span");
-      status.className="office-gallery-state";
-      status.dataset.lintelStatus="";
-      status.setAttribute("aria-live","polite");
-      parent.appendChild(status);
-    }
+    if(!view)return;
+    const audible=document.createElement("span");
+    audible.className="office-gallery-state";
+    audible.dataset.lintelStatus="";
+    audible.setAttribute("aria-live","polite");
+    holder.appendChild(audible);
+    parts={actor:view.querySelector("[data-lintel-actor]"),body:view.querySelector("[data-lintel-limbs]"),
+      grille:view.querySelector("[data-lintel-grille]"),audible,motion:window.matchMedia("(prefers-reduced-motion: reduce)")};
     sync(byId[r]);
     actorPose(byId[r],live,keeper,live.inspect?null:M.sense(live,keeper,0));
     if(returnNotice&&r===ids.threshold){
@@ -156,5 +158,5 @@ const LintelRoom=(()=>{
     sync(r);
     return A.scene(r,live,edition(),hs);
   }
-  return {enabled,owns,listed,linked,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,mount,scene};
+  return {enabled,owns,listed,linked,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,mount,suspend,scene};
 })();

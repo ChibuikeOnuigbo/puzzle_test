@@ -4244,6 +4244,7 @@ const Rooms = (() => {
   let moving = false;
   function suspend() {
     BorrowedWall.leave();
+    LintelRoom.suspend();
     cancelFade();
     moving = false;
     if (document.getElementById("stage").classList.contains("room-zoomed")) setRoomZoom(false);

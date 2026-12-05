@@ -3,6 +3,12 @@ const {chromium}=require("playwright-core"),a=require("node:assert/strict"),path
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 async function run(browser,width,edition,mode="full"){
   const mobile=width<=600,c=await browser.newContext({viewport:{width,height:780},isMobile:mobile,hasTouch:mobile,reducedMotion:mobile?"reduce":"no-preference"});
+  if(mobile)await c.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...options){
+      return /webgl/i.test(type)?null:original.apply(this,[type,...options]);
+    };
+  });
   const p=await c.newPage(),errors=[];
   p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
   const act=l=>mobile?l.tap():l.press("Enter");
@@ -42,6 +48,18 @@ async function run(browser,width,edition,mode="full"){
     const frozen=p.locator('[data-lintel-actor][data-frozen="true"]');
     const moved=p.locator('[data-lintel-actor][data-frozen="false"]');
     await frozen.waitFor();await shot("lintel-attendant");
+    const unchanged=await p.evaluate(async()=>{
+      const actor=document.querySelector("[data-lintel-actor]");
+      const grille=document.querySelector("[data-lintel-grille]");
+      let writes=0;
+      const observer=new MutationObserver(records=>{writes+=records.length;});
+      observer.observe(actor,{attributes:true,subtree:true});
+      observer.observe(grille,{attributes:true});
+      await new Promise(resolve=>setTimeout(resolve,280));
+      observer.disconnect();
+      return {frozen:actor.dataset.frozen==="true",writes};
+    });
+    a.deepEqual(unchanged,{frozen:true,writes:0});
     a.equal(await spot("hall").count(),0);
     await p.evaluate(()=>Rooms.goto("lintelhall"));
     await wait("lintelbay");
@@ -56,6 +74,12 @@ async function run(browser,width,edition,mode="full"){
     await go("bay","lintelbay");await hit("inspect");await hit("fit");
     a.equal(await p.locator("[data-beam-notch]").count(),1);
     await hit("inspect");await go("recess","lintelrecess");await hit("hide");await hit("lure");
+    await act(p.locator("#btn-menu"));
+    const pause=p.getByRole("dialog",{name:"PAUSED"});
+    await pause.waitFor();
+    await p.waitForTimeout(1450);
+    a.equal(await scene.locator('[data-lintel-grille][data-position="aside"]').count(),0,"pausing cannot complete the diversion");
+    await act(pause.getByRole("button",{name:"Resume"}));
     await scene.locator('[data-lintel-grille][data-position="aside"]').waitFor({timeout:4000}).catch(async error=>{
       console.error("Grille did not move",await state(),await p.locator("[data-lintel-status]").textContent(),errors,await p.evaluate(()=>({hidden:document.hidden,popups:Popups.count(),transition:Rooms.transitioning()})));
       throw error;

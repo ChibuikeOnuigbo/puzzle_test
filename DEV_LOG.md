@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **5:58.467 active** (5:58.602 wall), at [ca904f4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/ca904f4bb9dfdeee6714cd0838b621fd88bd7b3f). Known solutions, 21/21 cases, all three new route records and both closing receipts, zero captured browser errors. Blind Landing bucket 6.269 seconds. [Raw receipt](docs/benchmarks/guided-ca904f4.json). Different editions and machine pacing prevent treating timing differences as added human play. |
+| Exact guided main-route benchmark | **6:08.421 active** (6:08.560 wall), at [1ac7297](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/1ac729727c3700bec64b02fbcaa40a36db9873b4). Known solutions, 21/21 cases, Lintel and earlier story proofs, both closing receipts, no captured browser errors. Lintel bucket 11.159 seconds. [Raw receipt](docs/benchmarks/guided-1ac7297.json). This is not first-time length or a speedrun. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -195,3 +195,17 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   Then add original story progression beyond the far face; choose a route
   that rewards predicting house state, not another two-stop device. Expand
   actual failure-route coverage separately from the REMEMBER guide.
+
+## Lintel render follow-up
+
+- An observed Attendant and an unchanged grille performed 320 redundant
+  DOM attribute writes during a 1.2-second quiet observation on one
+  desktop Chromium check. Cache the view nodes and avoid writing unchanged
+  values; the same observer now records zero writes. This does not claim
+  an FPS increase. Movement, silhouette, muted diversion and inspection
+  are still verified when state actually changes. Suspend the renderer
+  on leaving, not just when replacing the room.
+- Archive the exact prior gameplay tree's guide receipt above. No puzzle
+  rules, graph edges, save fields, or player clues changed. Delay an AI
+  diversion by pausing to prove that re-rendering and closed panels do
+  not silently advance it. Deny WebGL explicitly in the 320/360px tests.
