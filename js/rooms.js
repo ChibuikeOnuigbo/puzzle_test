@@ -3621,6 +3621,7 @@ const Rooms = (() => {
       <polygon points="430,596 900,596 950,668 380,668" fill="#0d1418" opacity="0.5"/>
       <polygon points="520,600 820,600 850,640 490,640" fill="#2a3a44" opacity="0.18"/>
       <polygon points="60,600 260,600 280,636 40,636" fill="#2a3a44" opacity="0.12"/>
+      ${BathroomDreadArt.behind(cabinetMirrorQuality)}
       <!-- the high window: a moonlit sea, horizon dead flat, moon path on it -->
       <g id="v_bwin">
         <rect x="852" y="102" width="256" height="176" rx="4" fill="#3d4348"/>
