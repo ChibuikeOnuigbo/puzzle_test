@@ -85,11 +85,41 @@ async function run(browser,code,width,mode){
     a.deepEqual(errors,[]);console.log("PASS",code,width,"both jams, unarmed lever, actual gate, return, proof, reload");
   }finally{await c.close();}
 }
+async function verifyMotion(browser,reducedMotion){
+  const c=await browser.newContext({viewport:{width:1280,height:800},reducedMotion});
+  const p=await c.newPage(), errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  try{
+    await p.goto(url);await p.locator("#btn-full-survey").click();
+    await p.evaluate(()=>{
+      for(const [k,v] of Object.entries({reducedMotion:false,master:0,fog:false,tiredness:false}))Settings.set(k,v);
+      State.setFlag("entered");State.setFlag("office-gallery",{filed:true});
+      const d=StoneHoist.layout(State.get().counts.code);
+      // The fresh route and solution are exercised above; this isolates motion preference.
+      State.setFlag("stone-hoist",{...StoneHoist.fresh(),parts:3,assembled:true,datumSeen:true,lipSeen:true,
+        slot:d.options.findIndex(x=>x.foot===d.datum&&x.lip>=d.shoulder)});
+      State.setRoom("stonehoist");Dialogue.clear();Rooms.render();Game.refreshHUD();
+      const animate=Element.prototype.animate;
+      window.porterMotion=[];
+      Element.prototype.animate=function(k,options){
+        if(this.hasAttribute("data-hoist-porter"))window.porterMotion.push(options.duration);
+        return animate.call(this,k,options);
+      };
+    });
+    await p.locator('#scene-holder [data-hs="hoist-transfer"]').click();
+    await p.locator('[data-hoist-shifted="true"]').waitFor();
+    a.deepEqual(await p.evaluate(()=>window.porterMotion),reducedMotion==="reduce"?[]:[620]);
+    await p.waitForFunction(()=>!document.querySelector("[data-hoist-porter]").getAnimations().length);
+    a.equal(await p.locator("[data-hoist-porter]").getAttribute("transform"),"translate(950 58)");
+    a.deepEqual(errors,[]);console.log("PASS porter motion",reducedMotion);
+  }finally{await c.close();}
+}
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
   try{
     for(const [code,width] of [[7715,1280],[7732,320],[7741,360]])await run(b,code,width,"full");
     for(const mode of ["standard","early","legacy"])await run(b,7715,1280,mode);
     console.log("PASS Standard, pre-gallery, and legacy save");
+    for(const preference of ["no-preference","reduce"])await verifyMotion(b,preference);
   }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -7,7 +7,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright-core");
 const { recorderFlow, knock, runReel } = require("./recorder-flow");
 
-const url = "http://localhost:3000";
+const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
 const out = "artifacts/puzzle-ui";
 const active = ".popup-overlay:not(.closing):not([inert])";
 const roomSpot = id => `#scene-holder .hotspot[data-hs="${id}"]`;

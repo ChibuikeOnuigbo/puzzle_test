@@ -1,45 +1,56 @@
 "use strict";
 
-// Inspect real QA receipts. A solver's active time is never a first-play
-// estimate, and a run covering one ending is never a full-game certificate.
 const fs=require("node:fs");
 const crypto=require("node:crypto");
 const gateMs=210*60*1000;
 const guidedMode="guided browser regression, solutions known";
-function summarize(receipts){
-  let consecutive=0, tree="";
-  const seen=new Set();
-  const runs=receipts.map(({file,data,digest})=>{
-    const d=data||{}, active=d.activeMs, elapsed=d.elapsedMs;
+const parseTime=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s)?Date.parse(s):NaN;
+const validId=id=>typeof id==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id);
+const stable=v=>Array.isArray(v)?v.map(stable):
+  v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+const identity=d=>crypto.createHash("sha256").update(JSON.stringify(stable(d))).digest("hex");
+function summarize(receipts,expectedTree=null){
+  let consecutive=0,tree="",lastEnd=-Infinity;
+  const seen=new Set(),ids=new Set();
+  const runs=receipts.map(({file,data})=>{
+    const d=data||{},active=d.activeMs,elapsed=d.elapsedMs;
+    const payload=identity(d), duplicate=seen.has(payload)||(validId(d.runId)&&ids.has(d.runId));
+    seen.add(payload);
+    if(validId(d.runId))ids.add(d.runId);
     const structurallyValid=d.mode===guidedMode&&/^[a-f0-9]{40}$/.test(d.tree||"")&&
-      Number.isInteger(active)&&active>0&&Number.isInteger(elapsed)&&elapsed>=active&&
-      Array.isArray(d.excluded)&&d.ending==="remember"&&Number.isInteger(d.checks?.surveyCasesTotal);
+      Number.isSafeInteger(active)&&active>0&&Number.isSafeInteger(elapsed)&&elapsed>=active&&
+      Array.isArray(d.excluded)&&d.ending==="remember"&&Number.isSafeInteger(d.checks?.surveyCasesTotal);
     const allChecks=structurallyValid&&d.checks.surveyCasesTotal>0&&d.checks.surveyCasesFiled===d.checks.surveyCasesTotal&&
       Array.isArray(d.checks.browserErrors)&&!d.checks.browserErrors.length&&
-      typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.length>0&&typeof d.returnReceipt==="string"&&d.returnReceipt.length>0;
-    const duplicate=seen.has(digest);
-    seen.add(digest);
+      typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.trim().length>0&&typeof d.returnReceipt==="string"&&d.returnReceipt.trim().length>0;
+    const start=parseTime(d.startedAt),end=parseTime(d.completedAt);
+    const hasProvenance=d.schemaVersion===2&&validId(d.runId)&&Number.isFinite(start)&&Number.isFinite(end)&&
+      end>=start&&end-start+250>=elapsed&&end-start<=elapsed+5000;
     const guidedPass=allChecks&&!duplicate;
-    const durationPass=guidedPass&&active>=gateMs;
-    if(d.tree!==tree){tree=d.tree;consecutive=0;}
+    if(d.tree!==tree){tree=d.tree;consecutive=0;lastEnd=-Infinity;}
+    const followsLastRun=hasProvenance&&start>=lastEnd;
+    const durationPass=guidedPass&&hasProvenance&&followsLastRun&&active>=gateMs;
+    if(guidedPass&&hasProvenance)lastEnd=Math.max(lastEnd,end);
     consecutive=durationPass?consecutive+1:0;
     return {file,tree:d.tree,activeMinutes:structurallyValid?Number((active/60000).toFixed(3)):null,
-      mode:d.mode,excluded:d.excluded,guidedPass,durationPass,duplicate};
+      mode:d.mode,excluded:d.excluded,guidedPass,durationPass,duplicate,hasProvenance,followsLastRun};
   });
-  return {guidedGateMinutes:gateMs/60000,runs,consecutiveDurationPassesOnLatestTree:consecutive,
-    threeGuidedPasses:consecutive>=3,firstPlayVerified:false,allModesCovered:false,
-    note:"Only the current public REMEMBER route receipt is evaluated. Optional branches, other endings, and real first-time experience require independent evidence."};
+  const meetsExpectedTree=expectedTree===null||tree===expectedTree;
+  return {guidedGateMinutes:gateMs/60000,runs,latestReceiptTree:tree,expectedTree,meetsExpectedTree,
+    consecutiveDurationPassesOnLatestTree:consecutive,
+    threeGuidedPasses:consecutive>=3&&meetsExpectedTree,firstPlayVerified:false,allModesCovered:false,
+    note:"Only ordered, distinct guided runs of the public REMEMBER route with recorded run provenance can qualify; old receipts remain smoke evidence. Optional branches, other endings, and first-time experience need independent evidence."};
 }
 if(require.main===module){
   try {
-    const paths=process.argv.slice(2);
-    if(!paths.length)throw Error("Usage: npm run qa:playtime -- FIRST.json [SECOND.json THIRD.json]");
-    const result=summarize(paths.map(file=>{
-      const raw=fs.readFileSync(file);
-      return {file,data:JSON.parse(raw),digest:crypto.createHash("sha256").update(raw).digest("hex")};
-    }));
+    const args=process.argv.slice(2),strict=args.includes("--require-duration");
+    const paths=args.filter(x=>x!=="--require-duration");
+    if(!paths.length)throw Error("Usage: npm run qa:playtime -- [--require-duration] FIRST.json [SECOND.json THIRD.json]");
+    const expected=strict?require("node:child_process").execFileSync("git",["rev-parse","HEAD^{tree}"],
+      {cwd:require("node:path").join(__dirname,"../.."),encoding:"utf8"}).trim():null;
+    const result=summarize(paths.map(file=>({file,data:JSON.parse(fs.readFileSync(file,"utf8"))})),expected);
     console.log(JSON.stringify(result,null,2));
-    if(result.runs.some(r=>!r.guidedPass))process.exitCode=1;
+    if(result.runs.some(r=>!r.guidedPass)||(strict&&!result.threeGuidedPasses))process.exitCode=1;
   } catch(e){console.error(e.message);process.exitCode=1;}
 }
 module.exports={summarize,gateMs,guidedMode};

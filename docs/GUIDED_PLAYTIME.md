@@ -4,7 +4,7 @@ The current goal is **210–240+ minutes of active, first-time play**, not a scr
 
 ## Guided regression
 
-These times are benchmarks, not estimates of how long a new person would take. For the current run, a fresh Chromium context starts a Full Survey at the porch and checks the public REMEMBER ending. It includes the mandatory Collector and Transfer Landing. It excludes the optional Ash Annex, Street Index and sealed-custody alternate. High graphics are enabled; fog and tiredness are off. The QA flag keeps the walkthrough’s projection layout repeatable. Menu setup, screenshots and video holds are outside the timing. The guided route still includes some deliberate failed inputs, animation pacing and an explicit QA check of the optional mirror repair, so this is not an optimized speedrun.
+These times are benchmarks, not estimates of how long a new person would take. For the current run, a fresh Chromium context starts a Full Survey at the porch and checks the public REMEMBER ending. It includes the mandatory Collector and Transfer Landing. It excludes the optional Ash Annex, Street Index, Beyond the Last Lamp and sealed-custody alternate. High graphics are enabled; fog and tiredness are off. The QA flag keeps the walkthrough’s projection layout repeatable. Menu setup, screenshots and video holds are outside the timing. The guided route still includes some deliberate failed inputs, animation pacing and an explicit QA check of the optional mirror repair, so this is not an optimized speedrun.
 
 Use `npm run benchmark:guided` (with the checkout served and `HOUSE17_CHROMIUM` set). A completed run writes actual wall time, the game's active clock, chapter buckets, commit, both ending receipts and browser errors. It writes no completion receipt after a failed walkthrough. The clocks distinguish pause from active browsing; assigned chapter buckets are not separately timed chapters or evidence of balance.
 
@@ -17,11 +17,23 @@ Use `npm run benchmark:guided` (with the checkout served and `HOUSE17_CHROMIUM` 
 
 The later [Cork Walk receipt](benchmarks/guided-7e64210.json) at published
 `7e64210` (tree `bb826b77b0880fbd8e9edb14f2787c930638847e`) measured
-**337.207 seconds active** / 337.376 seconds elapsed for edition 4344. It is
-the latest committed gameplay receipt here; both closing receipts, all
-21 cases and no browser errors were required. Use `npm run qa:playtime -- RECEIPT.json`
-to classify this evidence. No current receipt qualifies for the 210-minute
-guided threshold, and a future three-run guided streak would still not
-measure a new person's playtime. Current audit status belongs in [DEV_LOG](../DEV_LOG.md).
+**337.207 seconds active** / 337.376 seconds elapsed for edition 4344.
+The later [QA baseline](benchmarks/guided-b8d0faf.json) and
+[development-toolchain retest](benchmarks/guided-4687c60.json) measured
+338.042 and 338.709 seconds active, respectively. Both closing receipts,
+all 21 cases and no browser errors were required. The [Stone Hoist receipt](benchmarks/guided-6693bbf.json) measured 355.670 seconds active and traversed the new physical crossing.
+
+Use `npm run qa:playtime -- RECEIPT.json` to read the evidence. These V1
+receipts remain valid smoke tests, not qualifying reports. New runs
+include a unique run identifier and UTC start/end. Run
+`npm run qa:playtime -- --require-duration FIRST.json SECOND.json THIRD.json`
+in chronological order from the release checkout if using it as a gate. The
+strict check requires receipts from the current tree. A short run,
+failed run, duplicate, overlap, or a changed release tree cannot form
+part of the same qualifying streak. No current receipt qualifies for
+the 210-minute guided threshold. Even a qualifying guided streak would
+not measure a new person's playtime. The timestamps are local diagnostic
+records, not cryptographic attestation. Current audit status belongs
+in [DEV_LOG](../DEV_LOG.md).
 
 Do not use the difference between the two QA runs to infer extra human playtime. The next duration work is more playable exploration and an uncoached timing sample, not lengthening scripted waits.

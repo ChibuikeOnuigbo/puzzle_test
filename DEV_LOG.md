@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **5:38.709 active** (5:38.852 wall), at [4687c60](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/4687c60423b2f4888c5d3f7b7cdec0e14374075f). Known solutions, 21/21 cases, both closing receipts and zero captured browser errors. [Raw receipt](docs/benchmarks/guided-4687c60.json). The next tree needs its own receipt. |
+| Exact guided main-route benchmark | **5:55.670 active** (5:55.859 wall), at [6693bbf](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/6693bbf90239f1951d29cb8bfa19d759df5fe68c). Known solutions, 21/21 cases, both closing receipts and zero captured browser errors. Stone Hoist bucket 5.639 seconds. [Raw receipt](docs/benchmarks/guided-6693bbf.json). |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -97,6 +97,22 @@ increase the number.
 - The porter is an original generated sprite, resized to a 193×292
   transparent WebP. Stone and brass room geometry are code-authored;
   no game art or videos from the private reference folder are shipped.
+
+## Follow-up: timing and isolated branch checks
+
+- New guided receipts record a run ID and UTC bounds. The strict gate
+  requires the current release tree and rejects duplicates, overlapping
+  or out-of-order records and incomplete runs. Archived receipts remain
+  valid smoke evidence. The new fields do not certify first-time play.
+- Reproduced a Street Index test failure on the earlier published tree:
+  it reached the basement but waited for Witness Desk while its fixture
+  left unrelated Full Survey report gates unresolved. Isolated those
+  already-tested gates. The corrected browser test passes eight distinct
+  solutions, stale-save recovery, native touch, and the Witness Desk
+  handoff. No gameplay gate was removed.
+- The puzzle UI harness now honors the shared QA URL setting instead of
+  silently connecting to port 3000. The prior hard-coded behavior was a
+  test setup failure, not a production crash.
 
 ## Next loop
 

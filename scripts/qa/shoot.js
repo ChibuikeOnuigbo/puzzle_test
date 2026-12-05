@@ -5,6 +5,7 @@
 const { chromium } = require("playwright-core");
 const fs = require("fs");
 const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
 const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
 const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BENCHMARK === "1";
@@ -100,6 +101,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 
   // new game
   if (benchmark) await page.locator("#btn-full-survey").waitFor({ state: "visible" });
+  const runStartedAt=benchmark?new Date().toISOString():null;
+  const runId=benchmark?randomUUID():null;
   started = performance.now();
   await page.click(recording ? "#btn-full-survey" : "#btn-new");
   await page.waitForTimeout(900);
@@ -460,6 +463,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
+        schemaVersion: 2, runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
         mode: "guided browser regression, solutions known",
         purpose: "Reproducible comparison, not first-play duration or a speedrun",
         commit,
