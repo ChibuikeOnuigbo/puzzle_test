@@ -1406,6 +1406,8 @@ const Rooms = (() => {
           <polygon points="580,296 660,268 740,296" fill="#171310"/>
           <polygon points="580,296 660,268 740,296" fill="none" stroke="#0e0c0a" stroke-width="2"/>
         </g>
+        ${WindowFinish.pane("gallery",560,150,200,150)}
+        ${WindowFinish.frame("gallery",560,150,200,150,{rim:8})}
         <line x1="660" y1="145" x2="660" y2="305" stroke="#2c241c" stroke-width="6"/>
         <line x1="555" y1="225" x2="765" y2="225" stroke="#2c241c" stroke-width="6"/>
       </g>
@@ -2578,10 +2580,13 @@ const Rooms = (() => {
             <path d="M526 283h91m71-5h68M539 273v18m55-20v19m110-21v18m40-19v18" fill="none" stroke="#3b4441" stroke-width="2"/>
           </g>
         </g>
+        ${WindowFinish.pane("kitchen-fixed",644,126,110,168)}
+        ${WindowFinish.frame("kitchen",525,125,230,170,{rim:8,glazing:true})}
         <line x1="640" y1="120" x2="640" y2="300" stroke="#2c241c" stroke-width="7"/>
         <line x1="640" y1="210" x2="760" y2="210" stroke="#2c241c" stroke-width="7"/>
         ${RoomArt.hinge(525, 125, sashOpen, sashMoving, [-.54, .105], `
           <path d="M0 0h114v170H0Z" fill="#91a9ad" fill-opacity=".08" stroke="#352d24" stroke-width="6"/>
+          ${WindowFinish.pane("kitchen-leaf",4,4,106,162)}
           <path d="M0 85h114" stroke="#30281e" stroke-width="5"/>
           <path d="M107 99v11" data-door-mounted="handle" stroke="#998261" stroke-width="3" stroke-linecap="round"/>
         `)}
@@ -3215,6 +3220,9 @@ const Rooms = (() => {
         <line x1="960" y1="240" x2="1180" y2="240" stroke="#2c241c" stroke-width="7"/>
         ${moonView(1140, 150, 10, { soft: false, glowOp: 0.3, skyTop: "#141b26", skyBot: "#1d2733" })}
         <path d="M965,360 q30,-30 60,0 q30,-24 60,0 q40,-30 90,0 Z" fill="#232d3a" opacity="0.85"/>
+        ${WindowFinish.pane("study",965,115,210,250)}
+        ${WindowFinish.frame("study",965,115,210,250,{rim:8})}
+        <path d="M1070 115v250M965 240h210" stroke="#30261f" fill="none" stroke-width="4" opacity=".93"/>
       </g>
     </g>
     <g id="layer-mid">
@@ -3658,6 +3666,8 @@ const Rooms = (() => {
         <!-- a far headland, low and wrong, on an inland horizon -->
         <path d="M862,196 q40,-10 74,-2 q30,6 52,2 l0,6 l-126,0 Z" fill="#0a1218" opacity="0.9"/>
         ${windowBirds("bwin", { x: 862, y: 112, w: 236, h: 156 }, { scale: 0.9, band: [0.08, 0.55], flock: true, color: "#0a1016" })}
+        ${WindowFinish.pane("bath",862,112,236,156,{damp:true})}
+        ${WindowFinish.frame("bath",862,112,236,156,{cold:true,rim:9,glazing:true})}
         <line x1="980" y1="112" x2="980" y2="268" stroke="#3d4348" stroke-width="7"/>
         <line x1="862" y1="190" x2="1098" y2="190" stroke="#3d4348" stroke-width="7"/>
         <rect x="846" y="276" width="268" height="10" rx="3" fill="#4a5157"/>
@@ -3812,12 +3822,15 @@ const Rooms = (() => {
         ${outsideRain(id, glass)}
         <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#13151d" opacity=".13"/>
       </g>
+      ${WindowFinish.pane(id+"-fixed",mid+5,y+8,w/2-12,h-16,{damp:true})}
+      ${WindowFinish.frame(id,glass.x,glass.y,glass.w,glass.h,{rim:8,glazing:true})}
       <path d="M${mid} ${y + 5}V${y + h - 5}M${mid} ${half}H${x + w - 5}" fill="none" stroke="#342a26" stroke-width="7"/>
       <path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="none" stroke="#3d3129" stroke-width="10"/>
       <path d="M${x} ${y + h}h${w}l13 5v8h-${w + 27}v-8Z" fill="#59493a" stroke="#271e1b" stroke-width="2.5"/>
       <g clip-path="url(#${id}wet)">${glassDrops(id, wet)}</g>
       ${RoomArt.hinge(sash, y + 6, open, leafMoves, [-.62, .095], `
         <path d="M0 0h${mid - sash}v${h - 12}H0Z" fill="#879c9b" fill-opacity=".11" stroke="#42342b" stroke-width="6"/>
+        ${WindowFinish.pane(id+"-leaf",4,4,mid-sash-8,h-20,{damp:true})}
         <path d="M0 ${h / 2 - 6}h${mid - sash}" stroke="#3c2f27" stroke-width="5"/>
         <path d="M${mid - sash - 8} ${h * .56}v12" data-door-mounted="handle" stroke="#a88d67" stroke-width="3" stroke-linecap="round"/>
         ${crack ? `<path d="M19 ${h - 27}l23-16 12 8 20-23m-32 15-9-18 6-10m15 36 3 14" data-door-mounted="crack" fill="none" stroke="#b9cfdb" stroke-width="1.6" opacity=".62"/>` : ""}
