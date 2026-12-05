@@ -843,3 +843,10 @@ still no uncoached first-time receipts.
   Continue. First-play duration is not established by this addition.
 - Next: vet visual contrast on a small phone and compare its new
   guide checkpoint with the isolated scope, not with human duration.
+
+## Margin of Error: make the reach legible
+
+- The clerk now appears on three distinct spots on the floor after
+  committed wrong pulls. Its feet and shadow agree in each pose and
+  the physical felt-recess recovery clears it. Native browser fixtures
+  assert all three spots, the held pose after Continue, and its removal.

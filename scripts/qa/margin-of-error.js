@@ -36,16 +36,20 @@ async function route(b,width,code){
   const quench=Object.values(marks).find(x=>x!==hold.mark&&x!==relay.mark);
   for(const [op,m] of Object.entries({hold:hold.mark,relay:relay.mark,quench}))await bench.getByLabel(named[op]).selectOption(m);
   if(!relay.right)await press(actions("turn")); // deliberately wrong side
-  for(let i=0;i<3;i++)await press(actions("test"));
+  for(let i=1;i<=3;i++){await press(actions("test"));a.equal(await tab.locator("[data-margin-watcher]").getAttribute("data-margin-watcher"),String(i));}
   a.match(await bench.getByRole("status").innerText(),/caught/);
   await tab.reload();await press(button("Continue"));await room("mobench");
   await act("mo-work");a.equal(await bench.getByLabel(named.hold).inputValue(),hold.mark);await close();
+  a.equal(await tab.locator("[data-margin-watcher]").getAttribute("data-margin-watcher"),"3");
+  await tab.evaluate(()=>document.activeElement.blur());
+  await tab.screenshot({path:art+"/watcher-"+width+".png"});
   await move("mo-go-recess","morecess");await act("mo-reset");await move("mo-go-bench","mobench");
   await act("mo-work");await press(actions("turn"));await press(actions("test"));
   await bench.waitFor({state:"hidden"});
   await tab.screenshot({path:art+"/open-"+width+".png"});
   await move("mo-go-proof","moproof");await act("mo-file");
   a.ok(await tab.evaluate(()=>MarginRoom.done()));
+  a.equal(await tab.locator("[data-margin-watcher]").count(),0);
   await move("mo-go-bench","mobench");await move("mo-go-vestibule","movest");await move("mo-go-home","dispatchcage");
   await move("cage-hall","hallway");
   a.ok(await tab.evaluate(()=>State.get().chapterMs["The Margin of Error"]>0));

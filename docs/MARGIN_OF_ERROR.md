@@ -25,3 +25,10 @@ before committing a meaning; no copied game solution or symbol art.
 Use `node --test tests/margin_of_error.test.js` for a 1,000-edition
 engine check and `node scripts/qa/margin-of-error.js` for the
 desktop/portrait fixture. These are not human playtime measurements.
+
+The figure is a House 17 drawing, not extracted footage. Its three
+positions use a progressively nearer point on the perspective floor;
+each ground shadow travels with the same anchored pose, and the recess
+removes it from the aisle. [Rundisc’s Chants of Sennaar](https://www.rundisc.io/chants-of-sennaar/)
+is a reference for reading the meaning of marks in context, not for
+the shapes or the scene here.

@@ -98,8 +98,8 @@ const MarginRoom=(()=>{
     const result=M.attempt(s,State.get().counts.code);
     if(result==="opened"){save(s);Popups.close(handle);update();AudioM.creakDoor();return;}
     if(result==="unready")return say("Read both original drawers and set all three routes.");
-    if(result==="slipped"){save(s);AudioM.error();say("A footstep. The treadle slipped ("+s.mistakes+"/3).");}
-    if(result==="jammed"){save(s);AudioM.error();say("The treadle is caught. Pull its pin behind the felt curtain.");}
+    if(result==="slipped"){save(s);update();AudioM.error();say("A footstep. The treadle slipped ("+s.mistakes+"/3).");}
+    if(result==="jammed"){save(s);update();AudioM.error();say("The treadle is caught. Pull its pin behind the felt curtain.");}
    }
   });
   refresh();const handle=panel("The routing table",b);
@@ -121,7 +121,18 @@ const MarginRoom=(()=>{
    recess:'<path d="M324 124q248-44 530 6v365l-62-15-53 24-66-16-64 18-70-19-79 19-63-25-67 15z" fill="#302932" stroke="#5d4b49" stroke-width="6"/><path d="M362 138v339m86-349v347m96-357v355m99-353v359m102-348v344m69-337v347" opacity=".68" stroke="#695354" stroke-width="6"/>',
    proof:'<path d="M920 181h241v367H920Z" fill="#483937" stroke="#8d7159" stroke-width="6"/><path d="M940 210h199v308H940Z" fill="#30282d"/><path d="M960 248h155v37H960zm0 63h155v36H960zm0 63h155v36H960zm0 63h155v36H960z" fill="#665042"/><path d="M1025 266h22m-22 66h22m-22 61h22m-22 65h22" stroke="#ba9672" stroke-width="6"/>',
   }[room]||"";
-  const shadow=s.mistakes>0&&room==="bench"?'<g fill="#21191f" opacity=".87"><path d="M778 118q37-26 61 10l13 61-18 19 11 112-20 82-18-78-15 57-26 0 18-141-11-33z"/><ellipse cx="805" cy="404" rx="69" ry="14"/></g>':"";
+  const threat=room==="bench"?Math.min(3,s.mistakes):0;
+  const near=[null,[780,486,.86],[839,523,1.13],[900,577,1.45]][threat];
+  const shadow=near?'<g data-margin-watcher="'+threat+'" transform="translate('+near[0]+' '+near[1]+') scale('+near[2]+')">'+
+   '<ellipse cx="-4" cy="-2" rx="67" ry="11" fill="#191319" opacity=".91"/>'+
+   '<path d="M-33-65-37-7-30-2-11-2-11-12-20-13-12-64m19 0 1 44 7 15h23v-7l-13-6 1-52Z" fill="#211a20" stroke="#3b2a30" stroke-width="3"/>'+
+   '<path d="M-29-140-50-132-59-86-52-49-47-58-45-87-31-113l-10 94 29-4 15-44 5 43 31 4-10-94 17 34 10 17 6-8-10-28-19-38-28-12Z" fill="#29212a" stroke="#4a3440" stroke-width="3"/>'+
+   '<path d="M-16-132q-17-12-18-30 3-25 23-26 28 2 24 24-1 21-10 33l-2 10-16-1Z" fill="#70605b"/>'+
+   '<path d="M-29-158q8-5 14-2m4 1q7-4 17-3M-20-141l19 1" stroke="#1b171e" stroke-width="4"/>'+
+   '<path d="M-23-146q12 9 25 1l-5 13-12 2Z" fill="#493139"/>'+
+   '<path d="M-12-112l-7 18 19 18 9-14-11-19m-17 41 5 16m40-59 11 17" fill="none" stroke="#6f594e" stroke-width="3"/>'+
+   '<path d="M-53-56l-8 15m10-12-4 17m7-17-1 14M54-66l6 16m-4-14 9 9" stroke="#79645d" stroke-width="2" stroke-linecap="round"/></g>':"";
+
   const rendered=doors.map(([r,x])=>passage(x,173,r==="proof"?122:151,348,"v-mo-"+r,r!=="proof"||s.opened)).join("");
   const clicks=doors.filter(([r])=>linked(State.get().room,r==="home"?HOME:ids[r])).map(([r,x])=>hs("mo-go-"+r,x,178,r==="proof"?120:150,343,labels[r],"v-mo-"+r)).join("");
   const caption={work:"Examine the routing table",file:"Read the sealed original",reset:"Pull the treadle pin","handoff":"Inspect the held paper and clamp",foil:"Inspect the diverted copy and foil"}[target];
