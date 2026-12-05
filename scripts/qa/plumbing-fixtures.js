@@ -65,21 +65,30 @@ async function capture(browser,mobile) {
       await page.mouse.move(1200,735);
       await page.screenshot({path:`${output}/bathroom-high-idle.png`});
     }
-    // Watch actual SVG animated values rather than counting motion tags only.
-    // Start the sample in the same browser task as the native hotspot click.
+    // Read actual SVG animVal on its own clock at fixed keyframe times.
+    // Wall timers and compositor scheduling can diverge under parallel QA.
     if(!mobile) await page.evaluate(()=>{
-      const widths=[], levers=[];
-      const sample=()=>{
-        const water=document.querySelector("[data-bowl-water]");
-        const lever=document.querySelector("#v_bflush");
-        widths.push(water?.rx.animVal.value);
-        levers.push(lever?.transform.animVal.getItem(0).angle);
-      };
       window.fixtureMotionSample=new Promise(resolve=>{
-        document.querySelector('[data-hs="bflush"]').addEventListener("click",()=>{
-          for(const wait of [110,340,1240,1710]) setTimeout(sample,wait);
-          setTimeout(()=>resolve({widths,levers}),1770);
-        },{once:true});
+        document.querySelector('[data-hs="bflush"]').addEventListener("click",()=>queueMicrotask(()=>{
+          const water=document.querySelector("[data-bowl-water]");
+          const lever=document.querySelector("#v_bflush");
+          const svg=water.ownerSVGElement;
+          const saved=svg.getCurrentTime();
+          const alreadyPaused=svg.animationsPaused();
+          const widths=[],levers=[];
+          try {
+            svg.pauseAnimations();
+            for(const phase of [.110,.340,1.24,1.71]) {
+              svg.setCurrentTime(phase);
+              widths.push(water.rx.animVal.value);
+              levers.push(lever.transform.animVal.getItem(0).angle);
+            }
+          } finally {
+            svg.setCurrentTime(saved);
+            if(!alreadyPaused)svg.unpauseAnimations();
+          }
+          resolve({widths,levers});
+        }),{once:true});
       });
     });
     await hit("bflush");
