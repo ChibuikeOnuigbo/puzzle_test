@@ -183,7 +183,6 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "dtable");
   if (recording) await routes.service(page, clickHotspot, shot);
   await clickHotspot(page, "dcake");
-  await clickHotspot(page, "marks");
   await clickHotspot(page, "portrait"); await clickHotspot(page, "portrait"); await page.waitForTimeout(300);
   await shot(page, "11e-dining-portrait");
   await clickHotspot(page, "sideboard"); await page.waitForTimeout(250);

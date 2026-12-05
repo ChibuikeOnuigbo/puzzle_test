@@ -1354,18 +1354,6 @@ const RoomActions = {
       Rooms.render();
       Dialogue.say("The wire slips. The frame strikes the floor nose first and the glass goes in two quick waves.");
     },
-    marks() {
-      const n = State.bumpClick("marks");
-      Dialogue.say(n === 1 ? [
-        "A survey scale on the doorframe. Four pencil readings in millimetres line up with the same floor datum.",
-        "The fifth reading cuts across the baseline. Someone tried to gouge it out.",
-      ] : Dialogue.pick("marks2", [
-        "The scratched mark has a date beside it. November. The year is gouged away.",
-        "Four readings have the same stamp. The gouged mark has no stamped date.",
-        "The gouge is deeper than the pencil ever was. Erasing takes more force than writing.",
-      ]));
-      State.addAware(1);
-    },
     sideboard() {
       if (!State.flag("sbOpen")) {
         State.setFlag("sbOpen");

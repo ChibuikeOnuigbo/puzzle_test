@@ -138,6 +138,11 @@ async function main() {
     await hit("kwin");
     await view("v_kwin", "closed");
     await travel("godining", "diningroom");
+    assert.equal(await page.locator("#scene-holder #v_marks, #scene-holder .hotspot[data-hs=marks]").count(),0,
+      "the removed dining survey strip has no art or invisible hotspot");
+    assert.equal(await page.locator("#nav-right:not([hidden])[data-hs=dback]").count(),1,
+      "removing the strip does not remove the kitchen return arrow");
+
     assert.equal(await page.locator('#v_fire ellipse[cy="250"], #v_fire ellipse[cy="252"], #v_fire circle').count(), 0);
     assert.ok(await page.locator("#v_dwin [data-window-birds]").count());
     assert.ok(await page.evaluate(() => {

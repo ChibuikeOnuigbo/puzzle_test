@@ -1182,13 +1182,6 @@ const Rooms = (() => {
       </g>
       ${FixtureLight.hang("dining-pendant",516,130,{wide:1.04,enamel:"#4e4938"})}
       ${Annex.entranceArt("diningroom")}
-      <!-- doorframe to the kitchen, height marks pencilled on it -->
-      <g id="v_marks">
-        <rect x="1196" y="150" width="20" height="400" fill="#3a2c1e"/>
-        ${[236, 288, 332, 368].map((y, i) => `<line x1="1198" y1="${y}" x2="1214" y2="${y}" stroke="#c9bb9b" stroke-width="2.4" opacity="0.7"/>`).join("")}
-        <line x1="1198" y1="452" x2="1214" y2="452" stroke="#c9bb9b" stroke-width="2.4" opacity="0.7"/>
-        <path d="M1196,444 L1216,460 M1216,444 L1196,460" stroke="#a5503c" stroke-width="3" opacity="0.8"/>
-      </g>
       <!-- the kitchen exit lives in the side arrow; no door drawn here -->
       ${archive ? `
       <!-- THE ARCHIVE: the house filed a room here -->
@@ -1318,7 +1311,6 @@ const Rooms = (() => {
       ${Survey.enabled() && !archive ? hs("servingslip", 1061, 369, 63, 38, "Read the serving slip on the sideboard", "v_servingslip") : ""}
       ${hs("dwin", 98, 65, 244, 250, "The window", "v_dwin")}
       ${fallen ? hs("portrait", 692, 509, 157, 44, "The broken picture on the floor", "v_portrait") : hs("portrait", 688, 104, 120, 150, flipped ? "The loose picture frame" : "A picture, hung facing the wall", "v_portrait")}
-      ${hs("marks", 1186, 220, 40, 250, "Pencil marks on the doorframe", "v_marks")}
       ${State.flag("sbOpen") && State.flag("pageEaten") && !State.hasItem("pen") && !State.flag("pageRewritten") ? hs("pen", 1016, 478, 74, 22, "A fountain pen", "v_pen") : ""}
       ${hs("sideboard", 990, 392, 200, 165, "The sideboard", "v_sideboard")}
       ${sbOpen && showLetter ? hs("letter", 1122, 458, 50, 38, officeLetter ? "Read Mara’s unsent report" : "An envelope", "v_report-letter") : ""}
