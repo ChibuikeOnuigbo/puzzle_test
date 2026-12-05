@@ -1210,7 +1210,9 @@ const Game = (() => {
     wireFatigueEase();
     setInterval(houseTick, 10000);
     setInterval(() => {
-      if (playing && !blackoutBusy && !Investigation.trapped() && !ReturnDelivery.active()) FurnitureWear.tick();
+      if (playing && !blackoutBusy && !Investigation.trapped() && !ReturnDelivery.active()) {
+        FurnitureWear.tick(); HouseReactions.tick();
+      }
     }, 1000);
 
     function startFromMenu(fullSurvey) {

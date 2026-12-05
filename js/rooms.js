@@ -3847,6 +3847,7 @@ const Rooms = (() => {
         ${Array.from({ length: 16 }, (_, i) => `<path d="M${145 + i * 65} 114v348" stroke="#b0a080" stroke-width="1" opacity=".10"/>`).join("")}
         ${floor}
         ${guestWindow("roomwindow", w.x, w.y, w.w, w.h, { reverse: !front, open, leafMoves: front && RoomArt.consume("front-sash") })}
+        ${front ? HouseReactions.warning("sash") : ""}
         <path d="M909 341h197l${open ? "153" : "83"} 223-270 54-${open ? "177" : "103"}-220Z" fill="url(#guestlight)"/>
         <path d="M952 548l57 65m2-72 63 58m-142-27 196-28" fill="none" stroke="#252529" stroke-width="4" opacity=".39"/>
       </g>
@@ -3862,6 +3863,7 @@ const Rooms = (() => {
         </g>`}
         ${front ? `<g>
           ${FurnitureArt.sideboard("bedside-front",809,449,127,105,{material:"walnut",drawer:propDrawer("bedside-drawer")})}
+          ${HouseReactions.warning("drawer")}
           ${FixtureLight.desk("bedside-front-lamp",872,428,true,"#675740")}
         </g>` : `<g>
           ${FurnitureArt.chest("west-linen-chest",349,484,151,63,{material:"oak",depth:14})}

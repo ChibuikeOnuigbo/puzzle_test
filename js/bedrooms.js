@@ -153,6 +153,7 @@ const Bedrooms = (() => {
   function toggleDrawer(id) {
     const open = !State.flag(id);
     State.setFlag(id, open);
+    if (id === "bedside-drawer") HouseReactions.toggle("drawer", open);
     RoomArt.trigger(id);
     open ? AudioM.open() : AudioM.close();
     Rooms.render();
@@ -172,6 +173,7 @@ const Bedrooms = (() => {
       roomwindow() {
         const open = !State.flag("frontSashOpen");
         State.setFlag("frontSashOpen", open);
+        HouseReactions.toggle("sash", open);
         RoomArt.trigger("front-sash");
         open ? AudioM.creakDoor() : AudioM.close();
         Rooms.render();
