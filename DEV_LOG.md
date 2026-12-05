@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Still Life Workshop](docs/benchmarks/guided-7ba69ba-still-life-workshop.json): 543.345 s active / 545.010 s wall, 216 checked responses. Known-answer run, not first-play duration. |
+| Exact guided main-route benchmark | [Physical CAM 03 strip](docs/benchmarks/guided-c1b8e17-physical-cam03-strip.json): 564.979 s active / 565.501 s wall, 216 checked responses. Known-answer run, not first-play duration. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -20,6 +20,36 @@ stage splits, tested endings, manual interventions and error scan.
 Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
+
+## 2026-12-05: Put clues on the room and the mechanism
+
+- Completed a [28-interaction source review](docs/VISIBLE_CLUE_AUDIT.md).
+  The Kitchen count-and-order approach is the benchmark. Keep direct
+  keyed doors, simple actions at the answer, diverse sound, visual,
+  narrative and retrieval clues, and rare dense machinery.
+- Brass Reader places its scars and arrow on the hardware immediately.
+  Actual sockets, stops, teeth and lever take input. Desktop, 320 px
+  portrait and short landscape, old keypads and first-use keys passed.
+- Transom Watch creeps for two seconds out of the lit gaze, then
+  accelerates without passing its old maximum. Clear observation
+  freezes movement and resets the pace. Real WebGL and fallback paths,
+  cover and reload passed.
+- Service Chime draws its card and wear in the room; the actual jamb
+  answers with sound and visible marks without a modal. A single tell
+  leaves two candidates. Both failures, zero Pardon, closing the leaf,
+  cover, keyboard, and phone in both orientations passed.
+- CAM 03 now starts with the real film strip on the monitor bench, not
+  an extra inspection command in the filed ledger. The optional case,
+  false positives, and saved review were tested by desktop and phone;
+  the pinned guide derived its report from the figure's image location.
+- Each exact browser record reaches public REMEMBER with 21 cases,
+  all three closing checks, both receipts and no browser errors.
+  154 Node and 20 Python tests passed in the final checkout;
+  the [partial campaign model](docs/benchmarks/visible-cue-cycle-scoped-campaign.json)
+  still omits later acts and does not measure first-time length.
+  Next: turn the Collector's return vent into a short retrieval from
+  real cover rather than a second numbered machine; audit the spare
+  direct paint-well interactions without removing the real cube clue.
 
 ## 2026-12-05: Still Life Workshop
 

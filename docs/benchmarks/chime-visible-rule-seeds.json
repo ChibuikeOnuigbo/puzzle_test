@@ -1,0 +1,8 @@
+{
+  "scope": "ChimeHall real rule module in visible-sill mode, not browser or playtime",
+  "tested": 1000,
+  "noPardon": 257,
+  "falseDoorRecoveries": 143,
+  "timeoutRecoveries": 96,
+  "retreatReloads": 1000
+}

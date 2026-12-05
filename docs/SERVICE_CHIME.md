@@ -69,3 +69,9 @@ Run `node --test tests/chime_hall.test.js` and
 `node scripts/qa/chime-hall.js` with the local browser configuration.
 
 Published evidence: [pinned browser replay](benchmarks/guided-b3f9b58-walkable-service-chime.json), [finite transfer audit](benchmarks/walkable-chime-reachability.json) and [room quality audit](benchmarks/walkable-chime-quality.json).
+
+The [visible-sill rule audit](benchmarks/chime-visible-rule-seeds.json)
+exercises the actual spatial rule module for 1,000 seeded visits,
+including timed failures, copy failures, and recovery across reload.
+It does not render the scene or measure playtime. The browser checks
+above cover the physical indications and active-time clock.

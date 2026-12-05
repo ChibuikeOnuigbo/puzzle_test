@@ -1,6 +1,6 @@
 # Full Survey puzzle depth audit
 
-For each new core puzzle, require all three: (1) transform evidence and infer a rule, (2) combine or physically change tools, and (3) manage a real consequence that remains recoverable. Clicking a clue, hint, assistive control, observation button or incomplete answer must not cost a strike. A timer is optional, not a substitute for reasoning. Test exhaustion and reload from the locked state, not only a clean solve.
+**Historical rubric for high-complexity instruments only.** The newer [visible-clue review](VISIBLE_CLUE_AUDIT.md) replaces this as a universal requirement. For the instruments in this earlier audit, the rubric required all three: (1) transform evidence and infer a rule, (2) combine or physically change tools, and (3) manage a real consequence that remains recoverable. Clicking a clue, hint, assistive control, observation button or incomplete answer must not cost a strike. A timer is optional, not a substitute for reasoning. Test exhaustion and reload from the locked state, not only a clean solve.
 
 | Gate | Before this cycle | Status |
 | --- | --- | --- |
