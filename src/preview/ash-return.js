@@ -63,8 +63,8 @@ const AshReturn=(()=>{
  }
  // CPU visibility follows the render lens, including portrait grip offset,
  // and uses the same falloff polynomial as the flashlight shader.
- function observed(p,e,view){
-   if(!view?.on||!clear(p,e))return false;
+ function observed(p,e,view,sight=clear){
+   if(!view?.on||!sight(p,e))return false;
    const v=[e.x-p.x,e.y-p.y,e.z-p.z],{right,up,forward,focal,origin}=view;
    const d=dot(v,forward);
    if(d<=.08||Math.abs(dot(v,right))*focal[0]>d||Math.abs(dot(v,up))*focal[1]>d)return false;

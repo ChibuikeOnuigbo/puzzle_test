@@ -1,0 +1,62 @@
+"use strict";
+const a=require("node:assert/strict"),test=require("node:test"),V=require("../src/preview/listening-room"),S=require("../src/preview/spatial");
+const AI=require("../src/engine/EntityAI");
+const look=(on=true)=>({on,right:[0,0,-1],up:[0,1,0],forward:[1,0,0],focal:[1,1.5],origin:[.14,-.12,.1]});
+const point=(x,z)=>({x,z,y:1.54});
+test("sound-only acquisition never freezes in the light, even during substeps",()=>{
+ const e=new AI({position:{x:2,y:1.5,z:0},room:"hall",perception:"sound-only"});
+ const world={camera:{position:{x:0,y:1.5,z:0},forward:{x:1,y:0,z:0},fovY:1.15,aspect:1.5},hasLineOfSight:()=>true,
+   flashlight:{enabled:true,range:8,halfAngle:.45}};
+ e.update(.16,world);
+ a.equal(e.target,null);a.equal(e.frozen,false);a.equal(e.position.x,2);
+ e.hear({position:{x:5,y:1.5,z:0},room:"hall",kind:"bell"});
+ e.update(.16,world);a.equal(e.frozen,false);a.ok(e.position.x>2.60);
+});
+test("visible carpet absorbs steps, iron sends footsteps to the listener, and the cord sends a stronger remote lure",()=>{
+ const v=new V.Vault();
+ Object.assign(v.p,point(5.2,-2));
+ for(let i=0;i<20;i++){v.move(.05,2.35);v.step(.05,look());}
+ a.equal(v.listener.target,null);
+ Object.assign(v.p,point(5.1,1.35));
+ for(let i=0;i<9;i++){v.move(.05,2.35);v.step(.05,look());}
+ a.equal(v.listener.target?.kind,"grating");
+ a.equal(v.ear.mode,"searching");
+ Object.assign(v.p,point(2.5,2.47));
+ a.equal(v.act("rattle"),true);
+ for(let i=0;i<5;i++)v.step(.05,look());
+ a.equal(v.listener.target?.kind,"bell");a.ok(v.ear.z>1.69);
+ a.equal(v.act("rattle"),false,"cannot flood the action while the line is still ringing");
+});
+test("both low refuges admit players, not the creatures; evidence survives being caught",()=>{
+ const v=new V.Vault();
+ a.equal(v.walkable(3.42,1.1),true);
+ a.equal(V.walkable(3.50,1.1,S.watcherRadius,true),false);
+ a.equal(V.walkable(10.60,1.1,S.watcherRadius,true),false);
+ a.equal(v.walkable(6.12,-3.04),false);
+ a.equal(v.visible(point(6,-2.2),point(6,2)),false);
+ a.equal(v.act("raised"),false,"cannot file a distant impression through walls");
+ Object.assign(v.p,point(13,-1.12));a.equal(v.act("raised"),true);
+ Object.assign(v.p,point(v.ear.x+.12,v.ear.z));v.step(.05,look(false));
+ a.equal(v.caught,1);a.equal(v.listeningProof,true);a.equal(v.p.x,V.spawn.x);
+ Object.assign(v.p,point(14.35,0));v.step(.05,look(false));a.equal(v.won,true);
+});
+test("a lit carpet walk and a deliberate rattle run each reach the far refuge in 1,000 offsets",()=>{
+ for(let seed=0;seed<1000;seed++){
+   const north=!!(seed%2),v=new V.Vault(),dt=.04;
+   const z=(north?1.28:-2.49)+((seed>>1)/499-.5)*.17;
+   if(north){
+     Object.assign(v.p,point(2.5,2.47));
+     a.equal(v.act("rattle"),true);
+     for(let i=0;i<9+seed%8;i++)v.step(dt,look());
+   }
+   Object.assign(v.p,point(3.36,z));
+   for(let k=0;k<105&&v.p.x<10.92;k++){
+     const speed=north?3.25:2.35,x=v.p.x;
+     S.slide(v.p,dt*speed,0,(x,z)=>v.walkable(x,z));
+     v.move(dt,(v.p.x-x)/dt);
+     v.step(dt,look());
+     a.equal(v.caught,0,"one fair lane cannot require a capture");
+   }
+   a.ok(v.p.x>=10.89,"movement crosses without skipping wall collision");
+ }
+});

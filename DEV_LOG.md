@@ -22,6 +22,22 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Listening Vault
+
+The Study now leads beyond the erased census into a distinct optional
+3D encounter. The rug carries no footfalls; a guard follows sight and
+freezes in the lit cone. On the iron route, a separate listener follows
+physical sound and ignores the beam. A remote cord leads to the far
+bell, with an equivalent world-space visual cue. Low beams preserve
+refuge at both ends. The archive bay shows the pressed record beside
+its flat copy; the arch is not a lock.
+
+The result and clock are recorded separately in the journal and campaign
+timer. See [the chapter and verification notes](docs/LISTENING_VAULT.md).
+This is playable scope, not a first-play duration estimate. Next: extend
+the returned evidence into the next case without repeating the light and
+sound crossing or preventing the normal Study exits.
+
 ## 2026-12-05: Seal the undersides of suspended dream props
 
 The geometry renderer gave boxes sides and a top, but no underside. At

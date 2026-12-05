@@ -8,8 +8,11 @@ const CampaignWing = (() => {
   const returnSeal=()=>complete()&&State.flag("wing-return-seal")===true;
   const census=()=>complete()&&State.flag("wing-erased-census")===true;
   const shortcut=()=>available()&&complete();
+  const canListen=()=>shortcut()&&census();
+  const listened=()=>census()&&State.flag("wing-listening-proof")===true;
   const clockPaused=()=>!!active&&(active.phase!=="ready"||active.paused);
   const isOpen=()=>!!active;
+  const chapter=()=>active?.listening?"The Listening Vault":"The Ash Annex";
   const room=()=>State.get().room;
   const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,"0")).join("");
 
@@ -29,44 +32,53 @@ const CampaignWing = (() => {
         <path d="M1133 353h39v18h-39Z" fill="${returnSeal()?"#838065":"#a3865c"}" stroke="#5a4d39" stroke-width="2"/>
         <circle cx="1137" cy="362" r="1.8" fill="#d1b990"/><circle cx="1167" cy="362" r="1.8" fill="#d1b990"/>
         <path d="M1143 365h7v-7h11" stroke="#e0c69d" stroke-width="1.5" fill="none"/>
-      </g>`:"";
+      </g>`+(canListen()?`<g id="v_wing-listening"><path d="M1119 303h72v25h-72Z" fill="#36283a" stroke="#1d2021" stroke-width="3"/>
+        <path d="M1124 307h62v17h-62Z" fill="#66523a"/><circle cx="1128" cy="316" r="2" fill="#c2aa85"/>
+        <circle cx="1182" cy="316" r="2" fill="#c2aa85"/><path d="M1151 312q4-5 8 0l4 8h-16Zm19 4h5m-34 0h-5" fill="none" stroke="#d2b086" stroke-width="1.5"/></g>`:""):"";
   }
   const studyHotspot=hs=>shortcut()?hs("wing-return",1106,383,97,163,"Take the unlocked passage back to the Projection Booth","v_wing-return")+
-    hs("wing-sightbreak",1120,343,68,36,returnSeal()?"Revisit the Ash Return":"Follow the witness’s brass route marker into the Ash Return","v_wing-sightbreak"):"";
+    hs("wing-sightbreak",1120,343,68,36,returnSeal()?"Revisit the Ash Return":"Follow the witness’s brass route marker into the Ash Return","v_wing-sightbreak")+
+    (canListen()?hs("wing-listening",1108,286,95,48,listened()?"Revisit the Listening Vault":"Follow the bell engraving to the Listening Vault","v_wing-listening"):""):"";
   function returnToBooth(){
     if(shortcut()&&room()==="study") Rooms.goto("projection","The schoolroom stair still meets the Projection Booth.");
   }
   function journal(){
-    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+(returnSeal()?"<p>The witness’s return seal marks a path around either end of the stone partition, out of sight of the keeper.</p>":"")+(census()?"<p>Mara’s erased census pictured seven figures. The last face was scratched out; the House counted six. She marked that seventh place as occupied, but not by a guest.</p>":"")+'</section>':"";
+    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+(returnSeal()?"<p>The witness’s return seal marks a path around either end of the stone partition, out of sight of the keeper.</p>":"")+(census()?"<p>Mara’s erased census pictured seven figures. The last face was scratched out; the House counted six. She marked that seventh place as occupied, but not by a guest.</p>":"")+(listened()?"<p>Mara’s raised impression has six worker marks and one bell. The training copy left out the bell, then mistook its echo for another attendance mark.</p>":"")+'</section>':"";
   }
 
   function open(){launch(false);}
   function openReturn(){launch(true);}
-  function launch(returning){
+  function openListening(){if(canListen())launch(true,true);}
+  function launch(returning,listening=false){
     const anchor=returning?"study":"projection";
     if(!available()||room()!==anchor||active||returning&&!complete())return;
     if(!returning&&complete()){Rooms.goto("study","The released Ash Annex stair still reaches the Study.");return;}
     const backRoom=returning?"Study":"Booth";
+    const name=listening?"The Listening Vault":returning?"The Ash Return":"The Ash Annex";
     if(location.origin==="null"){
       Puzzles.paperPopup("THE ASH ANNEX","<p>This optional 3D room needs the campaign’s local web server. The ordinary exits still work.</p>");
       return;
     }
     const token=nonce(), shell=document.createElement("div");
     shell.className="campaign-wing-shell";
-    shell.innerHTML=`<header><strong>${returning?"The Ash Return":"The Ash Annex"}</strong><button class="btn small" type="button" data-wing-back>Back to ${backRoom}</button></header><p data-wing-load role="status">Opening the 3D passage…</p>`;
+    shell.innerHTML=`<header><strong>${name}</strong><button class="btn small" type="button" data-wing-back>Back to ${backRoom}</button></header><p data-wing-load role="status">Opening the 3D passage…</p>`;
     const back=shell.querySelector("[data-wing-back]"), status=shell.querySelector("[data-wing-load]");
     const frame=document.createElement("iframe");
-    frame.title=returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
+    frame.title=listening?"The Listening Vault: light, sound and two paths":returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
     frame.setAttribute("allow","fullscreen; autoplay");
     frame.setAttribute("sandbox","allow-scripts allow-same-origin");
     frame.tabIndex=0;
     const src=new URL("src/preview/",location.href);
     src.searchParams.set("hunt","1");src.searchParams.set("campaign",token);
-    if(returning)src.searchParams.set("sightbreak","1");
+    if(listening){
+      src.searchParams.set("listening","1");
+      src.searchParams.set("sfx",String(Settings.get("master")*Settings.get("sfx")));
+    }
+    else if(returning)src.searchParams.set("sightbreak","1");
     src.searchParams.set("quality",Settings.get("quality")||"high");
     if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
-    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null};
+    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening};
     State.logTime();
     active=visit;
     const failed=(message)=>{
@@ -91,10 +103,15 @@ const CampaignWing = (() => {
         State.logTime();visit.paused=data.paused;
       }else if(data.kind==="leave"&&visit.phase==="ready"){
         Popups.close(visit.handle);
-      }else if(data.kind==="census"&&returning&&visit.phase==="ready"&&room()==="study"&&shortcut()&&!census()){
+      }else if(data.kind==="listening-proof"&&listening&&visit.phase==="ready"&&room()==="study"&&canListen()&&!listened()){
+        State.setFlag("wing-listening-proof");
+        State.logEvent("survey","Recovered Mara's raised bell impression");
+      }else if(data.kind==="listening-finish"&&listening&&visit.phase==="ready"&&room()==="study"&&canListen()){
+        State.logTime();visit.phase="finished";Popups.close(visit.handle);Rooms.render();Game.refreshHUD();
+      }else if(data.kind==="census"&&returning&&!listening&&visit.phase==="ready"&&room()==="study"&&shortcut()&&!census()){
         State.setFlag("wing-erased-census");
         State.logEvent("survey","Read the seven figures in Mara’s erased census");
-      }else if(data.kind==="return-seal"&&returning&&visit.phase==="ready"&&room()==="study"&&shortcut()){
+      }else if(data.kind==="return-seal"&&returning&&!listening&&visit.phase==="ready"&&room()==="study"&&shortcut()){
         State.logTime();visit.phase="finished";
         if(!returnSeal()){
           State.setFlag("wing-return-seal");
@@ -131,5 +148,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,openReturn,available,complete,witnessTag,returnSeal,census,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,openReturn,openListening,available,complete,witnessTag,returnSeal,census,listened,shortcut,clockPaused,isOpen,chapter,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();

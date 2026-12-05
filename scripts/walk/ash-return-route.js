@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict");
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-async function returnControls(p,inFrame,mobile=false){
+async function returnControls(p,inFrame,mobile=false,{driveTimeout=9500}={}){
  const canvas=inFrame.locator("#scene");
  const read=()=>inFrame.evaluate(()=>getDeletedWingState());
  const foot=key=>inFrame.locator(`[data-key="${key}"]`);
@@ -38,17 +38,24 @@ async function returnControls(p,inFrame,mobile=false){
      const shape=await foot(key).boundingBox(),points=[{x:shape.x+shape.width/2,y:shape.y+shape.height/2,id:1}];
      if(run){const r=await foot("Shift").boundingBox();points.push({x:r.x+r.width/2,y:r.y+r.height/2,id:2});}
      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:points});
-     try{await inFrame.waitForFunction(stop,{axis,target,greater},{polling:20,timeout:9500});}
+     try{await inFrame.waitForFunction(stop,{axis,target,greater},{polling:20,timeout:driveTimeout});}
      finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
    }else{
      await canvas.focus();
      if(run)await p.keyboard.down("Shift");
      await p.keyboard.down(key);
-     try{await inFrame.waitForFunction(stop,{axis,target,greater},{polling:20,timeout:9500});}
+     try{await inFrame.waitForFunction(stop,{axis,target,greater},{polling:20,timeout:driveTimeout});}
      finally{await p.keyboard.up(key);if(run)await p.keyboard.up("Shift");}
    }
  }
- return {turn,drive,canvas,read,dispose:()=>cdp?.detach()};
+ async function nudge(key){
+   if(!mobile){await canvas.focus();await p.keyboard.down(key);try{await p.waitForTimeout(64);}finally{await p.keyboard.up(key);}return;}
+   const b=await foot(key).boundingBox();
+   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:51}]});
+   try{await p.waitForTimeout(62);}
+   finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ }
+ return {turn,drive,nudge,canvas,read,dispose:()=>cdp?.detach()};
 }
 async function runReturnToStudy(p,hit,shot){
  await hit(p,"wing-sightbreak");

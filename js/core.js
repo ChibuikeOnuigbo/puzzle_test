@@ -111,7 +111,7 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
-    if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return CampaignWing.chapter();
     if (typeof ReliefWing !== "undefined" && ReliefWing.owns(st.room)) return "The Relief Clerk";
     if (typeof RepairWing !== "undefined" && RepairWing.owns(st.room)) return "The Repair Room";
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";

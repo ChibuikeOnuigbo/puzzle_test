@@ -9,11 +9,14 @@
   const reticle = document.querySelector("#reticle");
   const trapTime=new URLSearchParams(location.search);
   const token=trapTime.get("campaign");
-  const returnMode=trapTime.get("sightbreak")==="1"&&trapTime.has("hunt");
+  const listening=trapTime.get("listening")==="1"&&trapTime.has("hunt");
+  const returnMode=(trapTime.get("sightbreak")==="1"&&trapTime.has("hunt"))||listening;
+  const dynamics=trapTime.has("sfx")&&Number.isFinite(Number(trapTime.get("sfx")))?Math.min(1,Math.max(0,Number(trapTime.get("sfx")))):1;
+  const sceneTitle=listening?"The Listening Vault":returnMode?"The Ash Return":"The Deleted Wing";
   const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
   const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
   const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
-  const alcoveEmitter=Object.freeze([-2.53,1.465,-3.145]);
+  const alcoveEmitter=Object.freeze(listening?[3.25,2.10,.06]:[-2.53,1.465,-3.145]);
   const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
   const reportToCampaign=(kind,detail={})=>{
     if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
@@ -440,25 +443,100 @@
     box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
     return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag,census:batch(census),censusClosed:batch(censusClosed),censusOpen:batch(censusOpen)};
   };
+  function listeningGeometry(){
+    const g=ListeningRoom,{left,right,near,far,ceiling}=g.bounds, hall=[];
+    const stone=texture(64,(x,y)=>{
+      const n=noise(x,y), seam=y%12===0||(x+((y/12)|0)*13)%32===0;
+      const damp=Math.sin(x*.21+y*.138)*Math.sin(y*.17)*15;
+      return seam?rgb(49+n,47+n,49+n):rgb(100+n+damp,84+n+damp,76+n+damp);
+    });
+    const cloth=texture(32,(x,y)=>{
+      const n=noise(x,y),fray=x===0||x===31||y===0;
+      return fray?rgb(54+n,45+n,31+n):rgb(113+n+(x&1)*8,70+n,57+n+(y&1)*8);
+    });
+    const grate=texture(32,(x,y)=>{
+      const n=noise(x,y),slot=x%8<3,ybar=y%16<2;
+      return !ybar&&slot?rgb(25+n,26+n,25+n):rgb(93+n,95+n,85+n);
+    });
+    const amber=texture(8,(x,y)=>rgb(221+noise(x,y),170+noise(x,y),105+noise(x,y)));
+    const relief=texture(64,(x,y)=>{
+      const n=noise(x,y), cell=(x-6)%8, column=Math.floor((x-6)/8);
+      const head=(cell-3)**2+(y-26)**2<9, coat=y>=30&&y<=43&&cell>0&&cell<6;
+      const bell=column===6&&y>=23&&y<=44&&Math.abs(cell-3)<(y-22)*.19;
+      const mark=(column>=0&&column<6&&(head||coat))||bell;
+      return mark?rgb(160+n,120+n,57+n):rgb(57+n,44+n,32+n);
+    },false);
+    const print=texture(64,(x,y)=>{
+      const n=noise(x,y),cell=(x-6)%8, column=Math.floor((x-6)/8);
+      const shape=(cell-3)**2+(y-26)**2<9||y>=30&&y<=43&&cell>0&&cell<6;
+      return column>=0&&column<6&&shape?rgb(62+n,53+n,48+n):rgb(128+n,107+n,83+n);
+    },false);
+    const horizontal=(t,x0,z0,x1,z1,y,k=.8,s=4)=>quad(hall,t,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],k,s,2);
+    horizontal(floor,left,near,right,far,0,.9,7);
+    horizontal(stone,left,near,right,far,ceiling,.62,7);
+    horizontal(cloth,3.30,-3.32,10.66,-.87,.008,.94,4);
+    horizontal(grate,3.30,.86,10.66,3.29,.009,.88,4);
+    horizontal(floor,10.71,-3.31,14.45,3.31,.009,1.03,2);
+    for(let i=0;i<12;i++){
+      const x=3.45+i*.59;
+      horizontal(brass,x,-2.52,x+.27,-2.47,.013,.52,1);
+    }
+    for(const z of [near,far])quad(hall,stone,[left,ceiling,z],[right,ceiling,z],[right,0,z],[left,0,z],.88,7,2);
+    for(const [x,dx] of [[left,-1],[right,1]]){
+      const face=(z0,z1,base=0)=>quad(hall,stone,[x,ceiling,z0],[x,ceiling,z1],[x,base,z1],[x,base,z0],.83,3,2);
+      face(near,-.62);face(.62,far);face(-.62,.62,2.19);
+      const end=x+dx*1.45;
+      horizontal(floor,Math.min(x,end),-.62,Math.max(x,end),.62,0,.67,1);
+      horizontal(stone,Math.min(x,end),-.62,Math.max(x,end),.62,2.19,.62,1);
+      for(const z of [-.62,.62])quad(hall,stone,[x,2.19,z],[end,2.19,z],[end,0,z],[x,0,z],.72,1,2);
+      quad(hall,stone,[end,2.19,-.62],[end,2.19,.62],[end,0,.62],[end,0,-.62],.57);
+    }
+    const tex={wall:stone,metal,brass,floor};
+    for(const w of g.walls)box(hall,tex[w.material],w.x0,w.y0,w.z0,w.x1,w.y1,w.z1);
+    for(const x of [2.5,11.3]){
+      box(hall,metal,x-.20,2.61,-.21,x+.20,3.20,.21);
+      box(hall,amber,x-.29,2.51,-.28,x+.29,2.62,.28);
+    }
+    const {echo,latch}=g;
+    // Wire to the remote pipe bell; both pieces are mounted in the room.
+    box(hall,brass,latch.x-.035,1.5,3.12,latch.x+.035,2.34,3.25);
+    box(hall,metal,3.11,2.29,3.18,echo.x,2.34,3.25);
+    box(hall,metal,echo.x-.035,1.55,3.18,echo.x+.035,2.34,3.25);
+    box(hall,brass,echo.x-.19,1.30,3.02,echo.x+.19,1.62,3.43);
+    // Archive shelf faces are viewed before touching either record.
+    for(const [m,t] of [[g.original,relief],[g.facsimile,print]]){
+      quad(hall,t,[13.932,1.66,m.z-.49],[13.932,1.66,m.z+.49],[13.932,.98,m.z+.49],[13.932,.98,m.z-.49],1.35);
+    }
+    // Far arch: entirely open and passable; proof is not a door credential.
+    for(const z of [-.65,.65])box(hall,stone,14.50,0,z-.07,14.64,2.32,z+.07);
+    box(hall,stone,14.50,2.19,-.72,14.64,2.34,.72);
+    quad(hall,amber,[14.499,2.28,-.21],[14.499,2.28,.21],[14.499,2.20,.21],[14.499,2.20,-.21],.78);
+    // Brass jamb on the exit behind you.
+    for(const z of [-.72,.72])box(hall,brass,.107,0,z-.045,.19,2.13,z+.045);
+    box(hall,brass,.107,2.04,-.76,.19,2.16,.76);
+    return batch(hall);
+  }
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
   const keys=new Set();
   const ids=Object.fromEntries(["start-trap","start-zero","yes-one","yes-two","flash","check-shadow","knock","trap-status","trap-caption","board"].map(id=>[id,document.getElementById(id)]));
-  let rehearsal, audio, statusTimer;
+  let rehearsal, audio, statusTimer, captionTimer;
   function showStatus(message = "") {
     clearTimeout(statusTimer);
     status.textContent = message;
     if (message) statusTimer = setTimeout(() => { status.textContent = ""; }, 3400);
   }
   function cue(message,kind){
-    showStatus();
-    ids["trap-caption"].textContent=message;
-    if (!audio || ["none","reveal"].includes(kind)) return;
+    if(message!==null){
+      showStatus();ids["trap-caption"].textContent=message;
+      if(listening){clearTimeout(captionTimer);captionTimer=setTimeout(()=>{ids["trap-caption"].textContent="";},3800);}
+    }
+    if (!audio || !dynamics || ["none","reveal"].includes(kind)) return;
     function knock(delay,frequency,volume){
       const oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+delay;
       oscillator.type="triangle";oscillator.frequency.setValueAtTime(frequency,start);
       oscillator.frequency.exponentialRampToValueAtTime(frequency/2,start+.1);
-      gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+.15);
+      gain.gain.setValueAtTime(volume*dynamics,start);gain.gain.exponentialRampToValueAtTime(.001,start+.15);
       oscillator.connect(gain).connect(audio.destination);oscillator.start(start);oscillator.stop(start+.16);
     }
     if(kind==="census-chime"){
@@ -466,21 +544,22 @@
       [440,1097,1632].forEach((frequency,i)=>{
         const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime;
         osc.frequency.value=frequency;
-        gain.gain.setValueAtTime(.038/(i+1),at);
+        gain.gain.setValueAtTime(.038*dynamics/(i+1),at);
         gain.gain.exponentialRampToValueAtTime(.0005,at+.49-i*.10);
         osc.connect(gain).connect(audio.destination);osc.start(at);osc.stop(at+.50);
       });
       return;
     }
+    if(kind==="grate-step"){knock(0,320,.032);knock(.025,130,.026);return;}
     knock(0,kind==="slam"?88:160,.1);
     if(kind==="echo"||kind==="slam")knock(.27,104,.065);
   }
   const huntMode=trapTime.has("hunt");
   const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
   const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
-  let hunt=null, world=null, turn=0, sentFolio=false, sentCensus=false, sentPause=false, huntLight=true, priorHide=false;
+  let hunt=null, world=null, turn=0, sentFolio=false, sentCensus=false, sentListening=false, sentPause=false, huntLight=true, priorHide=false;
   const huntCover=document.getElementById("hunt-hide"),huntReturn=document.getElementById("hunt-return");
-  const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
+  const wakeAudio=()=>{if(!dynamics)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
     if(!hunt)return;
     huntTools.hidden=!hunt.solution||hunt.won||hunt.hidden;
@@ -494,6 +573,12 @@
     }
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    if(listening){
+      const line=hunt.won?"Back at the Study":hunt.impact>.16?"The grating carries your step":
+        hunt.frozen?"The watcher is held in the beam":hunt.ring>.01?"The far bell is rattling":"";
+      if(huntBar.textContent!==line)huntBar.textContent=line;
+      return;
+    }
     if(returnMode){
       const danger=hunt.won?"Safe in the Study":hunt.p.z<AshReturn.gallery.z?"":hunt.returnSeal?"Seal recovered · reach the arch":hunt.frozen?"Held by the light":
         hunt.enemy.mode==="pursuing"?"Pursued":hunt.enemy.mode==="quickening"?"Closing in":hunt.side?"Round the partition":"Break its line of sight";
@@ -510,14 +595,17 @@
   function huntTask(id){
     wakeAudio();
     hunt.act(id);
+    if(embedded&&listening&&hunt.listeningProof&&!sentListening){
+      sentListening=true;reportToCampaign("listening-proof");
+    }
     paintHunt();
     if(hunt.panel) document.getElementById("hunt-turn").focus({preventScroll:true});
     else canvas.focus({preventScroll:true});
   }
   if(huntMode){
-    hunt=returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
-    Object.assign(player,hunt.p);hunt.p=player;world=huntGeometry();
-    document.title=returnMode?"House 17 · The Ash Return":"House 17 · The Deleted Wing";
+    hunt=listening?new ListeningRoom.Vault({cue}):returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
+    Object.assign(player,hunt.p);hunt.p=player;world=listening?listeningGeometry():huntGeometry();
+    document.title="House 17 · "+sceneTitle;
     document.getElementById("help-title").textContent="Deleted Wing controls";
     document.getElementById("vault-help").hidden=true;
     document.getElementById("viewport").classList.add("hunt-view");
@@ -530,10 +618,11 @@
     if(returnMode){
       huntCover.hidden=true;huntReturn.hidden=true;
       const sceneName=document.querySelector("#hunt-ui header strong");
-      sceneName.textContent="The Ash Return";
+      sceneName.textContent=sceneTitle;
       sceneName.hidden=embedded;
       document.getElementById("hunt-help").textContent="Keep the beam on the watcher to hold it. Back away, then turn around either end of the stone partition. Take a witness seal and reach the near arch. Hold Shift or the on-screen run control for a short dash.";
-      canvas.setAttribute("aria-label","Ash Return. WASD walk, arrow keys look, E use, Shift run and F flashlight.");
+      if(listening)document.getElementById("hunt-help").textContent="Hold the tall watcher in the beam. The other follows vibration. The rug doesn't ring like the grate. Pull the cord to rattle the pipe away from you; the pulsing floor rings show where the sound reaches. Take either side and follow the exit after reading the raised impression.";
+      canvas.setAttribute("aria-label",sceneTitle+". WASD walk, arrow keys look, E use, Shift run and F flashlight.");
       if(navigator.maxTouchPoints>0)document.getElementById("ash-run").hidden=false;
     }
     const link=document.getElementById("hunt-link");
@@ -564,7 +653,7 @@
     });
     document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
     updatePiece();
-    cue(returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
+    cue(listening?"The rug drinks the sound. The steel carries it.":returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
     paintHunt();
   }
   function startTrap(zero){
@@ -686,7 +775,7 @@
   const active=new Set(["w","a","s","d","ArrowLeft","ArrowRight","ArrowUp","ArrowDown",...(returnMode?["Shift"]:[])]);
   canvas.addEventListener("keydown",event=>{
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
+    if(active.has(key)) { event.preventDefault();aim(null);keys.add(key);if(listening&&!event.repeat)wakeAudio(); }
     if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
     if(!event.repeat&&hunt&&key==="f"){event.preventDefault();toggleLight();return;}
     if(!event.repeat&&hunt&&!returnMode&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
@@ -702,6 +791,7 @@
   canvas.addEventListener("contextmenu",event=>event.preventDefault());
   canvas.addEventListener("pointerdown",event=>{
     if(drag || (event.pointerType==="mouse" && ![0,2].includes(event.button))) return;
+    if(listening)wakeAudio();
     canvas.focus({preventScroll:true});canvas.setPointerCapture(event.pointerId);aim(event);
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,travel:0,look:event.button===2||event.pointerType!=="mouse"};
   });
@@ -722,9 +812,9 @@
   canvas.addEventListener("pointerleave",()=>aim(null));
   document.querySelectorAll("[data-key]").forEach(button=>{
     const k=button.dataset.key;
-    button.addEventListener("pointerdown",event=>{button.setPointerCapture(event.pointerId);keys.add(k);});
+    button.addEventListener("pointerdown",event=>{button.setPointerCapture(event.pointerId);keys.add(k);if(listening)wakeAudio();});
     for(const stop of ["pointerup","pointercancel","lostpointercapture"]) button.addEventListener(stop,()=>keys.delete(k));
-    button.addEventListener("keydown",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.add(k);}});
+    button.addEventListener("keydown",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.add(k);if(listening&&!event.repeat)wakeAudio();}});
     button.addEventListener("keyup",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.delete(k);}});
   });
   function thumbAction(button,action){
@@ -818,6 +908,40 @@
     const core=r<.48 || (r<.90 && ((x*5+y*3)%9)/9 > r);
     return rgb(31,24,23,core?255:0);
   },false);
+  const ears=listening?Array.from({length:3},(_,i)=>texture(36,(x,y)=>{
+    const n=noise(x,y),x0=x-18;
+    const head=y>2&&y<15&&Math.hypot(x0/1.6,(y-8.8)*.96)<6.2;
+    const body=y>=13&&y<28&&Math.abs(x0)<(y<18?9:8);
+    const arm=y>15&&y<28&&Math.abs(x0)>8&&Math.abs(x0)<12+(y<23?1:0);
+    const foot=y>=25&&y<=34&&(Math.abs(x0+(i===1?5:4))<2.8||Math.abs(x0-(i===2?6:4))<2.6);
+    if(!(head||body||arm||foot))return rgb(0,0,0,0);
+    if(head){
+      if(y>=7&&y<=10)return rgb(76+n,59+n,54+n);
+      if(y===11&&Math.abs(x0)<(i===1?6:5))return rgb(105+n,62+n,44+n);
+      return rgb(133+n,108+n,79+n);
+    }
+    if(arm||y===18&&Math.abs(x0)<8)return rgb(106+n,76+n,46+n);
+    return rgb(58+n,51+n,47+n);
+  },false)):[];
+  const soundInk=listening?texture(4,(x,y)=>rgb(201+x*4+y*3,140+y*5,66+x*2)) : null;
+  function drawListener(ear,impact,ring){
+    const {x,z}=ear, angle=Math.atan2(player.x-x,z-player.z), r=.62;
+    const hx=Math.cos(angle)*r,hz=Math.sin(angle)*r;
+    const i=still()||ear.mode!=="searching"?0:1+Math.floor(hunt.clock*5)%2;
+    draw(vertices([x-.27,.010,z-.18],[x+.27,.010,z-.18],[x+.27,.010,z+.18],[x-.27,.010,z+.18],.76),contact);
+    draw(vertices([x-hx,1.89,z-hz],[x+hx,1.89,z+hz],[x+hx,0,z+hz],[x-hx,0,z-hz],1.12),ears[i]);
+    const ripple=(x,z,power,height)=>{
+      const t=still()?0:power,r=.28+t*.23,w=.027;
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
+        if(i%2)continue;
+        const v=(a,r)=>[x+Math.cos(a)*r,height,z+Math.sin(a)*r];
+        draw(vertices(v(a,r),v(b,r),v(b,r+w),v(a,r+w),1.19),soundInk);
+      }
+    };
+    if(ring>0)ripple(ListeningRoom.echo.x,ListeningRoom.echo.z,1-(ring%1),.026);
+    if(impact>0)ripple(player.x,player.z,1-impact/.32,.023);
+  }
   let stagedAnnex=null,last=performance.now();
   function paint(now){
     const dt=help.open||document.hidden ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
@@ -828,7 +952,9 @@
       dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed*dt/mag,
       dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed*dt/mag;
     if(!hunt?.hidden&&!hunt?.panel&&!hunt?.won) {
+      const fromX=player.x,fromZ=player.z;
       PreviewSpatial.slide(player,dx,dz,walkable);
+      if(listening&&dt&&!stagedAnnex&&hunt.move(dt,Math.hypot(player.x-fromX,player.z-fromZ)/dt))cue(null,"grate-step");
     }
     setFrameSize();
     let [right,up,forward]=axes();
@@ -842,7 +968,7 @@
       if(!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
       if(embedded&&hunt.censusRead&&!sentCensus){sentCensus=true;reportToCampaign("census");}
-      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(listening?"listening-finish":returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag,listeningProof:hunt.listeningProof});}
     }
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
@@ -859,7 +985,9 @@
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
     gl.uniform2fv(uniforms.Focal,lens());
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(hunt) {
+    if(listening){
+      for(const [shape,img] of world)draw(shape,img);
+    }else if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
         ...(returnMode?[world.census,hunt.censusOpen?world.censusOpen:world.censusClosed]:[]),
         hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
@@ -888,6 +1016,7 @@
       draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
         [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
     }
+    if(listening&&!hunt.won&&!stagedAnnex?.hide)drawListener(hunt.ear,hunt.impact,hunt.ring);
     if(hunt)drawAnnexLight(right,up,forward,dt,shift);
     frame++;
     window.requestAnimationFrame(paint);
@@ -902,7 +1031,7 @@
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
-        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,listening,listeningProof:hunt.listeningProof,ear:hunt.ear?{...hunt.ear}:null,ring:hunt.ring,impact:hunt.impact,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};
         Object.assign(player,eye);

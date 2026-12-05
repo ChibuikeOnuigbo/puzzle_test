@@ -68,11 +68,13 @@ const EntityAI = (() => {
   }
 
   return class EntityAI {
-    constructor({ position = empty, room = null, speed = 4, hearingRadius = 14, memorySeconds = 12, unseenPace = null } = {}) {
+    constructor({ position = empty, room = null, speed = 4, hearingRadius = 14, memorySeconds = 12, unseenPace = null, perception = "sight-and-sound" } = {}) {
       if (!good(position) || !Number.isFinite(speed) || speed <= 0 || !Number.isFinite(hearingRadius) ||
           hearingRadius <= 0 || !Number.isFinite(memorySeconds) || memorySeconds <= 0) {
         throw new TypeError("Invalid entity tuning");
       }
+      if (!["sight-and-sound", "sound-only"].includes(perception)) throw new TypeError("Invalid entity perception");
+      this.perception = perception;
       this.position = { ...position };
       this.room = room;
       this.speed = speed;
@@ -105,12 +107,12 @@ const EntityAI = (() => {
       const { camera, flashlight, neighbors, positionForRoom } = world;
       const sight = world.hasLineOfSight ?? (() => false);
       const player = world.player ?? (camera && { position: camera.position, room: this.room });
-      const observed = () => good(camera?.position) && inFrustum(this.position, camera) &&
+      const observed = () => this.perception !== "sound-only" && good(camera?.position) && inFrustum(this.position, camera) &&
         sight(camera.position, this.position) && inLight(this.position, camera, flashlight, sight);
       this.frozen = !!observed();
       if(this.frozen) this.unseenSeconds=0;
 
-      const canSeePlayer = good(player?.position) && sight(this.position, player.position);
+      const canSeePlayer = this.perception !== "sound-only" && good(player?.position) && sight(this.position, player.position);
       if (canSeePlayer) {
         this.target = { position: { ...player.position }, room: player.room ?? this.room, kind: "last-seen",
           strength: 0, expires: this.time + this.memorySeconds };
@@ -123,7 +125,8 @@ const EntityAI = (() => {
           if (distance <= this.hearingRadius * noise.loudness && strength >= 0.08 &&
               (!strongest || strength >= strongest.strength)) strongest = { ...noise, strength, expires: this.time + this.memorySeconds };
         }
-        if (strongest) this.target = strongest;
+        if (strongest && (this.perception !== "sound-only" || !this.target ||
+            this.target.expires <= this.time || strongest.strength >= this.target.strength)) this.target = strongest;
       }
       this.noises = [];
 
