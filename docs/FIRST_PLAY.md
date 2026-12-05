@@ -45,3 +45,19 @@ verified human duration.
 These files are separate from the three-consecutive-exact-tree automated
 gate. Checks on synthetic short and long fixtures are evidence that the
 validator works, not playtime or sample evidence.
+
+## Continuing an older save
+
+The chapter receipt now retains every supported chapter across
+**Continue**. Earlier builds kept the total foreground clock, but could
+drop newer chapter labels from the timing breakdown. Where a resumed
+save has that gap, the missing split appears under **Earlier time
+(chapter not recorded)**. That number was already on the foreground
+clock; it is not new playtime and is not guessed into a specific room.
+If the actual build changes during a first-play recording, the existing
+fingerprint rule still keeps it out of same-build comparisons.
+
+The browser export regression checks recorded time in ten formerly
+unlisted areas, reload, and exact reconciliation of the exported
+chapter total with the total foreground clock. Its old-save example is
+a test fixture, not a player's recorded time.

@@ -706,3 +706,17 @@ still no uncoached first-time receipts.
 - [Room design, limits, and license](docs/PRINTMAKER_SURVEY.md).
   Next: vet full-route integration and verify the physical arches
   do not show work on a normal key or legacy route.
+
+## Preserve chapter time across Continue
+
+- Found a timing bug: newer chapter names accrued real foreground
+  milliseconds in play but were missing from the save and ending
+  breakdown whitelist. The overall clock survived; per-chapter time
+  from those rooms could disappear when reopening the game.
+- All emitted chapter labels are now registered and tested. An older
+  save's remaining recorded time appears separately without assuming
+  which room it belongs to. No extra time is applied to the total.
+- The opt-in first-play browser test records across ten affected
+  chapter areas, reloads, and verifies the exported sum equals the
+  foreground clock. This is a measurement fix, not evidence that the
+  campaign now reaches the requested duration.

@@ -25,6 +25,19 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   await p.waitForTimeout(500);
   a.equal(await p.evaluate(()=>{State.logTime();return State.get().playMs;}),before);
   await p.getByRole("button",{name:"Resume",exact:true}).click();
+  const chapters=[["transomcross","Transom Watch"],["tethercross","Tether Court"],["longward","The Long Ward"],
+    ["wqtable","Witness Quarters"],["ejland","The Echo Joint"],["apland","The Aperture Ward"],
+    ["abstair","The Absent Caller"],["pmstair","The Printmaker’s Survey"],
+    ["handoff","The Transfer Landing"],["streetindex","The Street Index"]];
+  for(const [room,name] of chapters){
+    await p.evaluate(room=>State.setRoom(room),room);
+    await p.waitForTimeout(42);
+    const slice=await p.evaluate(name=>{State.logTime();return State.get().chapterMs[name];},name);
+    a.ok(slice>0,name+" was recorded");
+  }
+  // A fixture for aggregate time an older save knew but could no longer name.
+  await p.evaluate(()=>{State.setRoom("porch");State.get().playMs+=4321;State.save();});
+  const kept=await p.evaluate(()=>({...State.get().chapterMs}));
   await p.reload();
   await p.locator("#btn-continue").click();
   a.equal(await p.evaluate(()=>FirstPlay.session().runId),start.runId);
@@ -40,6 +53,9 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   a.equal(data.route,"erase");a.equal(data.runtimeAtStart,start.runtimeAtStart);a.equal(data.runtimeAtFinish,start.runtimeAtStart);
   a.equal(data.runId,start.runId);a.equal(data.attestedFirstPlay,true);
   a.ok(data.foregroundMilliseconds>0);a.ok(data.finishedAt>=data.startedAt);
+  for(const [,name] of chapters)a.ok(data.chapterMilliseconds[name]>=kept[name],name+" survived reload and export");
+  a.equal(data.chapterMilliseconds["Earlier time (chapter not recorded)"],4321);
+  a.equal(Object.values(data.chapterMilliseconds).reduce((total,ms)=>total+ms,0),data.foregroundMilliseconds);
   a.ok(!Object.hasOwn(data,"chronicle")&&!Object.hasOwn(data,"url")&&!Object.hasOwn(data,"name"));
   a.deepEqual(writes,[]);a.deepEqual(errors,[]);
   await p.goto(url);

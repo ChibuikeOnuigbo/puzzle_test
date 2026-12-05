@@ -233,6 +233,13 @@ const State = (() => {
         const name = previous === "The Fifth Room" ? "The Splice Room" : previous;
         if (CHAPTER_TIMINGS.includes(name) && Number.isFinite(ms) && ms >= 0) chapterMs[name] = (chapterMs[name] || 0) + ms;
       }
+      // Older saves kept their total even if an unlisted chapter split
+      // was lost on Continue. Reconcile the recorded total without inventing
+      // which chapter those milliseconds belonged to.
+      const splitTotal = Object.values(chapterMs).reduce((sum, ms) => sum + ms, 0);
+      if (Number.isFinite(data.playMs) && splitTotal < data.playMs) {
+        chapterMs[CHAPTER_UNASSIGNED] = (chapterMs[CHAPTER_UNASSIGNED] || 0) + data.playMs - splitTotal;
+      }
       st = { ...defaults, ...data, flags: { ...data.flags, falseKitchen: false },
         investigation: {
           checked: Array.isArray(savedInvestigation.checked) ? savedInvestigation.checked.filter(room => ["porch", "kitchen", "hallway", "study"].includes(room)) : [],
