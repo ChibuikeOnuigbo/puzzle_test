@@ -43,6 +43,7 @@ async function visitPressureArchive(page,hit,shot=async()=>{}){
  await act("lamp");await act("clamp");await act("press");
  assert.equal(await page.evaluate(()=>PressureArchive.done()),true);
  await shot(page,"walk-archive-porter-impression");await close();
+ await require("./still-life").visitStillLife(page,hit,shot);
  await go("pressure-exit","officegallery");await go("gallery-back","handoff");
 }
 module.exports={visitPressureArchive};
