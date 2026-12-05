@@ -814,6 +814,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   await travel("cback", "landing");
   await travel("gostudy", "study");
   await resume("study");
+  if(await page.evaluate(()=>CorkRoom.pending()))await require("./cork-walk").visitCorkWalk(page,hit,shot);
   await nightRoster(page,hit,shot);
   await hit(page, "type");
   const carbon = work("carbon");

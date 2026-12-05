@@ -26,6 +26,7 @@ const OfficeReport = (() => {
     if (!filed("impression")) return "Read the witness impression clipped to the restored Spare Bedroom plans";
     if (WeightRoom.pending()) return "Take the original stop-strip down the open steps in the Spare Bedroom";
     if (PumpRoom.pending()) return PumpRoom.lead();
+    if (CorkRoom.pending()) return "Follow the open floor hatch in the Study to recover Mara’s quiet route ledger";
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
@@ -323,6 +324,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE DRAINED CROSSING", `<p>${PumpRoom.lead()}. The original stop-strip points to the open passage in the Ledger Recess.</p>`);
       return;
     }
+    if (CorkRoom.pending()) {
+      Puzzles.paperPopup("THE QUIET ROUTE", "<p>Take the open hatch in the Study and follow the Cork Walk to Mara’s ledger.</p>");
+      return;
+    }
     if (NightRoster.pending()) {
       Puzzles.paperPopup("THE LINE NEEDS A WITNESS", "<p>The recording names the Training feed but cannot prove a clerk actually approved it. Pull the original relief roster from the punch clock in the open alcove off the Study.</p>");
       return;
@@ -494,6 +499,7 @@ const OfficeReport = (() => {
       ${OfficeGallery.done() ? "<p>The attendance roller stayed blank while the copied clerk kept crossing.</p>" : ""}
       ${WeightRoom.receipt()}
       ${PumpRoom.receipt()}
+      ${CorkRoom.receipt()}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}

@@ -1958,6 +1958,7 @@ const RoomActions = {
   /* ============ STUDY ============ */
   study: {
     "wing-return": CampaignWing.returnToBooth,
+    "cork-entry": CorkRoom.homeEnter,
     "roster-arch": NightRoster.enter,
     "roster-shoe": NightRoster.shoe,
     "intake-tag"() { ReferenceReplay.inspect("study"); },

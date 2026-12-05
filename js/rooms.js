@@ -3334,7 +3334,7 @@ const Rooms = (() => {
       ${capture ? "" : DemoRecords.studyArt()}
       ${capture ? "" : Counterfoil.roomArt()}
       ${capture ? "" : NightRoster.studyArt()}
-      ${capture ? "" : CampaignWing.studyArt()}
+      ${capture ? "" : CampaignWing.studyArt() + CorkRoom.homeArt()}
       <!-- small framed photo on desk (secret) -->
       <g id="v_oldphoto">
         <rect x="806" y="372" width="34" height="28" fill="#221a12" stroke="#4a3826" stroke-width="3" transform="rotate(7 823 386)"/>
@@ -3361,7 +3361,7 @@ const Rooms = (() => {
       ${capture ? "" : DemoRecords.studyHotspots(hs)}
       ${capture ? "" : Counterfoil.hotspot(hs)}
       ${capture ? "" : NightRoster.studyHotspots(hs)}
-      ${capture ? "" : CampaignWing.studyHotspot(hs)}
+      ${capture ? "" : CampaignWing.studyHotspot(hs) + CorkRoom.homeSpots(hs)}
       ${hs("shelf", 52, 100, 266, 416, "The bookshelf", "v_shelf")}
       ${hs("slamp", 428, 350, 62, 56, "The desk lamp", "v_slamp")}
       ${hs("type", 690, 313, 140, 97, !capture && OfficeReport.carbonReady() ? "Align the torn carbon at the typewriter" : "A typewriter", "v_type")}
@@ -4264,6 +4264,7 @@ const Rooms = (() => {
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
+    if (from !== room && (CorkRoom.owns(from) || CorkRoom.owns(room)) && !CorkRoom.linked(from,room)) return;
     if (from !== room && (PumpRoom.owns(from) || PumpRoom.owns(room))) {
       if (!PumpRoom.linked(from,room)) return;
     } else if (from !== room && (WeightRoom.owns(from) || WeightRoom.owns(room)) && !WeightRoom.linked(from,room)) return;

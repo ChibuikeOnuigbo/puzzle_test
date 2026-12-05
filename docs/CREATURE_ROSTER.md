@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-Count **11 distinct active threat roles** in the campaign entry points at
+Count **12 distinct active threat roles** in the campaign entry points at
 this revision (including the optional 3D and outdoor routes). This counts
 a creature with a distinct authored threat or encounter behavior, not
 every spawned copy, painted face, silhouette on a wrong-answer meter,
@@ -20,6 +20,7 @@ cutscene scenery, and the same visual family can appear in several rooms.
 | Copper-thread watcher | Weighing Junction and Bell Room | The same marked entity leaves and returns. |
 | Crossing watcher | Beyond the Last Lamp | Optional; checks the marked route and cover. |
 | Porcelain searcher | Ash Annex | Optional real-WebGL hunt. The standalone rehearsal doll is not a campaign enemy. |
+| Hound | Cork Walk | Two original coat variants, one sound-reactive role. Holds the walk until the player breaks contact behind the crates. |
 
 New ordinary rats appear around the Street Below as **non-hostile, visible
 safety cues**. They disappear when the guardian blocks the bridge and
@@ -38,7 +39,7 @@ from the encounter count is necessary to track porting honestly.
 | Forge archetype | Indexed variations | Adaptation status / distinct future use |
 | --- | ---: | --- |
 | Wraith | 1, 13, 25 | Existing projection Wraith is a related role; the three Forge variants are not individually ported. Plan noisy drift, false contact, silent drift as variants. |
-| Hound | 2, 14 | Not ported. Plan one floor-scent search role, with a tracked and a fast variant. |
+| Hound | 2, 14 | Adapted as the Cork Walk’s soot and patched appearances. One authored sound-pressure role, not an exact art port or two independent enemies. |
 | Ape | 3, 15 | Not ported. Plan one shape that climbs between two cover heights. |
 | Golem | 4, 16 | Not ported. Plan a slow moving architectural blocker, not a duplicate chase. |
 | Horned | 5, 17 | Not ported. Plan timed/ringing threat with predictable turns and safe side routes. |

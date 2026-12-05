@@ -175,3 +175,11 @@ collar at the bell and trace the live line through the pump's glass bed;
 build the sealed draw handle, recover from back pressure when necessary,
 and actually cross to prove where the tracks end. The opened route stays
 available and the report retains the finding. See [The Return Pump](RETURN_PUMP.md).
+
+### The Cork Walk
+
+The restored impression points to two rooms under the Study. Fit the
+iron shoe and the cork, compare loaded positions to the brass studs on
+two tread banks, and break the Hound's search using the low crates.
+The far ledger gives Mara's quiet witness route a place in the report.
+See [The Cork Walk](CORK_WALK.md).

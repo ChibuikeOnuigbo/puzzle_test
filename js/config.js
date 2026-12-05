@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -34,6 +34,8 @@ const ROOM_CONFIG = {
   officegallery: { ripple: "#9a735a", name: "Watch Gallery" },
   weightjunction: { ripple: "#ad8966", name: "The Weighing Junction" },
   weightbell: { ripple: "#ad765f", name: "The Bell Room" },
+  corkbench: { ripple: "#a18a70", name: "The Cork Bench" },
+  corkwalk: { ripple: "#9c765f", name: "The Cork Walk" },
   returnpump: { ripple: "#8faba0", name: "The Return Pump" },
   weightledger: { ripple: "#8e9895", name: "The Ledger Recess" },
   nightroster: { ripple: "#b79668", name: "The Night Roster" },
@@ -222,7 +224,9 @@ const HOUSE_GRAPH = {
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
   gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom"],
   bathroom:  ["gallery"],
-  study:     ["landing", "nightroster", "projection"],
+  study:     ["landing", "nightroster", "projection", "corkbench"],
+  corkbench: ["study", "corkwalk"],
+  corkwalk: ["corkbench"],
   nightroster: ["study", "handoff"],
   handoff:   ["nightroster", "basement", "streetindex", "officegallery"],
   officegallery: ["handoff"],
