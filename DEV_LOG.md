@@ -1295,3 +1295,16 @@ Both runs filed all 21 cases and both receipts, three closing checks and no brow
 - `be6e3dc` [Bathroom housekeeping](docs/BATHROOM_HOUSEKEEPING.md): raised the toilet's seat without moving its floor contact. The unattended room is wiped, its cloth folded, and the mess later returns after the player has witnessed the change. No route, clue or existing prop is reset by this event. Keyboard, touch, all visual presets, pause/reload, 141 Node and 16 Python tests, the repository audit and matching-key routes passed. The new exact guided regression is a separate run.
 
 No new human first-play timing data. Continue with the Copy Store materials and task light, then reopen the highest-impact environmental puzzle or route uncovered by another native audit. A known-solution replay or a 1,000-seed model does not establish the 210–240 minute first-play target.
+
+## December 5: Copy Store materials and Claim Room
+
+- `be6e3dc` [Bathroom housekeeping](docs/benchmarks/guided-be6e3dc-bathroom-housekeeping.json): 552.266 s active / 553.453 s wall, 204 checked responses.
+- `c9a8d56` [Copy store lighting](docs/benchmarks/guided-c9a8d56-copy-store-lighting.json): 552.302 s active / 554.719 s wall, 204 checked responses.
+- `bfaa8a6` [Claim room](docs/benchmarks/guided-bfaa8a6-claim-room.json): 552.223 s active / 553.398 s wall, 208 checked responses.
+
+Every replay filed 21/21 cases, both receipts and three closing checks without a browser error. The Copy Store source-pinned receipt precedes the narrow reduced-motion fix in `cbd5ccb`, which passed native visual and route checks. The Claim Room route runs on the newer combined build. Its clock has a preserved chapter bucket, but the guided readings are not uncoached first-play durations.
+
+The Claim Room adds a real three-room detour, two fitted optical parts, two incomplete mirrored records and a separate empty-hook cue. Ready-state, jam, recovery, original routes, the 320px large-text layout and the protected Tether Court flow were checked. Each unchanged source SHA above is retained in its raw receipt.
+
+- `b93b8ac`: replaced the dialog close and numeric keypad submit text glyphs with SVG, keeping their labels and behavior. Both controls passed live keyboard and touch checks; the close target is larger on tall touch screens without crowding the short landscape keypad. The independent puzzle UI replay, lockbox evidence/legacy paths, room scan, boot check, 144 Node and 16 Python tests passed. An exact guided replay of this last visual-only build is separate from the receipts above.
+- The supplemental 1,000-seed-per-mode Act I model found no sampled soft-locks in its own scope. Acts II–VI are not represented by that model, and it does not run the full browser campaign. No qualifying independently timed first plays have been recorded.
