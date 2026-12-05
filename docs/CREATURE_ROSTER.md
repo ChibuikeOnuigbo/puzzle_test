@@ -22,6 +22,8 @@ cutscene scenery, and the same visual family can appear in several rooms.
 | Porcelain searcher | Ash Annex | Optional real-WebGL hunt. The standalone rehearsal doll is not a campaign enemy. |
 | Hound | Cork Walk | Two original coat variants, one sound-reactive role. Holds the walk until the player breaks contact behind the crates. |
 
+The Stone Porter changes a passage, and the Breath Register copy reacts to committed wrong seals. Neither runs an independent search or patrol, so neither adds to the active creature count.
+
 New ordinary rats appear around the Street Below as **non-hostile, visible
 safety cues**. They disappear when the guardian blocks the bridge and
 return after the coil draws it away. They are not an additional enemy
@@ -41,7 +43,7 @@ from the encounter count is necessary to track porting honestly.
 | Wraith | 1, 13, 25 | Existing projection Wraith is a related role; the three Forge variants are not individually ported. Plan noisy drift, false contact, silent drift as variants. |
 | Hound | 2, 14 | Adapted as the Cork Walk’s soot and patched appearances. One authored sound-pressure role, not an exact art port or two independent enemies. |
 | Ape | 3, 15 | Not ported. Plan one shape that climbs between two cover heights. |
-| Golem | 4, 16 | Not ported. Plan a slow moving architectural blocker, not a duplicate chase. |
+| Golem | 4, 16 | The original Stone Porter uses the architectural-blocker idea. Neither source variant is an exact art port; the porter is a mechanical obstacle, not a new autonomous searcher. |
 | Horned | 5, 17 | Not ported. Plan timed/ringing threat with predictable turns and safe side routes. |
 | Skeletal | 6, 18 | Not ported. Plan threat tracked by differences between loose and loaded joints. |
 | Giant | 7, 19 | Not ported. Plan at-most-one large figure read across windows or openings; avoid clipping frames. |

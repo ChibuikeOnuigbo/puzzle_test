@@ -21,7 +21,7 @@ The later [Cork Walk receipt](benchmarks/guided-7e64210.json) at published
 The later [QA baseline](benchmarks/guided-b8d0faf.json) and
 [development-toolchain retest](benchmarks/guided-4687c60.json) measured
 338.042 and 338.709 seconds active, respectively. Both closing receipts,
-all 21 cases and no browser errors were required. The [Stone Hoist receipt](benchmarks/guided-6693bbf.json) measured 355.670 seconds active and traversed the new physical crossing.
+all 21 cases and no browser errors were required. The [Stone Hoist receipt](benchmarks/guided-6693bbf.json) measured 355.670 seconds active and traversed the new physical crossing. The [Breath Register](benchmarks/guided-bc1b1f9.json) and [Blind Landing](benchmarks/guided-ca904f4.json) runs measured 359.988 and 358.467 seconds active with their actual new routes. Raw differences include edition and environment variation, not human playtime.
 
 Use `npm run qa:playtime -- RECEIPT.json` to read the evidence. These V1
 receipts remain valid smoke tests, not qualifying reports. New runs

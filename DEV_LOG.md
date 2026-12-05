@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **5:59.988 active** (6:00.146 wall), at [bc1b1f9](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/bc1b1f92bfb8a6b77dbf187aa21e63d275740bd3). Known solutions, 21/21 cases, both closing receipts, Stone Hoist and Breath Register, zero captured browser errors. Breath Register bucket 6.756 seconds. [Raw receipt](docs/benchmarks/guided-bc1b1f9.json). |
+| Exact guided main-route benchmark | **5:58.467 active** (5:58.602 wall), at [ca904f4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/ca904f4bb9dfdeee6714cd0838b621fd88bd7b3f). Known solutions, 21/21 cases, all three new route records and both closing receipts, zero captured browser errors. Blind Landing bucket 6.269 seconds. [Raw receipt](docs/benchmarks/guided-ca904f4.json). Different editions and machine pacing prevent treating timing differences as added human play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -165,3 +165,14 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   unresolved critical object; all are tested over 1,000 seeds. No new
   prerequisite on Standard or legacy saves. The wall material is credited
   as CC0, with original authored cues and geometry.
+
+## Follow-up: room geometry audit
+
+- The older room audit treated all registered rooms as the 19 visible
+  Standard Visit locations. Reproduced the failure on the published Breath
+  Register tree (57 registered) and on the Blind Landing tree (60). The
+  audit now checks the actual 19-room Standard plan separately, validates
+  IDs/destinations, and inspects all 60 registered rooms and 23 tagged
+  door proportions. It uses the configured test URL for both desktop
+  and mobile. The full geometry, prop, and control run passed at a
+  non-default port. No game runtime changed.

@@ -65,7 +65,7 @@ async function main() {
     page.on("console", message => {
       if (message.type() === "error") errors.push(message.text());
     });
-    await page.goto("http://localhost:3000");
+    await page.goto(process.env.HOUSE17_QA_URL || "http://localhost:3000");
     await page.locator("#loader").waitFor({ state: "hidden" });
     await page.evaluate(() => {
       Settings.set("reducedMotion", true);
@@ -107,9 +107,15 @@ async function main() {
       });
       State.setRoom(start);
       Rooms.render();
-      return { data, min: RoomArt.doorRatio };
+      const plan=document.createElement("div");plan.innerHTML=Annex.floorPlan();
+      const roomIds=Object.keys(ROOM_CONFIG).sort(), registered=Object.keys(HOUSE_GRAPH).sort();
+      return { data, min: RoomArt.doorRatio, standardPlan:plan.querySelectorAll(".house-plan li").length,
+        roomIds, registered, dangling:Object.values(HOUSE_GRAPH).flat().filter(id=>!Object.hasOwn(ROOM_CONFIG,id)) };
     });
-    assert.equal(inventory.data.length, 19);
+    assert.equal(inventory.standardPlan,19,"a fresh Standard Visit still shows nineteen locations");
+    assert.deepEqual(inventory.registered,inventory.roomIds,"all registered room IDs have graph nodes");
+    assert.deepEqual(inventory.dangling,[],"there are no missing registered destinations");
+    assert.equal(inventory.data.length,inventory.roomIds.length,"geometry inspection covers every registered room");
     const doors = inventory.data.flatMap(room => room.doors);
     assert.ok(doors.length >= 20);
     for (const { name, width, height } of doors) {
@@ -268,7 +274,7 @@ async function main() {
     await touch.addInitScript(() => { window.__QA__ = true; });
     const mobile = await touch.newPage();
     mobile.on("pageerror", error => errors.push(error.message));
-    await mobile.goto("http://localhost:3000");
+    await mobile.goto(process.env.HOUSE17_QA_URL || "http://localhost:3000");
     await mobile.locator("#loader").waitFor({ state: "hidden" });
     await mobile.evaluate(() => {
       Settings.set("reducedMotion", true);
@@ -289,7 +295,7 @@ async function main() {
     await mobile.screenshot({ path: `${out}/signal-touch.png` });
     await touch.close();
     assert.deepEqual(errors, []);
-    console.log("PASS: 19 locations, " + doors.length + " door ratios, loop, both puzzles, prop state, vector depth and rainfall, keyboard and touch pulses, and replay.");
+    console.log("PASS: 19 Standard locations, " + inventory.data.length + " inspected registered rooms, " + doors.length + " door ratios, loop, both puzzles, prop state, vector depth and rainfall, keyboard and touch pulses, and replay.");
   } finally {
     await browser.close();
   }

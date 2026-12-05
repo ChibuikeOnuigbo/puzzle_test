@@ -8,6 +8,22 @@ An experimental copier sits between the projector and the central register. Its 
 
 The operator, Mara Hale, catches the mistake and uses the service circuit to make an uncropped contact print. The front-bedroom plates hold the location of the West Bedroom, but the false plate replaces the west route with the front route. Mara leaves a contradiction on the rail and records all five readings on a clock-correction sheet. The projector keeps running while she carries the proof away. It repeats the last minute before the corrected frame reaches the cutter. The training line normally masks the address on a sample, and the office sends that sample to the Hold tray. At 8:17, the training copy went into the live file with all four reports still marked VACANT. Number 17 stays where the camera and the register disagree. Mara's report of the fault stays in the sideboard, in an envelope the office cannot deliver.
 
+
+## The second witness
+
+The porter moved between two landings, not two names on the roster. His
+clearance ledger gives Mara a physical route past the false clerk’s
+signature. Beyond it, a ward feeder can imitate the note of a return, but
+it moves both tethers at once. The real, delayed tether leads to a folded
+leaf with a second impression. The Quiet Ward does not name its owner.
+
+Nell’s mended coat tab supplies that name on the Blind Landing. When the
+shutter drops out of the inspector’s sight, the house removes an empty
+recess. The surviving sill casts a shadow and pulls its ribbon inward.
+Mara did not erase Nell; the house's record confused an empty approach
+with the real place where Nell was still moving. Her name adds evidence
+to the reconstruction, without changing which ending the player chooses.
+
 ## Present-day delivery
 
 Eleven years later, the office asks a new property inspector to collect a red notebook. Its field request repeats a key instruction from the old route card. On the street, a streetlamp lights numbers 16 and 18. Water runs between their gates. The inspector follows an older plan to a third gate, with an intact bulb lighting only its own steps. Under the pot outside the lamp's reach lies the key. If the inspector looks under the mat, a survey slip shows a frame edge neatly cut off. The porch door opens with the small weight of an ordinary lock.
@@ -119,7 +135,7 @@ The estimates are production targets for the expanded first-play route. The curr
 | The Second Delivery | 3 | 5 | 5 | 13 | 5 |
 | **Total** | **53** | **102** | **48** | **203** | **72** |
 
-The baseline is $53 + 102 + 48 = 203$ minutes, or 3h 23m. At 80% of the planned deduction time the main route is $53 + (0.8 × 102) + 48 = 182.6$ minutes. At 120%, with all optional work, the total is $53 + (1.2 × 102) + 48 + 72 = 295.4$ minutes. The target band is about **3h 03m to 4h 55m**.
+The baseline is $53 + 102 + 48 = 203$ minutes, or 3h 23m. At 80% of the planned deduction time the main route is $53 + (0.8 × 102) + 48 = 182.6$ minutes. At 120%, with all optional work, the total is $53 + (1.2 × 102) + 48 + 72 = 295.4$ minutes. These are historical planning scenarios, not measured playtime. The current target is **210–240+ minutes of active first-play time**, and no first-time sample yet verifies it.
 
 The ending’s **Time by chapter** section downloads a JSON receipt with foreground milliseconds, chapter splits, ending, dispatch, hints and check counts. The Second Delivery clock starts when the player chooses to play the master. Hidden tabs and the pause menu suspend counting. A first-time playtest should record which clues were read, failed attempts per puzzle, and completed side routes. Record active minutes separately from foreground idle time. Compare the 25th, 50th and 75th percentiles with the budget before assigning a release playtime.
 
