@@ -1971,6 +1971,7 @@ const RoomActions = {
   /* ============ STUDY ============ */
   study: {
     "wing-return": CampaignWing.returnToBooth,
+    "wing-sightbreak": CampaignWing.openReturn,
     "cork-entry": CorkRoom.homeEnter,
     "roster-arch": NightRoster.enter,
     "roster-shoe": NightRoster.shoe,

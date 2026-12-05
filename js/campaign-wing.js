@@ -5,6 +5,7 @@ const CampaignWing = (() => {
   const available=()=>State.flag("fullSurvey")===true&&State.flag("campaignWingRequired")===true
     &&State.flag("annexProof")===true&&State.flag("signalReturnComplete")===true&&!State.flag("finalOpen");
   const witnessTag=()=>complete()&&State.flag("wing-witness-tag")===true;
+  const returnSeal=()=>complete()&&State.flag("wing-return-seal")===true;
   const shortcut=()=>available()&&complete();
   const clockPaused=()=>!!active&&(active.phase!=="ready"||active.paused);
   const isOpen=()=>!!active;
@@ -21,34 +22,46 @@ const CampaignWing = (() => {
   }
   const boothSpots=()=>available()?[["wing-hatch",1128,150,105,247,complete()?"Take the Ash Annex shortcut to the Study":"Enter the Ash Annex – The Deleted Wing"]]:[];
   function studyArt(){
-    return shortcut()?'<g id="v_wing-return"><path d="M1109 385h90v158h-90Z" fill="#362f23" stroke="#7b6c54" stroke-width="5"/><path d="M1120 395h65v137h-65Z" fill="#42392a"/><path d="M1131 409h43v13h-43Z" fill="#7b6141"/><circle cx="1175" cy="468" r="4" fill="#c5a270"/></g>':"";
+    return shortcut()?`<g id="v_wing-return"><path d="M1109 385h90v158h-90Z" fill="#362f23" stroke="#7b6c54" stroke-width="5"/><path d="M1120 395h65v137h-65Z" fill="#42392a"/><path d="M1131 409h43v13h-43Z" fill="#7b6141"/><circle cx="1175" cy="468" r="4" fill="#c5a270"/></g>
+      <g id="v_wing-sightbreak">
+        <path d="M1128 350h49v25h-49Z" fill="#332922" stroke="#211d19" stroke-width="3"/>
+        <path d="M1133 353h39v18h-39Z" fill="${returnSeal()?"#838065":"#a3865c"}" stroke="#5a4d39" stroke-width="2"/>
+        <circle cx="1137" cy="362" r="1.8" fill="#d1b990"/><circle cx="1167" cy="362" r="1.8" fill="#d1b990"/>
+        <path d="M1143 365h7v-7h11" stroke="#e0c69d" stroke-width="1.5" fill="none"/>
+      </g>`:"";
   }
-  const studyHotspot=hs=>shortcut()?hs("wing-return",1106,383,97,163,"Take the unlocked passage back to the Projection Booth","v_wing-return"):"";
+  const studyHotspot=hs=>shortcut()?hs("wing-return",1106,383,97,163,"Take the unlocked passage back to the Projection Booth","v_wing-return")+
+    hs("wing-sightbreak",1120,343,68,36,returnSeal()?"Revisit the Ash Return":"Follow the witness’s brass route marker into the Ash Return","v_wing-sightbreak"):"";
   function returnToBooth(){
     if(shortcut()&&room()==="study") Rooms.goto("projection","The schoolroom stair still meets the Projection Booth.");
   }
   function journal(){
-    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+'</section>':"";
+    return complete()?'<section class="investigation-journal"><h3>Ash Annex pressure foil</h3><p>The relief clerk sent a witness out by the Study stair. The training copy erased that route instead of recording the departure. The passage between the Projection Booth and Study stays open.</p>'+(witnessTag()?'<p>The brass tag under the screen was marked from the inside. Someone had already hidden here before Mara opened the stair.</p>':"")+(returnSeal()?"<p>The witness’s return seal marks a path around either end of the stone partition, out of sight of the keeper.</p>":"")+'</section>':"";
   }
 
-  function open(){
-    if(!available()||room()!=="projection"||active)return;
-    if(complete()){Rooms.goto("study","The released Ash Annex stair still reaches the Study.");return;}
+  function open(){launch(false);}
+  function openReturn(){launch(true);}
+  function launch(returning){
+    const anchor=returning?"study":"projection";
+    if(!available()||room()!==anchor||active||returning&&!complete())return;
+    if(!returning&&complete()){Rooms.goto("study","The released Ash Annex stair still reaches the Study.");return;}
+    const backRoom=returning?"Study":"Booth";
     if(location.origin==="null"){
-      Puzzles.paperPopup("THE ASH ANNEX","<p>This optional 3D room needs the campaign’s local web server. The original booth exits still work.</p>");
+      Puzzles.paperPopup("THE ASH ANNEX","<p>This optional 3D room needs the campaign’s local web server. The ordinary exits still work.</p>");
       return;
     }
     const token=nonce(), shell=document.createElement("div");
     shell.className="campaign-wing-shell";
-    shell.innerHTML='<header><strong>The Ash Annex</strong><button class="btn small" type="button" data-wing-back>Back to Booth</button></header><p data-wing-load role="status">Opening the 3D passage…</p>';
+    shell.innerHTML=`<header><strong>${returning?"The Ash Return":"The Ash Annex"}</strong><button class="btn small" type="button" data-wing-back>Back to ${backRoom}</button></header><p data-wing-load role="status">Opening the 3D passage…</p>`;
     const back=shell.querySelector("[data-wing-back]"), status=shell.querySelector("[data-wing-load]");
     const frame=document.createElement("iframe");
-    frame.title="The Ash Annex: 3D hide-and-seek and room exchange";
+    frame.title=returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
     frame.setAttribute("allow","fullscreen; autoplay");
     frame.setAttribute("sandbox","allow-scripts allow-same-origin");
     frame.tabIndex=0;
     const src=new URL("src/preview/",location.href);
     src.searchParams.set("hunt","1");src.searchParams.set("campaign",token);
+    if(returning)src.searchParams.set("sightbreak","1");
     src.searchParams.set("quality",Settings.get("quality")||"high");
     if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
@@ -72,12 +85,22 @@ const CampaignWing = (() => {
         frame.focus({preventScroll:true});
       }else if(data.kind==="no-webgl"&&visit.phase==="loading"){
         clearTimeout(visit.alarm);
-        failed("This browser could not start WebGL. The Ash Annex is optional; return to the booth to continue.");
+        failed(`This browser could not start WebGL. Return to the ${backRoom} to continue.`);
       }else if(data.kind==="pause"&&visit.phase==="ready"&&typeof data.paused==="boolean"&&data.paused!==visit.paused){
         State.logTime();visit.paused=data.paused;
       }else if(data.kind==="leave"&&visit.phase==="ready"){
         Popups.close(visit.handle);
-      }else if(data.kind==="folio"&&visit.phase==="ready"&&room()==="projection"&&available()&&!complete()){
+      }else if(data.kind==="return-seal"&&returning&&visit.phase==="ready"&&room()==="study"&&shortcut()){
+        State.logTime();visit.phase="finished";
+        if(!returnSeal()){
+          State.setFlag("wing-return-seal");
+          State.logEvent("survey","Took the witness’s return seal around the solid partition");
+          AudioM.discover();
+        }
+        Popups.close(visit.handle);
+        Rooms.render();Game.refreshHUD();
+        RoomFeedback.show("The witness’s return seal is in your notes.");
+      }else if(data.kind==="folio"&&!returning&&visit.phase==="ready"&&room()==="projection"&&available()&&!complete()){
         State.logTime();visit.phase="finished";
         State.setFlag("wing-pressure-foil");
         if(data.witnessTag===true)State.setFlag("wing-witness-tag");
@@ -104,5 +127,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,available,complete,witnessTag,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,openReturn,available,complete,witnessTag,returnSeal,shortcut,clockPaused,isOpen,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();

@@ -13,7 +13,8 @@ const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BE
 const sealed = benchmark && process.argv.includes("--sealed");
 const lamp = benchmark && process.argv.includes("--last-lamp");
 const index = benchmark && process.argv.includes("--street-index");
-const ash = benchmark && process.argv.includes("--ash-annex");
+const ashReturn = benchmark && process.argv.includes("--ash-return");
+const ash = benchmark && (ashReturn||process.argv.includes("--ash-annex"));
 const erase = benchmark && process.argv.includes("--erase-reel");
 const relief = benchmark && process.argv.includes("--relief-clerk");
 const waiting = benchmark && process.argv.includes("--waiting-signal");
@@ -464,7 +465,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   });
   if (recording) {
     capture.mark(6);
-    await routes.cutFrames(page, clickHotspot, shot, ash ? require("../walk/ash-annex").visitAshAnnex : undefined,
+    await routes.cutFrames(page, clickHotspot, shot, ash ? (...args)=>require("../walk/ash-annex").visitAshAnnex(...args,ashReturn) : undefined,
       offset ? require("../walk/offset-print-route").visitOffset : undefined);
     capture.mark(7);
     await routes.officeReport(page, clickHotspot, shot, undefined, index ? require("../walk/street-index").visitStreetIndex : undefined);
@@ -589,6 +590,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           optionalWaitingSignal: WaitingSignal.state(State.flag(WaitingSignal.key)).met,
           optionalLastLamp: LanternCut.complete(),
           optionalAshAnnex: State.flag("wing-pressure-foil") === true,
+          optionalAshReturn: CampaignWing.returnSeal(),
           optionalStreetIndex: State.flag("street-index-filed") === true,
           optionalReliefClerk: State.flag("relief-clerk-v1")?.rescued===true&&State.flag("relief-clerk-v1")?.letter===true,
           semaphoreMargin: LouverRoom.done(),
@@ -615,6 +617,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       if(offset)assert.ok(result.chapterMs["The Offset Print"]>0);
       assert.equal(result.optionalWaitingSignal,waiting&&!erase);
       if(waiting&&!erase)assert.ok(result.chapterMs["The Waiting Signal"]>0);
+      assert.equal(result.optionalAshReturn,ashReturn);
       const sourceProof=await source.finish();
       const data = {
         schemaVersion: 3, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : ash ? "ash-annex" : erase ? "erase-reel" : relief ? "relief-clerk" : "public-register", runId, startedAt: runStartedAt, completedAt: runCompletedAt,
@@ -624,13 +627,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}${drying?", plus the Blanket Drop via the felt-covered service turn":""}${neighbour?", plus the Neighbour’s Landing resident rescue":""}${offset?", plus the Offset Print and the recalled stair":""}${waiting&&!erase?", plus the Waiting Signal street branch":""}`,
-        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(neighbour ? [] : ["The Neighbour’s Landing"]), ...(offset ? [] : ["The Offset Print"]), ...(waiting&&!erase ? [] : ["The Waiting Signal"]), ...(drying ? ["Blanket Drop watched approach"] : ["The Blanket Drop"]), ...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}${drying?", plus the Blanket Drop via the felt-covered service turn":""}${neighbour?", plus the Neighbour’s Landing resident rescue":""}${offset?", plus the Offset Print and the recalled stair":""}${waiting&&!erase?", plus the Waiting Signal street branch":""}${ashReturn?", plus the Ash Return sight-break route":""}`,
+        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(neighbour ? [] : ["The Neighbour’s Landing"]), ...(offset ? [] : ["The Offset Print"]), ...(waiting&&!erase ? [] : ["The Waiting Signal"]), ...(drying ? ["Blanket Drop watched approach"] : ["The Blanket Drop"]), ...(ash ? [] : ["Ash Annex"]), ...(ashReturn ? [] : ["The Ash Return"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : waiting ? "guided-waiting-signal.json" : offset ? "guided-offset-print.json" : neighbour ? "guided-neighbour-landing.json" : drying ? "guided-blanket-drop.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ashReturn ? "guided-ash-return.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : waiting ? "guided-waiting-signal.json" : offset ? "guided-offset-print.json" : neighbour ? "guided-neighbour-landing.json" : drying ? "guided-blanket-drop.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

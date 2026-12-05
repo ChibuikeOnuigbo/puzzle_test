@@ -323,3 +323,23 @@ This original gesture-based approach follows a lesson from [the official
 Into the Woods walkthrough](https://www.forgotten-hill.com/videos/forgotten-hill-first-steps-into-the-woods-official-walkthrough/):
 a significant gesture can stand out against a quiet scene. No reference
 frame, story detail or art is imported.
+
+## The Ash Return: turn where the beam stops
+
+After bringing Mara’s pressure foil back from the existing WebGL Ash Annex,
+a brass marker above the Study stair offers a separate optional chase.
+The real Study–Booth shortcut still works directly. In the new run, the
+keeper begins visible in the flashlight. Walk back toward the stone
+partition, turn around either end, claim the seal in either low recess,
+then get back through the arch to the Study.
+
+The low lintels admit the player and stop the taller watcher. The same
+solid partition drives collision, sight and the render mesh; the watcher
+starts moving slowly when you lose the beam, then builds speed after two
+continuous seconds. Reacquiring the beam stops its movement and breaks
+the acceleration. A catch returns the player to the approach without
+erasing evidence. There is always a return button; neither shortcut nor
+campaign ending requires the new seal. The existing three original Ash
+Annex rooms, viewer, temporary deletion and foil route are unchanged.
+Shift or the touch run control gives a short burst of movement in this
+route. This is a true WebGL scene, not an estimate of uncoached playtime.

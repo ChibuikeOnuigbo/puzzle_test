@@ -9,6 +9,7 @@
   const reticle = document.querySelector("#reticle");
   const trapTime=new URLSearchParams(location.search);
   const token=trapTime.get("campaign");
+  const returnMode=trapTime.get("sightbreak")==="1"&&trapTime.has("hunt");
   const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
   const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
   const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
@@ -261,6 +262,34 @@
       box(hub,tex,side*2.53-.19,1.12,1.14,side*2.53+.19,1.6,1.34);
       box(hub,brass,side*2.53-.11,1.3,1.09,side*2.53+.11,1.42,1.15);
     }
+    if(returnMode){
+      const v=AshReturn.box, trim=.035, header=AshReturn.refuge;
+      const plaster=texture(32,(x,y)=>{
+        const chip=(x*13+y*31)%39, s=noise(x,y);
+        return chip<3?rgb(49+s,42+s,42+s):rgb(84+s+(y%4===0?7:0),96+s,91+s);
+      });
+      box(east,plaster,v.minX,0,v.minZ,v.maxX,v.height,v.maxZ);
+      box(east,metal,v.minX-trim,0,v.minZ,v.maxX+trim,.12,v.maxZ);
+      box(east,metal,v.minX-trim,2.45,v.minZ,v.maxX+trim,v.height+.025,v.maxZ);
+      box(east,plaster,header.maxX-.105,header.height,-2.47,header.maxX+.020,2.86,2.47);
+      box(east,brass,header.maxX-.113,header.height-.013,-2.47,header.maxX+.028,header.height+.02,2.47);
+      // Two worn brass leads meet on the safe side. Both are rendered
+      // exactly alongside the shared, continuously solid partition.
+      for(const m of AshReturn.marks){
+        const side=m.side,f=AshReturn.refuge,seam=side*f.minZ,wall=side*2.47;
+        box(east,plaster,f.minX,f.height,seam-.15,f.maxX,2.61,seam+.15);
+        box(east,metal,f.maxX-.085,f.height,Math.min(seam,wall),f.maxX+.055,2.61,Math.max(seam,wall));
+        box(east,brass,f.minX,f.height-.018,seam-.078,f.maxX,f.height+.025,seam+.080);
+        for(let i=0;i<4;i++){
+          const xx=4.47+i*.35,zz=side*(1.61-i*.035);
+          box(east,brass,xx,.006,zz-.043,xx+.21,.024,zz+.043);
+        }
+        const faceZ=m.z-.020*side,wallZ=2.47*side, backLo=Math.min(faceZ,wallZ),backHi=Math.max(faceZ,wallZ);
+        box(east,metal,m.x-.05,m.y-.036,backLo,m.x+.05,m.y+.036,backHi);
+        box(east,brass,m.x-.17,m.y-.20,m.z-.033,m.x+.17,m.y+.20,m.z+.033);
+        box(east,paper,m.x-.112,m.y-.138,Math.min(m.z-.038*side,m.z-.033*side),m.x+.112,m.y+.138,Math.max(m.z-.038*side,m.z-.033*side));
+      }
+    }
     face(hub,mural,[-3,4],[-.8,4]);face(hub,mural,[.8,4],[3,4]);face(hub,mural,[-.8,4],[.8,4],3.05,2.35);
     face(closed,metal,[-.8,4],[.8,4],2.35,0,.82);
     surface(stair,floor,-.8,4,.8,6.1,0,.9);
@@ -371,6 +400,12 @@
     }
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    if(returnMode){
+      const danger=hunt.won?"Safe in the Study":hunt.returnSeal?"Seal recovered · reach the arch":hunt.frozen?"Held by the light":
+        hunt.enemy.mode==="pursuing"?"Pursued":hunt.enemy.mode==="quickening"?"Closing in":hunt.side?"Round the partition":"Break its line of sight";
+      if(huntBar.textContent!==danger)huntBar.textContent=danger;
+      return;
+    }
     const lost=hunt.deleted? (hunt.deleted==="east"?"Archive":"Workshop")+" gone · "+Math.ceil(hunt.remaining)+"s":"Both wings present";
     const atBell=hunt.lure&&hunt.room(hunt.enemy.x,hunt.enemy.z)===hunt.lure.room;
     const danger=hunt.won?"Escaped":hunt.hidden?(hunt.screenSearch?.arrived!=null?"Hidden · at the screen":hunt.searchTag?"Hidden · tag kept":"Hidden"):hunt.enemy.mode==="suspended"?"Creature trapped":hunt.enemy.mode==="pursuing"?"Pursued":
@@ -386,9 +421,9 @@
     else canvas.focus({preventScroll:true});
   }
   if(huntMode){
-    hunt=new DeletedWing({cue,paint:paintHunt,campaign:embedded});
+    hunt=returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
     Object.assign(player,hunt.p);hunt.p=player;world=huntGeometry();
-    document.title="House 17 · The Deleted Wing";
+    document.title=returnMode?"House 17 · The Ash Return":"House 17 · The Deleted Wing";
     document.getElementById("help-title").textContent="Deleted Wing controls";
     document.getElementById("vault-help").hidden=true;
     document.getElementById("viewport").classList.add("hunt-view");
@@ -398,11 +433,20 @@
     ids.flash.setAttribute("aria-pressed","true");
     for(const id of ["start-trap","start-zero"])ids[id].hidden=true;
     for(const id of ["hunt-hide","hunt-return","hunt-help"])document.getElementById(id).hidden=false;
+    if(returnMode){
+      huntCover.hidden=true;huntReturn.hidden=true;
+      const sceneName=document.querySelector("#hunt-ui header strong");
+      sceneName.textContent="The Ash Return";
+      sceneName.hidden=embedded;
+      document.getElementById("hunt-help").textContent="Keep the beam on the watcher to hold it. Back away, then turn around either end of the stone partition. Take a witness seal and reach the near arch. Hold Shift or the on-screen run control for a short dash.";
+      canvas.setAttribute("aria-label","Ash Return. WASD walk, arrow keys look, E use, Shift run and F flashlight.");
+      if(navigator.maxTouchPoints>0)document.getElementById("ash-run").hidden=false;
+    }
     const link=document.getElementById("hunt-link");
     link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
     if(embedded) {
       link.hidden=true;
-      document.getElementById("hunt-help").textContent+=" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
+      document.getElementById("hunt-help").textContent+=returnMode?" Esc returns to the Study.":" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
       window.addEventListener("keydown",event=>{
         if(event.key!=="Escape"||event.repeat||help.open)return;
         event.preventDefault();
@@ -426,7 +470,7 @@
     });
     document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
     updatePiece();
-    cue(embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
+    cue(returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
     paintHunt();
   }
   function startTrap(zero){
@@ -529,7 +573,7 @@
         return d>.07&&d<2.2&&perpendicular<p.r&&hunt.clear(origin,p)?[{p,d}]:[];
       }).sort((a,b)=>a.d-b.d);
       if(targets.length){huntTask(targets[0].p.id);return;}
-      cue(hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
+      cue(returnMode?"Move closer and point at the brass seal.":hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
     }
     if(rehearsal){
       const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
@@ -560,13 +604,13 @@
     note.hidden=!player.opened;
     showStatus(player.opened ? "" : "Shutter closed.");
   };
-  const active=new Set(["w","a","s","d","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"]);
+  const active=new Set(["w","a","s","d","ArrowLeft","ArrowRight","ArrowUp","ArrowDown",...(returnMode?["Shift"]:[])]);
   canvas.addEventListener("keydown",event=>{
     const key=event.key.length===1?event.key.toLowerCase():event.key;
     if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
     if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
     if(!event.repeat&&hunt&&key==="f"){event.preventDefault();toggleLight();return;}
-    if(!event.repeat&&hunt&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
+    if(!event.repeat&&hunt&&!returnMode&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
     if(!event.repeat&&["f","q","r"].includes(key)&&rehearsal){
       event.preventDefault();aim(null);
       if(key==="f"){rehearsal.flashlightToggle();trapUI();}
@@ -686,7 +730,7 @@
     }
     gl.uniform1f(uniforms.Layer,0);
   }
-  const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:Math.PI,time:0,frame:0,motion:"idle"};
+  const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:returnMode?-Math.PI/2:Math.PI,time:0,frame:0,motion:"idle"};
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const still=()=>reducedMotion.matches||trapTime.get("still")==="1";
   let lampTime=0;
@@ -701,21 +745,26 @@
     rotate((Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft")))*dt*1.82,
       (Number(keys.has("ArrowUp"))-Number(keys.has("ArrowDown")))*dt*1.32);
     const f=Number(keys.has("w"))-Number(keys.has("s")),r=Number(keys.has("d"))-Number(keys.has("a"));
-    const mag=Math.hypot(f,r)||1,dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*2.35*dt/mag,
-      dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*2.35*dt/mag;
+    const mag=Math.hypot(f,r)||1, speed=returnMode&&f>0&&keys.has("Shift")?3.25:2.35,
+      dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed*dt/mag,
+      dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed*dt/mag;
     if(!hunt?.hidden&&!hunt?.panel&&!hunt?.won) {
       if(walkable(player.x+dx,player.z))player.x+=dx;
       if(walkable(player.x,player.z+dz))player.z+=dz;
     }
-    if(hunt){
-      if(!stagedAnnex)hunt.step(dt);
-      paintHunt();
-      if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,still());
-      if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
-      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio",{witnessTag:hunt.searchTag});}
-    }
     setFrameSize();
-    const [right,up,forward]=axes();
+    let [right,up,forward]=axes();
+    const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
+    if(hunt){
+      const before=[player.yaw,player.pitch];
+      if(!stagedAnnex)hunt.step(dt,returnMode?{on:huntLight,right,up,forward,focal:lens(),
+        origin:[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]}:undefined);
+      if(before[0]!==player.yaw||before[1]!==player.pitch)[right,up,forward]=axes();
+      paintHunt();
+      if(!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
+      if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag});}
+    }
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
       if (!help.open) rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
@@ -726,7 +775,6 @@
     if (hunt&&!still()&&quality!=="low"&&!stagedAnnex) lampTime+=dt;
     const practical=.94+.029*Math.sin(lampTime*2.7)+.013*Math.sin(lampTime*5.1);
     gl.uniform1f(uniforms.Alcove,hunt?practical:0);
-    const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
     gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
@@ -774,7 +822,7 @@
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
-        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};
         Object.assign(player,eye);

@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict");
 
-async function visitAshAnnex(tab,hit,shot){
+async function visitAshAnnex(tab,hit,shot,withReturn=false){
  const box=tab.locator(".campaign-wing-panel"),inner=box.frameLocator("iframe");
  const canvas=inner.locator("#scene");
  const ready=room=>tab.waitForFunction(name=>State.get().room===name&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),room,{polling:75});
@@ -44,6 +44,7 @@ async function visitAshAnnex(tab,hit,shot){
  await box.waitFor({state:"hidden"});await ready("study");
  a.equal(await tab.evaluate(()=>CampaignWing.complete()),true);
  a.ok(await tab.evaluate(()=>State.get().chapterMs["The Ash Annex"]>0));
+ if(withReturn)await require("./ash-return-route").runReturnToStudy(tab,hit,shot);
  await hit(tab,"wing-return");await ready("projection");
 }
 module.exports={visitAshAnnex};

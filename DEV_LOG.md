@@ -22,6 +22,20 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Ash Return (WebGL)
+
+- Optional Study re-entry after the original pressure foil. Backpedal
+  while the watcher is held by the flashlight, then choose either real
+  bend around the stone partition. Take the seal in the low protected
+  recess and use the still-open arch. This is not a required return gate.
+- One barrier spans the physics, sight checks and rendered stone. Camera
+  cone shares the rendered flashlight’s origin, including the portrait
+  offset. The watcher freezes in a lit view, creeps when unseen and builds
+  speed after 2 seconds. Two protected seal recesses, explicit retreat,
+  evidence-safe capture, existing foil and ordinary shortcut preserved.
+- Hold Shift or the touch run control. Exact source paths are tested on
+  browser mouse/keys and touch; estimated duration is not first-play time.
+
 ## 2026-12-05: The Waiting Signal
 
 - Three optional rooms reached from the real street return after marking
