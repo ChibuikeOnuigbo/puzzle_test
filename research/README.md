@@ -22,3 +22,5 @@ Downloaded files stay under the ignored `artifacts/` directory. The game serves 
 ## Verified follow-up on December 3, 2026
 
 The follow-up reached 57 of 61 source pages and 21 of 22 browser player URLs. It found 16 additional GitHub projects and used a 160 MiB download budget to save 33 files. The local index verified 38 files including the publisher builds and original Doom shareware. It found potential HTML entry points in 18 downloads. All ZIPs passed integrity checks. Game UI Database, Behance and the CMU archive returned HTTP 403, and the Portable Puzzle Collection returned HTTP 503. A separate earlier check reached the CMU archive. [Browser follow-up](FOLLOWUP_PLAY.md)
+
+[Drive walkthrough frame review](DRIVE_FRAME_REVIEW.md): selected clips and visual observations only; no downloaded recording or extracted frame is shipped.
