@@ -566,3 +566,17 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   then audit retreat cues, pressure, and input on narrow screens. Next
   content candidate: hear and triangulate a live hall patrol without
   requiring audio or repeating the service-door puzzle.
+
+## Basement Recorder: readable portrait comparison
+
+- Portrait phones now compare full-width frames at the same spot instead
+  of squeezing two small panels beside each other. One switch shows the
+  other frame without losing pan, zoom, or the chosen report category.
+  Rotate to landscape and both linked frames appear. Reading the
+  reference remains a real step; only showing the current frame does
+  not allow a report.
+- Drag either zoomed picture by mouse or touch; keyboard panning and
+  the reset button still work. A short tap is still a tap. It does not
+  both recenter and drag. Page scroll is unchanged outside a zoomed image.
+- Next: confirm all recorder reports at desktop and portrait sizes and
+  validate the guided route; then return to a distinct live investigation.

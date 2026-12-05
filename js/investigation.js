@@ -123,6 +123,11 @@ const Investigation = (() => {
     let view = fullView;
     let map = false;
     let category = "";
+    let visibleFrame = "current";
+    let drag = null;
+    let suppressedClick = null;
+    const compactComparison = window.matchMedia("(max-width: 600px) and (orientation: portrait)");
+    const lifetime = new AbortController();
     shell.innerHTML = `
       <div class="recorder-channels" role="group" aria-label="Camera channels">
         ${feeds.map((channel, i) => `<button type="button" class="btn small" data-channel="${i}">
@@ -142,7 +147,8 @@ const Investigation = (() => {
               </button>
             </figure>`).join("")}
           </div>
-          <p id="recorder-zoom-instructions">Select a spot to zoom. Use arrow keys to pan.</p>
+          <button type="button" class="btn small" data-recorder-flip hidden>Show reference</button>
+          <p id="recorder-zoom-instructions">Select a spot to zoom.</p>
           <button type="button" class="btn small" data-full-room>Full room</button>
         </div>
         <aside class="recorder-side" aria-label="Observation log">
@@ -166,11 +172,15 @@ const Investigation = (() => {
     const report = shell.querySelector(".recorder-report");
     const feedback = shell.querySelector("[role=status]");
     const resetView = shell.querySelector("[data-full-room]");
+    const flipButton = shell.querySelector("[data-recorder-flip]");
+    const instructions = shell.querySelector("#recorder-zoom-instructions");
+    const flipping = () => mode === "compare" && compactComparison.matches;
 
     function applyView() {
       const detail = view !== fullView;
       resetView.disabled = !detail;
       screen.classList.toggle("is-zoomed", detail);
+      instructions.textContent = detail ? "Drag or use arrow keys to pan." : "Select a spot to zoom.";
       for (const [id, label] of frames) {
         const button = screen.querySelector(`[data-view-image="${id}"]`);
         button.setAttribute("aria-label", (detail ? "Pan " : "Zoom ") + label.toLowerCase());
@@ -178,21 +188,29 @@ const Investigation = (() => {
       }
     }
 
-    function focusAt(x, y, frameWidth) {
-      // Keep a close-up legible when each image takes half a phone screen.
-      const width = Math.max(w / 8, Math.min(w / 4, Math.floor(frameWidth)));
-      const height = width * h / w;
+    function clampView(x, y, width, height) {
       view = [
-        Math.round(Math.max(0, Math.min(w - width, x - width / 2))),
-        Math.round(Math.max(0, Math.min(h - height, y - height / 2))),
+        Math.round(Math.max(0, Math.min(w - width, x))),
+        Math.round(Math.max(0, Math.min(h - height, y))),
         width, height,
       ];
       applyView();
     }
 
+    function focusAt(x, y, frameWidth) {
+      // Keep a close-up legible when each image takes half a phone screen.
+      const width = Math.max(w / 8, Math.min(w / 4, Math.floor(frameWidth)));
+      const height = width * h / w;
+      clampView(x - width / 2, y - height / 2, width, height);
+    }
+
     function drawFrames() {
       const feed = feeds[current];
-      screen.classList.toggle("comparing", mode === "compare");
+      const flip = flipping();
+      screen.classList.toggle("comparing", mode === "compare" && !flip);
+      screen.classList.toggle("flipping", flip);
+      flipButton.hidden = !flip;
+      if (flip) flipButton.textContent = visibleFrame === "current" ? "Show reference" : "Show current";
       shell.querySelectorAll("[data-frame]").forEach(btn =>
         btn.setAttribute("aria-pressed", btn.dataset.frame === mode)
       );
@@ -200,8 +218,9 @@ const Investigation = (() => {
       transcript.replaceChildren();
       for (const [id, label] of frames) {
         const figure = screen.querySelector(`[data-recording="${id}"]`);
-        figure.hidden = mode !== "compare" && mode !== id;
-        if (figure.hidden) continue;
+        const inView = mode === "compare" || mode === id;
+        figure.hidden = !inView || (flip && visibleFrame !== id);
+        if (!inView) continue;
         const reference = id === "reference";
         const reading = value(feed.room, reference);
         const key = [feed.room, id, reading].join("|");
@@ -242,16 +261,26 @@ const Investigation = (() => {
     shell.addEventListener("click", event => {
       const btn = event.target.closest("button");
       if (!btn) return;
+      if (event.detail && suppressedClick === btn) { suppressedClick = null; return; }
       if (btn.hasAttribute("data-channel")) {
         current = Number(btn.dataset.channel);
         mode = "current";
+        visibleFrame = "current";
         view = fullView;
         category = "";
         feedback.textContent = "";
         selectChannel();
       } else if (btn.dataset.frame) {
         mode = btn.dataset.frame;
-        if (mode !== "current") compared.add(feeds[current].room);
+        if (mode !== "compare") visibleFrame = mode;
+        if (mode === "reference" || (mode === "compare" && (!flipping() || visibleFrame === "reference"))) {
+          compared.add(feeds[current].room);
+        }
+        feedback.textContent = "";
+        drawFrames();
+      } else if (btn === flipButton && flipping()) {
+        visibleFrame = visibleFrame === "current" ? "reference" : "current";
+        if (visibleFrame === "reference") compared.add(feeds[current].room);
         feedback.textContent = "";
         drawFrames();
       } else if (btn.hasAttribute("data-full-room")) {
@@ -270,6 +299,34 @@ const Investigation = (() => {
         shell.querySelector(".recorder-map").hidden = !map;
       }
     });
+    // Pointer capture starts only after a real movement. A short touch
+    // remains a normal zoom/recenter click rather than also panning.
+    screen.addEventListener("pointerdown", event => {
+      suppressedClick = null;
+      const btn = event.target.closest("[data-view-image]");
+      if (!btn || event.button !== 0 || !event.isPrimary || view === fullView) return;
+      const box = btn.firstElementChild.getBoundingClientRect();
+      if (box.width && box.height) drag = {btn, id: event.pointerId, x: event.clientX, y: event.clientY, box, start: view, moved: false};
+    });
+    screen.addEventListener("pointermove", event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved) { drag.btn.setPointerCapture(event.pointerId); drag.moved = true; }
+      const [x,y,width,height] = drag.start;
+      clampView(x-dx*width/drag.box.width, y-dy*height/drag.box.height, width, height);
+    });
+    const releaseDrag = event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (drag.moved) suppressedClick = drag.btn;
+      drag = null;
+    };
+    window.addEventListener("pointerup", releaseDrag, {signal:lifetime.signal});
+    window.addEventListener("pointercancel", releaseDrag, {signal:lifetime.signal});
+    compactComparison.addEventListener("change", () => {
+      if (mode === "compare" && !flipping()) compared.add(feeds[current].room);
+      drawFrames();
+    }, {signal:lifetime.signal});
     screen.addEventListener("keydown", event => {
       const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const step = steps[event.key];
@@ -277,8 +334,11 @@ const Investigation = (() => {
       event.preventDefault();
       event.stopPropagation();
       const [x, y, width, height] = view;
-      const frameWidth = event.target.firstElementChild.getBoundingClientRect().width;
-      focusAt(x + width * (.5 + step[0] * .4), y + height * (.5 + step[1] * .4), frameWidth);
+      if (view === fullView) {
+        focusAt(w * (.5 + step[0] * .25), h * (.5 + step[1] * .25), event.target.getBoundingClientRect().width);
+      } else {
+        clampView(x + width * .4 * step[0], y + height * .4 * step[1], width, height);
+      }
     });
     report.addEventListener("change", event => {
       category = event.target.value;
@@ -305,7 +365,8 @@ const Investigation = (() => {
     });
     selectChannel();
     const title = "BASEMENT RECORDER";
-    Popups.open({ title, className: "recorder-panel", bodyEl: shell, ...Game.puzzleGuide({ title, hints }) });
+    Popups.open({ title, className: "recorder-panel", bodyEl: shell, ...Game.puzzleGuide({ title, hints }),
+      onClose: () => lifetime.abort() });
   }
 
   function inspect(room, target) {

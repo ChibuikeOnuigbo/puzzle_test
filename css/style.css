@@ -1288,3 +1288,13 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 
 .service-wing-panel [data-service-retreat-stage] svg {display:block;width:100%;height:auto;max-height:9rem;margin:.3rem auto .6rem}
 .service-wing-panel [data-service-retreat-stage] [hidden] {display:none}
+
+
+.recorder-screen.is-zoomed .recorder-image { cursor:grab; touch-action:none; }
+.recorder-screen.is-zoomed .recorder-image:active { cursor:grabbing; }
+.recorder-panel [data-recorder-flip][hidden], .recorder-screen.flipping figure[hidden] { display:none; }
+.recorder-screen.flipping figure:not([hidden]) { width:100%; }
+.recorder-screen.flipping figure:not([hidden]) figcaption { display:block; }
+.recorder-viewer [data-recorder-flip] { grid-column:1 / -1; }
+.recorder-viewer:has([data-recorder-flip]:not([hidden])) [data-full-room] { grid-area:auto; grid-column:2; grid-row:4; }
+.recorder-viewer:has([data-recorder-flip]:not([hidden])) #recorder-zoom-instructions { grid-row:4; }
