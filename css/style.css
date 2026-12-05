@@ -1273,3 +1273,11 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .borrow-target:focus-visible{stroke:#e4c78e;stroke-width:3;stroke-dasharray:7 5}
 .borrow-target[role=slider]{touch-action:none;cursor:ew-resize}
 .borrow-tool{display:block;width:min(100%,450px);margin:auto}
+
+/* Only present in the opt-in timing mode. */
+.first-play-note,.first-play-attest,.first-play-result{font-size:.9rem;line-height:1.35}
+.first-play-note{max-width:34rem;color:#c8b9a4;margin:.4rem auto .85rem;padding:0 .7rem}
+.first-play-attest{display:block;margin:.65rem 0;text-align:left}
+.first-play-attest input{margin-right:.45rem}
+.first-play-result:empty{display:none}
+.first-play-result{display:block;margin-top:.35rem;color:#cabbab}

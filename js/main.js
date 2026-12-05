@@ -835,6 +835,7 @@ const Game = (() => {
     playing = false;
     State.trackTime(false);
     State.get().ending = kind;
+    FirstPlay.finish();
     State.save();
     paintFatigue(0);
     Popups.closeAll();
@@ -847,7 +848,8 @@ const Game = (() => {
       .map(chapter => [chapter, State.get().chapterMs[chapter]]).filter(([, ms]) => ms > 0);
     const pace = `<details class="ending-timing"><summary>Time by chapter</summary>
       ${timing.length ? `<ul>${timing.map(([chapter, ms]) => `<li>${chapter} · ${Math.floor(ms / 60000)}m ${Math.floor(ms / 1000) % 60}s</li>`).join("")}</ul>` : ""}
-      <button class="btn small" type="button" id="end-timing">Download timing receipt</button></details>`;
+      ${FirstPlay.opted&&FirstPlay.session()?'<label class="first-play-attest"><input id="end-first-play" type="checkbox"> This was my first play, with no walkthrough or outside solutions.</label>':""}
+      <button class="btn small" type="button" id="end-timing">Download timing receipt</button><span class="first-play-result" id="first-play-result" role="status"></span></details>`;
     HouseTricks.resetTimers();
     AudioM.stopAmbient();
     AudioM.swell();
@@ -925,7 +927,8 @@ const Game = (() => {
     endEl.querySelector("#end-again").addEventListener("click", () => { endEl.classList.add("hidden"); newGame(Survey.enabled()); });
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
-    endEl.querySelector("#end-timing").addEventListener("click", () => downloadTiming({
+    endEl.querySelector("#end-timing").addEventListener("click", async event => {
+      const stats={
       format: 1,
       mode: Survey.enabled() ? "full-survey" : "standard-visit",
       ending: kind,
@@ -938,7 +941,17 @@ const Game = (() => {
         survey: Survey.totalFiled(), demonstration: DemoRecords.checks(), referenceReplay: ReferenceReplay.checks(),
         transfers: OperatorTrail.checks(), report: OfficeReport.checks(), closing: ReturnDelivery.progress(),
       },
-    }));
+      };
+      if(!FirstPlay.opted||!FirstPlay.session()){downloadTiming(stats);return;}
+      const status=endEl.querySelector("#first-play-result");
+      const affirmed=endEl.querySelector("#end-first-play")?.checked===true;
+      if(!affirmed){status.textContent="Confirm the first-play statement to export a blind receipt.";return;}
+      const button=event.currentTarget;button.disabled=true;
+      try{
+        const receipt=await FirstPlay.receipt(stats,true);
+        if(receipt){downloadTiming(receipt);status.textContent="Saved locally.";}
+      }finally{button.disabled=false;}
+    });
   }
 
   /* ---------- the living house: scheduled sounds + tiredness ---------- */
@@ -1071,6 +1084,7 @@ const Game = (() => {
       State.setFlag("missingMinuteRequired");
       State.setFlag("minuteCarrierRequired");
     }
+    if(fullSurvey)FirstPlay.start();
     State.save();
     startPlay(true);
   }
@@ -1197,6 +1211,7 @@ const Game = (() => {
     });
     document.getElementById("hand-slot").addEventListener("click", useSelected);
     document.getElementById("btn-continue").disabled = !State.hasSave();
+    FirstPlay.init();
 
     EVENTS.on("objective", () => { Confusion.onProgress(); refreshHUD(); });
     EVENTS.on("inventory", refreshHUD);

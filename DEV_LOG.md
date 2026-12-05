@@ -256,3 +256,18 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: review the exact remote checkout, then build an original late
   evidence chain with larger navigable space and real first-play timing
   available as a separate proof, not an extrapolation from the guide.
+
+## Receiving first-play timing evidence
+
+- The normal timing download is preserved. An opt-in local, isolated
+  Full Survey can create a privacy-minimal receipt with a random run ID,
+  self-attestation and start/finish runtime-file fingerprints. It does not
+  transmit input, history, names or timing. The regular save is untouched.
+- Aggregate only comparable receipts. A median calculation requires five
+  same-build completed public REMEMBER receipts before considering 210
+  active minutes, and independent evidence that the players are distinct
+  and uncoached. The separate three-consecutive-runs automated gate stays
+  unchanged. See [first-play recording instructions](docs/FIRST_PLAY.md).
+- Browser QA verifies the normal save remains independent through opt-in
+  start, pause, reload, end and download. Synthetic receipt validation
+  is not evidence of human time. No real samples have been collected.
