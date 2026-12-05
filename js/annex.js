@@ -305,8 +305,9 @@ const Annex = (() => {
 
     blindrecessleft: BlindRoom.actions,
     blindrecessright: BlindRoom.actions,
-    officegallery: {...OfficeGallery.actions,...PressureArchive.leads.officegallery},
-    impressionarchive: PressureArchive.actions,
+    officegallery: {...OfficeGallery.actions,...PressureArchive.leads.officegallery,...StillLifeWorkshop.leads.officegallery},
+    impressionarchive: {...PressureArchive.actions,...StillLifeWorkshop.leads.impressionarchive},
+    stillworkshop: StillLifeWorkshop.actions,
     weightjunction: WeightRoom.hubActions,
     weightbell: {...WeightRoom.bellActions,...PumpRoom.bellActions},
     weightledger: {...WeightRoom.ledgerActions,...PumpRoom.ledgerActions},
@@ -641,6 +642,7 @@ const Annex = (() => {
     blindrecessright: BlindRoom.scene,
     officegallery: OfficeGallery.scene,
     impressionarchive: PressureArchive.scene,
+    stillworkshop: StillLifeWorkshop.scene,
     weightjunction: WeightRoom.scene,
     weightbell: WeightRoom.scene,
     weightledger: WeightRoom.scene,
@@ -813,6 +815,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName());
+    if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
@@ -853,6 +856,7 @@ const Annex = (() => {
           if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
+          if (StillLifeWorkshop.owns(exit) || StillLifeWorkshop.owns(room)) return StillLifeWorkshop.linked(room,exit);
           if (exit === "impressionarchive" || room === "impressionarchive") return PressureArchive.hereLink(room,exit);
           if (exit === "officegallery") return OfficeGallery.available();
           if (ChimeRoom.owns(room) || ChimeRoom.owns(exit)) return ChimeRoom.linked(room,exit);

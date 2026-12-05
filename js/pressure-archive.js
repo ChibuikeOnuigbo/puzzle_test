@@ -138,6 +138,8 @@ const PressureArchive=(()=>{
       <path d="M761 133l23 40-9 19 23 28m-13-45 12-6m-30 234 35-14 19 3 22-18m205-180 19 26-6 20 22 32" fill="none" stroke="#211b21" stroke-width="2" opacity=".69"/>
     </g><g id="layer-mid">
       ${RoomArt.threshold("pressure-exit",A.exit,{...A.options,receiving:"officegallery"})}
+      ${StillLifeWorkshop.entryArt()}
+      ${StillLifeWorkshop.markArt("paper")}
       <g id="v_pressure-index"><path d="M391 246h143v102H391Z" fill="#604537" stroke="#2e2324" stroke-width="6"/>
         <path d="M402 255h122v81H402Z" fill="#a5845f"/><path d="M414 283h25v17h-25Zm76 0h25v17h-25Z" fill="#4c392b"/><path d="M443 290h44m-11-6 11 6-11 6" fill="none" stroke="#dfb48f" stroke-width="2"/></g>
       <g id="v_pressure-press">
@@ -155,6 +157,8 @@ const PressureArchive=(()=>{
       </g>
     </g><g id="layer-front"></g><g id="hotspots">
       ${RoomArt.doorHit(hs,"pressure-exit",A.exit,"Return to the Watch Gallery")}
+      ${StillLifeWorkshop.entrySpot(hs)}
+      ${StillLifeWorkshop.markSpots(hs,"paper")}
       ${available()?hs("pressure-index",380,235,166,112,"Inspect the brass end stops","v_pressure-index")+hs("pressure-press",442,469,364,159,"Work the paper impression bench","v_pressure-press"):""}
       ${available()&&!s.held.includes("shoe")?hs("pressure-shoe",262,378,105,55,"Lift the brass tracing shoe","v_pressure-shoe"):""}
       ${available()&&!s.held.includes("foil")?hs("pressure-foil",924,350,87,50,"Lift the blank witness foil","v_pressure-foil"):""}

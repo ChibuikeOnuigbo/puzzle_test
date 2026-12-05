@@ -3907,6 +3907,7 @@ const Rooms = (() => {
   const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
+    stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
@@ -4266,7 +4267,9 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
-    if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
+    if (from !== room && (StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room))) {
+      if(!StillLifeWorkshop.linked(from,room))return;
+    } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
     if (from !== room && (ChimeRoom.owns(from) || ChimeRoom.owns(room)) && !ChimeRoom.linked(from,room)) return;
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
@@ -4323,6 +4326,7 @@ const Rooms = (() => {
     fadeTransition(() => {
       moving = false;
       HouseReactions.onTravel(from,room);
+      if(from!==room&&(StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room)))StillLifeWorkshop.onTravel(from,room);
       State.setRoom(room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       Bedrooms.onTravel(from, room);

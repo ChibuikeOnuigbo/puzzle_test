@@ -11,6 +11,7 @@ const DoorwayView=(()=>{
    basement:{eye:[654,366],span:598,dark:.30,mist:.18,props:["v_mon1","v_mon2","v_mon3","v_mon4","v_mon5","v_breaker","v_boiler","v_receiver"]},
    claimroom:{eye:[638,386],span:605,dark:.23,mist:.15,props:["v_claim-direct","v_claim-rack","v_claim-filter"]},
    tetherdispatch:{eye:[635,398],span:561,dark:.22,mist:.16,props:["v_claim-plate"]},
+   stillworkshop:{eye:[645,395],span:580,dark:.22,mist:.13,props:["v_still-table"]},
    impressionarchive:{eye:[606,389],span:591,dark:.23,mist:.16,props:["v_pressure-press","v_pressure-index","v_pressure-shoe","v_pressure-foil"]},
    officegallery:{eye:[803,358],span:604,dark:.27,mist:.18,props:["v_gallery-roller","v_gallery-visor","v_gallery-cover"]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
