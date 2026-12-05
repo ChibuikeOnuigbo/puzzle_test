@@ -32,3 +32,36 @@ node scripts/qa/service-wing.js
 The simulator reports model, live-rule, and browser coverage separately.
 Synthetic clock inputs test boundaries and recoverability; they say
 nothing about first-time duration or the rest of the six-act campaign.
+
+## Walkable Service Chime
+
+New Full Survey runs enter the closed service foyer once the soot
+rubbing and the stencil have been fitted together. Nothing counts down
+until you pull the bell. Compare the joined card with the wear and
+return tap of each physical doorway; the original also casts a sill
+shadow and draws its jamb thread. The clock pauses while reading the
+card or inspecting a sill/jamb, in the pause menu, during room
+transitions and while the tab is hidden. The dial is mounted on the
+wall, not a separate always-on HUD.
+
+Step through the real threshold to the Linen Landing. Shut and latch
+the actual door leaf, go around the heavy press, and take cover behind
+its blanket. The door hardware is part of the moving leaf. If the
+clock expires or the wrong jamb is crossed, follow the fixed tether.
+It returns you to the foyer and the original tools stay filed. The
+fixed foyer and original stairs are never cut off. The campaign does
+not add a second Service Chime puzzle or increase the timer.
+
+The previous alternate panel is still playable. Select its low console
+in the foyer **before** the first ring; the ordinary hatch then invokes
+the existing panel. Older Full Survey saves retain the version they
+started. Standard Visit and ordinary keyed doors do not change.
+
+The room art is original layered SVG, stable across phone and desktop.
+[Science Museum Group’s folding mangle](https://collection.sciencemuseumgroup.org.uk/objects/co49356/folding-mangle)
+informed the proportions of the cast rollers only. The
+[official Forgotten Hill: Puppeteer guide](https://www.forgotten-hill.com/blog/game-guide-puppeteer-1/)
+was a reference for keeping the room dressing visible while a small
+clue is examined. Neither game art nor museum images are shipped.
+Run `node --test tests/chime_hall.test.js` and
+`node scripts/qa/chime-hall.js` with the local browser configuration.

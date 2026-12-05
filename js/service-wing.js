@@ -52,6 +52,7 @@ const ServiceWing = (() => {
 
   function art() {
     if (!pending() || has("crossed")) return "";
+    if (phase()==="routes"&&ChimeRoom.enabled())return RoomArt.threshold("service-proof",ChimeArt.small,{...ChimeArt.opts,leaf:false});
     return `<g id="v_service-proof">
       <path d="M631 228h67v233h-67Z" fill="#2a231d" stroke="#403129" stroke-width="7"/>
       <path d="M640 240h48v209h-48Z" fill="#493529" stroke="#29221c" stroke-width="3"/>
@@ -67,7 +68,9 @@ const ServiceWing = (() => {
       <path d="M947 316q9 20-4 43" fill="none" stroke="#5f4a34"/>
     </g>` : "";
   }
-  const spots = () => pending() && !has("crossed") ? [["service-proof",625,222,78,240,"Inspect the narrow service hatch"]] : [];
+  const spots = () => pending() && !has("crossed") ?
+    [phase()==="routes"&&ChimeRoom.enabled()?["service-proof",615,313,96,166,"Crouch through the service hatch"]:
+      ["service-proof",625,222,78,240,"Inspect the narrow service hatch"]] : [];
   const receiptSpots = () => pending() && has("crossed") ? [["service-receipt",884,306,77,67,"Unfold Mara’s service receipt"]] : [];
   function receipt() {
     if (!pending() || !has("crossed") || State.get().room !== "linenroom") return;
@@ -284,6 +287,7 @@ const ServiceWing = (() => {
 
   function hatch() {
     if (!pending() || State.get().room !== "servicepassage") return;
+    if (phase()==="routes"&&ChimeRoom.enabled())return ChimeRoom.enter();
     if (has("void")) return recovery();
     if (phase() === "parts") return Puzzles.paperPopup("THE SERVICE HATCH", `<p>Two shallow slots. One takes a rubbing; the other takes a stencil.</p><p>${objective()}.</p>`);
     if (phase() === "join") return join();
@@ -291,5 +295,5 @@ const ServiceWing = (() => {
     Popups.open({ title: "LET’S PLAY", bodyHTML: "<p>The sight card fits over the old latch. When the service chime rings, the room will show you three ways out.</p>",
       buttons: [{ label: "Ring the service chime", cls: "primary", onClick(handle) { Popups.close(handle); AudioM.receiverCall(); showRoutes(); } }] });
   }
-  return { pending, objective, recorderMessage, capture, art, spots, receiptArt, receiptSpots, receipt, hatch };
+  return { pending, objective, recorderMessage, capture, art, spots, receiptArt, receiptSpots, receipt, hatch, routeChoices:choices, sightMarks:()=>pairs[seed()].slice(), playJamb:knockDoor };
 })();

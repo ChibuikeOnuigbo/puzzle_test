@@ -1077,6 +1077,7 @@ const Game = (() => {
       State.setFlag("deadFeedPressureRequired");
       State.setFlag("serviceWingRequired");
       State.setFlag("serviceChimeTimerRequired");
+      State.setFlag("serviceChimePhysicalRequired");
       State.setFlag("marginRoomEnabled");
       State.setFlag("hangingDocketRequired");
       State.setFlag("hangingDocketLoadRevision",2);

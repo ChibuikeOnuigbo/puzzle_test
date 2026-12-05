@@ -32,7 +32,7 @@ let lastStage = "boot";
 async function shot(page, name) {
   lastStage = name;
   if (benchmark) { console.log("checked:", name); return; }
-  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|office-.+|hoist-.+|breath-.+|blind-.+|nell-.+|lintel-.+|procession-.+|bell-.+|mile-rain|transom-watch|tether-court|long-ward|witness-quarters|handoff-.+|echo-joint|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|office-.+|hoist-.+|breath-.+|blind-.+|nell-.+|lintel-.+|procession-.+|bell-.+|mile-rain|transom-watch|tether-court|long-ward|witness-quarters|handoff-.+|service-chime-.+|echo-joint|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -493,6 +493,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           marginOfError: MarginRoom.done(),
           hangingDocket: DocketRoom.done(),
           serviceChime: State.flag("service-wing-chime-cleared") === true,
+          physicalServiceChime: State.flag("serviceChimePhysicalRequired")===true&&State.flag("service-wing-crossed")===true&&!State.flag("service-chime-panel-choice"),
           weighingJunction: WeightRoom.done(),
           returnPump: PumpRoom.done(),
           corkWalk: CorkRoom.done(),
@@ -509,7 +510,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           streetFrameShown: Boolean(document.querySelector("[data-street-frame]")),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(result.optionalAshAnnex === ash && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
       assert.equal(result.optionalReliefClerk,relief);
       if(relief)assert.ok(result.semaphoreMargin&&result.repairLetter);
@@ -522,7 +523,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the Service Chime, the optional Margin of Error, the Hanging Docket, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}`,
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}`,
         excluded: [...(ash ? [] : ["Ash Annex"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },

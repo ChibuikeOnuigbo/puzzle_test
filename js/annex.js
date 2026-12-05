@@ -250,6 +250,11 @@ const Annex = (() => {
     longbed: LongWardRoom.actions,
     longshadow: LongWardRoom.actions,
     longrecord: {...LongWardRoom.actions,"wq-enter":WitnessRoom.actions["wq-enter"]},
+    chimefoyer: ChimeRoom.actions,
+    chimehall: ChimeRoom.actions,
+    chimelanding: ChimeRoom.actions,
+    chimepress: ChimeRoom.actions,
+    chimetether: ChimeRoom.actions,
     whjunction: HandoffRoom.actions,
     whshop: HandoffRoom.actions,
     whwest: HandoffRoom.actions,
@@ -577,6 +582,11 @@ const Annex = (() => {
     longbed: LongWardRoom.scene,
     longshadow: LongWardRoom.scene,
     longrecord: LongWardRoom.scene,
+    chimefoyer: ChimeRoom.scene,
+    chimehall: ChimeRoom.scene,
+    chimelanding: ChimeRoom.scene,
+    chimepress: ChimeRoom.scene,
+    chimetether: ChimeRoom.scene,
     whjunction: HandoffRoom.scene,
     whshop: HandoffRoom.scene,
     whwest: HandoffRoom.scene,
@@ -810,6 +820,8 @@ const Annex = (() => {
     if (BlankTrack.showEntry() || BlankTrack.active()) floors.Basement.push("trackload","trackpoints",...(BlankTrack.crossed()?["trackreceive"]:[]));
     if (CollectorRun.active()) floors.Upstairs.push("collectorpassage", "collectorstair");
     const label = room => room === "memory" && !State.flag("finalOpen") ? "Sealed room" : ROOM_CONFIG[room].name;
+    const chimeRooms=ChimeRoom.listed();
+    if(chimeRooms.length)floors["Ground floor"].push(...chimeRooms);
     const blocked = {
       childroom: State.flag("roomDeleted_child") && "door missing",
       basement: !State.flag("basementUnlocked") && "hatch locked",
@@ -838,6 +850,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (ChimeRoom.owns(room) || ChimeRoom.owns(exit)) return ChimeRoom.linked(room,exit);
           if (ReliefWing.owns(room) || ReliefWing.owns(exit)) return ReliefWing.linked(room,exit);
           if (RepairWing.owns(room) || RepairWing.owns(exit)) return RepairWing.linked(room,exit);
           if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);

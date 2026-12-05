@@ -163,6 +163,7 @@ const State = (() => {
     if (st.room === "sluice" && !st.flags["sluice-escaped"]) return "The Street Below";
     if (st.room === "basement" && st.flags["gate-negative-started"] && !st.flags["gate-negative-filed"]) return "The Gate Negative";
     if (st.flags.dispatchCageRequired && st.flags["service-wing-filed"] && !st.flags["cage-filed"] && st.room === "dispatchcage") return "The Dispatch Cage";
+    if (typeof ChimeRoom !== "undefined" && ChimeRoom.owns(st.room)) return "A Door That Breathes";
     if (st.flags["service-wing-started"] && !st.flags["service-wing-filed"] && ["servicepassage","linenroom"].includes(st.room)) return "A Door That Breathes";
     if (st.flags.basementPower) return "The Reference Frames";
     if (st.flags.act2) return "The Iron Key";
@@ -306,6 +307,7 @@ const State = (() => {
     get: () => st,
     flag: (k) => st.flags[k],
     setFlag(k, v = true) { st.flags[k] = v; save(); },
+    setFlags(entries) { Object.assign(st.flags,entries); save(); },
     /* House awareness: the house learns from how the player behaves */
     addAware(n = 1) { st.flags.aware = (st.flags.aware || 0) + n; save(); },
     aware() { return st.flags.aware || 0; },

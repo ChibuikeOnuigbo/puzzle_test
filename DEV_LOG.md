@@ -1185,3 +1185,16 @@ There are still 0 of 3 qualifying duration passes.
   9.973 speedrunner minutes) are authored-action estimates, not game or
   human time. Next: map and expand the live early campaign as linked
   encounter sequences, without padding or changing ordinary key rules.
+
+## The walkable Service Chime
+
+- Moved the early service escape from its panel to five contiguous
+  illustrated locations. A physical card, sill, jamb, door leaf and
+  linen-press pocket now carry the original active clock. Kept the
+  previous panel as a pre-arm alternate and legacy path.
+- The two tells, protected stair, post-latch walk to cover and tether
+  recovery retain the original canonical ServiceChime and local Pardon
+  rules. The same evidence and ordinary keys work as before.
+- Next: verify room travel and receipt recovery before expanding the
+  early story beyond the single encounter. Do not count the two views
+  twice or treat a known-solution replay as uncoached playtime.

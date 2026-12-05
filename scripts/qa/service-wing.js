@@ -36,6 +36,7 @@ async function trial(browser, mode, variant=0) {
   try {
     await page.goto(url);
     await act(page.locator(mode === "standard" ? "#btn-new" : "#btn-full-survey"));
+    await page.evaluate(()=>State.setFlag("serviceChimePhysicalRequired",false));
     await page.evaluate(({mode,variant,mobile}) => {
       for (const [key,value] of Object.entries({ reducedMotion:true, quality:"low", fog:false, tiredness:false, master:mobile?0:.8 })) Settings.set(key,value);
       if (mode === "legacy") delete State.get().flags.serviceWingRequired;

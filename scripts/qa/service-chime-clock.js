@@ -12,7 +12,7 @@ async function run(b,w,code){
  const chime=()=>use(p.getByRole("button",{name:"Ring the service chime",exact:true}));
  const clock=()=>panel.locator("progress").evaluate(e=>e.value);
  try{
-  await p.goto(process.env.HOUSE17_QA_URL||"http://localhost:3000");await use(p.locator("#btn-full-survey"));
+  await p.goto(process.env.HOUSE17_QA_URL||"http://localhost:3000");await use(p.locator("#btn-full-survey"));await p.evaluate(()=>State.setFlag("serviceChimePhysicalRequired",false));
   await p.evaluate(code=>{
    Object.entries({master:0,fog:false,tiredness:false,reducedMotion:true}).forEach(([k,v])=>Settings.set(k,v));
    for(const key of ["entered","act2","service-wing-started","service-wing-rubbing","service-wing-mask","service-wing-joined"])State.setFlag(key);
