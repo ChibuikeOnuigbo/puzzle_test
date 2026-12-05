@@ -15,25 +15,24 @@ async function play(browser,mobile=false){
     if(mobile)await action(page.locator("#use"));
     else await page.locator("#scene").press("e");
   };
+  const hold=async(key,work)=>{
+    if(mobile){
+      const point=await page.locator(`[data-key="${key}"]`).boundingBox();
+      const c=await page.context().newCDPSession(page);
+      await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:point.x+point.width/2,y:point.y+point.height/2}]});
+      try{await work();}
+      finally{await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await c.detach();}
+    }else{
+      await page.keyboard.down(key);try{await work();}finally{await page.keyboard.up(key);}
+    }
+  };
   const toward=async(axis,target)=>{
     await page.evaluate(()=>aimDeletedWingForTest("forward"));
     const now=(await state())[axis];
     if(Math.abs(now-target)<.095)return;
     const key=axis==="x"?(target>now?"d":"a"):(target>now?"w":"s");
     await page.locator("#scene").focus();
-    if(mobile){
-      const pad=page.locator(`[data-key="${key}"]`);
-      const p=await pad.boundingBox();
-      const c=await page.context().newCDPSession(page);
-      const point={x:p.x+p.width/2,y:p.y+p.height/2};
-      await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
-      try{await page.waitForFunction(({axis,target,now})=>now<target?getDeletedWingState()[axis]>=target:getDeletedWingState()[axis]<=target,{axis,target,now},{timeout:5500,polling:20});}
-      finally{await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await c.detach();}
-    }else{
-      await page.keyboard.down(key);
-      try{await page.waitForFunction(({axis,target,now})=>now<target?getDeletedWingState()[axis]>=target:getDeletedWingState()[axis]<=target,{axis,target,now},{timeout:5500,polling:20});}
-      finally{await page.keyboard.up(key);}
-    }
+    await hold(key,()=>page.waitForFunction(({axis,target,now})=>now<target?getDeletedWingState()[axis]>=target:getDeletedWingState()[axis]<=target,{axis,target,now},{timeout:5500,polling:20}));
   };
   const hide=()=>mobile?action(page.locator("#hunt-hide")):page.locator("#scene").press("h");
   const tool=id=>action(page.locator(`[data-hunt="${id}"]`));
@@ -42,6 +41,15 @@ async function play(browser,mobile=false){
     await page.waitForFunction(()=>getDeletedWingState().frame>2);
     assert.match((await state()).webgl,/WebGL/);
     await controlled("print");assert.deepEqual((await state()).parts,["print"]);
+    await page.evaluate(()=>aimDeletedWingForTest("forward"));
+    await page.locator("#scene").focus();
+    await hold("w",async()=>{
+      await page.waitForFunction(()=>getDeletedWingState().z> -1.95);
+      const stopped=await state();await page.waitForTimeout(530);
+      assert.ok((await state()).z< -1.87,"walking into the drawn print stand stops");
+      assert.ok(Math.abs((await state()).z-stopped.z)<.08);
+    });
+    await toward("z",-3.17);
     await toward("x",-1.7);
     await hide();assert.equal((await state()).hidden,true);
     const before=await state();await page.waitForTimeout(780);
@@ -77,7 +85,7 @@ async function play(browser,mobile=false){
     await page.waitForTimeout(460);
     assert.ok(Math.abs((await state()).remaining-timer)<.3);
     await action(page.locator("#close-help"));
-    await toward("x",0);
+    await toward("x",.90);await toward("z",3.10);await toward("x",0);
     await toward("z",4.55);
     await page.waitForFunction(()=>getDeletedWingState().won);
     assert.equal((await state()).won,true);

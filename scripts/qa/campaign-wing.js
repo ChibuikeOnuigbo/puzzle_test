@@ -107,18 +107,18 @@ async function trial(browser,mode){
       }
     };
     await control("print");
-    await toward("z",0);await toward("x",-5.1);await control("frame");
+    await toward("x",-.88);await toward("z",0);await toward("x",-5.1);await control("frame");
     await toward("x",-.42);await toward("z",.77);await control("picture");
     for(let i=0;i<3;i++)await click(inner.locator("#hunt-turn"));
     await click(inner.locator("#hunt-fit"));
     await f.waitForFunction(()=>getDeletedWingState().solved&&getDeletedWingState().suspended==="east");
     if(search) {
       // Restore the real watcher first, then walk round the south side.
-      await toward("z",-2.57);await toward("x",1.7);
+      await toward("x",-.88);await toward("z",-2.10);await toward("x",1.7);
       const hide=()=>touch?click(inner.locator("#hunt-hide")):inner.locator("#scene").press("h");
       await click(inner.locator("#hunt-return"));
       await f.waitForFunction(()=>!getDeletedWingState().suspended);
-      await toward("z",-3.25);await toward("x",-1.76);
+      await toward("x",.68);await toward("z",-3.25);await toward("x",-1.76);
       await hide();
       assert.equal((await f.evaluate(()=>getDeletedWingState())).hidden,true);
       await f.waitForFunction(()=>getDeletedWingState().screenSearch!==null);
@@ -130,7 +130,9 @@ async function trial(browser,mode){
       assert.equal(await f.evaluate(()=>getDeletedWingState().hidden),true);
       assert.equal(await f.evaluate(()=>getDeletedWingState().caught),0);
       if(touch&&process.env.HOUSE17_SCREEN_TOUCH)await page.screenshot({path:process.env.HOUSE17_SCREEN_TOUCH});
-      await hide();await toward("x",0);await toward("z",.77);
+      // The searcher just visited the west screen. Leave to the east of
+      // the now-solid slide stand before crossing the centre aisle.
+      await hide();await toward("x",.72);await toward("z",.77);
     }else {
       await click(inner.locator('[data-hunt="west"]'));
       await f.waitForFunction(()=>getDeletedWingState().prior==="west"&&!getDeletedWingState().suspended);
@@ -148,7 +150,7 @@ async function trial(browser,mode){
     await click(inner.locator("#close-help"));
     await page.waitForFunction(()=>!CampaignWing.clockPaused());
 
-    await toward("x",0);await toward("z",4.62);
+    await toward("x",.90);await toward("z",3.10);await toward("x",0);await toward("z",4.62);
     assert.equal(await won(),false,"the player must take the foil, not just walk through the safe arch");
     if(!touch&&process.env.HOUSE17_CAMPAIGN_WING_SHOT)await page.screenshot({path:process.env.HOUSE17_CAMPAIGN_WING_SHOT});
     await control("folio");

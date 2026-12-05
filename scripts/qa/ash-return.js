@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),{join}=require("node:path"),{mkdirSync}=require("node:fs");
 const {chromium}=require("playwright-core");
-const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000";
+const url=(process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000").replace(/\/+$/,"")+"/";
 const out=process.env.HOUSE17_ASH_PROOF;
 const {returnControls}=require("../walk/ash-return-route");
 async function play(browser,mobile,side,embedded=false){

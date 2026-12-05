@@ -22,6 +22,24 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Solid fixtures in the 3D dream
+
+- Reproduced pass-through at the picture plinth, return winch, slide
+  stand, frame shelf and lamp post in the previous build. The Vault and
+  Deleted Wing now draw their major fixtures from the same box dimensions
+  used for contact. The player and watcher have separate body radii.
+- Shelves and the winch now have visible supports. Movement checks short
+  steps and slides along the face it hits. Clue actions check a separate
+  height-aware sightline to their visible face, rather than using a
+  floor rectangle to block sight above a short object.
+- The real dream can still change wings. The tested routes around the
+  props still reach both Ash Return bends, the hidden witness, and the
+  original foil. The 2.5D Projection circuits have a separate collision
+  engine; this pass does not claim a full layout or collision rewrite.
+- [DOOM movement study](research/DOOM_COLLISION_STUDY.md): compiled and
+  ran the open-source port with free game data, then implemented these
+  changes independently. No third-party game assets were imported.
+
 ## 2026-12-05: Read the Sluice floor
 
 - The coil sockets now match the stamps beside three physical culverts.

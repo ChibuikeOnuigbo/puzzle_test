@@ -1,5 +1,6 @@
 /* The Deleted Wing: one reversible 3D encounter. Canonical campaign state is never touched. */
 "use strict";
+const DeletedWingSpace=typeof module!=="undefined"&&module.exports?require("./spatial.js"):PreviewSpatial;
 
 class DeletedWing {
   static cover = Object.freeze({ minX:-2.53,maxX:-1.23,minZ:-2.49,maxZ:-2.22 });
@@ -59,7 +60,8 @@ class DeletedWing {
     return "hub";
   }
 
-  walkable(x,z,enemy=false) {
+  passageWalkable(x,z,enemy=false) {
+    if(!Number.isFinite(x)||!Number.isFinite(z))return false;
     if(z>=3.93) return !enemy && this.calibrated && Math.abs(x)<.66 && z<6;
     if(z< -3.87||DeletedWing.screenBlocks(x,z))return false;
     if(Math.abs(x)<2.87) {
@@ -73,12 +75,29 @@ class DeletedWing {
     return z> -2.30 && z<2.30;
   }
 
+  walkable(x,z,enemy=false) {
+    if(!this.passageWalkable(x,z,enemy))return false;
+    const radius=enemy?DeletedWingSpace.watcherRadius:DeletedWingSpace.actorRadius;
+    return !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.overlaps(b,x,z,radius))
+      && (x>-5.60 || !this.layout.rooms.has("west") ||
+          !DeletedWingSpace.westBoxes.some(b=>DeletedWingSpace.overlaps(b,x,z,radius)));
+  }
+
   clear(from,to,enemy=false) {
     const n=Math.ceil(Math.hypot(from.x-to.x,from.z-to.z)/.19);
     for(let i=1;i<n;i++) {
       if(!this.walkable(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n,enemy))return false;
     }
     return true;
+  }
+
+  visible(from,to) {
+    const n=Math.ceil(Math.hypot(from.x-to.x,from.z-to.z)/.09);
+    for(let i=1;i<n;i++){
+      if(!this.passageWalkable(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n))return false;
+    }
+    return !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to))
+      && (!this.layout.rooms.has("west") || !DeletedWingSpace.westBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to)));
   }
 
   get remaining(){return this.deleted?Math.max(0,this.restoreAt-this.clock):0;}
@@ -296,18 +315,17 @@ class DeletedWing {
     if(distance<.035)return;
     const speed=e.mode==="pursuing"?1.62:1.43;
     const nextX=e.x+dx/distance*Math.min(distance,dt*speed),nextZ=e.z+dz/distance*Math.min(distance,dt*speed);
-    if(this.walkable(nextX,e.z,true))e.x=nextX;
-    if(this.walkable(e.x,nextZ,true))e.z=nextZ;
+    DeletedWingSpace.slide(e,nextX-e.x,nextZ-e.z,(x,z)=>this.walkable(x,z,true));
   }
 
   targets() {
     const points=[
-      {id:"print",x:.05,z:-1.75,y:1.25,r:.34, label:"Take picture slide",enabled:!this.parts.has("print")},
-      {id:"frame",x:-6.4,z:-1.36,y:1.38,r:.57,label:"Take brass frame",enabled:this.layout.rooms.has("west")&&!this.parts.has("frame")},
-      {id:"picture",x:.03,z:2.10,y:1.34,r:.52,label:"Fit the picture"},
+      {id:"print",x:.05,z:-1.763,y:1.25,r:.34, label:"Take picture slide",enabled:!this.parts.has("print")},
+      {id:"frame",x:-6.4,z:-1.351,y:1.38,r:.57,label:"Take brass frame",enabled:this.layout.rooms.has("west")&&!this.parts.has("frame")},
+      {id:"picture",x:.03,z:2.015,y:1.34,r:.52,label:"Fit the picture"},
       {id:"hide",x:-1.85,z:-3.19,y:1.32,r:.52,label:"Hide in screen alcove",enabled:!this.hidden},
       {id:"sweep-tag",...DeletedWing.mark,r:.23,label:"Take the witness’s brass tag",enabled:this.hidden&&this.tagLoose&&!this.searchTag},
-      {id:"restore",x:1.86,z:-2.57,y:1.28,r:.44,label:"Return winch"},
+      {id:"restore",x:1.86,z:-2.394,y:1.28,r:.44,label:"Return winch"},
       {id:"ring-west",x:-2.53,z:1.24,y:1.39,r:.36,label:"Ring Workshop bell",enabled:this.solution},
       {id:"ring-east",x:2.53,z:1.24,y:1.39,r:.36,label:"Ring Archive bell",enabled:this.solution},
       {id:"exit",x:0,z:3.83,y:1.39,r:.69,label:"Safe stair",enabled:this.calibrated&&this.p.z<4},

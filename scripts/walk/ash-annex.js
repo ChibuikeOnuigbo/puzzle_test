@@ -28,7 +28,7 @@ async function visitAshAnnex(tab,hit,shot,withReturn=false){
   }finally{await tab.keyboard.up(key);}
  };
  a.match(await f.evaluate(()=>getDeletedWingState().webgl),/WebGL/);
- await use("print");await walk("z",0);await walk("x",-5.1);await use("frame");
+ await use("print");await walk("x",-.88);await walk("z",0);await walk("x",-5.1);await use("frame");
  await walk("x",-.42);await walk("z",.77);await use("picture");
  for(let i=0;i<3;i++)await press("#hunt-turn");
  await press("#hunt-fit");
@@ -37,7 +37,7 @@ async function visitAshAnnex(tab,hit,shot,withReturn=false){
  await press('[data-hunt="ring-east"]');
  await wait(()=>getDeletedWingState().enemy.mode==="checking bell"&&getDeletedWingState().enemy.x>3.2);
  await press('[data-hunt="east"]');await wait(()=>getDeletedWingState().calibrated&&getDeletedWingState().suspended==="east");
- await walk("x",0);await walk("z",4.62);
+ await walk("x",.90);await walk("z",3.10);await walk("x",0);await walk("z",4.62);
  a.equal(await tab.evaluate(()=>CampaignWing.complete()),false);
  await shot(tab,"walk-ash-annex-foil");
  await use("folio");

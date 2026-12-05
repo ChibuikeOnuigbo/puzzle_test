@@ -8,7 +8,7 @@ const output=process.argv[2];
 if(!output)throw new Error("Usage: node scripts/gen/deleted-wing-standalone.js path/to/House-17-Deleted-Wing.html");
 const scripts=[],names=[];
 const order=["../../js/phone-play-tip.js","hud.js","../engine/HouseDirector.js","../engine/PardonMeter.js","../engine/EntityAI.js",
-  "rehearsal.js","hunt.js","ash-return.js","annex-creature.js","annex-light.js","scene.js"];
+  "rehearsal.js","spatial.js","hunt.js","ash-return.js","annex-creature.js","annex-light.js","scene.js"];
 let html=read("index.html").replace(/<script src="([^"]+)" defer><\/script>/g,(_,name)=>{
   names.push(name);
   const code=read(name).replace(/<\/script/gi,"<\\/script");

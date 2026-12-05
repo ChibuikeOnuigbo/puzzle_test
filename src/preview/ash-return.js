@@ -1,5 +1,6 @@
 /* Optional 3D return passage; the first Ash Annex story keeps its original hunt. */
 "use strict";
+const AshReturnSpace=typeof module!=="undefined"&&module.exports?require("./spatial.js"):PreviewSpatial;
 const AshReturn=(()=>{
  const box=Object.freeze({minX:4.95,maxX:5.34,minZ:-1.08,maxZ:1.08,height:2.61});
  const marks=Object.freeze([-1,1].map(side=>Object.freeze({
@@ -76,13 +77,14 @@ const AshReturn=(()=>{
      if(!clear(a,b,enemy?.15:.04))return false;
      return this.base.clear(a,b,enemy);
    }
+   visible(a,b){return clear(a,b,.025)&&this.base.visible(a,b);}
    targets(){
      if(this.returnSeal||!this.side||this.p.x>4.83)return [];
      return marks.filter(m=>m.side===this.side);
    }
    act(id){
      const m=this.targets().find(n=>n.id===id);
-     if(!m||this.won||hypot(this.p,m)>1.28||!this.clear(this.p,m))return false;
+     if(!m||this.won||hypot(this.p,m)>1.28||!this.visible(this.p,m))return false;
      this.returnSeal=true;
      this.cue("The witness’s seal. Take the open arch back to the Study.","reveal");
      return true;
@@ -118,8 +120,7 @@ const AshReturn=(()=>{
      if(d<.018)return;
      const step=Math.min(d,dt*speed);
      const x=e.x+dx/d*step,z=e.z+dz/d*step;
-     if(this.walkable(x,e.z,true))e.x=x;
-     if(this.walkable(e.x,z,true))e.z=z;
+     AshReturnSpace.slide(e,x-e.x,z-e.z,(x,z)=>this.walkable(x,z,true));
    }
  }
  return {ReturnPath,box,marks,start,watch,inside,clear,observed,detour,refuge,refugeAt};

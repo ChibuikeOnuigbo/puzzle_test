@@ -203,6 +203,10 @@
     quad(list,image,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],.72);
     quad(list,image,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],1);
   };
+  const drawSolids=(list,parts)=>{
+    const textures={floor,metal,brass};
+    for(const {material,x0,y0,z0,x1,y1,z1} of parts)box(list,textures[material],x0,y0,z0,x1,y1,z1);
+  };
   quad(room,floor,[-4,0,-4],[4,0,-4],[4,0,4],[-4,0,4],.81,4,4);
   quad(room,mural,[-4,3.2,4],[4,3.2,4],[4,3.2,-4],[-4,3.2,-4],.48,4,4);
   for(const [a,b,shade] of [[[-4,-4],[4,-4],.80],[[4,-4],[4,4],.63],[[-4,4],[-4,-4],.74]]) {
@@ -226,10 +230,7 @@
   quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,0,6.5],[1.87,0,6.5],.54);
   quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,2.35,4],[1.87,2.35,4],.50,1,2);
   quad(staffShadow,deadLight,[2.93,.003,3.96],[3.10,.003,3.96],[2.71,.003,2.75],[2.43,.003,2.62],.70);
-  box(room,metal,-3.3,0,-2.3,-2.2,2.0,-1.6);
-  box(room,metal,2.55,0,-3.5,3.55,.45,-2.6);
-  box(room,floor,-.65,0,1.92,.65,.93,2.53);
-  box(room,metal,-.49,.93,2.08,.49,1.65,2.35);
+  drawSolids(room,PreviewSpatial.vaultBoxes);
   box(shutter,brass,-.46,1.02,2.05,.46,1.62,2.08);
   box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
@@ -296,11 +297,8 @@
     face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,mural,[-.8,6.14],[.8,6.14],2.35);
     box(foil,brass,-.51,1.03,5.67,.51,1.75,5.79);
     quad(foil,paper,[-.4,1.66,5.65],[.4,1.66,5.65],[.4,1.12,5.65],[-.4,1.12,5.65],1.22);
-    // Shallow furnishing volumes never occlude a guarded edge.
-    box(hub,metal,.98,.2,-2.85,2.05,.79,-2.57);
-    box(hub,brass,1.66,.75,-2.65,2.01,1.6,-2.47);
-    box(hub,metal,1.74,1.14,-2.58,2.01,1.39,-2.4);
-    box(hub,floor,-2.7,0,-3.87,-2.5,2.33,-2.34);
+    drawSolids(hub,PreviewSpatial.hubBoxes);
+    drawSolids(west,PreviewSpatial.westBoxes);
     const screen=DeletedWing.cover;
     box(hub,metal,screen.minX,.72,screen.minZ,screen.maxX,.95,screen.maxZ-.07);
     box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
@@ -317,7 +315,6 @@
     // A single practical lamp occupies the end post and throws warm light
     // only into the recess. Outside the screen the colder tones survive.
     const glass=texture(8,(x,y)=>rgb(244+noise(x,y),176+noise(x,y),92+noise(x,y)),false);
-    box(hub,metal,-2.61,1.21,-3.32,-2.44,1.26,-2.97);
     box(hub,brass,-2.60,1.27,-3.23,-2.46,1.35,-3.06);
     box(hub,glass,-2.58,1.35,-3.20,-2.48,1.58,-3.09);
     box(hub,brass,-2.59,1.58,-3.21,-2.47,1.63,-3.08);
@@ -338,8 +335,6 @@
       [mark.x+.095,mark.y-.108,mark.z-.003],[mark.x-.095,mark.y-.108,mark.z-.003],1.35);
     // The screen is slatted. Hidden players see silhouettes pass the gaps.
     for(let i=0;i<5;i++) box(hub,metal,screen.minX+.04+i*.21,.95,screen.maxZ-.09,screen.minX+.09+i*.21,2.31,screen.maxZ);
-    box(hub,floor,-.54,0,2.1,.54,1.04,2.43);
-    box(hub,brass,-.52,.98,2.04,.53,1.74,2.19);
     for(const [surface,whole] of [[openPicture,false],[wholePicture,true]]) {
       const illustration=texture(32,(x,y)=>{
         const n=noise(x,y), joint=x<15&&x>3&&y>=19&&y<=27;
@@ -351,9 +346,7 @@
       },false);
       quad(surface,illustration,[-.43,1.66,2.019],[.43,1.66,2.019],[.43,1.13,2.019],[-.43,1.13,2.019],1.13);
     }
-    box(hub,floor,-.39,.55,-1.73,.42,.69,-1.50);
     box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
-    box(west,floor,-6.85,.51,-1.68,-5.83,.78,-1.31);
     box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
     return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag};
   };
@@ -530,26 +523,14 @@
     if(canvas.width!==width||canvas.height!==height){ canvas.width=width;canvas.height=height; }
     gl.viewport(0,0,width,height);
   };
-  const rectangles=[[-.85,1.72,.85,2.73],[-3.5,-2.5,-2,-1.4],[2.35,-3.7,3.75,-2.4]];
   const inRoom=(x,z)=>Math.abs(x)<3.8 && Math.abs(z)<3.8 &&
-    !rectangles.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
+    !PreviewSpatial.vaultBoxes.some(b=>PreviewSpatial.overlaps(b,x,z));
   const lane=x=>x>2.04&&x<3.00;
   const walkable=(x,z)=>hunt ? hunt.walkable(x,z) : inRoom(x,z)||(
     rehearsal?.phase==="retreat" && lane(x) && z>=3.75 && z<6.27 && (!rehearsal.closed||z>4.14));
   function lineClear(a,b){
     if(rehearsal?.closed && (a.z<4.05)!==(b.z<4.05))return false;
-    for(const [x0,z0,x1,z1] of rectangles){
-      const dx=b.x-a.x,dz=b.z-a.z;
-      const tx=dx ? [(x0-a.x)/dx,(x1-a.x)/dx] : a.x>x0&&a.x<x1 ? [-Infinity,Infinity] : [Infinity,Infinity];
-      const tz=dz ? [(z0-a.z)/dz,(z1-a.z)/dz] : a.z>z0&&a.z<z1 ? [-Infinity,Infinity] : [Infinity,Infinity];
-      const first=Math.max(Math.min(...tx),Math.min(...tz),.015);
-      const last=Math.min(Math.max(...tx),Math.max(...tz),.985);
-      if(first<last) {
-        const height=rectangles[0][0]===x0 ? 1.69 : rectangles[1][0]===x0 ? 2.0 : .48;
-        if(a.y+(b.y-a.y)*first<height)return false;
-      }
-    }
-    return true;
+    return !PreviewSpatial.vaultBoxes.some(solid=>PreviewSpatial.rayHits(solid,a,b));
   }
   const rotate=(dx,dy)=>{
     player.yaw=(player.yaw+dx)%(2*Math.PI);
@@ -570,7 +551,7 @@
         const dx=p.x-origin.x,dy=p.y-origin.y,dz=p.z-origin.z;
         const d=dx*dir[0]+dy*dir[1]+dz*dir[2];
         const perpendicular=Math.hypot(dx-d*dir[0],dy-d*dir[1],dz-d*dir[2]);
-        return d>.07&&d<2.2&&perpendicular<p.r&&hunt.clear(origin,p)?[{p,d}]:[];
+        return d>.07&&d<2.2&&perpendicular<p.r&&hunt.visible(origin,p)?[{p,d}]:[];
       }).sort((a,b)=>a.d-b.d);
       if(targets.length){huntTask(targets[0].p.id);return;}
       cue(returnMode?"Move closer and point at the brass seal.":hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
@@ -592,13 +573,10 @@
       return;
     }
     // The fixture must be the nearest intersection, not merely somewhere on the ray.
-    for (const [x0,z0,x1,z1] of rectangles.slice(1)) {
-      const invX=1/ray[0],invZ=1/ray[2],a=(x0-player.x)*invX,b=(x1-player.x)*invX,c=(z0-player.z)*invZ,d=(z1-player.z)*invZ;
-      const first=Math.max(Math.min(a,b),Math.min(c,d),0),last=Math.min(Math.max(a,b),Math.max(c,d));
-      if(first<=last && first<distance && player.y+ray[1]*first<2) {
-        showStatus("The cabinet blocks the plate.");
-        return;
-      }
+    const {cabinet,crate}=PreviewSpatial.vault;
+    if([cabinet,crate].some(solid=>PreviewSpatial.rayHits(solid,player,{x,y,z:2.03}))) {
+      showStatus("The cabinet blocks the plate.");
+      return;
     }
     player.opened=!player.opened;
     note.hidden=!player.opened;
@@ -749,8 +727,7 @@
       dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed*dt/mag,
       dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed*dt/mag;
     if(!hunt?.hidden&&!hunt?.panel&&!hunt?.won) {
-      if(walkable(player.x+dx,player.z))player.x+=dx;
-      if(walkable(player.x,player.z+dz))player.z+=dz;
+      PreviewSpatial.slide(player,dx,dz,walkable);
     }
     setFrameSize();
     let [right,up,forward]=axes();
