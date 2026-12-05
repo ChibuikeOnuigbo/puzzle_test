@@ -1,0 +1,29 @@
+.bell-walk-popup{width:min(96vw,1050px);max-width:1050px}
+.bell-walk-popup .popup-body{padding:8px 12px}
+.bell-walk-stage{position:relative;background:#18131a;border-radius:4px;overflow:hidden}
+.bell-walk-stage canvas{display:block;width:100%;max-height:72vh;object-fit:contain;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;outline-offset:-4px}
+.bell-walk-reticle{position:absolute;inset:50% auto auto 50%;width:0;height:0;pointer-events:none}
+.bell-walk-reticle::before,.bell-walk-reticle::after{content:"";position:absolute;background:#ddbe8c;box-shadow:0 0 3px #30222a}
+.bell-walk-reticle::before{width:12px;height:2px;left:-6px;top:-1px}.bell-walk-reticle::after{width:2px;height:12px;left:-1px;top:-6px}
+[data-bell-view-cue]{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);pointer-events:none;color:#edd4ad;background:#20171c;padding:3px 9px;border-radius:3px;white-space:nowrap}
+[data-bell-view-cue]:empty{display:none}
+.bell-walk-tools,.bell-walk-move{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.bell-walk-tools{margin-top:7px;flex-wrap:wrap}
+.bell-walk-tools button{min-height:42px;min-width:42px;padding:5px;touch-action:none;display:grid;place-items:center}
+.bell-walk-tools button[aria-disabled=true]{opacity:.44}.bell-walk-tools button[aria-pressed=true]{background:#654935}
+
+/* Real portrait projection, rather than a landscape thumbnail magnified. */
+.transom-walk-popup .bell-walk-tools button{min-width:44px;min-height:44px}
+.transom-walk-popup .bell-walk-tools{justify-content:space-between}
+.transom-walk-popup .bell-walk-stage canvas{width:min(100%,128dvh);max-height:none;margin:auto}
+.transom-walk-popup [data-walk-portrait=true] .bell-walk-stage canvas{width:min(100%,52dvh);aspect-ratio:4/5}
+@media (orientation:portrait) and (max-width:700px){
+  .transom-walk-popup .popup-body{padding:5px 7px}
+  .transom-walk-popup .bell-walk-tools{display:grid;grid-template-columns:minmax(191px,4fr) minmax(44px,1fr) minmax(44px,1fr)}
+  .transom-walk-popup .bell-walk-move{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}
+  .transom-walk-popup .bell-walk-tools button{width:100%}
+}
+@media(max-width:520px){
+ .transom-walk-popup [data-walk-sprint=true] .bell-walk-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .transom-walk-popup [data-walk-sprint=true] .bell-walk-move{grid-column:1/-1}
+}

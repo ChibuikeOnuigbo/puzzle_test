@@ -1,0 +1,209 @@
+{
+  "high": [
+    {
+      "room": "reliefentry",
+      "nodes": 126,
+      "targets": [
+        "rel-go-reliefwalk",
+        "rel-go-linenroom",
+        "rel-go-reliefstock",
+        "rel-go-reliefrub",
+        "rel-meet"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefstock",
+      "nodes": 138,
+      "targets": [
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefrub",
+      "nodes": 80,
+      "targets": [
+        "rel-rub",
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefwalk",
+      "nodes": 135,
+      "targets": [
+        "rel-go-reliefshelter",
+        "rel-go-reliefentry",
+        "rel-observe",
+        "rel-mount-0",
+        "rel-mount-1",
+        "rel-mount-2",
+        "rel-signal",
+        "rel-trace"
+      ],
+      "feet": [
+        514,
+        530,
+        546
+      ]
+    },
+    {
+      "room": "reliefshelter",
+      "nodes": 80,
+      "targets": [
+        "rel-hide",
+        "rel-go-reliefwalk"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefexit",
+      "nodes": 153,
+      "targets": [
+        "rel-go-linenroom",
+        "rel-go-reliefwalk",
+        "rel-file"
+      ],
+      "feet": []
+    }
+  ],
+  "medium": [
+    {
+      "room": "reliefentry",
+      "nodes": 102,
+      "targets": [
+        "rel-go-reliefwalk",
+        "rel-go-linenroom",
+        "rel-go-reliefstock",
+        "rel-go-reliefrub",
+        "rel-meet"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefstock",
+      "nodes": 96,
+      "targets": [
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefrub",
+      "nodes": 56,
+      "targets": [
+        "rel-rub",
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefwalk",
+      "nodes": 111,
+      "targets": [
+        "rel-go-reliefshelter",
+        "rel-go-reliefentry",
+        "rel-observe",
+        "rel-mount-0",
+        "rel-mount-1",
+        "rel-mount-2",
+        "rel-signal",
+        "rel-trace"
+      ],
+      "feet": [
+        514,
+        530,
+        546
+      ]
+    },
+    {
+      "room": "reliefshelter",
+      "nodes": 56,
+      "targets": [
+        "rel-hide",
+        "rel-go-reliefwalk"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefexit",
+      "nodes": 111,
+      "targets": [
+        "rel-go-linenroom",
+        "rel-go-reliefwalk",
+        "rel-file"
+      ],
+      "feet": []
+    }
+  ],
+  "low": [
+    {
+      "room": "reliefentry",
+      "nodes": 82,
+      "targets": [
+        "rel-go-reliefwalk",
+        "rel-go-linenroom",
+        "rel-go-reliefstock",
+        "rel-go-reliefrub",
+        "rel-meet"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefstock",
+      "nodes": 62,
+      "targets": [
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefrub",
+      "nodes": 36,
+      "targets": [
+        "rel-rub",
+        "rel-go-reliefentry"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefwalk",
+      "nodes": 91,
+      "targets": [
+        "rel-go-reliefshelter",
+        "rel-go-reliefentry",
+        "rel-observe",
+        "rel-mount-0",
+        "rel-mount-1",
+        "rel-mount-2",
+        "rel-signal",
+        "rel-trace"
+      ],
+      "feet": [
+        514,
+        530,
+        546
+      ]
+    },
+    {
+      "room": "reliefshelter",
+      "nodes": 36,
+      "targets": [
+        "rel-hide",
+        "rel-go-reliefwalk"
+      ],
+      "feet": []
+    },
+    {
+      "room": "reliefexit",
+      "nodes": 77,
+      "targets": [
+        "rel-go-linenroom",
+        "rel-go-reliefwalk",
+        "rel-file"
+      ],
+      "feet": []
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright-core");
+const { serviceWing, deadFeed, gateNegative, sluiceEscape } = require("../walk/routes");
+const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
+
+async function attempt(browser, mode, variant=0) {
+  const mobile = mode === "fresh" && variant >= 2;
+  const page = await browser.newPage({ viewport:mobile?{width:variant===3?320:360,height:800}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce" });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror",error=>errors.push(error.message));
+  const act = el => mobile ? el.tap() : el.press("Enter");
+  const hotspot = id => page.locator(`#scene-holder [data-hs="${id}"]`);
+  const hit = async (_, id) => {
+    const spot = hotspot(id);
+    if (!mobile) return act(spot);
+    const p = await spot.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      for (const i of [.5,.28,.72]) for(const j of [.5,.28,.72]) {
+        const pt=[r.x+r.width*i,r.y+r.height*j];
+        if (document.elementFromPoint(...pt) === el) return pt;
+      }
+      return null;
+    });
+    assert.ok(p, "Touchable " + id);
+    await page.touchscreen.tap(...p);
+  };
+  const room = (destination, scene=null) => page.waitForFunction(({destination,scene}) =>
+    State.get().room===destination && !Rooms.transitioning() && !document.querySelector("#fader.on")
+    && (!scene || document.querySelector("#scene-holder svg")?.dataset.sluiceView===scene),{destination,scene});
+  const move = async (id,destination,scene=null) => { await hit(page,id); await room(destination,scene); };
+  const to = async (id,scene) => move(id,"sluice",scene);
+  const close = async () => { await page.keyboard.press("Escape"); await page.locator(".popup-overlay").last().waitFor({state:"hidden"}); };
+  const reload = async (destination,scene=null) => { await page.reload(); await act(page.locator("#btn-continue")); await room(destination,scene); };
+  const fit = page.locator("[data-sluice-fit]");
+  const deck = page.locator("[data-sluice-deck]");
+  const lead = () => deck.locator("details p").allTextContents();
+  const pull = index => act(deck.locator(`[data-sluice-route="${index}"]`));
+  try {
+    await page.goto(url);
+    await act(page.locator(mode==="standard"?"#btn-new":"#btn-full-survey"));
+    await page.evaluate(({mode,variant,mobile})=>{
+      for (const [key,value] of Object.entries({reducedMotion:true,quality:"low",fog:false,tiredness:false,master:mobile?0:.8})) Settings.set(key,value);
+      if (mode==="legacy") delete State.get().flags.sluiceEscapeRequired;
+      State.get().counts.code=String(1000+variant);
+      State.setFlag("entered"); State.setFlag("act2"); State.addItem("ironKey");
+      State.setRoom(mode==="guide"?"hallway":"basement");
+      if (mode!=="guide") { State.setFlag("basementPower"); State.setFlag("gate-negative-filed"); State.setFlag("basementUnlocked"); }
+      State.save(); Rooms.render(); Game.refreshHUD();
+      if(variant===3)document.documentElement.style.setProperty("--tx","1.35");
+    },{mode,variant,mobile});
+    if (mode==="guide") {
+      await serviceWing(page,hit);
+      await move("udoor","basement");
+      await deadFeed(page,hit);
+      await gateNegative(page,hit);
+      await sluiceEscape(page,hit);
+      await hit(page,"receiver");
+      await page.locator('[data-workbench="receiver"]').waitFor();
+      assert.deepEqual(errors,[]); return;
+    }
+    if (mode==="standard" || mode==="legacy") {
+      assert.equal(await hotspot("sluice-inlet").count(),0);
+      if (mode==="legacy") {
+        await hit(page,"receiver");
+        await page.locator('[data-workbench="receiver"]').waitFor();
+      }
+      assert.deepEqual(errors,[]); return;
+    }
+    await hit(page,"receiver");
+    await page.getByRole("dialog",{name:"NO RETURN FROM THE STREET"}).waitFor(); await close();
+    await page.evaluate(()=>Survey.work("receiver"));
+    await page.getByRole("dialog",{name:"NO RETURN FROM THE STREET"}).waitFor(); await close();
+    await to("sluice-inlet","intake");
+    await hit(page,"sluice-bend");
+    await room("sluice","intake");
+    await hit(page,"sluice-fit");
+    await page.getByRole("dialog",{name:"THE EMPTY LINE"}).waitFor(); await close();
+    await hit(page,"sluice-shoe"); const side = await page.locator("[data-sluice-face]").textContent(); await close();
+    await move("sluice-out","basement");
+    await hit(page,"sluice-coil"); await page.getByRole("dialog",{name:"THE RINGING COIL"}).waitFor(); await close();
+    await to("sluice-inlet","intake");
+    await hit(page,"sluice-fit");
+    await act(fit.locator(`[data-sluice-seat="${side==="left"?"right":"left"}"]`));
+    assert.match(await fit.getByRole("status").innerText(),/binds/);
+    assert.ok(await fit.locator("button.sluice-physical").evaluateAll(list=>list.every(el=>el.getBoundingClientRect().height>=44)));
+    await act(fit.locator(`[data-sluice-seat="${side}"]`));
+    await fit.waitFor({state:"hidden"});
+    await to("sluice-bend","bend");
+    assert.equal(await page.locator('[data-sluice-pose="guard"]').count(),1);
+    assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),0);
+    await hit(page,"sluice-line"); assert.equal(await deck.count(),0,"cannot send an untraced route");
+    if (process.env.HOUSE17_SLUICE_SHOT && variant === 0) {
+      await page.evaluate(()=>{ Dialogue.clear(); document.activeElement.blur(); });
+      await page.screenshot({path:process.env.HOUSE17_SLUICE_SHOT});
+    }
+    await to("sluice-cross","caught");
+    await reload("sluice","caught");
+    await to("sluice-recover","bend");
+    await hit(page,"sluice-plan"); await page.getByRole("dialog",{name:"THE SCORED GUTTER PLAN"}).waitFor(); await close();
+    const open = async () => {
+      await hit(page,"sluice-line");
+      await act(deck.locator("summary"));
+      const good = (await lead()).map((x,i)=>x.includes("opens into the street gutter")?i:null).filter(x=>x!==null);
+      assert.deepEqual(good,[(1000+variant)%4%3]);
+      assert.ok(await deck.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      assert.ok(await deck.locator("button.sluice-physical").evaluateAll(list=>list.every(el=>el.getBoundingClientRect().height>=44)));
+      if(process.env.HOUSE17_SLUICE_UI&&variant===2){
+        await act(deck.locator("summary"));
+        await page.screenshot({path:process.env.HOUSE17_SLUICE_UI});
+      }
+      return good[0];
+    };
+    const good = await open();
+    await pull((good+1)%3); await room("sluice","caught");
+    await to("sluice-recover","bend");
+    await pull(await open());
+    assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
+    assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),2);
+    await to("sluice-cross","grille");
+    const pincer=page.locator('[data-sluice-pose="strike"]');
+    assert.equal(await pincer.count(),1);
+    assert.equal(await pincer.evaluate(el=>!!(el.compareDocumentPosition(el.parentNode.querySelector("[data-sluice-grate]"))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+    await to("sluice-ladder","caught");
+    await to("sluice-recover","bend");
+    await pull(await open()); await to("sluice-cross","grille");
+    await hit(page,"sluice-latch");
+    await reload("sluice","grille");
+    assert.equal(await hotspot("sluice-latch").count(),0,"latched state persisted");
+    await move("sluice-ladder","porch");
+    assert.ok(await page.evaluate(()=>SluiceEscape.done() && State.get().chapterMs["The Street Below"]>0));
+    // Verify the new reciprocal edge and both old entry routes stay usable.
+    await to("sluice-porch","grille");
+    await move("sluice-shortcut","basement");
+    await to("sluice-inlet","intake");
+    await to("sluice-bend","grille");
+    await move("sluice-ladder","porch");
+    await move("door","hallway");
+    await move("udoor","basement");
+    await hit(page,"receiver"); await page.locator('[data-workbench="receiver"]').waitFor();
+    assert.deepEqual(errors,[]);
+  } finally { await page.close(); }
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox"]});
+  try {
+    for(let i=0;i<4;i++) await attempt(browser,"fresh",i);
+    for(const mode of ["standard","legacy","guide"]) await attempt(browser,mode);
+    console.log("Street Below: four tool/route editions, three failure modes, save/reload recovery and latch, muted 320/360px touch, receiver interlock, reciprocal escape, Standard/legacy, complete guided Act I checkpoint pass.");
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});

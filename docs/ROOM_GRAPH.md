@@ -1,122 +1,115 @@
-# HOUSE 17 — Room Graph & Purpose Matrix
+# HOUSE 17 — Room graph
 
-This file is the canonical floor plan. Every travel action in the game
-corresponds to an edge here. The runtime copy lives in `js/config.js`
-as `HOUSE_GRAPH`. If a door exists in art, it exists in this graph, and
-it leads where the graph says it leads.
+Standard Visit has 19 playable locations, including the porch. Fresh Full Survey adds fifteen: the Dispatch Cage, The Street Below, the Night Roster, the Transfer Landing, the Street Index, the Linen Passage, the Bell Stair, the Lantern Cut, the Waiting Room, the Tram Steps, the Refuge Loft, the Balance Walk, the Loading Bay, the Points Gallery, and the Cold Tray. Mission Notes shows the floor plan, current location, and known gates. The runtime graph lives in HOUSE_GRAPH in [js/config.js](../js/config.js).
 
-## HOUSE_MAP_NORMAL
+~~~mermaid
+flowchart LR
+  Porch <--> Hallway
+  Porch <-->|optional side path after first entry| RainBench[The Rain Bench]
+  RainBench <--> ChalkYard[The Chalk Yard]
+  RainBench <-->|green floor hatch| GreenSill[The Green Sill]
+  GreenSill <--> WashAlcove[The Wash Recess]
+  GreenSill <-->|unwatched shift and a seated floor bolt| SillWitness[The Night Room]
+  SillWitness <--> DryingGallery[The Drying Gallery]
+  DryingGallery <--> ServiceTurn[The Service Turn]
+  DryingGallery <-->|continuous screen cover; return via entry route| BlanketDrop[The Blanket Drop]
+  ServiceTurn <-->|felt on grate; return via entry route| BlanketDrop
+  ChalkYard <-->|board seated on intact bearings| DryStore[The Dry Store]
+  Hallway <--> Kitchen
+  Kitchen <--> Dining[Dining Room / Archive]
+  Dining <--> Service[Service Passage]
+  Service <--> Linen[Linen Room]
+  Linen <--> Back[Back Landing]
+  Linen <-->|service receipt| Cage[Dispatch Cage]
+  Cage <-->|first dispatch filed| Hallway
+  Hallway <--> Upper[Upstairs Corridor]
+  Upper <--> Back
+  Upper <--> Study
+  Study <--> Roster[The Night Roster]
+  Roster <-->|roster and original office line filed| Transfer[The Transfer Landing]
+  Transfer <-->|staff stair released| Basement
+  Transfer <-->|open bay after the handoff| Index[The Street Index]
+  Upper <--> Attic
+  Upper <--> Spare[Spare Bedroom]
+  Spare -->|erased seam · new Full Survey| LinenPass[Linen Passage]
+  LinenPass <-->|grate / low duct| BellStair[Bell Stair]
+  LinenPass -->|soft seam, baffle set| Upper
+  BellStair -->|ladder, baffle set| Upper
+  Upper <--> Front[Front Bedroom]
+  Back <--> Conservatory
+  Back <--> Bathroom[Small Bathroom]
+  Back -. false west route .-> Front
+  Back <-->|witness plates solved| West[West Bedroom]
+  West <-->|bedroom returned, West cases filed| Loft[Refuge Loft]
+  Loft <--> Walk[Balance Walk]
+  Walk -->|cradle lifted, service stair| West
+  Hallway <-->|iron key| Basement
+  Basement <-->|gate negative filed| Sluice[The Street Below]
+  Sluice <-->|grille secured and climbed| Porch
+  Porch <-->|after the drain, before the finale| Lantern[The Lantern Cut]
+  Lantern <--> Waiting[The Waiting Room]
+  Lantern <-->|read flipped lantern and cross from cover| Tram[The Tram Steps]
+  Basement <-->|breaker power| Booth[Projection Booth]
+  Booth <-->|Ash Annex foil recovered| Study
+  Booth <-->|frame selector| Vault[Negative Vault]
+  Booth <-->|original frame and Signal Test| Load[Loading Bay]
+  Load <--> Points[Points Gallery]
+  Points <-->|dummy and original safely routed| Cold[Cold Tray]
+  Cold -->|proof recorded, service steps| Booth
+  Basement <-->|restoration, keypad and knock| Splice[Splice Room]
+~~~
 
-```
-STREET
-  |
-PORCH ── front door ── HALLWAY ── side door ── KITCHEN ── doorway ── DINING ROOM
-                          |  \
-                          |   floor hatch (iron key) ── BASEMENT ── sealed door ── MEMORY ROOM
-                          |
-                       staircase
-                          |
-                       LANDING (upstairs corridor)
-                  /   /   |    \        \
-   corridor bend |  child door  study door   ceiling hatch
-             |   |    /      |             \
-       BACK LANDING | CHILD ROOM   STUDY          ATTIC
-          /      \        \
-  glass door   bathroom door
-        /             \
- CONSERVATORY   THE SMALL BATHROOM
-```
+## Entry conditions
 
-- Ground floor: porch, hallway, kitchen, dining room (through the kitchen).
-- Upstairs: landing corridor, back landing, child room, study, attic (via ceiling hatch).
-- The BACK LANDING is reached from the landing's left edge (the corridor
-  bends). It holds the conservatory's glass door (the conservatory moved
-  upstairs with it) and a plain door into THE SMALL BATHROOM. The dining
-  room used to hang off this corridor by two impossible stone steps; the
-  house removed that door and put a bathroom there instead, which is
-  worse. The bathroom's high window looks out on a moonlit sea, twenty
-  miles from any coast: the fifth wrong sky.
-- Below: basement (via flat floor hatch in the hallway), memory room beyond the sealed door.
-- The study door is UPSTAIRS, on the landing, between the picture frames
-  and the linen closet. The key for it is found downstairs (kitchen lockbox),
-  forcing the discover locked door, descend, solve, return, unlock loop.
+| Location | Where to enter | Gate or clue |
+| --- | --- | --- |
+| Porch | New Game | The note points to the key in the pot outside the lamp's reach. |
+| Hallway | Porch | House key on first entry. The latch remains open on a return. |
+| Kitchen | Hallway or Dining Room | Counts in shopping-list order open the study-key lockbox. The staged duplicate eventually returns the player to the hall. |
+| Dining Room | Kitchen or Service Passage | The Staff door connects the service circuit. The archive appears while the spare bedroom is filed away. |
+| Service Passage | Dining Room or Linen Room | The serving board supplies a frame-order clue. The stairs lead to the Linen Room. |
+| Linen Room | Service Passage or Back Landing | A folded cloth hides the second frame-order clue. |
+| Dispatch Cage | Linen Room or Hallway | The service receipt opens the room. Filing the dispatch opens the Hallway shortcut. Fresh Full Survey only. |
+| The Street Below | Basement or Porch | Prove the gate was falsified, tune the coil to the physical gutter, cross while the follower turns away, and latch the grille. The porch grate then works in both directions. Fresh Full Survey only. |
+| Beyond the Last Lamp | Open street footpath from the Porch after The Street Below | Optional fresh Full Survey branch. Compare the corrected lamp profile to the real crossing markers; cover is always available and neither Home nor the Waiting Room locks. |
+| Upstairs Corridor | Hallway stairs or Back Landing | Study, attic hatch, Spare Bedroom and Front Bedroom branch from this hall. |
+| Back Landing | Left bend of Upstairs Corridor or Linen Room | Three normal outlets lead to the linen stairs, bathroom and conservatory. The west door is altered until the front-bedroom puzzle is solved. |
+| Study | Upstairs Corridor | The study key comes from the kitchen and opens this door immediately. Its clock pictures and tape open the notebook and establish the knock. |
+| The Night Roster | Open alcove off the Study | The split time card and brass shoe fit the punch. Read the mural as the front, mirror to the back, and collect a relief roster that corroborates the office line. Fresh Full Survey only. |
+| The Transfer Landing | Beyond the Night Roster alcove | Compare the reflected crease and pin dent to recover the unsigned parcel. The lift stair then connects to the basement in both directions. Fresh Full Survey only. |
+| The Street Index | Open bay off the Transfer Landing after the handoff | Optional. Capture the broken panel, ring from the next room, then compare what was restored. A seized press never closes the exit. |
+| Spare Bedroom | Upstairs Corridor | Architectural plans give the shelter clue. During deletion, the seam leads out after the fault passes. Archive routing and the return knock restore the doorway. |
+| The Collector’s Round | Through the erased bedroom seam while the Collector searches | Temporary fresh Full Survey route. The linen screen and cabinet are refuges. The grate and duct connect the two rooms; the padded baffle permits a safe ladder or soft-seam escape. |
+| Front Bedroom | Front door on the Upstairs Corridor or the altered west door on the Back Landing | One of three architectural prints lies. From a normal visit, the exit returns to the Upstairs Corridor. During a live false-route loop, the return goes to the Back Landing. |
+| West Bedroom | Back Landing | Resolve the false plate to correct the west route. The Vacancy Register is a second deduction using five clocks and one cutoff. |
+| The Empty Hammocks | Open passage beside the West Bedroom register after the restoration | Fresh Full Survey's contact sleeve is under the lifting cradle. Loft and Balance Walk remain connected even after a jam. The service stair opens when the cradle lifts. |
+| Conservatory | Back Landing | Gramophone and a recorded pane of sky. |
+| Small Bathroom | Back Landing | Sea tracing for the Dining Archive. Cabinet and cracked mirror retain their physical states. |
+| Attic | Ceiling hatch in Upstairs Corridor | The closet flashlight lights the room. A dated property print gives optional evidence. |
+| Basement | Hallway hatch | The physical iron key opens the hatch immediately. Power the monitors at the breaker. On fresh Full Survey, the receiver comparison needs Mara’s original dispatch, not a second permission to enter the basement. |
+| Projection Booth | Basement | Restored power admits the player. Turn the selector’s three drums and pull RUN to unlock the vault. A cleared Signal Test and the contact proof energize the Return Circuit beside the vault. |
+| The Blank Track | Open passage left of the Projection Booth stairs, once the original and Signal Test are complete | Fresh Full Survey must route a masked dummy past the training lamp and the original through the cold tray. The loading bay remains safe when the catch bar falls. The service steps reconnect to the Booth. |
+| Negative Vault | Projection Booth | Sequence Place, Name, Door using the notes from upstairs. The intact left edge and four perforations reveal the uncropped strip. |
+| Splice Room | Sealed Basement door | Return the filed bedroom, match the stopped minute and use the rhythm. Choose what to do with the master reel. |
 
-## HOUSE_MAP_DISTORTED (act 2 divergences)
+During the Dining Archive sequence, the Staff door, stairs and Linen Room form an intact route between the archive and Back Landing. The bedroom remains absent until the tracing tray identifies its file and the player knocks through the wallpaper.
 
-- The child room door on the landing can be DELETED: the door becomes
-  wallpaper with a faint pressed outline of a frame. Restoring it is a
-  puzzle (the knock rhythm learned from the tape and the basement door).
-  The room interior state survives deletion untouched.
-- A FALSE KITCHEN can be waiting behind the real kitchen doorway:
-  wrong clock time, no moon in the window, a third chair. Roughly twelve
-  seconds later the copy is struck like a stage set and the player is
-  returned to the hallway. Leaving early is the correct play.
-- Windows stop agreeing about the outside: porch night, kitchen night,
-  hallway stair window sunset, landing window its own light, child room rain.
+The restored bedroom opens the Transfer Book investigation on new Full Survey runs. Revisit the West Bedroom from the Back Landing. The bathroom washstand, Linen Room shelf, and Service Passage tally supply the clues for the book on the restored dining sideboard. Its dispatch clears the Projection Booth latch once the basement has power.
 
-## Room purpose matrix
+After the Return Circuit, read Mara Hale’s letter in the Dining Room and the witness contact on the restored Spare Bedroom plans. The Study carbon and the basement office line recorder let you reconstruct the filing error. The filed report releases the Splice Room on new Full Survey runs.
 
-| Room | Floor | Adjacent | Entry / exit | Key objects | Required puzzle | Optional | Story purpose | Anomaly potential | Revisit changes |
-|---|---|---|---|---|---|---|---|---|---|
-| porch | 0 | hallway | front door | doormat, pots, house key | find house key (under pot) | drawing secret under mat | threshold, establishes night | low | act 2 door text |
-| hallway | 0 | porch, kitchen, landing, basement | front door, kitchen door, stairs, floor hatch | grandfather clock, family photo, coat rack, lamp, sunset stair window, floor hatch | reach study (via stairs); open hatch with iron key | clock engraving secret | hub; teaches geometry; 8:17 motif | lamp trick, photo gains a fifth figure | hatch keyhole appears in act 2 |
-| kitchen | 0 | hallway | side door | shopping list, fridge/milk, bread board, apple bowl, battery drawer, lockbox, tap, clock, chairs, table | count items → lockbox code (per run) → study key | teacup secret, stove, tap lifecycle | most loved room; counting puzzle heart | tap self on, fridge opens, milk bottle vanishes, FALSE KITCHEN | flood stain, chair moves, counts change per run |
-| landing | 1 | hallway, study, childroom, attic | stairs down, study door, child door, ceiling hatch | three frames, skirting scratch, linen closet (torch), corridor window | unlock study door with brass key | torch for attic; frames observation | upstairs corridor; the house's memory wall | closet opens itself, CHILD DOOR DELETION | middle frame empties in act 2 |
-| study | 1 | landing | study door | desk, red notebook, dials puzzle, tape player | dial sequence (sun, star, moon) → notebook → iron key | photographs, drawers | the errand's destination; act 2 pivot | low (protected room) | warmth, tape reveals knock rhythm |
-| childroom | 1 | landing | child door | bed, blocks, drawings, music box, books, rain window | none required | block letters, drawings, music box | the room that "never existed" | music box plays itself; the whole ROOM can be deleted and knocked back | state preserved across deletion |
-| attic | 1.5 | landing | ceiling hatch | trunk, fifth chair, tally marks, boxes, small window | torch required; timed exploration (torch dies ~80s, retry allowed) | tallies, fifth chair truth | the hidden fifth place at the table | darkness itself | tallies grow |
-| basement | -1 | hallway, memory | floor hatch, sealed steel door | monitors, tape machine, sealed door | knock pattern short short long | monitor observations | surveillance heart of the house | screens show the player | — |
-| gallery | 1 | landing, conservatory, bathroom | corridor bend (left arrow), glass door, bathroom door | framed photograph of the house from the path, window over the porch roof, a chair facing the wall | none required | the photograph, the window, the chair | the room that proves the outside is a lie | mist seeps under the glass door, cold light under the bathroom door | the chair is warm |
-| diningroom | 0 | kitchen | kitchen doorway, boarded fireplace (was the steps-up door) | five settings four plates, cake (17 candles in act 2), small cushioned chair, turned portrait, doorframe height marks, sideboard drawer, dawn window | none required | letter after attic truth; portrait flip | the family kept a fifth place; mother's unsent letter | small chair moves; BECOMES THE ARCHIVE when the child room is deleted (its contents get filed here: music box on the shelf, chalk outline where the table stood) | archive appears/reverts with deletion state |
-| bathroom | 1 | gallery | bathroom door off the back landing | clawfoot bath full of still warm water, high window onto a moonlit sea, washstand with full jug, mirror cabinet ajar, damp grey towel, wrung bath mat | none required | the bath, the sea window, the towel | the fifth wrong sky; the room the house keeps ready for someone | steam hangs over the warm water | the water is warm before you touch it |
-| memory | -1 | basement | sealed door | master reel, figure, small bed, camera | final choice: ERASE or REMEMBER | figure, drawings | the erased evening; both endings | is itself the anomaly | — |
+After a Full Survey dispatch, playing the master opens the return path from the Splice Room through the Basement and Hallway to the Porch. CAM 05 is on the basement floor. Both gate tags, the delivered envelope and the public plate carrier are on the porch. For sealed custody, carry the authenticated sleeve through the Hallway and Kitchen to the Window Archive drawer in the restored Dining Room.
 
-## Cross room puzzle chains
+The optional Ash Annex opens off the Projection Booth after the Return Circuit in fresh Full Survey saves. Its real-time 3D rooms participate in reversible deletion independently of the original campaign's hallways. The physical pressure foil at the end of the safe stair unlocks a lasting Booth–Study shortcut; the house never requires a new credential to use it.
 
-1. Porch note → hallway → stairs → landing → LOCKED study door →
-   kitchen list → count milk, bread, apples, batteries (counts are
-   randomized per run, art matches the counts) → lockbox code →
-   brass key → back up to the landing → study.
-2. Study tape (knock rhythm) → basement sealed door AND the wall where
-   the child door used to be (same rhythm restores the deleted room).
-3. Attic torch: landing closet → torch → ceiling hatch → attic.
-4. Clock motif: hallway 8:17 → kitchen 8:17 → false kitchen shows 7:14
-   (the tell that a room is a copy).
+## Cross-room deductions
 
-## Deletion / restoration invariants
+- The recorder opens Hallway, Kitchen and Study cases in that order. Follow each report to its room and check the plate, clock or ribbon at the source before the next case.
+- The receiver's second pass sends the inspector to those three rooms for calibration tags. Each camera exposes the changed prop once. Take the tags back to the receiver to align the local event times.
+- The corridor closet supplies the flashlight and spare batteries. The attic’s hatch remains usable in the dark. The false kitchen’s clock displays 7:14 instead of the stopped time in the genuine room.
+- The Study tape supplies a return signal. Use it on the upstairs wallpaper and the sealed basement door. Inside the trapped bedroom, wait for the footsteps to recede before using the seam.
+- Entry 17 starts when the inspector chooses to stow the Study page in the satchel. After two transitions with the page stowed, recover a pen from the dining sideboard and blank paper from the Spare Bedroom plans or the archive’s NOV box. Use the pen or paper to rewrite the entry.
 
-- `roomDeleted_child` only redraws the landing wall; no child room flags
-  are ever cleared, so its interior state (open/closed, seen objects)
-  survives restoration exactly.
-- Deletion warnings are environmental (a new crayon drawing with one room
-  scratched out), never a countdown UI.
-- Failure never destroys saves; restoration is always possible via the
-  knock rhythm the player has already been taught.
+Standard Visit exposes 19 locations on its initial floor plan. Across modes and route phases, the room audit checks 191 registered scenes; the Full Survey floor plan shows only locations enabled by the current investigation, and inactive or deleted routes remain hidden. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
 
-## Edge arrow navigation
-
-`NAV_ARROWS` in config.js maps screen edges to travel hotspots. An arrow
-renders only when its hotspot exists in the current scene, so locked,
-deleted, or gated exits take their arrow with them automatically:
-porch right→hallway; hallway left→kitchen, right→stairs; kitchen
-left→dining, right→hall; dining right→kitchen (its left wall is now a
-boarded fireplace, not an exit); landing left→back landing,
-right→downstairs; gallery right→corridor (its two doors are clicked, not
-arrowed); study left→landing; child room right→corridor; attic
-right→climb down; conservatory left→back landing; bathroom left→back
-landing; basement left→stairs up.
-
-## Replacement chain (V5)
-
-child room deleted (landing wall) → dining room REPLACED by the archive
-(shelves, filed boxes, relocated music box, chalk outline) → knock the
-wall rhythm upstairs → child room returns AND the dining room reverts.
-Two rooms change shape from one deletion; restoration heals both.
-
-## The satchel quest (V6 cross room chain)
-
-study (satchel + Entry 17, forced storage) → any two transitions (the
-house eats the page from its own satchel) → dining room sideboard (pen)
-→ child room drawing stack (paper, pen required) OR archive NOV box if
-the room is deleted → satchel view → rewrite from memory. Five rooms,
-one lesson: never let the house hold your words.
+Before the bedroom changes on a new Full Survey, follow the Conservatory demonstration sleeve to the Study rack. The gramophone speed, needle, leader rack, capstan and tape run switch work from the room view.

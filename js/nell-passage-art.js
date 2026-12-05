@@ -1,0 +1,142 @@
+/* Original 2.5D art. Contact marks and occupied floor do not vary with quality. */
+"use strict";
+const NellArt=(()=>{
+  const joinery={arch:false,leaf:false,stone:"#716655"};
+  const boxes={
+    nellstair:{blindlanding:[74,209,143],nellwork:[312,210,127],nellwest:[506,218,137],nelleast:[766,218,137],nellcover:[1057,209,145]},
+    nellwork:{nellstair:[75,209,146]},nellcover:{nellstair:[1030,207,151]},
+    nellwest:{nellstair:[1030,207,151]},nelleast:{nellstair:[74,209,146]}
+  };
+  const sizes={1:"short",2:"medium",4:"long"};
+  const describe=lengths=>lengths.map(v=>sizes[v]).join(", ");
+  function cuts(x,y,seq,paper="",scale=1){
+    return '<g data-nell-cuts="'+seq.join(",")+'" transform="translate('+x+' '+y+') scale('+scale+')">'+(paper?
+      '<path d="M-17-22H155l9 19-4 51H-17Z" fill="#b4a47a" opacity=".83" stroke="#433b33" stroke-width="3"/><path d="'+(paper==="release"?"M150-14h-30v7h23v40":"M-12-14h27v7h-20v40")+'" fill="none" stroke="#77513b" stroke-width="3" stroke-dasharray="4 2"/>':
+      '<path d="M-19-18H157v63H-19Z" fill="#5e5445" stroke="#342e29" stroke-width="4"/>')+
+      seq.map((n,i)=>'<path d="M'+(22+i*49)+' 27v-'+(n*7+4)+'" stroke="'+(paper?"#38302b":"#a2987f")+'" stroke-width="7" stroke-linecap="square"/>').join("")+'</g>';
+  }
+  // Draw the witness cuts on the floor plane, not on an upright clue card.
+  function floorCuts(x,y,seq,high){
+    return '<g data-nell-cuts="'+seq.join(",")+'" transform="translate('+x+' '+y+')">'+
+      '<path d="M0 0h146l19 46H-25Z" fill="#524a3d" stroke="#352e29" stroke-width="3"/>'+
+      '<path d="M-24 46h188m-163-46-27 46m171-45 20 45" stroke="#7e6d54" opacity=".55" fill="none" stroke-width="1.6"/>'+
+      seq.map((n,i)=>{
+        const u=14+i*48, length=n*6+5, dx=(i-1)*n*1.6;
+        return '<path d="M'+u+' 37l'+dx+' -'+length+'" stroke="#211e1c" stroke-width="4.6" stroke-linecap="round"/>'+
+          '<path d="M'+(u+2)+' 37l'+dx+' -'+length+'" stroke="#b1a182" stroke-width="1.7" opacity=".82"/>'+
+          (high?'<path d="M'+(u-3)+' 38l-7 2m5-6l-5 1" stroke="#ad9271" stroke-width="1" opacity=".6"/>':"");
+      }).join("")+'</g>';
+  }
+  function screen(x,y,scale,wheeled=false){
+    return '<g data-nell-screen="'+(wheeled?"across":"parked")+'" transform="translate('+x+' '+y+') scale('+scale+')"><ellipse cx="110" cy="6" rx="132" ry="18" fill="#221d21" opacity=".62"/>'+
+      '<path d="M-5-195h220l9 178-224 4Z" fill="#4c5b55" stroke="#242825" stroke-width="8"/><path d="M0-193q32 23 54-1 33 21 50 0 39 22 57-1 35 24 55-2M27-178v144m28-144 2 147m48-148-4 142m62-144 6 149m28-154 5 151" fill="none" stroke="#849085" stroke-width="5" opacity=".58"/>'+
+      '<path d="M-5-210V-9m220-203 9 204M-13-207h232M-7-10h30m182 1h36" stroke="#a59a82" stroke-width="7" stroke-linecap="round"/><circle cy="0" r="8" fill="#352d2c"/><circle cx="227" cy="0" r="8" fill="#352d2c"/>'+
+      '<path d="M68-79l24-5 11 35-18 9" fill="none" stroke="#b6a891" opacity=".66" stroke-width="2"/></g>';
+  }
+  function resident(x,y,silhouette=false,stage=0){
+    const ext=silhouette?4+stage*7:0,face=silhouette?"#352d31":"#aa8c79";
+    return '<g data-nell-resident="'+(silhouette?"copy":"witness")+'" transform="translate('+x+' '+y+') scale('+(silhouette?0.92+stage*.13:1)+')">'+
+      '<ellipse cy="0" rx="35" ry="8" fill="#211d20" opacity=".7"/>'+
+      '<path d="M-20-48l-3 39-11 9h27l6-46m17-5 7 42 12 9H9L1-44" fill="#2a2527" stroke="#64514b" stroke-width="2"/>'+
+      '<path d="M-19-119q16-13 37 0l8 59-4 16-46 1-7-17Z" fill="'+(silhouette?"#2c272d":"#5f6260")+'" stroke="#262326" stroke-width="4"/>'+
+      '<path d="M-17-109l-'+(7+ext)+' 31 8 10m27-42 '+(11+ext)+' 27-4 9" fill="none" stroke="'+(silhouette?"#392f35":"#6e7974")+'" stroke-width="8" stroke-linecap="round"/>'+
+      '<path d="M-12-128q-9-11-1-28 12-10 27 0l6 15-8 13-13 6Z" fill="'+face+'" stroke="#31292d" stroke-width="4"/>'+
+      (silhouette?'<path d="M-9-143h21m-14 13h12" stroke="#6b5554" stroke-width="2"/>':
+      '<path d="M-13-146q-6-17 13-21 21 1 20 15l-20-3-8 16Z" fill="#433830"/><path d="M2-143l4 3m-12 8 12 1m-16 27 9 12 7-11M0-88v38" fill="none" stroke="#b29176" stroke-width="2.5"/><path d="M-23-50l10-7 7 8m18-5 10 2" stroke="#795b4f" stroke-width="4"/>')+'</g>';
+  }
+  function radiator(x,y,high,scale=1){
+    return '<g data-nell-landmark="cracked-radiator" transform="translate('+x+' '+y+') scale('+scale+')"><ellipse cx="78" cy="111" rx="100" ry="13" fill="#2e292a" opacity=".55"/>'+
+      '<path d="M15 84v22m126-23v23M14 82H-9v23m145-74h28v55" stroke="#545549" stroke-width="9" fill="none"/>'+
+      Array.from({length:9},(_,i)=>'<rect x="'+(i*16)+'" y="0" width="19" height="97" rx="8" fill="'+(i%2?"#6b6959":"#777365")+'" stroke="#3f3e39" stroke-width="3"/>'+(high?'<path d="M'+(i*16+5)+' 11v64" stroke="#8c8270" stroke-width="2" opacity=".48"/>':"")).join("")+
+      '<path d="M38 13l12 24-6 17 9 19-3 14m-4-48 10 7M154 29h20" stroke="#b9a17a" stroke-width="3" fill="none"/><circle cx="174" cy="29" r="6" fill="#82674b"/></g>';
+  }
+  function scene(hs,r,s,e,live){
+    let mid="",spots="";
+    const add=(id,x,y,w,h,label,art)=>{
+      mid+='<g id="v_np-'+id+'">'+art+'</g>';
+      spots+=hs("np-"+id,x,y,w,h,label,"v_np-"+id);
+    };
+    const quality=Settings.get("quality"),high=quality==="high";
+    const density=high?51:quality==="medium"?21:0;
+    const walk=r==="nellstair",table=r==="nellwork",look=walk&&s.down,hide=r==="nellcover";
+    const bay=r==="nellwest"||r==="nelleast";
+    for(const [to,[x,y,w]] of Object.entries(boxes[r])){
+      if(look&&to!=="blindlanding"&&to!=="nellcover")continue;
+      const b={x,y,width:w,height:500-y};
+      const id="np-go-"+to;
+      if(live(r,to)){
+        mid+=RoomArt.threshold(id,b,joinery);
+        const detail=to==="nellwork"?'<path d="M20 176h102v20H20Z" fill="#514136"/><path d="M28 196v34m81-34v34" stroke="#685044" stroke-width="5"/><ellipse cx="74" cy="122" rx="11" ry="5" fill="#a8875d" opacity=".64"/>':
+          to==="nellcover"?'<path d="M28 16h96v175l-41-9-31 7-24-5Z" fill="#414a43"/><path d="M51 20v164m20-164q11 80 6 163m21-161 6 165" fill="none" stroke="#697063" stroke-width="4" opacity=".57"/>':
+          to==="blindlanding"?'<path d="M16 244h112m-111-15h114m-111-14h110" stroke="#8a7161" stroke-width="4" opacity=".49"/>':"";
+        if(detail)mid+='<g transform="translate('+x+' '+y+')" clip-path="url(#v-'+id+'-joinery-opening)">'+detail+'</g>';
+        if(walk&&(to===e.real||to===e.copy)){
+          mid+='<path data-nell-sill-shadow d="M'+(x+4)+' 497h'+(w-8)+'l22 24h-'+(w+13)+'Z" fill="#211c21" opacity=".75"/>'+
+            '<path data-nell-thread d="M'+(x+34)+' 249q-9 18 8 37" stroke="#a79171" stroke-width="2.5" fill="none"/>';
+        }
+        spots+=RoomArt.doorHit(hs,id,b,"Go to "+ROOM_CONFIG[to].name);
+      }else if(walk&&s.missing===to){
+        mid+='<g data-nell-void="'+to+'"><path d="M'+x+' 499V227h'+w+'v272" fill="#3c3c37" stroke="#77695b" stroke-width="3"/><path d="M'+x+' 419h'+w+'m-'+w+' 36h'+w+'" stroke="#71685e" stroke-width="3"/><path data-nell-still-thread d="M'+(x+34)+' 249v37" stroke="#a79171" stroke-width="2.5"/></g>';
+      }
+    }
+    if(walk){
+      mid+=radiator(664,424,high,.52);
+      if(!look&&s.alarm&&!s.missing){
+        const [x,,w]=boxes[r][e.copy];
+        mid+=resident(x+w/2+(1-s.shade.x)*10,486,true,s.shade.pose);
+      }
+      if(!look){
+        add("board",603,525,172,91,"Face the floor controls",'<path d="M605 583l35-40h106l31 40-7 12H613Z" fill="#252326" opacity=".64"/><path d="M611 576l32-36h100l30 36-8 8H617Z" fill="#615340" stroke="#8c7a5f" stroke-width="3"/><path d="M642 568h98m-79-13h61" stroke="#39352d" stroke-width="4"/><circle cx="633" cy="568" r="3" fill="#ab9a79"/><circle cx="754" cy="567" r="3" fill="#ab9a79"/>');
+        if(s.missing)add("restore",931,362,87,132,"Pull the reopening lever",'<path d="M945 426h56v58h-56Z" fill="#534945" stroke="#2b2927" stroke-width="5"/><path d="M970 452l26-43" stroke="#bb9972" stroke-width="8" stroke-linecap="round"/>');
+      }else{
+        mid+=FurnitureArt.table("nell-floor",{x:400,y:355,w:557,depth:45,splay:16,floor:544,style:"workshop",material:"oak"});
+        add("board",592,195,170,103,"Look up at the two bays",'<path d="M603 241h150l-24 30H628Z" fill="#6d6253" stroke="#a08a6e" stroke-width="3"/><path d="M672 258l8-13 8 13" stroke="#c0aa86" stroke-width="4" fill="none"/>');
+        ["nellwest","nelleast"].forEach((b,i)=>{
+          const x=515+i*214;
+          add("select-"+b,x-61,393,138,104,"Set hook for "+ROOM_CONFIG[b].name,
+            '<path d="M'+(x-58)+' 396h122l7 72H'+(x-67)+'Z" fill="'+(s.selected===b?"#897456":"#5f594e")+'" stroke="#382e2d" stroke-width="5"/>'+
+            cuts(x-45,402,b===e.real?e.trace:e.wrong,"",.66));
+        });
+        if(s.mounted)add("fold",601,529,173,112,"Lower the fold catch"+(s.alarm?", "+s.alarm+" of 3 warnings":""),
+          '<path d="M631 594l110-2-12-48h-85Z" fill="#756047" stroke="#362b28" stroke-width="5"/><path d="M666 574h37l5-16h-49Z" fill="#b49164"/>'+
+          [0,1,2].map(i=>'<circle cx="'+(656+i*27)+'" cy="613" r="5" fill="'+(s.alarm>i?"#cb7e69":"#5e5852")+'"/>').join(""));
+      }
+    }else if(table){
+      mid+=FurnitureArt.table("nell-bench",{x:363,y:401,w:591,depth:55,splay:26,floor:563,style:"workshop",material:"oak"});
+      if(!s.film)add("film",471,385,135,68,"Take the lift film",'<path d="M476 414l105-20 17 29-108 21Z" fill="#bdab80" stroke="#554535" stroke-width="4"/><path d="M488 419l88-17" stroke="#dcc494" stroke-width="3"/>');
+      if(s.film&&s.frame&&!s.mounted)add("mount",584,360,240,100,"Clip the lift film into the frame",'<path d="M608 370h192l-11 63H594Z" fill="#6d634f" stroke="#b59c74" stroke-width="6"/><path d="M610 416h177" stroke="#d2b588" stroke-width="5"/>');
+      if(s.mounted){
+        const current=s.reverse?e.rear:e.trace;
+        add("trace",604,283,191,94,"Inspect mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"));
+        add("turn",734,385,119,65,"Turn the mounted lift over",'<path d="M752 405l24-13 47 3 10 26-24 14h-45Z" fill="#816c56" stroke="#544539" stroke-width="4"/><path d="M789 424q-21-6-7-18l14 1m-3-8 9 9-10 7" stroke="#c4b28f" stroke-width="3" fill="none"/>');
+      }
+      if(s.nell===3&&!s.filed)add("file",397,474,172,71,"Keep the returned coat hem",'<path d="M416 489l128-7-1 34-122 13Z" fill="#8d7160" stroke="#4f3a34" stroke-width="4"/><path d="M427 510l105-11" stroke="#d4b198" stroke-width="4" stroke-dasharray="4 7"/>');
+    }else if(hide){
+      mid+=screen(452,506,1.4);
+      if(!s.frame)add("frame",305,367,131,108,"Take the hinged wooden lift frame",'<path d="M321 395l79-14 19 63-82 18Z" fill="none" stroke="#b4956e" stroke-width="9"/><path d="M330 406l72-15m-66 43 76-12" stroke="#715540" stroke-width="3"/>');
+      if(s.alarm)add("cover",470,337,304,171,"Hide fully behind the curtain",'<path d="M462 361q135 41 310-7v131l-21 17H478Z" fill="#3e4a45" stroke="#65776b" stroke-width="4"/>');
+    }else if(bay){
+      const original=r===e.real, lengths=original?e.trace:e.wrong;
+      const boardX=original?448:641;
+      add("sill",boardX-28,485,205,90,"Examine floor cuts: "+describe(lengths),floorCuts(boardX,513,lengths,high));
+      if(!original)mid+=resident(715-s.shade.x*113,492,true,s.shade.pose);
+      if(original&&s.nell<3){
+        if(s.nell===0)add("speak",593,316,129,148,"Talk to Nell",resident(649,471));
+        else if(s.nell===1){mid+=resident(372,498);add("screen",678,233,197,226,"Wheel the privacy screen across the track",screen(681,489,.91));}
+        else {add("escort",692,300,170,144,"Lead Nell behind the privacy screen",resident(767,449));mid+=screen(660,493,.89,true);}
+      }
+      if(original&&s.nell===3)mid+=screen(658,493,.89,true);
+    }
+    const grain=Array.from({length:density},(_,i)=>'<path d="M'+(55+i*163%1170)+' '+(116+i*59%548)+'l'+(4+i%21)+' '+(i%5-1)+'"/>').join("");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-nell-room="'+r+'" data-nell-view="'+(look?"floor":"front")+'"><defs>'+
+     '<linearGradient id="np-wall" x2="0" y2="1"><stop stop-color="#333632"/><stop offset="1" stop-color="#555951"/></linearGradient><linearGradient id="np-floor" x2="0" y2="1"><stop stop-color="#53514a"/><stop offset="1" stop-color="#373435"/></linearGradient>'+
+     (density?'<pattern id="np-grain" width="341" height="341" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="341" height="341"/></pattern>':"")+'</defs>'+
+     '<g id="layer-back"><rect width="1280" height="720" fill="url(#np-wall)"/><path d="M0 498h1280v222H0Z" fill="url(#np-floor)"/>'+
+     (density?'<path d="M0 82h1280v416H0Z" fill="url(#np-grain)" style="mix-blend-mode:multiply" opacity=".29"/>':"")+
+     '<path d="M0 174h1280M0 489h1280M0 510h1280M0 579h1280M0 644h1280M160 720l271-212m43 212 103-212m230 212-86-212m384 212-232-212" fill="none" stroke="#393735" stroke-width="5"/>'+
+     '<path d="M312 169h668v6H312Zm-38 7 6 23-6 12 4 30m787-61-14 23v36" fill="none" stroke="#8c806b" stroke-width="3" opacity=".48"/><g stroke="#b2a084" opacity=".19">'+grain+'</g>'+
+     FixtureLight.hang("np-practical",635,151,{roof:67,wide:.85,enamel:"#5a6356",spill:[635,503,249]})+
+     '</g><g id="layer-mid">'+mid+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
+  }
+  return {describe,scene,joinery};
+})();

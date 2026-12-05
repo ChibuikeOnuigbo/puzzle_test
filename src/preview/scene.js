@@ -1,0 +1,799 @@
+/* Standalone WebGL 1 scene; the main campaign does not load this file. */
+"use strict";
+
+(() => {
+  const canvas = document.querySelector("#scene");
+  const status = document.querySelector("#status");
+  const note = document.querySelector("#note");
+  const help = document.querySelector("#help");
+  const reticle = document.querySelector("#reticle");
+  const trapTime=new URLSearchParams(location.search);
+  const token=trapTime.get("campaign");
+  const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
+  const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
+  const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
+  const alcoveEmitter=Object.freeze([-2.53,1.465,-3.145]);
+  const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
+  const reportToCampaign=(kind,detail={})=>{
+    if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
+  };
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
+  if (!gl) {
+    status.classList.add("critical");
+    status.textContent = "This 3D room requires WebGL.";
+    reportToCampaign("no-webgl");
+    return;
+  }
+
+  const shader = (kind, code) => {
+    const result = gl.createShader(kind);
+    gl.shaderSource(result, code);
+    gl.compileShader(result);
+    if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(result));
+    return result;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+    attribute vec3 aPosition;
+    attribute vec2 aUV;
+    attribute float aShade;
+    uniform mediump vec3 uEye;
+    uniform mediump vec3 uRight;
+    uniform mediump vec3 uUp;
+    uniform mediump vec3 uForward;
+    uniform vec2 uFocal;
+    varying vec2 vUV;
+    varying float vShade;
+    varying float vDepth;
+    varying vec3 vPoint;
+    void main() {
+      vec3 to = aPosition - uEye;
+      float depth = dot(to,uForward);
+      // Homogeneous perspective and depth range 0.08–24 world units.
+      gl_Position = vec4(dot(to,uRight)*uFocal.x, dot(to,uUp)*uFocal.y, depth*1.006689 - .160535, depth);
+      vUV = aUV;
+      vShade = aShade;
+      vDepth = depth;
+      vPoint = to;
+    }`));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+    precision mediump float;
+    uniform sampler2D uTexture;
+    uniform float uFlash;
+    uniform vec3 uFlashOrigin;
+    uniform float uLayer;
+    uniform float uAlcove;
+    uniform vec3 uAlcoveOrigin;
+    uniform mediump vec3 uEye;
+    uniform mediump vec3 uForward;
+    uniform mediump vec3 uRight;
+    uniform mediump vec3 uUp;
+    varying vec2 vUV;
+    varying float vShade;
+    varying float vDepth;
+    varying vec3 vPoint;
+    void main() {
+      vec4 pixel = texture2D(uTexture, vUV);
+      if (pixel.a < .5) discard;
+      float light = clamp(vShade / (1. + vDepth*.092), .15, 1.);
+      // Measure the cone from the lens per fragment, not from corner angles
+      // interpolated across an entire floor or wall.
+      vec3 fromLens = vPoint - (uRight*uFlashOrigin.x + uUp*uFlashOrigin.y + uForward*uFlashOrigin.z);
+      float alignment = dot(normalize(fromLens),uForward);
+      float beam = uFlash * (smoothstep(.928,.968,alignment)*.78
+        + smoothstep(.975,.993,alignment)*.22) * (1.-smoothstep(4.,7.,length(fromLens)));
+      if (uLayer > 3.5) {
+        gl_FragColor = vec4(pixel.rgb*(.64+.54*vShade)
+          + uFlash*vec3(.24,.144,.064)*(.46+.54*vShade),1.);
+        return;
+      }
+      if (uLayer > 2.5) {
+        gl_FragColor = vec4(pixel.rgb * (.46 + .55*vShade) + uFlash*vec3(.59,.43,.24),1.);
+        return;
+      }
+      if (uLayer > 1.5) {
+        gl_FragColor = vec4(pixel.rgb * (.64 + .54*vShade),1.);
+        return;
+      }
+      if (uLayer > .5) {
+        if (beam < .018) discard;
+        gl_FragColor = vec4(vec3(.83,.72,.53), pixel.a * beam * vShade * .72);
+        return;
+      }
+      vec3 direct = uFlashOrigin.z>.1 ? vec3(.68,.57,.39) : vec3(.32);
+      vec3 worldPoint=vPoint+uEye;
+      vec3 fromAlcove=worldPoint-uAlcoveOrigin;
+      float pool=(1.-smoothstep(.16,1.84,length(fromAlcove))) *
+        (1.-smoothstep(-2.48,-2.19,worldPoint.z))*uAlcove;
+      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct + pool*vec3(.62,.32,.13));
+      gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
+    }`));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove","AlcoveOrigin"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
+  const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
+    gl.enableVertexAttribArray(attribs[name]);
+    gl.vertexAttribPointer(attribs[name],count,gl.FLOAT,false,24,offset);
+  }
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.clearColor(.04,.04,.047,1);
+  gl.uniform1i(uniforms.Texture,0);
+  gl.uniform3fv(uniforms.AlcoveOrigin,alcoveEmitter);
+
+  const texture = (size, pixel, repeat = true) => {
+    const bytes = new Uint8Array(size*size*4);
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) bytes.set(pixel(x,y),(y*size+x)*4);
+    const handle = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,handle);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    return handle;
+  };
+  const rgb=(r,g,b,a=255)=>[r,g,b,a];
+  const noise=(x,y)=>((x*37 ^ y*29 ^ Math.imul(x*y+17,23))&15) - 7;
+  const mural=texture(32,(x,y)=>{
+    const n=noise(x,y);
+    if (y%8===0 || (x+(y>=16?8:0))%16===0 && y%8<5) return rgb(58+n,55+n,51+n);
+    const damp=(x*5+y*3)%13<4 ? -11 : 0;
+    return rgb(110+n+damp,107+n+damp,94+n+damp);
+  });
+  const floor=texture(32,(x,y)=>{
+    const n=noise(x,y), plank=(x+16*(Math.floor(y/8)%2))%32;
+    if(y%8===0 || plank===0) return rgb(33,30,26);
+    return rgb(102+n+(y%3)*5,77+n,56+n);
+  });
+  const metal=texture(16,(x,y)=>{
+    const n=noise(x,y);
+    return x===0||y===0 ? rgb(128,119,102) : rgb(78+n,87+n,81+n);
+  });
+  const brass=texture(16,(x,y)=>rgb(154+noise(x,y)*3,115+noise(x,y)*2,58+noise(x,y)));
+  const paper=texture(16,(x,y)=>y%4===2&&x>2&&x<13 ? rgb(72,54,37) : rgb(201+noise(x,y),161+noise(x,y),105+noise(x,y)));
+  const dollFace=Array.from({length:8},(_,heading)=>texture(32,(x,y)=>{
+    const angled=heading*Math.PI/4, left=Math.sin(angled), facing=Math.cos(angled);
+    const center=15.5+Math.round(2*left), headWidth=5.5+1.5*Math.abs(facing);
+    const head=Math.hypot((x-center)/headWidth,(y-8.8)/7), torso=Math.abs(x-center);
+    const skin=rgb(222+noise(x,y),199+noise(x,y),174+noise(x,y));
+    const hair=rgb(94+noise(x,y),73+noise(x,y),53+noise(x,y));
+    if(head<=1) {
+      if(y<=4 || facing<-.28 || left*x < left*center-3.6 && y<12) return hair;
+      const eyeA=Math.round(center-2.1*Math.max(.4,facing)+left);
+      const eyeB=Math.round(center+2.5*Math.max(.4,facing)+left);
+      if(y===9 && (Math.abs(left)<.95 ? x===eyeA || x===eyeB : x===(left>0?eyeB:eyeA))) return rgb(48,32,33);
+      if(y===13 && Math.abs(x-center-left)<2) return rgb(99,56,53);
+      if(x===Math.round(center+left+3)-(y%3) && y>=6 && y<10) return rgb(109,87,72);
+      return skin;
+    }
+    if(y>=15&&y<=17&&torso<2) return skin;
+    if(y>=17&&y<=27&&torso<3+Math.abs(facing)+(y-16)*.46) {
+      if(x===Math.round(center+(facing<0?-left:left))+1 && y%2===0) return rgb(123,114,89);
+      return rgb(66+noise(x,y),85+noise(x,y),98+noise(x,y));
+    }
+    if(y>=18&&y<=23&&torso<8&&torso>4&&left*(x-center)<4) return rgb(188,163,142);
+    if(y>=28&&y<=31&&torso>=2&&torso<5) return rgb(65,46,39);
+    return rgb(0,0,0,0);
+  },false));
+
+  const vertices = (a,b,c,d,shade,s=1,t=1) => {
+    const point=(p,u,v)=>[...p,u,v,shade];
+    return new Float32Array([...point(a,0,0),...point(b,s,0),...point(c,s,t),
+      ...point(a,0,0),...point(c,s,t),...point(d,0,t)]);
+  };
+  const draw=(shape,image)=>{
+    gl.bindTexture(gl.TEXTURE_2D,image);
+    gl.bufferData(gl.ARRAY_BUFFER,shape,gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,shape.length/6);
+  };
+  const room=[], shutter=[], staffDoor=[], copyDoor=[], passage=[], staffShadow=[], originalBack=[];
+  const doors={staff:{x:2.52},test:{x:-2.55}};
+  const shaftTexture=texture(2,(x,y)=>rgb(21+noise(x,y),20+noise(x,y),27+noise(x,y)));
+  const deadLight=texture(2,()=>rgb(30,24,20));
+  const quad=(list,image,a,b,c,d,k,s,t)=>list.push([vertices(a,b,c,d,k,s,t),image]);
+  const box=(list,image,x0,y0,z0,x1,y1,z1)=>{
+    quad(list,image,[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0],.85);
+    quad(list,image,[x1,y1,z1],[x0,y1,z1],[x0,y0,z1],[x1,y0,z1],.91);
+    quad(list,image,[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],.67);
+    quad(list,image,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],.72);
+    quad(list,image,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],1);
+  };
+  quad(room,floor,[-4,0,-4],[4,0,-4],[4,0,4],[-4,0,4],.81,4,4);
+  quad(room,mural,[-4,3.2,4],[4,3.2,4],[4,3.2,-4],[-4,3.2,-4],.48,4,4);
+  for(const [a,b,shade] of [[[-4,-4],[4,-4],.80],[[4,-4],[4,4],.63],[[-4,4],[-4,-4],.74]]) {
+    quad(room,mural,[a[0],3.2,a[1]],[b[0],3.2,b[1]],[b[0],0,b[1]],[a[0],0,a[1]],shade,4,2);
+  }
+  const wall=(list,left,right,y0=0)=>quad(list,mural,[left,3.2,4],[right,3.2,4],[right,y0,4],[left,y0,4],.87,Math.abs(right-left)/2,2);
+  wall(originalBack,-4,4);
+  for (const [left,right] of [[-4,-3.2],[-1.9,1.87],[3.17,4]]) wall(passage,left,right);
+  wall(passage,-3.2,-1.9,2.35);wall(passage,1.87,3.17,2.35);
+  for (const {x} of Object.values(doors)) {
+    box(passage,metal,x-.7,0,3.92,x-.62,2.48,4.03);
+    box(passage,metal,x+.62,0,3.92,x+.7,2.48,4.03);
+    box(passage,metal,x-.69,2.33,3.92,x+.69,2.44,4.03);
+  }
+  box(staffDoor,floor,1.90,0,4.0,3.14,2.34,4.06);
+  box(staffDoor,brass,2.81,1.02,3.96,2.95,1.15,4.00);
+  box(copyDoor,shaftTexture,-3.17,0,4.01,-1.92,2.34,4.08);
+  quad(passage,floor,[1.87,0,4],[3.17,0,4],[3.17,0,6.5],[1.87,0,6.5],.88,1,2);
+  quad(passage,mural,[1.87,2.35,4],[1.87,2.35,6.5],[1.87,0,6.5],[1.87,0,4],.64,2,1);
+  quad(passage,mural,[3.17,2.35,6.5],[3.17,2.35,4],[3.17,0,4],[3.17,0,6.5],.89,2,1);
+  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,0,6.5],[1.87,0,6.5],.54);
+  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,2.35,4],[1.87,2.35,4],.50,1,2);
+  quad(staffShadow,deadLight,[2.93,.003,3.96],[3.10,.003,3.96],[2.71,.003,2.75],[2.43,.003,2.62],.70);
+  box(room,metal,-3.3,0,-2.3,-2.2,2.0,-1.6);
+  box(room,metal,2.55,0,-3.5,3.55,.45,-2.6);
+  box(room,floor,-.65,0,1.92,.65,.93,2.53);
+  box(room,metal,-.49,.93,2.08,.49,1.65,2.35);
+  box(shutter,brass,-.46,1.02,2.05,.46,1.62,2.08);
+  box(shutter,metal,-.07,1.18,2.02,.07,1.34,2.05);
+  quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
+  const huntGeometry=()=>{
+    const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[],tag=[];
+    const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
+    const face=(list,tex,a,b,h=3.05,base=0,shade=.78)=>quad(list,tex,[a[0],h,a[1]],[b[0],h,b[1]],[b[0],base,b[1]],[a[0],base,a[1]],shade,Math.hypot(a[0]-b[0],a[1]-b[1])/2,2);
+    const dark=texture(8,(x,y)=>rgb(19+(x+y)%3,19,27));
+    const cobalt=texture(16,(x,y)=>rgb(65+noise(x,y),98+noise(x,y),125+noise(x,y)));
+    const verdigris=texture(16,(x,y)=>rgb(69+noise(x,y),113+noise(x,y),85+noise(x,y)));
+    surface(hub,floor,-3,-4,3,4,0,.84);
+    surface(hub,mural,-3,-4,3,4,3.05,.43);
+    face(hub,mural,[-3,-4],[3,-4]);
+    for(const side of [-1,1]){
+      const x=3*side, tex=side>0?cobalt:verdigris, wing=side>0?east:west, seal=side>0?shutEast:shutWest;
+      face(hub,mural,[x,-4],[x,-.89]);face(hub,mural,[x,.89],[x,4]);face(hub,mural,[x,-.89],[x,.89],3.05,2.33);
+      box(hub,tex,x-.08,0,-.99,x+.08,2.48,-.86);box(hub,tex,x-.08,0,.86,x+.08,2.48,.99);
+      box(hub,tex,x-.08,2.31,-.99,x+.08,2.48,.99);
+      face(seal,dark,[x,-.86],[x,.86],2.34,0,.54);
+      // The sealed portal replaces floor and destination geometry; no drawn passage remains beyond it.
+      const end=side*8.85, lo=Math.min(x,end),hi=Math.max(x,end);
+      surface(wing,floor,lo,-2.47,hi,2.47,0,.70);
+      surface(wing,mural,lo,-2.47,hi,2.47,3.05,.41);
+      face(wing,mural,[x,-2.47],[end,-2.47]);face(wing,mural,[end,-2.47],[end,2.47]);
+      face(wing,mural,[end,2.47],[x,2.47]);face(wing,tex,[x,-2.47],[x,-.89]);
+      face(wing,tex,[x,.89],[x,2.47]);
+      box(wing,tex,Math.min(end,x+side*.65),.02,-2.43,Math.max(end,x+side*.65),.39,-2.31);
+      box(wing,tex,Math.min(end,x+side*.65),1.85,2.39,Math.max(end,x+side*.65),2.05,2.44);
+      box(wing,brass,side*5.42-.27,2.54,.55,side*5.42+.27,2.68,.84);
+      box(hub,tex,side*2.53-.19,1.12,1.14,side*2.53+.19,1.6,1.34);
+      box(hub,brass,side*2.53-.11,1.3,1.09,side*2.53+.11,1.42,1.15);
+    }
+    face(hub,mural,[-3,4],[-.8,4]);face(hub,mural,[.8,4],[3,4]);face(hub,mural,[-.8,4],[.8,4],3.05,2.35);
+    face(closed,metal,[-.8,4],[.8,4],2.35,0,.82);
+    surface(stair,floor,-.8,4,.8,6.1,0,.9);
+    face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,mural,[-.8,6.14],[.8,6.14],2.35);
+    box(foil,brass,-.51,1.03,5.67,.51,1.75,5.79);
+    quad(foil,paper,[-.4,1.66,5.65],[.4,1.66,5.65],[.4,1.12,5.65],[-.4,1.12,5.65],1.22);
+    // Shallow furnishing volumes never occlude a guarded edge.
+    box(hub,metal,.98,.2,-2.85,2.05,.79,-2.57);
+    box(hub,brass,1.66,.75,-2.65,2.01,1.6,-2.47);
+    box(hub,metal,1.74,1.14,-2.58,2.01,1.39,-2.4);
+    box(hub,floor,-2.7,0,-3.87,-2.5,2.33,-2.34);
+    const screen=DeletedWing.cover;
+    box(hub,metal,screen.minX,.72,screen.minZ,screen.maxX,.95,screen.maxZ-.07);
+    box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
+    // Original old-wood pattern. The slat gaps remain open, with no flat
+    // overlay obscuring sprites; the lower guard lives inside the same hull.
+    const lumber=texture(64,(x,y)=>{
+      const ripple=Math.sin(x*.27+Math.sin(y*.15)*1.6)+Math.sin(x*.91+y*.035);
+      const n=noise(x,y)+ripple*8;
+      return x%16===0?rgb(38+n,24+n,19+n):rgb(94+n,62+n*.76,43+n*.50);
+    });
+    box(hub,lumber,screen.minX,.029,screen.minZ+.02,screen.maxX,.73,screen.maxZ-.06);
+    box(hub,lumber,screen.minX,.42,screen.minZ-.01,screen.maxX,.50,screen.minZ+.034);
+    box(hub,lumber,screen.minX,.048,screen.maxZ-.09,screen.maxX,.16,screen.maxZ-.035);
+    // A single practical lamp occupies the end post and throws warm light
+    // only into the recess. Outside the screen the colder tones survive.
+    const glass=texture(8,(x,y)=>rgb(244+noise(x,y),176+noise(x,y),92+noise(x,y)),false);
+    box(hub,metal,-2.61,1.21,-3.32,-2.44,1.26,-2.97);
+    box(hub,brass,-2.60,1.27,-3.23,-2.46,1.35,-3.06);
+    box(hub,glass,-2.58,1.35,-3.20,-2.48,1.58,-3.09);
+    box(hub,brass,-2.59,1.58,-3.21,-2.47,1.63,-3.08);
+    for(const x of [-2.60,-2.48])for(const z of [-3.21,-3.09])
+      box(hub,metal,x,1.31,z,x+.016,1.60,z+.016);
+    box(hub,metal,-2.548,1.64,-3.32,-2.515,1.674,-3.12);
+    box(hub,brass,-2.545,1.60,-3.16,-2.517,1.665,-3.134);
+    box(hub,brass,-2.594,1.45,-3.216,-2.463,1.465,-3.201);
+    const imprint=texture(32,(x,y)=>{
+      const edge=x<=1||y<=1||x>=30||y>=30;
+      const glyph=(x===9&&y>8&&y<23)||(x===22&&y>8&&y<23)||(y===18&&x>=9&&x<=22)||(y===12&&x===15);
+      const n=noise(x,y);
+      return edge||glyph?rgb(75+n,47+n,31+n):rgb(198+n,143+n,77+n);
+    },false);
+    const mark=DeletedWing.mark;
+    box(tag,brass,mark.x-.10,mark.y-.11,mark.z,mark.x+.10,mark.y+.10,mark.z+.035);
+    quad(tag,imprint,[mark.x-.095,mark.y+.098,mark.z-.003],[mark.x+.095,mark.y+.098,mark.z-.003],
+      [mark.x+.095,mark.y-.108,mark.z-.003],[mark.x-.095,mark.y-.108,mark.z-.003],1.35);
+    // The screen is slatted. Hidden players see silhouettes pass the gaps.
+    for(let i=0;i<5;i++) box(hub,metal,screen.minX+.04+i*.21,.95,screen.maxZ-.09,screen.minX+.09+i*.21,2.31,screen.maxZ);
+    box(hub,floor,-.54,0,2.1,.54,1.04,2.43);
+    box(hub,brass,-.52,.98,2.04,.53,1.74,2.19);
+    for(const [surface,whole] of [[openPicture,false],[wholePicture,true]]) {
+      const illustration=texture(32,(x,y)=>{
+        const n=noise(x,y), joint=x<15&&x>3&&y>=19&&y<=27;
+        if(joint&&!whole)return rgb(37+n,32+n,27+n);
+        const pine=(y>=4&&y<=11&&Math.abs(x-19)<(y-2)*.58)||(y>=10&&y<=17&&Math.abs(x-19)<(y-8)*1.05);
+        if(pine||x>=18&&x<=20&&y>16&&y<=23)return rgb(148+n,159+n,116+n);
+        if(Math.abs(y-(x<15?22:22-(x-15)*.48))<1.1)return rgb(211+n,170+n,97+n);
+        return rgb(53+n,73+n,65+n);
+      },false);
+      quad(surface,illustration,[-.43,1.66,2.019],[.43,1.66,2.019],[.43,1.13,2.019],[-.43,1.13,2.019],1.13);
+    }
+    box(hub,floor,-.39,.55,-1.73,.42,.69,-1.50);
+    box(print,paper,-.29,1.06,-1.76,.28,1.46,-1.72);
+    box(west,floor,-6.85,.51,-1.68,-5.83,.78,-1.31);
+    box(frame,brass,-6.84,1.04,-1.43,-5.93,1.71,-1.36);
+    return {hub,west,east,shutWest,shutEast,closed,stair,frame,print,openPicture,wholePicture,foil,tag};
+  };
+  const doll={ x:-2.48, z:2.70, lastHeading:0 };
+  const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
+  const keys=new Set();
+  const ids=Object.fromEntries(["start-trap","start-zero","yes-one","yes-two","flash","check-shadow","knock","trap-status","trap-caption","board"].map(id=>[id,document.getElementById(id)]));
+  let rehearsal, audio, statusTimer;
+  function showStatus(message = "") {
+    clearTimeout(statusTimer);
+    status.textContent = message;
+    if (message) statusTimer = setTimeout(() => { status.textContent = ""; }, 3400);
+  }
+  function cue(message,kind){
+    showStatus();
+    ids["trap-caption"].textContent=message;
+    if (!audio || ["none","reveal"].includes(kind)) return;
+    function knock(delay,frequency,volume){
+      const oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+delay;
+      oscillator.type="triangle";oscillator.frequency.setValueAtTime(frequency,start);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency/2,start+.1);
+      gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+.15);
+      oscillator.connect(gain).connect(audio.destination);oscillator.start(start);oscillator.stop(start+.16);
+    }
+    knock(0,kind==="slam"?88:160,.1);
+    if(kind==="echo"||kind==="slam")knock(.27,104,.065);
+  }
+  const huntMode=trapTime.has("hunt");
+  const huntUI=document.getElementById("hunt-ui"), huntBar=document.getElementById("hunt-state");
+  const puzzle=document.getElementById("hunt-puzzle"),huntTools=document.getElementById("hunt-tools");
+  let hunt=null, world=null, turn=0, sentFolio=false, sentPause=false, huntLight=true, priorHide=false;
+  const huntCover=document.getElementById("hunt-hide"),huntReturn=document.getElementById("hunt-return");
+  const wakeAudio=()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
+  function paintHunt(){
+    if(!hunt)return;
+    huntTools.hidden=!hunt.solution||hunt.won||hunt.hidden;
+    if(priorHide!==hunt.hidden) {
+      priorHide=hunt.hidden;
+      huntReturn.hidden=hunt.hidden;
+      const coverLabel=hunt.hidden?"Leave cover (H)":"Hide behind the screen (H)";
+      huntCover.setAttribute("aria-label",coverLabel);huntCover.title=coverLabel;
+      ids.flash.disabled=hunt.hidden;
+      ids.flash.setAttribute("aria-pressed",String(huntLight&&!hunt.hidden));
+    }
+    puzzle.hidden=!hunt.panel;
+    document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    const lost=hunt.deleted? (hunt.deleted==="east"?"Archive":"Workshop")+" gone · "+Math.ceil(hunt.remaining)+"s":"Both wings present";
+    const atBell=hunt.lure&&hunt.room(hunt.enemy.x,hunt.enemy.z)===hunt.lure.room;
+    const danger=hunt.won?"Escaped":hunt.hidden?(hunt.screenSearch?.arrived!=null?"Hidden · at the screen":hunt.searchTag?"Hidden · tag kept":"Hidden"):hunt.enemy.mode==="suspended"?"Creature trapped":hunt.enemy.mode==="pursuing"?"Pursued":
+      hunt.enemy.mode==="checking bell"?(atBell?"Creature inside the "+(hunt.lure.room==="east"?"Archive":"Workshop"):"Following the bell"):"";
+    const label=danger ? lost+" · "+danger : lost;
+    if(huntBar.textContent!==label)huntBar.textContent=label;
+  }
+  function huntTask(id){
+    wakeAudio();
+    hunt.act(id);
+    paintHunt();
+    if(hunt.panel) document.getElementById("hunt-turn").focus({preventScroll:true});
+    else canvas.focus({preventScroll:true});
+  }
+  if(huntMode){
+    hunt=new DeletedWing({cue,paint:paintHunt,campaign:embedded});
+    Object.assign(player,hunt.p);hunt.p=player;world=huntGeometry();
+    document.title="House 17 · The Deleted Wing";
+    document.getElementById("help-title").textContent="Deleted Wing controls";
+    document.getElementById("vault-help").hidden=true;
+    document.getElementById("viewport").classList.add("hunt-view");
+    if(navigator.maxTouchPoints>0)document.getElementById("viewport").classList.add("hunt-touch");
+    canvas.setAttribute("aria-label","The Deleted Wing. WASD to walk, arrows to look, E to use, H to hide, R to restore and F for the light.");
+    ids.flash.hidden=false;
+    ids.flash.setAttribute("aria-pressed","true");
+    for(const id of ["start-trap","start-zero"])ids[id].hidden=true;
+    for(const id of ["hunt-hide","hunt-return","hunt-help"])document.getElementById(id).hidden=false;
+    const link=document.getElementById("hunt-link");
+    link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
+    if(embedded) {
+      link.hidden=true;
+      document.getElementById("hunt-help").textContent+=" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
+      window.addEventListener("keydown",event=>{
+        if(event.key!=="Escape"||event.repeat||help.open)return;
+        event.preventDefault();
+        if(hunt.panel){hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});}
+        else reportToCampaign("leave");
+      });
+    }
+    huntUI.hidden=false;
+    for(const el of document.querySelectorAll("[data-hunt]"))el.addEventListener("click",()=>huntTask(el.dataset.hunt));
+    document.getElementById("hunt-hide").addEventListener("click",()=>huntTask("hide"));
+    document.getElementById("hunt-return").addEventListener("click",()=>huntTask("restore"));
+    const updatePiece=()=>{
+      // The art is authored in the matching orientation, shown initially one quarter-turn away.
+      document.getElementById("hunt-fragment").setAttribute("transform",`rotate(${((turn+1)%4)*90} 54 105)`);
+      document.getElementById("hunt-orientation").textContent="Piece orientation: "+["notch upper left","notch upper right","notch lower right","notch lower left"][turn];
+    };
+    document.getElementById("hunt-turn").addEventListener("click",()=>{turn=(turn+1)%4;updatePiece();});
+    document.getElementById("hunt-fit").addEventListener("click",()=>{
+      if(hunt.fit(turn)){paintHunt();canvas.focus({preventScroll:true});}
+      else document.getElementById("hunt-puzzle-feedback").textContent="The branch or the square notch does not line up.";
+    });
+    document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
+    updatePiece();
+    cue(embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
+    paintHunt();
+  }
+  function startTrap(zero){
+    try {audio ||= new (window.AudioContext || window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}
+    rehearsal=new VaultRehearsal({initialPardon:zero?0:100,onCue:cue});
+    rehearsal.begin(player);
+    note.hidden=true;
+    trapUI();
+    ids["yes-one"].focus();
+  }
+  function trapUI(){
+    const phase=rehearsal?.phase;
+    const active=["escape","retreat"].includes(phase), waiting=phase==="invitation";
+    for(const id of ["yes-one","yes-two"])ids[id].hidden=!waiting;
+    for(const id of ["flash","check-shadow","knock"])ids[id].hidden=!active;
+    if (rehearsal) ids.flash.setAttribute("aria-pressed",String(rehearsal.flashlight));
+    ids["start-trap"].hidden=active||waiting;
+    ids["start-zero"].hidden=active||waiting;
+    ids["trap-status"].hidden=!rehearsal;
+    ids.board.hidden=!rehearsal;
+    if(rehearsal){
+      const text={invitation:"LET'S PLAY",escape:"ESCAPE :)",retreat:"REACH COVER",retry:"TRY AGAIN",escaped:"SAFE IN COVER"}[phase];
+      if(ids.board.textContent!==text)ids.board.textContent=text;
+      const details=`Pardon ${rehearsal.meter.value}% / ${Math.ceil(rehearsal.trap.remaining)}s${rehearsal.lastDoll.frozen?" / Frozen":""}`;
+      if(ids["trap-status"].textContent!==details)ids["trap-status"].textContent=details;
+    }
+  }
+  ids["start-trap"].addEventListener("click",()=>startTrap(false));
+  ids["start-zero"].addEventListener("click",()=>startTrap(true));
+  for(const id of ["yes-one","yes-two"])ids[id].addEventListener("click",()=>{rehearsal.accept();canvas.focus();trapUI();});
+  function toggleLight() {
+    if(hunt) {
+      if(hunt.hidden)return;
+      huntLight=!huntLight;
+      ids.flash.setAttribute("aria-pressed",String(huntLight));
+    } else if(rehearsal) { rehearsal.flashlightToggle();trapUI(); }
+  }
+  thumbAction(ids.flash,toggleLight);
+  let drag=null, frame=0;
+  const aim=(event)=>{
+    const mouse=event?.pointerType==="mouse" && event.buttons!==2;
+    canvas.classList.toggle("mouse-aim",!!mouse);
+    const rect=mouse && canvas.getBoundingClientRect();
+    reticle.style.left=mouse ? `${clamp(event.clientX-rect.left,0,rect.width)}px` : "50%";
+    reticle.style.top=mouse ? `${clamp(event.clientY-rect.top,0,rect.height)}px` : "50%";
+  };
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const axes=()=>{
+    const { yaw,pitch }=player, cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    return [[cy,0,-sy],[-sy*sp,cp,-cy*sp],[sy*cp,sp,cy*cp]];
+  };
+  const lens=()=>[1.55*canvas.height/canvas.width,1.55];
+  const setFrameSize=()=>{
+    const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
+    const scale=Math.min(1,frameMaxWidth/w,frameMaxHeight/h);
+    const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+    if(canvas.width!==width||canvas.height!==height){ canvas.width=width;canvas.height=height; }
+    gl.viewport(0,0,width,height);
+  };
+  const rectangles=[[-.85,1.72,.85,2.73],[-3.5,-2.5,-2,-1.4],[2.35,-3.7,3.75,-2.4]];
+  const inRoom=(x,z)=>Math.abs(x)<3.8 && Math.abs(z)<3.8 &&
+    !rectangles.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
+  const lane=x=>x>2.04&&x<3.00;
+  const walkable=(x,z)=>hunt ? hunt.walkable(x,z) : inRoom(x,z)||(
+    rehearsal?.phase==="retreat" && lane(x) && z>=3.75 && z<6.27 && (!rehearsal.closed||z>4.14));
+  function lineClear(a,b){
+    if(rehearsal?.closed && (a.z<4.05)!==(b.z<4.05))return false;
+    for(const [x0,z0,x1,z1] of rectangles){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const tx=dx ? [(x0-a.x)/dx,(x1-a.x)/dx] : a.x>x0&&a.x<x1 ? [-Infinity,Infinity] : [Infinity,Infinity];
+      const tz=dz ? [(z0-a.z)/dz,(z1-a.z)/dz] : a.z>z0&&a.z<z1 ? [-Infinity,Infinity] : [Infinity,Infinity];
+      const first=Math.max(Math.min(...tx),Math.min(...tz),.015);
+      const last=Math.min(Math.max(...tx),Math.max(...tz),.985);
+      if(first<last) {
+        const height=rectangles[0][0]===x0 ? 1.69 : rectangles[1][0]===x0 ? 2.0 : .48;
+        if(a.y+(b.y-a.y)*first<height)return false;
+      }
+    }
+    return true;
+  }
+  const rotate=(dx,dy)=>{
+    player.yaw=(player.yaw+dx)%(2*Math.PI);
+    player.pitch=clamp(player.pitch+dy,-1.18,1.18);
+  };
+  const use=(clientX,clientY,sense)=>{
+    const bounds=canvas.getBoundingClientRect();
+    const ndx=clientX===undefined?0:2*(clientX-bounds.left)/bounds.width-1;
+    const ndy=clientY===undefined?0:1-2*(clientY-bounds.top)/bounds.height;
+    const [right,up,forward]=axes(),[fx,fy]=lens();
+    const ray=forward.map((v,i)=>v+right[i]*ndx/fx+up[i]*ndy/fy);
+    if(hunt){
+      const origin={x:player.x,y:player.y,z:player.z};
+      const length=Math.hypot(...ray);
+      const dir=ray.map(v=>v/length);
+      const targets=hunt.targets().flatMap(p=>{
+        if(hunt.hidden&&p.id!=="sweep-tag")return [];
+        const dx=p.x-origin.x,dy=p.y-origin.y,dz=p.z-origin.z;
+        const d=dx*dir[0]+dy*dir[1]+dz*dir[2];
+        const perpendicular=Math.hypot(dx-d*dir[0],dy-d*dir[1],dz-d*dir[2]);
+        return d>.07&&d<2.2&&perpendicular<p.r&&hunt.clear(origin,p)?[{p,d}]:[];
+      }).sort((a,b)=>a.d-b.d);
+      if(targets.length){huntTask(targets[0].p.id);return;}
+      cue(hunt.hidden?"H leaves the screened recess.":"Move closer and point at a fixture. H hides behind the screen.","none");return;
+    }
+    if(rehearsal){
+      const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
+      const row=t>=0&&t*Math.hypot(...ray)<3.35&&y>=.2&&y<=2.35&&Object.keys(doors).find(name=>Math.abs(x-doors[name].x)<.67);
+      if(!row)cue("Point your reticle at one of the two doorways within reach.","none");
+      else if(!lineClear({x:player.x,y:player.y,z:player.z},{x,y,z:4.005}) && !rehearsal.closed)cue("The cabinet blocks that doorway. Move until the jamb is clear.","none");
+      else if(sense)rehearsal.inspect(row,sense);
+      else rehearsal.use(row,player);
+      trapUI();
+      return;
+    }
+    const distance=(2.03-player.z)/ray[2];
+    const x=player.x+distance*ray[0], y=player.y+distance*ray[1];
+    if(player.z>=2.03 || ray[2]<=0 || distance<0 || distance*Math.hypot(...ray)>3.15 || Math.abs(x)>.49 || y<.97 || y>1.65){
+      showStatus("Step closer to the brass plate.");
+      return;
+    }
+    // The fixture must be the nearest intersection, not merely somewhere on the ray.
+    for (const [x0,z0,x1,z1] of rectangles.slice(1)) {
+      const invX=1/ray[0],invZ=1/ray[2],a=(x0-player.x)*invX,b=(x1-player.x)*invX,c=(z0-player.z)*invZ,d=(z1-player.z)*invZ;
+      const first=Math.max(Math.min(a,b),Math.min(c,d),0),last=Math.min(Math.max(a,b),Math.max(c,d));
+      if(first<=last && first<distance && player.y+ray[1]*first<2) {
+        showStatus("The cabinet blocks the plate.");
+        return;
+      }
+    }
+    player.opened=!player.opened;
+    note.hidden=!player.opened;
+    showStatus(player.opened ? "" : "Shutter closed.");
+  };
+  const active=new Set(["w","a","s","d","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"]);
+  canvas.addEventListener("keydown",event=>{
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    if(active.has(key)) { event.preventDefault();aim(null);keys.add(key); }
+    if(key==="e"&&!event.repeat){ event.preventDefault();aim(null);use(); }
+    if(!event.repeat&&hunt&&key==="f"){event.preventDefault();toggleLight();return;}
+    if(!event.repeat&&hunt&&["h","r"].includes(key)){event.preventDefault();huntTask(key==="h"?"hide":"restore");return;}
+    if(!event.repeat&&["f","q","r"].includes(key)&&rehearsal){
+      event.preventDefault();aim(null);
+      if(key==="f"){rehearsal.flashlightToggle();trapUI();}
+      else use(undefined,undefined,key==="q"?"shadow":"knock");
+    }
+  });
+  window.addEventListener("keyup",event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
+  window.addEventListener("blur",()=>{keys.clear();drag=null;});
+  canvas.addEventListener("blur",()=>keys.clear());
+  canvas.addEventListener("contextmenu",event=>event.preventDefault());
+  canvas.addEventListener("pointerdown",event=>{
+    if(drag || (event.pointerType==="mouse" && ![0,2].includes(event.button))) return;
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(event.pointerId);aim(event);
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,travel:0,look:event.button===2||event.pointerType!=="mouse"};
+  });
+  canvas.addEventListener("pointermove",event=>{
+    aim(event);
+    if(drag?.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    drag.travel+=Math.hypot(dx,dy);
+    if(drag.look)rotate(dx*.007,-dy*.007);
+    drag.x=event.clientX;drag.y=event.clientY;
+  });
+  canvas.addEventListener("pointerup",event=>{
+    if(drag?.id!==event.pointerId)return;
+    if(drag.travel<6&&event.button!==2)use(event.clientX,event.clientY);
+    drag=null;aim(event);
+  });
+  canvas.addEventListener("pointercancel",()=>{drag=null;aim(null);});
+  canvas.addEventListener("pointerleave",()=>aim(null));
+  document.querySelectorAll("[data-key]").forEach(button=>{
+    const k=button.dataset.key;
+    button.addEventListener("pointerdown",event=>{button.setPointerCapture(event.pointerId);keys.add(k);});
+    for(const stop of ["pointerup","pointercancel","lostpointercapture"]) button.addEventListener(stop,()=>keys.delete(k));
+    button.addEventListener("keydown",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.add(k);}});
+    button.addEventListener("keyup",event=>{if([" ","Enter"].includes(event.key)){event.preventDefault();keys.delete(k);}});
+  });
+  function thumbAction(button,action){
+    let start=null,lastTouch=-Infinity;
+    button.addEventListener("pointerdown",event=>{
+      if(event.isPrimary&&event.pointerType==="touch"&&!button.disabled){
+        start={id:event.pointerId,x:event.clientX,y:event.clientY};
+      }
+    });
+    function clear(event){if(start?.id===event.pointerId)start=null;}
+    button.addEventListener("pointercancel",clear);
+    button.addEventListener("lostpointercapture",clear);
+    button.addEventListener("pointermove",event=>{
+      if(start?.id===event.pointerId&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>12)clear(event);
+    });
+    button.addEventListener("pointerup",event=>{
+      if(start?.id!==event.pointerId)return;
+      const tap=start;start=null;
+      if(button.disabled||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>12||
+          !button.contains(document.elementFromPoint(event.clientX,event.clientY)))return;
+      // A touch immediately after looking around can have no compatibility click.
+      // The release is authoritative; mouse and keyboard still use click.
+      lastTouch=performance.now();action();
+    });
+    button.addEventListener("click",event=>{
+      if(event.detail>0&&(event.pointerType==="touch"||event.sourceCapabilities?.firesTouchEvents)&&
+          performance.now()-lastTouch<500)return;
+      action();
+    });
+  }
+  thumbAction(document.querySelector("#use"),()=>use());
+  thumbAction(ids["check-shadow"],()=>use(undefined,undefined,"shadow"));
+  thumbAction(ids.knock,()=>use(undefined,undefined,"knock"));
+
+  const annexSprite=hunt?AnnexCreature.upload(gl):null;
+  const lamp=hunt?AnnexLight.model():null;
+  const lampTextures=hunt?{
+    body:texture(16,(x,y)=>{
+      const grip=((x^y)&3)===0?12:0,n=noise(x,y);
+      return rgb(64+n+grip,53+n+grip,45+n+grip);
+    }),
+    brass:texture(16,(x,y)=>{
+      const n=noise(x,y), scratch=(x*5+y*2)%17===0?30:0;
+      return rgb(139+n+scratch,110+n+scratch,67+n+scratch);
+    }),
+    rim:texture(8,(x,y)=>rgb(84+noise(x,y),70+noise(x,y),54+noise(x,y))),
+    glass:texture(8,(x,y)=>rgb(48+noise(x,y),56+noise(x,y),52+noise(x,y))),
+    mote:texture(4,(x,y)=>rgb(255,255,255,(x===0||x===3)&&(y===0||y===3)?0:255),false)
+  }:null;
+  let dustTime=0,lastMoteCount=0;
+  function drawAnnexLight(right,up,forward,dt,shift) {
+    if (dt&&!still()&&!stagedAnnex) dustTime+=dt;
+    const worldAt=([x,y,z])=>["x","y","z"].map((key,i)=>player[key]+right[i]*(x+shift)+up[i]*y+forward[i]*z);
+    const source=worldAt(AnnexLight.origin);
+    const batch=(plates)=>{
+      const v=new Float32Array(plates.length*36);
+      plates.forEach(({p,shade},i)=>v.set(vertices(...p,shade),i*36));
+      return v;
+    };
+    const near=maxDust?(stagedAnnex?.points??AnnexLight.dust(player,dustTime)):[];
+    const plates=[];
+    if(huntLight&&!hunt.hidden)for(const p of near) {
+      const d=[p.x-source[0],p.y-source[1],p.z-source[2]],dist2=d[0]**2+d[1]**2+d[2]**2;
+      const depth=d[0]*forward[0]+d[1]*forward[1]+d[2]*forward[2];
+      if(depth<.30||dist2>41||depth*depth<dist2*.86)continue;
+      const v=[p.x,p.y,p.z], corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+      plates.push({shade:.90,p:corners.map(([a,b])=>v.map((n,i)=>n+p.half*(a*right[i]+b*up[i])))});
+      if(plates.length>=maxDust)break;
+    }
+    lastMoteCount=plates.length;
+    if(plates.length){
+      gl.uniform1f(uniforms.Layer,1);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+      draw(batch(plates),lampTextures.mote);
+      gl.depthMask(true);gl.disable(gl.BLEND);
+    }
+    if(!hunt.hidden&&!hunt.panel&&!hunt.won) {
+      for(const [kind,slices] of Object.entries(lamp)) {
+        gl.uniform1f(uniforms.Layer,kind==="brass"?4:(kind==="rim"||kind==="glass"?3:2));
+        draw(batch(slices.map(s=>({...s,p:s.p.map(worldAt)}))),lampTextures[kind]);
+      }
+    }
+    gl.uniform1f(uniforms.Layer,0);
+  }
+  const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:Math.PI,time:0,frame:0,motion:"idle"};
+  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const still=()=>reducedMotion.matches||trapTime.get("still")==="1";
+  let lampTime=0;
+  const contact=texture(32,(x,y)=>{
+    const r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5);
+    const core=r<.48 || (r<.90 && ((x*5+y*3)%9)/9 > r);
+    return rgb(31,24,23,core?255:0);
+  },false);
+  let stagedAnnex=null,last=performance.now();
+  function paint(now){
+    const dt=help.open||document.hidden ? 0 : Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+    rotate((Number(keys.has("ArrowRight"))-Number(keys.has("ArrowLeft")))*dt*1.82,
+      (Number(keys.has("ArrowUp"))-Number(keys.has("ArrowDown")))*dt*1.32);
+    const f=Number(keys.has("w"))-Number(keys.has("s")),r=Number(keys.has("d"))-Number(keys.has("a"));
+    const mag=Math.hypot(f,r)||1,dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*2.35*dt/mag,
+      dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*2.35*dt/mag;
+    if(!hunt?.hidden&&!hunt?.panel&&!hunt?.won) {
+      if(walkable(player.x+dx,player.z))player.x+=dx;
+      if(walkable(player.x,player.z+dz))player.z+=dz;
+    }
+    if(hunt){
+      if(!stagedAnnex)hunt.step(dt);
+      paintHunt();
+      if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,still());
+      if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio",{witnessTag:hunt.searchTag});}
+    }
+    setFrameSize();
+    const [right,up,forward]=axes();
+    const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
+    if(rehearsal){
+      if (!help.open) rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
+        hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
+      trapUI();
+    }
+    gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
+    if (hunt&&!still()&&quality!=="low"&&!stagedAnnex) lampTime+=dt;
+    const practical=.94+.029*Math.sin(lampTime*2.7)+.013*Math.sin(lampTime*5.1);
+    gl.uniform1f(uniforms.Alcove,hunt?practical:0);
+    const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
+    gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
+    gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
+    gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);
+    gl.uniform2fv(uniforms.Focal,lens());
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(hunt) {
+      const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
+        hunt.calibrated?world.stair:world.closed,hunt.solution?world.wholePicture:world.openPicture,...(embedded&&hunt.calibrated?[world.foil]:[]),...(!hunt.parts.has("frame")&&hunt.deleted!=="west"?[world.frame]:[]),
+        ...(!hunt.parts.has("print")?[world.print]:[]),...(hunt.tagLoose&&!hunt.searchTag?[world.tag]:[])];
+      for(const layer of layers)for(const [shape,img] of layer)draw(shape,img);
+    }else{
+      room.forEach(([shape,img])=>draw(shape,img));
+      if(!player.opened)shutter.forEach(([shape,img])=>draw(shape,img));
+      for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
+        for(const [shape,img] of layer)draw(shape,img);
+      }
+    }
+    const seen=hunt?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
+    const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
+    const view=hunt?Math.atan2(player.x-seen.x,player.z-seen.z)-creature.yaw:theta;
+    const heading=((Math.round(view/(Math.PI/4))%8)+8)%8;
+    doll.lastHeading=heading;
+    const half=hunt?.82:.42;
+    const hx=Math.cos(theta)*half,hz=Math.sin(theta)*half;
+    if(!hunt || (!stagedAnnex?.hide&&!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
+      const top=hunt ? 2.04 : 1.77, bottom=hunt ? -.055 : .427;
+      const {x,z}=seen;
+      if(hunt)draw(vertices([x-.35,.008,z-.20],[x+.35,.008,z-.20],[x+.35,.008,z+.20],[x-.35,.008,z+.20],.75),contact);
+      // Alpha-tested pixel sprites and opaque walls/slats share the depth
+      // buffer. No CSS stacking or global frontmost creature overlay.
+      draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
+        [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
+    }
+    if(hunt)drawAnnexLight(right,up,forward,dt,shift);
+    frame++;
+    window.requestAnimationFrame(paint);
+  }
+  if(trapTime.has("qa")) {
+    window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
+      webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
+      creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
+      light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount,lampTime,quality,maxDust} : null,
+      rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
+        remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
+    if(hunt) {
+      window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
+        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
+        won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
+      window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
+        stagedAnnex={hide,points};
+        Object.assign(player,eye);
+        Object.assign(hunt.enemy,target,{mode:"dormant"});
+        creature.x=target.x;creature.z=target.z;creature.yaw=face;
+        creature.motion="idle";creature.frame=0;
+      };
+      window.aimDeletedWingForTest=(id)=>{
+        if(id==="forward"){player.yaw=0;player.pitch=0;return true;}
+        const p=hunt.targets().find(t=>t.id===id);
+        if(!p)return false;
+        player.yaw=Math.atan2(p.x-player.x,p.z-player.z);
+        player.pitch=Math.atan2(p.y-player.y,Math.hypot(p.x-player.x,p.z-player.z));
+        return true;
+      };
+    }
+    window.advanceVaultRehearsalForTest=dt=>rehearsal.advance(dt,{player,forward:{x:0,y:0,z:1},up:{x:0,y:1,z:0},
+      aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand:inRoom});
+  }
+  if(embedded){reportToCampaign("ready");window.requestAnimationFrame(()=>canvas.focus({preventScroll:true}));}
+  window.requestAnimationFrame(paint);
+})();

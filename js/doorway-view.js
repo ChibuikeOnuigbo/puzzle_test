@@ -1,0 +1,166 @@
+/* A fitted aperture samples the receiving room from an off-axis view.
+   The illustrated room keeps its layer order; this is not a second playable room. */
+"use strict";
+const DoorwayView=(()=>{
+ const SVG="http://www.w3.org/2000/svg";
+ let serial=0;
+ const designs={
+   kitchen:{eye:[592,376],span:536,dark:.15,mist:.14,props:["v_stove","v_cup","v_lockbox","v_tap","v_fridge","v_milk","v_bread","v_bowl","v_table","v_counter","v_chair1","v_chair2"]},
+   gallery:{eye:[660,360],span:606,dark:.22,mist:.18,props:["v_gphoto","v_gchair","v_gbath","v_gcons","v_linenentry","v_gowest"]},
+   conservatory:{eye:[640,366],span:570,dark:.26,mist:.35,props:null},
+   basement:{eye:[654,366],span:598,dark:.30,mist:.18,props:["v_mon1","v_mon2","v_mon3","v_mon4","v_mon5","v_breaker","v_boiler","v_receiver"]},
+   claimroom:{eye:[638,386],span:605,dark:.23,mist:.15,props:["v_claim-direct","v_claim-rack","v_claim-filter"]},
+   tetherdispatch:{eye:[635,398],span:561,dark:.22,mist:.16,props:["v_claim-plate"]},
+   stillworkshop:{eye:[645,395],span:580,dark:.22,mist:.13,props:["v_still-table"]},
+   impressionarchive:{eye:[606,389],span:591,dark:.23,mist:.16,props:["v_pressure-press","v_pressure-index","v_pressure-shoe","v_pressure-foil"]},
+   officegallery:{eye:[803,358],span:604,dark:.27,mist:.18,props:["v_gallery-roller","v_gallery-visor","v_gallery-cover"]},
+   sillalcove:{eye:[651,349],span:549,dark:.26,mist:.14,props:["v_sill-basin"]},
+   dryingservice:{eye:[720,360],span:570,dark:.26,mist:.11,props:["v_drying-felt"]},
+   dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},
+   sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},
+   chalkstore:{eye:[824,387],span:550,dark:.24,mist:.12,props:["v_chalk-locker","v_chalk-bunk"]},
+   servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
+ };
+ function project(box,view,stageX){
+   const [{x,y,width,height},{eye:[ex,ey],span}]=[box,view];
+   if(![x,y,width,height,ex,ey,span,stageX].every(Number.isFinite)||width<=0||height<=0||span<=0)throw TypeError("Bad doorway lens");
+   // atan2 from the fixed stage eye to the opening's center; use the cosine
+   // for oblique view width. Keep the horizon level and retain object scale.
+   const yaw=Math.atan2(stageX-640,960);
+   const scale=height/span, xScale=scale*Math.cos(yaw);
+   const aimX=ex+Math.tan(yaw)*124, aimY=ey;
+   const xMid=x+width/2, yMid=y+height/2;
+   return {xScale,scale,yaw,aimX,aimY,xMid,yMid,
+     transform:"matrix("+[xScale,0,0,scale,xMid-xScale*aimX,yMid-scale*aimY].map(v=>+v.toFixed(5)).join(" ")+")"};
+ }
+ function slot(target,{x,y,width,height},{stageX=x+width/2,kind="open",cut="",draught=false}={}){
+   if(!Object.hasOwn(designs,target)||(cut&&!/^[a-zA-Z0-9_-]+$/.test(cut))||![x,y,width,height,stageX].every(Number.isFinite)||width<=0||height<=0)throw TypeError("Bad doorway");
+   return '<g data-receiving-room="'+target+'" data-opening="'+[x,y,width,height].join(",")+
+      '" data-lens-x="'+stageX+'" data-view-kind="'+kind+'"'+(cut?' clip-path="url(#'+cut+')"':"")+
+      (draught?' data-draught="outward"':"")+' aria-hidden="true" pointer-events="none"></g>';
+ }
+ function el(name,attributes={}){
+   const n=document.createElementNS(SVG,name);
+   for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);
+   return n;
+ }
+ function reveal(box,seed,p,kind){
+   const {x,y,width:w,height:h}=box;
+   const {yaw}=p,shift=Math.min(w*.17,Math.abs(Math.tan(yaw))*w*.18);
+   const near=w*.098+shift,far=w*.034, L=yaw<0?near:far,R=yaw>0?near:far,f=Math.min(h*.06,w*.075);
+   const g=el("g",{"data-doorway-reveal":"source-jamb","pointer-events":"none"});
+   if(kind==="glass")return g;
+   const defs=el("defs"),shade=el("linearGradient",{id:seed+"-sill-contact",x1:"0",y1:"0",x2:"0",y2:"100%"});
+   shade.append(el("stop",{"stop-color":"#302322","stop-opacity":0}),el("stop",{offset:"100%","stop-color":"#1d1518","stop-opacity":.85}));defs.append(shade);
+   g.append(defs,
+     el("path",{d:"M"+x+" "+y+"l"+L+" "+f+"v"+(h-f*2)+"l-"+L+" "+f+"Z",fill:"#322a27",opacity:.88}),
+     el("path",{d:"M"+(x+w)+" "+y+"l-"+R+" "+f+"v"+(h-f*2)+"l"+R+" "+f+"Z",fill:"#322821",opacity:.86}),
+     el("path",{d:"M"+x+" "+y+"h"+w+"l-"+R+" "+f+"H"+(x+L)+"Z",fill:"#272220",opacity:.84}),
+     el("path",{d:"M"+(x+L)+" "+(y+h-f)+"H"+(x+w-R)+"l"+R+" "+f+"H"+x+"Z",fill:"#514639",opacity:.78}),
+     el("rect",{x,y:y+h-f*1.35,width:w,height:f*1.35,fill:"url(#"+seed+"-sill-contact)"}));
+   return g;
+ }
+ function fog(box,seed,amount,q,motion){
+   const {x,y,width:w,height:h}=box;
+   const layer=el("g",{"data-doorway-fog":"clipped",opacity:amount,"pointer-events":"none"});
+   layer.style.mixBlendMode="screen";
+   if(q==="high"){
+     const defs=el("defs"), filter=el("filter",{id:seed+"-mist",x:"0%",y:"0%",width:"100%",height:"100%","color-interpolation-filters":"sRGB"});
+     filter.append(el("feTurbulence",{type:"fractalNoise",baseFrequency:".018 .047",numOctaves:2,seed:7,result:"fractal"}),
+       el("feColorMatrix",{in:"fractal",type:"matrix",values:"0 0 0 0 .56 0 0 0 0 .62 0 0 0 0 .62 .22 .22 .18 0 -.15",result:"colored"}),
+       el("feGaussianBlur",{in:"colored",stdDeviation:2}));
+     defs.append(filter);layer.append(defs);
+   }
+   const drift=el("g");
+   for(let i=0;i<(q==="high"?3:2);i++){
+     const f=el("ellipse",{cx:x+w*(.24+i*.33),cy:y+h*(.53+i*.11),rx:w*.57,ry:h*(.19+i*.018),
+       fill:"#7a8585",opacity:.21+i*.13, ...(q==="high"?{filter:"url(#"+seed+"-mist)"}:{})});
+     drift.append(f);
+   }
+   if(motion)drift.append(el("animateTransform",{attributeName:"transform",type:"translate",
+     values:"0 0;"+w*.10+" "+(-h*.04)+";0 0",dur:"8s",repeatCount:"indefinite"}));
+   layer.append(drift);return layer;
+ }
+ // An attributed current only crosses at the foot of the opening. Clipping
+ // the emitted sheet above the sill would wrongly overpaint the near leaf.
+ function outward(sourceBox,seed,toward,motion){
+   const {x,y,width:w,height:h}=sourceBox,y0=y+h+5,start=x+w*.52;
+   const vx=Math.max(-136,Math.min(136,(toward-start)*.24)),vy=Math.min(112,720-y0);
+   const g=el("g",{"data-doorway-outbound":"heat-draught","pointer-events":"none","aria-hidden":"true"});
+   const d=el("defs"), clip=el("clipPath",{id:seed+"-near"}), tint=el("linearGradient",{id:seed+"-near-tint",x1:"0",y1:"0",x2:"0",y2:"100%"});
+   clip.append(el("path",{d:"M"+(start-w*.45)+" "+y0+"h"+(w*.90)+"l"+(vx+66)+" "+vy+"h-"+(w*.90+132)+"Z"}));
+   tint.append(el("stop",{"stop-color":"#cfbca2","stop-opacity":.16}),el("stop",{offset:"100%","stop-color":"#cbb39a","stop-opacity":0}));
+   d.append(clip,tint);g.append(d);
+   const f=el("g",{"clip-path":"url(#"+seed+"-near)"});
+   const drift=el("g",{fill:"url(#"+seed+"-near-tint)"});
+   for(let i=0;i<3;i++)drift.append(el("ellipse",{cx:start+vx*(.23+i*.25),cy:y0+17+i*24,rx:32+i*29,ry:13+i*10,opacity:1-i*.2}));
+   if(motion)drift.append(el("animateTransform",{attributeName:"transform",type:"translate",values:"0 -20;"+(vx*.41)+" 24",dur:"2.9s",repeatCount:"indefinite"}));
+   f.append(drift);g.append(f);return g;
+ }
+ function mount(svg,room,render){
+   if(!svg||typeof render!=="function")return;
+   const q=Settings.get("quality"), motion=!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const fogOn=Settings.get("fog"),cache=new Map();
+   for(const target of svg.querySelectorAll("[data-receiving-room]")){
+     const name=target.dataset.receivingRoom,model=designs[name];
+     if(!model||!HOUSE_GRAPH[room]?.includes(name)||target.childElementCount)continue;
+     const [x,y,width,height]=target.dataset.opening.split(",").map(Number),stageX=+target.dataset.lensX;
+     const box={x,y,width,height},projection=project(box,model,stageX);
+     let raw=cache.get(name);
+     if(!raw){raw=render(name);if(!raw)continue;cache.set(name,raw);}
+     const serialId="doorway-"+ ++serial;
+     const own=raw.cloneNode(true);
+     own.querySelectorAll("#hotspots,[data-roomlabel],[data-receiving-room],animate,animateTransform,animateMotion,set").forEach(n=>n.remove());
+     if(model.props){
+       const mid=own.querySelector("#layer-mid");
+       if(mid){
+         const keep=new Set(model.props);
+         for(const child of Array.from(mid.children))if(child.id&&!keep.has(child.id))child.remove();
+       }
+     }
+     if(q==="low"){
+       own.querySelectorAll("[data-mirror-grain],[data-room-grain],[data-threshold-grain]").forEach(e=>e.remove());
+       own.querySelectorAll("[filter]").forEach(e=>e.removeAttribute("filter"));
+     }
+     const defs=el("defs"), clip=el("clipPath",{id:serialId+"-opening"}), grad=el("linearGradient",{id:serialId+"-depth",x1:0,y1:0,x2:1,y2:1});
+     clip.append(el("rect",{x,y,width,height}));
+     grad.append(el("stop",{"stop-color":"#13131a","stop-opacity":model.dark*.45}),el("stop",{offset:1,"stop-color":"#13131a","stop-opacity":model.dark}));
+     defs.append(clip,grad);
+     const clipped=el("g",{"clip-path":"url(#"+serialId+"-opening)","data-doorway-clipped":name});
+     const view=el("g",{transform:projection.transform,"data-doorway-projection":name,"data-yaw":projection.yaw.toFixed(4)});
+     // Rename references without touching game IDs or interaction state.
+     const ids=new Map();
+     for(const n of own.querySelectorAll("[id]")){
+       const prev=n.id;n.id=serialId+"-"+prev;ids.set(prev,n.id);
+     }
+     for(const n of own.querySelectorAll("*")){
+       for(const attr of Array.from(n.attributes)){
+         const v=attr.value;
+         if(v.includes("url(#"))attr.value=v.replace(/url\(#([^)]+)\)/g,(ref,id)=>ids.has(id)?"url(#"+ids.get(id)+")":ref);
+         else if(attr.localName==="href"&&v.startsWith("#")&&ids.has(v.slice(1)))attr.value="#"+ids.get(v.slice(1));
+       }
+     }
+     view.append(el("rect",{x:-32,y:-25,width:1344,height:789,fill:"#29252a"}),...own.children);
+     clipped.append(el("rect",{x,y,width,height,fill:"#24232a"}),view,
+       el("rect",{x,y,width,height,fill:"url(#"+serialId+"-depth)","data-doorway-contact-shade":""}));
+     if(fogOn&&q!=="low")clipped.append(fog(box,serialId,model.mist,q,motion));
+     clipped.append(reveal(box,serialId,projection,target.dataset.viewKind));
+     target.append(defs,clipped);
+     if(fogOn&&q!=="low"&&target.dataset.draught==="outward"&&target.parentElement)
+       target.parentElement.after(outward(box,serialId,640,motion));
+   }
+ }
+ function wall(box,id,q){
+    if(q==="low")return "";
+    const {x,y,width,height}=box;
+    if(!/^[a-z0-9-]+$/.test(id)||![x,y,width,height].every(Number.isFinite))throw TypeError("Bad wall");
+    // CC0 Poly Haven damaged plaster already in the game; material stays on
+    // the wall plane and is omitted entirely on Low.
+    const size=q==="high"?288:373,variant=q==="high"?".54":".33";
+    return '<g data-room-plaster="'+id+'" pointer-events="none"><defs><pattern id="plaster-'+id+'" patternUnits="userSpaceOnUse" width="'+size+'" height="'+size+'">'+
+      '<image href="art/blind-landing/plaster.webp" width="'+size+'" height="'+size+'"/></pattern></defs>'+
+      '<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" fill="url(#plaster-'+id+')" opacity="'+variant+'" style="mix-blend-mode:soft-light"/></g>';
+ }
+ return {project,slot,mount,wall};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=DoorwayView;

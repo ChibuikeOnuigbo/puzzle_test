@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "routeVariant": "public-register",
+  "runId": "564bcf15-772a-4777-b305-0f6c752898fa",
+  "startedAt": "2026-12-05T06:40:09.629Z",
+  "completedAt": "2026-12-05T06:48:56.838Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "3797ba02b97a3ccde5c9318db3c6a151f6c3eb4f",
+  "tree": "29ee6be3069896e0168592ec194d71ca052f0399",
+  "elapsedMs": 527106,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to public REMEMBER; includes the Service Chime, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Beyond the Last Lamp",
+    "sealed-custody alternate ending",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "closingChecks": 3,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 8284
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 61805
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 63098
+      },
+      {
+        "chapter": 2,
+        "wallMs": 96104
+      },
+      {
+        "chapter": 3,
+        "wallMs": 139836
+      },
+      {
+        "chapter": 4,
+        "wallMs": 153001
+      },
+      {
+        "chapter": 5,
+        "wallMs": 182331
+      },
+      {
+        "chapter": 6,
+        "wallMs": 198903
+      },
+      {
+        "chapter": 7,
+        "wallMs": 281480
+      },
+      {
+        "chapter": 8,
+        "wallMs": 501154
+      },
+      {
+        "chapter": 9,
+        "wallMs": 512395
+      }
+    ]
+  },
+  "activeMs": 526913,
+  "chapterMs": {
+    "The Delivery": 13994,
+    "Four in the Frame": 47299,
+    "The Washhouse Receipt": 3196,
+    "The Iron Key": 28037,
+    "A Door That Breathes": 4654,
+    "The Dispatch Cage": 1726,
+    "The Reference Frames": 42629,
+    "The Gate Negative": 946,
+    "The Street Below": 3644,
+    "The West Door": 7825,
+    "The Room That Goes Missing": 1905,
+    "The Collector’s Round": 3909,
+    "Where Things Go": 22521,
+    "The Transfer Book": 10331,
+    "The Empty Hammocks": 4088,
+    "The Sealed Door": 10897,
+    "The Cut Frames": 68414,
+    "The Blank Track": 6891,
+    "The Unsent Report": 27165,
+    "The Folded Stair": 5131,
+    "The Weighing Junction": 11386,
+    "The Return Pump": 1665,
+    "The Cork Walk": 5122,
+    "The Night Roster": 2856,
+    "The Transfer Landing": 2232,
+    "The Watch Gallery": 2056,
+    "The Stone Hoist": 8472,
+    "The Breath Register": 7917,
+    "The Blind Landing": 6668,
+    "The Lintel Survey": 12502,
+    "The Last Procession": 10465,
+    "The Second Bell Exchange": 11535,
+    "The Mile of Rain": 11408,
+    "Transom Watch": 8258,
+    "Tether Court": 11504,
+    "The Long Ward": 10721,
+    "Witness Quarters": 10436,
+    "The Echo Joint": 9978,
+    "The Aperture Ward": 10484,
+    "The Absent Caller": 13946,
+    "The Printmaker’s Survey": 15013,
+    "The Splice Room": 8151,
+    "The Uncut Carrier": 4365,
+    "The Second Delivery": 14571
+  },
+  "edition": "3163",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "lintelSurvey": true,
+  "lastProcession": true,
+  "bellExchange": true,
+  "mileOfRain": true,
+  "transomWatch": true,
+  "tetherCourt": true,
+  "longWard": true,
+  "witnessQuarters": true,
+  "echoJoint": true,
+  "apertureWard": true,
+  "absentCaller": true,
+  "printmakerSurvey": true,
+  "serviceChime": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "ending": "remember",
+  "dispatchReceipt": "The street register has accepted number 17. The public return names the porch and carries the uncut image.",
+  "returnReceipt": "Mara Hale’s signature is legible on the street plate beside the brass number. The office has filed her original route."
+}

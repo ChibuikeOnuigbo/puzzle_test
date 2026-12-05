@@ -1,0 +1,99 @@
+/* Eight angular atlas frames with grounded two-beat cloth and leg poses. */
+"use strict";
+const WardGiant=(()=>{
+ const width=92,height=132,frames=new Map();
+ const TAU=2*Math.PI;
+ const offset=(value,m)=>((value%m)+m)%m;
+ function frameIndex(view,actor,reduce=false){
+   const sight=Math.atan2(view.x-actor.position.x,view.z-actor.position.z);
+   const viewDirection=offset(Math.round((sight-actor.facing)*8/TAU),8);
+   return viewDirection+(reduce?0:actor.stride||0)*8;
+ }
+ function sprite(index){
+   if(frames.has(index))return frames.get(index);
+   const c=document.createElement("canvas");c.width=width;c.height=height;
+   const z=c.getContext("2d",{willReadFrequently:true});
+   z.imageSmoothingEnabled=false;
+   const angle=offset(index,8)*TAU/8,t=Math.sin(angle),co=Math.cos(angle),walk=Math.floor(index/8);
+   const lean=walk?(walk===1?-1:1):0, rows=[];
+   const at=([x,y,depth])=>[Math.round(46+x*co+depth*t*1.30),Math.round(132-y),depth*co-x*t];
+   function shape(color,points,ink="#2b2128"){
+     const p=points.map(at);rows.push({p,color,ink,depth:p.reduce((n,x)=>n+x[2],0)/p.length});
+   }
+   function polygon(p,color,stroke){
+     z.fillStyle=color;z.beginPath();p.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.closePath();z.fill();
+     if(stroke){z.strokeStyle=stroke;z.lineWidth=1;z.stroke();}
+   }
+   for(const hand of [-1,1]){
+     const x=hand*11,d=hand*lean*7,bootY=hand===lean?4:0;
+     shape("#413039",[[x-5,49,0],[x+6,50,0],[x+5,14,d],[x+6,6,d+2],[x-6,6,d+2],[x-5,14,d]]);
+     shape("#4e403c",[[x-6,bootY,1+d],[x+8,bootY,1+d],[x+8,10,d-8],[x+4,12,d-9],[x-6,9,d-8]]);
+     for(const side of [-1,1]){
+       const waist=x+side*5,ankle=x+side*5;
+       shape("#423039",[[waist,47,-6],[waist,49,7],[ankle,11,d+5],[ankle,9,d-5]]);
+       shape("#4e3b39",[[x+side*6,bootY,d-6],[x+side*6,bootY,d+11],[x+side*6,8,d+9],[ankle,11,d-6]],"#312831");
+     }
+     shape("#59463e",[[x-6,9,d-6],[x+6,9,d-6],[x+6,7,d+10],[x-6,7,d+10]]);
+
+     const a=hand*22,b=hand*29,k=-hand*lean*6;
+     shape("#655044",[[a,102,0],[b,94,5],[b+hand*3,73,k+4],[b+hand*5,57,k],[b,47,k],[b-hand*5,49,k-2],[a,80,2]]);
+     shape("#8b6f63",[[b-hand*5,55,k+2],[b+hand*5,56,k+2],[b+hand*7,47,k-2],[b+hand*3,43,k-3],[b-hand*2,45,k-3]]);
+     shape("#514048",[[b+hand*2,93,-5],[b+hand*2,91,7],[b+hand*4,56,k+6],[b+hand*4,56,k-5]]);
+     shape("#8b6f63",[[b+hand*4,57,k-4],[b+hand*4,54,k+6],[b+hand*4,45,k+7],[b+hand*4,43,k-1]]);
+
+   }
+   const coat="#6d504c",far="#3d3039",hem=lean*3;
+   for(const sign of [-1,1]){
+    shape(sign===1?coat:far,[[-21,102,sign*7],[-12,112,sign*8],[9,112,sign*8],[24,101,sign*9],[17,77,sign*8],
+      [26,39+hem,sign*9],[19,24,sign*10],[5,38,sign*14],[-10,25-hem,sign*12],[-25,34,sign*11],[-17,73,sign*8]]);
+   }
+   for(const side of [-1,1]){
+     shape(side===1?"#6e5048":"#473841",[[side*20,101,8],[side*23,101,-8],[side*16,76,-8],[side*25,34,-11],
+       [side*25,32,10],[side*16,75,9]]);
+   }
+   const skin="#977662",orange="#b0967a";
+   for(const sign of [-1,1]){
+    shape(sign===1?skin:"#4d3d42",[[-11,113,sign*5],[-12,124,sign*3],[-6,129,sign*4],[7,127,sign*4],
+       [14,120,sign*6],[11,109,sign*8],[3,105,sign*9],[-5,108,sign*8]]);
+   }
+   for(const side of [-1,1]){
+    shape("#67534d",[[side*10,124,-3],[side*14,119,2],[side*13,110,6],[side*9,107,2]],"#422e31");
+    shape("#8a6b5a",[[side*8,128,2],[side*12,125,6],[side*13,119,12],[side*12,115,12],
+      [side*9,108,9],[side*5,107,2],[side*10,113,-5],[side*12,121,-5]]);
+
+   }
+   // Sort larger sections first; face markings are allowed only on the
+   // front hemisphere and front edge, never on the back of the cowl.
+   rows.sort((a,b)=>a.depth-b.depth).forEach(r=>polygon(r.p,r.color,r.ink));
+   const line=(color,points)=>{z.strokeStyle=color;z.lineWidth=1;z.beginPath();points.map(at).forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.stroke();};
+   if(co>.02){
+    const eyes=co>.5?[-1,1]:[Math.sign(t)*-1];
+    for(const n of eyes){
+     line("#32252d",[[n*3,118,8],[n*8,119,7]]);
+     line(orange,[[n*3,119,8],[n*6,120,8]]);
+    }
+    line("#503735",[[-7,110,7],[2,109,9],[10,112,8]]);
+    line("#3b2e38",[[-13,100,9],[-4,85,10],[18,92,10],[19,80,10]]);
+    line("#c2a087",[[-13,99,10],[-3,85,11],[16,90,11]]);
+    line("#987262",[[3,111,9],[11,116,8]]);
+   }else{
+    line("#857168",[[-7,123,-4],[2,122,-5],[10,119,-5]]);
+    line("#34292e",[[1,121,-5],[1,110,-6]]);
+   }
+   const face=co>=0?10:-10;
+   for(let n=0;n<10;n++){
+     const x=-17+(n*13)%36,y=42+(n*17)%62;
+     line(n%3?"#a38466":"#56404a",[[x,y,face],[x+2+(n%3),y-8,face]]);
+   }
+   // Texture fills the pixels of the clothing and porcelain, not air.
+   const img=z.getImageData(0,0,width,height),pixel=img.data;
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     const i=(y*width+x)*4;if(!pixel[i+3])continue;
+     const grain=(((x*17+y*53)^(y*9+x*13))%29)-14;
+     for(let k=0;k<3;k++)pixel[i+k]+=grain;
+   }
+   z.putImageData(img,0,0);frames.set(index,c);return c;
+ }
+ return {frameIndex,sprite};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=WardGiant;

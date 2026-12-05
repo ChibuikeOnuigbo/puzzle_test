@@ -1,0 +1,20 @@
+/* Public-facing instructions stay short; the brass fittings are the UI. */
+.sluice-panel { width:min(34rem,calc(100vw - 18px)); }
+.sluice-board { font-family:var(--font-ui,system-ui),sans-serif; }
+.sluice-fit-options,.sluice-ports { display:grid; gap:.45rem; margin-block:.55rem; }
+.sluice-fit-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.sluice-ports { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.sluice-physical {
+  min-height:44px; min-width:0; display:grid; place-items:center;
+  border:1px solid #765a43; border-radius:.3rem; padding:.15em;
+  background:linear-gradient(#514132,#302a22); cursor:pointer;
+}
+.sluice-physical svg { display:block; width:100%; max-width:9.6rem; height:auto; }
+.sluice-ports svg { max-width:3.5rem; }
+.sluice-physical:hover { filter:brightness(1.16); }
+.sluice-physical:focus-visible { outline:2px solid #f8d18e; outline-offset:2px; }
+.sluice-panel details summary { min-height:44px; display:list-item; padding-block:.55rem; }
+.sluice-panel details svg,.sluice-sample svg { display:block; max-width:100%; height:auto; margin:auto; }
+.sluice-sample svg { width:min(17rem,100%); }
+.sluice-feedback { color:#f5bd98; }
+.sluice-feedback:empty { display:none; }

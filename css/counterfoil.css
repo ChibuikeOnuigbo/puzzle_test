@@ -1,0 +1,25 @@
+.counterfoil-panel { width: min(42rem, 100%); }
+.counterfoil-image { background: radial-gradient(ellipse at 48% 46%, #3c3027, #1a1513 78%); }
+.counterfoil-art { display: block; width: min(100%, 27rem); margin: auto; }
+.counterfoil-controls, .counterfoil-parts { display: grid; gap: .35rem; }
+.counterfoil-controls > div, .counterfoil-parts > div { display: flex; gap: .25rem; flex-wrap: wrap; align-items: center; }
+.counterfoil-parts > div { margin-bottom: .35rem; }
+.counterfoil button { min-height: 44px; }
+.counterfoil button[aria-pressed="true"] { background: #5d4734; border-color: #d0aa73; color: #fff0d6; }
+.counterfoil button:focus-visible, .counterfoil summary:focus-visible { outline: 2px solid #f6ca88; outline-offset: 2px; }
+.counterfoil-readings p { display: flex; gap: .5rem; align-items: center; margin: .3rem 0; }
+.counterfoil-readings .counterfoil-receipt { display: block; color: #ffdda2; font-weight: bold; }
+.counterfoil-marks { display: flex; gap: .3rem; }
+.counterfoil-marks i { display: block; width: .65rem; height: .65rem; border: 1px solid #b5a690; border-radius: 50%; }
+.counterfoil-marks i[data-contact="1"] { background: #f4d195; border-radius: 1px; transform: rotate(45deg) scale(.85); }
+.counterfoil details { margin-top: .4rem; }
+.counterfoil summary { cursor: pointer; padding-block: .35rem; }
+.counterfoil-reference { display: flex; gap: .5rem 1.15rem; flex-wrap: wrap; margin: .4rem 0 .65rem; color: #e9d3b4; }
+.counterfoil-reference[hidden] { display: none; }
+.counterfoil-reference > span { display: inline-flex; gap: .45rem; align-items: center; }
+.counterfoil-reference b { font-size: .78rem; }
+.quiet-puzzle .counterfoil-readings svg.puzzle-icon { margin: 0; }
+.counterfoil-strikes > span { display: inline-flex; gap: .22rem; }
+.counterfoil-strikes i { width: .24rem; height: .85rem; border-radius: 2px; background: #70584b; transform: skewX(-14deg); }
+.counterfoil-strikes i[data-struck="1"] { background: #d5896d; outline: 1px solid #f0af94; }
+.counterfoil-reference > span:nth-child(2) .counterfoil-marks i:last-child { margin-left: .55rem; }

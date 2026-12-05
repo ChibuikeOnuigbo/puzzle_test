@@ -68,14 +68,25 @@ const AudioM = (() => {
     click()  { tone(720, "triangle", 0.05, 0.09); noiseBurst(0.03, 0.05, 2400); },
     open()   { tone(320, "sine", 0.14, 0.10, 0, null, 480); },
     close()  { tone(480, "sine", 0.12, 0.08, 0, null, 300); },
+    woodCatch(delay = 0) { noiseBurst(0.09, 0.14, 320, delay); tone(127, "triangle", 0.10, 0.09, delay, null, 75); },
+    glassImpact(delay = 0) { noiseBurst(0.065, 0.24, 4100, delay, 1.6); noiseBurst(0.16, 0.08, 5800, delay + 0.07); tone(2350, "sine", 0.086, 0.065, delay + 0.04); },
+    signalPulse() { tone(340, "triangle", 0.12, 0.14, 0, null, 66); noiseBurst(0.13, 0.12, 710); },
     pickup() { tone(560, "sine", 0.09, 0.10); tone(840, "sine", 0.12, 0.09, 0.07); },
     error()  { tone(140, "square", 0.16, 0.07); tone(110, "square", 0.2, 0.06, 0.1); },
     unlock() { tone(420, "sine", 0.1, 0.1); tone(630, "sine", 0.12, 0.1, 0.09); tone(840, "sine", 0.2, 0.09, 0.18); },
     creakDoor(){ tone(90, "sawtooth", 0.5, 0.035, 0, null, 60); noiseBurst(0.35, 0.03, 500, 0, 2); },
-    knockShort(){ noiseBurst(0.07, 0.22, 220, 0, 1.4); tone(95, "sine", 0.09, 0.16); },
+    knockShort(delay = 0){ noiseBurst(0.07, 0.22, 220, delay, 1.4); tone(95, "sine", 0.09, 0.16, delay); },
+    weighingBell() { tone(186, "sine", .86, .12); tone(531, "sine", .47, .058); tone(817, "sine", .23, .028); },
     knockLong() { noiseBurst(0.16, 0.22, 170, 0, 1.4); tone(70, "sine", 0.3, 0.18); },
     flicker(){ noiseBurst(0.2, 0.05, 3000, 0, 0.6); tone(58, "sawtooth", 0.22, 0.03); },
     tapeStart(){ noiseBurst(0.4, 0.05, 900, 0, 0.5); tone(50, "sine", 0.4, 0.03); },
+    receiverCall() {
+      noiseBurst(.86, .05, 1080);
+      tone(414, "triangle", .09, .07, .10);
+      tone(414, "triangle", .09, .07, .28);
+      tone(337, "triangle", .28, .07, .47);
+    },
+    reportPulse(units) { tone(386, "triangle", units * .104, .12); },
     discover(){ tone(392, "sine", 0.3, 0.07); tone(494, "sine", 0.32, 0.06, 0.12); tone(587, "sine", 0.5, 0.06, 0.24); },
     dread()   { tone(66, "sine", 1.6, 0.09, 0, null, 55); tone(69, "sine", 1.6, 0.07, 0.05, null, 58); },
     swell()   { tone(196, "sine", 2.2, 0.06); tone(247, "sine", 2.2, 0.05, 0.15); tone(294, "sine", 2.4, 0.05, 0.3); },
@@ -165,6 +176,11 @@ const AudioM = (() => {
     },
     ignite() { noiseBurst(0.12, 0.1, 900, 0, 0.8); tone(90, "sine", 0.2, 0.06); },
     tapSqueak() { tone(1500, "sine", 0.07, 0.03, 0, null, 900); },
+    toiletFlush() {
+      noiseBurst(.82, .095, 720, .06, .65);
+      noiseBurst(.71, .046, 440, .65, .80);
+      tone(74, "sine", .24, .05, 1.28, null, 46);
+    },
 
     /* ---- horror layer: sounds that start almost inaudible and rise ---- */
     riser(dur = 12) {

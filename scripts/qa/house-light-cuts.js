@@ -1,0 +1,90 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {mkdirSync,writeFileSync}=require("node:fs");
+const {join}=require("node:path");
+const {chromium}=require("playwright-core");
+const out=process.env.HOUSE17_LIGHT_CAPTURE;
+const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000";
+async function lab(browser,width,height,quality,touch,record=false){
+  const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,
+    reducedMotion:"no-preference",...(record?{recordVideo:{dir:out,size:{width,height}}}:{})});
+  await context.addInitScript(()=>{window.__QA__=true;});
+  const page=await context.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const use=el=>touch?el.tap():el.click();
+  const field=page.locator("[data-house-field]");
+  const setRoom=async id=>{
+    await page.evaluate(({id,quality})=>{
+      for(const [k,v] of Object.entries({quality,reducedMotion:false,houseLightCuts:true,fog:false,master:0,tiredness:false}))Settings.set(k,v);
+      State.setFlag("entered"); State.setFlag("basementPower"); State.setFlag("hallLampOn");
+      State.setRoom(id);Dialogue.clear();Rooms.render();Game.refreshHUD();
+    },{id,quality});
+    await page.waitForFunction(()=>!Rooms.transitioning()&&!document.querySelector("#fader.on"));
+  };
+  const pose=async kind=>{
+    assert.equal(await page.evaluate(k=>HouseLightCuts.proof(k),kind),true,kind);
+    await field.waitFor();
+    assert.equal(await page.locator("#scene-holder").getAttribute("data-house-light-cut"),kind);
+  };
+  const screenshots=async name=>{if(out&&!touch)await page.screenshot({path:join(out,name+".png")});};
+  const restore=()=>field.waitFor({state:"detached",timeout:10000});
+  const sample=()=>page.evaluate(()=>[...document.querySelectorAll("[data-house-field]")].map(f=>({opacity:+f.getAttribute("opacity"),inputs:+f.dataset.houseField})));
+  try{
+    await page.goto(url);
+    await use(page.locator("#btn-full-survey"));
+    await setRoom("kitchen");
+    await page.mouse.move(width-2,3);
+    await screenshots("kitchen-before");
+    if(record)await page.waitForTimeout(1100);
+    await pose("blink");
+    await page.waitForFunction(()=>Number(document.querySelector("[data-house-field]")?.getAttribute("opacity"))>.43);
+    await restore();
+    if(record)await page.waitForTimeout(850);
+    await pose("cut");
+    await page.waitForFunction(()=>document.querySelector("[data-house-field]")?.getAttribute("opacity")==="1.000");
+    const lowest=await sample();
+    assert.equal(lowest[0].inputs,1);
+    assert.ok(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>+n.style.opacity<.002));
+    assert.ok(await page.locator("[data-fixture-beam=kitchen-pendant]").evaluate(n=>+n.style.opacity<.002));
+    assert.equal(await page.locator("#btn-menu").isVisible(),true);
+    await screenshots("kitchen-cut");
+    await restore();
+    assert.equal(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>n.style.opacity),"");
+    if(record)await page.waitForTimeout(850);
+    await setRoom("hallway");
+    await pose("cut");
+    assert.equal((await sample())[0].inputs,1,"open kitchen doorway is a spill source");
+    await page.waitForFunction(()=>document.querySelector("[data-house-field]")?.getAttribute("opacity")==="1.000");
+    await screenshots("hallway-cut");
+    assert.equal(await page.evaluate(()=>State.flag("hallLampOn")),true,"no puzzle switch writes");
+    // Opening any overlay interrupts the cosmetic effect without trapping input.
+    await use(page.locator("#btn-hint"));
+    await restore();
+    await page.evaluate(()=>Popups.closeAll());
+    await setRoom("frontbedroom");
+    assert.equal(await page.evaluate(()=>HouseLightCuts.proof("cut")),false);
+    await setRoom("basement");
+    await pose("blink");
+    assert.ok((await sample())[0].inputs>0,"independent CRT and keypad ambient");
+    await restore();
+    await page.evaluate(()=>Settings.set("reducedMotion",true));
+    assert.equal(await page.evaluate(()=>HouseLightCuts.proof("blink")),false);
+    await page.evaluate(()=>{Settings.set("reducedMotion",false);Settings.set("houseLightCuts",false);});
+    assert.equal(await page.evaluate(()=>HouseLightCuts.proof("blink")),false);
+    await page.evaluate(()=>Settings.set("houseLightCuts",true));
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await page.evaluate(()=>HouseLightCuts.proof("cut")),false);
+    assert.deepEqual(errors,[]);
+    console.log("light cuts PASS",width,quality,"blink, outage, window/open-door/CRT spill, overlay cancel and opt-outs");
+  }finally{
+    await context.close();
+    if(record)writeFileSync(join(out,"recorded-path.txt"),await page.video().path());
+  }
+}
+(async()=>{
+  if(out)mkdirSync(out,{recursive:true});
+  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox"]});
+  try{await lab(b,1280,800,"high",false,!!process.env.HOUSE17_LIGHT_VIDEO);
+    await lab(b,360,800,"low",true);
+  }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

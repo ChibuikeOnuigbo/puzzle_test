@@ -1,0 +1,42 @@
+/* A suggestion, never an orientation lock or a game overlay. */
+.phone-play-tip { display: none; }
+@media (orientation: portrait) and (max-width: 640px) and (pointer: coarse) {
+  .phone-play-tip:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    padding-inline-start: .65rem;
+    border-radius: .45rem;
+    color: #e8d5bd;
+    background: #1e1a16;
+    font: .8rem/1.35 system-ui, sans-serif;
+    text-align: start;
+  }
+  .phone-play-tip .phone-play-icon {
+    inline-size: 23px; block-size: 23px; flex: 0 0 23px;
+    color: #e5bb7a;
+  }
+  .phone-play-tip span { flex: 1; padding-block: .25rem; }
+  .phone-play-tip button {
+    display: grid; place-items: center;
+    flex: 0 0 44px; inline-size: 44px; block-size: 44px;
+    padding: 0; border: 0; border-radius: .4rem;
+    color: inherit; background: transparent; cursor: pointer;
+  }
+  .phone-play-tip button:focus-visible { outline: 2px solid #e5bb7a; outline-offset: -3px; }
+  .phone-play-tip button svg { inline-size: 14px; block-size: 14px; }
+  #menu .phone-play-tip { inline-size: min(270px, 100%); margin: -.45rem auto 1rem; }
+  #viewport .phone-play-tip {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--pad-top) + 58px);
+    inset-inline-start: var(--pad-left);
+    max-inline-size: min(19rem, calc(100% - 24px));
+    pointer-events: none;
+  }
+  #viewport .phone-play-tip button { pointer-events: auto; }
+  #viewport:has(#board:not([hidden]), #hunt-tools:not([hidden]), #hunt-puzzle:not([hidden])) .phone-play-tip {
+    display: none;
+  }
+}

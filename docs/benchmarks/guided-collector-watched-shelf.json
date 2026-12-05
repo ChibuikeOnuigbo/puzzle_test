@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 3,
+  "routeVariant": "public-register",
+  "runId": "48061780-ef24-476e-9765-d9178817fb12",
+  "startedAt": "2026-12-05T17:30:55.140Z",
+  "completedAt": "2026-12-05T17:40:10.259Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "56c1eb01e9e7f5db8c7e2b8aa13a4fc43e26abcc",
+  "tree": "b0c2a975f8ed4fb69ac952f454ec99b2ca1cff9b",
+  "sourceCheck": {
+    "scope": "same-origin HTML, CSS and JavaScript responses observed in the replay; Git runtime clean at start and finish",
+    "verifiedResponses": 218,
+    "sha256": "c0860db0a302e1756e7eec7d5c0eb9331294f7dec2535541c5ce8e9e0f8de43d"
+  },
+  "elapsedMs": 555118,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to public REMEMBER; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Lantern Semaphore",
+    "The Repair Room",
+    "The Relief Clerk",
+    "Beyond the Last Lamp",
+    "sealed-custody alternate ending",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "closingChecks": 3,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 9827
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 59805
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 60632
+      },
+      {
+        "chapter": 2,
+        "wallMs": 101688
+      },
+      {
+        "chapter": 3,
+        "wallMs": 149720
+      },
+      {
+        "chapter": 4,
+        "wallMs": 161053
+      },
+      {
+        "chapter": 5,
+        "wallMs": 185936
+      },
+      {
+        "chapter": 6,
+        "wallMs": 200840
+      },
+      {
+        "chapter": 7,
+        "wallMs": 285333
+      },
+      {
+        "chapter": 8,
+        "wallMs": 533585
+      },
+      {
+        "chapter": 9,
+        "wallMs": 542501
+      }
+    ]
+  },
+  "activeMs": 554625,
+  "chapterMs": {
+    "The Delivery": 15580,
+    "Four in the Frame": 43551,
+    "The Washhouse Receipt": 2712,
+    "The Iron Key": 27435,
+    "A Door That Breathes": 6165,
+    "The Dispatch Cage": 1929,
+    "The Margin of Error": 6576,
+    "The Reference Frames": 40683,
+    "The Gate Negative": 872,
+    "The Street Below": 3290,
+    "The Hanging Docket": 6592,
+    "The West Door": 6297,
+    "The Room That Goes Missing": 1553,
+    "The Collector’s Round": 3374,
+    "Where Things Go": 18969,
+    "The Transfer Book": 9044,
+    "The Empty Hammocks": 3901,
+    "The Sealed Door": 9999,
+    "The Cut Frames": 69705,
+    "The Blank Track": 7427,
+    "The Unsent Report": 34694,
+    "The Folded Stair": 5220,
+    "The Weighing Junction": 11200,
+    "The Return Pump": 1731,
+    "The Cork Walk": 4897,
+    "The Night Roster": 1556,
+    "The Transfer Landing": 1850,
+    "The Watch Gallery": 1421,
+    "The Impression Archive": 5184,
+    "The Stone Hoist": 7632,
+    "The Breath Register": 7452,
+    "The Blind Landing": 6867,
+    "The Returned Hem": 12118,
+    "The Lintel Survey": 11450,
+    "The Last Procession": 9278,
+    "The Second Bell Exchange": 11620,
+    "The Mile of Rain": 11030,
+    "Transom Watch": 7740,
+    "Tether Court": 14919,
+    "The Claim Room": 2141,
+    "The Long Ward": 9999,
+    "Witness Quarters": 10249,
+    "The Second Crossing": 11289,
+    "The Echo Joint": 9090,
+    "The Aperture Ward": 9186,
+    "The Absent Caller": 12931,
+    "The Printmaker’s Survey": 13504,
+    "The Splice Room": 7330,
+    "The Uncut Carrier": 2898,
+    "The Second Delivery": 12495
+  },
+  "edition": "5242",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "pressureArchive": true,
+  "stillLife": true,
+  "brassReader": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "lintelSurvey": true,
+  "nellPassage": true,
+  "lastProcession": true,
+  "bellExchange": true,
+  "mileOfRain": true,
+  "transomWatch": true,
+  "tetherCourt": true,
+  "claimRoom": true,
+  "longWard": true,
+  "witnessQuarters": true,
+  "witnessHandoff": true,
+  "echoJoint": true,
+  "apertureWard": true,
+  "absentCaller": true,
+  "printmakerSurvey": true,
+  "marginOfError": true,
+  "hangingDocket": true,
+  "serviceChime": true,
+  "hallContact": true,
+  "physicalServiceChime": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "optionalReliefClerk": false,
+  "semaphoreMargin": false,
+  "repairLetter": false,
+  "ending": "remember",
+  "dispatchReceipt": "The street register has accepted number 17. The public return names the porch and carries the uncut image.",
+  "returnReceipt": "Mara Hale’s signature is legible on the street plate beside the brass number. The office has filed her original route.",
+  "streetFrameShown": true
+}

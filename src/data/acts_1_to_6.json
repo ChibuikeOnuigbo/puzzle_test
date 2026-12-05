@@ -1,0 +1,1170 @@
+{
+  "schemaVersion": 1,
+  "coverage": "partial-acts-1-and-2",
+  "releaseVerified": false,
+  "notes": [
+    "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
+    "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
+    "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
+    "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope.",
+    "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model.",
+    "Act II is structural only. It starts after the gate record, drain, hanging docket and three original reference cases are filed and assumes the normal study and basement keys have already been used. It ends at the restored West Bedroom; it is not a complete Act II campaign or a time estimate.",
+    "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
+    "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time."
+  ],
+  "acts": [
+    {
+      "id": 1,
+      "title": "The address in the margin",
+      "start": "porch",
+      "exit": "basement",
+      "rooms": [
+        {
+          "id": "porch",
+          "name": "Porch"
+        },
+        {
+          "id": "hallway",
+          "name": "Hallway"
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen"
+        },
+        {
+          "id": "stockpantry",
+          "name": "Cold Pantry"
+        },
+        {
+          "id": "stockwash",
+          "name": "Washhouse"
+        },
+        {
+          "id": "diningroom",
+          "name": "Dining Room"
+        },
+        {
+          "id": "landing",
+          "name": "Upstairs Corridor"
+        },
+        {
+          "id": "study",
+          "name": "Study"
+        },
+        {
+          "id": "basement",
+          "name": "Basement"
+        },
+        {
+          "id": "servicepassage",
+          "name": "Service Passage"
+        },
+        {
+          "id": "linenroom",
+          "name": "Linen Room"
+        },
+        {
+          "id": "service-threshold",
+          "name": "Service Chime doorway (fixture phase)"
+        },
+        {
+          "id": "dispatchcage",
+          "name": "Dispatch Cage"
+        },
+        {
+          "id": "sluice-intake",
+          "name": "The Sluice intake"
+        },
+        {
+          "id": "sluice-bend",
+          "name": "The Sluice bend"
+        },
+        {
+          "id": "sluice-grille",
+          "name": "The street grille"
+        },
+        {
+          "id": "sluice-recess",
+          "name": "Sluice recovery recess"
+        }
+      ],
+      "edges": [
+        {
+          "id": "front-door",
+          "from": "porch",
+          "to": "hallway",
+          "requires": [],
+          "item": "house-key",
+          "consumeItem": true
+        },
+        {
+          "id": "kitchen-door",
+          "from": "hallway",
+          "to": "kitchen",
+          "requires": []
+        },
+        {
+          "id": "cold-stair",
+          "from": "kitchen",
+          "to": "stockpantry",
+          "requires": [],
+          "oneWay": true,
+          "closesWhen": [
+            "washhouse-receipt"
+          ]
+        },
+        {
+          "id": "cold-stair-return",
+          "from": "stockpantry",
+          "to": "kitchen",
+          "requires": [],
+          "oneWay": true
+        },
+        {
+          "id": "wash-passage",
+          "from": "stockpantry",
+          "to": "stockwash",
+          "requires": []
+        },
+        {
+          "id": "dining-door",
+          "from": "kitchen",
+          "to": "diningroom",
+          "requires": []
+        },
+        {
+          "id": "stairs",
+          "from": "hallway",
+          "to": "landing",
+          "requires": []
+        },
+        {
+          "id": "study-door",
+          "from": "landing",
+          "to": "study",
+          "requires": [],
+          "item": "study-key",
+          "consumeItem": true
+        },
+        {
+          "id": "iron-hatch",
+          "from": "hallway",
+          "to": "basement",
+          "requires": [],
+          "item": "iron-key",
+          "consumeItem": true
+        },
+        {
+          "id": "staff-door",
+          "from": "diningroom",
+          "to": "servicepassage",
+          "requires": []
+        },
+        {
+          "id": "fixed-linen-stair",
+          "from": "servicepassage",
+          "to": "linenroom",
+          "requires": []
+        },
+        {
+          "id": "arm-side-hatch",
+          "from": "servicepassage",
+          "to": "service-threshold",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "service-sight-card/fit"
+          ]
+        },
+        {
+          "id": "genuine-threshold",
+          "from": "service-threshold",
+          "to": "linenroom",
+          "requires": [],
+          "oneWay": true
+        },
+        {
+          "id": "linen-cage",
+          "from": "linenroom",
+          "to": "dispatchcage",
+          "requires": [
+            "service-sight-card"
+          ]
+        },
+        {
+          "id": "cage-shortcut",
+          "from": "dispatchcage",
+          "to": "hallway",
+          "requires": [
+            "dispatch-cage"
+          ]
+        },
+        {
+          "id": "sluice-inlet",
+          "from": "basement",
+          "to": "sluice-intake",
+          "requires": [
+            "gate-negative"
+          ],
+          "oneWay": true
+        },
+        {
+          "id": "sluice-inlet-return",
+          "from": "sluice-intake",
+          "to": "basement",
+          "requires": [],
+          "oneWay": true
+        },
+        {
+          "id": "sluice-bars",
+          "from": "sluice-intake",
+          "to": "sluice-bend",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/fit"
+          ]
+        },
+        {
+          "id": "sluice-bend-back",
+          "from": "sluice-bend",
+          "to": "sluice-intake",
+          "requires": [],
+          "oneWay": true,
+          "clearSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-cross",
+          "from": "sluice-bend",
+          "to": "sluice-grille",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-caught",
+          "from": "sluice-bend",
+          "to": "sluice-recess",
+          "requires": [],
+          "oneWay": true,
+          "disabledSteps": [
+            "street-drain/lure"
+          ]
+        },
+        {
+          "id": "sluice-open-grille",
+          "from": "sluice-grille",
+          "to": "sluice-recess",
+          "requires": [],
+          "oneWay": true,
+          "disabledSteps": [
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-crawl",
+          "from": "sluice-recess",
+          "to": "sluice-bend",
+          "requires": [],
+          "oneWay": true,
+          "clearSteps": [
+            "street-drain/lure",
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-ladder",
+          "from": "sluice-grille",
+          "to": "porch",
+          "requires": [],
+          "oneWay": true,
+          "requiresSteps": [
+            "street-drain/finish"
+          ]
+        },
+        {
+          "id": "sluice-porch-return",
+          "from": "porch",
+          "to": "sluice-grille",
+          "requires": [
+            "street-drain"
+          ],
+          "oneWay": true,
+          "requiresTraversed": [
+            "sluice-ladder"
+          ]
+        },
+        {
+          "id": "sluice-safe-shortcut",
+          "from": "sluice-grille",
+          "to": "basement",
+          "requires": [
+            "street-drain"
+          ],
+          "oneWay": true,
+          "requiresTraversed": [
+            "sluice-ladder"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "house-key",
+          "room": "porch",
+          "critical": true,
+          "requires": [
+            "key-counterfoil"
+          ]
+        },
+        {
+          "id": "study-key",
+          "room": "kitchen",
+          "critical": true,
+          "requires": [
+            "washhouse-receipt"
+          ]
+        },
+        {
+          "id": "iron-key",
+          "room": "study",
+          "critical": true,
+          "requires": [
+            "red-notebook"
+          ]
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "key-counterfoil",
+          "title": "The Delivery · key counterfoil",
+          "required": true,
+          "steps": [
+            {
+              "id": "frontage",
+              "room": "porch",
+              "kind": "observe",
+              "clue": "Subtract the intact gate widths from the end-post tape and apply both clearances to recover the missing frontage.",
+              "seconds": 35,
+              "requires": []
+            },
+            {
+              "id": "lamp-boundary",
+              "room": "porch",
+              "kind": "compare",
+              "clue": "Use the lamp boundary and the pot offsets on the porch plate to identify the only pot outside direct light.",
+              "seconds": 22,
+              "requires": [
+                "frontage"
+              ]
+            },
+            {
+              "id": "carbon",
+              "room": "porch",
+              "kind": "decode",
+              "clue": "Correct the fast wristwatch and expose the pressure-only carbon from the fold's left edge.",
+              "seconds": 32,
+              "requires": [
+                "lamp-boundary"
+              ]
+            },
+            {
+              "id": "release",
+              "room": "porch",
+              "kind": "apply",
+              "clue": "Use the folded carbon's counterfoil and the porch lamp or clip clue to release the key from the protected pot.",
+              "seconds": 30,
+              "requires": [
+                "carbon"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "washhouse-receipt",
+          "title": "The Washhouse Receipt",
+          "required": true,
+          "steps": [
+            {
+              "id": "clip",
+              "room": "stockpantry",
+              "kind": "collect",
+              "clue": "Take the copper clip shaped to the missing corner of the folded carbon.",
+              "seconds": 13,
+              "requires": []
+            },
+            {
+              "id": "paper",
+              "room": "stockwash",
+              "kind": "collect",
+              "clue": "Lift the wet carbon with an inked front and a pressed reverse.",
+              "seconds": 13,
+              "requires": []
+            },
+            {
+              "id": "ledger",
+              "room": "stockpantry",
+              "kind": "observe",
+              "clue": "Read why only an original receipt leaves ridges on its back.",
+              "seconds": 16,
+              "requires": []
+            },
+            {
+              "id": "cradle",
+              "room": "stockwash",
+              "kind": "observe",
+              "clue": "Read the cut alignment catch and which way the drain points around the cradle.",
+              "seconds": 15,
+              "requires": []
+            },
+            {
+              "id": "orient",
+              "room": "stockwash",
+              "kind": "align",
+              "clue": "Clip the carbon in, turn to the raised back and rotate until the cut corner meets the catch.",
+              "seconds": 31,
+              "requires": [
+                "clip",
+                "paper",
+                "ledger",
+                "cradle"
+              ]
+            },
+            {
+              "id": "feed",
+              "room": "stockwash",
+              "kind": "apply",
+              "clue": "Start at the clipped corner and follow the drain direction, then file the four pressed seals.",
+              "seconds": 21,
+              "requires": [
+                "orient"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inventory-field-file",
+          "title": "The inventory field file",
+          "required": false,
+          "steps": [
+            {
+              "id": "subtract-returns",
+              "room": "kitchen",
+              "kind": "observe",
+              "clue": "Use the delivery tally to remove the opened, rejected, returned and displayed stock correctly.",
+              "seconds": 30,
+              "requires": []
+            },
+            {
+              "id": "tare-reserve",
+              "room": "kitchen",
+              "kind": "deduce",
+              "clue": "Use the resulting reserve counts and measured weights to balance the tray, then subtract the empty dish and lid.",
+              "seconds": 34,
+              "requires": [
+                "subtract-returns"
+              ]
+            },
+            {
+              "id": "quiet-setting",
+              "room": "diningroom",
+              "kind": "compare",
+              "clue": "Compare the serving assignment and distinguish the tin setting from the clattering porcelain.",
+              "seconds": 27,
+              "requires": [
+                "tare-reserve"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "diningroom",
+              "kind": "apply",
+              "clue": "File the one dish and place consistent with both the slip and the quiet serving test.",
+              "seconds": 17,
+              "requires": [
+                "quiet-setting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "red-notebook",
+          "title": "The Study notebook",
+          "required": true,
+          "steps": [
+            {
+              "id": "stopped-clocks",
+              "room": "study",
+              "kind": "observe",
+              "clue": "Inspect the separate framed photographs and read each clock and its matching mark.",
+              "seconds": 23,
+              "requires": []
+            },
+            {
+              "id": "calibration",
+              "room": "study",
+              "kind": "compare",
+              "clue": "Read the staircase photo's mounting slip and match its fast or slow clock to the instrument.",
+              "seconds": 21,
+              "requires": [
+                "stopped-clocks"
+              ]
+            },
+            {
+              "id": "sequence",
+              "room": "study",
+              "kind": "deduce",
+              "clue": "Add to a slow clock or subtract from a fast one, then rank the corrected times.",
+              "seconds": 22,
+              "requires": [
+                "calibration"
+              ]
+            },
+            {
+              "id": "clasp",
+              "room": "study",
+              "kind": "apply",
+              "clue": "Transfer the chronological marks to the clasp and recover the iron key.",
+              "seconds": 22,
+              "requires": [
+                "sequence"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "service-sight-card",
+          "title": "A Door That Breathes · Service Chime",
+          "required": true,
+          "requiresPuzzles": [
+            "red-notebook"
+          ],
+          "steps": [
+            {
+              "id": "rubbing",
+              "room": "servicepassage",
+              "kind": "collect",
+              "clue": "Lift the soot impression from the underside of the trolley.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "stencil",
+              "room": "linenroom",
+              "kind": "collect",
+              "clue": "Lift the folded stencil beneath the iron without bending its notch.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "servicepassage",
+              "kind": "align",
+              "clue": "Rotate both cutouts onto their matching pin and V; read the real door’s sill and return tap.",
+              "seconds": 11,
+              "requires": [
+                "rubbing",
+                "stencil"
+              ]
+            },
+            {
+              "id": "receipt",
+              "room": "linenroom",
+              "kind": "file",
+              "clue": "Unfold Mara’s service receipt after you crossed and went behind the press.",
+              "seconds": 4,
+              "requires": [
+                "fit"
+              ],
+              "requiresTrapClears": [
+                "service-chime"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dispatch-cage",
+          "title": "Dispatch Cage · preserve the original",
+          "required": true,
+          "requiresPuzzles": [
+            "service-sight-card"
+          ],
+          "steps": [
+            {
+              "id": "frame",
+              "room": "dispatchcage",
+              "kind": "collect",
+              "clue": "Inspect the press frame and learn that the cut edge must stay clear.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "carbon",
+              "room": "dispatchcage",
+              "kind": "collect",
+              "clue": "Lift the carbon from the dispatch pocket and locate the genuine cut edge.",
+              "seconds": 8,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "dispatchcage",
+              "kind": "align",
+              "clue": "Mount the carbon in the separate frame with its missing edge uncovered.",
+              "seconds": 9,
+              "requires": [
+                "frame",
+                "carbon"
+              ]
+            },
+            {
+              "id": "light",
+              "room": "dispatchcage",
+              "kind": "compare",
+              "clue": "Rake the work with light and align upper and lower ink without exhausting the safe working distance.",
+              "seconds": 15,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "dispatchcage",
+              "kind": "file",
+              "clue": "Light the watcher, use the safety chain as required, then file the continuous original impression.",
+              "seconds": 8,
+              "requires": [
+                "light"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dead-feed",
+          "title": "The receiver · connect the witness",
+          "required": true,
+          "requiresPuzzles": [
+            "red-notebook"
+          ],
+          "steps": [
+            {
+              "id": "coat",
+              "room": "hallway",
+              "kind": "collect",
+              "clue": "Read the witness timing protocol in the coat and take the folded brass clamp.",
+              "seconds": 9,
+              "requires": [],
+              "requiresOpened": [
+                "iron-hatch"
+              ]
+            },
+            {
+              "id": "boiler",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Trace the scraped gauge and take the separate smoked slip with its missing corner.",
+              "seconds": 9,
+              "requires": [],
+              "requiresOpened": [
+                "iron-hatch"
+              ]
+            },
+            {
+              "id": "assemble",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Fit the slip in the clamp without obscuring the cut corner.",
+              "seconds": 10,
+              "requires": [
+                "coat",
+                "boiler"
+              ]
+            },
+            {
+              "id": "sample",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Run the test stroke on both likely feeds; identify rise-and-hold versus a mark already held.",
+              "seconds": 17,
+              "requires": [
+                "assemble"
+              ]
+            },
+            {
+              "id": "power",
+              "room": "basement",
+              "kind": "commit",
+              "clue": "Keep the rising witness feed and cut the echo that starts on the held mark.",
+              "seconds": 5,
+              "requires": [
+                "sample"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gate-negative",
+          "title": "The Gate Negative · establish the outdoor truth",
+          "required": true,
+          "requiresPuzzles": [
+            "dispatch-cage",
+            "dead-feed"
+          ],
+          "steps": [
+            {
+              "id": "carrier",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Find the chipped glass carrier to the left of the screens.",
+              "seconds": 9,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Set the original dispatch ink up and keep the chipped corner outside the clamp.",
+              "seconds": 10,
+              "requires": [
+                "carrier"
+              ]
+            },
+            {
+              "id": "register",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Register the original’s hinge and drain positions; compare their offsets across the four exposures.",
+              "seconds": 18,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "basement",
+              "kind": "file",
+              "clue": "File the exposure that preserves both positions but obscures the number.",
+              "seconds": 5,
+              "requires": [
+                "register"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "street-drain",
+          "title": "The Street Below · the genuine drain",
+          "required": true,
+          "requiresPuzzles": [
+            "gate-negative"
+          ],
+          "steps": [
+            {
+              "id": "coil",
+              "room": "basement",
+              "kind": "collect",
+              "clue": "Inspect the ringing coil at the basement inlet. It will ring at the far outlet.",
+              "seconds": 7,
+              "requires": []
+            },
+            {
+              "id": "shoe",
+              "room": "sluice-intake",
+              "kind": "collect",
+              "clue": "Inspect the polished rail on the iron shoe; that edge must be unobstructed.",
+              "seconds": 9,
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "sluice-intake",
+              "kind": "align",
+              "clue": "Fit the two parts with the worn rail kept clear so the coil can ride on it.",
+              "seconds": 10,
+              "requires": [
+                "coil",
+                "shoe"
+              ]
+            },
+            {
+              "id": "lure",
+              "room": "sluice-bend",
+              "kind": "trace",
+              "clue": "Trace the three scored routes to the actual external drain and send the sound down that channel.",
+              "seconds": 16,
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "finish",
+              "room": "sluice-grille",
+              "kind": "apply",
+              "clue": "Drop the grille’s locking weight so the follower cannot reach the ladder.",
+              "seconds": 7,
+              "requires": [
+                "lure"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [
+        {
+          "id": "service-chime",
+          "room": "service-threshold",
+          "safeExit": "linenroom",
+          "timerSeconds": 90,
+          "zeroPardonSeconds": 85,
+          "solveSeconds": 16,
+          "unlatchSeconds": 2,
+          "escapeSeconds": 2,
+          "hideSeconds": 2,
+          "reactionMarginSeconds": 3,
+          "voidTells": [
+            {
+              "channel": "shadow",
+              "description": "The copy does not project a threshold shadow.",
+              "deterministic": true
+            },
+            {
+              "channel": "spatial",
+              "description": "The hanging cord does not tug when the false jamb is tapped.",
+              "deterministic": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Second-pass calibration and the West Door",
+      "timingMode": "structural-only",
+      "start": "basement",
+      "exit": "westbedroom",
+      "rooms": [
+        {
+          "id": "basement",
+          "name": "Basement recorder"
+        },
+        {
+          "id": "hallway",
+          "name": "Hallway lamp"
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen refrigerator"
+        },
+        {
+          "id": "landing",
+          "name": "Upstairs landing"
+        },
+        {
+          "id": "study",
+          "name": "Study drawer"
+        },
+        {
+          "id": "gallery",
+          "name": "Back Landing"
+        },
+        {
+          "id": "linenroom",
+          "name": "Linen Room"
+        },
+        {
+          "id": "frontbedroom",
+          "name": "Front Bedroom portrait"
+        },
+        {
+          "id": "westbedroom",
+          "name": "Restored West Bedroom"
+        }
+      ],
+      "edges": [
+        {
+          "id": "basement-to-hallway",
+          "from": "basement",
+          "to": "hallway"
+        },
+        {
+          "id": "hallway-to-kitchen",
+          "from": "hallway",
+          "to": "kitchen"
+        },
+        {
+          "id": "hallway-to-landing",
+          "from": "hallway",
+          "to": "landing"
+        },
+        {
+          "id": "landing-to-study",
+          "from": "landing",
+          "to": "study"
+        },
+        {
+          "id": "landing-to-gallery",
+          "from": "landing",
+          "to": "gallery"
+        },
+        {
+          "id": "gallery-to-linenroom",
+          "from": "gallery",
+          "to": "linenroom"
+        },
+        {
+          "id": "gallery-to-frontbedroom",
+          "from": "gallery",
+          "to": "frontbedroom",
+          "oneWay": true,
+          "closesWhen": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "frontbedroom-to-gallery",
+          "from": "frontbedroom",
+          "to": "gallery",
+          "oneWay": true,
+          "closesWhen": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "frontbedroom-to-landing",
+          "from": "frontbedroom",
+          "to": "landing",
+          "oneWay": true,
+          "requires": [
+            "painted-witness"
+          ]
+        },
+        {
+          "id": "gallery-to-westbedroom",
+          "from": "gallery",
+          "to": "westbedroom",
+          "requires": [
+            "painted-witness"
+          ]
+        }
+      ],
+      "items": [],
+      "puzzles": [
+        {
+          "id": "reference-replay",
+          "title": "The second-pass cassette",
+          "steps": [
+            {
+              "id": "receiver",
+              "room": "basement",
+              "kind": "observe",
+              "clue": "Play the second-pass cassette and expose the three counter runs.",
+              "requires": []
+            },
+            {
+              "id": "mark-hallway",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the lamp cuts out once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-hallway",
+              "room": "hallway",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "mark-kitchen",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the fridge opens once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-kitchen",
+              "room": "kitchen",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "mark-study",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Mark the changed exposure where the sheet drops once.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "tag-study",
+              "room": "study",
+              "kind": "read",
+              "clue": "Read the physical maintenance tag for the camera's counter error.",
+              "requires": [
+                "receiver"
+              ]
+            },
+            {
+              "id": "align",
+              "room": "basement",
+              "kind": "align",
+              "clue": "Use all observed offsets to put the three changes on the same desk clock.",
+              "requires": [
+                "mark-hallway",
+                "mark-kitchen",
+                "mark-study",
+                "tag-hallway",
+                "tag-kitchen",
+                "tag-study"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "basement",
+              "kind": "file",
+              "clue": "File the first changed camera after checking the corrected event order.",
+              "requires": [
+                "align"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "painted-witness",
+          "title": "The Painted Witness",
+          "steps": [
+            {
+              "id": "pad",
+              "room": "linenroom",
+              "kind": "collect",
+              "clue": "Lift the dry pad from the restorer's rack; it stays part of the puzzle.",
+              "requires": []
+            },
+            {
+              "id": "grip",
+              "room": "frontbedroom",
+              "kind": "collect",
+              "clue": "Take the empty lifting grip below the witness painting.",
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "frontbedroom",
+              "kind": "combine",
+              "clue": "Seat the pad in the brass fingers before lifting the overpaint.",
+              "requires": [
+                "pad",
+                "grip"
+              ]
+            },
+            {
+              "id": "shadow",
+              "room": "frontbedroom",
+              "kind": "observe",
+              "clue": "Rake the lamp across the layers and compare the three figures' shadows.",
+              "requires": [
+                "fit"
+              ]
+            },
+            {
+              "id": "find",
+              "room": "frontbedroom",
+              "kind": "deduce",
+              "clue": "Identify the later witness whose shadow is absent from the original ground.",
+              "requires": [
+                "shadow"
+              ]
+            },
+            {
+              "id": "lift",
+              "room": "frontbedroom",
+              "kind": "apply",
+              "clue": "Lift the overpaint from the unshadowed figure with the assembled pad.",
+              "requires": [
+                "find"
+              ]
+            },
+            {
+              "id": "read",
+              "room": "frontbedroom",
+              "kind": "observe",
+              "clue": "Read the exposed chipped glyph and the groove around the cube.",
+              "requires": [
+                "lift"
+              ]
+            },
+            {
+              "id": "align",
+              "room": "frontbedroom",
+              "kind": "align",
+              "clue": "Rotate to put the chipped glyph on the etched side, then read the face order.",
+              "requires": [
+                "read"
+              ]
+            },
+            {
+              "id": "stamp",
+              "room": "frontbedroom",
+              "kind": "file",
+              "clue": "Stamp the three visible pigment shapes in the original order.",
+              "requires": [
+                "align"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": [
+        {
+          "id": "clouded-lens",
+          "room": "frontbedroom",
+          "strikeLimit": 3,
+          "blocks": [
+            "painted-witness/shadow",
+            "painted-witness/find",
+            "painted-witness/lift",
+            "painted-witness/read",
+            "painted-witness/align",
+            "painted-witness/stamp"
+          ],
+          "windows": [
+            {
+              "id": "wrong-lift",
+              "after": [
+                "painted-witness/shadow"
+              ],
+              "until": [
+                "painted-witness/lift"
+              ]
+            },
+            {
+              "id": "wrong-impression",
+              "after": [
+                "painted-witness/read"
+              ],
+              "until": [
+                "painted-witness/stamp"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "scope": "Illustrated SVG primitive counts, not FPS or memory. Same hit geometry across tiers.",
+  "total": {
+    "high": 719,
+    "medium": 538,
+    "low": 400
+  },
+  "identicalHitGeometry": true,
+  "rooms": [
+    {
+      "room": "whjunction",
+      "styles": [
+        {
+          "quality": "high",
+          "count": 225
+        },
+        {
+          "quality": "medium",
+          "count": 196
+        },
+        {
+          "quality": "low",
+          "count": 174
+        }
+      ]
+    },
+    {
+      "room": "whshop",
+      "styles": [
+        {
+          "quality": "high",
+          "count": 148
+        },
+        {
+          "quality": "medium",
+          "count": 101
+        },
+        {
+          "quality": "low",
+          "count": 65
+        }
+      ]
+    },
+    {
+      "room": "whwest",
+      "styles": [
+        {
+          "quality": "high",
+          "count": 100
+        },
+        {
+          "quality": "medium",
+          "count": 71
+        },
+        {
+          "quality": "low",
+          "count": 49
+        }
+      ]
+    },
+    {
+      "room": "wheast",
+      "styles": [
+        {
+          "quality": "high",
+          "count": 100
+        },
+        {
+          "quality": "medium",
+          "count": 71
+        },
+        {
+          "quality": "low",
+          "count": 49
+        }
+      ]
+    },
+    {
+      "room": "whcover",
+      "styles": [
+        {
+          "quality": "high",
+          "count": 146
+        },
+        {
+          "quality": "medium",
+          "count": 99
+        },
+        {
+          "quality": "low",
+          "count": 63
+        }
+      ]
+    }
+  ]
+}

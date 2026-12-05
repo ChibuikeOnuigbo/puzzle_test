@@ -15,7 +15,7 @@ const Mirror = (() => {
   const MIRROR_DICT = (() => {
     const hand = [
       "It broke! The whole glass let go at once. Not outward. Inward, like something inhaled it.",
-      "Behind it there is no wall. A small dark hollow, and two points of lamplight at child height, looking back.",
+      "Behind it there is no wall. A small dark hollow, and two points of lamplight low in the recess.",
       "The house did not break the mirror. It opened it.",
       "Again? It shattered the instant I touched it. I barely pressed.",
       "The glass folded in on itself. My ears are still ringing from a crash that made no sound.",
@@ -31,7 +31,7 @@ const Mirror = (() => {
       "The dark behind the mirror smells like a room. A room with a bed in it, I think.",
       "This mirror is a doorway that only opens when it breaks. I wish I could stop testing that theory.",
       "Broken. And somewhere very far behind it, something shifted its weight.",
-      "I heard a child's breath in the glass this time. I am choosing to believe it was my own.",
+      "I heard a hiss of air behind the glass this time. I am choosing to believe it was my own.",
       "The cracks did not start where I touched. They started where my reflection's eyes would be.",
       "It came apart like a held breath. Slowly, then all at once, then inward.",
       "Again. The house is not angry. It is patient, and it is teaching me a shape I do not want to learn.",
@@ -61,7 +61,7 @@ const Mirror = (() => {
 
   const HOLLOW_POOL = [
     "The hollow behind the frame is empty now. Or it is very good at being looked at.",
-    "Two points of lamplight, child height, far too far back for the depth of that wall.",
+    "Two points of lamplight, low down, far too far back for the depth of that wall.",
     "I am not sweeping up the glass. The house can file its own breakage.",
     "No wall behind the glass. Eleven years I would have called that impossible. It is not even the strangest thing on this corridor.",
     "The darkness behind the mirror is warm. Rooms behind mirrors should not be warm.",
@@ -248,27 +248,28 @@ const Mirror = (() => {
   }
 
   function hiddenRoom() {
+    const lit = Flashlight.reading().on;
     AudioM.footsteps(6);
     const el = document.createElement("div");
     el.innerHTML = `
-      <p>Your torch is on. The hand flinches back from the beam, and the hollow opens wide, and the hallway tilts, and you are through.</p>
-      <p class="congrats">Congratulations. You found the room behind the mirror. The house did not plan for you to find it. It planned for you to be eaten.</p>
+      <p>${lit ? "The hand flinches from the beam. You catch the edge of the opening before the hallway tilts." : "You catch the cool edge of the frame by touch. The hand reaches past your shoulder as the hallway tilts."}</p>
       <p class="dim">Footsteps, soft and bare, somewhere off in the dark. They are not coming toward you. They are waiting for you to follow.</p>
-      <p class="dim">Solve the room to leave. The torch is the only honest thing in here.</p>`;
+      <p class="dim">The opening is still within reach.</p>`;
     Popups.open({
       title: "THE HIDDEN ROOM",
       bodyEl: el,
       buttons: [
-        { label: "Shine the torch at the hand", cls: "primary", close: false, onClick: (h) => { Popups.close(h); escapeStep1(); } },
+        { label: lit ? "Shine the flashlight at the hand" : "Pull yourself past the hand", cls: "primary", close: false, onClick: (h) => { Popups.close(h); escapeStep1(); } },
       ],
     });
   }
 
   function escapeStep1() {
-    AudioM.flicker();
+    const lit = Flashlight.reading().on;
+    AudioM.woodCatch();
     const el = document.createElement("div");
     el.innerHTML = `
-      <p>The beam lands on the hand and it lets go, melting back into the wall like a shadow under a door.</p>
+      <p>${lit ? "The beam lands on the hand. It loosens its grip and slides back into the wall." : "The frame holds your weight. The hand scrapes the wood and slides back into the wall."}</p>
       <p class="dim">The footsteps stop. Then they start again, three knocks' worth of steps. Short, short, long. The room knows the password.</p>
       <p class="dim">A small chest sits under the empty frame. Its lid is set with three notches, waiting to be knocked.</p>`;
     Popups.open({

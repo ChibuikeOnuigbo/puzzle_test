@@ -1,0 +1,52 @@
+"use strict";
+const assert=require("node:assert/strict");
+global.HouseDirector=require("../../src/engine/HouseDirector");
+const Wing=require("../../src/preview/hunt");
+let seed=0x71a81e,checks=0;
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+const roomForX=x=>x< -3.15?"west":x>3.15?"east":"hub";
+for(let trial=0;trial<1000;trial++){
+  const w=new Wing({cue(){},paint(){}});
+  assert.equal(w.shift("west"),false,"critical frame not deletable before pickup");
+  const controls=["","east","west"];
+  let expected="";
+  for(let step=0;step<40;step++){
+    const room=controls[Math.floor(rand()*controls.length)]||"hub";
+    w.p.x=room==="east"&&expected!=="east"?5:room==="west"&&expected!=="west"?-5:0;
+    w.p.z=0;
+    const selected=controls[Math.floor(rand()*controls.length)];
+    if(rand()>.4)w.parts.add(rand()>.5?"frame":"print");
+    const before=w.deleted;
+    const accepted=w.shift(selected);
+    if(selected && (roomForX(w.p.x)===selected || (selected==="west"&&!w.parts.has("frame"))))assert.equal(accepted,false);
+    expected=accepted?selected:before;
+    assert.equal(w.deleted,expected);
+    assert.ok(w.layout.reachable(roomForX(w.p.x)).has("exit"));
+    assert.equal(w.walkable(5,0),expected!=="east");
+    assert.equal(w.walkable(-5,0),expected!=="west");
+    checks++;
+  }
+  w.p.x=0;w.p.z=-3;w.shift("");
+  Object.assign(w.enemy,{x:5,z:0,mode:"search"});
+  assert.equal(w.shift("east"),true);assert.equal(w.suspended,"east");
+  w.parts.add("frame");w.parts.add("print");w.panel=true;
+  assert.equal(w.fit(Math.floor(rand()*3)),false);
+  assert.equal(w.fit(3),true);
+  assert.equal(w.shift("west"),true);
+  assert.equal(w.suspended,"");assert.equal(w.enemy.mode,"search");
+  assert.ok(w.walkable(5,0));
+  w.shifted=true;
+  w.enemyGrace=w.clock+30;
+  for(let i=0;i<=480;i++)w.step(.05);
+  assert.equal(w.deleted,"", "automatic return restores the room");
+  assert.ok(w.layout.reachable("hub").has("exit"));
+}
+const caught=new Wing({cue(){},paint(){}});
+caught.shifted=true;
+caught.parts.add("frame");caught.parts.add("print");caught.panel=true;
+Object.assign(caught.enemy,{x:caught.p.x+.1,z:caught.p.z,mode:"pursuing"});
+caught.step(.03);
+assert.equal(caught.caught,1,"the live picture panel does not shield the player");
+assert.equal(caught.panel,false);
+assert.deepEqual([...caught.parts],["frame","print"]);
+console.log("1000 seeded random runs, "+checks+" live graph operations, plus explicit trap/release/automatic restoration checks passed. Not human playtime.");

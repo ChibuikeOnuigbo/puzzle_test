@@ -1,0 +1,62 @@
+.weight-panel { width: min(42rem, calc(100vw - 22px)); }
+.weight-scale-art { display:block; width:min(100%,29rem); margin-inline:auto; }
+.weight-buttons { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.55rem; margin-block:.6rem; }
+.weight-buttons button { min-inline-size:44px; min-block-size:44px; }
+.weight-buttons .weight-choice { padding:.25rem .45rem; flex:0 1 7.2rem; }
+.weight-choice svg { width:min(100%,6.25rem); display:block; margin:auto; }
+.weight-panel summary { min-block-size:44px; padding-block:.5rem; }
+.weight-notice:empty { display:none; }
+.weight-notice { color:#edc7a5; font-size:.88rem; }
+@media (max-width:480px) {
+  .weight-panel .popup-body { padding-inline:.7rem; }
+  .weight-buttons { gap:.35rem; }
+  .weight-buttons .weight-choice { flex:1 1 4.3rem; }
+}
+
+/* The inlets and exits are the ends of the drawn lines, not quiz buttons. */
+.pump-panel { width:min(33rem, calc(100vw - 18px)); }
+.pump-workbench { font-family:var(--font-ui,system-ui),sans-serif; }
+.pump-workbench .puzzle-glance { line-height:1.45; text-wrap:pretty; }
+.pump-fixture {
+  max-inline-size:27rem; margin-inline:auto; padding:10px;
+  border:1px solid #937451; border-radius:.7rem;
+  background:#3a2b24 linear-gradient(160deg,#08060720,#110c0b8c);
+  background-image:linear-gradient(160deg,#261c1570,#130c0cb0),url("../art/pump/return-pump-iron.webp");
+  background-size:cover;
+  box-shadow:0 2px 4px #1a120d, inset 0 1px 1px #ab8b68;
+}
+.pump-glass {
+  display:grid; grid-template-columns:46px minmax(0,1fr) 46px; align-items:stretch;
+  min-block-size:150px; padding-inline:2px;
+  background:linear-gradient(157deg,#3b433d 0%,#1f2927 64%,#272d2a 65%,#202926 100%);
+  border-radius:6px; box-shadow:inset 0 0 9px #171817;
+}
+.pump-ports { display:grid; grid-template-rows:repeat(3,50px); place-items:center; min-width:0; }
+.pump-pipes { display:block; width:100%; height:150px; align-self:center; }
+.pump-port,.pump-lever {
+  cursor:pointer; color:#e6d1ae; border:1px solid #8a6b4c; font:inherit;
+  background:linear-gradient(159deg,#68523a,#32251a);
+}
+.pump-port {
+  width:46px; height:46px; display:grid; place-items:center; padding:0; border-radius:50%;
+  box-shadow:inset 0 0 0 4px #302921, 0 1px 3px #151411;
+}
+.pump-port svg { width:25px; height:25px; margin:auto; }
+.pump-port[aria-pressed="true"] { color:#fff2ce; border-color:#fbcd8d; box-shadow:inset 0 0 0 4px #4c341b,inset 0 0 0 6px #bd8e5e,0 1px 4px #181411; }
+.pump-port:hover,.pump-lever:hover { filter:brightness(1.18); }
+.pump-port:focus-visible,.pump-lever:focus-visible { outline:2px solid #ffd99b; outline-offset:2px; }
+.pump-base { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:8px; }
+.pump-lever {
+  min-width:44px; min-height:44px; max-width:100%; display:inline-flex; gap:3px;
+  align-items:center; padding:2px 6px; border-radius:4px;
+  font-size:calc(13px * var(--tx,1)); line-height:1.2; overflow-wrap:anywhere;
+}
+.pump-lever svg { width:42px; min-width:27px; height:32px; flex-shrink:1; }
+.pump-pressure { display:flex; gap:.35rem; padding:5px; }
+.pump-pressure i { inline-size:4px; block-size:.9rem; border-radius:2px; background:#9c7951; box-shadow:0 1px #170f0c; }
+.pump-pressure i.lit { background:#ffa780; box-shadow:0 0 4px #e57c5f; }
+.pump-workbench summary { padding-inline:.3rem; }
+.pump-workbench .weight-notice { margin-block:.2rem; }
+@media (max-width:350px) {
+  .pump-fixture { padding:7px; }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House 17 · Vault Camera Prototype</title>
+<link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="../../css/phone-play-tip.css">
+<script src="../../js/phone-play-tip.js" defer></script>
+<script src="hud.js" defer></script>
+<script src="../engine/HouseDirector.js" defer></script>
+<script src="../engine/PardonMeter.js" defer></script>
+<script src="../engine/EntityAI.js" defer></script>
+<script src="rehearsal.js" defer></script>
+<script src="hunt.js" defer></script>
+<script src="annex-creature.js" defer></script>
+<script src="annex-light.js" defer></script>
+<script src="scene.js" defer></script>
+</head>
+<body>
+<main id="viewport" aria-label="House 17 vault preview">
+  <canvas id="scene" tabindex="0" aria-label="Vault. WASD to walk, arrows to look. E to use."></canvas>
+  <span id="reticle" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="icons.svg#reticle"/></svg></span>
+  <div id="toolbar" role="group" aria-label="Vault controls">
+    <button type="button" class="icon-button" id="start-trap" aria-label="Start trap rehearsal" title="Start trap rehearsal" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#play"/></svg></button>
+    <div class="toolbar-end">
+      <a class="icon-button compass-link" id="hunt-link" href="?hunt=1" aria-label="Play The Deleted Wing" title="Play The Deleted Wing"><svg aria-hidden="true"><use href="icons.svg#echo"/></svg></a>
+      <button type="button" class="icon-button" id="open-help" aria-label="Controls and options" title="Controls and options" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false"><use href="icons.svg#help"/></svg></button>
+      <button type="button" class="icon-button" id="fullscreen" aria-label="Full screen" title="Full screen" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#expand"/></svg></button>
+    </div>
+  </div>
+  <aside class="phone-play-tip" aria-label="Phone play tip" data-phone-play-tip="#scene" data-standalone hidden></aside>
+  <div id="phase-overlay">
+    <span id="board" hidden></span>
+    <div id="invitation">
+      <button type="button" id="yes-one" hidden>YES</button><button type="button" id="yes-two" hidden>YES</button>
+    </div>
+    <span id="trap-status" hidden></span>
+  </div>
+  <div id="hunt-ui" hidden>
+    <header><strong>The Deleted Wing</strong><span id="hunt-state"></span></header>
+    <div id="hunt-tools" role="group" aria-label="Room exchange tool" hidden>
+      <button type="button" data-hunt="ring-west">Ring Workshop</button>
+      <button type="button" data-hunt="ring-east">Ring Archive</button>
+      <button type="button" data-hunt="west">Delete Workshop</button>
+      <button type="button" data-hunt="east">Delete Archive</button>
+    </div>
+  </div>
+  <div id="hunt-puzzle" role="region" aria-label="Keeper’s picture" hidden>
+    <h2>The keeper’s picture</h2><p>Fill the gap. Follow the gold branch and let the notch meet the bottom-left pin.</p>
+    <svg id="hunt-image" viewBox="0 0 220 148" role="img" aria-label="A gold branch joins a spruce. Align the torn image to complete the lower path.">
+      <path d="M4 4h212v140H4Z" fill="#514338" stroke="#c8a676" stroke-width="4"/>
+      <path d="M13 134V13h194v121Z" fill="#303f3b"/>
+      <path d="M125 17l-35 41h20L78 89h33l-24 21h70l-25-21h30l-31-31h21Z" fill="#8c9c7c"/>
+      <path d="M13 101h94l52-37h46" fill="none" stroke="#ceab72" stroke-width="7"/>
+      <path d="M23 80h63v49H23Z" fill="#211e19" stroke="#7d6b4d" stroke-width="2"/>
+      <g id="hunt-fragment"><path d="M29 83h50v43H29l7-6v-9h-7Z" fill="#42554c" stroke="#b59965" stroke-width="2"/>
+        <path d="M29 103h50" stroke="#ceab72" stroke-width="7"/><path d="M30 116h8v8" stroke="#e7ba6d" stroke-width="2"/></g>
+    </svg>
+    <span id="hunt-orientation"></span><p id="hunt-puzzle-feedback" role="status"></p>
+    <div><button type="button" id="hunt-turn">Rotate piece</button><button type="button" id="hunt-fit">Fit piece</button><button type="button" id="hunt-close">Step back</button></div>
+  </div>
+  <p id="note" hidden>The witness was not in the frame. It was standing behind the glass.</p>
+  <p id="trap-caption" role="status"></p>
+  <p id="status" role="status"></p>
+  <div id="touch" role="group" aria-label="Movement">
+    <button type="button" class="icon-button" data-key="a" aria-label="Strafe left" title="Strafe left" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#left"/></svg></button>
+    <button type="button" class="icon-button" data-key="w" aria-label="Walk forward" title="Walk forward" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#up"/></svg></button>
+    <button type="button" class="icon-button" data-key="s" aria-label="Walk backward" title="Walk backward" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#down"/></svg></button>
+    <button type="button" class="icon-button" data-key="d" aria-label="Strafe right" title="Strafe right" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#right"/></svg></button>
+  </div>
+  <div id="rehearsal" role="group" aria-label="Interactions">
+    <button type="button" class="icon-button" id="flash" aria-label="Flashlight (F)" title="Flashlight (F)" hidden><svg aria-hidden="true" focusable="false"><use href="icons.svg#light"/></svg></button>
+    <button type="button" class="icon-button" id="check-shadow" aria-label="Check shadow (Q)" title="Check shadow (Q)" hidden><svg aria-hidden="true" focusable="false"><use href="icons.svg#shadow"/></svg></button>
+    <button type="button" class="icon-button" id="knock" aria-label="Knock for echo (R)" title="Knock for echo (R)" hidden><svg aria-hidden="true" focusable="false"><use href="icons.svg#echo"/></svg></button>
+    <button type="button" class="icon-button" id="hunt-hide" aria-label="Hide or leave cover (H)" title="Hide or leave cover (H)" hidden><svg aria-hidden="true"><use href="icons.svg#shadow"/></svg></button>
+    <button type="button" class="icon-button" id="hunt-return" aria-label="Turn return winch (R)" title="Turn return winch (R)" hidden><svg aria-hidden="true"><use href="icons.svg#echo"/></svg></button>
+    <button type="button" class="icon-button" id="use" aria-label="Use reticle" title="Use reticle" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#use"/></svg></button>
+  </div>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="help-head"><h1 id="help-title">Vault controls</h1><button type="button" class="icon-button" id="close-help" aria-label="Close help" title="Close help" ><svg aria-hidden="true" focusable="false"><use href="icons.svg#close"/></svg></button></div>
+    <p>WASD to walk. Arrow keys or right-drag to look. Click or press E to use.</p>
+    <p>On touch, drag to look and use the on-screen arrows.</p>
+    <p id="vault-help">F: flashlight. Q: check the shadow. R: listen for an echo.</p>
+    <p id="hunt-help" hidden>Take the picture by the entry and the frame from the Workshop. H hides behind the screen or lets you leave. Watch through the slats; point at anything the search dislodges. R turns the nearby return winch. F toggles the flashlight. Help pauses the hunt; the picture does not.</p>
+    <button type="button" id="start-zero">Start at 0 Pardon</button>
+  </dialog>
+</main>
+</body>
+</html>

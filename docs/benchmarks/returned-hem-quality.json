@@ -1,0 +1,96 @@
+{
+  "description": "SVG primitives; not frame rate or memory benchmark",
+  "totals": {
+    "high": 974,
+    "medium": 791,
+    "low": 662
+  },
+  "allInteractionGeometryEqual": true,
+  "rooms": [
+    {
+      "room": "nellstair",
+      "results": [
+        {
+          "level": "high",
+          "count": 241
+        },
+        {
+          "level": "medium",
+          "count": 202
+        },
+        {
+          "level": "low",
+          "count": 179
+        }
+      ]
+    },
+    {
+      "room": "nellwork",
+      "results": [
+        {
+          "level": "high",
+          "count": 219
+        },
+        {
+          "level": "medium",
+          "count": 171
+        },
+        {
+          "level": "low",
+          "count": 134
+        }
+      ]
+    },
+    {
+      "room": "nellwest",
+      "results": [
+        {
+          "level": "high",
+          "count": 176
+        },
+        {
+          "level": "medium",
+          "count": 143
+        },
+        {
+          "level": "low",
+          "count": 120
+        }
+      ]
+    },
+    {
+      "room": "nelleast",
+      "results": [
+        {
+          "level": "high",
+          "count": 173
+        },
+        {
+          "level": "medium",
+          "count": 140
+        },
+        {
+          "level": "low",
+          "count": 117
+        }
+      ]
+    },
+    {
+      "room": "nellcover",
+      "results": [
+        {
+          "level": "high",
+          "count": 165
+        },
+        {
+          "level": "medium",
+          "count": 135
+        },
+        {
+          "level": "low",
+          "count": 112
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+:root { color-scheme:dark; background:#111217; color:#f5ead6; font:16px system-ui,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; overflow:hidden; }
+[hidden] { display:none !important; }
+#viewport {
+  position:fixed; inset:0; overflow:hidden; background:#111217;
+  --pad-top:max(12px,env(safe-area-inset-top)); --pad-bottom:max(12px,env(safe-area-inset-bottom));
+  --pad-left:max(12px,env(safe-area-inset-left)); --pad-right:max(12px,env(safe-area-inset-right)); --dock:0px;
+}
+canvas { position:absolute; inset:0; display:block; width:100%; height:100%; image-rendering:pixelated; touch-action:none; cursor:crosshair; }
+canvas.mouse-aim { cursor:none; }
+svg { display:block; fill:currentColor; width:18px; height:18px; pointer-events:none; }
+button {
+  border:0; border-radius:8px; background:#171815db; color:#f5ead6;
+  padding:0 .85rem; min-width:44px; min-height:44px; font:inherit; cursor:pointer;
+}
+button:hover, button:focus-visible { background:#3b352b; }
+button:focus-visible { outline:2px solid #e8be74; outline-offset:2px; }
+canvas:focus-visible { outline:2px solid #e8be74; outline-offset:-2px; }
+button[aria-pressed="true"] { color:#ffd693; background:#493821e6; }
+.icon-button { display:inline-grid; place-items:center; padding:0; width:44px; }
+#toolbar {
+  position:absolute; z-index:3; top:var(--pad-top); left:var(--pad-left); right:var(--pad-right);
+  display:flex; justify-content:space-between; pointer-events:none;
+}
+#toolbar button, #toolbar .toolbar-end { pointer-events:auto; }
+.toolbar-end { display:flex; gap:6px; margin-left:auto; }
+#reticle { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; color:#ffdeb0; filter:drop-shadow(0 1px 1px #000); }
+#reticle svg { width:12px; height:12px; }
+#phase-overlay {
+  position:absolute; top:calc(var(--pad-top) + 52px); left:50%; transform:translateX(-50%);
+  display:grid; justify-items:center; gap:5px; width:max-content; max-width:calc(100% - 28px); pointer-events:none;
+}
+#board { color:#ffe5bc; font:bold 1rem Georgia,serif; letter-spacing:.10em; text-shadow:0 2px 6px black,0 0 8px black; }
+#invitation { display:flex; gap:8px; }
+#invitation button { pointer-events:auto; }
+#trap-status { font-size:.72rem; text-shadow:0 1px 5px #000, 0 1px 5px #000; }
+#trap-caption,#note,#status {
+  position:absolute; z-index:2; left:50%; transform:translateX(-50%); width:max-content; max-width:min(94%,48ch);
+  margin:0; padding:.48em .8em; border-radius:7px; background:#161511e8; text-align:center;
+  color:#fff0d1; font-size:.88rem; line-height:1.4; overflow-wrap:anywhere; pointer-events:none;
+  bottom:calc(var(--pad-bottom) + var(--dock) + 8px);
+}
+#trap-caption:empty,#status:empty { display:none; }
+#note:not([hidden]) ~ #status:not(.critical) { clip-path:inset(50%); }
+#note:not([hidden]) ~ #status.critical { bottom:calc(var(--pad-bottom) + var(--dock) + 70px); }
+#touch,#rehearsal { position:absolute; z-index:3; bottom:var(--pad-bottom); display:flex; gap:5px; }
+#touch { left:var(--pad-left); display:none; }
+#rehearsal { right:var(--pad-right); }
+#use { display:none; }
+#help { border:0; border-radius:12px; padding:16px; color:#fff0d1; background:#21201c; max-width:min(92vw,380px); }
+#help::backdrop { background:#080909be; }
+#help p { font-size:.9rem; margin:.7rem 0; }
+.help-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.help-head h1 { margin:0; font-size:1.1rem; }
+@media (pointer:coarse) {
+  #viewport { --dock:104px; }
+  #touch { display:grid; grid-template-columns:repeat(3,44px); }
+  #touch [data-key="w"] { grid-area:1/2; } #touch [data-key="a"] { grid-area:2/1; }
+  #touch [data-key="s"] { grid-area:2/2; } #touch [data-key="d"] { grid-area:2/3; }
+  #rehearsal { display:grid; grid-template-columns:repeat(2,44px); align-content:end; }
+  #use { display:inline-grid; grid-column:2; }
+}
+@media (pointer:fine) { #viewport:has(#flash:not([hidden])) { --dock:48px; } }
+@media (max-height:520px) {
+  #phase-overlay { top:var(--pad-top); }
+  #trap-caption,#note,#status { max-width:min(78%,46ch); }
+}
+
+.compass-link { pointer-events:auto; text-decoration:none; border-radius:8px; background:#171815db; color:#f5ead6; height:44px; }
+#hunt-ui { position:absolute; top:var(--pad-top); left:var(--pad-left); right:118px; z-index:3; pointer-events:none; }
+#hunt-ui header { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem; text-shadow:0 2px 4px #000; padding:.48em .65em; background:#151712e8; border-radius:7px; width:max-content; max-width:100%; }
+#hunt-state { font-size:.77rem; }
+#hunt-tools { display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.35rem; max-width:30rem; }
+#hunt-tools button { pointer-events:auto; font-size:.79rem; padding:0 .55rem; }
+#hunt-puzzle { position:absolute; right:var(--pad-right); top:calc(var(--pad-top) + 58px); z-index:4; width:min(310px,calc(100vw - 24px)); max-height:calc(100% - var(--dock) - 74px); padding:.65rem; overflow:auto; background:#19201aea; border-radius:8px; }
+#hunt-puzzle h2 { margin:0; font-size:1rem; } #hunt-puzzle p { margin:.35rem 0; font-size:.8rem; }
+#hunt-puzzle svg { width:100%; height:min(23vh,178px); }
+#hunt-puzzle button { font-size:.78rem; padding:0 .47rem; }
+#hunt-orientation { font-size:.73rem; }
+#viewport.hunt-view #rehearsal { display:flex; } #viewport.hunt-view #use { display:inline-grid; }
+#viewport.hunt-view #phase-overlay { display:none; }
+#viewport.hunt-view { --dock:50px; }
+@media (pointer:coarse) { #viewport.hunt-view {--dock:104px;} #viewport.hunt-view #rehearsal {display:grid;grid-template-columns:repeat(2,44px);} }
+#viewport.hunt-hidden canvas { filter:brightness(.66); }
+#viewport.hunt-touch { --dock:104px; }
+#viewport.hunt-touch #touch { display:grid; grid-template-columns:repeat(3,44px); }
+#viewport.hunt-touch #touch [data-key="w"] { grid-area:1/2; }
+#viewport.hunt-touch #touch [data-key="a"] { grid-area:2/1; }
+#viewport.hunt-touch #touch [data-key="s"] { grid-area:2/2; }
+#viewport.hunt-touch #touch [data-key="d"] { grid-area:2/3; }
+#viewport.hunt-touch #rehearsal { display:grid; grid-template-columns:repeat(2,44px); }
+
+/* Still allow browser zoom; dedicated vault actions use one deliberate release. */
+#use, #flash, #check-shadow, #knock { touch-action: manipulation; }

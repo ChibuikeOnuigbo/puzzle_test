@@ -1,0 +1,1529 @@
+# House 17 development log
+
+**Status:** active development. Continue testing and improving after each PR
+and measurement milestone. Pause only on Chibuike's explicit instruction.
+This log is a coverage and evidence record, not a release certificate.
+
+## Duration and reliability
+
+| Measure | Latest evidence |
+| --- | --- |
+| First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
+| Exact guided main-route benchmark | [Blanket Drop variant](docs/benchmarks/guided-blanket-drop-full-route.json): 554.632 s active / 555.114 s wall; the quiet Blanket Drop route 3.317 s in the chapter clock. Rain Bench, Chalk Yard, and Green Sill also included. Public REMEMBER; 21/21, three closing checks, both final receipts and no browser errors. Known-answer play, not a first-time duration. |
+| Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
+| Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
+| Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
+
+Playtime bounds: count active exploration, puzzle attempts and reading,
+not time paused or in setup; retain exact source tree, edition, route,
+stage splits, tested endings, manual interventions and error scan.
+Guided success is necessary regression evidence, not a substitute for
+first-time data. Do not add delays, repeated tasks, or forced replay to
+increase the number.
+
+## 2026-12-05: Open the Blanket Drop
+
+- Optional continuation off the Night Room, with three playable rooms and
+  two ways into the same delivery bay. The exposed route uses a cover screen
+  on a real rail. Its shadow and the visibility check share one geometry,
+  including both ends of the chalk path. The stone service turn hides the
+  player but needs felt to stop the iron grate ringing through the wall.
+- The waiting hand changes the story: a person still accepts bedding below
+  the official vacancy list. The handoff and proper return survive reload.
+  Neither route adds a required lock, repeated inputs, damage, a timer or a
+  post-key check. The Green Sill floor bolt stems now meet their guides.
+- Both mirrored editions, geometry checks across 1,000 seeds and pointer,
+  native touch and keyboard routes. Known-answer tests are not first-play data.
+- Next: play through to REMEMBER with this wing included, then match later
+  expansion to evidence and keep the main case playable without optional stops.
+
+## 2026-12-05: Put the night slate next to the office copy
+
+- Mara's optional evidence now appears in the final report beside the
+  office's VACANT copy. Assigned beds and occupied bedding are separate
+  claims; the second appears only if the Dry Store card was recovered.
+  No added gate, popup, or forced return to Act I.
+- Covered through real room interactions, receipt replay after reload,
+  low-quality touch, and a route that skips the entire wing.
+- Next: another original chapter with a physical clue chain and no
+  post-key checks. Keep testing time separately from the story tally.
+
+## 2026-12-05: Build the Green Sill's shifting passage
+
+- Optional early wing off the Rain Bench: two fixed bays and the Night Room.
+  Close the running tap while facing the wash recess, then read the real
+  opening by its depth, worn hinge cuts and drafted cloth. Seat its foot bolt
+  to stabilize the crossing and recover Mara's night slate.
+- The House Director rewires only the unobserved opening. The occupied room,
+  exit, and unfiled slate remain reachable in the graph. The route home is
+  never part of the shift. Wrong bolts cost nothing; matching doors elsewhere
+  keep their existing rules. Room labels are native to their door art.
+- Tests exercise both shifts across desktop pointer, mobile tap and keyboard,
+  plus reload, access denial and retreat, 1,000 model seeds and ordinary key
+  traversal. The known-answer route is not a measure of first-play length.
+- Next: use the three missing shelter names in a later narrative payoff
+  without turning the slate into a required gate, and keep collecting timing
+  evidence from separate routes.
+
+## 2026-12-05: Add the Chalk Yard crossing and Dry Store
+
+- Two optional early rooms off the Rain Bench. Early Full Survey now returns
+  to the enclosed Porch without re-locking the front door. The side door is unrestricted;
+  progress inside uses a physical board across two intact channel seats.
+- Safe failure keeps the player and board on the near bank. Repositioning,
+  returning through the arrival steps, and the far store return all remain
+  available. The Dry Store card gives the occupied shelter a story payoff.
+- Six layouts, 1,000 model editions, keyboard/touch/pointer, travel, projection,
+  both failure modes, and save reload coverage. No first-time duration claim.
+- Next: keep expanding the early investigation with a different kind of
+  evidence and movement, then do independent timing of optional routes.
+
+## 2026-12-05: Give the House independent room light cuts
+
+- Selected existing main lamps briefly dip or drop in eligible play.
+- Main bulb and its light beam disappear together. Moonlit panes, open
+  apertures and independent CRTs leave local light with spatial falloff.
+- Added a separate opt-out and respected system/game reduced motion;
+  no new gameplay gate and no persistent light writes.
+- Next: continue the early investigation expansion from the published
+  Rain Bench and the actual route evidence, not a duration estimate.
+
+## 2026-12-05: Give the Rain Bench evidence a payoff
+
+- The final office report shows the departing print beside the returned copy
+  after the player recovers Mara's sleeve. The shared heel tells what was
+  copied; the directions show why the records disagree.
+- This is corroboration in the existing report, not an extra filing step.
+  No appendix appears if the player skipped the optional Rain Bench.
+- Next: build another genuinely distinct early story route and measure it
+  separately from the scripted main-route clear.
+
+## 2026-12-05: Add the Rain Bench to the early investigation
+
+- New optional Full Survey room off the Porch after first house entry.
+- Lower a practical lamp and compare the split heel and direction of three wet
+  traces against the visible sole. Correct deduction exposes Mara's sleeve.
+- Two plausible errors get different feedback; six layouts, equivalent text,
+  no timers or code, save/resume and a clear path back to the Porch.
+- Next: tie an early record directly into the late correction, preserving
+  optional route choice and avoiding repeating the same clue format.
+
+## 2026-12-05: Put the Collector’s clapper on a watched shelf
+
+- The clapper now rests on a low, grounded shelf at the Bell Stair rather than
+  floating above the cabinet. The shadow visibly crosses it on a loud approach.
+- Taking cover clears the line without a wall-clock wait; a quiet duct route
+  keeps the reach open. Wrong reaches do not increase the chase, and existing
+  saves with the clapper already picked up retain it.
+- Next: expand the early investigation with an original scene and tangible
+  story clue, not another multi-part bell or timed wait.
+
+## 2026-12-05: Put the Wire Stair in the floor
+
+- Replaced the narrow Wire Stair door and detached sign with its own floor bay,
+  recessed treads, rails, and a plate mounted to the sill.
+- Applied the same floor-plane construction to the Transfer and Sluice stairs,
+  porch return grate, and Hallway cellar lid. Preserved all route gates.
+- Reprojected the Front, West, and Spare bedroom beds toward the camera while
+  keeping the existing furniture interactions and Spare room hiding area.
+- Next gameplay improvement: visible Collector retrieval and physical cover;
+  separately continue checking room objects against their floor/wall planes.
+
+## 2026-12-05: Rebuild the basement security bay
+
+- Replaced flat monitor boxes with depth-built CRTs, four channel previews,
+  power states, and a damaged fifth television. Rebuilt the environment in
+  JavaScript/SVG with eight small material/detail maps.
+- Updated the desk, tuner, boiler, breaker, steel door and keypad, Reels leaf,
+  hanging lamp, masonry, floors and lower stair openings. Kept all coordinates,
+  camera investigations and route requirements unchanged.
+- Exact prior basement and watcher guided checks completed REMEMBER in about
+  9m40s and 9m30s respectively; both are known-solution regression runs only.
+- Next: rework the Collector retrieval around an identifiable shelf and actual
+  cover, without adding a new dial or lengthening the route through waits.
+
+## 2026-12-05: Put clues on the room and the mechanism
+
+- Completed a [28-interaction source review](docs/VISIBLE_CLUE_AUDIT.md).
+  The Kitchen count-and-order approach is the benchmark. Keep direct
+  keyed doors, simple actions at the answer, diverse sound, visual,
+  narrative and retrieval clues, and rare dense machinery.
+- Brass Reader places its scars and arrow on the hardware immediately.
+  Actual sockets, stops, teeth and lever take input. Desktop, 320 px
+  portrait and short landscape, old keypads and first-use keys passed.
+- Transom Watch creeps for two seconds out of the lit gaze, then
+  accelerates without passing its old maximum. Clear observation
+  freezes movement and resets the pace. Real WebGL and fallback paths,
+  cover and reload passed.
+- Service Chime draws its card and wear in the room; the actual jamb
+  answers with sound and visible marks without a modal. A single tell
+  leaves two candidates. Both failures, zero Pardon, closing the leaf,
+  cover, keyboard, and phone in both orientations passed.
+- CAM 03 now starts with the real film strip on the monitor bench, not
+  an extra inspection command in the filed ledger. The optional case,
+  false positives, and saved review were tested by desktop and phone;
+  the pinned guide derived its report from the figure's image location.
+- Each exact browser record reaches public REMEMBER with 21 cases,
+  all three closing checks, both receipts and no browser errors.
+  154 Node and 20 Python tests passed in the final checkout;
+  the [partial campaign model](docs/benchmarks/visible-cue-cycle-scoped-campaign.json)
+  still omits later acts and does not measure first-time length.
+  Next: turn the Collector's return vent into a short retrieval from
+  real cover rather than a second numbered machine; audit the spare
+  direct paint-well interactions without removing the real cube clue.
+
+## 2026-12-05: Still Life Workshop
+
+- Added a physical rearrangement puzzle off the Impression Archive. One
+  observed unpinned return teaches the House's movement; two separately
+  gathered parts build the holdfast, and two independent, individually
+  ambiguous impressions identify the anchor. Three failed proofs catch
+  the ratchet; clearing it preserves the two tools, marks, and way out.
+- First entry, restaging, clash, reload, recovery, deduction, proof and
+  return passed on desktop and 320px native touch. The previous Archive
+  route and Standard Visit still work. The shared plaster is CC0;
+  no outside game's artwork or footage was added.
+- The [exact public REMEMBER guide](docs/benchmarks/guided-7ba69ba-still-life-workshop.json)
+  now includes the optional workshop and follows the physical
+  observations. It does not time an uncoached playthrough.
+- Next: extend the Collector's Round using an actual traversable return
+  vent. Preserve both current escape paths and all existing saves. Check
+  the Borrowed Wall's live recovery before making any new required gate.
+
+## 2026-12-05: Act II recovery
+
+- Fixed a mobile-only double action after wiping the Painted Witness lens.
+  Even if rendering redirects the browser's compatibility click, one
+  physical gesture now performs just one action.
+- Desktop and native 320px touch verify replay, jam, reload, preserved
+  tools and the real West Bedroom exit. The bounded [Act II model](docs/ACT_TWO_REACHABILITY.md)
+  retained completion from 14,673 states, 2,144 of them clouded.
+- The [exact guided receipt](docs/benchmarks/guided-9d49856-act-two-recovery.json)
+  reaches the public REMEMBER ending, 21 cases, all three closing checks,
+  both receipts and no browser errors. The structural model does not
+  time Act II. Three qualifying long-duration runs remain unachieved.
+- Fixed an overbroad QA assertion that mistook later Dining Room art for
+  raster images in the Borrowed Wall finder. The finder-only assertion
+  and six real routes pass across keyboard and native touch. The live
+  Collector browser suite also passes both exits, hiding, catching,
+  reload, and the Standard and legacy controls.
+
+## 2026-12-05: QA baseline
+
+- Inventory every tracked file with `npm run qa:audit`. It parses JS
+  and Python and JSON/JSONL, parses checked-in HTML and SVG without
+  executing uploads, checks direct HTML/CSS and walkthrough playlist references, and probes raster
+  and video assets. It does not crawl for every runtime-created URL,
+  audit each branch of every script, fetch external links, or replace
+  full browser/performance tests. Walkthrough clips and art references
+  make up most checkout bytes. A cold Chromium entry reached the fresh
+  porch with 107 resource requests, 2,100,147 transferred bytes, zero video
+  requests, and zero failing responses in a plain local HTTP run. This is
+  not a production/phone performance benchmark. The empty local shell
+  bootstrap marker was removed and ignored; it was not used by gameplay.
+- Preserved a known-solution browser receipt pinned by its exact tree.
+  `npm run qa:playtime -- RECEIPTS...` checks benchmark structure, outcome,
+  browser errors, receipts, duplicate files and the 210-minute guided
+  streak on the same tree. It cannot issue a full-game/human certificate.
+- Reproduced two stale QA harness issues on the previous content: Annex
+  assumed only 20 registered rooms; Office Report expected a popup for
+  physical Watch Gallery scene captures. Verify graph registration,
+  reachability and the intended reciprocal Annex edges instead of a
+  total-room literal. Classify explicit room shots as room shots while
+  checking all modal bounds. The standalone Vault test now serves the
+  real entry tree and detects failed asset loads. Isolated Witness Desk fixtures now model
+  the completed Cork Walk prerequisite, or deliberately use a pre-feature save.
+- Checked the independent Annex and Office Report browser suites,
+  the real standalone Vault and 18 other Node checks, 10 Python tests,
+  the scoped 1,000-seed model, and the 400-entry blueprint schema. Those
+  400 text entries are not 400 live levels.
+- Shipped game checkpoint: Cork Walk's 2-room Hound pursuit, recovered
+  quiet-route ledger and original soot/patched appearances; 12 active
+  threat roles in the [roster](docs/CREATURE_ROSTER.md).
+- Private study stays open. Latest reviewed batch: 35 art files and
+  175 video frame views. No third-party reference or account data is
+  shipped. Separate findings from game assets and verify licenses.
+
+## Dependency vetting
+
+- The lockfile audit flagged three high findings in development tools:
+  `sharp`, `ws`, and `jsdom` through `ws`. They are not production
+  dependencies of the static browser game. Upgraded Sharp 0.33.5 → 0.35.6
+  and refreshed the locked socket client 8.21.3 → 8.23.1, keeping jsdom
+  at 24.1.3. The fresh installed tree's advisory scan reports zero known
+  npm findings. That's a scoped registry result, not a security guarantee.
+- [Sharp advisory](https://github.com/advisories/GHSA-wq5f-xc86-pv6w) ·
+  [ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+  The audit tools now require Node 20.9+ because of the updated image
+  library; browser gameplay still uses no Node server. Use a current
+  Node LTS, Python 3, FFprobe, and the installed Chromium path for QA.
+
+## Exact verified follow-up receipts
+
+- QA baseline `b8d0faf`: [338.042 s active / 338.265 s elapsed](docs/benchmarks/guided-b8d0faf.json).
+- Development dependency follow-up `4687c60`: [338.709 s active / 338.852 s elapsed](docs/benchmarks/guided-4687c60.json).
+- Both hit REMEMBER, filed 21/21 survey cases and both receipts, and captured
+  no browser errors. Both were known-answer regressions; these times estimate
+  neither discovery nor a whole-game route. Qualifying duration passes: 0/3.
+
+## Stone Hoist: one new playable investigation loop
+
+- Fresh Full Survey leads from Watch Gallery to the construction stair at
+  Transfer Landing; older Full Survey saves may enter without a new gate,
+  and Standard Visit is unchanged. No matching key has an added riddle.
+- Find the brass fork and plumb bob, work out the floor height and overhead
+  clearance from opposite faces, join the pieces, fit a face and shift
+  the stone porter. This changes actual paths: crosses left, closes the
+  right approach, leaves the crawl duct home. Keep the ledger as evidence
+  of how Mara moved without a second clerk appearing on the roller.
+- Wrong floor and wrong headroom have distinct visible contacts and
+  recover without lost inventory or artificial delays. A 1,000-edition
+  model checks both failures, sole valid fit, side change, and safe return.
+  The browser checks desktop keyboard, 320/360px touch, failed fits,
+  passage enforcement, ledger, and saves, including a jammed reload.
+- The porter is an original generated sprite, resized to a 193×292
+  transparent WebP. Stone and brass room geometry are code-authored;
+  no game art or videos from the private reference folder are shipped.
+
+## Follow-up: timing and isolated branch checks
+
+- New guided receipts record a run ID and UTC bounds. The strict gate
+  requires the current release tree and rejects duplicates, overlapping
+  or out-of-order records and incomplete runs. Archived receipts remain
+  valid smoke evidence. The new fields do not certify first-time play.
+- Reproduced a Street Index test failure on the earlier published tree:
+  it reached the basement but waited for Witness Desk while its fixture
+  left unrelated Full Survey report gates unresolved. Isolated those
+  already-tested gates. The corrected browser test passes eight distinct
+  solutions, stale-save recovery, native touch, and the Witness Desk
+  handoff. No gameplay gate was removed.
+- The puzzle UI harness now honors the shared QA URL setting instead of
+  silently connecting to port 3000. The prior hard-coded behavior was a
+  test setup failure, not a production crash.
+
+## Next loop
+
+1. Fetch and inspect the published diff before starting another feature.
+   Rerun the audit from a clean tree. Prioritize broken gates and check
+   browser-load failures, save migration and 320/360px touch rather than
+   asserting everything is covered by one script.
+2. Test whether someone can read the clearance silhouette without
+   opening Help. Next substantial route: connect the porter's evidence
+   to a new downstream trace rather than another code terminal; make
+   the apparatus teach the rule in the room before adding pressure.
+3. Run focused, real-entry browser tests plus a full guided regression
+   on the exact tree. Separately add coverage receipts for each other
+   ending and optional branch. Save the next measured result here in the
+   follow-up and in the PR without relabeling an older receipt.
+4. After every PR update, review again from the published tree, fix
+   confirmed regressions, then take the next related task without
+   waiting for design approval. Repeat independently of duration status.
+
+See [benchmark method](docs/GUIDED_PLAYTIME.md) and
+[verification layers](docs/OVERHAUL_QA.md).
+
+## Breath Register on the feature branch
+
+- A fitting bay, folded ward, twin-return chamber and quiet ward extend the
+  porter’s trail. Rebuild the reed and mouthpiece; compare a retained mark
+  with a real feeder and tether. The copy leaves the same mark at one port,
+  but it shakes two surfaces at once. Sound is optional and the ceramic
+  traces stay until the device moves again.
+- Each wrong seal brings a silhouette closer. It has a bounded three-strike
+  stop; backtrack through the unchanged path to bleed it, with no lost parts.
+  The correct port opens the otherwise inaccessible Quiet Ward and a second
+  witness impression. Ordinary key doors are unchanged. Modeled 1,000 seeds.
+- Fresh Full Survey only adds the gate after the porter has filed his
+  ledger. Legacy surveys may enter with no new prerequisite. This content
+  includes an original compact ceramic grain tile, shaded iron and brass,
+  and a legible tether path. The report check now selects the outer room
+  SVG, not the nested ceramic card. The exact guide reached REMEMBER
+  after both new story gates. Native touch, keyboard, legacy, report and
+  stable return were verified on this scope.
+
+## The Blind Landing
+
+- A quiet stair from the second witness’s ward leads to two playable recesses.
+  The player brings the shutter and bracket evidence to the stand, aligns
+  the tooth, then looks down before the house deletes the empty recess.
+  One passage loses both its jamb shadow and draft; the other remains
+  accessible and holds Nell’s coat tab. The fixed stair always remains.
+- Guards prevent removing a still-observed recess, occupied room or
+  unresolved critical object; all are tested over 1,000 seeds. No new
+  prerequisite on Standard or legacy saves. The wall material is credited
+  as CC0, with original authored cues and geometry.
+
+## Follow-up: room geometry audit
+
+- The older room audit treated all registered rooms as the 19 visible
+  Standard Visit locations. Reproduced the failure on the published Breath
+  Register tree (57 registered) and on the Blind Landing tree (60). The
+  audit now checks the actual 19-room Standard plan separately, validates
+  IDs/destinations, and inspects all 60 registered rooms and 23 tagged
+  door proportions. It uses the configured test URL for both desktop
+  and mobile. The full geometry, prop, and control run passed at a
+  non-default port. No game runtime changed.
+
+## The Lintel Survey
+
+- Added five connected, playable rooms from the Blind Landing, with a live
+  Attendant and a two-component optical gauge. The baffle and pause are safe,
+  a disconnected pipe cannot transmit, and the moving grille shows when
+  the actual bypass is occupied. Facing away or lowering the lamp separately
+  defeats the freeze. The marked plate establishes Nell's original view.
+- Fixed two issues found during development: lowering the lamp accidentally
+  turned the camera away, and the alcove's silent cue stopped updating when
+  the creature was not rendered. Now tested on the normal route. A physical
+  shake clears the three-strike jam after reload with parts and clues intact.
+- Original rendered Attendant and credited reused plaster. No changes to
+  ordinary keys, older mandatory paths, or the optional Ash Annex WebGL. This
+  route is 2.5D and does not require WebGL. See [Lintel Survey](docs/LINTEL_SURVEY.md).
+- Next: recheck exact remote geometry, browser source, recovery and receipt.
+  Then add original story progression beyond the far face; choose a route
+  that rewards predicting house state, not another two-stop device. Expand
+  actual failure-route coverage separately from the REMEMBER guide.
+
+## Lintel render follow-up
+
+- An observed Attendant and an unchanged grille performed 320 redundant
+  DOM attribute writes during a 1.2-second quiet observation on one
+  desktop Chromium check. Cache the view nodes and avoid writing unchanged
+  values; the same observer now records zero writes. This does not claim
+  an FPS increase. Movement, silhouette, muted diversion and inspection
+  are still verified when state actually changes. Suspend the renderer
+  on leaving, not just when replacing the room.
+- Archive the exact prior gameplay tree's guide receipt above. No puzzle
+  rules, graph edges, save fields, or player clues changed. Delay an AI
+  diversion by pausing to prove that re-rendering and closed panels do
+  not silently advance it. Deny WebGL explicitly in the 320/360px tests.
+
+## The Last Procession
+
+- Six connected usable rooms below Nell’s plate, conditional track and
+  protected brake. Compare both perspectives and pressure marks, splice
+  the weight, physically align the witness line and cross the loaded rail.
+  A wrong orientation or wrong length trips the reachable brake.
+- An actual room is removed only while unoccupied and with no critical
+  drop on it; blocked paths remain blocked after Continue. The brake restores
+  the empty rail; collecting the casting does not disappear on reset.
+- Shared 3D geometry for the stationary WebGL overview and the no-WebGL SVG.
+  A concurrent test initially hit a room-fade timeout while initializing a
+  software GPU. Keep the immediately usable SVG first, and enhance after
+  input is available; context loss retains live progress. Notes and report keep the proof.
+  Not a game-wide engine replacement or measured first-time length.
+- Next: fresh published checkout, then native browser tests for the backtrack
+  and restored gallery; continue adding original routes rather than padding.
+
+## Exact release evidence and roster cleanup
+
+- [Lintel render follow-up](docs/benchmarks/guided-7e84ff7.json): 6:20.191 active / 6:20.572 wall. [Last Procession](docs/benchmarks/guided-067c815.json): 6:41.810 active / 6:42.031 wall. Different editions and machine load; do not interpret the difference as added playtime. These are unchanged receipts from the two pinned gameplay trees, not a fresh run of this documentation-only tree.
+- Release qualification stays at 0/3; no reliable first-play measurement. The Attendant is one original Skeletal-inspired searcher, not two exact forms. The roster now records that without changing the count.
+- A fresh checkout revealed a race in the reference test (not a room soft-lock):
+  it could ask the deferred GPU to lose context before the canvas existed.
+  Wait for that render mode before testing context loss, also without any
+  screenshot delay. The still-usable SVG remains visible during startup.
+
+## Second Bell Exchange
+
+- Added five connected rooms from the memorial casting. Physical corner
+  impressions and two routing marks lead to a reusable chained wax spool.
+  A three-strike brace, two void tells and the fixed stair leave a safe
+  return. The official filing can now be checked against a storage slip.
+- The case carrier really follows an open acoustic path, stops while
+  rummaging, remains in an archive when it is removed and comes back
+  with exact position, target and actor clock intact. The bench gives
+  either immediate manual restoration or 17 active seconds under cover.
+- Optional true first-person scene and accessible room view share
+  collision, flashlight and actor state. Context loss safely leaves
+  the player in the room view and never files evidence for them.
+- Corrected the development-only shader precision mismatch so the GPU
+  path actually starts. Held-arrow navigation, physical portal blocking,
+  context fallback, desktop/320/360 touch, jammed reload, paused clocks
+  and safely retained proof are tracked separately from duration.
+- Next: review the exact remote checkout, then build an original late
+  evidence chain with larger navigable space and real first-play timing
+  available as a separate proof, not an extrapolation from the guide.
+
+## Receiving first-play timing evidence
+
+- The normal timing download is preserved. An opt-in local, isolated
+  Full Survey can create a privacy-minimal receipt with a random run ID,
+  self-attestation and start/finish runtime-file fingerprints. It does not
+  transmit input, history, names or timing. The regular save is untouched.
+- Aggregate only comparable receipts. A median calculation requires five
+  same-build completed public REMEMBER receipts before considering 210
+  active minutes, and independent evidence that the players are distinct
+  and uncoached. The separate three-consecutive-runs automated gate stays
+  unchanged. See [first-play recording instructions](docs/FIRST_PLAY.md).
+- Browser QA verifies the normal save remains independent through opt-in
+  start, pause, reload, end and download. Synthetic receipt validation
+  is not evidence of human time. No real samples have been collected.
+
+## The Mile of Rain
+
+- Added seven connected outdoor and sheltered rooms behind the original
+  storage slip. A shaped tread mark and two-way spray become evidence
+  only after assembling the float and scoop. A correct pour physically
+  raises the route into the basin. Wrong direction or height floods
+  the approach and exposes the silhouette; shelter and drain remain
+  immediately reachable without losing gear.
+- The intake opens a dry secondary route after actual crossing. An
+  optional old canopy mark does not gate either route. Original
+  atmosphere, accessible shapes and credited CC0 cobblestone support
+  the fixture. This chapter does not change ordinary matching keys,
+  Standard Visit, or the separate true-3D view in the Bell tower.
+- Next: fresh published checks, preserve the exact source receipt and
+  continue growing independent playable story paths rather than padding
+  the timing or counting unplayed plans.
+
+- Prior exact published trees: [Second Bell Exchange](docs/benchmarks/guided-5624130.json) 395.138s active / 395.320s wall (Bell bucket 8.606 seconds), and [local timing mode](docs/benchmarks/guided-07107f2.json) 398.163s active / 398.316s wall. These are preserved source receipts, not measurements of this new candidate. Do not interpret timing differences as added human play.
+## Exact Rain timing and separate QA scope
+
+- The receipt above is the unmodified exact gameplay tree's automated
+  run, not a new run for this documentation-only change. Different
+  editions and host pacing mean no direct inference about added human
+  time. The 210-minute consecutive automated gate is **0/3**; no
+  completed self-attested human samples have been obtained.
+- Separate checks covered the ordinary one-use matching keys, standard
+  timing download, reflected sealed-window custody, optional Lantern
+  Cut and Street Index, Ash Annex no-WebGL/lifecycle, intro button/slider
+  alignment, optional landscape tip, and 58 physically mounted door
+  decals across 83 registered rooms. These checks are not full timings
+  for those optional branches. Reduced motion preserved the clues and
+  the actual normal room routes.
+- The independent Python model passed 1,000 cautious and 1,000 speedrunner seeds with no failure and 298 recoverable modeled states for its current Act I scope. It covers four required puzzle models, not the actual browser runtime, and still has no Act II–VI model. It is not a release-readiness check.
+- Next build: Transom Watch. Make moving cover truly occlude a shadow and the searcher's sight, support a six-room alternate approach, and keep the illustrated route equivalent to the true first-person controls. Audit the width and mobile framing of the new scene, not just input taps.
+
+## Transom Watch: nonlinear witness passage
+
+- Six new playable rooms beyond the rain record. Two evidence routes
+  converge on a working lantern, a real rail-mounted occluding screen
+  and a false witness plate. The raised catch exposes the original
+  imprint; Nell’s letter is optional. The protected bypass remains open
+  when the middle screen physically blocks the short path.
+- Fixed mismatches found while wiring the chapter: a shared rail now
+  supplies beam and player/actor collision; two raised optical apertures
+  allow the side rays through a wall without allowing passage; cover no
+  longer remains active after the player moves rooms. In first person
+  the portrait camera uses its own aspect ratio and touch movement has
+  dedicated 44px controls; the non-WebGL route never depends on this.
+- Added a third-state seam/occupied-sweep check, route recovery with the
+  same tools, and a distinct Draped watcher with depth and directional
+  art. See [Transom Watch](docs/TRANSOM_WATCH.md).
+- The exact Transom tree was timed separately and is the current
+  known-answer result above. Human first-play evidence remains at zero,
+  and the 210-minute gate remains 0/3.
+- Next: vet the actual published tree, then create a new story beat with
+  a different deduction than the optical rail. Continue private gameplay
+  reference sampling without shipping source material. Preserve ordinary
+  first-use keys, touch/readability, pre-feature saves, and the reference
+  and playable-duration workstreams separately.
+
+### Transom exact-tree verification
+
+- [Raw test receipt](docs/benchmarks/guided-2dbe4d4.json):
+  `0dbea75d-92d7-479a-b677-e74ad4000167`, edition `3144`.
+  The tested tree is `5d4480f25f888ae604209f1e4f897977b506d6ae`,
+  exactly matching published `2dbe4d4`. The local harness commit and
+  GitHub commit have different metadata, not different source. The
+  chapter bucket was 6.800 active seconds with known answers. The prior
+  Rain run (edition `5344`) is a historical comparator; these runs do
+  not isolate the gameplay effect of a chapter or predict human time.
+- Freshly pulled the exact published checkout and repeated eight
+  focused mechanics tests, desktop and 320/360px phone routes,
+  context-loss, native screen drag and close, both save modes, direct
+  first-use matching keys, and the 436-file syntax/asset audit.
+  Same-tree pre-push checks also passed 54 Node and 10 Python tests,
+  both DOM suites, Office Report, 1,176 authored clues, 89 registered
+  rooms (19 Standard), 30 door proportions, 58 mounted props, and
+  320px enlarged-text settings.
+- The receipt passes the scope/provenance checker, but strict duration
+  qualification is **0 of 3** for the 210-minute criterion. It excludes
+  Ash Annex, Street Index, Beyond the Last Lamp, the sealed-custody
+  alternate, setup and capture. No first-time observation or global
+  zero-critical-bug claim.
+- Next: fit a portable room tether in a fixed court, change which bay
+  is absent without cutting the protected return, and preserve the
+  moving occupant’s exact state until restoration.
+
+## Tether Court: portable room restoration
+
+- Nine authored rooms: two permanent approaches, a fixed fitting room,
+  a safe crossing and stair, three returnable bays, and the restored
+  ledger. The upper and lower fixtures show opposite physical tracks.
+  A two-piece tether shifts actual graph connectivity; the player
+  crosses to collect the original proof. Optional strip in the first
+  returned bay deepens the story without changing either ending.
+- Fixed two issues found before release: four-digit saved strings
+  originally took the default clue variant, and the lower watcher could
+  leave before the player had a meaningful retreat window. Saved
+  editions now normalize across types; the warned patrol holds the
+  lower rail until the player hides or retreats. Current bay, dropped
+  critical items, fixed access, and absent search snapshots are checked.
+- Manual restoration never requires idling. Optional safe recovery
+  needs seventeen active seconds in cover. The actual lower patrol can
+  push the player back with the complete tool and clues retained.
+  Upper and lower figure positions follow the same stored patrol pose.
+- [Tether documentation](docs/TETHER_COURT.md) describes the split
+  route, guarded shifts, two threshold tells and separately modeled
+  six-slot condition. Original fixtures and sprites; one small licensed
+  [checker-steel texture](docs/ASSET_SOURCES.md#tether-court-checker-steel).
+- The latest exact known-answer receipt is archived below. No human
+  first-play measurement or duration qualification has been claimed.
+- Next: fresh branch re-verification. Then introduce a substantial
+  story beat following the returned ledger. Prefer an evidence-rich
+  investigation with a different interaction, not another room swap.
+
+### Tether exact-tree and independent remote checks
+
+- [Raw receipt](docs/benchmarks/guided-e94e793.json):
+  `2cb0d0be-4d72-40c8-8a18-ea565d8aeb0a`, edition `3243`,
+  exact tree `f174ab09f42531c1c6041bbea8cad51c023e17ee`. The public
+  REMEMBER route had 21/21 cases, both closing receipts, and no
+  browser errors. The Tether chapter bucket is 9.906 active seconds
+  with the solution known. The receipt keeps its original local commit
+  metadata; its source tree matches the public gameplay commit.
+- 60 Node tests, 10 Python tests, 1,176 authored clue entries,
+  445 tracked file checks, both DOM suites, Office Report, 98 rooms
+  including 19 Standard, 30 door proportions, and 58 mounted props passed.
+  Fresh exact-public-tree tests repeated the 1,000-layout suite,
+  desktop and 320/360px physical controls, stalled mechanism reload,
+  actual watcher capture/restore and lower retreat, Standard/legacy,
+  ordinary first-use keys and the repository audit.
+- The strict duration result is still **0 of 3** at 210 minutes. No
+  first-time player has been timed. Optional Ash Annex, Street Index,
+  Beyond the Last Lamp, sealed alternate, setup and capture are excluded.
+- Next: the Long Ward starts from the returned ledger and connects
+  original furniture physics to a shelter and a new patient account.
+  The zero-Pardon, geometry and save prototypes are not campaign content
+  until actual rooms, artwork and browser routes are tested.
+
+## The Long Ward: physically usable cover
+
+- Seven playable spaces after the returned ledger; the bed cradle closes
+  a missing allocation in the original story. Two independently examined
+  signs, assembled felt/hinge, placement and a real low route to the proof.
+  The PardonMeter is local to this chapter; a 0% meter cannot close the
+  return. Negative paths recover under cover without enforced waiting.
+- Found and fixed the script-load order for the shared Pardon Meter,
+  the mock standing check that was firing before the player reached the
+  actual bed, and a frame-local seam that had been drawn off the mattress.
+  The same physics now drives the bed legs, sled sweep and under-bed
+  controls. First-person in the issued chapter is optional, and supported
+  at desktop and portrait without changing the illustrated puzzle.
+- See [The Long Ward](docs/LONG_WARD.md). The timed source and fresh-pulled checks are archived below. No
+  first-time duration or global zero critical bug claim.
+- Next: check actual 0% live play, context loss and old save route; then
+  vet the published branch before adding another different puzzle family.
+
+### Long Ward exact-tree receipt and remote vetting
+
+- [Raw exact-source receipt](docs/benchmarks/guided-e8b3882.json),
+  run `cdd1eb65-60d1-4640-b704-798cd354f2a9`, edition `3144`,
+  source tree `8464ee8927cee4320b96aceae971064b80654e5a`.
+  Public REMEMBER, all 21 survey cases, both closing receipts and
+  zero captured browser errors. Known-answer Ward bucket 9.235s.
+  The public and local commits have different metadata but the same tree.
+- The fresh exact public checkout repeated the Long Ward desktop and
+  320/360px walkthroughs, matching ordinary keys, and all 456 source/asset
+  file checks. Before publishing, 65 Node and 10 Python checks, 1,176 authored
+  clue entries, both DOM suites, Office Report, 105 registered rooms
+  (19 in Standard), 30 proportions, and 58 attached props passed. Separate
+  live checks confirmed 360px touch first-person crouch, can't stand
+  under the bed, graphics-context fallback, and pause freezes the visible figure.
+- No qualification for the 210-minute target: 0/3 and zero uncoached samples.
+  Ash Annex, Street Index, Beyond the Last Lamp, sealed alternate, setup
+  and capture remain excluded. Timed scripted transitions do not predict
+  discovery time; no universal absence of bug claims.
+- Next: Witness Quarters with two independent deductions whose physical
+  placements and flipped faces reconcile a witness account. The local
+  1,000-layout constraint check is planning evidence, not playable content.
+
+## Witness Quarters: two independent accounts
+
+- Seven spaces after the original patient record. The cloth and pantry
+  each establish a different relative relation. Fit two pieces, change
+  the viewing angle in the recess, then physically place and turn the
+  three table plates. Every clue is necessary in the scoped 1,000
+  model editions. The aligned passage grants an actual testimony.
+- Fixed a native SVG drag/click cancellation issue: touch events near
+  the plates now resolve exactly one tap or drag; the rest of the stage
+  still scrolls and pans. Keyboard still swaps two selected plates.
+  The testimony passage sits at floor level with a clear approach,
+  not above a second door or floating behind the table.
+  Malformed/partial witness data can't skip its clue requirements.
+- Recover any wrong-catch jam from two accessible rooms, with both
+  physical materials and the table state retained after reload.
+  Standard and previous Full Survey saves remain compatible. See
+  [Witness Quarters](docs/WITNESS_QUARTERS.md).
+- An original generated linen surface carries code-authored marks;
+  none of the private reference games is shipped. The Witness exact source
+  receipt is recorded below.
+- Next: exact guide, independent public-tree vet, then grow a genuinely
+  distinct next story sequence. Do not count the number of authored
+  clues or existing reference clips toward first-time gameplay.
+
+## Reuse first-person rendering state
+
+- Removed repeated shader-location queries and steady-frame buffer
+  reallocation in the shared Bell, Transom and Long Ward perspective
+  renderer. Directional sprites reuse compatible texture storage;
+  contact-shadow colors and sprite UVs stay resident.
+- Browser instrumentation observed 12 uniform queries, 6 attribute
+  queries, 4 buffer reallocations and one viewport/error query each
+  per frame on the earlier Transom render. The optimized steady sample
+  used zero of those calls and two in-place position-buffer updates
+  per frame. A 1,024×576 captured scene was pixel-identical. This
+  does not imply a particular frame rate or universal speed gain.
+- Kept real depth, texture filtering, aspect changes and context loss
+  semantics. [Renderer measurement reproduction](docs/SHARED_WEBGL_BUDGET.md).
+  Baseline and exact runtime measurements remain separate. No first-time
+  duration or new live content claimed from this visual pass.
+- Next: continue with the actual Echo Joint investigation and its
+  original, physically attached moving assembly. Audit public head and
+  preserve older route checks and independent duration evidence.
+
+### Witness Quarters and renderer receipts
+
+- **Witness Quarters:** [raw run](docs/benchmarks/guided-1461cea.json),
+  `7293708b-12ae-4cbb-b335-d5df06f00940`, edition `5234`, exact tree
+  `0b967c56c6416f2ade01d292d5a4b5655036356f`: 471.344s active /
+  471.540s elapsed, Witness chapter 9.344s with the solution known.
+  Fresh-pulled release repeated native mouse/touch drag, keyboard
+  plate choice, missing evidence, three strikes, jam/reload, legal
+  recovery, exact orientation, Standard/legacy and first-use keys.
+  465 files audited on the release.
+- **Shared renderer:** [raw run](docs/benchmarks/guided-ecfdaae.json),
+  `6e2d8dca-3815-4035-b278-e617e4949a50`, edition `5133`, exact
+  tree `de4ad526ae2e6b52e597cd6bf6a649a9d06d1012`. Pixel-identical
+  comparison at 1,024×576 in the scoped Transom fixture. Fresh
+  remote check independently repeated the zero steady-frame lookup
+  budget, native 384×480 portrait resize and context-loss safe
+  return, old Bell WebGL fallback, first-use keys and 467-file audit.
+  No new play area or measured FPS claim from renderer housekeeping.
+- Both known-answer routes completed REMEMBER with 21/21 cases,
+  both original closing receipts, and no captured browser errors.
+  Tests remain scoped; no global zero-critical-bug claim. Prior
+  suites reported 69 Node and 10 Python, 112 registered rooms (19
+  Standard), 30 door proportions, 58 leaf-mounted props, and
+  1,176 authored clue entries. There are still **0/3** duration
+  passes at 210 minutes and **zero** uncoached human samples.
+- Next: the Echo Joint's actual floor alignment. Keep chapter
+  duration separate from the known-answer campaign guide and
+  never count the private reference footage.
+
+## The Echo Joint: a continuous bearing
+
+- Nine linked spaces after the separated witness accounts. An original
+  rubbing and a separate rim show the departure-side reversal and the
+  height response. Two components fit a joint that actually changes
+  bearing and turns as the player sets it. Correct load lets the player
+  travel across the floor in the optional 3D view or with room controls.
+- Scoped tests match 1,000 valid endpoints and legal crossings, prevent
+  an occupied sweep, check continuous movement and integer alignment,
+  and preserve the fixed return during wrong seating. Actual tests
+  include a closed passage, saving while jammed, reachable relief,
+  native portrait slope walk, graphical context loss on the far side,
+  older saves, and the optional lookout.
+- The mounted trim and grip move with the illustrated joint. The
+  illustrated endpoint was moved to the same physical dock as the
+  path proof after a screenshot revealed a misleading visual gap. Motion can
+  be suppressed; it is not a puzzle-time requirement. The chapter does
+  not add an ordinary key condition or a claimed new hostile role.
+  [Chapter notes](docs/ECHO_JOINT.md) and [CC0 joinery credit](docs/ASSET_SOURCES.md#echo-joint-worn-joinery).
+- Keep the last archived guide separate until a new exact-source receipt
+  and remote checks are available. Next: complete actual browser path,
+  compare scoped regressions, then audit the live route and move on.
+
+## Act I: the Service Chime
+
+- Existing sight card now proves a timed threshold, with independently
+  observable shadow and cord behavior on each false door. Fresh Full
+  Survey gets 90 active seconds, 85 at zero local Pardon. Pausing or
+  reading the card does not discard elapsed time.
+- Correct selection now leads to two distinct retreat actions: shut the
+  latch and get behind the linen press. Reload preserves a seated latch
+  and remaining time. Timeout or a false copy leaves the assembled card
+  and reachable tether intact. Standard and pre-feature saves retain
+  their original behavior. Ordinary matching keys remain first-use.
+- [Rules and QA commands](docs/SERVICE_CHIME.md). The live rule runner
+  is a separate 1,000-seed layer beside the Python campaign model. It does
+  not turn four modeled Act I puzzles into six verified acts.
+- Next: run the exact browser route after the change, compare old saves,
+  then audit retreat cues, pressure, and input on narrow screens. Next
+  content candidate: hear and triangulate a live hall patrol without
+  requiring audio or repeating the service-door puzzle.
+
+## Basement Recorder: readable portrait comparison
+
+- Portrait phones now compare full-width frames at the same spot instead
+  of squeezing two small panels beside each other. One switch shows the
+  other frame without losing pan, zoom, or the chosen report category.
+  Rotate to landscape and both linked frames appear. Reading the
+  reference remains a real step; only showing the current frame does
+  not allow a report.
+- Drag either zoomed picture by mouse or touch; keyboard panning and
+  the reset button still work. A short tap is still a tap. It does not
+  both recenter and drag. Page scroll is unchanged outside a zoomed image.
+- Next: confirm all recorder reports at desktop and portrait sizes and
+  validate the guided route; then return to a distinct live investigation.
+
+## The Aperture Ward
+
+- Seven rooms beyond the Echo Joint. Recover two pieces and two separate
+  picture clues, work backward through a reflection and a turn, set three
+  shaped pins in the real grille, then file the exposed shutter record.
+- Focused rules exercised 1,000 editions. Incorrect placements and three
+  strikes do not consume unique parts; the cold well remains reachable.
+  Native phone-sized browser tests also cover saving hot, cooling and
+  completing. Room illustration uses original textured surfaces and
+  geometry rather than footage or copied puzzle imagery.
+- [Mechanism and boundaries](docs/APERTURE_WARD.md). Next: independently
+  reverify the narrower input and integrate the exact guided time before
+  publication. No first-play duration estimate from its authored steps.
+
+## Flashlight dust in real 3D
+
+- Added one small depth-tested flashlight pass to Transom Watch and the
+  Long Ward. Dots stay in the current room, disappear when the flashlight
+  is off, and do not show through opaque props or block movement.
+- Browser checks sampled the actual backbuffer and verified low graphics
+  and reduced motion have no particle draws. No device FPS or battery
+  estimate. [Renderer notes](docs/SHARED_WEBGL_BUDGET.md).
+- Next: verify exact guided behavior, and keep timing qualification
+  separate from game-mode and particle tests.
+
+## Act I model parity: separate opening a door from earning its key
+
+- The old model required survey files at the front, Study, and basement
+  doors even while carrying the correct key. The live browser does not.
+  The model now consumes a matching key on first use, subsequently allows
+  the unlocked doorway in either direction, and has no puzzle flag on
+  these door edges.
+- Fresh Full Survey no longer uses the legacy kitchen keypad to earn
+  the Study key. The model includes the Cold Pantry, the Washhouse,
+  both distinct sources and clue faces, and the actual press. Once it
+  opens the kitchen box, the stair home stays open; the kitchen cannot
+  send the player back into the completed pantry route. The reserve
+  inventory file does not gate the first physical entry to the basement.
+- Ran 1,000 cautious and 1,000 speedrunner seeds with no failure on
+  this exact slice; all 1,096 finite modeled states reached a win.
+  Three progression puzzles and one optional modeled file. The
+  separate Service Chime live-rule suite passed 1,000 seeds. No browser
+  full-Act proof comes from either model. Acts II–VI are absent from
+  this model, not thereby absent from all playable game content.
+- Next: add another model only after mapping an actual played route,
+  including failure recovery. Keep authored seconds out of first-play estimates.
+
+## December 5 exact route receipts
+
+- **Echo Joint:** [raw receipt](docs/benchmarks/guided-ca08bb9.json) from `ca08bb9` (`a667084ffa5e` tree), `f961e261-aac5-4e69-bc46-ff8bcb5683b8`, known-answer edition `4154`: 7:53.836 active, 7:53.986 wall.
+- **Service Chime:** [raw receipt](docs/benchmarks/guided-f0084ae.json) from `f0084ae` (`97785125ad1c` tree), `cf2e2a8f-22e3-4056-be0a-9aae2da11435`, known-answer edition `5143`: 7:51.430 active, 7:51.656 wall.
+- **Recorder comparison:** [raw receipt](docs/benchmarks/guided-a26aa14.json) from `a26aa14` (`ade05026bdc5` tree), `49bc945a-502e-4b48-a59c-89c055e3f0fd`, known-answer edition `2234`: 7:42.851 active, 7:43.039 wall.
+- **Aperture Ward:** [raw receipt](docs/benchmarks/guided-eca615c.json) from `eca615c` (`98fe3308ce4e` tree), `bf3a0d0d-1908-485b-bf64-ec312cac4d10`, known-answer edition `2133`: 8:05.787 active, 8:05.967 wall.
+- **Flashlight dust:** [raw receipt](docs/benchmarks/guided-32d6b90.json) from `32d6b90` (`d88f0d6d96cf` tree), `3bb29e26-b8b1-4177-808a-9fbda9136c79`, known-answer edition `4332`: 8:01.359 active, 8:01.539 wall.
+
+Each exact source passed its scoped browser and regression checks. Each
+receipt contains its original locally measured commit and identical
+public source tree. Times on different clue editions cannot be used
+to estimate the playtime gained or to compare browser speed. None of
+these completes the three-run 210-minute qualification, and there are
+still no uncoached first-time receipts.
+
+## Optional investigation: The Absent Caller
+
+- In the post-Aperture exchange, compare two actual recorder views,
+  confirm a separate thread mark, repair the earpiece, and use a
+  correct tone to move the caller away from the damper. The log tells
+  which room the office mistakenly used as evidence.
+- Two orders to find the original parts, short pursuit to the protected
+  vent, optional hold and restore with exact actor state after reload.
+  Rule checks include a dropped critical original preventing deletion
+  of its temporary room. No extra condition on a matching key.
+- [Encounter and verification scope](docs/ABSENT_CALLER.md). Next:
+  test narrow portrait and real wall-cue legibility, then verify the
+  guide including this optional route. Initial screenshot review
+  replaced a flat placeholder with an original grainy bitmap and
+  physically grounded boot motion before publishing. Do not use it to infer main
+  campaign first-play duration.
+
+## A seeded runner for four live room rules
+
+- The Python simulator can now run the actual Service Chime, Tether
+  Court, Aperture Ward, and Absent Caller logic separately from its
+  opening model. 1,000 scenarios per room rule, zero unexpected failures
+  in this run. Includes 333 synthetic full-bag recoveries at the Tether
+  proof step, 1,000 dropped-item vetoes there, and 1,000 exact held
+  actor restores plus protected log vetoes in the Caller model.
+- [Repeat the check](docs/LIVE_RULE_AUDIT.md). These are live rules called
+  by tests, not sampled browser campaigns. Strict release still fails
+  while modeled Acts II–VI and exact first-play duration are missing.
+
+## The Long Ward's eight-direction Giant
+
+- First-person art now has eight real directions and two stepping
+  phases plus idle, cached after the first draw. Original code-built
+  palette and texture, no new third-party art. Continuous patrol
+  coordinates avoid snapping when the lower aisle first sees it.
+- Same contact shadow, cover, Pardon and collision. Reduced motion
+  uses idle poses while the patrol physically keeps moving.
+  [Scope and QA](docs/LONG_WARD.md). Next: verify the exact route,
+  then reevaluate evidence readability in the home study.
+
+## Direct handling for the Painted Witness cube
+
+- Turn the cube by dragging it on the artwork, including with a finger
+  on narrow phones. Arrow keys and the existing turn buttons still
+  work. A drag is one quarter turn; vertical gestures can still scroll.
+- A partial impression and orientation survive closing the panel or
+  Continue on the same edition. The true pigment order, clue checks,
+  strikes and key paths do not change. One repeated hint moved out of
+  the main puzzle view. Native 320/360 and keyboard fixtures verified.
+
+## Optional wing: The Printmaker's Survey
+
+- Nine rooms, an actual movable route through two separately read
+  imprints, and a safe permanent landing. Fit the two parts, read both
+  physical offsets, follow the first corridor, then repeat from a
+  different level. The route appears at the wall, not only in a panel.
+- 1,000 route-rule editions check both arch states, clamps and recovery,
+  fixed exits and the held original. Native portrait fixtures cover
+  the same two connections and continuing a saved jam. Repeatable
+  at the lower table without forcing repeated travel.
+- [Room design, limits, and license](docs/PRINTMAKER_SURVEY.md).
+  Next: vet full-route integration and verify the physical arches
+  do not show work on a normal key or legacy route.
+
+## Preserve chapter time across Continue
+
+- Found a timing bug: newer chapter names accrued real foreground
+  milliseconds in play but were missing from the save and ending
+  breakdown whitelist. The overall clock survived; per-chapter time
+  from those rooms could disappear when reopening the game.
+- All emitted chapter labels are now registered and tested. An older
+  save's remaining recorded time appears separately without assuming
+  which room it belongs to. No extra time is applied to the total.
+- The opt-in first-play browser test records across ten affected
+  chapter areas, reloads, and verifies the exported sum equals the
+  foreground clock. This is a measurement fix, not evidence that the
+  campaign now reaches the requested duration.
+
+## Standalone Vault: time to read its two tells
+
+- Reproduced an intermittent mobile Vault test on the already-published
+  base. The doll could leave its opening brace and reach the player
+  before a normal series of touch inputs finished the two door tells.
+- The Act I standalone rehearsal now gives a single, short active-time
+  approach window before its brace releases. It is 6.5 seconds normally
+  and 5.75 at zero Pardon, under the same overall time limit. Taps do
+  not restart it. The doll resumes the actual sight and light rules.
+- This is a tutorial fairness adjustment, not a change to the main
+  campaign, its playtime, or later-Act difficulty.
+
+## First-play audit: chapter coverage
+
+- The receipt tool now separates a chapter with five recorded visits
+  from one with a single partial visit. Optional rooms absent from a
+  run are not treated as zero seconds and unmatched older time stays
+  out of per-chapter estimates. Each cohort still uses one fingerprint.
+- Synthetic receipt fixtures check mixed builds and duplicate IDs
+  without adding any actual playtime evidence. No human duration estimate.
+
+## Route coverage: sealed custody
+
+- Added a separate fresh-start known-answer browser route for the sealed
+  custody ending. It does not seed a late save or count against the
+  public-route duration streak. The receipt requires the reflected
+  carrier's five checks, both matching receipts and a withheld address.
+- The four excluded optional/ending paths are distinct from puzzle
+  blueprint schema checks. First-play duration remains unknown.
+
+## Seeded replay: Printmaker Survey
+
+- Added the actual Printmaker engine to the five-module replay suite.
+  Across 1,000 seeds it completed both imprints, protected every original
+  dropped beyond a movable arch, and retained the fixed return. The
+  run included 500 reversed collection orders, 333 held press reloads,
+  and 500 dropped-original reloads.
+- The Python runner still marks total campaign coverage incomplete.
+  These are rule replays, not 1,000 full game clears or human playtests.
+
+## Post-PR touch vet: first pigment after a cube swipe
+
+- A detached-checkout test reproduced a lost first tap at 360px. The
+  browser emitted the pigment's touch release but sometimes no click.
+  The impression was already empty before reload; the save was not lost.
+- Keep the cube grip mounted through the gesture, update only its faces,
+  and commit a short physical touch release over a pigment exactly once.
+  Mouse and keyboard still use click, and the tracing stays open while
+  entering a draft. The regression uses two immediate taps and Continue.
+
+## Act I model parity: Service Chime
+
+- The modeled endpoint now requires reading the actual receipt after
+  two parts, aligned sight card, real threshold, shut latch and cover.
+  Ordinary stairs still reach Linen before the trap, but cannot reveal
+  the unearned receipt. The iron key still opens the Basement first try.
+- 4,301 enumerated states remained recoverable. All 1,000 cautious and
+  1,000 quick modeled routes finished; 668 sequences did so at zero
+  local Pardon. Their minutes are action-budget estimates for this
+  slice. Scope still excludes the rest of Act I and Acts II–VI.
+- Next model checkpoint: Dispatch Cage and original receiver proof.
+  Mirror timer pauses, catching and resets through actual engine replays,
+  rather than inventing elapsed puzzle times.
+
+## Raw browser receipts and next checks
+
+- Archived the exact application trees for public REMEMBER with Absent
+  Caller, and public REMEMBER with both Caller and Printmaker. The
+  first one is [8:28.459 active](docs/benchmarks/guided-af3cf90.json).
+  Archived [sealed custody](docs/benchmarks/guided-79b65bc-sealed.json)
+  separately. Each receipt is unchanged and retains the tested local
+  commit; the corresponding GitHub object has the same source tree.
+- The two public runs reached 21/21, both receipts, no captured browser
+  errors. Sealed custody additionally recorded 5/5 closing checks and
+  verified the public plate still withheld the number. Machine load,
+  starting edition and route differ; do not subtract these times to
+  estimate the length of new content.
+- Queue: extend the parity model to the Dispatch Cage and receiver;
+  time Ash Annex, Street Index and Beyond the Last Lamp independently;
+  close the first-play evidence gap without adding delays or mandatory
+  backtracking. The 210-minute guided streak is still 0/3, and the
+  first-play cohort has no confirmed participants.
+
+## Act I model parity: original gate record and receiver
+
+- Added the real Cage access and completed shortcut, the Dead Feed's
+  separate clamp/slip and signal comparison, and the Gate Negative's
+  fit and physical two-anchor comparison. Power alone cannot prove the
+  outside record. The matching iron key still opens the hatch before
+  any receiver proof.
+- 12,196 enumerated states were recoverable. The two 1,000-seed modes
+  and 668 zero-Pardon Service Chime instances finished. This is model
+  coverage of seven required and one optional chain, not full Act I or
+  browser clears. Cage pursuit, receiver retraction and exposed-deck
+  recovery continue to be tested in the player build, not inferred.
+- Next model boundary: actual reference frames, cutline and street
+  exit; keep the opening and original recorder prerequisites distinct.
+
+## Post-PR Vault reticle follow-up
+
+- An intermittent standalone touch run stopped at the staff-door latch
+  immediately after swinging the camera. A fixed native-touch fixture
+  with the compatibility click suppressed reproduced the failure in
+  the old build and cleared the actual latch and cover in the new one.
+- The use, shadow, knock and flashlight controls now accept one
+  deliberate touch release with a movement limit. Keyboard and mouse
+  still use click. This restores reliable input, not easier hitboxes,
+  an extended timer, or a different escape route.
+
+## The Margin of Error
+
+- Built six optional spaces off the existing Dispatch Cage. Two
+  physical views distinguish preserving a person’s original from
+  diverting a copied report. Assemble the separate foil and clamp,
+  orient the working edge, and apply the three route operations to
+  the actual archive arch. Regular keys, stair and cage shortcut do
+  not change.
+- Three committed bad pulls catch the treadle. The open felt recess
+  releases it without erasing evidence or choices, including after
+  Continue. First-play duration is not established by this addition.
+- Next: vet visual contrast on a small phone and compare its new
+  guide checkpoint with the isolated scope, not with human duration.
+
+## Margin of Error: make the reach legible
+
+- The clerk now appears on three distinct spots on the floor after
+  committed wrong pulls. Its feet and shadow agree in each pose and
+  the physical felt-recess recovery clears it. Native browser fixtures
+  assert all three spots, the held pose after Continue, and its removal.
+
+## Optional timing route: Beyond the Last Lamp
+
+- Added a fresh browser route through the actual street exit with both
+  lantern parts, the reflected crossing pair, cover, recorded tracks
+  and a return to the receiver. It requires the optional completion
+  flag and both public receipts. It reports its own known-answer scope
+  and never counts toward the plain public duration gate.
+
+## Optional timing route: Street Index
+
+- The fresh-route tester can detour through the Street Index after the
+  handoff. The same board is physically cracked and later restored;
+  only the changed pressure sites and drawer note establish the filed
+  proof. No injected shortcut or seed sets the accomplishment.
+- This optional variant has its own known-answer receipt and cannot
+  qualify for public duration. The Ward, Annex and final ERASE paths
+  still require independent coverage at the campaign level.
+
+## Door construction pass
+
+- Rebuilt the reported Routing Table arches so stone casing, rounded
+  slab, hinge pin, lever and sill agree. The lever stays on the
+  free edge and moves with the leaf. Angled leaves recede into the
+  opening instead of cutting through the frame.
+- Reused the opening profiles in the Dispatch Cage, Long Ward, Echo
+  Joint, Aperture Ward and Printmaker spaces, distinguishing open
+  masonry passages from actual doors. Ordinary matching keys and
+  all story and puzzle progression remain as before.
+- Added browser geometry checks for both hinge sides, arch vs flat
+  profiles, clip bounds, visual pose and actual use. Existing
+  mounted-label, regular door and room replay checks remain in scope.
+
+## Mounted house lighting
+
+- Rebuilt pendant, table, and guard-cage lamp art using period museum
+  references. Anchored mapped beams to the emitter, kept dust in the
+  lit volume, and included smaller presets and reduced motion.
+- The portable flashlight now visibly points at the aim spot, retains
+  brightness falloff from the original cell, and leaves the attic
+  mask and puzzle state unchanged.
+- Scope and exact lighting checks: [Fixture lighting](docs/FIXTURE_LIGHT.md).
+
+## The Hanging Docket
+
+- Six main-route spaces now document why Mara's original signal
+  and the dummy call cannot both belong to a single report. Two
+  physical views from different floors, separate cord and jaw,
+  and distinct treadle loads open the live shelf without touching
+  the basement key.
+- A wrong load rings the false route. The climber takes its own
+  vertical path; deliberate light and line of sight can freeze
+  it, and the felt recess remains safe after a catch. No wait
+  pads the correct route. Earlier saves retain their sequence.
+
+## Pinned replay receipts: post-PR review and new routes
+
+| Coverage | Known-answer active time | Raw evidence |
+| --- | ---: | --- |
+| Public route after touch repairs | 8:46.913 | [Exact tree published as b808dc3](docs/benchmarks/guided-b808dc3.json) |
+| Public route including the Margin of Error | 9:16.225 | [Exact tree published as 8ed5a11](docs/benchmarks/guided-8ed5a11.json) |
+| Public route with Margin and Beyond the Last Lamp | 9:25.550 | [Integrated route proof](docs/benchmarks/guided-lamp-watcher.json) |
+| Public route with Margin and the Street Index | 9:25.461 | [Exact tree published as 44bcfa3](docs/benchmarks/guided-44bcfa3-index.json) |
+| Public route after fitted door and hotspot repairs | 8:51.728 | [Exact tree published as cc766a8](docs/benchmarks/guided-cc766a8-doors.json) |
+| Public route after the first lighting pass | 9:14.353 | [Exact tree published as fb0d16c](docs/benchmarks/guided-fb0d16c-lighting.json) |
+| Public route with the six-room Hanging Docket | 9:38.582 | [Exact tree published as ca5df52](docs/benchmarks/guided-ca5df52-docket.json) |
+| Public route with extended fixtures and native presets | 9:39.161 | [Exact tree published as 10308f4](docs/benchmarks/guided-10308f4-fixtures.json) |
+| Public route with the textured Docket climber | 9:34.607 | [Exact tree published as 3b08c7e](docs/benchmarks/guided-3b08c7e-climber.json) |
+| Public route with the actual WebGL Ash Annex detour | 9:36.026 | [Standalone native-light build ac84593](docs/benchmarks/guided-ac84593-native-ash.json) |
+| Public route with textured climber and WebGL Ash Annex | 9:36.402 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-ash.json) |
+| ERASE closes the reel without sending the dispatch | 9:12.692 | [Exact tree published as 8b14c14](docs/benchmarks/guided-8b14c14-erase.json) |
+| Public route after new-save Docket revisions | 8:14.469 | [Exact tree published as b5f445b](docs/benchmarks/guided-b5f445b-docket-v2.json) |
+| Public route after the seating and table pass | 8:56.148 | [Exact tree published as 409ae2b](docs/benchmarks/guided-409ae2b-furniture.json) |
+| Public route after upstairs casework and workshop furniture | 8:44.578 | [Exact tree published as 1a0a140](docs/benchmarks/guided-1a0a140-casework.json) |
+| Public route after adding the optional Lantern Semaphore detour, without entering it | 8:37.997 | [Exact tree published as 00ae530](docs/benchmarks/guided-00ae530-lantern-semaphore.json) |
+| Public route after the perspective and interaction pass | 9:05.488 | [Exact source published as 732c8d8](docs/benchmarks/guided-732c8d8-perspective.json) |
+
+These all filed 21/21 cases and captured no browser errors. The REMEMBER
+runs preserved both public receipts; ERASE deliberately kept the dispatch
+in its slot, showed no street frame, and recorded no return receipt. The integrated Lamp receipt comes from a coordinate-
+identical playable build with additional, unused Street Index audit
+scripts. It does not certify the separate Street route, which has its
+own receipt. Times compare automation on each stated edition/build;
+they do not establish the first-time length of any part of this game.
+There are still 0 of 3 qualifying duration passes.
+
+## Act I model parity: The Street Below
+
+- The modeled drain now requires both coil and shoe, a clear rail,
+  the true gutter line, real crossing, latched grille and traversed
+  street ladder before the drain shortcut can count. The ordinary
+  basement hatch is still independent.
+- Wrong exposed crossings and premature climbs lead to the fixed
+  recess. Returning to the bend clears the temporary lure but
+  retains the assembled tool. 12,581 modeled states remained
+  recoverable. This is still not a whole Act or full-browser result.
+
+
+## December 5: furniture, clue integrity and priority
+
+- Reworked everyday seating, kitchen and dining tables, study furniture,
+  upstairs storage and heavier workshop benches. Kept the original beds,
+  breakable Back Landing chair and clue locations. [Furniture art notes](docs/FURNITURE_ART.md).
+- Browser checks used mouse at 1280px and touch at 360px and 320px; the
+  runtime preset check found stable seat placement, tabletop geometry
+  and hit areas in seven rooms across high, medium and low.
+- The Docket revision now separates treadle timing and placement clues.
+  New saves use five candidates; existing cases retain their three.
+  QA checked reversed strokes and recovery from three wrong attempts.
+
+## Lantern Semaphore
+
+- Seven optional rooms off the Back Landing open once a Full Survey save
+  resolves the West Bedroom. Lantern casing and shutter go together; a
+  separate witness gives the two ordered impressions and the crossed
+  gutter that must stay dark. Resetting the jam never removes fitted
+  components. The ledger tells what happened to the relief clerk.
+- Direct browser tests at 1280 px, 360 px, 320 px and 667 × 375 landscape
+  covered the live projections, reversed input, reload, jam recovery and
+  safe return. 999 generated editions were checked for an unambiguous
+  solution; this separate QA does not measure first-time duration.
+  See [Lantern Semaphore](docs/LOUVER_LOFT.md).
+- For a follow-up tactile interaction pass, reviewed 31 spaced frames
+  from a supplied Escape Simulator tutorial to note how recognizable
+  furniture anchors several kinds of object interaction. No source
+  footage, images, or puzzle layouts were added. See the
+  [developer's game overview](https://pinestudio.com/games/escape-simulator/).
+
+## Perspective, physical props, and presets
+
+- The Routing Table and its mounted platen now use one shallow projection.
+  An actual footprint stays on its surface at all settings. Fitted arch
+  leaves use less exaggerated tilt; ordinary door behavior and mounted
+  hardware are intact.
+- Bench, kitchen sink, porcelain toilet, two drawers, timber stairs,
+  eleven exterior window views, and mirrors received separate passes.
+  The staircase sightline does not create a hidden exit. Mirrors are
+  authored, fixed-angle views. Reduced Motion removes optional effects
+  without losing state, parts, routes or evidence.
+- Geometry audit: 163 rendered rooms in each of three presets and
+  19 tagged tabletops. Fitted-door grain strokes across those snapshots:
+  High 1,344, Medium 448, Low 0. Six sample views used 4,440 vector
+  shapes on High and 2,835 on Low; this is a scene-complexity comparison,
+  not an FPS or hardware performance benchmark. See
+  [perspective and navigation rules](docs/PERSPECTIVE_PASS.md).
+- Live Chromium checked desktop, portrait and landscape shortcuts,
+  including a 568×320 case and a rotation without reload. Window
+  shutters, tap and toilet water, both guest drawers, mirror crack,
+  cabinet poses, camera contact, furniture, and the normal room route
+  were exercised. A full solved replay remains regression evidence,
+  not a measurement of a first-time campaign.
+
+## The Repair Room
+
+- Five linked Full Survey locations after Lantern Semaphore. Two independent
+  environmental traces identify one real fit; test-fitting is free. The
+  panels and felt need to be combined before the press can release Mara’s
+  letter. A three-strike shadow and apron recovery preserve the fitted
+  parts and leave the original return open; the letter adds a shortcut.
+- Mode and save compatibility, all 16 generated fittings, interactivity
+  on desktop/portrait/landscape, and the slider are covered in
+  [The Repair Room](docs/REPAIR_ROOM.md). No new campaign-length claim.
+- Next cycle: take the story consequence out of the annex and place it on
+  a later lived traversal without adding a chore at a normal keyed door.
+  Collect real active minutes for an uncoached first-time run; a solved
+  script or a design estimate is not a qualifying result.
+
+### Repair Room verification receipt
+
+- Published runtime `d1df5a5`, tree `63ec4cc0933022c9da50f0dec73846beedcf72a1`.
+  [Guided replay](docs/benchmarks/guided-d1df5a5-repair-room.json):
+  523.429 seconds active, 523.634 elapsed, 21/21 public survey cases,
+  all three closing checks, both receipts, and no browser errors. The
+  known route does not visit the optional Repair Room; it has its own
+  desktop and 320 × 568 / 568 × 320 touch tests, including Continue with
+  a jammed press, fitting on the actual coordinates, and the return
+  shortcut. A fresh post-publish run repeated all three.
+- Node: 106 passed. Python: 16 passed. Repository and puzzle validators,
+  168 registered rooms, puzzle UI flow and five navigation layouts
+  passed. A [finite model audit](docs/benchmarks/repair-room-reachability.json)
+  found a safe return and a filed-letter path from 34,048 reachable
+  workshop states; it is not engine-wide no-soft-lock certification.
+- The 1,000-seed scoped campaign simulation exercises only modeled Act I.
+  It explicitly reports Acts II–VI not modeled and cannot certify
+  duration or the full runtime. Published content and verified actual
+  playtime are separate measures.
+
+## Timing evidence pinned to browser source
+
+- Published QA `83b730e` pins the Git tree before starting and verifies
+  served same-origin HTML, JS and CSS against the starting commit. A stale
+  served script was rejected in Chromium, as were dirty or changed trees
+  in unit tests. Previously guessing the revision at export could attach
+  the wrong tree to an otherwise healthy replay.
+- [Exact schema 3 receipt](docs/benchmarks/guided-83b730e-pinned-source.json):
+  508.951 seconds active, 509.085 elapsed, 180 code resources verified,
+  21/21 cases filed, all three close checks, both receipts and no browser
+  errors. 111 Node and 16 Python tests passed. The older receipt is still
+  a regression result, but only pinned-source runs can now count toward
+  the guided threshold.
+- Status remains **0/3 qualifying guided duration runs** with no verified
+  uncoached sample. The known-answer replay did not visit the two optional
+  Lantern and Repair wings, which have separate live browser checks.
+
+## The Relief Clerk
+
+- Six new optional rooms connect the familiar Linen Room with a two-bay
+  crossing. Use two recovered parts to hang a linen screen, read mirrored
+  stitching from the rear, and signal only when the real shoeprint rail
+  is clear. A wrong signal leaves the clerk in the last shelter. Mara’s
+  letter changes their conversation and the record rather than adding
+  a requirement or lock to any normal doorway.
+- See [the chapter rules and verification](docs/RELIEF_CLERK.md).
+  Focused browser tests and the exact public campaign cover different
+  routes; neither is an uncoached first-time duration measurement.
+
+### Relief Clerk verification
+
+- Published gameplay `ee14671`. [Pinned public replay](docs/benchmarks/guided-ee14671-relief-public.json):
+  511.016 seconds active, 511.221 elapsed, 182 matching code files,
+  21/21 case filings, all three closing checks and no browser errors.
+  114 Node tests, 16 Python tests, 174 registered rooms, five navigation
+  layouts, and all three live chapter layouts passed. A separate
+  post-publish browser run repeated the desktop and phone checks.
+- [Scoped reachability](docs/benchmarks/relief-clerk-reachability.json):
+  all 549,120 modeled states preserve a finish and a safe retreat,
+  including 69,120 maximum-alert states. This does not certify every
+  campaign route. High/Medium/Low preserve every new clue and target;
+  [counts](docs/benchmarks/relief-clerk-quality.json) are SVG shapes,
+  not frame rate.
+
+### Fresh-game replay with the Relief Clerk detour
+
+- Published harness `d4e6d68`. The
+  [pinned detour replay](docs/benchmarks/guided-d4e6d68-relief-detour.json)
+  walked Lantern Semaphore → Repair Room → Linen Room → Relief Clerk
+  without staging flags or jumping rooms for the linked chapters.
+  The clerk recognized the earned letter, all three records were kept,
+  and the normal ending still completed 21/21 case filings, three
+  closing checks and both receipts, with no browser errors.
+- 528.704 seconds active, 528.869 elapsed, 182 matching code files.
+  115 Node and 16 Python tests passed. The guided detour is deliberately
+  not counted in the public-duration streak. Status: **0/3 qualifying
+  210-minute runs; no verified uncoached first-time sample**.
+- Next: a main-route story slice involving Nell and the House’s
+  changing floor plan, not another optional lock. Keep old saves
+  viable and do not condition an ordinary door on a matching letter.
+
+## Next cycle
+
+1. Test a later narrative consequence for the repaired shortcut.
+   Give it a recognizable landmark, different clue modalities and fair
+   off-route recovery. Ordinary matching keys must still open their doors.
+2. Extend the live-model parity beyond the Sluice and audit enemy
+   pursuit and recovery across the newly combined routes.
+3. Add a substantial original story arc with real, connected changes
+   to rooms. Collect fresh human completion receipts separately from
+   tests with known solutions; current comparable sample count is zero.
+
+## The Returned Hem
+
+- Added five playable main-report rooms in new Full Survey saves. Nell's
+  coat traces, a two-part contact lift, a reversible occupied-bay test,
+  and the moving privacy screen give the second witness her own scene.
+- Keep the archive evidence and exact fresh guide receipt distinct
+  from the local model and browser tests. First-play duration and the
+  210-minute streak are still unverified.
+- Next: review the continuity from the returned hem through the loaded
+  rail and the surviving accounts, then expand the witness route with
+  a new decision grounded in the contradictory physical records.
+
+### Pinned Returned Hem evidence
+
+- Published runtime [749f1bb](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/749f1bbe354ef61a0e3ecf15ee77312ee685f871).
+  The exact tested commit is identified in its [source-attested receipt](docs/benchmarks/guided-749f1bb-returned-hem.json);
+  the served files are byte-identical to the published tree.
+- Fresh known-solution Full Survey took **8:19.601 active / 8:19.749 wall**.
+  The run recorded **0:12.052** in the chapter. The replay earned the hem with native game input and reached
+  the public REMEMBER ending: 21/21 Survey cases, all three closing
+  checks, both real receipts, no browser errors. First-play remains
+  unmeasured; 0/3 qualified 210-minute passes.
+- 117 Node and 16 Python tests passed; JS DOM check, catalog, tracked
+  asset scan, 179 registered rooms, five navigation viewports and
+  browser puzzle UI passed. Focused chapter replay passed desktop,
+  320 px portrait and 568×320 landscape, Standard untouched and legacy
+  Full Survey optionally playable. It tested a three-strike jam across
+  reload, paused local clock, lever return and real 17-second return.
+- [Finite reachability](docs/benchmarks/returned-hem-reachability.json):
+  89,808 reachable modeled states (2,592 jammed, 6,000 missing a bay),
+  24 editions, none without a route to completion or the fixed return.
+  This is a chapter model, not a campaign-wide soft-lock certificate.
+- [Quality geometry](docs/benchmarks/returned-hem-quality.json): five
+  rooms use 974/791/662 SVG primitives on High/Medium/Low with unchanged
+  hotspot bounds. These are not measurements of FPS.
+
+## The Second Crossing
+
+- Five main-report rooms branch from Two Accounts. The contacted
+  wheel profile is physically different on the track face. A test vane
+  identifies the live pane; its wear gives the shoe's groove. The
+  train fork carries the original slip on the matching rail.
+- The cloth hall's knot is on the tapestry, not Nell's coat. The patient
+  assignment, witness chronology and return echo remain independent.
+- The porch and its matching key have not acquired a new condition.
+  Next: verify the handoff and replay paths, then develop a longer
+  sequence that does not repeat the two-glass proof.
+
+### Pinned Second Crossing evidence
+
+- [Published gameplay 62bb7f4](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/62bb7f425644380cf88bbc5af5034dddab669ef6),
+  with the same runtime tree attested in the [fresh guided replay](docs/benchmarks/guided-62bb7f4-second-crossing.json).
+  The replay took **9:43.921 active / 9:44.104 wall**, including
+  **0:11.217** in this known-solution chapter. It filed 21/21 cases,
+  ran all three closing checks and reached both real ending receipts
+  with no browser errors. This is not first-time play evidence; 0/3
+  qualified 210-minute guided passes and zero uncoached verified runs.
+- 120 Node and 16 Python tests, the repository asset check, 184 registered
+  rooms, five navigation viewports and a first-use matching-key route
+  passed. A focused live replay exercised both moving and frozen panes,
+  paper from the physically chosen pane, track-facing marks, all three
+  groove positions, three wrong releases, retreat after reload, and
+  previous-version and Standard save behavior on mouse/keyboard and touch.
+- [Local finite reachability](docs/benchmarks/second-crossing-reachability.json):
+  516,864 states over 32 editions, including 9,216 jammed and 50,688 with
+  the wrong print, with a finish and a return from every state. The
+  [graphics audit](docs/benchmarks/second-crossing-quality.json) counted
+  719/538/400 SVG primitives in High/Medium/Low across five rooms with
+  identical hit geometry. Neither audit certifies global soft-lock
+  absence, memory use, frame rate or first-play length.
+- The separate 1,000-seed-per-mode Python model still covers only the
+  Act I route and 9 abstract puzzles. It passed both local modes and
+  did not qualify for release. Its calculated medians (12.086 cautious,
+  9.973 speedrunner minutes) are authored-action estimates, not game or
+  human time. Next: map and expand the live early campaign as linked
+  encounter sequences, without padding or changing ordinary key rules.
+
+## The walkable Service Chime
+
+- Moved the early service escape from its panel to five contiguous
+  illustrated locations. A physical card, sill, jamb, door leaf and
+  linen-press pocket now carry the original active clock. Kept the
+  previous panel as a pre-arm alternate and legacy path.
+- The two tells, protected stair, post-latch walk to cover and tether
+  recovery retain the original canonical ServiceChime and local Pardon
+  rules. The same evidence and ordinary keys work as before.
+- Next: verify room travel and receipt recovery before expanding the
+  early story beyond the single encounter. Do not count the two views
+  twice or treat a known-solution replay as uncoached playtime.
+
+### Pinned walkable Service Chime evidence
+
+- [Published gameplay b3f9b58](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/b3f9b5890d489a466213c8ce000701d6d980eb5e);
+  the [fresh source-attested public REMEMBER run](docs/benchmarks/guided-b3f9b58-walkable-service-chime.json)
+  took **9:45.134 active / 9:46.508 wall** through all 21 Survey cases,
+  three closing checks and both receipts with no browser errors.
+  It spent **0:07.443** in the broader A Door That Breathes timing
+  bucket. This is a known-solution route, not a first-play time claim.
+- 123 Node and 16 Python tests, the catalog and tracked asset checks,
+  189 registered rooms, five navigation viewports, and direct first-use
+  ordinary keys passed. Focused desktop keyboard and two touch layouts
+  exercised observed clue pauses, 0 Pardon, wrong door and resumed
+  timeout, the animated mounted leaf, and real press cover. Standard,
+  previous Full Survey and an explicit pre-arm alternate panel all pass.
+- The [finite route audit](docs/benchmarks/walkable-chime-reachability.json)
+  found 159,381 reachable scoped states across 12 initial variants
+  (24,480 retries, 11,232 behind the press). Each has a route to escape
+  or the fixed foyer. This uses discrete timer steps, not a proof for
+  all game states or real human time. The [quality geometry audit](docs/benchmarks/walkable-chime-quality.json)
+  records 886/587/399 primitives across the five views with identical
+  click targets. It is not an FPS or memory benchmark.
+- Still 0/3 qualifying 210-minute same-tree guided passes and no verified
+  uncoached first-play samples. A physical renderer is not a second
+  copy of the puzzle and did not replace the existing causal evidence.
+
+## Fitted doorway previews and optional bathroom fixture
+
+- [Doorway and wall pass](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/298f6474697133d94cfb1858dff94ae702551950):
+  Hallway→Kitchen, Landing→Gallery, Gallery glass→Conservatory and the
+  Chime Foyer→Service Passage reuse their actual neighboring room art
+  with an off-axis view, clipped fog and source-room jamb depth. The
+  kitchen emits a separate near draught only with the stove on and sash
+  open. Fog Off and Reduced Motion were exercised; Low skips the extra
+  plaster and fog. No closed door was given a view. This is the first
+  four openings, not the entire house. Focused native arrivals pass
+  desktop, small portrait touch and landscape touch.
+- [Single playable toilet pass](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/25a65cc1c76d638eba560703c86739ef5a0ae1e5):
+  base, tank, attached handle, three actual geometry tiers, and a bowl
+  surge through real visible drawdown and refill. Same lid save and
+  controls; operating-system or game reduced motion keeps a still ripple.
+  Native desktop and 360 px touch both passed. Existing kitchen tap
+  timings and warm-bath artwork were not edited. The sink response
+  smoke test passed as before; do not count it as a new reaction.
+- [Pinned doorway replay](docs/benchmarks/guided-298f647-doorways.json):
+  **9:30.499 active / 9:31.778 wall**. [Pinned combined replay](docs/benchmarks/guided-25a65cc-toilet.json):
+  **9:29.375 active / 9:31.418 wall**. Both attest 192 loaded
+  HTML/CSS/JS responses, 21/21 Survey cases, three closing checks and
+  both ending receipts with no browser errors. These are known-solution
+  regressions; 0/3 duration-qualified checks and no first-play sample.
+- Next: carry the same framing to other documented openings and
+  add a dedicated licensed wet-wall and floor material pass, deeper
+  source-room cast shadows, bath/sink water and recognizable food. Then
+  grow real, distinct house responses with warning, safe recovery and
+  stored active-time phases. No 100-reaction implementation is claimed.
+
+## December 5: materials, room views and House reactions
+
+- `0281985` [Wet tile, grounded bath and running sink](docs/benchmarks/guided-0281985-wet-rooms.json): 555.180 s active / 557.012 s wall, 193 checked responses.
+- `ab4ad89` [Apples, pastries and the dining plates](docs/benchmarks/guided-ab4ad89-food-graphics.json): 734.018 s active / 738.017 s wall, 194 checked responses.
+- `272246d` [Bedroom sash and drawer warnings](docs/benchmarks/guided-272246d-two-house-reactions.json): 742.534 s active / 745.759 s wall, 195 checked responses.
+- `49446f8` [West Bedroom and Basement return-door views](docs/benchmarks/guided-49446f8-return-door-views.json): 737.750 s active / 739.814 s wall, 195 checked responses.
+- `7d8418e` [Tactile stock lock and landscape fit](docs/benchmarks/guided-7d8418e-steel-lockbox.json): 660.145 s active / 662.779 s wall, 197 checked responses.
+- `32f35bb` [Six weathered windows](docs/benchmarks/guided-32f35bb-window-materials.json): 664.444 s active / 667.892 s wall, 198 checked responses.
+- `8556f73` [Bread, roast and vegetables](docs/benchmarks/guided-8556f73-supper-graphic-detail.json): 680.766 s active / 683.034 s wall, 198 checked responses.
+- `8093b63` [Steel box, attic crates, enamel bath and more glazing](docs/benchmarks/guided-8093b63-steel-enamel-glass.json): 639.346 s active / 641.101 s wall, 199 checked responses.
+- `831730b` [Fitted attic trunk and West Bedroom chest](docs/benchmarks/guided-831730b-attic-and-linen-trunk.json): 610.927 s active / 613.781 s wall, 199 checked responses.
+- `9f1a683` [Milk, cake, porch and Transom glass, and bath depth](docs/benchmarks/guided-9f1a683-milk-porch-and-bath-depth.json): 560.710 s active / 561.815 s wall, 199 checked responses.
+
+All listed guides filed 21/21 survey cases, both receipts and three closing checks. None reported a browser error. Native checks covered desktop and phone. The scoped 1,000-seed Act I model is not a human playtest or whole-game safety check. First-play campaign length remains unmeasured; 0/3 duration qualifications.
+
+### Next work
+
+- The major base-house food surfaces, key lockbox, attic crates and
+  chests, clawfoot tub, and central and selected optional windows have
+  now had specific passes. Keep auditing later optional rooms and
+  protect environmental clue contrast and matching-key travel.
+- Return to a connected story puzzle after this visual tranche. Verify
+  recovery at zero Pardon and ensure missing spaces cannot remove a
+  critical item or the only return path.
+- The latest opt-in first-play export passed separate-save, pause,
+  reload and no-upload tests. Recruit independent first-time players
+  on one unchanged build before publishing a duration claim.
+
+## December 5: smaller room and fixture follow-ups
+
+- `0ae23b2` [Dining strip removal](docs/benchmarks/guided-0ae23b2-dining-survey-strip.json): 529.363 s active / 531.080 s wall, 199 checked responses.
+- `e5d358b` [Grounded ceramic toilet and neglected bathroom](docs/benchmarks/guided-e5d358b-toilet-and-bathroom-atmosphere.json): 541.390 s active / 543.284 s wall, 200 checked responses.
+
+Both runs filed all 21 cases and both receipts, three closing checks and no browser errors. Native desktop and touch kept the routes, cabinet, seat and floor/pipe projection. The room wear remains decorative, and the update does not add playtime. The first-play cohort is still unmeasured.
+
+## December 5: Impression Archive and bathroom housekeeping
+
+- `2de4641` [Impression Archive receipt](docs/benchmarks/guided-2de4641-impression-archive.json): 572.298 s active / 573.626 s wall, 204 source responses checked, 21/21 cases, three closing checks, both receipts and no browser errors. The optional new Copy Store follows three physical sheets, two separately fitted tools and a reversible bench jam. It does not gate the ordinary Watch Gallery report.
+- `be6e3dc` [Bathroom housekeeping](docs/BATHROOM_HOUSEKEEPING.md): raised the toilet's seat without moving its floor contact. The unattended room is wiped, its cloth folded, and the mess later returns after the player has witnessed the change. No route, clue or existing prop is reset by this event. Keyboard, touch, all visual presets, pause/reload, 141 Node and 16 Python tests, the repository audit and matching-key routes passed. The new exact guided regression is a separate run.
+
+No new human first-play timing data. Continue with the Copy Store materials and task light, then reopen the highest-impact environmental puzzle or route uncovered by another native audit. A known-solution replay or a 1,000-seed model does not establish the 210–240 minute first-play target.
+
+## December 5: Copy Store materials and Claim Room
+
+- `be6e3dc` [Bathroom housekeeping](docs/benchmarks/guided-be6e3dc-bathroom-housekeeping.json): 552.266 s active / 553.453 s wall, 204 checked responses.
+- `c9a8d56` [Copy store lighting](docs/benchmarks/guided-c9a8d56-copy-store-lighting.json): 552.302 s active / 554.719 s wall, 204 checked responses.
+- `bfaa8a6` [Claim room](docs/benchmarks/guided-bfaa8a6-claim-room.json): 552.223 s active / 553.398 s wall, 208 checked responses.
+
+Every replay filed 21/21 cases, both receipts and three closing checks without a browser error. The Copy Store source-pinned receipt precedes the narrow reduced-motion fix in `cbd5ccb`, which passed native visual and route checks. The Claim Room route runs on the newer combined build. Its clock has a preserved chapter bucket, but the guided readings are not uncoached first-play durations.
+
+The Claim Room adds a real three-room detour, two fitted optical parts, two incomplete mirrored records and a separate empty-hook cue. Ready-state, jam, recovery, original routes, the 320px large-text layout and the protected Tether Court flow were checked. Each unchanged source SHA above is retained in its raw receipt.
+
+- `b93b8ac`: replaced the dialog close and numeric keypad submit text glyphs with SVG, keeping their labels and behavior. Both controls passed live keyboard and touch checks; the close target is larger on tall touch screens without crowding the short landscape keypad. The independent puzzle UI replay, lockbox evidence/legacy paths, room scan, boot check, 144 Node and 16 Python tests passed. An exact guided replay of this last visual-only build is separate from the receipts above.
+- The supplemental 1,000-seed-per-mode Act I model found no sampled soft-locks in its own scope. Acts II–VI are not represented by that model, and it does not run the full browser campaign. No qualifying independently timed first plays have been recorded.
+
+## December 5: face-on bathroom hinge
+
+- `b93b8ac` [Exact keypad and dialog icon replay](docs/benchmarks/guided-b93b8ac-keypad-icons.json): 531.266 s active / 533.561 s wall, 208 checked source responses, 21/21 cases, three closing checks, both receipts and no browser errors.
+- `a2449c3`: the lid now travels edge-on and rises around the two stationary rear pins without horizontal drift. The flush handle sits clear on the visible face of the tank. Native plumbing confirmed eight animation frames, flush/water, timing preferences, keyboard/touch, and reload. Bathroom housekeeping and existing routes remained unchanged. A full source-pinned replay of this additional fixture change is running separately.
+
+These remain solution-known regression records, not first-play or campaign duration.
+
+## December 5: upward lid and sealed-door reader
+
+- `a2449c3` [Toilet hinge](docs/benchmarks/guided-a2449c3-toilet-hinge.json): 545.716 s active / 547.457 s wall and 209 checked runtime responses.
+- `e8fb917` [Brass reader](docs/benchmarks/guided-e8fb917-brass-reader.json): 549.100 s active / 550.975 s wall and 213 checked runtime responses.
+
+Both exact browser regressions completed 21/21 cases, three closing checks, both ending receipts, and reported no browser errors. The fresh survey reader now depends on two installed parts and the clock, scars and service drawing. Incorrect completed readings seize a recoverable catch; older Full Surveys and Standard preserve their original path. No existing matching key waits for any of these steps. These are guide receipts, not first-player completion timings.
+
+## December 5: bounded Act II route audit
+
+The second-pass cassette and Painted Witness now have a separate
+structural model through the restored West Bedroom. All 14,673 modeled
+states (2,144 with a clouded lens) remained recoverable. The connected
+native test also exercises the actual cassette, room movement,
+jam, reload, recovery and rerouted exit. See [Act II scope and limits](docs/ACT_TWO_REACHABILITY.md).
+This does not assign Act II an estimated duration or prove the full game
+free of softlocks. First-player timing is still unmeasured.
+
+The live return check also exposed a touch-only Painted Witness bug:
+after reload, wiping the jam redraws the cube, and a compatibility click
+from that same tap used to turn it once. Now a single touch is handled
+once, even if the browser retargets the click after redraw. Keyboard
+actions and separate touch taps are unchanged. The retained-angle
+assertion verifies both the saved angle and the visible angle after the
+wipe.

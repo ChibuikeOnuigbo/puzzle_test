@@ -1,0 +1,101 @@
+{
+  "scope": "Illustrated SVG primitives and clear apertures, not FPS or memory.",
+  "identicalHitGeometry": true,
+  "totals": {
+    "high": 886,
+    "medium": 587,
+    "low": 399
+  },
+  "rooms": [
+    {
+      "room": "chimefoyer",
+      "minAperture": 0.40808823529411764,
+      "styles": [
+        {
+          "quality": "high",
+          "count": 99
+        },
+        {
+          "quality": "medium",
+          "count": 68
+        },
+        {
+          "quality": "low",
+          "count": 46
+        }
+      ]
+    },
+    {
+      "room": "chimehall",
+      "minAperture": 0.4233384599015312,
+      "styles": [
+        {
+          "quality": "high",
+          "count": 397
+        },
+        {
+          "quality": "medium",
+          "count": 270
+        },
+        {
+          "quality": "low",
+          "count": 200
+        }
+      ]
+    },
+    {
+      "room": "chimelanding",
+      "minAperture": 0.47750865051903113,
+      "styles": [
+        {
+          "quality": "high",
+          "count": 205
+        },
+        {
+          "quality": "medium",
+          "count": 134
+        },
+        {
+          "quality": "low",
+          "count": 89
+        }
+      ]
+    },
+    {
+      "room": "chimepress",
+      "minAperture": null,
+      "styles": [
+        {
+          "quality": "high",
+          "count": 107
+        },
+        {
+          "quality": "medium",
+          "count": 68
+        },
+        {
+          "quality": "low",
+          "count": 39
+        }
+      ]
+    },
+    {
+      "room": "chimetether",
+      "minAperture": null,
+      "styles": [
+        {
+          "quality": "high",
+          "count": 78
+        },
+        {
+          "quality": "medium",
+          "count": 47
+        },
+        {
+          "quality": "low",
+          "count": 25
+        }
+      ]
+    }
+  ]
+}

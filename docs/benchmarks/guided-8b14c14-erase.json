@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 2,
+  "routeVariant": "erase-reel",
+  "runId": "75dbb632-1db0-41bc-a91a-9e0412877f9b",
+  "startedAt": "2026-12-05T07:43:22.386Z",
+  "completedAt": "2026-12-05T07:52:35.166Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "d1784c1c356f8128750e9e522ed9015beca78ee1",
+  "tree": "329d6b53b618cc180aecc22f472c0dbdc01f639c",
+  "elapsedMs": 552736,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to ERASE; includes the Service Chime, the optional Margin of Error, the Hanging Docket, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier, without sending the original",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Beyond the Last Lamp",
+    "public-register ending",
+    "sealed-custody alternate ending",
+    "Second Delivery",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "closingChecks": 0,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 13873
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 73321
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 75205
+      },
+      {
+        "chapter": 2,
+        "wallMs": 120148
+      },
+      {
+        "chapter": 3,
+        "wallMs": 180176
+      },
+      {
+        "chapter": 4,
+        "wallMs": 194745
+      },
+      {
+        "chapter": 5,
+        "wallMs": 227982
+      },
+      {
+        "chapter": 6,
+        "wallMs": 245024
+      },
+      {
+        "chapter": 7,
+        "wallMs": 332252
+      },
+      {
+        "chapter": 8,
+        "wallMs": 542623
+      }
+    ]
+  },
+  "activeMs": 552692,
+  "chapterMs": {
+    "The Delivery": 19967,
+    "Four in the Frame": 52408,
+    "The Washhouse Receipt": 4272,
+    "The Iron Key": 30201,
+    "A Door That Breathes": 5638,
+    "The Dispatch Cage": 2691,
+    "The Margin of Error": 8390,
+    "The Reference Frames": 51007,
+    "The Gate Negative": 1375,
+    "The Street Below": 3639,
+    "The Hanging Docket": 7051,
+    "The West Door": 9191,
+    "The Room That Goes Missing": 2318,
+    "The Collector’s Round": 3994,
+    "Where Things Go": 25798,
+    "The Transfer Book": 10599,
+    "The Empty Hammocks": 4388,
+    "The Sealed Door": 10035,
+    "The Cut Frames": 71798,
+    "The Blank Track": 7947,
+    "The Unsent Report": 25975,
+    "The Folded Stair": 5178,
+    "The Weighing Junction": 11420,
+    "The Return Pump": 1807,
+    "The Cork Walk": 5004,
+    "The Night Roster": 1906,
+    "The Transfer Landing": 2007,
+    "The Watch Gallery": 1535,
+    "The Stone Hoist": 8100,
+    "The Breath Register": 7806,
+    "The Blind Landing": 7001,
+    "The Lintel Survey": 12441,
+    "The Last Procession": 10199,
+    "The Second Bell Exchange": 9637,
+    "The Mile of Rain": 10985,
+    "Transom Watch": 7719,
+    "Tether Court": 11025,
+    "The Long Ward": 10331,
+    "Witness Quarters": 9392,
+    "The Echo Joint": 9477,
+    "The Aperture Ward": 11938,
+    "The Absent Caller": 13583,
+    "The Printmaker’s Survey": 14073,
+    "The Splice Room": 7968,
+    "The Uncut Carrier": 3478
+  },
+  "edition": "4242",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "lintelSurvey": true,
+  "lastProcession": true,
+  "bellExchange": true,
+  "mileOfRain": true,
+  "transomWatch": true,
+  "tetherCourt": true,
+  "longWard": true,
+  "witnessQuarters": true,
+  "echoJoint": true,
+  "apertureWard": true,
+  "absentCaller": true,
+  "printmakerSurvey": true,
+  "marginOfError": true,
+  "hangingDocket": true,
+  "serviceChime": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "ending": "erase",
+  "dispatchReceipt": "The dispatch stays in its slot. The cutter stopped before the office could take a copy.",
+  "returnReceipt": "",
+  "streetFrameShown": false
+}

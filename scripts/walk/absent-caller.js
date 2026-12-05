@@ -1,0 +1,37 @@
+"use strict";
+const a=require("node:assert/strict");
+async function visitCaller(page,hit,shot=async()=>{}){
+ const tap=id=>hit(page,"ab-"+id);
+ const ready=r=>page.waitForFunction(n=>State.get().room===n&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
+ const travel=async r=>{await tap("to-"+r);await ready(r==="home"?"aprecord":"ab"+r);};
+ const have=id=>page.locator('.hotspot[data-hs="ab-'+id+'"]').count();
+ const close=()=>page.keyboard.press("Escape");
+ await tap("enter");await ready("abstair");await travel("office");
+ await tap("foil");
+ const frame=page.locator("[data-ab-foil]");
+ await frame.locator("[data-ab-flip]").click();await frame.locator("summary").click();
+ const c=await frame.locator("details").innerText(),offset=["single nick","split nick","loop notch"].findIndex(v=>c.includes(v));
+ a.ok(offset>=0);
+ const mirrored=c.includes("crease in reflection");await close();
+ if(await have("take-reed"))await tap("take-reed");
+ for(const r of ["stair","vent","booth"])await travel(r);
+ await tap("thread");const k=Number(await page.locator("[data-ab-thread]").getAttribute("data-ab-thread"));await close();
+ if(await have("take-lug"))await tap("take-lug");
+ if(await have("join"))await tap("join");
+ await tap("relay");const ui=page.locator("[data-ab-relay]");
+ await ui.locator('[data-ab-band="'+(((mirrored?2-offset:offset)+k)%3)+'"]').click();
+ await ui.locator("[data-ab-ring]").click();await ui.waitFor({state:"hidden"});
+ await travel("vent");await tap("cover");
+ await page.locator('.hotspot[data-hs="ab-hold"]').waitFor();await tap("hold");
+ for(const r of ["booth","switch"])await travel(r);
+ await tap("seal");await travel("sump");
+ await shot(page,"walk-absent-caller");
+ if(await have("take-log"))await tap("take-log");
+ if(await have("record"))await tap("record");
+ a.equal(await page.evaluate(()=>CallerRoom.done()),true);
+ if(await page.evaluate(()=>PrintmakerRoom.enabled()&&!PrintmakerRoom.done()))await require("./printmaker-survey").visitPrintmaker(page,hit,shot);
+ for(const r of ["switch","booth","vent"])await travel(r);
+ await tap("cover");if(await have("restore"))await tap("restore");
+ await travel("stair");await travel("home");
+}
+module.exports={visitCaller};
