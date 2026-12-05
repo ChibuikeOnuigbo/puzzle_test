@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-Count **14 distinct active threat roles** in the campaign entry points at
+Count **15 distinct active threat roles** in the campaign entry points at
 this revision (including the optional 3D and outdoor routes). This counts
 a creature with a distinct authored threat or encounter behavior, not
 every spawned copy, painted face, silhouette on a wrong-answer meter,
@@ -21,10 +21,9 @@ cutscene scenery, and the same visual family can appear in several rooms.
 | Crossing watcher | Beyond the Last Lamp | Optional; checks the marked route and cover. |
 | Porcelain searcher | Ash Annex | Optional real-WebGL hunt. The standalone rehearsal doll is not a campaign enemy. |
 | Hound | Cork Walk | Two original coat variants, one sound-reactive role. Holds the walk until the player breaks contact behind the crates. |
-
 | Attendant | The Lintel Survey | Live searcher follows acoustic paths through the open bypass and freezes only when in view and illuminated. The original hinged skeleton evokes forms 6 and 18; this is one role and one appearance. |
-
 | Case carrier | Second Bell Exchange | An original low Imp-inspired figure follows the actual tower’s acoustic graph. A removed archive holds the actor with its exact occupied room and running search intact. One independent role. |
+| Draped watcher | Transom Watch | Original eight-angle pixel figure. Close contact in the dark will drive the player back from a disturbed witness bench. The movable screen and walls block actual sight. One role, not an additional Monster Forge port. |
 
 The Stone Porter changes a passage, and the Breath Register copy reacts to committed wrong seals. Neither runs an independent search or patrol, so neither adds to the active creature count.
 

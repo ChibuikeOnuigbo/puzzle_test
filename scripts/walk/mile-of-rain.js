@@ -25,6 +25,7 @@ async function visitRain(p,hit,shot=async()=>{}){
  await shot(p,"walk-mile-rain");
  await go(side,"rain"+side);await go("basin","rainbasin");await go("archive","rainarchive");await tap("proof");
  a.equal(await p.evaluate(()=>RainRoom.done()),true);
+ if(await p.evaluate(()=>TransomRoom.pending()))await require("./transom-watch").visitTransom(p,hit,shot);
  await go("basin","rainbasin");await go(side,"rain"+side);await go("gallery","raingallery");await go("home",archive);
 }
 module.exports={visitRain};

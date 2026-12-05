@@ -306,3 +306,28 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   the actual normal room routes.
 - The independent Python model passed 1,000 cautious and 1,000 speedrunner seeds with no failure and 298 recoverable modeled states for its current Act I scope. It covers four required puzzle models, not the actual browser runtime, and still has no Act II–VI model. It is not a release-readiness check.
 - Next build: Transom Watch. Make moving cover truly occlude a shadow and the searcher's sight, support a six-room alternate approach, and keep the illustrated route equivalent to the true first-person controls. Audit the width and mobile framing of the new scene, not just input taps.
+
+## Transom Watch: nonlinear witness passage
+
+- Six new playable rooms beyond the rain record. Two evidence routes
+  converge on a working lantern, a real rail-mounted occluding screen
+  and a false witness plate. The raised catch exposes the original
+  imprint; Nell’s letter is optional. The protected bypass remains open
+  when the middle screen physically blocks the short path.
+- Fixed mismatches found while wiring the chapter: a shared rail now
+  supplies beam and player/actor collision; two raised optical apertures
+  allow the side rays through a wall without allowing passage; cover no
+  longer remains active after the player moves rooms. In first person
+  the portrait camera uses its own aspect ratio and touch movement has
+  dedicated 44px controls; the non-WebGL route never depends on this.
+- Added a third-state seam/occupied-sweep check, route recovery with the
+  same tools, and a distinct Draped watcher with depth and directional
+  art. See [Transom Watch](docs/TRANSOM_WATCH.md).
+- The Rain receipt remains the last archived comparator until a new
+  exact-tree receipt is captured. Human first-play evidence remains at
+  zero, and the 210-minute gate remains 0/3.
+- Next: vet the actual published tree, then create a new story beat with
+  a different deduction than the optical rail. Continue private gameplay
+  reference sampling without shipping source material. Preserve ordinary
+  first-use keys, touch/readability, pre-feature saves, and the reference
+  and playable-duration workstreams separately.

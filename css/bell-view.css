@@ -11,3 +11,15 @@
 .bell-walk-tools{margin-top:7px;flex-wrap:wrap}
 .bell-walk-tools button{min-height:42px;min-width:42px;padding:5px;touch-action:none;display:grid;place-items:center}
 .bell-walk-tools button[aria-disabled=true]{opacity:.44}.bell-walk-tools button[aria-pressed=true]{background:#654935}
+
+/* Real portrait projection, rather than a landscape thumbnail magnified. */
+.transom-walk-popup .bell-walk-tools button{min-width:44px;min-height:44px}
+.transom-walk-popup .bell-walk-tools{justify-content:space-between}
+.transom-walk-popup .bell-walk-stage canvas{width:min(100%,128dvh);max-height:none;margin:auto}
+.transom-walk-popup [data-walk-portrait=true] .bell-walk-stage canvas{width:min(100%,52dvh);aspect-ratio:4/5}
+@media (orientation:portrait) and (max-width:700px){
+  .transom-walk-popup .popup-body{padding:5px 7px}
+  .transom-walk-popup .bell-walk-tools{display:grid;grid-template-columns:minmax(191px,4fr) minmax(44px,1fr) minmax(44px,1fr)}
+  .transom-walk-popup .bell-walk-move{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}
+  .transom-walk-popup .bell-walk-tools button{width:100%}
+}

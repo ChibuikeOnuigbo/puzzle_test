@@ -22,7 +22,7 @@ let lastStage = "boot";
 async function shot(page, name) {
   lastStage = name;
   if (benchmark) { console.log("checked:", name); return; }
-  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|office-.+|hoist-.+|breath-.+|blind-.+|lintel-.+|procession-.+|bell-.+|mile-rain|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
+  if (!recording || /^(walk-(route-stops|route-carbon|route-key-retainer|loaded-scale|tare-dish|tin-setting|demo-.+|counterfoil-.+|office-.+|hoist-.+|breath-.+|blind-.+|lintel-.+|procession-.+|bell-.+|mile-rain|transom-watch|selector|intake-aligned|intake-(hallway|kitchen|study|ledger)|window-overlay|duplicate-leaf|transfer-(carrier|stair|book|dispatch)|report-(carbon|recording|proof|receipt)|uncropped-strip|trim-frame|whole-print|under-bed|bedroom-caught|signal-lost|two-relays|return-closed|return-lit|return-exit|return-proof|custody-.+)|21d-retriever|25-ending)$/.test(name)) {
     await page.screenshot({ path: path.join(OUT, name + ".png") });
   }
   console.log("shot:", name);
@@ -452,6 +452,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           lastProcession: ProcessionRoom.done(),
           bellExchange: BellRoom.done(),
           mileOfRain: RainRoom.done(),
+          transomWatch: TransomRoom.done(),
           weighingJunction: WeightRoom.done(),
           returnPump: PumpRoom.done(),
           corkWalk: CorkRoom.done(),
@@ -464,7 +465,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           returnReceipt: text("[data-return-receipt]"),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.weighingJunction && result.returnPump && result.corkWalk);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && !result.optionalLastLamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();

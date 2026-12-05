@@ -34,6 +34,7 @@ const OfficeReport = (() => {
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
     if (BreathRoom.pending()) return "Follow the fitting-bay stair behind the porter’s ledger";
+    if (TransomRoom.pending()) return "Follow the open passage behind the inward rain record";
     if (RainRoom.pending()) return "Follow the unlatched courtyard door beyond the original slip";
     if (BellRoom.pending()) return "Follow the bell stair behind the casting";
     if (ProcessionRoom.pending()) return "Follow the rail stair below Nell’s plate";
@@ -375,6 +376,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE INWARD RAIN LINE","<p>Beyond the storage slip, the unlatched courtyard door opens onto the rain gallery.</p>");
       return;
     }
+    if (TransomRoom.pending()) {
+      Puzzles.paperPopup("THE SHADOW WITNESS","<p>The low lamp is behind the inward rain record, down the open passage.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -542,6 +547,7 @@ const OfficeReport = (() => {
       ${ProcessionRoom.receipt()}
       ${BellRoom.receipt()}
       ${RainRoom.receipt()}
+      ${TransomRoom.receipt()}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}

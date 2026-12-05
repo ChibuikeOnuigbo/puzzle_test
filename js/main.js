@@ -240,7 +240,7 @@ const Game = (() => {
   // not erase clues or increment the hint counter a second time.
   const workbenchHints = new WeakMap();
   function objective() {
-    return RainRoom.objective() || BellRoom.objective() || ProcessionRoom.objective() || LintelRoom.objective() || BlindRoom.objective() || BreathRoom.objective() || HoistRoom.objective() || CorkRoom.objective() || PumpRoom.objective() || WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || WeightRoom.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective() || Counterfoil.objective() || DemoRecords.objective()
+    return TransomRoom.objective() || RainRoom.objective() || BellRoom.objective() || ProcessionRoom.objective() || LintelRoom.objective() || BlindRoom.objective() || BreathRoom.objective() || HoistRoom.objective() || CorkRoom.objective() || PumpRoom.objective() || WashReceipt.objective() || MinuteCarrier.objective() || FoldStair.objective() || BlankTrack.objective() || Refuge.objective() || LanternCut.objective() || CollectorRun.objective() || StreetIndex.objective() || NightRoster.objective() || ReturnDelivery.objective() || WeightRoom.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective() || Counterfoil.objective() || DemoRecords.objective()
       || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective()
       || ServiceWing.objective() || DispatchCage.objective() || MissingMinute.objective() || BorrowedWall.currentLead() || Investigation.objective() || OBJECTIVES[State.get().objective] || "Inspect the room.";
   }
@@ -311,7 +311,7 @@ const Game = (() => {
     const guideOwner = guide && parent?.opts.guide === guide ? parent : null;
     const notes = State.notesList().filter(note => typeof note?.note === "string");
     const localHints = typeof guide?.hints === "function" ? guide.hints() : guide?.hints;
-    const currentLead = ReturnDelivery.objective() || RainRoom.objective() || BellRoom.objective() || ProcessionRoom.objective() || LintelRoom.objective() || BlindRoom.objective() || BreathRoom.objective() || HoistRoom.objective() || CorkRoom.objective() || PumpRoom.objective() || WeightRoom.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective()
+    const currentLead = ReturnDelivery.objective() || TransomRoom.objective() || RainRoom.objective() || BellRoom.objective() || ProcessionRoom.objective() || LintelRoom.objective() || BlindRoom.objective() || BreathRoom.objective() || HoistRoom.objective() || CorkRoom.objective() || PumpRoom.objective() || WeightRoom.objective() || OfficeGallery.objective() || OfficeReport.objective() || OperatorTrail.objective()
       || Counterfoil.objective() || DemoRecords.objective() || SluiceEscape.objective() || GateNegative.objective() || ReferenceReplay.objective() || Survey.objective();
     // Room guidance is available on request, never overlaid on arrival.
     const room = State.get().room;
@@ -321,7 +321,7 @@ const Game = (() => {
       : room === "attic" && State.hasItem("torch") && Flashlight.reading().status !== "empty" && !Flashlight.reading().on
         ? ["Equip the flashlight and select Use.", ...(HINTS[State.get().objective] || [])]
         : null;
-    const tiers = localHints || (RainRoom.objective() && RainRoom.hints) || (BellRoom.objective() && BellRoom.hints) || (ProcessionRoom.objective() && ProcessionRoom.hints) || (LintelRoom.objective() && LintelRoom.hints) || (BlindRoom.objective() && BlindRoom.hints) || (BreathRoom.objective() && BreathRoom.hints) || (HoistRoom.objective() && HoistRoom.hints) || (CorkRoom.objective() && CorkRoom.hints) || (PumpRoom.objective() && PumpRoom.hints) || (WeightRoom.active() && WeightRoom.pending() && WeightRoom.hints) || (BorrowedWall.currentLead() && BorrowedWall.hints) || (WashReceipt.objective() && WashReceipt.hints) || (MinuteCarrier.pending() && MinuteCarrier.hints) || (FoldStair.pending() && FoldStair.hints) || (BlankTrack.pending() && BlankTrack.hints) || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
+    const tiers = localHints || (TransomRoom.objective() && TransomRoom.hints) || (RainRoom.objective() && RainRoom.hints) || (BellRoom.objective() && BellRoom.hints) || (ProcessionRoom.objective() && ProcessionRoom.hints) || (LintelRoom.objective() && LintelRoom.hints) || (BlindRoom.objective() && BlindRoom.hints) || (BreathRoom.objective() && BreathRoom.hints) || (HoistRoom.objective() && HoistRoom.hints) || (CorkRoom.objective() && CorkRoom.hints) || (PumpRoom.objective() && PumpRoom.hints) || (WeightRoom.active() && WeightRoom.pending() && WeightRoom.hints) || (BorrowedWall.currentLead() && BorrowedWall.hints) || (WashReceipt.objective() && WashReceipt.hints) || (MinuteCarrier.pending() && MinuteCarrier.hints) || (FoldStair.pending() && FoldStair.hints) || (BlankTrack.pending() && BlankTrack.hints) || (Refuge.active() && Refuge.pending() && Refuge.hints) || (LanternCut.active() && !LanternCut.complete() && LanternCut.hints) || CollectorRun.hints() || (SluiceEscape.objective() && SluiceEscape.hints) || (GateNegative.objective() && GateNegative.hints) || (currentLead && [currentLead]) || SkyArchive.hints() || Investigation.hints()
       || roomHints || HINTS[State.get().objective] || ["Inspect the room for a clue.", "Check the floor plan for doors you have not tried.", "Read the latest lead in Mission Notes."];
     const el = document.createElement("div");
     el.className = "mission-book";
@@ -350,6 +350,7 @@ const Game = (() => {
         ${ProcessionRoom.journal()}
         ${BellRoom.journal()}
         ${RainRoom.journal()}
+        ${TransomRoom.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}
@@ -1078,6 +1079,7 @@ const Game = (() => {
       State.setFlag("lastProcessionRequired");
       State.setFlag("bellExchangeRequired");
       State.setFlag("mileOfRainRequired");
+      State.setFlag("transomWatchRequired");
       State.setFlag("returnPumpRequired");
       State.setFlag("streetIndexEnabled");
       State.setFlag("collectorRunRequired");

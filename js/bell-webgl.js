@@ -75,6 +75,7 @@ const BellWebGL=(()=>{
    try{gl=canvas.getContext("webgl",{antialias:false,alpha:false});}catch{return null;}
    if(!gl)return null;
    const programs=[],shaders=[],buffers=[];
+   const geometry=world.buildMesh||mesh, getSprite=world.sprite||sprite;
    let tex=null;
    function shader(kind,source){
      const s=gl.createShader(kind);shaders.push(s);gl.shaderSource(s,source);gl.compileShader(s);
@@ -107,7 +108,7 @@ const BellWebGL=(()=>{
        float d=length(rel),cone=smoothstep(.80,.98,dot(normalize(rel),axisZ));
        return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
      }`;
-   let shell,entity,worldBuf,colorBuf,actorBuf,uvBuf;
+   let shell,entity,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    function close(){
      for(const p of programs)gl.deleteProgram(p);for(const s of shaders)gl.deleteShader(s);
      for(const b of buffers)gl.deleteBuffer(b);if(tex)gl.deleteTexture(tex);
@@ -123,15 +124,16 @@ const BellWebGL=(()=>{
        `precision mediump float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
        void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(.45+lit()*.63),1.);}`);
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
+     if(world.contactShadow){shadowPosBuf=buffer();shadowColorBuf=buffer();}
      tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sprite());
+     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,getSprite(0));
      gl.enable(gl.DEPTH_TEST);
    }catch(err){if(window.__QA__)console.warn("Bell perspective fallback:",err.message);close();return null;}
-   let data=null, prior;
+   let data=null, prior, spriteAngle=0;
    function attr(p,n,b,a,k,usage){
      const i=gl.getAttribLocation(p,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);
      if(a)gl.bufferData(gl.ARRAY_BUFFER,a,usage);
@@ -139,8 +141,9 @@ const BellWebGL=(()=>{
    }
    function draw(s,v,actor){
      if(gl.isContextLost())return false;
-     const replace=prior!==s.deleted||!data;
-     if(replace){data=mesh(s,world);prior=s.deleted;}
+     const signature=world.signature?world.signature(s):s.deleted;
+     const replace=prior!==signature||!data;
+     if(replace){data=geometry(s,world);prior=signature;}
      const sy=Math.sin(v.yaw),cy=Math.cos(v.yaw),sp=Math.sin(v.pitch),cp=Math.cos(v.pitch);
      const uniforms=p=>{
        gl.useProgram(p);
@@ -156,9 +159,24 @@ const BellWebGL=(()=>{
      gl.drawArrays(gl.TRIANGLES,0,data.pos.length/3);
      if(actor&&actor.room!==s.deleted){
        const {x,z}=actor.position;
-       const q=(f,h)=>[x+cy*f,h,z-sy*f];
+       if(world.contactShadow){
+         // Depth-tested contact shadow stays below the feet, never painted over walls.
+         const pts=[],inks=[];
+         for(let i=0;i<18;i++){
+           const a=i*Math.PI/9,b=(i+1)*Math.PI/9;
+           pts.push(x,.011,z,x+.44*Math.cos(a),.011,z+.24*Math.sin(a),x+.44*Math.cos(b),.011,z+.24*Math.sin(b));
+           inks.push(.079,.062,.083,.157,.127,.119,.157,.127,.119);
+         }
+         attr(shell,"point",shadowPosBuf,new Float32Array(pts),3,gl.DYNAMIC_DRAW);
+         attr(shell,"paint",shadowColorBuf,new Float32Array(inks),3,gl.DYNAMIC_DRAW);
+         gl.drawArrays(gl.TRIANGLES,0,pts.length/3);
+       }
+       const scale=world.spriteSize||[.39,1.14];
+       const q=(f,h)=>[x+cy*f*scale[0]/.39,h*scale[1]/1.14,z-sy*f*scale[0]/.39];
        const pos=new Float32Array([q(-.39,0),q(.39,0),q(.39,1.14),q(-.39,0),q(.39,1.14),q(-.39,1.14)].flat());
        uniforms(entity);gl.bindTexture(gl.TEXTURE_2D,tex);
+       const angle=world.angle?world.angle(v,actor):0;
+       if(angle!==spriteAngle){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,getSprite(angle));spriteAngle=angle;}
        attr(entity,"point",actorBuf,pos,3,gl.DYNAMIC_DRAW);
        attr(entity,"coords",uvBuf,new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0]),2,gl.DYNAMIC_DRAW);
        gl.drawArrays(gl.TRIANGLES,0,6);
