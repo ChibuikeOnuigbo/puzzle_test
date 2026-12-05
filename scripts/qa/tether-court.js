@@ -66,12 +66,12 @@ async function test(b,width,code,mode="full"){
    await go("upper","tetherupper");await hit("cover");await hit("restore");
   }
   await go("cross","tethercross");await go("home","transomsill");
-  await visitTether(p,(_p,id)=>hit(id.slice(7)),async()=>{
+  await visitTether(p,(_p,id)=>select(p.locator('#scene-holder .hotspot[data-hs="'+id+'"]')),async()=>{
    if(process.env.HOUSE17_TETHER_SHOTS){
     await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector("#fader")).opacity)<.02);
     await p.screenshot({path:process.env.HOUSE17_TETHER_SHOTS+"/tether-bays-"+width+".png"});
    }
-  });
+  },{claim:false});
   await hit("enter");await wait("tethercross");await go("upper","tetherupper");
   const bay=["retort","stacks","trolley"][first];
   await go(bay,"tether"+bay);await hit("note");

@@ -3903,7 +3903,8 @@ const Rooms = (() => {
   const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
-    impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>"") };
+    impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
+    claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
     const build=doorwayBuilders[room];
     if(!build)return null;

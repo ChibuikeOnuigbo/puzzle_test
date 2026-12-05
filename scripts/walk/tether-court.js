@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict");
 const mod=(x,m)=>((x%m)+m)%m;
-async function visitTether(p,hit,shot=async()=>{}){
+async function visitTether(p,hit,shot=async()=>{},{claim=true}={}){
  const tap=x=>hit(p,"tether-"+x);
  const wait=r=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const go=async(x,r)=>{await tap("to-"+x);await wait(r);};
@@ -24,6 +24,7 @@ async function visitTether(p,hit,shot=async()=>{}){
  await shot(p,"walk-tether-court");
  await go("cross","tethercross");await go("upper","tetherupper");await go("dispatch","tetherdispatch");await tap("proof");
  a.equal(await p.evaluate(()=>TetherRoom.done()),true);
+ if(claim&&await p.evaluate(()=>ClaimRoom.available()&&!ClaimRoom.done()))await require("./claim-room").visitClaimRoom(p,hit,shot);
  if(await p.evaluate(()=>LongWardRoom.pending()))await require("./long-ward").visitLongWard(p,hit,shot);
  await go("upper","tetherupper");await go("cross","tethercross");await go("stairs","tetherstairs");await go("home","transomsill");
 }

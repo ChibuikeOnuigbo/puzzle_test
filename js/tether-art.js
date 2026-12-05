@@ -110,6 +110,7 @@ const TetherArt=(()=>{
      if(!s.note&&room===l.path[0]&&s.next>=2)tap("note",423,243,425,237,"Keep the caretaker’s strip from the room that returned",display);
      else art+=display;
    }
+   art+=ClaimRoom.attached(room);spots+=ClaimRoom.attached(room,hs);
    const masonry=Array.from({length:7},(_,iy)=>{
      const y=184+iy*48;
      return '<path d="M122 '+y+'h1040" stroke="#302b32" opacity=".30" stroke-width="4"/>'+

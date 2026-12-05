@@ -124,6 +124,7 @@ const State = (() => {
     if (typeof HandoffRoom !== "undefined" && HandoffRoom.owns(st.room)) return "The Second Crossing";
     if (typeof WitnessRoom !== "undefined" && WitnessRoom.owns(st.room)) return "Witness Quarters";
     if (typeof LongWardRoom !== "undefined" && LongWardRoom.owns(st.room)) return "The Long Ward";
+    if(st.room==="claimroom") return "The Claim Room";
     if (typeof TetherRoom !== "undefined" && TetherRoom.owns(st.room)) return "Tether Court";
     if (typeof TransomRoom !== "undefined" && TransomRoom.owns(st.room)) return "Transom Watch";
     if (typeof RainRoom !== "undefined" && RainRoom.owns(st.room)) return "The Mile of Rain";

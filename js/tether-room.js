@@ -15,6 +15,7 @@ const TetherRoom=(()=>{
  }
  function listed(){return enabled()?Object.entries(ids).filter(([r])=>r!==data().missing&&(r!=="dispatch"||data().next===2)).map(([,id])=>id):[];}
  function linked(from,to){
+   if(from===ClaimRoom.room||to===ClaimRoom.room)return ClaimRoom.links(from,to);
    if(!enabled())return false;
    if(from===home||to===home)return (from===home?to:from)===ids.cross||(from===ids.stairs&&to===home);
    if(!owns(from)||!owns(to))return false;
@@ -123,10 +124,14 @@ const TetherRoom=(()=>{
    const r=current(),s=enabled()?sync(r):data(r);
    return TetherArt.scene(r,s,M.layout(seed()),M,hs,{enabled:enabled(),link:to=>linked(State.get().room,to==="home"?home:ids[to])});
  }
+ function previewDispatch(){
+   const r="dispatch",s=data(r);
+   return RoomArt.preview(()=>TetherArt.scene(r,s,M.layout(seed()),M,()=>"",{enabled:enabled(),link:to=>linked(ids.dispatch,to==="home"?home:ids[to])}));
+ }
  window.addEventListener("pagehide",()=>{if(current()&&live&&identity===State.get().flags)persist();});
  const actions={"tether-enter":()=>go("cross"),
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["tether-to-"+r,()=>go(r)])),
    ...Object.fromEntries(["jaw","swivel","join","teeth","reverse","cover","restore","proof","note"].map(x=>["tether-"+x,()=>act(x)])),
    ...Object.fromEntries(M.bays.map((b,i)=>["tether-shift-"+i,()=>act("shift",b)]))};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend};
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,previewDispatch,mount,suspend};
 })();
