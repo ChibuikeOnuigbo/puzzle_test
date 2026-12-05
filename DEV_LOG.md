@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **7:35.909 active** (7:36.107 wall), pinned to [ecfdaae](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/ecfdaaee1a148d9ca54a3b858ad533b4fea751a2). Known solutions, 21/21 cases, Witness and prior story proofs, both closing receipts and no captured browser errors. [Raw receipt](docs/benchmarks/guided-ecfdaae.json). Does not estimate first play. |
+| Exact guided main-route benchmark | **8:01.359 active (8:01.539 wall)**, pinned to [32d6b90](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/32d6b90427b70982791c22b8dd171bc2ccb20d21). Known solutions, 21/21 cases, Aperture Ward and prior story proofs, both closing receipts and no captured browser errors. [Raw receipt](docs/benchmarks/guided-32d6b90.json). Does not estimate first play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -627,3 +627,18 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   this model, not thereby absent from all playable game content.
 - Next: add another model only after mapping an actual played route,
   including failure recovery. Keep authored seconds out of first-play estimates.
+
+## December 5 exact route receipts
+
+- **Echo Joint:** [raw receipt](docs/benchmarks/guided-ca08bb9.json) from `ca08bb9` (`a667084ffa5e` tree), `f961e261-aac5-4e69-bc46-ff8bcb5683b8`, known-answer edition `4154`: 7:53.836 active, 7:53.986 wall.
+- **Service Chime:** [raw receipt](docs/benchmarks/guided-f0084ae.json) from `f0084ae` (`97785125ad1c` tree), `cf2e2a8f-22e3-4056-be0a-9aae2da11435`, known-answer edition `5143`: 7:51.430 active, 7:51.656 wall.
+- **Recorder comparison:** [raw receipt](docs/benchmarks/guided-a26aa14.json) from `a26aa14` (`ade05026bdc5` tree), `49bc945a-502e-4b48-a59c-89c055e3f0fd`, known-answer edition `2234`: 7:42.851 active, 7:43.039 wall.
+- **Aperture Ward:** [raw receipt](docs/benchmarks/guided-eca615c.json) from `eca615c` (`98fe3308ce4e` tree), `bf3a0d0d-1908-485b-bf64-ec312cac4d10`, known-answer edition `2133`: 8:05.787 active, 8:05.967 wall.
+- **Flashlight dust:** [raw receipt](docs/benchmarks/guided-32d6b90.json) from `32d6b90` (`d88f0d6d96cf` tree), `3bb29e26-b8b1-4177-808a-9fbda9136c79`, known-answer edition `4332`: 8:01.359 active, 8:01.539 wall.
+
+Each exact source passed its scoped browser and regression checks. Each
+receipt contains its original locally measured commit and identical
+public source tree. Times on different clue editions cannot be used
+to estimate the playtime gained or to compare browser speed. None of
+these completes the three-run 210-minute qualification, and there are
+still no uncoached first-time receipts.
