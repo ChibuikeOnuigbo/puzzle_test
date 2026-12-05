@@ -99,3 +99,13 @@ Schema 3 adds the browser response count and source digest. Schema 1
 and 2 receipts still count as historical regression evidence, but not
 toward the new three-run time gate. It verifies served code, not each
 image byte, independent players, or human playtime.
+
+### Play the three chapters in story order
+
+`npm run benchmark:guided -- --relief-clerk` follows the ordinary
+public story, then takes the optional Lantern Semaphore, Repair Room and
+Relief Clerk detour after the West Bedroom. It solves from actual
+observations, never injects a starting save or moves flags, and returns
+to the normal ending. The receipt needs all three chapter records,
+including that the clerk really recognized the letter. It is a
+different known-answer route, not qualifying 210-minute evidence.

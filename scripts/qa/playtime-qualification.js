@@ -18,7 +18,7 @@ function summarize(receipts,expectedTree=null){
     const isPublic=route==="public-register",isErase=route==="erase-reel";
     const routeProof=(d.routeVariant===undefined)||
       (isErase&&d.checks?.closingChecks===0&&d.streetFrameShown===false&&d.returnReceipt===""&&typeof d.dispatchReceipt==="string"&&/dispatch stays in its slot/.test(d.dispatchReceipt))||
-      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true||route==="street-index"&&d.optionalStreetIndex===true||route==="ash-annex"&&d.optionalAshAnnex===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
+      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true||route==="street-index"&&d.optionalStreetIndex===true||route==="ash-annex"&&d.optionalAshAnnex===true||route==="relief-clerk"&&d.optionalReliefClerk===true&&d.semaphoreMargin===true&&d.repairLetter===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
       (route==="sealed-custody"&&d.checks?.closingChecks===5&&typeof d.dispatchReceipt==="string"&&/address held for review/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/window archive/.test(d.returnReceipt));
     const payload=identity(d), duplicate=seen.has(payload)||(validId(d.runId)&&ids.has(d.runId));
     seen.add(payload);

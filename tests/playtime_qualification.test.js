@@ -108,3 +108,13 @@ test("ERASE requires its own halted-dispatch proof and cannot qualify for durati
   assert.equal(r.durationPass,false);
   assert.equal(summarize([sample("x",{...erase,streetFrameShown:true})]).runs[0].guidedPass,false);
 });
+
+test("Relief Clerk detour verifies all three receipts without inflating duration",()=>{
+  const detour={routeVariant:"relief-clerk",optionalReliefClerk:true,semaphoreMargin:true,repairLetter:true,
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:3,browserErrors:[]},
+    dispatchReceipt:"The register has accepted number 17.",returnReceipt:"Mara Hale’s signature is on the plate."};
+  const r=summarize([sample("x",detour)]).runs[0];
+  assert.equal(r.guidedPass,true);assert.equal(r.durationPass,false);
+  for(const key of ["optionalReliefClerk","semaphoreMargin","repairLetter"])
+    assert.equal(summarize([sample("x",{...detour,[key]:false})]).runs[0].guidedPass,false);
+});
