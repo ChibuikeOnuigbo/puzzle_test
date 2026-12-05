@@ -66,3 +66,13 @@ repeated wall materials, foreground furniture silhouettes and visible
 changes to a room after a solved object. The owner supplied gameplay copies
 and reference images for private analysis. Nothing from those copies,
 screenshots or their metadata ships here.
+
+## Tether Court checker steel
+
+`art/tether-court/checker-steel.webp` is a 288×288 WebP derivative of
+Rob Tuytel’s [Metal Plate](https://polyhaven.com/a/metal_plate), CC0.
+The [official Poly Haven API](https://api.polyhaven.com/files/metal_plate)
+lists the 1K JPG diffuse file's MD5 as
+`bd9daf4c04046ca392a38b8df955ed26`; the downloaded original matched it.
+The derivative is Lanczos-scaled with subdued saturation and brightness,
+used on authored steel walkways, not on the signs or clue plates.

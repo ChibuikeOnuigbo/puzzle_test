@@ -83,6 +83,7 @@ const TransomArt=(()=>{
       if(room==="sill"){
         route("screen-room",96,285,172,215,"Return to the sighting bench");
         if(opts.link("letter"))route("letter",1011,285,165,218,"Step into the letter recess");
+        art+=TetherRoom.homeArt();spots+=TetherRoom.homeSpot(hs);
       }else {
         route("annex",97,285,173,217,"Return behind the drapes");
         route("sill",1011,285,165,218,"Return to the true sill");

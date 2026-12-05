@@ -21,6 +21,7 @@ async function visitTransom(page,hit,shot=async()=>{}){
  await tap("inspect");await shot(page,"walk-transom-watch");
  await go("sill","transomsill");if(await have("proof"))await tap("proof");
  a.equal(await page.evaluate(()=>TransomRoom.done()),true);
+ if(await page.evaluate(()=>TetherRoom.pending()))await require("./tether-court").visitTether(page,hit,shot);
  await go("screen-room","transombench");await go("annex","transomdrapes");await go("center","transomcross");await go("home","rainarchive");
 }
 module.exports={visitTransom};

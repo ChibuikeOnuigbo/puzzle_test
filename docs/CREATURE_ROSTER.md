@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-Count **15 distinct active threat roles** in the campaign entry points at
+Count **16 distinct active threat roles** in the campaign entry points at
 this revision (including the optional 3D and outdoor routes). This counts
 a creature with a distinct authored threat or encounter behavior, not
 every spawned copy, painted face, silhouette on a wrong-answer meter,
@@ -24,6 +24,7 @@ cutscene scenery, and the same visual family can appear in several rooms.
 | Attendant | The Lintel Survey | Live searcher follows acoustic paths through the open bypass and freezes only when in view and illuminated. The original hinged skeleton evokes forms 6 and 18; this is one role and one appearance. |
 | Case carrier | Second Bell Exchange | An original low Imp-inspired figure follows the actual tower’s acoustic graph. A removed archive holds the actor with its exact occupied room and running search intact. One independent role. |
 | Draped watcher | Transom Watch | Original eight-angle pixel figure. Close contact in the dark will drive the player back from a disturbed witness bench. The movable screen and walls block actual sight. One role, not an additional Monster Forge port. |
+| Tether patrol | Tether Court | An original floor patrol reacts to a wrong shift, stops on the lower rail and sends the exposed player back to the fixed crossing. Erasing its occupied bay preserves the actual pose, travel phase and clock. One role, not a Monster Forge port. |
 
 The Stone Porter changes a passage, and the Breath Register copy reacts to committed wrong seals. Neither runs an independent search or patrol, so neither adds to the active creature count.
 

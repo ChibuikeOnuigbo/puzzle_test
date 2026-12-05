@@ -358,3 +358,32 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: fit a portable room tether in a fixed court, change which bay
   is absent without cutting the protected return, and preserve the
   moving occupant’s exact state until restoration.
+
+## Tether Court: portable room restoration
+
+- Nine authored rooms: two permanent approaches, a fixed fitting room,
+  a safe crossing and stair, three returnable bays, and the restored
+  ledger. The upper and lower fixtures show opposite physical tracks.
+  A two-piece tether shifts actual graph connectivity; the player
+  crosses to collect the original proof. Optional strip in the first
+  returned bay deepens the story without changing either ending.
+- Fixed two issues found before release: four-digit saved strings
+  originally took the default clue variant, and the lower watcher could
+  leave before the player had a meaningful retreat window. Saved
+  editions now normalize across types; the warned patrol holds the
+  lower rail until the player hides or retreats. Current bay, dropped
+  critical items, fixed access, and absent search snapshots are checked.
+- Manual restoration never requires idling. Optional safe recovery
+  needs seventeen active seconds in cover. The actual lower patrol can
+  push the player back with the complete tool and clues retained.
+  Upper and lower figure positions follow the same stored patrol pose.
+- [Tether documentation](docs/TETHER_COURT.md) describes the split
+  route, guarded shifts, two threshold tells and separately modeled
+  six-slot condition. Original fixtures and sprites; one small licensed
+  [checker-steel texture](docs/ASSET_SOURCES.md#tether-court-checker-steel).
+- Until a new exact pinned receipt is available, the known-answer
+  Transom result remains the newest archived time; no human
+  first-play measurement and no duration qualification claimed.
+- Next: fresh branch re-verification. Then introduce a substantial
+  story beat following the returned ledger. Prefer an evidence-rich
+  investigation with a different interaction, not another room swap.
