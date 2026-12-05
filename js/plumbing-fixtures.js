@@ -8,7 +8,7 @@ const PlumbingFixtures = (() => {
   const seatOpen = () => !!State.flag("bathToiletOpen");
   const flushingNow = () => tapMotion.owner === State.get() && clock() < tapMotion.flushUntil;
   function kitchenSink({ running, tapOn }) {
-    const quality=detail(), high=quality==="high", depth=quality!=="low", moving=animate();
+    const quality=detail(), high=quality==="high", depth=quality!=="low", moving=animate()&&!systemReducesMotion();
     return `<g data-plumbing="kitchen-sink" data-quality="${quality}" data-water="${running?"flowing":"off"}">
       ${depth ? `<defs>
         <linearGradient id="kfixture-steel" x2=".20" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#aaa99a"/><stop offset=".30" stop-color="#7b817e"/><stop offset=".64" stop-color="#515a59"/><stop offset="1" stop-color="#6f7975"/></linearGradient>
@@ -27,6 +27,7 @@ const PlumbingFixtures = (() => {
       <path d="M585 435h107l11 7-10 6H575l5-6Z" fill="${depth?"url(#kfixture-basin)":"#3d4845"}"/>
       <ellipse cx="653" cy="446" rx="8" ry="2.1" fill="#182121" stroke="#6b7670" stroke-width=".8"/>
       <path d="M651 446h4m-2-1v2" stroke="#777f71" stroke-width=".6"/>
+      ${WetFixtureArt.sinkPool(running)}
       <path d="M558 445q29 3 51 3m58 0q25 0 48-2" stroke="#a3a89c" stroke-width="1.3" opacity=".52" fill="none"/>
       <path d="M601 434v-6c0-18 10-29 24-29 12 0 20 7 20 19v5" fill="none" stroke="#38403e" stroke-width="9" stroke-linecap="round"/>
       <path d="M601 433v-5c0-18 10-29 24-29 12 0 20 7 20 19v5" fill="none" stroke="#858c83" stroke-width="5" stroke-linecap="round"/>
