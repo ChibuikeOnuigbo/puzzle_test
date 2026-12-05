@@ -475,3 +475,23 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
 - Next: exact guide, independent public-tree vet, then grow a genuinely
   distinct next story sequence. Do not count the number of authored
   clues or existing reference clips toward first-time gameplay.
+
+## Reuse first-person rendering state
+
+- Removed repeated shader-location queries and steady-frame buffer
+  reallocation in the shared Bell, Transom and Long Ward perspective
+  renderer. Directional sprites reuse compatible texture storage;
+  contact-shadow colors and sprite UVs stay resident.
+- Browser instrumentation observed 12 uniform queries, 6 attribute
+  queries, 4 buffer reallocations and one viewport/error query each
+  per frame on the earlier Transom render. The optimized steady sample
+  used zero of those calls and two in-place position-buffer updates
+  per frame. A 1,024×576 captured scene was pixel-identical. This
+  does not imply a particular frame rate or universal speed gain.
+- Kept real depth, texture filtering, aspect changes and context loss
+  semantics. [Renderer measurement reproduction](docs/SHARED_WEBGL_BUDGET.md).
+  Baseline and exact runtime measurements remain separate. No first-time
+  duration or new live content claimed from this visual pass.
+- Next: continue with the actual Echo Joint investigation and its
+  original, physically attached moving assembly. Audit public head and
+  preserve older route checks and independent duration evidence.
