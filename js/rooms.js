@@ -2121,7 +2121,7 @@ const Rooms = (() => {
       </g>
       ${typeof Birds !== "undefined" ? Birds.part("front") : ""}
       ${returnView ? ReturnDelivery.porchArt(!!capture) : ""}
-      ${!capture ? StreetCarrier.art() : ""}
+      ${!capture ? StreetCarrier.art()+WaitingRoom.entryArt() : ""}
       ${reducedMotion ? "" : `
       <!-- wind: streaks so faint they are more felt than seen -->
       <g id="v_wind" pointer-events="none" opacity="0.06">
@@ -2155,7 +2155,7 @@ const Rooms = (() => {
         : hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
       ${returnView && !capture ? hs("returngate16", 157, 506, 166, 125, "Read the gate 16 survey tag", "v_returngate16") +
         hs("returngate18", 964, 506, 166, 125, "Read the gate 18 survey tag", "v_returngate18") : ""}
-      ${!capture ? StreetCarrier.hotspots(hs) : ""}
+      ${!capture ? StreetCarrier.hotspots(hs)+WaitingRoom.entrySpot(hs) : ""}
       ${hs("plight", 450, 244, 64, 126, "The porch light", "v_plight")}
       ${hs("plate", 606, 253, 68, 42, "The number plate", "v_numplate")}
       ${hs("win", 890, 200, 140, 168, "An upstairs window", "v_win2")}
@@ -3862,6 +3862,7 @@ const Rooms = (() => {
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""),
     offsetprint:()=>OffsetRoom.bay(()=>""),
     offsetwindow:()=>OffsetRoom.view(()=>""),
+    signalstreet:()=>WaitingRoom.street(()=>""),
     dryingservice:()=>DryingPassageRoom.annex(()=>""),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
@@ -4226,6 +4227,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
     if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}

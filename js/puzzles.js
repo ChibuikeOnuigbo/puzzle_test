@@ -731,6 +731,7 @@ const RoomActions = {
     "sluice-porch"() { SluiceEscape.enter("porch"); },
     "lantern-out": LanternCut.enter,
     "rain-bench-side": RainBench.enter,
+    "signal-entry": WaitingRoom.actions["signal-entry"],
     note() {
       Puzzles.writeClue("porch");
       Puzzles.paperPopup("PROPERTY OFFICE · FIELD REQUEST", `

@@ -68,6 +68,17 @@ const AudioM = (() => {
     click()  { tone(720, "triangle", 0.05, 0.09); noiseBurst(0.03, 0.05, 2400); },
     open()   { tone(320, "sine", 0.14, 0.10, 0, null, 480); },
     close()  { tone(480, "sine", 0.12, 0.08, 0, null, 300); },
+    streetBell(levels=[]) {
+      if (!ensure()) return;
+      for (const [i, value] of levels.slice(0,2).entries()) {
+        const amp=Math.max(0,Math.min(1,Number(value)||0)), clear=amp>.46;
+        const pan=ctx.createStereoPanner?.();
+        if(pan){pan.pan.value=i?.7:-.7;pan.connect(sfxBus);}
+        tone(clear?533:138, "triangle", clear?.61:.11, amp*.084, i*.028, pan||sfxBus);
+        if(clear)tone(951, "sine", .38, amp*.036, .065+i*.028, pan||sfxBus, 922);
+        if(pan)setTimeout(()=>pan.disconnect(),900);
+      }
+    },
     woodCatch(delay = 0) { noiseBurst(0.09, 0.14, 320, delay); tone(127, "triangle", 0.10, 0.09, delay, null, 75); },
     glassImpact(delay = 0) { noiseBurst(0.065, 0.24, 4100, delay, 1.6); noiseBurst(0.16, 0.08, 5800, delay + 0.07); tone(2350, "sine", 0.086, 0.065, delay + 0.04); },
     signalPulse() { tone(340, "triangle", 0.12, 0.14, 0, null, 66); noiseBurst(0.13, 0.12, 710); },

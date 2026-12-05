@@ -1012,7 +1012,7 @@ async function sealDispatch(page, shot, destination) {
   await next(work);
 }
 
-async function secondDelivery(page, hit, shot, destination = "register") {
+async function secondDelivery(page, hit, shot, destination = "register", afterPorch) {
   await hit(page, "returnbasement");
   await room(page, "basement");
   assert.match(await currentLead(page), /Review CAM 05/);
@@ -1043,6 +1043,7 @@ async function secondDelivery(page, hit, shot, destination = "register") {
   await room(page, "porch");
   assert.match(await currentLead(page), /survey tag at gate 16/);
   await shot(page, "walk-return-porch");
+  if(afterPorch)await afterPorch(page,hit,shot,async (id,dest)=>{await hit(page,id);await room(page,dest);});
   for (const [gate, width] of [[16, 480], [18, 510]]) {
     await hit(page, "returngate" + gate);
     assert.match(await page.locator(".popup-body").last().innerText(), new RegExp(`${width} cm inward`));

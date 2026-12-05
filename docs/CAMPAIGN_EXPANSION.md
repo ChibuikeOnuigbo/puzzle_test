@@ -302,3 +302,24 @@ illustrates how changing where you stand changes what a mark reveals.
 The original mechanism here uses foreground and background parallax,
 not the painting or a scanned asset. It adds no third-party art. Guided
 test times do not estimate a first-time player’s length.
+
+## The Waiting Signal: a quiet route around gate 18
+
+During the Second Delivery, after the street footage is marked, an open
+path bends around gate 18. A figure under the awning points to the
+shelter where someone waits. The bell booth has two directional acoustic
+shutters. A lowered shutter muffles its side; a raised one passes the
+bell and visibly shakes a loose strip. Leave the occupied shelter quiet
+and send the sound to the empty alcove. The watchman changes position
+and the player can walk through the same gate. In the Street Return,
+the witness explains that the street bell warned people, not the office.
+
+The open entrance is never locked by the optional encounter. Neither
+wrong side nor two closed shutters consumes anything, starts a reading
+timer, damages a player or removes a path. The graphic, heard tones and
+optional text describe the same left/right state. Both main ending paths
+keep their ordinary inputs and gate tags. Standard Visit is unchanged.
+This original gesture-based approach follows a lesson from [the official
+Into the Woods walkthrough](https://www.forgotten-hill.com/videos/forgotten-hill-first-steps-into-the-woods-official-walkthrough/):
+a significant gesture can stand out against a quiet scene. No reference
+frame, story detail or art is imported.

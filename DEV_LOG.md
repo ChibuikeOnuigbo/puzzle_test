@@ -21,6 +21,23 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Waiting Signal
+
+- Three optional rooms reached from the real street return after marking
+  the copied exposure. The witness gestures to the occupied shelter.
+  Attenuate that side and send the rattle into the empty alcove. The
+  watchman moves out of the visible gate; the street witness follows
+  into the return view once, with no duplicated figure in the aperture.
+- A grounded path marker stands around the bend rather than a door in
+  front of the lawn. Acted shutters, a right/left bell and visible rattle
+  share the same states. Reduced Motion keeps the readable silhouettes
+  and uses stable states. Neither ending needs this branch.
+- Also kept the three carrier emblems in the Offset Print cutaway, with
+  the receiver clipped and all preview hotspots removed.
+- Checks: model across 1,000 editions, live pointer, touch and keyboard,
+  old key use, existing gate tags, Standard exclusion, save/reload,
+  and export. Exact whole-route timing is tracked independently.
+
 ## 2026-12-05: The Offset Print
 
 - Two optional late Full Survey rooms off the real Folded Stair. Move to

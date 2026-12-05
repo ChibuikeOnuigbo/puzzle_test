@@ -53,7 +53,11 @@ async function visit(browser,n,input,standard=false){
      a.deepEqual(errors,[]);return;
    }
    await hit("fold-banister");await p.getByRole("dialog",{name:"THE TENANTS’ STAIR"}).waitFor();
-   await close();a.equal(await p.locator('[data-doorway-projection="offsetprint"]').count(),1);
+   await close();
+   const opening=p.locator('[data-doorway-projection="offsetprint"]');
+   a.equal(await opening.count(),1);
+   a.equal(await opening.locator("[data-offset-pin]").count(),3);
+   a.equal(await opening.locator(".hotspot").count(),0);
    await shot("stair-threshold");await go("offset-entry",bay);await shot("offset-left-view");
    await p.evaluate(()=>Rooms.goto("offsetwindow"));await here(bay);
    const left=await candidates();a.equal(left.length,2);

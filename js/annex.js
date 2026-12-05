@@ -204,6 +204,9 @@ const Annex = (() => {
     foldstair: {...FoldStair.stairActions,"offset-entry":OffsetRoom.actions["offset-entry"]},
     offsetprint: OffsetRoom.actions,
     offsetwindow: OffsetRoom.actions,
+    signalawning: WaitingRoom.actions,
+    signalbooth: WaitingRoom.actions,
+    signalstreet: WaitingRoom.actions,
     trackload: BlankTrack.loadActions,
     trackpoints: BlankTrack.pointsActions,
     trackreceive: BlankTrack.receiveActions,
@@ -554,6 +557,9 @@ const Annex = (() => {
     foldstair: FoldStairArt.stair,
     offsetprint: OffsetRoom.bay,
     offsetwindow: OffsetRoom.view,
+    signalawning: WaitingRoom.awning,
+    signalbooth: WaitingRoom.desk,
+    signalstreet: WaitingRoom.street,
     trackload: BlankTrackArt.loading,
     trackpoints: BlankTrackArt.points,
     trackreceive: BlankTrackArt.receiving,
@@ -837,6 +843,7 @@ const Annex = (() => {
       Basement: ["basement", "projection", "vault", "memory"],
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
+    floors.Outside.push(...WaitingRoom.listed());
     floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
@@ -878,6 +885,7 @@ const Annex = (() => {
           if (exit === "streetindex") return StreetIndex.available();
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);
+          if (WaitingRoom.owns(room)||WaitingRoom.owns(exit)) return WaitingRoom.linked(room,exit);
           if (OffsetRoom.owns(room) || OffsetRoom.owns(exit)) return OffsetRoom.linked(room,exit);
           if (FoldStair.owns(room) || FoldStair.owns(exit)) return FoldStair.linked(room,exit);
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
