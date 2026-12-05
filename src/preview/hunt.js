@@ -61,18 +61,10 @@ class DeletedWing {
   }
 
   passageWalkable(x,z,enemy=false) {
-    if(!Number.isFinite(x)||!Number.isFinite(z))return false;
-    if(z>=3.93) return !enemy && this.calibrated && Math.abs(x)<.66 && z<6;
-    if(z< -3.87||DeletedWing.screenBlocks(x,z))return false;
-    if(Math.abs(x)<2.87) {
-      if(enemy&&x< -1.1&&z< -2.54)return false;
-      return true;
-    }
-    if(Math.abs(x)>=8.72)return false;
-    const id=x<0?"west":"east";
-    if(!this.layout.rooms.has(id))return false;
-    if(Math.abs(x)<3.38)return Math.abs(z)<.78;
-    return z> -2.30 && z<2.30;
+    if(DeletedWing.screenBlocks(x,z))return false;
+    if(enemy&&x< -1.1&&z< -2.54)return false;
+    const radius=enemy?DeletedWingSpace.watcherRadius:DeletedWingSpace.actorRadius;
+    return DeletedWingSpace.dreamPassage(x,z,radius,this.layout.rooms.has("west"),this.layout.rooms.has("east"),!enemy&&this.calibrated);
   }
 
   walkable(x,z,enemy=false) {
@@ -92,9 +84,10 @@ class DeletedWing {
   }
 
   visible(from,to) {
+    if(!DeletedWingSpace.dreamVisible(from,to,this.layout.rooms.has("west"),this.layout.rooms.has("east"),this.calibrated))return false;
     const n=Math.ceil(Math.hypot(from.x-to.x,from.z-to.z)/.09);
     for(let i=1;i<n;i++){
-      if(!this.passageWalkable(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n))return false;
+      if(DeletedWing.screenBlocks(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n))return false;
     }
     return !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to))
       && (!this.layout.rooms.has("west") || !DeletedWingSpace.westBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to)));

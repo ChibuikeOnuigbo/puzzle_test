@@ -79,6 +79,16 @@ at the picture. Note anything that couldn't be verified in
 
 A matching physical key opens and passes through its ordinary door on the first interaction. No filing check, second click, unrelated riddle, or remotely solved room comes after a valid key. Put puzzle work at the source of the key, the machine that needs evidence, or an optional discovery instead. Genuine security readers can ask for a meaningful credential the player can learn; a keyhole is not a security questionnaire. Audit this on each progression change and test with the exact key already in hand and the unrelated records still empty.
 
+## Dream rooms: impossible connections, consistent contact
+
+The house can change which spaces connect, but movement in a visible room
+must agree with the rendered walls, furniture and doorframes. Share their
+dimensions in the renderer and movement rules. Test both sides of an open
+jamb, a closed or deleted doorway, and a low fixture that blocks knees but
+not a look over it. Check the player and watcher with their own body widths.
+Leave a valid route around any deliberate obstacle and verify it on keys
+and touch. Do not substitute a new invisible wall for a visual mismatch.
+
 ## Door signs and moving surface attachments
 
 A sign painted or bolted to a door, sticker, number, pinned note, handle, decal, or crack belongs inside the moving surface group. Use `RoomArt.hinge` for hinged parts and `RoomArt.doorCaption` for door plaques. It must travel, foreshorten, and be clipped or hidden on the hidden face with its surface. Only deliberately wall-mounted or jamb-mounted fixtures stay fixed. Do not move screen-reader labels or navigation controls with artwork. Apply the same rule to cabinets, shutters, sashes and moving props. Check closed, mid-swing, open, and reduced-motion poses on a browser whenever a leaf or its art changes. Run `scripts/qa/door-labels.js` as well as the normal room checks.

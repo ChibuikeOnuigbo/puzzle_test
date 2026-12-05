@@ -29,10 +29,54 @@ const PreviewSpatial=(()=>{
     machine:solid("metal",-.49,.93,2.08,.49,1.65,2.35)
   });
   const hubBoxes=Object.freeze(Object.values(hub)), westBoxes=Object.freeze(Object.values(west)), vaultBoxes=Object.freeze(Object.values(vault));
+  // Apertures, interior jambs and the cap at a deleted wing share these
+  // world units. A body's center alone cannot tell whether its shoulder fits.
+  const grid=Object.freeze({
+    hubX:3,hubZ:4,roomH:3.05,wingEnd:8.85,wingZ:2.47,
+    sideOpening:.89,sideLintel:2.33,jambInner:.86,jambOuter:.99,jambDepth:.08,jambHeight:2.48,jambCapFloor:2.31,
+    stairHalf:.80,stairZ:6.14,stairH:2.35,
+    dadoStart:3.65,dadoOuter:-2.43,dadoInner:-2.31,dadoBottom:.02,dadoTop:.39,
+  });
+  const edgeSolid=(x0,z0,x1,z1,y0=0,y1=grid.roomH)=>solid("wall",x0,y0,z0,x1,y1,z1);
+  const sideJambs=Object.freeze([
+    edgeSolid(grid.hubX-grid.jambDepth,-grid.jambOuter,grid.hubX+grid.jambDepth,-grid.jambInner,0,grid.jambHeight),
+    edgeSolid(grid.hubX-grid.jambDepth,grid.jambInner,grid.hubX+grid.jambDepth,grid.jambOuter,0,grid.jambHeight)
+  ]);
+  const jambCap=edgeSolid(grid.hubX-grid.jambDepth,-grid.jambOuter,grid.hubX+grid.jambDepth,grid.jambOuter,grid.jambCapFloor,grid.jambHeight);
+  const sideOpenBoxes=Object.freeze([
+    edgeSolid(grid.hubX,-grid.hubZ,grid.hubX,-grid.sideOpening),
+    edgeSolid(grid.hubX,grid.sideOpening,grid.hubX,grid.hubZ),...sideJambs
+  ]);
+  const sideClosedBox=edgeSolid(grid.hubX,-grid.hubZ,grid.hubX,grid.hubZ);
+  const stairOpenBoxes=Object.freeze([
+    edgeSolid(-grid.hubX,grid.hubZ,-grid.stairHalf,grid.hubZ),
+    edgeSolid(grid.stairHalf,grid.hubZ,grid.hubX,grid.hubZ),
+  ]);
+  const stairClosedBox=edgeSolid(-grid.hubX,grid.hubZ,grid.hubX,grid.hubZ);
+  const dadoBox=edgeSolid(grid.dadoStart,grid.dadoOuter,grid.wingEnd,grid.dadoInner,grid.dadoBottom,grid.dadoTop);
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   function overlaps(box,x,z,r=actorRadius) {
     const dx=x-clamp(x,box.x0,box.x1),dz=z-clamp(z,box.z0,box.z1);
     return dx*dx+dz*dz<r*r;
+  }
+  function dreamPassage(x,z,r,westOpen,eastOpen,stairOpen) {
+    if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+    const side=Math.abs(x), wingOpen=x<0?westOpen:eastOpen;
+    const {hubX,hubZ,wingZ,wingEnd,stairHalf,stairZ}=grid;
+    if(z< -hubZ+r)return false;
+    if(z>hubZ){
+      if(!stairOpen||side>stairHalf-r||z>stairZ-r)return false;
+    }else if(side>hubX){
+      if(!wingOpen||side>wingEnd-r||Math.abs(z)>wingZ-r)return false;
+      if(z<grid.dadoInner+r&&overlaps(dadoBox,side,z,r))return false;
+    }
+    if(side>hubX-grid.jambDepth-r&&side<hubX+grid.jambDepth+r) {
+      if(wingOpen ? sideOpenBoxes.some(b=>overlaps(b,side,z,r)) : overlaps(sideClosedBox,side,z,r))return false;
+    }
+    if(z>hubZ-r&&z<hubZ+r) {
+      if(stairOpen ? stairOpenBoxes.some(b=>overlaps(b,x,z,r)) : overlaps(stairClosedBox,x,z,r))return false;
+    }
+    return true;
   }
   function rayHits(box,a,b) {
     let near=.002,far=.998;
@@ -45,6 +89,32 @@ const PreviewSpatial=(()=>{
     }
     return true;
   }
+  function dreamVisible(a,b,westOpen,eastOpen,stairOpen) {
+    const {hubX,hubZ,wingZ,wingEnd,roomH,sideOpening,sideLintel,stairHalf,stairZ,stairH}=grid;
+    const crosses=(axis,plane,wall)=>{
+      const delta=b[axis]-a[axis];
+      if(!delta)return false;
+      const t=(plane-a[axis])/delta;
+      if(t<=.002||t>=.998)return false;
+      const cross=axis==="x"?"z":"x";
+      return wall(a[cross]+(b[cross]-a[cross])*t,a.y+(b.y-a.y)*t);
+    };
+    const wallSpan=(other,y,half,h=roomH)=>Math.abs(other)<=half&&y>=0&&y<=h;
+    if(crosses("z",-hubZ,(x,y)=>wallSpan(x,y,hubX)))return false;
+    if(crosses("z",hubZ,(x,y)=>wallSpan(x,y,hubX)&&(!stairOpen||Math.abs(x)>=stairHalf||y>=stairH)))return false;
+    for(const side of [-1,1]){
+      const open=side<0?westOpen:eastOpen;
+      if(crosses("x",side*hubX,(z,y)=>wallSpan(z,y,hubZ)&&(!open||Math.abs(z)>=sideOpening||y>=sideLintel)))return false;
+      if(open){
+        const start={...a,x:a.x*side},end={...b,x:b.x*side};
+        if(sideJambs.some(jamb=>rayHits(jamb,start,end))||rayHits(jambCap,start,end)||rayHits(dadoBox,start,end))return false;
+        if(crosses("x",side*wingEnd,(z,y)=>wallSpan(z,y,wingZ)))return false;
+        for(const z of [-wingZ,wingZ])if(crosses("z",z,(x,y)=>x*side>=hubX&&x*side<=wingEnd&&y>=0&&y<=roomH))return false;
+      }
+      if(stairOpen&&crosses("x",side*stairHalf,(z,y)=>z>=hubZ&&z<=stairZ&&y>=0&&y<=stairH))return false;
+    }
+    return !stairOpen||!crosses("z",stairZ,(x,y)=>wallSpan(x,y,stairHalf,stairH));
+  }
   function slide(p,dx,dz,allow) {
     if(![p.x,p.z,dx,dz].every(Number.isFinite))return false;
     const size=Math.hypot(dx,dz);
@@ -56,6 +126,6 @@ const PreviewSpatial=(()=>{
     }
     return startX!==p.x||startZ!==p.z;
   }
-  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,actorRadius,watcherRadius,overlaps,rayHits,slide};
+  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,actorRadius,watcherRadius,grid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PreviewSpatial;

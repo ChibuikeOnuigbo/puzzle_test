@@ -130,9 +130,9 @@ async function trial(browser,mode){
       assert.equal(await f.evaluate(()=>getDeletedWingState().hidden),true);
       assert.equal(await f.evaluate(()=>getDeletedWingState().caught),0);
       if(touch&&process.env.HOUSE17_SCREEN_TOUCH)await page.screenshot({path:process.env.HOUSE17_SCREEN_TOUCH});
-      // The searcher just visited the west screen. Leave to the east of
-      // the now-solid slide stand before crossing the centre aisle.
-      await hide();await toward("x",.72);await toward("z",.77);
+      // Step out behind the rail, but do not cross the aisle to volunteer
+      // for a chase; the same bell controls can be used from this recess.
+      await hide();
     }else {
       await click(inner.locator('[data-hunt="west"]'));
       await f.waitForFunction(()=>getDeletedWingState().prior==="west"&&!getDeletedWingState().suspended);
@@ -141,6 +141,10 @@ async function trial(browser,mode){
     await f.waitForFunction(()=>getDeletedWingState().enemy.mode==="checking bell"&&getDeletedWingState().enemy.x>3.2);
     await click(inner.locator('[data-hunt="east"]'));
     await f.waitForFunction(()=>getDeletedWingState().calibrated&&getDeletedWingState().suspended==="east");
+    if(search){
+      await toward("x",.72);await toward("z",.77);
+      assert.equal((await f.evaluate(()=>getDeletedWingState())).caught,0);
+    }
 
     await click(inner.locator("#open-help"));
     await page.waitForFunction(()=>CampaignWing.clockPaused());

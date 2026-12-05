@@ -70,7 +70,7 @@ const AshReturn=(()=>{
    room(x,z){return x>3.15?"east":x< -3.15?"west":"hub";}
    walkable(x,z,enemy=false){
      if(!Number.isFinite(x)||!Number.isFinite(z)||inside(x,z))return false;
-     if(enemy)return x>refuge.maxX&&x<8.70&&Math.abs(z)<2.29;
+     if(enemy)return x>refuge.maxX&&this.base.passageWalkable(x,z,true);
      return this.base.walkable(x,z);
    }
    clear(a,b,enemy=false){

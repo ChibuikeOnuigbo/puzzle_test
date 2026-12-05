@@ -42,3 +42,36 @@ test("physical ray uses height, rejects the backside, and reaches every clue fro
  assert.ok(space.rayHits(space.vault.crate,at(2.9,-3.67,.21),at(2.9,-2.44,.21)));
  assert.ok(!space.rayHits(space.vault.crate,at(2.9,-3.67,.52),at(2.9,-2.44,.52)));
 });
+
+test("visible portal edges protect shoulders, and a deleted room has no gap",()=>{
+ const w=make(),g=space.grid;
+ for(const side of [-1,1])for(const approach of [-1,1]){
+   assert.ok(w.walkable(side*g.hubX,approach*.65));
+   assert.ok(w.walkable(side*g.hubX,approach*.65,true));
+   assert.ok(w.walkable(side*g.hubX,approach*.71));
+   assert.equal(w.walkable(side*g.hubX,approach*.71,true),false);
+   assert.equal(w.walkable(side*g.hubX,approach*.76),false);
+   assert.ok(w.walkable(side*(g.hubX+.31),approach*1.19),"once clear, there is no invisible extended door funnel");
+ }
+ assert.equal(w.walkable(g.hubX,0,false),true);
+ assert.ok(w.shift("east"));
+ assert.equal(w.walkable(g.hubX,0,false),false);
+ assert.ok(w.shift(""));
+ assert.equal(w.walkable(g.hubX,0,false),true);
+ assert.equal(w.walkable(0,g.hubZ),false);
+ w.calibrated=true;
+ assert.ok(w.walkable(.63,g.hubZ));
+ assert.equal(w.walkable(.70,g.hubZ),false);
+ assert.equal(w.walkable(.63,g.hubZ,true),false);
+ assert.ok(w.walkable(0,g.stairZ-.17));
+ assert.equal(w.walkable(0,g.stairZ-.12),false);
+});
+test("looking through a door is not the same as fitting a body through it",()=>{
+ const w=make();
+ assert.ok(w.visible(at(2.5,.77),at(3.5,.77)),"eye ray fits even though shoulder scrapes");
+ assert.ok(!w.visible(at(2.5,.94),at(3.5,.94)));
+ assert.ok(!w.visible(at(2.5,0,2.33),at(3.5,0,2.33)),"visible lintel blocks a high ray");
+ assert.ok(!w.visible(at(4.5,-2.1,.21),at(4.5,-2.42,.21)),"low ray hits the stone footing");
+ assert.ok(w.visible(at(4.5,-2.1,1),at(4.5,-2.42,1)),"eye sees over the footing");
+ assert.ok(!w.walkable(4.5,-2.22));
+});

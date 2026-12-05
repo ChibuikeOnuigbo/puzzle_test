@@ -236,28 +236,33 @@
   quad(room,paper,[-.4,1.54,2.065],[.4,1.54,2.065],[.4,1.11,2.065],[-.4,1.11,2.065],1);
   const huntGeometry=()=>{
     const hub=[],west=[],east=[],shutWest=[],shutEast=[],closed=[],stair=[],frame=[],print=[],openPicture=[],wholePicture=[],foil=[],tag=[];
+    const {hubX,hubZ,roomH,wingEnd,wingZ,sideOpening,sideLintel,jambInner,jambOuter,jambDepth,jambHeight,jambCapFloor,stairHalf,stairZ,stairH,
+      dadoStart,dadoOuter,dadoInner,dadoBottom,dadoTop}=PreviewSpatial.grid;
     const surface=(list,tex,x0,z0,x1,z1,y,shade)=>quad(list,tex,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,(x1-x0)/2,(z1-z0)/2);
     const face=(list,tex,a,b,h=3.05,base=0,shade=.78)=>quad(list,tex,[a[0],h,a[1]],[b[0],h,b[1]],[b[0],base,b[1]],[a[0],base,a[1]],shade,Math.hypot(a[0]-b[0],a[1]-b[1])/2,2);
     const dark=texture(8,(x,y)=>rgb(19+(x+y)%3,19,27));
     const cobalt=texture(16,(x,y)=>rgb(65+noise(x,y),98+noise(x,y),125+noise(x,y)));
     const verdigris=texture(16,(x,y)=>rgb(69+noise(x,y),113+noise(x,y),85+noise(x,y)));
-    surface(hub,floor,-3,-4,3,4,0,.84);
-    surface(hub,mural,-3,-4,3,4,3.05,.43);
-    face(hub,mural,[-3,-4],[3,-4]);
+    surface(hub,floor,-hubX,-hubZ,hubX,hubZ,0,.84);
+    surface(hub,mural,-hubX,-hubZ,hubX,hubZ,roomH,.43);
+    face(hub,mural,[-hubX,-hubZ],[hubX,-hubZ]);
     for(const side of [-1,1]){
-      const x=3*side, tex=side>0?cobalt:verdigris, wing=side>0?east:west, seal=side>0?shutEast:shutWest;
-      face(hub,mural,[x,-4],[x,-.89]);face(hub,mural,[x,.89],[x,4]);face(hub,mural,[x,-.89],[x,.89],3.05,2.33);
-      box(hub,tex,x-.08,0,-.99,x+.08,2.48,-.86);box(hub,tex,x-.08,0,.86,x+.08,2.48,.99);
-      box(hub,tex,x-.08,2.31,-.99,x+.08,2.48,.99);
-      face(seal,dark,[x,-.86],[x,.86],2.34,0,.54);
+      const x=hubX*side, tex=side>0?cobalt:verdigris, wing=side>0?east:west, seal=side>0?shutEast:shutWest;
+      face(hub,mural,[x,-hubZ],[x,-sideOpening]);face(hub,mural,[x,sideOpening],[x,hubZ]);
+      face(hub,mural,[x,-sideOpening],[x,sideOpening],roomH,sideLintel);
+      box(hub,tex,x-jambDepth,0,-jambOuter,x+jambDepth,jambHeight,-jambInner);
+      box(hub,tex,x-jambDepth,0,jambInner,x+jambDepth,jambHeight,jambOuter);
+      box(hub,tex,x-jambDepth,jambCapFloor,-jambOuter,x+jambDepth,jambHeight,jambOuter);
+      face(seal,dark,[x,-jambInner],[x,jambInner],sideLintel+.01,0,.54);
       // The sealed portal replaces floor and destination geometry; no drawn passage remains beyond it.
-      const end=side*8.85, lo=Math.min(x,end),hi=Math.max(x,end);
-      surface(wing,floor,lo,-2.47,hi,2.47,0,.70);
-      surface(wing,mural,lo,-2.47,hi,2.47,3.05,.41);
-      face(wing,mural,[x,-2.47],[end,-2.47]);face(wing,mural,[end,-2.47],[end,2.47]);
-      face(wing,mural,[end,2.47],[x,2.47]);face(wing,tex,[x,-2.47],[x,-.89]);
-      face(wing,tex,[x,.89],[x,2.47]);
-      box(wing,tex,Math.min(end,x+side*.65),.02,-2.43,Math.max(end,x+side*.65),.39,-2.31);
+      const end=side*wingEnd, lo=Math.min(x,end),hi=Math.max(x,end);
+      surface(wing,floor,lo,-wingZ,hi,wingZ,0,.70);
+      surface(wing,mural,lo,-wingZ,hi,wingZ,roomH,.41);
+      face(wing,mural,[x,-wingZ],[end,-wingZ]);face(wing,mural,[end,-wingZ],[end,wingZ]);
+      face(wing,mural,[end,wingZ],[x,wingZ]);
+      // The hub-side partition is already visible from both sides. A
+      // second coplanar face here would fight it in the depth buffer.
+      box(wing,tex,Math.min(end,side*dadoStart),dadoBottom,dadoOuter,Math.max(end,side*dadoStart),dadoTop,dadoInner);
       box(wing,tex,Math.min(end,x+side*.65),1.85,2.39,Math.max(end,x+side*.65),2.05,2.44);
       box(wing,brass,side*5.42-.27,2.54,.55,side*5.42+.27,2.68,.84);
       box(hub,tex,side*2.53-.19,1.12,1.14,side*2.53+.19,1.6,1.34);
@@ -291,10 +296,14 @@
         box(east,paper,m.x-.112,m.y-.138,Math.min(m.z-.038*side,m.z-.033*side),m.x+.112,m.y+.138,Math.max(m.z-.038*side,m.z-.033*side));
       }
     }
-    face(hub,mural,[-3,4],[-.8,4]);face(hub,mural,[.8,4],[3,4]);face(hub,mural,[-.8,4],[.8,4],3.05,2.35);
-    face(closed,metal,[-.8,4],[.8,4],2.35,0,.82);
-    surface(stair,floor,-.8,4,.8,6.1,0,.9);
-    face(stair,mural,[-.8,4],[-.8,6.14],2.35);face(stair,mural,[.8,4],[.8,6.14],2.35);face(stair,mural,[-.8,6.14],[.8,6.14],2.35);
+    face(hub,mural,[-hubX,hubZ],[-stairHalf,hubZ]);face(hub,mural,[stairHalf,hubZ],[hubX,hubZ]);
+    face(hub,mural,[-stairHalf,hubZ],[stairHalf,hubZ],roomH,stairH);
+    face(closed,metal,[-stairHalf,hubZ],[stairHalf,hubZ],stairH,0,.82);
+    surface(stair,floor,-stairHalf,hubZ,stairHalf,stairZ,0,.9);
+    surface(stair,mural,-stairHalf,hubZ,stairHalf,stairZ,stairH,.39);
+    face(stair,mural,[-stairHalf,hubZ],[-stairHalf,stairZ],stairH);
+    face(stair,mural,[stairHalf,hubZ],[stairHalf,stairZ],stairH);
+    face(stair,mural,[-stairHalf,stairZ],[stairHalf,stairZ],stairH);
     box(foil,brass,-.51,1.03,5.67,.51,1.75,5.79);
     quad(foil,paper,[-.4,1.66,5.65],[.4,1.66,5.65],[.4,1.12,5.65],[-.4,1.12,5.65],1.22);
     drawSolids(hub,PreviewSpatial.hubBoxes);

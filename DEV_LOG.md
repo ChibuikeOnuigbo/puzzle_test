@@ -22,6 +22,22 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Dream doorframes and safe stair
+
+- Reproduced the old blue and green jamb permitting a walking body to
+  clip its shoulder through the visible post. Both now share dimensions
+  with player and watcher movement; after the post, there is no extended
+  invisible funnel restricting the turn into the wing.
+- Moving and looking use different tests: a player can see through a
+  narrow opening that cannot fit their body. The low wall footing stops
+  feet without blocking eye-level view. The safe stair has matching
+  floor and end-wall depth and a visible overhead enclosure. Each jamb
+  has one two-sided wall surface, not competing coplanar surfaces.
+- Old and new browser builds are compared with real keyboard and native
+  touch walking off-center into each opening, then moving through the
+  center. The closure and restore model checks both live wing states.
+  The 2.5D Projection circuit uses a separate tile engine.
+
 ## 2026-12-05: Solid fixtures in the 3D dream
 
 - Reproduced pass-through at the picture plinth, return winch, slide
