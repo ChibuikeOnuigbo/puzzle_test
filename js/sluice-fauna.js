@@ -54,7 +54,58 @@ const SluiceFauna=(()=>{
     <path d="M-2-4l3 6h13m12-8 4 5h11M28-7l17-4m-15 7 15 1" stroke="#726d5b" stroke-width="1.4" fill="none"/>
     <circle cx="32" cy="-10" r="2" fill="#dad1a0"/>
   </g>`;
+  // These profiles are diegetic stamps. The socket, the plan and the iron
+  // culvert lip deliberately share their silhouettes, not a color code.
+  const marks = [
+    '<circle r="10"/>',
+    '<rect x="-9" y="-9" width="18" height="18" rx="1.5"/>',
+    '<path d="M0 11V0l-9-9M0 0l9-9"/>',
+  ];
+  function runner() {
+    const feet=Array.from({length:5},(_,i)=>{
+      const y=-23+i*6, k=i%2;
+      return `<path class="sluice-feet sluice-step-${k}" d="M-3 ${y}l-5 -3-5 6m16-3 5-3 5 6"/>`;
+    }).join("");
+    const plates=Array.from({length:5},(_,i)=>{
+      const y=-25+i*6, w=4+i*.65;
+      return `<path d="M-${w} ${y+3} Q0 ${y-3} ${w} ${y+3}L${w-1} ${y+7}Q0 ${y+4} ${1-w} ${y+7}Z" fill="url(#sluice-runner-plate)" stroke="#2b211a" stroke-width=".9"/>`;
+    }).join("");
+    return `<g class="sluice-runner" data-sluice-runner>
+      <ellipse cx="0" cy="-9" rx="12" ry="23" fill="#0d1615" opacity=".66"/>
+      <g stroke="#9d7e51" stroke-width="1.6" stroke-linecap="round" fill="none">${feet}</g>
+      ${plates}<path d="M-7 6Q0 2 7 6L5 14H-5Z" fill="#75583f" stroke="#2b211a"/>
+      <path d="M-4 13q-3 6-8 7 M4 13q3 6 8 7" stroke="#b09a6c" stroke-width="1.2" fill="none"/>
+    </g>`;
+  }
+  function culverts(open) {
+    return `<g class="sluice-culverts" aria-hidden="true" pointer-events="none">
+      <path d="M339 539h385l71 101H266Z" fill="#353a2e" stroke="#272c25" stroke-width="5"/>
+      <path d="M271 640h520l-10 6H281Z" fill="#141b18"/>
+      ${marks.map((mark,i)=>{
+        const x=359+i*170;
+        const outlet=i===open;
+        const tracks=outlet ? `<path d="M-7 9Q-11 22-2 36T10 66" data-sluice-trace fill="none" stroke="#7c9c88" stroke-width="3" opacity=".64"/>
+          <path d="M-13 18l5 1m10 4 5 2m-13 7 5 2m11 4 5 2m-12 7 4 2m11 5 5 3m-9 6 4 2" fill="none" stroke="#a8b7a0" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+          <path d="M7 66q9-4 20 0-12 5-20 0Z" fill="#719787" opacity=".47"/>` : "";
+        return `<g transform="translate(${x} 570)" data-sluice-mouth="${i}">
+          <path d="M-46 10v-22l13-13h66l13 13V10Z" fill="#141c18" stroke="#78694b" stroke-width="4"/>
+          <path d="M-34 5L-22-18h44L34 5Z" fill="#232a23"/>
+          <path d="M-44 7H45l13 25H-58Z" fill="#393e31" stroke="#555746" stroke-width="2"/>
+          <path d="M${outlet?"-56 30h39m35 0h38":"-56 30H56"}" fill="none" stroke="#81765b" stroke-width="5"/>
+          ${tracks}
+          ${outlet?`<g clip-path="url(#sluice-runner-opening)">${runner()}</g>`:""}
+          <path d="M-44 8H44M-42-10H42M-29-20V8m15-28V8m14-28V8m14-28V8m15-28V8"
+            fill="none" stroke="#3c402f" stroke-width="4" data-sluice-culvert-bars/>
+          ${outlet?`<path d="M-17 9h34v6h-34Z" fill="#53654f"/>`:""}
+          <path d="M-62 20h29l-6 29h-30Z" fill="#524a36" stroke="#938263" stroke-width="1.5"/>
+          <g transform="translate(-50 34) scale(.72)" stroke="#debc84" stroke-width="3" fill="none">${mark}</g>
+        </g>`;
+      }).join("")}
+    </g>`;
+  }
   const material=`<linearGradient id="sluice-carapace" x2="18%" y2="100%"><stop stop-color="#896949"/><stop offset=".38" stop-color="#473a30"/><stop offset=".67" stop-color="#5b4436"/><stop offset="1" stop-color="#272522"/></linearGradient>
+  <linearGradient id="sluice-runner-plate" x2="88%" y2="80%"><stop stop-color="#402e27"/><stop offset=".48" stop-color="#9c7952"/><stop offset="1" stop-color="#45312a"/></linearGradient>
+  <clipPath id="sluice-runner-opening"><path d="M-28-23H28V66H-28Z"/></clipPath>
   <linearGradient id="sluice-rat" x2="3%" y2="100%"><stop stop-color="#827665"/><stop offset=".52" stop-color="#5b5144"/><stop offset="1" stop-color="#312d26"/></linearGradient>`;
-  return {scorpion,rat,material};
+  return {scorpion,rat,material,culverts,marks};
 })();

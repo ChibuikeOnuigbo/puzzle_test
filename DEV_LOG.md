@@ -22,6 +22,22 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Read the Sluice floor
+
+- The coil sockets now match the stamps beside three physical culverts.
+  A segmented runner emerges behind the grille at the usable mouth.
+  Its tracks go through the broken lip and remain after it stops.
+  The player can act on this clue without opening the old wall diagram.
+- The optional diagram and accessible description show the same route.
+  Reduced Motion retains the actual floor evidence. The coil assembly,
+  scorpion, recovery recess, latching and existing exit are unchanged.
+- Live keyboard and native touch checked all four editions, both reduced
+  motion paths, wrong choices and reload. The guide follows the tracks
+  and tests the next real receiver prerequisite, Mara's Hanging Docket.
+  No claim of new running time or first-play duration from this change.
+- Reference: [FM Studio's official Forgotten Hill Library walkthrough](https://www.forgotten-hill.com/videos/f-h-disillusion-the-library/).
+  The original art and route here do not use material from that game.
+
 ## 2026-12-05: The Ash Return (WebGL)
 
 - Optional Study re-entry after the original pressure foil. Backpedal

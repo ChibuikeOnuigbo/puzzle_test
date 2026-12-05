@@ -793,7 +793,7 @@
               "id": "lure",
               "room": "sluice-bend",
               "kind": "trace",
-              "clue": "Trace the three scored routes to the actual external drain and send the sound down that channel.",
+              "clue": "Match the stamp beside the wet tracks crossing the broken culvert lip to the same socket, or trace the open route on the maintenance diagram.",
               "seconds": 16,
               "requires": [
                 "fit"

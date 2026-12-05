@@ -18,3 +18,22 @@
 .sluice-sample svg { width:min(17rem,100%); }
 .sluice-feedback { color:#f5bd98; }
 .sluice-feedback:empty { display:none; }
+
+/* The wake stays on the ground after one pass. Neither the timing nor
+   the ability to see motion is required to read the outlet. */
+.sluice-runner { transform:translate(3px,40px); }
+body:not(.reduced) .sluice-runner {
+  animation:sluice-spill 1.85s cubic-bezier(.46,.08,.35,.97) .42s both;
+}
+body:not(.reduced) .sluice-feet { animation:sluice-stride .22s ease-in-out .42s 8 alternate; }
+body:not(.reduced) .sluice-step-1 { animation-direction:alternate-reverse; }
+@keyframes sluice-spill {
+  0% { transform:translate(-3px,-36px) scale(.72); opacity:0; }
+  20% { transform:translate(-4px,-14px) scale(.80); opacity:.65; }
+  58% { transform:translate(-3px,17px) scale(.91); opacity:1; }
+  100% { transform:translate(3px,40px) scale(1); opacity:1; }
+}
+@keyframes sluice-stride { from { transform:translateY(-1.7px); } to { transform:translateY(1px); } }
+@media (prefers-reduced-motion:reduce) {
+  body:not(.reduced) .sluice-runner, body:not(.reduced) .sluice-feet { animation:none; }
+}

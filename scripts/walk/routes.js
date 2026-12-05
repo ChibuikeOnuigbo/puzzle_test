@@ -303,13 +303,12 @@ async function sluiceEscape(page, hit, shot = async () => {}, onPorch = async ()
     await page.locator("[data-sluice-fit]").waitFor({state:"hidden"});
   }
   await hit(page, "sluice-bend"); await wait("bend");
-  await hit(page, "sluice-plan"); await close(page);
+  const trace = page.locator("#scene-holder [data-sluice-trace]");
+  const open = await trace.evaluate(el => Number(el.closest("[data-sluice-mouth]").dataset.sluiceMouth));
+  assert.ok(Number.isInteger(open) && open >= 0 && open < 3, "Room evidence identifies one of the three mouths");
+  await shot(page, "walk-sluice-tracks");
   await hit(page, "sluice-line");
   const deck = page.locator("[data-sluice-deck]");
-  await deck.locator("summary").click();
-  const descriptions = await deck.locator("details p").allTextContents();
-  const open = descriptions.findIndex(line => line.includes("opens into the street gutter"));
-  assert.ok(open >= 0);
   await shot(page, "walk-sluice-decoy");
   await deck.locator(`[data-sluice-route="${open}"]`).click();
   await hit(page, "sluice-cross"); await wait("grille");

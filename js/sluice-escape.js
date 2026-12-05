@@ -15,7 +15,7 @@ const SluiceEscape = (() => {
   const outlet = () => edition() % channels.length;
   const hints = [
     "Bring the ringing coil from the basement wall and inspect the iron shoe in the sluice. Keep the polished edge clear or it will not slide.",
-    "Find the maintenance diagram at the bend. Follow each scored line to its end: only one has an open mouth outside the wall, not a return to the intake.",
+    "At the bend, look for wet tracks crossing the broken iron lip. Match that culvert's stamp on the coil board. The maintenance diagram shows the same outlet.",
     "Send the noise down that line before crossing. Close the grille behind you before climbing to the porch. If the follower reaches you, the low recess leads back to the bend.",
   ];
   const objective = () => !pending() ? null : !inside() ? "Trace the real street drain from the basement"
@@ -45,13 +45,8 @@ const SluiceEscape = (() => {
     Rooms.goto("sluice");
   }
   function redraw() { Rooms.render(); Game.refreshHUD(); }
-  const portMarks=[
-    '<circle cx="24" cy="24" r="11" />',
-    '<rect x="14" y="14" width="20" height="20" rx="2"/>',
-    '<path d="M24 37V23l-10-9m10 9 10-9"/>'
-  ];
   const port=i=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#312b22" stroke="#a38357" stroke-width="2"/>
-    <g fill="none" stroke="#f0d4a0" stroke-width="3" stroke-linecap="round">${portMarks[i]}</g></svg>`;
+    <g transform="translate(24 24)" fill="none" stroke="#f0d4a0" stroke-width="3" stroke-linecap="round">${SluiceFauna.marks[i]}</g></svg>`;
   function shoeArt(exposed,sample=false) {
     const glow=exposed==="left"?27:123;
     return `<svg viewBox="0 0 150 70" aria-hidden="true">
@@ -104,22 +99,22 @@ const SluiceEscape = (() => {
         const y = 28 + 42*i;
         const path = i === outlet() ? `M85 ${y}h156l24 12h107m-9-6 9 6-9 6` :
           `M85 ${y}h133q24 0 24 11t-24 10h-96m7-5-7 5 7 5`;
-        return `<text x="15" y="${y+5}" font-size="14" fill="#d7bd95">${name}</text><path d="${path}" stroke="#c1aa7f" stroke-width="4" fill="none"/>`;
+        return `<text x="15" y="${y+5}" font-size="14" fill="#d7bd95">${name}</text><g transform="translate(73 ${y}) scale(.62)" fill="none" stroke="#d7bd95" stroke-width="2.8">${SluiceFauna.marks[i]}</g><path d="${path}" stroke="#c1aa7f" stroke-width="4" fill="none"/>`;
       }).join("")}</svg>`;
     const body = `<div class="work-illustration">${drawing}</div><details class="recorder-transcript"><summary>Diagram description</summary>
       ${channels.map((name,i)=>`<p>${name}: ${i === outlet() ? "crosses the foundation and opens into the street gutter." : "turns back toward the intake before reaching the wall."}</p>`).join("")}</details>`;
-    if (!bench) { set("read"); Puzzles.paperPopup("THE SCORED GUTTER PLAN", `<p>The old scratches show the real drainage route, not what shows on the screens.</p>${body}`); return; }
-    if (!flag("read")) return Dialogue.say("The brackets have different profiles. I should trace the lines on the wall plate before I send a sound down one.");
+    if (!bench) { Puzzles.paperPopup("THE SCORED GUTTER PLAN", `<p>The old scratches show the real drainage route, not what shows on the screens.</p>${body}`); return; }
     const panel = document.createElement("div");
     panel.className = "sluice-board";
     panel.dataset.sluiceDeck = "";
     panel.innerHTML = `<p class="puzzle-glance">Which mouth reaches the street?</p>
       <div class="sluice-ports">${channels.map((name,i)=>`<button class="sluice-physical" type="button" aria-label="${name} spur" data-sluice-route="${i}">${port(i)}</button>`).join("")}</div>
-      <details><summary>Review the gutter plan</summary>${drawing}
+      <details><summary>Read the tracks and plan</summary>
+      <p>Wet tracks cross the broken iron lip at the ${channels[outlet()].toLowerCase()} culvert.</p>${drawing}
       ${channels.map((name,i)=>`<p>${name}: ${i===outlet()?"crosses the foundation and opens into the street gutter.":"turns back toward the intake before reaching the wall."}</p>`).join("")}</details>`;
     panel.addEventListener("click",event => {
       const id = event.target.closest("[data-sluice-route]")?.dataset.sluiceRoute;
-      if (id === undefined || !inside() || !pending() || stage() !== "bend" || !flag("assembled") || !flag("read")) return;
+      if (id === undefined || !inside() || !pending() || stage() !== "bend" || !flag("assembled") || flag("lured")) return;
       Popups.close(handle);
       if (Number(id) !== outlet()) return caught("The coil rings back under the bridge. Something answers from the dark.");
       set("lured"); AudioM.woodCatch(); redraw();
@@ -145,7 +140,9 @@ const SluiceEscape = (() => {
       if (!inside() || stage() !== "intake") return;
       if (done()) return passage("grille");
       if (!flag("assembled")) return Dialogue.say("Two heavy bars bar the bend. I need Mara’s ringing coil fitted to the slide to open the service path.");
-      passage("bend","The rats go quiet. Something jointed lifts above the bridge.");
+      // Let the scorpion and the runner introduce the bend without putting
+      // a dialogue strip across the tracks during the one moving pass.
+      passage("bend");
     },
     "sluice-back"() {
       if (!inside() || stage() !== "bend") return;
@@ -203,11 +200,15 @@ const SluiceEscape = (() => {
     } else if (bend) {
       objects = opening("sluice-back",78,237,184,280) + opening("sluice-cross",837,178,284,342)
         + prop("sluice-plan",333,194,168,96,'<path d="M22 23h94l20 10h19M22 50h94l18 9-18 9H55" fill="none" stroke="#bb9f73" stroke-width="5"/>')
-        + prop("sluice-line",510,392,176,96,'<circle cx="38" cy="50" r="16" fill="#302f24"/><rect x="69" y="35" width="26" height="29" fill="#302f24"/><path d="M124 35v30m0-15 23-16m-23 16 23 15" stroke="#302f24" stroke-width="8"/>')
+        + prop("sluice-line",510,392,176,96,SluiceFauna.marks.map((mark,i)=>`<g transform="translate(${38+i*50} 48)">
+          <circle r="21" fill="#393429" stroke="#827151" stroke-width="3"/>
+          <g stroke="#dac090" stroke-width="3" fill="none">${mark}</g>
+        </g>`).join(""))
+        + SluiceFauna.culverts(outlet())
         + '<path d="M769 618l162-120h80l159 120Z" fill="#4c4e3e" stroke="#777258" stroke-width="7"/><path d="M802 600h337m-307-21h281m-259-18h235m-211-18h188" stroke="#292e26" stroke-width="7"/>'
         + (flag("lured") ? SluiceFauna.scorpion(740,373,.61,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(968,402,.97,"guard"));
       clicks = hit("sluice-back",69,227,202,300,"Back to the intake") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
-        + hit("sluice-line",506,384,200,111,"Thread the coil to a spur")
+        + (flag("lured") ? "" : hit("sluice-line",506,384,200,111,"Thread the coil to a spur"))
         + hit("sluice-cross",830,174,302,359,flag("lured") ? "Cross the bridge while the watcher faces the gutter" : "Cross the exposed bridge while the watcher faces it");
     } else if (view === "grille") {
       objects = opening(done() ? "sluice-shortcut" : "sluice-latch",99,167,340,350)
