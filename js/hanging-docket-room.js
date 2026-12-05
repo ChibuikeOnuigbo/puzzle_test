@@ -34,7 +34,13 @@ const DocketRoom=(()=>{
    const x=790+p.x*48+Math.sin(data.actor.time*1.8)*8,y=531-(p.y-height)*72;
    const pace=(Settings.get("reducedMotion")||data.actor.frozen)?0:Math.sin(data.actor.time*12);
    node.setAttribute("transform","translate("+x.toFixed(2)+" "+y.toFixed(2)+")");
-   node.querySelector("[data-docket-arm]").setAttribute("transform","rotate("+(pace*5).toFixed(2)+" -12 -111)");
+   const moving=!(Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches||data.actor.frozen);
+   const next=moving&&pace>.12?"1":"0";
+   if(node.dataset.pose!==next){
+    node.dataset.pose=next;
+    for(const frame of node.querySelectorAll("[data-docket-frame]"))
+      frame.setAttribute("visibility",frame.dataset.docketFrame===next?"inherit":"hidden");
+   }
   }
  }
  function step(now){
@@ -115,12 +121,9 @@ const DocketRoom=(()=>{
  const links={entry:[["home",68],["under",316],["landing",713],["recess",1028]],under:[["entry",88]],
   landing:[["entry",68],["press",1011]],press:[["landing",90],["recess",315],["proof",1016]],recess:[["entry",70],["press",1025]],proof:[["press",96]]};
  const title={home:"Return to the receiver",entry:"Go to the wire stair",under:"Look below the loaded beam",landing:"Climb to the pulley landing",press:"Go to the treadle",recess:"Step into the felt recess",proof:"Reach the docket shelf"};
- const figure='<g data-hd-actor visibility="hidden" pointer-events="none"><ellipse cx="0" cy="1" rx="55" ry="8" fill="#17151b"/>'+
-   '<path d="M-31-49l-18 46h20l24-37m29-9 10 46h23L37-61" fill="#211b23"/><path d="M-45-123q42-30 75 0l20 81-31 21-58-6-17-42Z" fill="#3f3438" stroke="#211a21" stroke-width="5"/>'+
-   '<path d="M-43-124l-30 26-29 64 13 9 36-55 40-33" fill="#574744" stroke="#2a232c" stroke-width="6" data-docket-arm="1"/>'+
-   '<path d="M28-119l30 26 21 56-13 8-25-40-39-43" fill="#493b3b" stroke="#241d24" stroke-width="6"/>'+
-   '<path d="M-24-132v-34q20-22 49 2l7 17-14 20Z" fill="#7f6d5d" stroke="#2c2230" stroke-width="5"/>'+
-   '<path d="M-22-151q13-9 44 0m-31 11 25-4" fill="none" stroke="#2a2227" stroke-width="6"/></g>';
+ const figure='<g data-hd-actor visibility="hidden" pointer-events="none"><ellipse cx="-4" cy="-1" rx="64" ry="9" fill="#17151b" opacity=".82"/>'+
+   '<image x="-96" y="-188" width="192" height="188" href="art/hanging-docket/climber-0.webp" data-docket-frame="0" style="image-rendering:pixelated"/>'+
+   '<image x="-96" y="-188" width="192" height="188" href="art/hanging-docket/climber-1.webp" data-docket-frame="1" visibility="hidden" style="image-rendering:pixelated"/></g>';
  function scene(hs){
   if(!data||transit){data=state();transit=false;}
   start();const r=here(),doors=links[r]||[];let art="",hot="";

@@ -35,6 +35,16 @@ async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
     await tab.locator("[data-fixture-beam=docket-controlled-lamp]").waitFor({state:"attached"});
   }
   await tab.waitForFunction(()=>State.flag("hanging-docket")?.actor?.frozen===true,null,{polling:60,timeout:9000});
+  if(await tab.locator("[data-docket-frame]").count()){
+    const image=await tab.evaluate(async()=>{
+      const layers=Array.from(document.querySelectorAll("[data-docket-frame]"));
+      const decoded=await Promise.all(layers.map(async el=>{const img=new Image();img.src=el.getAttribute("href");await img.decode();return [img.naturalWidth,img.naturalHeight];}));
+      return {visible:layers.filter(el=>getComputedStyle(el).visibility==="visible").length,decoded,
+        pose:document.querySelector("[data-hd-actor]").dataset.pose};
+    });
+    a.deepEqual(image.decoded,[[192,188],[192,188]]);
+    a.equal(image.visible,1);a.equal(image.pose,"0","held light must freeze the creature's animation");
+  }
   await shot(tab,"walk-hanging-climber");
   await act("hd-light");
   a.equal(await tab.locator("[data-fixture-beam=docket-controlled-lamp]").count(),0);

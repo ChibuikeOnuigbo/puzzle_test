@@ -27,3 +27,11 @@ not a copy of the source art or every original variant.
 The room scene is illustrated 2.5D, not a whole-campaign WebGL
 conversion. The engine test varies 1,000 editions. The browser
 checks real room traversal and the recovered receiver case.
+
+
+The original climber's painted sprite uses a chipped porcelain respirator,
+a stitched operator's coat, floor contact shadow and two hand/arm poses.
+Both small transparent WebPs are reproducible with
+`python3 scripts/render-docket-climber.py`. The sprite freezes as soon as
+the real model is lit and held, so its outline does not walk away from
+the same pursuit state. Reduced motion keeps a still pose.
