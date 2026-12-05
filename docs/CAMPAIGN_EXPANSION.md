@@ -20,6 +20,26 @@ The inspector starts following the office's routine and ends having to challenge
 
 No third-party game content ships with these changes. Reuse House 17's own rooms, procedural art and archive props. Introduce another room or creature only to add a distinct action or consequence. These puzzle sequences are starting points, not a claim that their sum reaches three hours.
 
+## The Rain Bench: a departure the office never saw
+
+After first entering the house, a side path from the porch leads to a shallow
+workroom. It is optional in Full Survey and never obstructs the front door or
+the later Lantern Cut. Tilt the work lamp down. It reveals cuts in three wet
+impressions. Compare the damaged edge of Mara's sole with the local print, and
+reason which way the boot was pointing. Either property alone gives a false
+match. The correct trace lifts a sill where she hid a paper sleeve. It explains
+why the office could recreate her print without recording her departure.
+
+The witness clue borrows a design principle, not a lock, asset, or solution:
+[FM Studio’s official Fall guide](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/)
+shows environmental details becoming evidence elsewhere, while
+[Debuz Studio's lighting notes](https://debuz.itch.io/kritsana/devlog/1703227/devlog-is-that-movement-just-a-flickering-bulb-or-something-else-behind-the-scenes)
+show how light changes what can be read in a damp room. Here the side light is
+persistent, player-controlled and untimed. There is a nonvisual description of
+everyone's marks but no required extra inspect action or numeric input. Each of
+six editions changes the correct tray or heel; no new cutscene, purchase, or
+borrowed art. This optional chapter has no uncoached timing sample yet.
+
 ## First playable slice: The Witness Desk
 
 The matching reel establishes which line was active, but it cannot establish what the street office actually received. On a new Full Survey run, the Witness Desk opens at the basement office recorder after the matching reel and before the reconstruction bench. Consult the three documents together: Mara’s carbon ties the address to its original batch, the transfer register distinguishes possible copies, and the independent street intake record provides a physical match. This gives Mara’s report evidence of delivery, not just a description of a faulty machine.

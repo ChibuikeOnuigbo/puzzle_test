@@ -178,6 +178,7 @@ const Annex = (() => {
     morecess: MarginRoom.actions,
     moproof: MarginRoom.actions,
     sluice: SluiceEscape.actions,
+    rainbench: RainBench.actions,
     lanterncut: LanternCut.streetActions,
     waitingroom: LanternCut.waitingActions,
     tramsteps: LanternCut.tramActions,
@@ -515,6 +516,7 @@ const Annex = (() => {
     morecess: MarginRoom.scene,
     moproof: MarginRoom.scene,
     sluice: SluiceEscape.scene,
+    rainbench: RainBench.scene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
     tramsteps: LanternCutArt.tramSteps,
@@ -810,6 +812,7 @@ const Annex = (() => {
       Upstairs: ["landing", "gallery", "study", "childroom", "frontbedroom", "westbedroom", "linenroom", "conservatory", "bathroom", "attic"],
       Basement: ["basement", "projection", "vault", "memory"],
     };
+    if (RainBench.available()) floors.Outside.push("rainbench");
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -854,6 +857,7 @@ const Annex = (() => {
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
+          if (RainBench.owns(room)||RainBench.owns(exit)) return RainBench.linked(room,exit);
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
           if (exit === "tramsteps") return canMapTramSteps;
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();

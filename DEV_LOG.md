@@ -21,6 +21,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Add the Rain Bench to the early investigation
+
+- New optional Full Survey room off the Porch after first house entry.
+- Lower a practical lamp and compare the split heel and direction of three wet
+  traces against the visible sole. Correct deduction exposes Mara's sleeve.
+- Two plausible errors get different feedback; six layouts, equivalent text,
+  no timers or code, save/resume and a clear path back to the Porch.
+- Next: tie an early record directly into the late correction, preserving
+  optional route choice and avoiding repeating the same clue format.
+
 ## 2026-12-05: Put the Collector’s clapper on a watched shelf
 
 - The clapper now rests on a low, grounded shelf at the Bell Stair rather than

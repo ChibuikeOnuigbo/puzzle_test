@@ -5,6 +5,7 @@ Standard Visit has 19 playable locations, including the porch. Fresh Full Survey
 ~~~mermaid
 flowchart LR
   Porch <--> Hallway
+  Porch <-->|optional side path after first entry| RainBench[The Rain Bench]
   Hallway <--> Kitchen
   Kitchen <--> Dining[Dining Room / Archive]
   Dining <--> Service[Service Passage]

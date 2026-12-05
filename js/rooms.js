@@ -2143,9 +2143,9 @@ const Rooms = (() => {
         ${blowLeaf(250, 21, 0.7, "#4a5240")}
       </g>`}
     </g>
-    ${capture ? "" : SluiceEscape.porchArt() + LanternCut.porchArt()}
+    ${capture ? "" : SluiceEscape.porchArt() + LanternCut.porchArt() + RainBench.porchArt()}
     <g id="hotspots">
-      ${capture ? "" : SluiceEscape.porchHotspot(hs) + LanternCut.porchHotspot(hs)}
+      ${capture ? "" : SluiceEscape.porchHotspot(hs) + LanternCut.porchHotspot(hs) + RainBench.porchSpot(hs)}
       ${hs("note", 580, 288, 76, 82, "A note, pinned to the door", "v_note")}
       ${hs("door", 556, 240, 168, 316, State.flag("entered") ? "Enter the house" : hasKey ? "Unlock the door" : "The front door", "v_door")}
       ${hs("pot0", 340, 496, 70, 70, "A flowerpot in the lamplight", "v_pot0")}
@@ -4213,6 +4213,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if(from!==room&&(RainBench.owns(from)||RainBench.owns(room))&&!RainBench.linked(from,room))return;
     if (from !== room && (StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room))) {
       if(!StillLifeWorkshop.linked(from,room))return;
     } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
