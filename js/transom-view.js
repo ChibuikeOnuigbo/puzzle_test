@@ -12,7 +12,9 @@ const TransomView=(()=>{
      v.yaw=(v.yaw+(k.turn||0))%(Math.PI*2);
      v.pitch=Math.max(-.96,Math.min(.96,v.pitch+(k.pitch||0)));
      const a=k.forward||0,b=k.strafe||0;
-     if(a||b)S.walk(st,v,a*Math.sin(v.yaw)+b*Math.cos(v.yaw),a*Math.cos(v.yaw)-b*Math.sin(v.yaw),dt);
+     const speed=a>0&&k.sprint?4.25:a<0?1.82:2.65;
+     v.running=a>0&&k.sprint===true;
+     if(a||b)S.walk(st,v,a*Math.sin(v.yaw)+b*Math.cos(v.yaw),a*Math.cos(v.yaw)-b*Math.sin(v.yaw),dt,speed);
      v.room=v.area;
    }
    function object(room,name,x,y,z,label,radius=.28){return {room,name,x,y,z,label,radius};}
@@ -79,6 +81,21 @@ const TransomView=(()=>{
        if(!floor(u+gap,mz))wall(u,z,u,v);
        if(!floor(mx,z-gap))wall(x,z,u,z);
        if(!floor(mx,v+gap))wall(x,v,u,v);
+     }
+     for(const [i,w] of S.partitions.entries()){
+       const {x0:x,x1:u,z0:z,z1:v}=w,ink=i?[.28,.28,.24]:[.37,.299,.246];
+       solid(ink,x,z,u,v,0,2.72);
+       solid(colors.iron,x-.014,z+.04,u+.014,v-.04,.016,.17);
+       solid(colors.edge,x-.012,z+.04,u+.012,v-.04,2.51,2.63);
+       for(let q=z+.24;q<v-.12;q+=.52){
+         // Uprights and divider grooves share the cabinets' real solid position.
+         solid(colors.iron,x-.009,q,u+.009,q+.032,.23,2.49);
+         solid(colors.edge,x-.028,q+.075,x-.001,q+.145,1.03,1.13);
+         solid(colors.edge,u+.001,q+.075,u+.028,q+.145,1.03,1.13);
+       }
+       const end=i?z:v,sign=i?-1:1;
+       const grip=end+sign*.005;
+       fill(colors.paper,p(x+.045,grip,.47),p(u-.045,grip,.47),p(u-.045,grip,.66),p(x+.045,grip,.66));
      }
      const b=S.beam(st,seed()),r=b.occluder,l=b.lamp;
      solid(colors.iron,r.a[0]-.045,r.a[1],r.a[0]+.045,r.b[1],0,2.14);
@@ -154,7 +171,9 @@ const TransomView=(()=>{
        const distance=Math.hypot(a.position.x-old.x,a.position.z-old.z);
        if(distance>.0001){
          a.facing=atan(a.position.x-old.x,a.position.z-old.z);
+         const foot=Math.floor((a.walkDistance||0)/.39);
          a.walkDistance=(a.walkDistance||0)+distance;a.step=(Math.floor(a.walkDistance/.19)%2)+1;
+         if(a.pace!=="frozen"&&Math.hypot(v.x-a.position.x,v.z-a.position.z)<4&&Math.floor(a.walkDistance/.39)>foot)AudioM.footsteps(1);
        }else if(!a.frozen)a.step=0;
        if(result.caught){
          const r="annex";
@@ -163,7 +182,8 @@ const TransomView=(()=>{
        }
        return result;
      },
-     leave:api.leave},{title:"Transom Watch",fallback:"3D is unavailable. Explore in room view.",space,mesh,portrait:true,
+     leave:api.leave},{title:"Transom Watch",fallback:"3D is unavailable. Explore in room view.",space,mesh,portrait:true,sprint:true,
+     trace(v,a,dt){if(window.__QA__!==true)return;const b=(window.__transomTrace??=[]);b.push({t:performance.now(),dt,x:v.x,z:v.z,yaw:v.yaw,area:v.area,lit:v.lamp,run:v.running,wx:a.position.x,wz:a.position.z,frozen:a.frozen,pace:a.pace}); if(b.length>4200)b.shift();},
      shift:moveRail,use(item,v){
        if(item.name==="rail"){
          const face=Math.sin(v.yaw)>=0?1:-1;

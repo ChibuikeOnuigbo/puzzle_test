@@ -23,3 +23,7 @@
   .transom-walk-popup .bell-walk-move{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}
   .transom-walk-popup .bell-walk-tools button{width:100%}
 }
+@media(max-width:520px){
+ .transom-walk-popup [data-walk-sprint=true] .bell-walk-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .transom-walk-popup [data-walk-sprint=true] .bell-walk-move{grid-column:1/-1}
+}

@@ -3,19 +3,21 @@
 const BellView=(()=>{
  const S=BellExchangeSpatial;
  const names={"spool":"Workbench","lookout":"Spindle","wash-folio":"Wet Archive shelf","dry-folio":"Dry Archive shelf","return":"Protected stair"};
- const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",duck:"M7 5h10M12 6v11m-6-5 6 6 6-6",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z"};
+ const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",duck:"M7 5h10M12 6v11m-6-5 6 6 6-6",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z",run:"M14 4h.01M10 22l4-6-3-3 2-5m3 14-2-6m-7-3 3-4 3-1 4 3h4M3 18h5"};
  const icon=id=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph[id]+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
  function open(api,mode={}){
    const space=mode.space||S;
    const scene=document.createElement("div");
    scene.className="bell-walk";
    const control=mode.control??{label:"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
-   const keys=mode.control?" Press C to crouch.":" Press F for the lamp.";
+   const keys=(mode.control?" Press C to crouch.":" Press F for the lamp.")+(mode.sprint?" Hold Shift while moving forward to run.":"");
+   if(mode.sprint)scene.dataset.walkSprint="true";
    scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine.'+keys+'"></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
      '<div class="bell-walk-tools"><div class="bell-walk-move" role="group" aria-label="Walk or turn">'+
      [["left","Turn left"],["up","Walk forward"],["down","Walk backward"],["right","Turn right"]].map(([d,n])=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+n+'">'+icon(d)+'</button>').join("")+
       '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
-     '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button></div>';
+     '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button>'+
+     (mode.sprint?'<button class="btn small" type="button" data-bell-sprint aria-pressed="false" aria-label="Run when moving forward">'+icon("run")+'</button>':"")+'</div>';
    const canvas=scene.querySelector("canvas");
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
@@ -29,8 +31,10 @@ const BellView=(()=>{
    if(!gpu){RoomFeedback.show(mode.fallback||"3D is unavailable. The illustrated tower is fully playable.");return false;}
    const position=api.position();
    const view={...space.fresh(),...position,lamp:true,aspect:canvas.width/canvas.height};
-   const keep=new Set(), held=new Map(), cue=scene.querySelector("[data-bell-view-cue]");
+   const keep=new Set(),fastKeys=new Set(), held=new Map(), cue=scene.querySelector("[data-bell-view-cue]");
    const useBtn=scene.querySelector("[data-bell-use]"),lampBtn=scene.querySelector("[data-bell-toggle]");
+   const sprintBtn=scene.querySelector("[data-bell-sprint]");
+   let runToggle=false;
    const controller=new AbortController(), sig={signal:controller.signal};
    let handle,drag=null,raf=0,last=0,lost=false,interact=null,requested=null,noticed="",snapshot=api.actor();
    function updateText(s){
@@ -77,15 +81,17 @@ const BellView=(()=>{
    }
    useBtn.addEventListener("click",()=>select(),sig);
    lampBtn.addEventListener("click",light,sig);
+   sprintBtn?.addEventListener("click",()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));},sig);
    scene.addEventListener("keydown",ev=>{
+     if(mode.sprint&&(ev.code==="ShiftLeft"||ev.code==="ShiftRight"))fastKeys.add(ev.code);
      const op=ops.get(ev.code);
      if(op){ev.preventDefault();keep.add(op);}
      if(ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
      if(ev.code==="KeyE"&&!ev.repeat){ev.preventDefault();select();}
      if((ev.code==="KeyQ"||ev.code==="KeyR")&&!ev.repeat&&mode.shift?.(interact,view,ev.code==="KeyQ"?-1:1)){ev.preventDefault();}
    },sig);
-   scene.addEventListener("keyup",ev=>keep.delete(ops.get(ev.code)),sig);
-   window.addEventListener("blur",()=>{keep.clear();held.clear();drag=null;},sig);
+   scene.addEventListener("keyup",ev=>{keep.delete(ops.get(ev.code));fastKeys.delete(ev.code);},sig);
+   window.addEventListener("blur",()=>{keep.clear();fastKeys.clear();held.clear();drag=null;},sig);
    if(mode.portrait)window.addEventListener("resize",()=>{layout();view.aspect=canvas.width/canvas.height;},sig);
    canvas.addEventListener("pointerdown",ev=>{
      canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
@@ -119,11 +125,12 @@ const BellView=(()=>{
      last=now;
      if(!document.hidden&&Popups.top()===handle){
        const on=id=>keep.has(id)||[...held.values()].includes(id)?1:0;
-       space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt},dt);
+       space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt,sprint:mode.sprint===true&&(runToggle||fastKeys.size>0)},dt);
        const result=api.advance(view,dt);
        if(result.caught){interact=null;Popups.close(handle);return;}
        if(motes&&view.lamp)view.moteSeconds=((view.moteSeconds||0)+dt)%900;
        snapshot=api.actor();
+       mode.trace?.(view,snapshot,dt);
        interact=space.pick(api.state(),view);
        if(!gpu.draw(api.state(),view,snapshot)){lost=true;interact=null;Popups.close(handle);return;}
        if(scene.dataset.bellSpatialRoom!==view.room)scene.dataset.bellSpatialRoom=view.room;

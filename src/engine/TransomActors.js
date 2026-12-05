@@ -35,6 +35,10 @@ const TransomActors=(EntityAI,Rules,Spatial)=>{
      neighbors:r=>adjacent(s,r),positionForRoom(r,from){
        const p=passages[from+"/"+r];return p?{x:p[0],y:1.17,z:p[1]}:anchors[r];
      },
+     waypoint(from,to){
+       const p=Spatial.waypoint(s,point(from),point(to));
+       return {x:p[0],y:to.y,z:p[1]};
+     },
      hasLineOfSight:(a,b)=>(a===eye||!p.covered)&&Spatial.see(s,point(a),point(b)),
      nextPosition(q,old,r){
        if(!Spatial.safe(s,point(q)))return false;

@@ -20,8 +20,20 @@ test("neither a panel movement nor an oversized time step bypasses the protected
   a.notEqual(pos.area,"sill");a.ok(m.safe(s,[pos.x,pos.z]));
  }
  s.opened=true;
- const view={x:4.3,z:-.5,area:"screen-room"};
- for(let i=0;i<13;i++)m.walk(s,view,1,0,.1);
+ const view={x:3.2,z:0,area:"screen-room"};
+ for(let i=0;i<20;i++)m.walk(s,view,1,0,.1);
+ a.equal(view.area,"screen-room");
+ a.ok(view.x<3.75,"the first dividing wall stops a straight sprint");
+ const reach=(x,z)=>{
+  for(let i=0;i<300;i++){
+   const dx=x-view.x,dz=z-view.z,n=Math.hypot(dx,dz);
+   if(n<.026)break;
+   m.walk(s,view,dx/n,dz/n,Math.min(.035,n/4.25),4.25);
+  }
+  a.ok(Math.hypot(view.x-x,view.z-z)<.04,JSON.stringify(view));
+ };
+ reach(3.3,1.36);reach(4.55,1.36);reach(4.55,-1.15);
+ reach(6.47,-1.15);
  a.equal(view.area,"sill");
 });
 test("the clue ray, physical screen, and picture at actual room coordinates share the same sightline",()=>{
@@ -47,4 +59,15 @@ test("the drag follows the player's perspective from either approach and never w
  a.equal(m.adjacentStop(1,1,-Math.PI/2),0);
  a.equal(m.adjacentStop(2,1,Math.PI/2),2);
  a.equal(m.adjacentStop(0,-1,Math.PI/2),0);
+});
+
+test("a real partition interrupts gaze, but it does not make the watcher phase through it",()=>{
+ const s={screen:2,joined:true,opened:true},from=[3.67,0],behind=[4.50,0];
+ a.equal(m.see(s,from,behind),false);
+ a.equal(m.see(s,[3.65,1.45],[4.55,1.45]),true);
+ for(const w of m.partitions)a.equal(m.safe(s,[(w.x0+w.x1)/2,(w.z0+w.z1)/2]),false);
+ const waypoint=m.waypoint(s,from,behind);
+ a.notDeepEqual(waypoint,behind);
+ a.ok(waypoint[1]>.95,"the watcher routes around the same north end");
+ a.ok(m.safe(s,waypoint));
 });

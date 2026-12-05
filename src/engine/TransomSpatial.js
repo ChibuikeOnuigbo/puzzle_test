@@ -13,6 +13,12 @@ const boxes=[
  {id:"letter",x0:6.2,x1:8.3,z0:-4.1,z1:-1.4},
  {id:"letter",x0:3.97,x1:6.21,z0:-3.79,z1:-2.65}
 ];
+// Two full-height linen-storage faces. The left aisle and both original
+// exits stay open; their alternating ends make the workbench a dogleg.
+const partitions=Object.freeze([
+ Object.freeze({id:"linen-baffle",x0:3.96,x1:4.18,z0:-2.54,z1:.77}),
+ Object.freeze({id:"store-baffle",x0:4.92,x1:5.15,z0:-.69,z1:2.54}),
+]);
 const rails=P.masks;
 const {lamp,targetPlane,tracks}=P;
 function beam(s,n){
@@ -35,15 +41,55 @@ function distance(p,e){
  const t=Math.max(0,Math.min(1,((p[0]-e.a[0])*vx+(p[1]-e.a[1])*vz)/den));
  return Math.hypot(p[0]-(e.a[0]+vx*t),p[1]-(e.a[1]+vz*t));
 }
+const inside=(p,b,pad=0)=>p[0]>=b.x0-pad&&p[0]<=b.x1+pad&&p[1]>=b.z0-pad&&p[1]<=b.z1+pad;
 function safe(s,p){
- if(!floor(s,...p)||rails[s.screen]&&distance(p,rails[s.screen])<railRadius)return false;
+ if(partitions.some(b=>inside(p,b,radius))||!floor(s,...p)||rails[s.screen]&&distance(p,rails[s.screen])<railRadius)return false;
  for(let i=0;i<12;i++){
   const a=i*Math.PI/6;
   if(!floor(s,p[0]+Math.cos(a)*radius,p[1]+Math.sin(a)*radius))return false;
  }
  return true;
 }
+function segmentHits(a,b,box,pad=0){
+ let low=0,high=1;
+ for(const [i,min,max] of [[0,box.x0-pad,box.x1+pad],[1,box.z0-pad,box.z1+pad]]){
+  const d=b[i]-a[i];
+  if(Math.abs(d)<1e-8){if(a[i]<min||a[i]>max)return false;continue;}
+  const t=(min-a[i])/d,u=(max-a[i])/d;
+  low=Math.max(low,Math.min(t,u));high=Math.min(high,Math.max(t,u));
+  if(low>high)return false;
+ }
+ return true;
+}
+// A tiny local visibility graph around the two physical blockers. Ordinary
+// inter-room paths still use their authored passage anchors.
+function waypoint(s,from,to){
+ const pad=radius+.032,clear=(a,b)=>!partitions.some(w=>segmentHits(a,b,w,pad));
+ if(clear(from,to)||partitions.some(w=>inside(from,w,pad)))return to;
+ const corners=partitions.flatMap(b=>[b.x0-pad-.024,b.x1+pad+.024].flatMap(x=>
+   [b.z0-pad-.024,b.z1+pad+.024].map(z=>[x,z]))).filter(p=>safe(s,p));
+ const nodes=[from,to,...corners],dist=nodes.map((_,i)=>i===0?0:Infinity),prev=[],used=new Set();
+ const line=(a,b)=>{
+  if(!clear(a,b))return false;
+  const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.14);
+  for(let i=1;i<n;i++)if(!safe(s,[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]))return false;
+  return true;
+ };
+ for(let i=0;i<nodes.length;i++){
+  let k=-1;
+  for(let j=0;j<nodes.length;j++)if(!used.has(j)&&(k<0||dist[j]<dist[k]))k=j;
+  if(k<0||!Number.isFinite(dist[k]))break;
+  if(k===1){while(prev[k]>0)k=prev[k];return nodes[k];}
+  used.add(k);
+  for(let j=1;j<nodes.length;j++)if(!used.has(j)){
+   const score=dist[k]+Math.hypot(nodes[k][0]-nodes[j][0],nodes[k][1]-nodes[j][1]);
+   if(score<dist[j]&&line(nodes[k],nodes[j])){dist[j]=score;prev[j]=k;}
+  }
+ }
+ return to;
+}
 function see(s,from,to){
+ if(partitions.some(w=>segmentHits(from,to,w)))return false;
  if(rails[s.screen]&&P.intersects(from,to,rails[s.screen]))return false;
  const n=Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.05);
  for(let i=0;i<=n;i++){const t=n?i/n:0;if(!floor(s,from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t))return false;}
@@ -63,9 +109,9 @@ function slide(s,target,player,actor){
  s.screen=target;
  return "moved";
 }
-function walk(s,view,dx,dz,delta){
+function walk(s,view,dx,dz,delta,speed=2.65){
  if(!Number.isFinite(delta)||delta<=0)return view;
- const length=Math.max(1,Math.hypot(dx,dz)), step=Math.min(.1,delta)*2.65/length;
+ const length=Math.max(1,Math.hypot(dx,dz)), step=Math.min(.1,delta)*speed/length;
  const dxs=dx*step,dzs=dz*step,n=Math.max(1,Math.ceil(Math.hypot(dxs,dzs)/.052));
  for(let i=0;i<n;i++){
   if(safe(s,[view.x+dxs/n,view.z]))view.x+=dxs/n;
@@ -74,6 +120,6 @@ function walk(s,view,dx,dz,delta){
  view.area=floor(s,view.x,view.z)||view.area;
  return view;
 }
-return {rails,boxes,lintels,floor,distance,safe,see,slide,adjacentStop,walk,beam};
+return {rails,boxes,lintels,partitions,floor,distance,safe,see,slide,adjacentStop,walk,beam,waypoint};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=TransomSpatial(require("./TransomWatch"));

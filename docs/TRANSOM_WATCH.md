@@ -53,3 +53,23 @@ ramps up over 0.65 seconds. It never exceeds its former top speed. One
 clear look freezes its world position and resets the creep window. Paused
 or hidden tabs do not add unseen time. The other House actors still use
 their previous speed. Refuge and the alternate route are unchanged.
+
+### A turn you have to make
+In the optional 3D view, two solid storage partitions split the workbench
+room. One ends at the near side and the next at the far side, so clearing
+both requires steering around their ends. They block actual player
+movement and the flashlight's sightline, not just the rendered view.
+The watcher can plan around the same ends; it cannot move or see through
+them. The original way out through the draped annex still works.
+
+Backpedal with S to keep the flashlight on the watcher. Hold Shift while
+moving forward to run, or use the run control on touch. Backpedaling is
+slower and never counts as sprinting. A covering wall breaks the watched
+state; the slow start and two-second acceleration still apply.
+
+`scripts/qa/record-transom-chase.js` captures actual WebGL from an unlocked
+Transom checkpoint. It uses real keys and view drags and asserts camera
+movement with a stationary lit watcher, offscreen creature movement
+through creep and pursuit, and a sprint round both physical partitions.
+No character is repositioned by the demo once gameplay begins. The
+illustrated scene and older saves remain playable without WebGL.

@@ -138,6 +138,7 @@ const EntityAI = (() => {
           toward = route && positionForRoom?.(route.next, this.room);
           if (!good(toward)) return this.snapshot(camera);
         }
+        if(world.waypoint){const next=world.waypoint(this.position,toward);if(good(next))toward=next;}
         // Small substeps reduce crossing collision/freeze boundaries on slow frames.
         const steps = Math.ceil(dt / 0.025);
         for (let i = 0; i < steps; i++) {
