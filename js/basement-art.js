@@ -33,7 +33,7 @@ const BasementArt = (() => {
       ${detailed?image("concrete",0,500,1280,220,high?.54:.33):""}
       <path d="M0 499h1280" stroke="#181713" stroke-width="7"/>
       <path d="M0 502h1280M394 503l-118 217m586-217 136 217" stroke="#605442" opacity=".31" stroke-width="1.6"/>
-      ${power?`<path d="M0 38h1280v462H0Z" fill="url(#security-wallwash)"/><ellipse cx="620" cy="571" rx="510" ry="108" fill="url(#security-floorwash)"/>`:""}
+      ${power?`<path d="M0 38h1280v462H0Z" fill="url(#security-wallwash)" data-house-primary="basement-pendant"/><ellipse data-house-primary="basement-pendant" cx="620" cy="571" rx="510" ry="108" fill="url(#security-floorwash)"/>`:""}
       ${[181,882].map(x=>`<g><path d="M${x} 77h23v423l-8 9h-26l11-13Z" fill="#39362e" stroke="#141613" stroke-width="4"/>
         <path d="M${x+4} 80v414m2-346h14m-14 70h14m-14 70h14m-14 70h14m-14 70h14" fill="none" stroke="#7d6a51" opacity=".49" stroke-width="2"/>
         <path d="M${x+19} 80v418" stroke="#24211c" stroke-width="4"/></g>`).join("")}

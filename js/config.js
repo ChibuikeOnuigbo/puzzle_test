@@ -242,7 +242,7 @@ const SECRETS = {
 /* Default settings */
 const DEFAULT_SETTINGS = {
   master: 0.8, sfx: 0.9, ambient: 0.6,
-  reducedMotion: false, textSize: 1, parallax: true,
+  reducedMotion: false, textSize: 1, parallax: true, houseLightCuts: true,
   subtitles: true, tiredness: true,
   fog: true, fogDensity: 0.7,
   quality: "high",   // "high" | "medium" | "low" — realism vs. flat 2D

@@ -21,6 +21,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Give the House independent room light cuts
+
+- Selected existing main lamps briefly dip or drop in eligible play.
+- Main bulb and its light beam disappear together. Moonlit panes, open
+  apertures and independent CRTs leave local light with spatial falloff.
+- Added a separate opt-out and respected system/game reduced motion;
+  no new gameplay gate and no persistent light writes.
+- Next: continue the early investigation expansion from the published
+  Rain Bench and the actual route evidence, not a duration estimate.
+
 ## 2026-12-05: Give the Rain Bench evidence a payoff
 
 - The final office report shows the departing print beside the returned copy

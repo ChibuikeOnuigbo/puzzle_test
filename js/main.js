@@ -576,6 +576,7 @@ const Game = (() => {
         <div class="spage">
           ${section("Accessibility")}
           ${tog("reducedMotion", "Reduced motion", "stills the opening and simplifies room effects")}
+          ${tog("houseLightCuts", "Surprise light cuts", "rare blinks and longer dips; disabled by reduced motion")}
           <div class="set-row"><label>Customize animations<span class="sub">switch individual ambient motions on or off</span></label>
             <button class="btn small" id="animcustom">Customize…</button></div>
           <div class="set-row"><label>Text size</label>
@@ -1213,6 +1214,7 @@ const Game = (() => {
     Dialogue.initEvents();
     wireFatigueEase();
     setInterval(houseTick, 10000);
+    setInterval(() => {if(playing&&!blackoutBusy)HouseLightCuts.sample(performance.now());},500);
     setInterval(() => {
       if (playing && !blackoutBusy && !Investigation.trapped() && !ReturnDelivery.active()) {
         FurnitureWear.tick(); HouseReactions.tick();

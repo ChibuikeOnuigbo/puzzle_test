@@ -3720,7 +3720,7 @@ const Rooms = (() => {
     const half = y + h / 2;
     const sash = x + 7;
     const wet = open ? { x: mid + 4, y: y + 7, w: w / 2 - 11, h: h - 14 } : glass;
-    return `<g id="v_${id}">
+    return `<g id="v_${id}" data-prop-state="${open ? "open" : "closed"}">
       <defs>
         <clipPath id="${id}glass"><rect x="${glass.x}" y="${glass.y}" width="${glass.w}" height="${glass.h}"/></clipPath>
         <clipPath id="${id}wet"><rect x="${wet.x}" y="${wet.y}" width="${wet.w}" height="${wet.h}"/></clipPath>
@@ -3898,6 +3898,7 @@ const Rooms = (() => {
     updateNavArrows(holder, room);
     if (typeof FX !== "undefined" && FX.apply) FX.apply(holder, room);
     if (typeof Fog !== "undefined" && Fog.apply) Fog.apply(holder, room);
+    HouseLightCuts.mount(holder, room);
     if (Investigation.trapped()) PixelRoom.copy(holder, quality() === "low" ? 8 : 4);
     // the birds live on their own canvas overlay, mounted only on the porch
     // and removed everywhere else so other rooms cost nothing.
@@ -4186,6 +4187,7 @@ const Rooms = (() => {
 
   let moving = false;
   function suspend() {
+    HouseLightCuts.reset();
     BorrowedWall.leave();
     LintelRoom.suspend();
     ProcessionRoom.suspend();
