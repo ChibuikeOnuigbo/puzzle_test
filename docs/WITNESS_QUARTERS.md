@@ -6,7 +6,7 @@ logged as one. Place their physical silhouettes in order so that both
 routes can be told apart again.
 
 - The textile and the pantry shelf hold one relation each, not a whole
-  sequence. Lift the textile hem, read from the knot and examine the
+  sequence. Lift the tapestry edge, read from the knot and examine the
   wet track from its own starting end. Explore the two rooms in either
   order. Deliberately examining a mark has an accessible short reading.
 - Thread the soft copper ribbon through the slotted fork. At the recess,

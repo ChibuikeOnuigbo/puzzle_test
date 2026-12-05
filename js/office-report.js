@@ -36,6 +36,7 @@ const OfficeReport = (() => {
     if (BreathRoom.pending()) return "Follow the fitting-bay stair behind the porter’s ledger";
     if (ApertureRoom.pending()) return "Take the low passage beneath the Echo Joint’s second record";
     if (EchoJointRoom.pending()) return "Follow the duct beyond the separated witness records";
+    if (HandoffRoom.pending()) return "Check the two stair glasses beyond the witness accounts";
     if (WitnessRoom.pending()) return "Visit the cloth hall from the original ward assignment";
     if (LongWardRoom.pending()) return "Follow the ward doorway on the far side of the returned ledger";
     if (TetherRoom.pending()) return "Follow the open service court beyond the true transom sill";
@@ -402,6 +403,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE TWO ACCOUNTS","<p>The second door at the ward assignment leads to the two witness accounts.</p>");
       return;
     }
+    if (HandoffRoom.pending()) {
+      Puzzles.paperPopup("THE SECOND CROSSING","<p>Take the open stair behind the two witness accounts.</p>");
+      return;
+    }
     if (EchoJointRoom.pending()) {
       Puzzles.paperPopup("THE RETURNING VOICE","<p>The playable service passage is beyond the separated witness records.</p>");
       return;
@@ -582,6 +587,7 @@ const OfficeReport = (() => {
       ${TetherRoom.receipt()}
       ${LongWardRoom.receipt()}
       ${WitnessRoom.receipt()}
+      ${HandoffRoom.receipt()}
       ${EchoJointRoom.receipt()}
       ${ApertureRoom.receipt()}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}

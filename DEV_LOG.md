@@ -1144,3 +1144,15 @@ There are still 0 of 3 qualifying duration passes.
 - [Quality geometry](docs/benchmarks/returned-hem-quality.json): five
   rooms use 974/791/662 SVG primitives on High/Medium/Low with unchanged
   hotspot bounds. These are not measurements of FPS.
+
+## The Second Crossing
+
+- Five main-report rooms branch from Two Accounts. The contacted
+  wheel profile is physically different on the track face. A test vane
+  identifies the live pane; its wear gives the shoe's groove. The
+  train fork carries the original slip on the matching rail.
+- The cloth hall's knot is on the tapestry, not Nell's coat. The patient
+  assignment, witness chronology and return echo remain independent.
+- The porch and its matching key have not acquired a new condition.
+  Next: verify the handoff and replay paths, then develop a longer
+  sequence that does not repeat the two-glass proof.

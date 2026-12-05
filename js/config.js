@@ -14,7 +14,7 @@ const GAME_CONFIG = {
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -98,6 +98,11 @@ const ROOM_CONFIG = {
   wqpantry: {ripple:"#a98b76",name:"The Damp Pantry"},
   wqrecess: {ripple:"#a98b76",name:"The Turned Ribbon"},
   wqtable: {ripple:"#a98b76",name:"The Witness Table"},
+  whjunction: {ripple:"#96816b",name:"Two Stair Glasses"},
+  whshop: {ripple:"#96816b",name:"The Contact Bench"},
+  whwest: {ripple:"#96816b",name:"West Trolley Rail"},
+  wheast: {ripple:"#96816b",name:"East Trolley Rail"},
+  whcover: {ripple:"#96816b",name:"The Covered Bench"},
   wqrecord: {ripple:"#a98b76",name:"The Two Accounts"},
   ejland: {ripple:"#8e8175",name:"The Echo Landing"},
   ejbench: {ripple:"#8e8175",name:"The Echo Fitting Bench"},
@@ -437,7 +442,12 @@ const HOUSE_GRAPH = {
   wqpantry: ["wqcross", "wqcloth"],
   wqrecess: ["wqwork", "wqtable"],
   wqtable: ["wqcross", "wqwork", "wqrecess", "wqrecord"],
-  wqrecord: ["wqtable", "ejland"],
+  wqrecord: ["wqtable", "ejland", "whjunction"],
+  whjunction: ["wqrecord","whshop","whwest","wheast","whcover"],
+  whshop: ["whjunction"],
+  whwest: ["whjunction"],
+  wheast: ["whjunction"],
+  whcover: ["whjunction"],
   ejland: ["wqrecord", "ejbench", "ejrub", "ejreturn"],
   ejbench: ["ejland", "ejrub", "ejduct", "ejadjust"],
   ejrub: ["ejland", "ejbench"],

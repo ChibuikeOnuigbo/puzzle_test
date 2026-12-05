@@ -65,7 +65,7 @@ const WitnessArt=(()=>{
           mark(e.p[0],581,323,.91,' data-wq-tape="before" data-wq-name="'+e.p[0]+'"')+
           mark(e.p[1],757,327,.91,' data-wq-tape="after" data-wq-name="'+e.p[1]+'"'):
           '<path d="M501 419l110 66h218l-65-94Z" fill="url(#wq-soft)" stroke="#65513d" stroke-width="4"/>');
-      tap("trace",459,148,410,371,"Fold the hem back and trace from its knot",cloth);
+      tap("trace",459,148,410,371,"Lift the tapestry edge and trace from its knot",cloth);
    }else if(room==="pantry"){
       route("crossing",75,255,180,246,"Return to the crossing");
       route("tapestry",273,274,144,231,"Take the cloth hall passage");
@@ -134,7 +134,7 @@ const WitnessArt=(()=>{
          Array.from({length:s.strikes},(_,i)=>'<path d="M'+(1008+i*24)+' 617l10-13"/>').join("")+'</g>');
    }else{
       route("table",89,263,171,258,"Return to the reconstruction table");
-      front+=EchoJointRoom.homeArt();hot+=EchoJointRoom.homeSpot(hs);
+      front+=EchoJointRoom.homeArt()+HandoffRoom.homeArt();hot+=EchoJointRoom.homeSpot(hs)+HandoffRoom.homeSpot(hs);
       const testimony=frame(442,215,423,237)+
          '<path d="M478 261l324-21 33 139-323 46Z" fill="#bba383"/>'+
          '<path d="M528 293l232-13m-225 43 219-14m-203 47 199-14" fill="none" stroke="#6a5641" stroke-width="5"/>';

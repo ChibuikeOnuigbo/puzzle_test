@@ -250,13 +250,18 @@ const Annex = (() => {
     longbed: LongWardRoom.actions,
     longshadow: LongWardRoom.actions,
     longrecord: {...LongWardRoom.actions,"wq-enter":WitnessRoom.actions["wq-enter"]},
+    whjunction: HandoffRoom.actions,
+    whshop: HandoffRoom.actions,
+    whwest: HandoffRoom.actions,
+    wheast: HandoffRoom.actions,
+    whcover: HandoffRoom.actions,
     wqcross: WitnessRoom.actions,
     wqwork: WitnessRoom.actions,
     wqcloth: WitnessRoom.actions,
     wqpantry: WitnessRoom.actions,
     wqrecess: WitnessRoom.actions,
     wqtable: WitnessRoom.actions,
-    wqrecord: {...WitnessRoom.actions,"ej-enter":EchoJointRoom.actions["ej-enter"]},
+    wqrecord: {...WitnessRoom.actions,"wh-enter":HandoffRoom.enter,"ej-enter":EchoJointRoom.actions["ej-enter"]},
     ejland: EchoJointRoom.actions,
     ejbench: EchoJointRoom.actions,
     ejrub: EchoJointRoom.actions,
@@ -572,6 +577,11 @@ const Annex = (() => {
     longbed: LongWardRoom.scene,
     longshadow: LongWardRoom.scene,
     longrecord: LongWardRoom.scene,
+    whjunction: HandoffRoom.scene,
+    whshop: HandoffRoom.scene,
+    whwest: HandoffRoom.scene,
+    wheast: HandoffRoom.scene,
+    whcover: HandoffRoom.scene,
     wqcross: WitnessRoom.scene,
     wqwork: WitnessRoom.scene,
     wqcloth: WitnessRoom.scene,
@@ -789,7 +799,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -837,6 +847,7 @@ const Annex = (() => {
           if (CallerRoom.owns(room) || CallerRoom.owns(exit)) return CallerRoom.linked(room,exit);
           if (ApertureRoom.owns(room) || ApertureRoom.owns(exit)) return ApertureRoom.linked(room,exit);
           if (EchoJointRoom.owns(room) || EchoJointRoom.owns(exit)) return EchoJointRoom.linked(room,exit);
+          if (HandoffRoom.owns(room) || HandoffRoom.owns(exit)) return HandoffRoom.linked(room,exit);
           if (WitnessRoom.owns(room) || WitnessRoom.owns(exit)) return WitnessRoom.linked(room,exit);
           if (LongWardRoom.owns(room) || LongWardRoom.owns(exit)) return LongWardRoom.linked(room,exit);
           if (TetherRoom.owns(room) || TetherRoom.owns(exit)) return TetherRoom.linked(room,exit);

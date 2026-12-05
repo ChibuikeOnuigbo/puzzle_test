@@ -20,7 +20,7 @@ const WitnessRoom=(()=>{
  const journal=()=>done()?'<section class="investigation-journal"><h3>Two Different Visitors</h3>'+receipt()+"</section>":"";
  const objective=()=>where()&&!done()?"Reconstruct the two accounts":null;
  const hints=[
-   "Read from the hem’s tied end and follow the pantry track. Each shows one figure before another, not the whole row.",
+   "Read from the knot on the wall hanging and follow the pantry track. Each shows one figure before another, not the whole row.",
    "The copper ribbon fits the slotted fork. Use it in the recess and check which side of each figure the ribbon marks.",
    "Place the figures in order at the table and turn their faces to match. If the latch seizes, reread the ribbon in the recess, then unload the fitting bench."
  ];

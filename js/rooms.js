@@ -4321,6 +4321,8 @@ const Rooms = (() => {
         if (!ApertureRoom.linked(from,room)) return;
       } else if (EchoJointRoom.owns(from) || EchoJointRoom.owns(room)) {
         if (!EchoJointRoom.linked(from,room)) return;
+      } else if (HandoffRoom.owns(from) || HandoffRoom.owns(room)) {
+        if (!HandoffRoom.linked(from,room)) return;
       } else if (WitnessRoom.owns(from) || WitnessRoom.owns(room)) {
         if (!WitnessRoom.linked(from,room)) return;
       } else if (LongWardRoom.owns(from) || LongWardRoom.owns(room)) {
