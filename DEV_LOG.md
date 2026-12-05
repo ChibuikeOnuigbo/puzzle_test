@@ -1797,3 +1797,19 @@ errors. The recording is **1,078.806 s active / 1,083.088 s elapsed** (about
 18 minutes), with solutions known. It does not include the Listening Vault,
 the Painted Witness wells update, the GPU cache or The Undelivered, and is not
 an estimate of a first play. **No qualifying uncoached timing is recorded.**
+
+## December 5: The Warm Copy
+
+Four playable side spaces off the Negative Vault. The yard intake's rag
+shows where the flow goes; inside, the worn floor marks show where to roll
+the canvas clear of the channel. Both approaches reveal the warming recess
+and the real use of the cloth rail. Wrong choices have visible effects,
+and the return route never closes. The playtime clock records the branch
+under its own title; no amount is counted as a first-play result.
+
+Tests: the draft model checks 1,024 editions, both routes, failed settings,
+and intact exits. Browser proof: `node scripts/qa/warm-copy.js` with a running
+local server, on keyboard and touch, including both canvas positions, reload
+and a Standard Visit control. Next: compare route legibility with a reader
+who hasn't seen the solution, then expand another connected chapter rather
+than adding repeated delays or locks.

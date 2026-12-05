@@ -129,6 +129,7 @@ const State = (() => {
     if (typeof TransomRoom !== "undefined" && TransomRoom.owns(st.room)) return "Transom Watch";
     if (st.room === "rainbench") return "The Rain Bench";
     if (typeof WaitingRoom !== "undefined" && WaitingRoom.owns(st.room)) return "The Waiting Signal";
+    if (typeof WarmRoom !== "undefined" && WarmRoom.owns(st.room)) return "The Warm Copy";
     if (typeof OffsetRoom !== "undefined" && OffsetRoom.owns(st.room)) return "The Offset Print";
     if (typeof NeighbourRoom !== "undefined" && NeighbourRoom.owns(st.room)) return "The Neighbour’s Landing";
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";

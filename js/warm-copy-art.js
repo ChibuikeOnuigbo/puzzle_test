@@ -1,0 +1,146 @@
+/* Original SVG set pieces; shared geometry between the visible paths and hotspots. */
+"use strict";
+const WarmCopyArt=(()=>{
+  const box=(x,y,width=142,height=304)=>({x,y,width,height});
+  const hatch={x:1128,y:260,width:118,height:247};
+  const port=(id,b,label)=>RoomArt.door(id,b,{label,open:false,color:"#494f45"});
+  const opening=(id,b,receiving)=>RoomArt.threshold(id,b,{arch:false,leaf:false,stone:"#7f7561",receiving,
+    apertureDetail:receiving?null:`<ellipse cx="${b.width*.5}" cy="${b.height*.68}" rx="${b.width*.47}" ry="${b.height*.30}" fill="url(#warm-soot)" opacity=".68"/>`});
+  const ribs=(x,y,w,h)=>`<path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="#252e28" stroke="#110f0d" stroke-width="6"/>
+    ${Array.from({length:5},(_,i)=>`<path d="M${x+9} ${y+10+(h-20)*i/4}h${w-18}" stroke="#68675a" stroke-width="4"/>`).join("")}`;
+  const pieces={
+    warmvestibule:{home:box(118,200,137,296), yard:box(426,182,137,314), room:box(952,200,155,296)},
+    warmyard:{hall:box(120,190,148,304),room:box(987,164,156,330)},
+    warmroom:{hall:box(110,181,148,316),yard:box(318,188,140,309),niche:box(970,158,165,339)},
+    warmrecess:{room:box(166,194,148,303)},
+  };
+  const large=[
+    "M446 372C582 342 636 447 796 437S912 386 987 426L986 494C899 462 844 502 743 494S554 442 461 475Z",
+    "M522 514C657 441 727 491 821 461S936 456 990 452L984 530C825 541 691 527 534 552Z",
+    "M511 388C624 450 718 372 836 444S948 381 993 422L987 467C814 450 750 433 661 451S547 430 511 436Z",
+  ];
+  function current(mode,reduce){
+    if(mode.cleared)return `<g data-warm-fog="clear" opacity=".09" clip-path="url(#warm-draft-cut)" pointer-events="none"><path d="${large[1]}" fill="#c5b591"/></g>`;
+    return `<g data-warm-fog="${mode.backwash?"backwash":"caught"}" clip-path="url(#warm-draft-cut)" pointer-events="none"><g ${Settings.get("quality")==="low"?"":'filter="url(#warm-haze)"'}>
+      ${large.map((path,i)=>`<path d="${path}" fill="url(#warm-soot)" opacity="${[.63,.54,.41][i]}">
+      ${reduce?"":`<animateTransform attributeName="transform" type="translate" values="0 0;${mode.backwash?-20:14} ${i-4};0 0" dur="${3.1+i*.73}s" repeatCount="indefinite"/>`}</path>`).join("")}</g></g>`;
+  }
+  function layers(title,kind,back,mid,front,spots){
+    const outside=kind==="warmyard";
+    const hi=Settings.get("quality")!=="low";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-warm-room="${kind}"><title>${title}</title>
+      <defs>
+       <linearGradient id="warm-wall" x2="0%" y2="100%"><stop stop-color="${outside?"#2b3d41":"#262925"}"/><stop offset=".6" stop-color="${outside?"#536861":"#535049"}"/><stop offset="1" stop-color="#2d3028"/></linearGradient>
+       <linearGradient id="warm-floor" x2="0%" y2="100%"><stop stop-color="#565248"/><stop offset="1" stop-color="#242621"/></linearGradient>
+       <radialGradient id="warm-cut"><stop offset=".42" stop-color="#160d0b" stop-opacity="0"/><stop offset="1" stop-color="#080f0f" stop-opacity=".6"/></radialGradient>
+       <linearGradient id="warm-canvas" x2="100%" y2="0%"><stop stop-color="#3a4541"/><stop offset=".8" stop-color="#646e59"/><stop offset="1" stop-color="#3a4740"/></linearGradient>
+       <radialGradient id="warm-soot" cx=".52" cy=".48" r=".62"><stop stop-color="#bbb49a" stop-opacity=".88"/><stop offset=".58" stop-color="#94978b" stop-opacity=".62"/><stop offset="1" stop-color="#879386" stop-opacity="0"/></radialGradient>
+       <filter id="warm-haze" x="-15%" y="-25%" width="130%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency=".024 .071" numOctaves="2" seed="12" result="ripple"/>
+        <feDisplacementMap in="SourceGraphic" in2="ripple" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="5.6"/>
+       </filter>
+       <clipPath id="warm-draft-cut"><path d="M461 331h500v224H461Z"/></clipPath>
+       <clipPath id="warm-yard-cut"><rect x="480" y="74" width="420" height="423"/></clipPath>
+      </defs>
+      <g id="layer-back"><rect width="1280" height="720" fill="url(#warm-wall)"/><path d="M0 497h1280v223H0Z" fill="url(#warm-floor)"/>
+       ${hi?`<image href="assets/textures/basement-security/masonry.webp" width="1280" height="493" preserveAspectRatio="none" opacity=".24"/>
+       <image href="assets/textures/basement-security/concrete.webp" y="497" width="1280" height="223" preserveAspectRatio="none" opacity=".23"/>`:""}
+       <path d="M0 497h1280m-1280 41h1280m-1280 69h1280m-1280 83h1280m-1120 30 171-223m107 223 66-223m273 223-67-223m387 223-169-223" stroke="#1b201a" stroke-width="3" fill="none" opacity=".78"/>
+       ${back}</g>
+      <g id="layer-mid">${mid}</g>
+      <g id="layer-front">${front}<rect pointer-events="none" width="1280" height="720" fill="url(#warm-cut)"/></g>
+      <g id="hotspots">${spots}</g></svg>`;
+  }
+  const doorHit=(hs,id,b,title)=>RoomArt.doorHit(hs,id,b,title);
+  function vestibule(hs){
+    const b=pieces.warmvestibule;
+    return layers("The Warm Vestibule","warmvestibule",
+      `${FixtureLight.hang("warm-entry-lamp",673,180,{wide:1,roof:90,enamel:"#776c54"})}
+      <path d="M270 154h685m-288 0v131h174v97m-259-228v155" fill="none" stroke="#2b2420" stroke-width="20"/>`,
+      `${port("warm-to-vault",b.home,"VAULT")}${port("warm-to-yard",b.yard,"YARD")}${port("warm-to-room",b.room,"WORKROOM")}
+      <path d="M626 494v-99h221v99" fill="none" stroke="#2a3026" stroke-width="7"/>${ribs(677,266,139,78)}
+      <path d="M686 345h118l-10 46-93-8Z" fill="#b7ae83" opacity=".73"/><path d="M704 350l10 32m17-32 11 35m19-35 10 36m16-36 9 27" stroke="#817959" stroke-width="1"/>`,
+      "",doorHit(hs,"warm-to-vault",b.home,"Return to the Negative Vault")+doorHit(hs,"warm-to-yard",b.yard,"Go to the service yard")
+          +doorHit(hs,"warm-to-room",b.room,"Enter the warming workroom"));
+  }
+  function yard(hs,s,d,reduce){
+    const b=pieces.warmyard;
+    const panel=s.intake==="shut"?171:s.intake==="slat"?90:19;
+    const flags=s.intake==="slat"?"M0 0q44 9 31 35L0 37Z":s.intake==="open"?"M0 0q45-22 62-30L0 34Z":"M0 0l4 38-7-2Z";
+    return layers("The Weather Intake","warmyard",
+      `<g clip-path="url(#warm-yard-cut)"><rect x="480" y="74" width="420" height="423" fill="#1e3036"/>
+       <circle cx="784" cy="145" r="26" fill="#b2b397" opacity=".37"/><path d="M476 435l98-241 24 154 65-151 30 149 62-126 24 133 100-178 26 309H476Z" fill="#32483e"/>
+       <path d="M483 470q69-19 143 0t167-10 110 18v20H480Z" fill="#3f5140"/></g>
+       <path d="M480 73v424m420-424v424m-420-408h420" stroke="#756d59" stroke-width="17" fill="none"/>`,
+      `${port("warm-to-hall",b.hall,"VAULT WAY")}${port("warm-to-room",b.room,"WORKROOM")}
+       <g id="v_warm-intake" data-warm-intake="${s.intake}">
+        <path d="M632 222h166v201H632Z" fill="#202c29" stroke="#24241a" stroke-width="12"/>
+        <path d="M647 253h135v158H647Z" fill="#141e1b" stroke="#71746a" stroke-width="3"/>
+        ${ribs(647,325,134,79)}
+        <path d="M630 228h174l-10 ${panel}H640Z" fill="#555e56" stroke="#333c34" stroke-width="4"/>
+        <path d="M645 233h136m-134 ${Math.max(9,panel-13)}h127" fill="none" stroke="#8b8f78" stroke-width="3"/>
+        <circle cx="638" cy="232" r="6" fill="#8e8a60"/><circle cx="795" cy="232" r="6" fill="#8e8a60"/>
+        <path d="M829 276v107m-10-107h22m-22 53h22m-22 54h22" stroke="#a69e76" stroke-width="4"/>
+        <path d="M822 ${s.intake==="shut"?383:s.intake==="slat"?329:276}h16" stroke="#c6a869" stroke-width="7"/>
+        <g transform="translate(802 323)">
+         <path d="${flags}" fill="#bd9c76" stroke="#775b45" stroke-width="2">
+         ${reduce||d.wind===0?"":'<animateTransform attributeName="transform" type="rotate" values="0;4;0" dur=".9s" repeatCount="indefinite"/>'}</path>
+        </g>
+       </g>
+       <path d="M623 445h201l-27 37H649Z" fill="#515b56" stroke="#252e24" stroke-width="4"/>
+       <path d="M660 452l16 24m23-24 15 25m21-25 15 25m20-25 16 24" fill="none" stroke="#323831" stroke-width="5"/>`, "",
+      doorHit(hs,"warm-to-hall",b.hall,"Return to the vestibule")+doorHit(hs,"warm-to-room",b.room,"Enter the warming workroom")
+       +hs("warm-intake",614,214,224,216,`Set the weather intake. It is ${s.intake==="slat"?"half open":s.intake}.`,"v_warm-intake"));
+  }
+  function quilt(x,y,color){
+    return `<g transform="translate(${x} ${y})"><path d="M0 0l64-7 51 11-10 51-98 5Z" fill="${color}" stroke="#342b21" stroke-width="4"/>
+      <path d="M11 11l89 1M13 22l82 5M13 33l79 6m-78 8 76 6m-76-41 20 41m1-42 22 43m1-43 18 44m0-44 18 41" fill="none" stroke="#b6a67e" opacity=".54" stroke-width="2"/></g>`;
+  }
+  function workroom(hs,s,d,side,reduce){
+    const b=pieces.warmroom, x={wall:506,middle:609,rail:710}[s.screen], mark=side==="wall"?506:710;
+    return layers("The Warming Workroom","warmroom",
+      `${FixtureLight.hang("warm-task-lamp",716,166,{wide:.9,roof:85,enamel:"#7c755c"})}
+      <path d="M488 229v-82h279v82m-279-37h279" fill="none" stroke="#211e1c" stroke-width="19"/>
+      <path d="M488 227v-80h279v81m-279-37h279" fill="none" stroke="#736452" stroke-width="9"/>`,
+      `${port("warm-to-hall",b.hall,"VESTIBULE")}${port("warm-to-yard",b.yard,"YARD")}${opening("warm-to-recess",b.niche,d.cleared?"warmrecess":null)}
+       <path d="M${mark-13} 516l16-30h98l21 30Z" fill="#403b30" opacity=".72" stroke="#877858" stroke-width="3"/>
+       <path d="M491 519h314" stroke="#423f35" stroke-width="8"/>
+       <g id="v_warm-screen" data-warm-screen="${s.screen}" transform="translate(${x} 297)">
+        <ellipse cx="48" cy="223" rx="59" ry="10" fill="#18221e" opacity=".65"/>
+        <path d="M-3 0h103v208H-3Z" fill="url(#warm-canvas)" stroke="#272921" stroke-width="7"/>
+        <path d="M12 4q-8 68 1 197m20-196q14 93 0 197m33-197q-9 90 0 193m22-193q9 90 0 197" fill="none" stroke="#8a8970" opacity=".44" stroke-width="4"/>
+        <path d="M5 208v12m85-12v12" stroke="#554b34" stroke-width="4"/><circle cx="7" cy="221" r="7" fill="#1a1d19"/><circle cx="91" cy="221" r="7" fill="#1a1d19"/>
+       </g>
+       <g id="v_warm-relief" data-warm-relief="${s.relief}">${ribs(827,222,101,112)}
+        <path d="${s.relief?'M826 220h103l-14 19h-74Z':'M826 220h103v112H826Z'}" fill="#6e6853" stroke="#3a392b" stroke-width="5"/>
+        <path d="M871 259v107" stroke="#ac9874" stroke-width="3"/><ellipse cx="871" cy="373" rx="9" ry="14" fill="#7e7051" stroke="#332f25" stroke-width="3"/>
+        <path d="${d.backwash?'M934 305l20 24-24-5Z':d.cleared?'M934 305l15-23-4 26Z':'M934 305v20l-5-7Z'}" fill="#b09874"/>
+       </g>`,
+      current(d,reduce),
+      doorHit(hs,"warm-to-hall",b.hall,"Return to the vestibule")+doorHit(hs,"warm-to-yard",b.yard,"Go to the service yard")
+       +doorHit(hs,"warm-to-recess",b.niche,d.cleared?"Walk into the cleared recess":"The low opening is choked with soot")
+       +hs("warm-screen",x-9,291,117,226,`Roll the canvas screen. It is at the ${s.screen}. Floor wear lies at the ${side}.`,"v_warm-screen")
+       +hs("warm-relief",829,215,107,176,s.relief?"Close the high relief flap":"Pull open the high relief flap","v_warm-relief"));
+  }
+  function recess(hs,s){
+    const b=pieces.warmrecess;
+    return layers("The Warming Recess","warmrecess",
+      `${FixtureLight.hang("warm-recess-lamp",757,161,{wide:1.1,roof:83,enamel:"#75553c"})}
+        <path d="M459 196h518v295H459Z" fill="#4f4940" stroke="#363731" stroke-width="8"/>
+        <path d="M464 497h517l51 129H422Z" fill="#625344" opacity=".65"/>`,
+      `${port("warm-to-room",b.room,"WORKROOM")}
+       <path d="M500 436h428v34H500Z" fill="#715743" stroke="#4d4734" stroke-width="6"/>
+       <path d="M510 470v67m390-67v67" stroke="#46392b" stroke-width="11"/>
+       <g id="v_warm-cloths">${quilt(543,421,"#896750")}${quilt(776,416,"#576c65")}</g>
+       <g id="v_warm-witness" data-warm-witness="${s.witness||"waiting"}">
+        <path d="M672 383q46 13 88-4l-16 50-72 2Z" fill="#74604e" opacity=".66"/>
+        <path d="M677 380l55-10 34 13-15 36-71 6Z" fill="#b9a37d" stroke="#70593e" stroke-width="4"/>
+        <path d="M691 387l40-8m-36 16 54-9m-52 17 34-5m-29 13 45-6" fill="none" stroke="#705947" stroke-width="1.3"/>
+        <path d="M589 260q22 9 32 6m181 5q32 8 50-6" stroke="#231d19" stroke-width="6" stroke-linecap="round"/>
+        <path d="M591 261l28 6m187 4 42-6" stroke="#ba9f6e" stroke-width="2.1" stroke-linecap="round"/>
+       </g>`,
+      "",doorHit(hs,"warm-to-room",b.room,"Return to the workroom")+hs("warm-witness",539,353,358,103,"Read the names left between the folded cloths","v_warm-witness"));
+  }
+  return {hatch,entry:()=>opening("warm-entry",hatch,"warmvestibule"),vestibule,yard,workroom,recess};
+})();

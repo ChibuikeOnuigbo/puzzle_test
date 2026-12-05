@@ -360,3 +360,24 @@ the key, receipt, endings or any item slot. The scene works before either
 REMEMBER dispatch; old saves can simply carry on or try the chute. Inspired
 by how [FM Studio uses evidence in one room to explain an object elsewhere](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/),
 not by a borrowed sequence, image or answer. No observed first-play length yet.
+
+### The Warm Copy — the warmth was real, the empty room wasn't
+
+After recovering the uncropped proof and clearing the Projection Booth's
+Signal Test, a side opening in the Negative Vault leads to the Warm
+Vestibule. From there, either follow the exterior passage to the weather
+intake or enter the workroom and read the tracks beside the wheeled
+canvas. The yard rag shows which position drafts toward the workroom,
+not the roof. Inside, the high flap draws from the low channel only when
+the canvas is parked where the floor is rubbed. Either route clears the
+same soot-filled recess. The player can backtrack with every setting.
+No scene is lost and no countdown, loud input, key or carried item is needed.
+
+Two differently folded cloths and a note establish that Mara and Etta used
+the real warming rail together. The office's reconstructed room kept the
+heat but left their belongings out of view. This fits the existing
+demonstration room without replacing the 8:17 explanation. [Cyan's
+environmental puzzle design notes](https://cyan.com/2021/11/15/certified-puzzle-mechanics/)
+informed the blockout and the link between mechanism and story. The scenes
+and artwork are original. The atmosphere layer has a fixed static state in
+reduced motion. No independent timing sample has been collected.

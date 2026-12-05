@@ -383,7 +383,12 @@ const Annex = (() => {
           : "Each tin has a date and one instruction. NOV 14 is the only date with the instruction KEEP TWO COPIES.");
       },
     },
+    warmvestibule: WarmRoom.actions,
+    warmyard: WarmRoom.actions,
+    warmroom: WarmRoom.actions,
+    warmrecess: WarmRoom.actions,
     vault: {
+      "warm-entry": WarmRoom.actions["warm-entry"],
       projection() { travel("projection"); },
       family() { if (Survey.enabled()) SurveyFilm.mount("family"); else inspectStrip("family"); },
       contact() { if (Survey.enabled()) SurveyFilm.mount("contact"); else inspectStrip("contact"); },
@@ -799,6 +804,10 @@ const Annex = (() => {
           ...(open ? [] : [...slotCenters.map((x, index) => [`selector-${index + 1}`, x - 41, 513, 82, 50, `Turn frame slot ${index + 1}. ${order[index]}`]), ["selector-run", 550, 564, 148, 31, "Run the loaded frames"]]),
           ...(Survey.enabled() ? SurveyFilm.timingSpots() : []), ...CampaignWing.boothSpots(), ...BlankTrackArt.boothSpots()], hs);
     },
+    warmvestibule:WarmRoom.vestibule,
+    warmyard:WarmRoom.yard,
+    warmroom:WarmRoom.workroom,
+    warmrecess:WarmRoom.recess,
     vault(hs) {
       const survey = Survey.enabled();
       const mounted = survey ? SurveyFilm.mountedId() : null;
@@ -809,6 +818,7 @@ const Annex = (() => {
         ${[194, 292, 392].flatMap((y, row) => Array.from({ length: 9 }, (_, i) => `<g transform="translate(${352 + i * 82} ${y - (i % 2) * 7})"><rect width="69" height="24" rx="3" fill="${["#786d60", "#615850", "#92745c"][(i + row) % 3]}"/><rect x="7" y="8" width="29" height="8" fill="#bcb197" opacity=".57"/></g>`)).join("")}
         ${sceneLamp("vault-pendant",722,130,283,"#5f4541")}`,
         `${door("projection", 151, 173, 133, 332, "BOOTH", "#694f48")}
+        ${WarmRoom.entry()}
         <g id="v_ledger">
           <path d="M382 386h100v100H382Z" fill="#b0947b" stroke="#472f25" stroke-width="5"/>
           <path d="M401 412h64m-64 16h60m-60 16h62m-62 16h45" stroke="#71584a" stroke-width="2"/>
@@ -829,7 +839,7 @@ const Annex = (() => {
         [["projection",146,167,142,340,"Return to the Projection Booth"], ["ledger",376,375,111,111,"Read the duplicate log"],
           ...holders.map(({ strip, x }) => [strip.id, x, survey ? 448 : 471, survey ? 127 : 149, survey ? 74 : 85,
             `${survey ? "Mount" : "Inspect"} the ${strip.title.toLowerCase()}`]),
-          ...(survey ? SurveyFilm.loupeSpots() : [])], hs);
+          ...(survey ? SurveyFilm.loupeSpots() : []), ...WarmRoom.entries()], hs);
     },
   };
 
@@ -860,7 +870,7 @@ const Annex = (() => {
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
       ...(MinuteCarrier.phase()==="through"?["minutemouth"]:[]));
-    floors.Basement.push(...OffsetRoom.listed());
+    floors.Basement.push(...OffsetRoom.listed(),...WarmRoom.listed());
     if (FoldStair.available()) floors.Basement.push("foldcourt","foldrelay",
       ...(FoldStair.mode()==="paper"?["foldlobby"]:FoldStair.mode()==="open"?["foldstair"]:[]));
     if (BlankTrack.showEntry() || BlankTrack.active()) floors.Basement.push("trackload","trackpoints",...(BlankTrack.crossed()?["trackreceive"]:[]));
@@ -886,6 +896,7 @@ const Annex = (() => {
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);
           if (WaitingRoom.owns(room)||WaitingRoom.owns(exit)) return WaitingRoom.linked(room,exit);
+          if (WarmRoom.owns(room)||WarmRoom.owns(exit)) return WarmRoom.linked(room,exit);
           if (OffsetRoom.owns(room) || OffsetRoom.owns(exit)) return OffsetRoom.linked(room,exit);
           if (FoldStair.owns(room) || FoldStair.owns(exit)) return FoldStair.linked(room,exit);
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();

@@ -3864,6 +3864,8 @@ const Rooms = (() => {
     offsetprint:()=>OffsetRoom.bay(()=>""),
     offsetwindow:()=>OffsetRoom.view(()=>""),
     signalstreet:()=>WaitingRoom.street(()=>""),
+    warmvestibule:()=>WarmRoom.vestibule(()=>""),
+    warmrecess:()=>WarmRoom.recess(()=>""),
     dryingservice:()=>DryingPassageRoom.annex(()=>""),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
@@ -4229,6 +4231,7 @@ const Rooms = (() => {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
     if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
+    if(from!==room&&(WarmRoom.owns(from)||WarmRoom.owns(room))&&!WarmRoom.linked(from,room))return;
     if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
