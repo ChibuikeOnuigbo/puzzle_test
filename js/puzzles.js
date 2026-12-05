@@ -1760,6 +1760,7 @@ const RoomActions = {
 
   /* ============ THE BACK LANDING ============ */
   gallery: {
+    "lov-enter"() { LouverRoom.enter(); },
     linenentry() { Annex.openEntrance("gallery"); },
     gowest() { Bedrooms.westFromGallery(); },
     gback() { Rooms.goto("landing"); },

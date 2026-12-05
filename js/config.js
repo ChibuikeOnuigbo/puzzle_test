@@ -15,7 +15,7 @@ const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
-  "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
+  "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -30,6 +30,13 @@ const ROOM_CONFIG = {
   kitchen:  { ripple: "#b8c98f", name: "The Kitchen" },
   conservatory: { ripple: "#a8c9b8", name: "The Conservatory" },
   bathroom: { ripple: "#7fa8b8", name: "The Small Bathroom" },
+  loventry: { ripple: "#a28562", name: "The Loft Threshold" },
+  lovrack: { ripple: "#a28562", name: "The Lamp Rack" },
+  lovcatwalk: { ripple: "#a28562", name: "The Shutter Catwalk" },
+  lovwitness: { ripple: "#a28562", name: "The Witness Plaster" },
+  lovbench: { ripple: "#a28562", name: "The Semaphore Bench" },
+  lovrecess: { ripple: "#a28562", name: "The Covered Counterweight" },
+  lovproof: { ripple: "#a28562", name: "The Ledger Niche" },
   gallery:    { ripple: "#9a8f7a", name: "The Back Landing" },
   streetindex: { ripple: "#b29969", name: "The Street Index" },
   handoff: { ripple: "#a78b64", name: "The Transfer Landing" },
@@ -330,7 +337,14 @@ const HOUSE_GRAPH = {
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
-  gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom"],
+  gallery:   ["landing", "conservatory", "bathroom", "linenroom", "westbedroom", "frontbedroom","loventry"],
+  loventry: ["gallery","lovrack","lovcatwalk","lovwitness","lovrecess"],
+  lovrack: ["loventry"],
+  lovcatwalk: ["loventry"],
+  lovwitness: ["loventry","lovbench"],
+  lovbench: ["lovwitness","lovrecess","lovproof"],
+  lovrecess: ["loventry","lovbench"],
+  lovproof: ["lovbench"],
   bathroom:  ["gallery"],
   study:     ["landing", "nightroster", "projection", "corkbench"],
   corkbench: ["study", "corkwalk"],

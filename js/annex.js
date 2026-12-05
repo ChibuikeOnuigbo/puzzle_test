@@ -142,6 +142,13 @@ const Annex = (() => {
 
   const actions = {
     dispatchcage: DispatchCage.actions,
+    loventry: LouverRoom.actions,
+    lovrack: LouverRoom.actions,
+    lovcatwalk: LouverRoom.actions,
+    lovwitness: LouverRoom.actions,
+    lovbench: LouverRoom.actions,
+    lovrecess: LouverRoom.actions,
+    lovproof: LouverRoom.actions,
     hdentry: DocketRoom.actions,
     hdunder: DocketRoom.actions,
     hdlanding: DocketRoom.actions,
@@ -410,6 +417,13 @@ const Annex = (() => {
 
   const rooms = {
     dispatchcage: DispatchCage.scene,
+    loventry: LouverRoom.scene,
+    lovrack: LouverRoom.scene,
+    lovcatwalk: LouverRoom.scene,
+    lovwitness: LouverRoom.scene,
+    lovbench: LouverRoom.scene,
+    lovrecess: LouverRoom.scene,
+    lovproof: LouverRoom.scene,
     hdentry: DocketRoom.scene,
     hdunder: DocketRoom.scene,
     hdlanding: DocketRoom.scene,
@@ -716,7 +730,7 @@ const Annex = (() => {
     };
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed());
+    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -760,6 +774,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);
           if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
           if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);
           if (PrintmakerRoom.owns(room) || PrintmakerRoom.owns(exit)) return PrintmakerRoom.linked(room,exit);

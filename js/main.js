@@ -360,6 +360,7 @@ const Game = (() => {
         ${PrintmakerRoom.journal()}
         ${MarginRoom.journal()}
         ${DocketRoom.journal()}
+        ${LouverRoom.journal()}
         ${ReferenceReplay.journal()}
         ${Puzzles.journal()}
         ${Investigation.journal()}

@@ -1391,6 +1391,7 @@ const Rooms = (() => {
         <polygon points="988,480 1132,480 1160,520 962,520" fill="#9cc3dc" opacity="0.06"/>
       </g>
       ${Annex.entranceArt("gallery")}
+      ${LouverRoom.homeArt()}
       <!-- a framed photograph of the house, taken from the path -->
       <g id="v_gphoto">
         <rect x="420" y="180" width="90" height="110" fill="#221a12" stroke="#4a3826" stroke-width="6"/>
@@ -1410,6 +1411,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${Annex.entranceHotspot("gallery", hs)}
+      ${LouverRoom.homeSpot(hs)}
       ${hs("gcons", 52, 140, 196, 350, "A glass door, misted from the other side", "v_gcons")}
       ${hs("gbath", 972, 140, 176, 360, "A bathroom door, paint scraped at the handle", "v_gbath")}
       ${hs("gphoto", 412, 172, 106, 126, "A framed photograph", "v_gphoto")}
@@ -4154,6 +4156,7 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
+      if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
       if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
