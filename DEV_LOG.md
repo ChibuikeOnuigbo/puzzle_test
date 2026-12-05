@@ -818,3 +818,14 @@ still no uncoached first-time receipts.
   recovery continue to be tested in the player build, not inferred.
 - Next model boundary: actual reference frames, cutline and street
   exit; keep the opening and original recorder prerequisites distinct.
+
+## Post-PR Vault reticle follow-up
+
+- An intermittent standalone touch run stopped at the staff-door latch
+  immediately after swinging the camera. A fixed native-touch fixture
+  with the compatibility click suppressed reproduced the failure in
+  the old build and cleared the actual latch and cover in the new one.
+- The use, shadow, knock and flashlight controls now accept one
+  deliberate touch release with a movement limit. Keyboard and mouse
+  still use click. This restores reliable input, not easier hitboxes,
+  an extended timer, or a different escape route.
