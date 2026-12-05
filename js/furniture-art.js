@@ -75,10 +75,17 @@ const FurnitureArt=(()=>{
       (style==="servant"?'<path d="M16-98q10-5 18-3l-2 7-14 2Z" fill="#694637" opacity=".85"/><path d="M17-97l15-4m-13 9 13-3" stroke="#c08d6a" stroke-width=".85" stroke-dasharray="1 2" fill="none"/><path d="M-40-95q-3 8-4 14m7-14q0 9 3 13m75-15q2 8 4 12" stroke="#a18058" stroke-width="1.35" opacity=".8"/>':"")+
       (detail()?joint(-33,-86)+joint(35,-85):"")+"</g>";
   }
+  // A shallow frontal room view, not a wide-angle lens. Keep tables and
+  // objects placed on their surfaces in the same projected coordinate space.
+  function tabletop({x,y,w,depth=38,splay=20}){
+    const spread=Math.min(Math.max(0,splay),w*.14);
+    const point=(u,v)=>[n(x+w*u+(2*u-1)*spread*v),n(y+depth*v)];
+    return {point,spread};
+  }
   function table(id,{x,y,w,depth=38,splay=20,apron=13,floor,material="pine",style="farm",wrap=true,extra=""}){
     const p=colors(material),g="furn-"+id, top="url(#"+g+"-top)",leg="url(#"+g+"-leg)",rail="url(#"+g+"-rail)";
-    const l=x-splay,r=x+w+splay,base=y+depth,m=(l+r)/2,rear=floor-Math.min(17,depth*.28);
-    const point=(u,v)=>[n(x+w*u+(u*2-1)*splay*v),n(y+depth*v)];
+    const {point,spread}=tabletop({x,y,w,depth,splay});
+    const l=x-spread,r=x+w+spread,base=y+depth,m=(l+r)/2,rear=floor-Math.min(17,depth*.28);
     const path=(u,v,uu,vv)=>"M"+point(u,v).join(" ")+"L"+point(uu,vv).join(" ");
     const slab=x+","+y+" "+(x+w)+","+y+" "+r+","+base+" "+l+","+base;
     const dx=Math.min(33,w*.085),workshop=style==="workshop";
@@ -107,25 +114,52 @@ const FurnitureArt=(()=>{
       (detail()?joint(l+dx,base+apron*.68)+joint(r-dx,base+apron*.68):"");
     return (wrap?'<g id="v_'+id+'" data-furniture="table" data-table-style="'+style+'">':"")+baseArt+extra+(wrap?"</g>":"");
   }
-  function sideboard(id,x,y,w,h,{material="oak",kneehole=false,wrap=true}={}){
+  function sideboard(id,x,y,w,h,{material="oak",kneehole=false,wrap=true,drawer=null}={}){
     const gd="furn-"+id,p=colors(material),rail="url(#"+gd+"-sides)",pedestal=kneehole?.24:.45;
-    const pane=(px,py,pw,ph,upper)=>{
+    const pane=(px,py,pw,ph,upper,mounted=false)=>{
       const pull=px+pw*.5,cy=py+ph*.49;
       return '<rect x="'+n(px)+'" y="'+n(py)+'" width="'+n(pw)+'" height="'+n(ph)+'" rx="3" fill="'+p[0]+'" stroke="'+p[0]+'" stroke-width="2"/>'+
         '<rect x="'+n(px+4)+'" y="'+n(py+3)+'" width="'+n(pw-8)+'" height="'+n(ph-6)+'" rx="2" fill="'+rail+'" stroke="'+p[2]+'" stroke-width="1.2"/>'+
-        (upper?'<path d="M'+n(pull-8)+' '+n(cy-1)+'q8 12 16 0" stroke="#af8c57" stroke-width="3" fill="none"/><circle cx="'+n(pull-8)+'" cy="'+n(cy-1)+'" r="2.5" fill="#caa572"/><circle cx="'+n(pull+8)+'" cy="'+n(cy-1)+'" r="2.5" fill="#caa572"/>':
+        (upper?'<path'+(mounted?' data-drawer-pull=""':'')+' d="M'+n(pull-8)+' '+n(cy-1)+'q8 12 16 0" stroke="#af8c57" stroke-width="3" fill="none"/><circle cx="'+n(pull-8)+'" cy="'+n(cy-1)+'" r="2.5" fill="#caa572"/><circle cx="'+n(pull+8)+'" cy="'+n(cy-1)+'" r="2.5" fill="#caa572"/>':
         '<rect x="'+n(px+11)+'" y="'+n(py+8)+'" width="'+n(pw-22)+'" height="'+n(ph-16)+'" rx="3" fill="none" stroke="'+p[1]+'" stroke-width="2"/><circle cx="'+n(px+pw*.78)+'" cy="'+n(cy)+'" r="3.6" fill="#a68756"/>');
+    };
+    // The pull and its plates share the face transform; the tray projects from the fixed housing.
+    const sliding = (px,py,pw,ph) => {
+      const { id, open, moving } = drawer;
+      const depth = Math.min(24, Math.round(ph * .83));
+      const face = open ? depth : 0;
+      const depthScale = open ? 1 : .001; // A non-singular matrix while shut.
+      const animate = (type, from, to) => moving
+        ? '<animateTransform attributeName="transform" type="'+type+'" values="'+from+';'+to+
+          '" keyTimes="0;1" calcMode="spline" keySplines=".22 .66 .3 1" dur=".32s" fill="freeze"/>'
+        : "";
+      return '<g id="v_'+id+'" data-prop-drawer="" data-open="'+open+'">'+
+        '<g transform="translate('+n(px)+' '+n(py)+')">'+
+        '<g opacity="'+(moving||open?1:0)+'">'+
+        '<g transform="scale(1 '+depthScale+')" data-drawer-depth="">'+
+        animate("scale","1 "+(open ? .001 : 1),"1 "+depthScale)+
+        '<path d="M0 0h'+n(pw)+'v'+depth+'H0Z" fill="#1f1711"/>'+
+        '<path d="M2 0v'+depth+'H0V0Zm'+n(pw-2)+' 0h2v'+depth+'h-4V0Z" fill="'+p[2]+'"/>'+
+        '<path d="M5 '+n(depth*.74)+'h'+n(pw-10)+'" stroke="'+p[1]+'" stroke-width="1.4"/>'+
+        '</g></g>'+
+        '<g data-drawer-front="" transform="translate(0 '+face+')">'+
+        animate("translate","0 "+(open?0:depth),"0 "+face)+
+        '<g data-drawer-mounted="panel">'+pane(0,0,pw,ph,true,true)+'</g>'+
+        '</g></g></g>';
     };
     let out='<defs>'+gradient(gd+"-sides",[[0,p[0]],[.34,p[2]],[.65,p[1]],[1,p[0]]],"24%","100%")+'</defs>'+
       '<ellipse cx="'+n(x+w/2)+'" cy="'+n(y+h+1)+'" rx="'+n(w*.55)+'" ry="8" fill="#13120e" opacity=".47"/>'+
       '<path d="M'+x+' '+y+'q-6 1-7 7l-9 8h'+(w+32)+'l-6-9-9-6Z" fill="'+p[2]+'" stroke="'+p[0]+'" stroke-width="3"/>'+
       '<path d="M'+(x-13)+' '+(y+16)+'h'+(w+26)+'v6H'+(x-13)+'Z" fill="'+p[0]+'"/>';
+    let movingDrawer = "";
     for(const u of [.02,1-pedestal-.02]){
-      const xx=x+w*u,bw=w*pedestal;
+      const xx=x+w*u,bw=w*pedestal, hasDrawer=drawer&&u===.02;
       out+='<rect x="'+n(xx)+'" y="'+(y+20)+'" width="'+n(bw)+'" height="'+(h-27)+'" fill="'+rail+'" stroke="'+p[0]+'" stroke-width="3"/>'+
-        pane(xx+7,y+26,bw-14,h*.21,true)+pane(xx+7,y+30+h*.21,bw-14,h*.73-35,false)+
+        (hasDrawer?"":pane(xx+7,y+26,bw-14,h*.21,true))+pane(xx+7,y+30+h*.21,bw-14,h*.73-35,false)+
         '<path d="M'+n(xx-2)+' '+(y+h-12)+'h'+n(bw+4)+'v8h'+n(-bw-4)+'Z" fill="'+p[1]+'" stroke="'+p[0]+'" stroke-width="1.6"/>';
+      if(hasDrawer)movingDrawer=sliding(xx+7,y+26,bw-14,h*.21);
     }
+    out+=movingDrawer;
     if(kneehole)out+='<path d="M'+n(x+w*.25)+' '+(y+21)+'h'+n(w*.5)+'v19q-'+n(w*.25)+' 42-'+n(w*.5)+' 0Z" fill="'+rail+'" stroke="'+p[0]+'" stroke-width="2"/><path d="M'+n(x+w*.265)+' '+(y+41)+'q'+n(w*.235)+' 27 '+n(w*.47)+' 0" fill="none" stroke="'+p[3]+'" stroke-width="1.4" opacity=".6"/>';
     return (wrap?'<g id="v_'+id+'" data-furniture="'+(kneehole?"desk":"sideboard")+'">':"")+out+(wrap?"</g>":"");
   }
@@ -182,5 +216,5 @@ const FurnitureArt=(()=>{
       '<path d="M'+(x+14)+' '+(y+11)+'h29v'+(height-22)+'h-29Z" fill="#4e594e" stroke="#757a66" stroke-width=".95"/>').join("")+
       (detail()?'<path d="M'+(x+9)+' 28l2 26m30 78-2 18m-26 67 1 17" stroke="#b0a586" stroke-width=".85" opacity=".44"/>':"");
   }
-  return {seat,table,sideboard,gardenBench,shelfFrame,chest,wallShelf,raisedPanel};
+  return {seat,table,tabletop,sideboard,gardenBench,shelfFrame,chest,wallShelf,raisedPanel};
 })();

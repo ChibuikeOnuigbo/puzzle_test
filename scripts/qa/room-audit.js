@@ -142,7 +142,9 @@ async function main() {
     assert.ok(await page.locator("#v_dwin [data-window-birds]").count());
     assert.ok(await page.evaluate(() => {
       const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-      return bounds("#v_dwin").bottom < bounds("#v_fire").top
+      // The orchard and bird paths start outside the glass, but are SVG-clipped.
+      // Compare the fixed visible window sill, not the scenery group's raw bounds.
+      return bounds("#v_dwin > path:last-of-type").bottom < bounds("#v_fire").top
         && bounds("#v_dtable [data-furniture-top]").right < bounds("#v_serviceentry rect").left;
     }));
     await hit("portrait");

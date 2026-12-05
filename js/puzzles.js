@@ -1455,6 +1455,8 @@ const RoomActions = {
   /* ============ THE SMALL BATHROOM ============ */
   bathroom: {
     "transfer-book"() { OperatorTrail.inspect("bathroom"); },
+    btoilet() { PlumbingFixtures.toggleSeat(); },
+    bflush() { PlumbingFixtures.flush(); },
     bback() { Rooms.goto("gallery", null); },
     bbath() {
       State.addAware(2);
@@ -1867,6 +1869,7 @@ const RoomActions = {
         "Seventeen, pressed in brass. The house is not even being subtle anymore.",
       ]));
     },
+    "spare-drawer"() { Bedrooms.toggleDrawer("spare-drawer"); },
     musicbox() {
       if (!State.flag("heardMusicbox")) {
         State.setFlag("heardMusicbox");

@@ -46,8 +46,10 @@
     <div id="scene-view" role="region" aria-label="Room view" tabindex="-1">
       <div id="scene-holder"></div>
     </div>
-    <button id="nav-left" class="nav-arrow" aria-label="Go left" hidden>&#8249;</button>
-    <button id="nav-right" class="nav-arrow" aria-label="Go right" hidden>&#8250;</button>
+    <div id="nav-rail" role="group" aria-label="Room shortcuts" hidden>
+      <button id="nav-left" class="nav-arrow" type="button" aria-label="Go left" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="nav-right" class="nav-arrow" type="button" aria-label="Go right" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
 
     <!-- HUD -->
     <div id="hud" class="hidden">
@@ -287,6 +289,7 @@
 <script src="js/wash-receipt-art.js"></script>
 <script src="js/annex.js"></script>
 <script src="js/sky-archive.js"></script>
+<script src="js/plumbing-fixtures.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/puzzles.js"></script>
 <script src="js/fx.js"></script>

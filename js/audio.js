@@ -176,6 +176,11 @@ const AudioM = (() => {
     },
     ignite() { noiseBurst(0.12, 0.1, 900, 0, 0.8); tone(90, "sine", 0.2, 0.06); },
     tapSqueak() { tone(1500, "sine", 0.07, 0.03, 0, null, 900); },
+    toiletFlush() {
+      noiseBurst(.82, .095, 720, .06, .65);
+      noiseBurst(.71, .046, 440, .65, .80);
+      tone(74, "sine", .24, .05, 1.28, null, 46);
+    },
 
     /* ---- horror layer: sounds that start almost inaudible and rise ---- */
     riser(dur = 12) {

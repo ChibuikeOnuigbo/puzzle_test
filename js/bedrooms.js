@@ -150,6 +150,14 @@ const Bedrooms = (() => {
         && to !== "frontbedroom" && to !== "gallery") State.setFlag("portraitDetour", false);
   }
 
+  function toggleDrawer(id) {
+    const open = !State.flag(id);
+    State.setFlag(id, open);
+    RoomArt.trigger(id);
+    open ? AudioM.open() : AudioM.close();
+    Rooms.render();
+  }
+
   const actions = {
     frontbedroom: {
       "paint-grip": PaintedWitness.brass,
@@ -157,6 +165,7 @@ const Bedrooms = (() => {
         Rooms.goto(State.flag("portraitDetour") ? "gallery" : "landing");
       },
       witnesses: openWitnesses,
+      "bedside-drawer"() { toggleDrawer("bedside-drawer"); },
       bed() {
         Dialogue.say("The blanket hangs in a low fold, but there is enough space to see all the way under the rail. The floor hasn't been disturbed.");
       },
@@ -191,5 +200,5 @@ const Bedrooms = (() => {
         : State.flag("vacancyRegisterSeen") ? "<p>Correct the five clock readings to identify the strip made after 8:16 PM.</p>" : ""}</section>`;
   }
 
-  return { actions, art, frontFromLanding, westFromGallery, onTravel, journal };
+  return { actions, art, frontFromLanding, westFromGallery, onTravel, journal, toggleDrawer };
 })();

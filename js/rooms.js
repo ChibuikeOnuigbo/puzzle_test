@@ -44,6 +44,11 @@ const Rooms = (() => {
   const hs = (id, x, y, w, h, label, target) =>
     `<rect class="hotspot" data-hs="${id}" ${target ? `data-target="${target}"` : ""} data-label="${label}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
 
+  function propDrawer(id) {
+    const moving = RoomArt.consume(id);
+    return { id, open: !!State.flag(id), moving: moving && quality() !== "low" };
+  }
+
   /* should this ambient animation play? Honours the per-object registry
      (Settings -> Reduced motion -> Customize); falls back to the master
      reduced-motion switch when the registry is unavailable. Gameplay motion
@@ -97,96 +102,151 @@ const Rooms = (() => {
      Every window view changes with it (see alwaysDo.md). */
   const quality = () => { try { return (Settings.get && Settings.get("quality")) || "high"; } catch (e) { return "high"; } };
 
-  /* =====================================================================
-     BIRDS THROUGH EVERY WINDOW  (rule: alwaysDo.md -> "Show birds moving")
-     ---------------------------------------------------------------------
-     Any window that looks OUT of the house gets a few birds crossing the sky
-     behind the glass. Each bird is a small vector silhouette seen from below
-     (body, forked tail, head + beak, two wings) that FLAPS (the wings
-     foreshorten + sweep, then hold a glide) while it rides a curved
-     <animateMotion> path across the panes; it waits off-glass between passes
-     so the crossings feel occasional, not looping. Everything is clipped to
-     the glass shape (rect or round) and drawn BEFORE the mullions so the bars
-     pass in front of it.
-       glass: { x, y, w, h }  or  { cx, cy, r }  (round window)
-       opt:   count, scale, color, band [top..bottom fraction], flock, seed
-     Honours the motion registry ("windowBirds"): when off, one still bird
-     hangs mid-pane. Graphics tier: low halves the count.
-     ===================================================================== */
-  function windowBirds(id, glass, opt = {}) {
-    const q = quality();
-    const on = animOn("windowBirds");
-    const round = glass.r != null;
-    const gx = round ? glass.cx - glass.r : glass.x, gy = round ? glass.cy - glass.r : glass.y;
-    const gw = round ? glass.r * 2 : glass.w, gh = round ? glass.r * 2 : glass.h;
-    const R = rngFrom(opt.seed || ((id.length * 131 + gx * 7 + gy * 13) >>> 0));
-    const col = opt.color || "#070a0e";
-    const want = opt.count != null ? opt.count : 3;
-    const count = q === "low" ? Math.max(1, Math.ceil(want / 2)) : want;
-    const band = opt.band || [0.08, 0.6];
-    const clipId = `wbclip-${id}`;
-    const clipShape = round
-      ? `<circle cx="${glass.cx}" cy="${glass.cy}" r="${glass.r}"/>`
-      : `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}"/>`;
+  const outdoorMotion = id => animOn(id) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* one bird, facing +x, unit size ~ 16px span; the wings foreshorten
-       (scale y) and sweep (rotate) = a flap seen from underneath, with a
-       glide held at the end of every cycle */
-    const bird = (s, flapDur, glides) => {
-      const holds = "1 1;".repeat(glides);
-      const sweeps = "0;".repeat(glides);
-      const flap = on
-        ? `<animateTransform attributeName="transform" type="scale" values="1 1;1 0.28;1 1;1 0.3;1 1;${holds}1 1" dur="${flapDur}s" repeatCount="indefinite"/>`
-          + `<animateTransform attributeName="transform" type="rotate" additive="sum" values="0;-14;5;-12;0;${sweeps}0" dur="${flapDur}s" repeatCount="indefinite"/>`
-        : "";
-      // wings root at the shoulder (just behind the head) and sweep BACK
-      // toward the tail; the outer half is cut into three primaries
-      const wing = `M1.6,-0.4 L-0.6,-6.2 L-2.4,-10.4 L-3.2,-9.6 L-3.4,-7.4 L-4.6,-9.0 L-5.0,-8.0 L-4.6,-6.0 L-5.8,-7.0 L-5.8,-5.6 Q-5.0,-2.6 -3.0,-0.6 Z`;
-      const wingDn = `M1.6,0.4 L-0.6,6.2 L-2.4,10.4 L-3.2,9.6 L-3.4,7.4 L-4.6,9.0 L-5.0,8.0 L-4.6,6.0 L-5.8,7.0 L-5.8,5.6 Q-5.0,2.6 -3.0,0.6 Z`;
-      // a faint moonlit rim so a dark bird still reads against a dark sky
-      const rim = opt.rim === false ? "" : ` stroke="${opt.rimColor || "#93a6ba"}" stroke-width="0.45" stroke-opacity="0.42" stroke-linejoin="round" paint-order="stroke"`;
-      return `<g class="wb-bird" transform="scale(${s.toFixed(2)})" fill="${col}"${rim}>
-        <g class="wb-w">${flap}<path d="${wing}"/></g>
-        <g class="wb-w">${flap}<path d="${wingDn}"/></g>
-        <path d="M-4.6,0 Q-1,-1.7 3.4,-0.7 Q5.5,-0.2 6.2,0 Q5.5,0.2 3.4,0.7 Q-1,1.7 -4.6,0 Z"/>
-        <path d="M-4.4,0 L-7.6,-2 L-6.6,0 L-7.6,2 Z"/>
-        <circle cx="5.3" cy="0" r="1.25"/>
-        <path d="M6.3,-0.5 L8.3,0 L6.3,0.5 Z"/>
-      </g>`;
-    };
+  /* Distant forms are lifted toward the sky colour; the nearest forms are sharp.
+     Match the existing sky: never replace the moon, ocean, or weather clues. */
+  function windowOrchard(id, { x, y, w, h }, tier, treesMove) {
+    if (id === "roomwindow") return ""; // The bedrooms have their own atlas/near trees.
+    const r = rngFrom([...id].reduce((n, c) => (n * 29 + c.charCodeAt(0)) >>> 0, 1129));
+    const daylight = id === "dwin" || id === "lwin";
+    const sea = id === "bwin";
+    const highView = ["awin", "gwin", "cons"].includes(id);
+    const far = daylight ? "#3b4950" : sea ? "#192832" : "#263840";
+    const middle = daylight ? "#303a3c" : "#16262b";
+    const near = daylight ? "#202a28" : "#0a171b";
+    const horizon = sea ? .59 : highView ? .89 : .91;
+    const base = y + h * horizon;
+    const num = (n) => n.toFixed(1);
 
-    let out = `<clipPath id="${clipId}">${clipShape}</clipPath>`;
-    out += `<g data-window-birds="${id}" data-count="${count}" clip-path="url(#${clipId})" pointer-events="none">`;
-    for (let i = 0; i < count; i++) {
-      const s = (opt.scale || 1) * 1.35 * (0.6 + R() * 0.5) * (i === 0 && opt.flock ? 0.85 : 1);
-      const ltr = R() < 0.5;
-      const m = 18 * s + 6;
-      const y0 = gy + gh * (band[0] + R() * (band[1] - band[0]));
-      const y1 = gy + gh * (band[0] + R() * (band[1] - band[0]));
-      const x0 = ltr ? gx - m : gx + gw + m, x1 = ltr ? gx + gw + m : gx - m;
-      const dx = x1 - x0;
-      const c1y = y0 + (R() - 0.5) * gh * 0.5, c2y = y1 + (R() - 0.5) * gh * 0.5;
-      const path = `M${x0.toFixed(1)},${y0.toFixed(1)} C${(x0 + dx * 0.33).toFixed(1)},${c1y.toFixed(1)} ${(x0 + dx * 0.66).toFixed(1)},${c2y.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-      const flapDur = (0.9 + R() * 0.6) / Math.max(0.6, s);
-      const glides = 1 + Math.floor(R() * 4);
-      const body = (i === 0 && opt.flock)
-        ? `<g>${bird(s, flapDur, glides)}<g transform="translate(-13,-8)">${bird(s * 0.9, flapDur * 1.07, glides)}</g><g transform="translate(-12,9)">${bird(s * 0.92, flapDur * 0.95, glides)}</g></g>`
-        : bird(s, flapDur, glides);
-      if (!on) {
-        // still night: one bird, wings spread, hanging mid-pane
-        if (i > 0) break;
-        const mx = gx + gw * 0.3, my = (y0 + y1) / 2;   // off the centre mullion
-        out += `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) ${ltr ? "" : "scale(-1,1)"}">${body}</g>`;
-        continue;
-      }
-      const T = 9 + R() * 12;                       // seconds per pass incl. the wait
-      const cross = 0.3 + R() * 0.3;                // fraction of T spent crossing
-      out += `<g>
-        <animateMotion dur="${T.toFixed(1)}s" begin="${(-R() * T).toFixed(1)}s" repeatCount="indefinite" rotate="auto" path="${path}" calcMode="linear" keyPoints="0;1;1" keyTimes="0;${cross.toFixed(2)};1"/>
-        ${body}
+    function tree(tx, ty, size, direction, ink, accents) {
+      const a = size * direction;
+      return `<g data-window-tree transform="translate(${num(tx)} ${num(ty)}) scale(${num(a)} ${num(size)})" fill="${ink}">
+        <path d="M-.068 0 Q-.035-.25-.041-.49L-.146-.67l-.093-.058.09.087.116.109-.014-.23-.051-.186.07.122.042.223.073-.1.138-.116-.104.135-.069.153L.04-.388.148-.447l.082-.109-.036.105-.097.095-.073.055L.031 0Z"/>
+        ${accents ? '<path d="M-.066-.59-.181-.632l-.041-.067.078.057.086.015M.108-.479l.069-.085.013-.106.026.079-.04.105M.066-.68l.082-.051.067-.01-.031.035-.115.053M-.196-.687l-.058-.045-.044-.002.046.027.064.051Z"/>' : ""}
       </g>`;
     }
-    return out + `</g>`;
+
+    let out = "";
+    if (!sea) {
+      const trees = tier === "high" ? 14 : tier === "medium" ? 10 : 7;
+      let ridge = `M${num(x - 8)} ${num(base - h * .04)}`;
+      for (let i = 1; i <= 19; i++) {
+        const fx = x - 8 + (w + 16) * i / 19;
+        ridge += `L${num(fx)} ${num(base - h * (.02 + r() * .14))}`;
+      }
+      ridge += `V${num(y+h+12)}H${num(x-8)}Z`;
+      const trunks = Array.from({ length: trees }, (_, i) => {
+        const f = (i + .20 + r() * .4) / trees;
+        return tree(x + w * f, base, h * ((highView ? .13 : .17) + r() * .17), r() < .5 ? -1 : 1, far, false);
+      }).join("");
+      out += `<g data-window-depth=".32" opacity="${daylight ? ".66" : ".82"}"><path fill="${far}" d="${ridge}"/>${trunks}</g>`;
+    }
+    if (tier !== "low" && !sea) {
+      const bend = highView ? .27 : .4;
+      const f = daylight ? .875 : .18;
+      out += `<g data-window-depth=".83" opacity=".84">
+        ${tree(x+w*f, base+h*.15, h*bend, -1, middle, true)}
+        ${tree(x+w*(f+(daylight ? -.13 : -.10)), base+h*.15, h*(bend*.81), 1, middle, true)}
+      </g>`;
+    }
+
+    const tx = x + w * (sea ? .035 : daylight ? .045 : .945);
+    const ty = y + h * (sea ? .72 : 1.13);
+    const th = h * (sea ? .33 : highView ? .56 : .76);
+    const branch = tree(tx, ty, th, daylight || sea ? 1 : -1, near, tier === "high");
+    const sway = treesMove && tier === "high" && !sea
+      ? `<animateTransform attributeName="transform" type="rotate" values="-0.6 ${num(tx)} ${num(ty)};0.8 ${num(tx)} ${num(ty)};-0.6 ${num(tx)} ${num(ty)}" dur="13s" repeatCount="indefinite"/>` : "";
+    // Retain a little seaside headland at the left without obscuring its reflection.
+    if (tier !== "low" || sea) out += `<g data-window-depth="1.42" opacity="${sea ? ".7" : ".94"}"><g>${sway}${branch}</g></g>`;
+    if (tier === "high" && !sea && w >= 180 && !highView) {
+      // A fragment of closer canopy frames a bright corner, away from the
+      // centre of the pane where the wayfinding view and birds read.
+      const leaf = "M0 0Q4-7 12-6Q8 1 0 0Z";
+      const leaves = Array.from({length: 8}, (_, i) => {
+        const p = i / 7;
+        return `<use href="#window-leaf-${id}" transform="translate(${num(4+29*p)} ${num(2+24*p)}) rotate(${num(i%2 ? 22-r()*55 : -87+r()*55)}) scale(${num(.45 + r()*.5)})" fill="${i%3 ? near : middle}"/>`;
+      }).join("");
+      const mirror = daylight ? 1 : -1;
+      const ax = daylight ? x-5 : x+w+5;
+      out += `<g data-window-depth="1.82" opacity=".87">
+        <g transform="translate(${num(ax)} ${num(y+6)}) scale(${mirror} 1)">
+          <defs><path id="window-leaf-${id}" d="${leaf}"/></defs>
+          <path d="M-12-3Q11 2 19 12Q26 23 39 25M18 12q6-7 13-9M27 21l3 10" fill="none" stroke="${near}" stroke-width="1.45"/>
+          ${leaves}
+        </g>
+      </g>`;
+    }
+    return `<g data-window-orchard="${id}" data-quality="${tier}">${out}</g>`;
+  }
+
+  /* One sparse flight lane per window. Local wing poses change at the shoulders
+     while the head, belly, and spread tail keep their shape. Pane masks also
+     cover the launch and exit; no snap, teleport, or half-turn in view. */
+  function windowBirds(id, glass, opt = {}) {
+    const tier = quality();
+    const moving = outdoorMotion("windowBirds");
+    const treesMove = outdoorMotion("trees");
+    const round = glass.r != null;
+    const x = round ? glass.cx - glass.r : glass.x, y = round ? glass.cy - glass.r : glass.y;
+    const w = round ? glass.r * 2 : glass.w, h = round ? glass.r * 2 : glass.h;
+    const seed = [...id].reduce((n,c) => (n*31 + c.charCodeAt(0)) >>> 0, 17);
+    const r = rngFrom(seed);
+    const fromLeft = r() > .38;
+    const turn = fromLeft ? 1 : -1;
+    const s0 = (opt.scale || 1) * (.81 + r() * .18);
+    const period = 33 + Math.floor(r() * 18);
+    const intro = 2.3 + r() * 3.9;
+    const travel = Math.max(2.15, Math.min(8.8, .9 + w / 79));
+    const band = opt.band || [.12, .5];
+    const row = (a) => y + h * (band[0] + a * (band[1] - band[0]));
+    const y0 = row(.22 + r() * .28), y1 = row(.48 + r() * .25);
+    const edge = (n) => n.toFixed(2);
+    const clipId = `wbclip-${id}`;
+    const clip = round
+      ? `<circle cx="${glass.cx}" cy="${glass.cy}" r="${glass.r}"/>`
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+    const count = moving && opt.flock ? (tier === "high" ? 3 : tier === "medium" ? 2 : 1) : 1;
+    const col = opt.color || "#080e13";
+    const feather = "M1.5 0C.4-2.1-1-4.6-2.8-6.8L-5.4-9.4l.45 2-2.25-1.48.61 1.9-1.87-.84 1.04 1.45-1.32-.21Q-6.6-2.55-3.3-.2Z";
+    const broad = "M1.5 0C.2-2.7-2.4-6.6-3.9-8.6L-7.6-9.7l1.02 1.9-2.5-.91 1.1 1.76-1.67-.27 1.32 1.09-1.2-.1Q-7.6-2.92-3.3-.2Z";
+    function shape(scale, phase) {
+      const wing = (mirrored) => {
+        const flap = moving && tier !== "low"
+          ? `<animateTransform attributeName="transform" type="scale" values="1 1;.95 .42;1 1.11;.96 .52;1 1;1 1;1 1" keyTimes="0;.1;.22;.33;.48;.71;1" begin="-${edge(phase + (mirrored ? .055 : 0))}s" dur="${edge(1.01 + phase * .24)}s" repeatCount="indefinite"/>` : "";
+        return `<g transform="scale(1 ${mirrored ? -1 : 1})"><g>${flap}<path d="${tier === "high" && mirrored ? broad : feather}"/></g></g>`;
+      };
+      return `<g class="wb-bird" fill="${col}" stroke="#9db2bf" stroke-width=".47" stroke-opacity=".35" paint-order="stroke" stroke-linejoin="round" transform="scale(${edge(scale * turn)} ${edge(scale)})">
+        ${wing(false)}${wing(true)}
+        <path d="M-8.2 0l-4-2.3.85 2.2-.8 2.1 4.1-1.3Q-3.3 1.95 1.8 .69q2.15-.38 3.29-.11L7.4.11 5.19-.51q-.35-1.6-1.65-1.25L.4-.95Q-5.8-1.5-8.2 0Z"/>
+      </g>`;
+    }
+    let birds = "";
+    if (!moving) {
+      // An unambiguous, stationary profile away from the muntin or round edge.
+      birds = `<g data-window-bird-still="true" transform="translate(${edge(x+w*.27)} ${edge(y+h*.30)})">${shape(s0, 0)}</g>`;
+    } else {
+      for (let i = 0; i < count; i++) {
+        const lag = i * .42;
+        const scale = s0 * (1 - i * .18);
+        // The low tier still flies and stays practical without scheduled wing transforms.
+        const drift = i * h * .046;
+        const pad = 20 + 17 * s0;
+        const a = fromLeft ? x-pad : x+w+pad, b = fromLeft ? x+w+pad : x-pad;
+        const d = b - a;
+        const path = `M${edge(a)} ${edge(y0+drift)}C${edge(a+d*.31)} ${edge(y0+drift-h*.13)} ${edge(a+d*.67)} ${edge(y1+drift+h*.074)} ${edge(b)} ${edge(y1+drift)}`;
+        birds += `<g data-window-bird-flight="true" opacity="0">
+          <set attributeName="opacity" to="1" begin="${edge(intro + lag)}s" fill="freeze"/>
+          <animateMotion begin="${edge(intro + lag)}s" dur="${period}s" repeatCount="indefinite" path="${path}" calcMode="linear" keyPoints="0;1;1" keyTimes="0;${edge(travel / period)};1"/>
+          ${shape(scale, r())}
+        </g>`;
+      }
+    }
+    return `<clipPath id="${clipId}">${clip}</clipPath>
+      <g clip-path="url(#${clipId})" pointer-events="none" aria-hidden="true">
+        ${windowOrchard(id, {x,y,w,h}, tier, treesMove)}
+        <g data-window-birds="${id}" data-count="${count}">${birds}</g>
+      </g>`;
   }
 
   /* =====================================================================
@@ -202,7 +262,7 @@ const Rooms = (() => {
      ===================================================================== */
   function glassDrops(id, glass, opt = {}) {
     const q = quality();
-    const on = animOn("drips");
+    const on = outdoorMotion("drips");
     const R = rngFrom(opt.seed || ((id.length * 977 + glass.x * 3 + glass.y * 5) >>> 0));
     const { x, y, w, h } = glass;
     const gradId = `gdrop-${id}`;
@@ -296,7 +356,7 @@ const Rooms = (() => {
      ===================================================================== */
   function bedroomGarden(x, y, w, h, reverse = false) {
     const q = quality();
-    const treesOn = animOn("trees");
+    const treesOn = outdoorMotion("trees");
     const R = rngFrom(4177);
     const horizon = y + h * 0.58;              // where the lawn meets the trees
     const sway = (px, py, amt, dur, ph) => treesOn
@@ -333,6 +393,17 @@ const Rooms = (() => {
     // plane 3: a mid-near tree left of the path; plane 4: the big tree at the right edge
     out += `<g data-window-depth="2">${nearTree(311, x + w * 0.04, horizon + h * 0.10, h * 0.60, .05, .65, 9.2, "#12191c", "#1d2b2e", .43)}
       ${nearTree(517, x + w * 0.99, horizon + h * .22, h * .8, -.09, 1.0, 7.1, "#0e1519", "#182326", .44)}</g>`;
+
+    // Reeds on the sill-side bank create depth without crossing the path.
+    const reeds = rngFrom(reverse ? 902 : 903);
+    const reedCount = { low: 8, medium: 20, high: 35 }[q];
+    out += `<g data-window-depth="2.45" data-bed-window-reeds fill="#101e24" opacity=".83">${Array.from({ length: reedCount }, (_, i) => {
+      const tx = x + w * ((i % 2 ? .73 : .02) + reeds() * .25);
+      const foot = y + h * (1.02 + reeds() * .05);
+      const length = h * (.05 + reeds() * .105);
+      const lean = length * (reeds() - .5);
+      return `<path d="M${tx.toFixed(1)} ${foot.toFixed(1)}q${(lean*.26).toFixed(1)} ${(-length*.7).toFixed(1)} ${lean.toFixed(1)} ${(-length).toFixed(1)}q${(-lean*.44).toFixed(1)} ${(length*.43).toFixed(1)} ${(-lean+length*.091).toFixed(1)} ${length.toFixed(1)}Z"/>`;
+    }).join("")}</g>`;
 
     /* ---- WIND: gusts + loose leaves (high only; medium has plane sway) ---- */
     let wrapped = out;
@@ -1082,7 +1153,7 @@ const Rooms = (() => {
         <rect x="116" y="126" width="208" height="120" fill="#78818c"/>
         <rect x="116" y="246" width="208" height="98" fill="#4a525c"/>
         <rect x="116" y="228" width="208" height="20" fill="#a8935f" opacity="0.4"/>
-        ${windowBirds("dwin", { x: 116, y: 126, w: 208, h: 218 }, { count: 4, scale: 1.05, band: [0.05, 0.5], flock: true, color: "#3a3f46" })}
+        ${windowBirds("dwin", { x: 116, y: 126, w: 208, h: 218 }, { scale: 1.05, band: [0.05, 0.5], flock: true, color: "#3a3f46" })}
         <line x1="220" y1="120" x2="220" y2="350" stroke="#2c241c" stroke-width="7"/>
         <line x1="110" y1="235" x2="330" y2="235" stroke="#2c241c" stroke-width="7"/>
         <path d="M101 348H338l-3 8H104Z" fill="#625443" stroke="#33281f" stroke-width="2"/>
@@ -1335,7 +1406,7 @@ const Rooms = (() => {
         <g clip-path="url(#gwinclip)">
           ${moonView(600, 180, 12, { soft: false, glowOp: 0.3, skyTop: "#10161f", skyBot: "#1a2230" })}
           ${[...Array(14)].map((_, i) => `<circle cx="${(i * 97 + 30) % 200 + 560}" cy="${(i * 41) % 60 + 152}" r="${i % 3 === 0 ? 1.4 : 0.9}" fill="#cfd8e0" opacity="${0.3 + (i % 4) * 0.12}"/>`).join("")}
-          ${windowBirds("gwin", { x: 560, y: 150, w: 200, h: 150 }, { count: 3, scale: 0.8, band: [0.1, 0.6] })}
+          ${windowBirds("gwin", { x: 560, y: 150, w: 200, h: 150 }, { scale: 0.8, band: [0.1, 0.6] })}
           <!-- treetops, seen from above -->
           <path d="M555,268 q30,-26 62,-6 q26,-22 58,-4 q30,-18 60,2 q14,-8 25,-2 L760,305 L555,305 Z" fill="#0c1116"/>
           <path d="M560,282 q40,-16 78,-2 q44,-14 84,2 q20,-8 38,0 L760,305 L555,305 Z" fill="#0a0e13" opacity="0.9"/>
@@ -1458,7 +1529,7 @@ const Rooms = (() => {
       ${moonView(985, 84, 28, { skyTop: "#0d1720", skyBot: "#1b2a33" })}
       <!-- a treeline far away, seen through the mist -->
       <path d="M0,236 q60,-34 120,0 q60,-30 120,0 q60,-30 120,0 q60,-30 120,0 q60,-30 120,0 q60,-30 120,0 q60,-30 120,0 q60,-28 120,0 q60,-30 120,0 q60,-30 120,0 q60,-28 120,0 l0,80 l-1280,0 Z" fill="#0e1a20" opacity="0.9"/>
-      ${windowBirds("cons", { x: 0, y: 40, w: 1280, h: 200 }, { count: 5, scale: 1.3, band: [0.1, 0.9], flock: true, color: "#08101a" })}
+      ${windowBirds("cons", { x: 0, y: 40, w: 1280, h: 200 }, { scale: 1.3, band: [0.1, 0.9], flock: true, color: "#08101a" })}
       <!-- glass roof: a ridge at top, panes sloping to the eave -->
       <g id="v_conroof">
         <polygon points="0,150 640,34 640,80 0,196" fill="url(#conglass)" opacity="0.95"/>
@@ -2124,11 +2195,51 @@ const Rooms = (() => {
   /* =====================================================================
      HALLWAY (hub)
   ===================================================================== */
+  function hallStairArt() {
+    const tier = quality();
+    // Draw a straight flight with slightly contracting runs and rises. The
+    // wallpaper, skirting and floor behind it are the real hallway backdrop.
+    const point = i => [Math.round(943 + 33 * i - .37 * i * i), Math.round(563 - 24 * i + .22 * i * i)];
+    const rail = i => [point(i)[0] + 6, point(i)[1] - Math.round(94 - 1.5 * i)];
+    const [endX, endY] = point(12);
+    return `<g id="v_stairs" data-stair-tier="${tier}">
+      <path data-stair-contact d="M944 556l62-22 274-23v54l-229 13-111-11z" fill="#15100d" opacity=".29"/>
+      <path data-stair-carriage d="M960 539L${endX + 17} ${endY - 10}v17L960 558Z" fill="#2b221e" stroke="#1c1613" stroke-width="2"/>
+      <path d="M950 551L${endX + 8} ${endY + 7}v17L950 571Z" fill="#433125" stroke="#211913" stroke-width="2"/>
+      ${Array.from({length: 12}, (_, i) => {
+        const [x, y] = point(i), [nx, ny] = point(i + 1);
+        const [rx, ry] = rail(i);
+        const d = Math.round(24 - i * .75), edge = Math.round(d * .42);
+        return `<g data-hall-step="">
+          <path d="M${x} ${y}v${ny-y}L${x+d} ${ny-edge}v${y-ny}Z" fill="#32241d" stroke="#211913" stroke-width="1"/>
+          <path d="M${x} ${ny}H${nx}l${d} ${-edge}H${x+d}Z" fill="${i%3 ? "#594331" : "#654c36"}" stroke="#2f231b" stroke-width="1.2"/>
+          <path d="M${x-2} ${ny+1}H${nx+1}" stroke="#826245" stroke-width="2"/>
+          ${tier === "low" ? "" : `<path data-stair-grain="" d="M${x+7} ${ny-3}q7-2.5 ${Math.round((nx-x)*.66)}-1.8" fill="none" stroke="#332720" stroke-width=".85" opacity=".68"/>`}
+          ${tier !== "high" ? "" : `<path data-stair-grain="" d="M${x+12} ${ny-5}q8-2 ${Math.round((nx-x)*.62)}-2M${rx+1} ${ry+13}v23" fill="none" stroke="#b38b60" stroke-width=".7" opacity=".36"/>`}
+          ${i ? `<path d="M${rx} ${ry}V${ny}" stroke="#514031" stroke-width="5"/><path d="M${rx-1.3} ${ry+5}V${ny-1}" stroke="#927459" stroke-width="1.15" opacity=".58"/>` : ""}
+        </g>`;
+      }).join("")}
+      <polyline points="${Array.from({length: 13}, (_, i) => rail(i).join(",")).join(" ")}" fill="none"
+        stroke="#35281f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${Array.from({length: 13}, (_, i) => { const [x,y]=rail(i); return `${x},${y-2}`; }).join(" ")}"
+        fill="none" stroke="#8a694c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g data-hall-newel="">
+        <path d="M941 470l10-3 11 3v93l-9 6-12-2z" fill="#4e392b" stroke="#241a15" stroke-width="2"/>
+        <path d="M941 502l12 3v64l-12-2Z" fill="#3f2f25" opacity=".66"/>
+        <path d="M943 475v86m10-87v87" stroke="#a08460" stroke-width="1.6" opacity=".48"/>
+        <path d="M939 469l12-5 13 4-2 6-9 2-13-3Z" fill="#715339" stroke="#31251d" stroke-width="1.4"/>
+        <path d="M945 463v-7l6-5 7 4v8l-6 3Z" fill="#76583d" stroke="#30241e" stroke-width="1.4"/>
+        ${tier==="high"?'<path d="M947 457l4-3 5 2m-11 61v28m12-61v22" stroke="#b49464" stroke-width=".85" opacity=".62" fill="none"/>':""}
+      </g>
+    </g>`;
+  }
+
   function svgHallway(capture) {
     const flag = name => !capture && State.flag(name);
     const act2 = flag("act2");
     const hallLampOn = capture ? !capture.intake?.changed : flag("hallLampOn") === true;
     const reducedMotion = Settings.get("reducedMotion");
+    const mirrorQuality = Settings.get("quality");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <defs>
@@ -2144,6 +2255,14 @@ const Rooms = (() => {
       <linearGradient id="mirrorglass-lit" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#42596a"/><stop offset="0.45" stop-color="#5c7687"/>
         <stop offset="0.75" stop-color="#6d8798"/><stop offset="1" stop-color="#3c5262"/>
+      </linearGradient>
+      <linearGradient id="mirror-frame-patina" x1="0" y1="0" x2=".78" y2="1">
+        <stop stop-color="#5c4330"/><stop offset=".35" stop-color="#302018"/>
+        <stop offset=".63" stop-color="#241a13"/><stop offset="1" stop-color="#6d4a31"/>
+      </linearGradient>
+      <linearGradient id="mirror-depth-silver" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#0f181c" stop-opacity=".4"/><stop offset=".57" stop-color="#5e776f" stop-opacity=".04"/>
+        <stop offset="1" stop-color="#102027" stop-opacity=".48"/>
       </linearGradient>
       <linearGradient id="mirrorreflect" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#e8a04c" stop-opacity="0"/>
@@ -2203,10 +2322,10 @@ const Rooms = (() => {
           <rect x="82" y="200" width="34" height="26" fill="#1d1c16" stroke="#14130e" stroke-width="3"/>
           <rect x="122" y="200" width="34" height="26" fill="#1d1c16" stroke="#14130e" stroke-width="3"/>
           <rect x="82" y="234" width="96" height="66" fill="#10151d" stroke="#1a140f" stroke-width="5"/>
+          ${windowBirds("hkwin", { x: 84, y: 236, w: 92, h: 62 }, { scale: 0.45, band: [0.1, 0.6] })}
           <line x1="130" y1="234" x2="130" y2="300" stroke="#1a140f" stroke-width="4"/>
           <line x1="82" y1="266" x2="178" y2="266" stroke="#1a140f" stroke-width="4"/>
           <circle cx="160" cy="250" r="6" fill="#cfd8e0" opacity="0.5"/>
-          ${windowBirds("hkwin", { x: 84, y: 236, w: 92, h: 62 }, { count: 2, scale: 0.45, band: [0.1, 0.6] })}
           ${flag("falseKitchen") ? `<rect x="82" y="234" width="96" height="66" fill="#2a1f2e" opacity="0.5"/>` : ""}
           <!-- the kitchen lamp, far off to the left: a slanted shaft, never an oval -->
           <polygon points="96,256 150,242 212,472 58,472" fill="url(#lampglow)" opacity="0.26">
@@ -2271,15 +2390,17 @@ const Rooms = (() => {
       </g>` : ""}
       ${flag("mirrorMoved") ? `<rect x="660" y="160" width="120" height="196" fill="none" stroke="#5d4f3e" stroke-width="2" stroke-dasharray="5 6" opacity="0.25"/>` : ""}
       <!-- mirror -->
-      <g id="v_mirror" ${flag("mirrorMoved") === 1 ? 'transform="translate(46,-10)"' : flag("mirrorMoved") === 2 ? 'transform="translate(-74,-18) rotate(-3 720 256)"' : ""}>
+      <g id="v_mirror" data-mirror-quality="${mirrorQuality}" data-mirror-state="${flag("mirrorShattered") ? "open" : flag("mirrorCracked") ? "cracked" : "intact"}" ${flag("mirrorMoved") === 1 ? 'transform="translate(46,-10)"' : flag("mirrorMoved") === 2 ? 'transform="translate(-74,-18) rotate(-3 720 256)"' : ""}>
         <!-- soft wall shadow behind the frame: small and tight, hugging the bottom
              rim so the mirror sits on the wall instead of hanging off it -->
         <ellipse cx="720" cy="346" rx="30" ry="5" fill="#0d0a08" opacity="0.45"/>
         <!-- frame: blurred outer shadow, dark body, warm ring, lit inner rim -->
         <ellipse cx="720" cy="256" rx="66" ry="90" fill="none" stroke="#120c09" stroke-width="20" filter="url(#blurf)" opacity="0.5"/>
         <ellipse cx="720" cy="256" rx="64" ry="88" fill="none" stroke="#241a12" stroke-width="16"/>
-        <ellipse cx="720" cy="256" rx="64" ry="88" fill="none" stroke="#38251b" stroke-width="10"/>
-        <ellipse cx="720" cy="256" rx="58" ry="82" fill="none" stroke="#644431" stroke-width="2.5" opacity="0.6"/>
+        <ellipse cx="720" cy="256" rx="64" ry="88" fill="none" stroke="url(#mirror-frame-patina)" stroke-width="10"/>
+        <ellipse cx="720" cy="256" rx="59.5" ry="83.5" fill="none" stroke="#997759" stroke-width="2" opacity=".58"/>
+        <path d="M667 216a63 88 0 0 1 52-48m51 133a65 89 0 0 1-39 41" fill="none" stroke="#b28962" stroke-width="1.2" opacity=".31"/>
+        ${mirrorQuality !== "low" ? '<path d="M667 305l-3 3m8 6-4 2m100-115 4-2m-13-12 3-3m-51 158 4 3" stroke="#140e0b" opacity=".7"/>' : ""}
         ${flag("mirrorShattered") ? `
         <!-- the hollow behind the glass -->
         <g clip-path="url(#mirrorclip)">
@@ -2317,6 +2438,21 @@ const Rooms = (() => {
         <!-- the glass: black and deep when dark, clear when the lamp is on -->
         <g clip-path="url(#mirrorclip)">
           <ellipse cx="720" cy="256" rx="58" ry="82" fill="${hallLampOn ? "url(#mirrorglass-lit)" : "url(#mirrorglass)"}"/>
+          <!-- A fixed opposite-wall study, not a second render of the live scene.
+               The foreground reveal masks the trim and floor reflection behind it. -->
+          <g data-mirror-optics="hall" opacity="${hallLampOn ? .50 : .06}">
+            <path d="M652 184H715V306L652 335Z" fill="#17252a"/>
+            <path d="M688 207H752V299L688 315Z" fill="#526565"/>
+            <path d="M698 216H745V299L698 308Z" fill="#24343a"/>
+            <path d="M701 222H741V298L701 306Z" fill="#18282d"/>
+            <path d="M702 297L741 298 780 334 662 342Z" fill="#73827a" opacity=".58"/>
+            <path d="M705 302l42 1m-49 8 57 1m-64 10 74 1" fill="none" stroke="#263438" opacity=".74"/>
+            <path d="M755 177H782V347H744L750 288Z" fill="#1c282c"/>
+            <path d="M755 186l-4 103" fill="none" stroke="#85958b" opacity=".48"/>
+          </g>
+          <rect x="662" y="174" width="116" height="164" fill="url(#mirror-depth-silver)"/>
+          ${mirrorQuality !== "low" ? '<path d="M669 225l4-17m2 96-3-24m90-58 7 13m-8 93 4-13m-67 19 12 1" fill="none" stroke="#101b1f" stroke-width="2" opacity=".42" data-mirror-wear="hall"/>' : ""}
+          ${mirrorQuality === "high" ? '<path d="M676 228l2-6m-1 79-2-9m87-17 3-11m-34-72 11 6m-56 101 15-6" fill="none" stroke="#b8ccc5" stroke-width=".7" opacity=".28" data-mirror-grain="hall"/>' : ""}
           <rect x="662" y="174" width="116" height="164" fill="url(#mirrorreflect)"/>
           <path d="M662,326 L702,204 L730,214 L690,338 Z" fill="url(#mirrorstreak)"/>
           <path d="M700,200 L720,206 L708,330 Z" fill="url(#mirrorstreak)" opacity="0.6"/>
@@ -2352,31 +2488,7 @@ const Rooms = (() => {
         ${FixtureLight.desk("hall-table-lamp",720,396,hallLampOn,"#63523c")}
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
-      <!-- staircase pushed further right so its foot clears the hatch; the flight runs off the frame edge -->
-      <g id="v_stairs">
-        <ellipse cx="1122" cy="566" rx="212" ry="7" fill="#0d0a08" opacity="0.35"/>
-        <!-- solid under stair mass: one consistent side profile -->
-        <polygon points="938,568 1310,256 1310,568" fill="#241a11"/>
-        <polygon points="938,568 1310,256 1310,270 952,568" fill="#33261a"/>
-        <!-- twelve steps: riser face + tread top, all converging the same way -->
-        ${[...Array(12)].map((_, i) => {
-          const x = 938 + i * 31, y = 568 - (i + 1) * 26;
-          return `<rect x="${x}" y="${y}" width="31" height="26" fill="#3a2c1e"/><polygon points="${x},${y} ${x + 31},${y} ${x + 41},${y - 7} ${x + 10},${y - 7}" fill="#4a3826"/><line x1="${x}" y1="${y}" x2="${x + 31}" y2="${y}" stroke="#5d4a35" stroke-width="2"/>`;
-        }).join("")}
-        <!-- balusters, foot on tread, head on the rail line -->
-        ${[...Array(10)].map((_, i) => {
-          const bx = 974 + i * 34;
-          const railY = Math.round(452 - (bx - 960) * 0.84);
-          const stepIdx = Math.min(11, Math.floor((bx - 938) / 31));
-          const stepY = 568 - (stepIdx + 1) * 26 - 6;
-          return `<line x1="${bx}" y1="${railY}" x2="${bx}" y2="${stepY}" stroke="#33261a" stroke-width="5"/>`;
-        }).join("")}
-        <!-- handrail on the vanishing slope, easing level as it leaves the frame -->
-        <path d="M960,452 L1246,212 Q1288,177 1310,170" fill="none" stroke="#4a3826" stroke-width="9"/>
-        <path d="M960,452 L1246,212 Q1288,177 1310,170" fill="none" stroke="#5d4a35" stroke-width="2.5"/>
-        <rect x="948" y="452" width="14" height="116" fill="#3a2c1e"/>
-        <circle cx="955" cy="445" r="9" fill="#4a3826"/>
-      </g>
+      ${hallStairArt()}
       <!-- basement entrance: a hatch lying flat in the floor, lowered so it sits clear of the staircase -->
       <g id="v_udoor">
         <ellipse cx="949" cy="662" rx="126" ry="15" fill="#0d0a08" opacity="0.4"/>
@@ -2466,7 +2578,7 @@ const Rooms = (() => {
           <g data-window-depth=".52">
             ${falseK ? `<rect x="520" y="120" width="240" height="180" fill="#2a1f2e" opacity="0.55"/>` : moonView(700, 160, 12, { soft: false, glowOp: 0.3, skyTop: "#141b26", skyBot: "#1d2733" })}
           </g>
-          ${windowBirds("kwin", { x: 525, y: 125, w: 230, h: 170 }, { count: 3, scale: 1.2, band: [0.06, 0.55] })}
+          ${windowBirds("kwin", { x: 525, y: 125, w: 230, h: 170 }, { scale: 1.2, band: [0.06, 0.55] })}
           <g data-window-depth="1.36">
             <path d="M521 281q45-39 83-12 30-29 64 0 43-29 89 2v28H521Z" fill="#202d37"/>
             <path d="M521 287q60-18 132-5 61-17 107 6v14H521Z" fill="#19242a"/>
@@ -2580,20 +2692,7 @@ const Rooms = (() => {
       </g>
       <!-- sink + tap under window -->
       <g id="v_tap">
-        <rect x="560" y="436" width="160" height="12" rx="4" fill="#7a817c"/>
-        <rect x="592" y="440" width="104" height="5" rx="2.5" fill="#565b60"/>
-        <path d="M600,436 q0,-30 26,-30 q20,0 20,18" fill="none" stroke="#7a817c" stroke-width="7"/>
-        <rect x="585" y="416" width="16" height="8" rx="3" fill="${tapOn ? "#c9a35f" : "#8f9691"}" ${tapOn ? 'transform="rotate(-28 593 420)"' : ""}/>
-        ${tapOn && !tapHouseOff ? `
-          <rect x="642" y="424" width="7" height="21" rx="1.5" fill="#a8c8da" opacity="0.7">
-            <animate attributeName="opacity" values="0.7;0.5;0.7" dur="0.5s" repeatCount="indefinite"/>
-          </rect>
-          <line x1="645.5" y1="424" x2="645.5" y2="445" stroke="#e4f0f6" stroke-width="2" stroke-dasharray="3 5" opacity="0.8">
-            <animate attributeName="stroke-dashoffset" values="0;-16" dur="0.35s" repeatCount="indefinite"/>
-          </line>
-          <ellipse cx="646" cy="446" rx="12" ry="3.4" fill="#a8c8da" opacity="0.5">
-            <animate attributeName="rx" values="9;14;9" dur="0.7s" repeatCount="indefinite"/>
-          </ellipse>` : ""}
+        ${PlumbingFixtures.kitchenSink({ running: tapOn && !tapHouseOff, tapOn })}
         ${tapOverflow && !tapDrained ? `
           <rect x="598" y="446" width="94" height="5" rx="2" fill="#a8c8da" opacity="0.5">
             <animate attributeName="opacity" values="0.5;0.38;0.5" dur="2.4s" repeatCount="indefinite"/>
@@ -2771,7 +2870,7 @@ const Rooms = (() => {
         : hs("fridge", 984, 174, 182, 372, "Open the refrigerator", "v_fridge")}
       ${hs("stove", 64, 378, 180, 200, "The stove", "v_stove")}
       ${hs("godining", 0, 156, 66, 406, "Through to the dining room", "")}
-      ${hs("tap", 552, 392, 176, 64, "The tap", "v_tap")}
+      ${hs("tap", 552, 392, 176, 64, tapOn && !tapHouseOff ? "Turn off the kitchen tap" : "Turn on the kitchen tap", "v_tap")}
       ${hs("bread", 276, 392, 120, 56, "The bread board", "v_bread")}
       ${Survey.enabled() && !falseK ? hs("scale", 426, 377, 95, 66, "Weigh at the counter scale", "v_scale") : ""}
       ${hs("bowl", 392, 556, 158, 64, "A bowl of apples", "v_bowl")}
@@ -2821,7 +2920,7 @@ const Rooms = (() => {
       <!-- the wrong window: full daylight while the rest of the house is night -->
       <g id="v_lwin">
         <rect x="540" y="130" width="220" height="180" fill="url(#dayg)" stroke="#2c241c" stroke-width="10"/>
-        ${windowBirds("lwin", { x: 545, y: 135, w: 210, h: 170 }, { count: 4, scale: 1, band: [0.05, 0.55], flock: true, color: "#2e3335" })}
+        ${windowBirds("lwin", { x: 545, y: 135, w: 210, h: 170 }, { scale: 1, band: [0.05, 0.55], flock: true, color: "#2e3335" })}
         <line x1="650" y1="130" x2="650" y2="310" stroke="#2c241c" stroke-width="7"/>
         <line x1="540" y1="216" x2="760" y2="216" stroke="#2c241c" stroke-width="7"/>
         <circle cx="600" cy="172" r="20" fill="#f2e3b8" opacity="0.95"/>
@@ -2995,7 +3094,7 @@ const Rooms = (() => {
       </g>
       <!-- music box on the dresser -->
       <g id="v_musicbox" data-furniture="dresser">
-        ${FurnitureArt.sideboard("small-dresser",884,428,222,180,{material:"painted",wrap:false})}
+        ${FurnitureArt.sideboard("small-dresser",884,428,222,180,{material:"painted",wrap:false,drawer:propDrawer("spare-drawer")})}
         <rect x="940" y="392" width="80" height="40" rx="6" fill="#8a6a4a" stroke="#5d4a35" stroke-width="3"/>
         <circle cx="1032" cy="412" r="7" fill="none" stroke="#c9a35f" stroke-width="3"/>
         <rect x="1039" y="410" width="12" height="4" fill="#c9a35f"/>
@@ -3016,6 +3115,7 @@ const Rooms = (() => {
       ${hs("blocks", 588, 550, 104, 96, "Numbered survey weights", "v_blocks")}
       ${hs("cdrawings", 548, 148, 300, 164, OfficeReport.bedroomReady() ? "Read the witness impression on the restored plans" : "Elevation plans taped to the wall", "v_cdrawings")}
       ${hs("musicbox", 928, 380, 104, 60, "A small music box", "v_musicbox")}
+      ${hs("spare-drawer", 891, 449, 103, 65, State.flag("spare-drawer") ? "Close the painted dresser drawer" : "Open the painted dresser drawer", "v_spare-drawer")}
       ${hs("cbooks", 58, 120, 224, 80, "A shelf of books", "v_cbooks")}
       ${hs("bed", 127, 320, 411, 346, Investigation.trapped() ? "The gap underneath the bed" : "The bed", "v_bed")}
       ${hs("cwin", 888, 108, 244, 214, "The window", "v_cwin")}
@@ -3051,7 +3151,7 @@ const Rooms = (() => {
       ${[...Array(7)].map((_, i) => `<line x1="${i * 200}" y1="620" x2="${i * 200 + 90}" y2="720" stroke="#000" stroke-width="2" opacity="0.5"/>`).join("")}
       <!-- tiny round window: a coin of moonlight -->
       <circle cx="640" cy="180" r="42" fill="url(#nightg)" stroke="#2c241c" stroke-width="8"/>
-      ${windowBirds("awin", { cx: 640, cy: 180, r: 40 }, { count: 2, scale: 0.7, band: [0.15, 0.7] })}
+      ${windowBirds("awin", { cx: 640, cy: 180, r: 40 }, { scale: 0.7, band: [0.15, 0.7] })}
       <line x1="640" y1="140" x2="640" y2="220" stroke="#2c241c" stroke-width="5"/>
       <line x1="600" y1="180" x2="680" y2="180" stroke="#2c241c" stroke-width="5"/>
     </g>
@@ -3127,7 +3227,7 @@ const Rooms = (() => {
       <!-- window -->
       <g id="v_swin">
         <rect x="960" y="110" width="220" height="260" fill="url(#nightg)" stroke="#2c241c" stroke-width="10"/>
-        ${windowBirds("swin", { x: 965, y: 115, w: 210, h: 250 }, { count: 3, scale: 1.25, band: [0.05, 0.5] })}
+        ${windowBirds("swin", { x: 965, y: 115, w: 210, h: 250 }, { scale: 1.25, band: [0.05, 0.5] })}
         <line x1="1070" y1="110" x2="1070" y2="370" stroke="#2c241c" stroke-width="7"/>
         <line x1="960" y1="240" x2="1180" y2="240" stroke="#2c241c" stroke-width="7"/>
         ${moonView(1140, 150, 10, { soft: false, glowOp: 0.3, skyTop: "#141b26", skyBot: "#1d2733" })}
@@ -3507,6 +3607,7 @@ const Rooms = (() => {
     const cabinetClosed = State.flag("bathCabinetClosed");
     const cabinetCracked = State.flag("bathCabinetCracked");
     const cabinetMoving = RoomArt.consume("bath-cabinet");
+    const cabinetMirrorQuality = Settings.get("quality");
     const reduced = Settings.get("reducedMotion");
     /* one tile row of the wainscot, with the odd tile cracked or gone */
     const tiles = (() => {
@@ -3585,7 +3686,7 @@ const Rooms = (() => {
         ${[...Array(6)].map((_, i) => `<circle cx="${880 + i * 38}" cy="${126 + (i % 3) * 12}" r="1.1" fill="#cfd8de" opacity="0.5"/>`).join("")}
         <!-- a far headland, low and wrong, on an inland horizon -->
         <path d="M862,196 q40,-10 74,-2 q30,6 52,2 l0,6 l-126,0 Z" fill="#0a1218" opacity="0.9"/>
-        ${windowBirds("bwin", { x: 862, y: 112, w: 236, h: 156 }, { count: 4, scale: 0.9, band: [0.08, 0.55], flock: true, color: "#0a1016" })}
+        ${windowBirds("bwin", { x: 862, y: 112, w: 236, h: 156 }, { scale: 0.9, band: [0.08, 0.55], flock: true, color: "#0a1016" })}
         <line x1="980" y1="112" x2="980" y2="268" stroke="#3d4348" stroke-width="7"/>
         <line x1="862" y1="190" x2="1098" y2="190" stroke="#3d4348" stroke-width="7"/>
         <rect x="846" y="276" width="268" height="10" rx="3" fill="#4a5157"/>
@@ -3648,8 +3749,26 @@ const Rooms = (() => {
         <rect x="222" y="312" width="40" height="10" rx="4" fill="#4a4f54"/>
         ${RoomArt.hinge(196, 206, !cabinetClosed, cabinetMoving, [-.39, .10], `
           <rect width="124" height="150" rx="4" fill="#4d3b28" stroke="#261e18" stroke-width="3"/>
-          <rect x="6" y="7" width="109" height="135" fill="#222f38" stroke="#695841" stroke-width="3"/>
-          <path d="M13 104q33-13 96-6M14 111q30-12 95-6M86 13 70 113" stroke="#64828b" fill="none" stroke-width="3" opacity=".37"/>
+          <rect x="6" y="7" width="109" height="135" fill="#101b21" stroke="#756753" stroke-width="3"/>
+          <svg x="9" y="10" width="103" height="129" viewBox="0 0 103 129" overflow="hidden" data-mirror-optics="bath" data-mirror-quality="${cabinetMirrorQuality}">
+            <!-- Local fixed planar views: an ajar door mostly sees a return wall. -->
+            <rect width="103" height="129" fill="#293a42"/>
+            ${cabinetClosed ? `<path d="M32 13H90V66H32Z" fill="#16242b"/>
+              <path d="M37 18H85V61H37Z" fill="#354f61"/>
+              <path d="M37 48q9-5 24 0t24 1v12H37Z" fill="#223641"/>
+              <path d="M60 18v43M37 41h48" fill="none" stroke="#729299" stroke-width="2" opacity=".66"/>`
+              : `<path d="M4 6H41V95L4 109Z" fill="#16282e"/>
+              <path d="M12 24H33V83L12 91Z" fill="#5b6c65" opacity=".68"/>
+              <path d="M14 32v53m9-56v54" fill="none" stroke="#3e5658" opacity=".7"/>
+              <path d="M75 17l24-7v45l-21 4Z" fill="#354b56" opacity=".63"/>
+              <path d="M76 42l23-6" stroke="#729299" opacity=".4"/>`}
+            <path d="M-9 79l120-15v65H-9Z" fill="#3c5055"/>
+            <path d="M0 85l103-14M0 99l103-11M0 115l103-9m-80-22 3 45m31-49 4 49m25-52 5 52" fill="none" stroke="#273b43" stroke-width="2"/>
+            <path d="M-4 0H16L13 96l-17 15Z" fill="#212e32"/>
+            <path d="M0 0H103V5H6V129H0ZM97 0h6v129h-8Z" fill="#142128" opacity=".68"/>
+            ${cabinetMirrorQuality !== "low" ? '<path d="M10 9 7 40m88-16 2 29m-85 53-1 17m55 1 22-2" fill="none" stroke="#98a49d" stroke-width="1.2" opacity=".32" data-mirror-wear="bath"/>' : ""}
+            ${cabinetMirrorQuality === "high" ? '<path d="M25 11l2 18m47-15-8 40m11-16-5 27m-53 39 10-3m51-2 6-11" fill="none" stroke="#a7bbb8" stroke-width=".7" opacity=".23" data-mirror-grain="bath"/>' : ""}
+          </svg>
           <path d="M102 106l-17-12 9-19-22-17m13 36-19 7-15-10m43-16 15-10m-24 29 6 24-8 14" fill="none" stroke="#b0c0bf" stroke-width="1.4" data-door-mounted="crack" opacity="${cabinetCracked ? .83 : 0}">
             ${cabinetCracked && cabinetMoving && cabinetClosed ? '<animate attributeName="opacity" values="0;0;.83; .83" keyTimes="0;.88;.9;1" dur=".41s" fill="freeze"/>' : ""}
           </path>
@@ -3664,6 +3783,7 @@ const Rooms = (() => {
         <path d="M986,382 l4,116 M1016,382 l2,120 M1046,382 l-2,118" stroke="#3d4247" stroke-width="3" fill="none" opacity="0.8"/>
         <path d="M966,486 q54,10 110,0 l2,16 q-56,10 -114,0 Z" fill="#3d4247"/>
       </g>
+      ${PlumbingFixtures.toilet()}
       <!-- a bath mat, wrung out and laid straight -->
       <g id="v_bmat">
         <rect x="520" y="640" width="280" height="42" rx="16" fill="#2a2f33"/>
@@ -3678,6 +3798,8 @@ const Rooms = (() => {
       ${hs("bwin", 846, 100, 268, 190, "A high window over a moonlit sea", "v_bwin")}
       ${hs("bstand", 150, 420, 190, 190, "A washstand, jug and basin", "v_bstand")}
       ${hs("bcab", 166, 200, 182, 172, cabinetClosed ? "Open the bathroom cabinet" : "Shut the bathroom cabinet", "v_bcab")}
+      ${hs("btoilet", 982, 565, 105, 81, PlumbingFixtures.seatOpen() ? "Close the toilet lid" : "Lift the toilet lid", "v_btoilet")}
+      ${hs("bflush", 1015, 523, 32, 38, "Flush the toilet", "v_bflush")}
       ${hs("btowel", 940, 366, 168, 140, "A grey towel on a rail", "v_btowel")}
       ${hs("bmat", 516, 636, 288, 50, "A bath mat, wrung out", "v_bmat")}
       ${OperatorTrail.spots("bathroom").map(spot => hs(...spot, "v_transfer-book")).join("")}
@@ -3686,7 +3808,7 @@ const Rooms = (() => {
   }
 
   function outsideRain(id, { x, y, w, h }) {
-    const on = animOn("rainfall");
+    const on = outdoorMotion("rainfall");
     const rng = rngFrom(id.length * 149 + x * 3);
     const count = { low: 10, medium: 19, high: 31 }[quality()];
     return `<g data-window-rain="${id}" stroke="#afc7d4" stroke-linecap="round">
@@ -3716,7 +3838,7 @@ const Rooms = (() => {
       <rect x="${x - 9}" y="${y - 8}" width="${w + 19}" height="${h + 23}" fill="#181716"/>
       <g clip-path="url(#${id}glass)">
         ${bedroomGarden(glass.x, glass.y, glass.w, glass.h, reverse)}
-        ${windowBirds(id, glass, { count: 4, scale: .85, band: [.03, .37], flock: true, color: "#142838" })}
+        ${windowBirds(id, glass, { scale: .85, band: [.03, .37], flock: true, color: "#142838" })}
         ${outsideRain(id, glass)}
         <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#13151d" opacity=".13"/>
       </g>
@@ -3769,7 +3891,7 @@ const Rooms = (() => {
             <path d="M${x + 12} 233l9 7 13-17" fill="none" stroke="#3e5b51" stroke-width="3"/>`).join("")}
         </g>`}
         ${front ? `<g>
-          ${FurnitureArt.sideboard("bedside-front",809,449,127,105,{material:"walnut"})}
+          ${FurnitureArt.sideboard("bedside-front",809,449,127,105,{material:"walnut",drawer:propDrawer("bedside-drawer")})}
           ${FixtureLight.desk("bedside-front-lamp",872,428,true,"#675740")}
         </g>` : `<g>
           ${FurnitureArt.chest("west-linen-chest",349,484,151,63,{material:"oak",depth:14})}
@@ -3791,6 +3913,7 @@ const Rooms = (() => {
         ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)}
         ${!front && Survey.enabled() ? hs("surveyfolio", 364, 448, 108, 42, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
         ${hs("bed", front ? 349 : 457, 318, front ? 474 : 464, 330, "Inspect the bed", "v_bed")}
+        ${front ? hs("bedside-drawer", 813, 469, 49, 56, State.flag("bedside-drawer") ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}
       </g>
     </svg>`;
@@ -3958,9 +4081,31 @@ const Rooms = (() => {
     }, true);
   }
 
-  /* edge arrows: shown only when that direction is a real, currently
+  /* HUD shortcuts: shown only when that direction is a real, currently
      existing exit of this room (deleted doors take the arrow with them) */
   let navBound = false;
+  function placeNavRail(holder,rail) {
+    if (!rail || rail.hidden) return;
+    rail.style.removeProperty("--nav-clearance");
+    const stage=rail.parentElement.getBoundingClientRect(), base=rail.getBoundingClientRect();
+    if (!base.width || !stage.width) return;
+    const targets=[...holder.querySelectorAll(".hotspot,[data-door-width],[data-door-casing]"),
+      ...rail.parentElement.querySelectorAll("#hud-left .hud-btn:not([hidden])")]
+      .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.top<base.bottom&&r.bottom>base.top);
+    const overlap=(shift,r)=>Math.max(0,Math.min(base.right-shift,r.right)-Math.max(base.left-shift,r.left))*
+      Math.max(0,Math.min(base.bottom,r.bottom)-Math.max(base.top,r.top));
+    let best=0,least=Infinity;
+    for(const fraction of [0,.06,.12,.18,.24,.30,.36,.42,.48,.54]){
+      const shift=fraction*stage.width;
+      if(base.left-shift<stage.left) break;
+      const cost=targets.reduce((n,r)=>n+overlap(shift,r),0);
+      if(cost<least){least=cost;best=fraction;}
+      if(!cost)break;
+    }
+    // Top rail is already above the scene on portrait. In compact landscape
+    // move sideways when its default position would cover a tall prop or door.
+    if(best)rail.style.setProperty("--nav-clearance",Math.round(best*1280)+"px");
+  }
   function updateNavArrows(holder, room) {
     const map = room === "hallway" && ReturnDelivery.active() ? { left: "leave", right: "goup" } : NAV_ARROWS[room] || {};
     [["left", "nav-left"], ["right", "nav-right"]].forEach(([dir, id]) => {
@@ -3974,8 +4119,12 @@ const Rooms = (() => {
       btn.setAttribute("aria-label", label);
       btn.dataset.hs = target ? hsId : "";
     });
+    const rail = document.getElementById("nav-rail");
+    if (rail) rail.hidden = !rail.querySelector(".nav-arrow:not([hidden])");
+    placeNavRail(holder,rail);
     if (!navBound) {
       navBound = true;
+      window.addEventListener("resize",()=>requestAnimationFrame(()=>placeNavRail(holder,rail)));
       ["nav-left", "nav-right"].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
@@ -3984,7 +4133,7 @@ const Rooms = (() => {
           const hsId = btn.dataset.hs;
           const acts = (typeof RoomActions !== "undefined") ? RoomActions : null;
           const fn = hsId && acts && acts[cur] && acts[cur][hsId];
-          if (fn && !Popups.count() && !moving) { AudioM.click(); fn(); }
+          if (fn && !btn.hidden && !Popups.count() && !moving) { AudioM.click(); fn(); }
         });
       });
     }
@@ -4140,6 +4289,7 @@ const Rooms = (() => {
     document.getElementById("scene-holder").inert = true;
     document.getElementById("nav-left").hidden = true;
     document.getElementById("nav-right").hidden = true;
+    document.getElementById("nav-rail").hidden = true;
     if (moonRaf) cancelAnimationFrame(moonRaf);
     moonRaf = null;
     if (typeof FX !== "undefined") FX.teardown();

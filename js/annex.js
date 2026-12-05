@@ -372,6 +372,36 @@ const Annex = (() => {
     }
   }
 
+  function serviceStairArt() {
+    const tier = Settings.get("quality") || "high";
+    // Both sides recede toward the same top opening. Each front edge is level;
+    // foreshortening, rather than tilted risers, gives the run its depth.
+    const edge = i => [748 + 13 * i - .3 * i*i, 1016 - 12 * i + .25 * i*i, 506 - 35 * i + .95 * i*i].map(Math.round);
+    const [topL, topR, topY] = edge(serviceSteps);
+    return `<g data-service-stair-tier="${tier}">
+      <path d="M${topL-9} ${topY}V198H${topR+9}V${topY}Z" fill="#302a24" stroke="#241c17" stroke-width="7"/>
+      <path d="M${topL-4} 204l18 12h${topR-topL-29}l13-12" fill="none" stroke="#85735e" stroke-width="3"/>
+      <path d="M${topL} ${topY}l18-17h${topR-topL-31}l13 17Z" fill="#6b5240"/>
+      <text x="${(topL+topR)/2}" y="223" text-anchor="middle" fill="#c7ad89" font-size="12" font-family="Georgia">LINEN</text>
+      <path d="M735 510L${topL} ${topY+1}M1027 510L${topR+1} ${topY}" fill="none" stroke="#31231c" stroke-width="8"/>
+      ${Array.from({length: serviceSteps}, (_, i) => serviceSteps - i - 1).map(i => {
+        const [l,r,y] = edge(i), [nl,nr,ny] = edge(i+1);
+        const split = Math.round(y - (y-ny)*.55);
+        const ml = Math.round((l+nl)/2), mr = Math.round((r+nr)/2);
+        return `<g data-service-step="">
+          <path d="M${l} ${y}h${r-l}l${mr-r} ${split-y}H${ml}Z" fill="${i%2 ? "#76563e" : "#6a4c36"}" stroke="#35251d" stroke-width="1.3"/>
+          <path d="M${ml} ${split}H${mr}l${nr-mr} ${ny-split}H${nl}Z" fill="#473328" stroke="#31241d" stroke-width="1.3"/>
+          <path d="M${ml} ${split}H${mr}" stroke="#9b7452" stroke-width="1.9"/>
+          ${tier === "low" ? "" : `<path data-stair-grain="" d="M${l+22} ${y-4}q${Math.round((r-l)*.3)}-4 ${Math.round((r-l)*.62)}-2" stroke="#b0855c" stroke-width="1" opacity=".54" fill="none"/>`}
+          ${tier !== "high" ? "" : `<path data-stair-grain="" d="M${l+62} ${y-8}q24-4 67-1" stroke="#2d211d" stroke-width="1" opacity=".53" fill="none"/>`}
+        </g>`;
+      }).join("")}
+      <path d="M731 433L${topL-6} 233M1028 433L${topR+7} 233" fill="none" stroke="#32251d" stroke-width="11"/>
+      <path d="M731 430L${topL-6} 230M1028 430L${topR+7} 230" fill="none" stroke="#967254" stroke-width="3"/>
+      <path d="M731 431v76M1028 431v76" stroke="#5b412f" stroke-width="8"/>
+    </g>`;
+  }
+
   function door(id, x, y, width, height, label, color, ajar = false, moving = false) {
     return RoomArt.door(id, { x, y, width, height }, { label, color, ajar, moving });
   }
@@ -570,16 +600,7 @@ const Annex = (() => {
         ${sceneLamp("service-pendant",580,91,270,"#645045")}`,
         `${door("dining", 150, 174, 135, 333, "DINING", "#6a4833")}
         <g id="v_linen">
-          <path d="M744 505L854 253H993L1020 505Z" fill="#604a38" stroke="#241c18" stroke-width="1"/>
-          ${Array.from({ length: serviceSteps }, (_, i) => {
-            const y = 493 - i * 34;
-            const left = 751 + i * 14, right = 1018 - i * 4;
-            return `<path data-service-step="" d="M${left} ${y}H${right}v14H${left - 7}Z" fill="${i % 2 ? "#815d42" : "#6b4f3b"}" stroke="#241c18" stroke-width="3"/>`;
-          }).join("")}
-          <path d="M727 456L834 214h134M992 453l-43-234" fill="none" stroke="#ad8862" stroke-width="5"/>
-          <rect x="860" y="192" width="105" height="55" fill="#615043"/>
-          <path d="M860 192h105v55" fill="none" stroke="#312820" stroke-width="5"/>
-          <text x="912" y="225" text-anchor="middle" fill="#e6ceaa" font-size="18" font-family="Georgia">LINEN</text>
+          ${serviceStairArt()}
         </g>
         <g id="v_board">
           <rect x="365" y="202" width="237" height="165" rx="2" fill="#302925" stroke="#93714f" stroke-width="10"/>

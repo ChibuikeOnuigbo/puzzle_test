@@ -480,23 +480,22 @@ body.touch #cursor{display:none}
 @keyframes fatigue-breathe { 0%,100% { opacity: 1; } 50% { opacity: 0.72; } }
 body.reduced #fatigue.f3, body.reduced #fatigue.f4 { backdrop-filter: none; animation: none; }
 
-/* ---- edge arrows: fast travel along real graph edges only ---- */
-.nav-arrow{
-  position:absolute; top:50%; transform:translateY(-50%);
-  z-index:var(--z-hud);
-  width:calc(55px * var(--stage-ui)); height:calc(86px * var(--stage-ui));
-  background:rgba(20,15,11,.45);
-  border:1px solid rgba(201,163,95,.28);
-  color:#c9bb9b; font-size:calc(38px * var(--stage-ui)); line-height:1; font-family:Georgia,serif;
-  cursor:pointer; border-radius:8px;
-  opacity:.55; transition:opacity .2s, background .2s;
-  display:flex; align-items:center; justify-content:center;
-  padding-bottom:6px;
+/* Room shortcuts sit in the HUD rail, not over door art or hitboxes. */
+#nav-rail{
+  position:absolute;top:12px;right:calc(14px + var(--nav-clearance, 0px));z-index:var(--z-hud);
+  display:flex;gap:calc(4px * var(--stage-ui));pointer-events:none;
 }
-.nav-arrow:hover{ opacity:1; background:rgba(30,22,15,.7); color:#e8c87a; }
-#nav-left{ left:10px; }
-#nav-right{ right:10px; }
-#nav-left[hidden], #nav-right[hidden]{ display:none; }
+#nav-rail[hidden], #nav-rail .nav-arrow[hidden]{display:none}
+.nav-arrow{
+  display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+  width:calc(56px * var(--stage-ui));height:calc(56px * var(--stage-ui));
+  padding:0;border:0;border-radius:5px;
+  color:#c9bb9b;background:rgba(18,14,11,.82);
+  transition:background .2s,color .2s;
+}
+.nav-arrow svg{width:calc(26px * var(--stage-ui));height:calc(26px * var(--stage-ui));fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.nav-arrow:hover{background:#33291f;color:#e8c87a}
+.nav-arrow:focus-visible{outline:calc(2px * var(--stage-ui)) solid var(--amber);outline-offset:calc(-2px * var(--stage-ui))}
 @media (orientation:portrait) and (max-width:700px){
   #stage{--stage-center:.46;overflow:visible}
   #hud-left{top:auto;bottom:calc(100% + var(--room-rise) + 10px * var(--stage-ui))}
@@ -526,12 +525,7 @@ body.reduced #fatigue.f3, body.reduced #fatigue.f4 { backdrop-filter: none; anim
     overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--amber-dim) transparent;
   }
   #room-feedback{top:calc(8px * var(--stage-ui) - var(--room-rise))}
-  .nav-arrow{
-    top:auto;bottom:calc(100% + var(--room-rise) + 10px * var(--stage-ui));height:calc(56px * var(--stage-ui));
-    transform:none;opacity:1;border:0;background:rgba(18,14,11,.82);
-  }
-  #nav-right{right:14px}
-  #nav-left{left:auto;right:calc(14px + 63px * var(--stage-ui))}
+  #nav-rail{top:auto;bottom:calc(100% + var(--room-rise) + 10px * var(--stage-ui))}
 }
 @media (orientation:portrait) and (max-width:480px) and (min-height:720px){
   #stage.room-zoomed{--room-rise:calc(104px * var(--stage-ui))}

@@ -96,9 +96,10 @@ const RoomArt = (() => {
       return `<rect x="${fmt(u)}" width="${fmt(n+.15)}" height="${leafH}" fill="${shade(skin,.76+((i*13)%6)*.078)}"/>`+
         `<path d="M${fmt(u+n-.7)} 4V${leafH}" stroke="#251a19" stroke-width="1.4" opacity=".68"/><path d="M${fmt(u+n+1)} 4V${leafH}" stroke="#a48266" stroke-width=".75" opacity=".31"/>`;
     }).join("");
-    const grain=Array.from({length:48},(_,i)=>{
+    const preset=Settings.get("quality");
+    const grain=Array.from({length:preset==="high"?48:preset==="medium"?16:0},(_,i)=>{
       const a=fmt(3+(i*41%73)/73*(leafW-6)),b=fmt(8+(i*37%113)/113*(leafH-25)),len=5+(i*11)%26;
-      return `<path d="M${a} ${b}q${(i%3-1)*3.1} ${fmt(len/2)} ${(i%5-2)*.85} ${len}" fill="none" stroke="${i%3?"#bf986e":"#201518"}" stroke-width="${i%3?1:1.4}" opacity="${i%3?.13:.4}"/>`;
+      return `<path data-threshold-grain d="M${a} ${b}q${(i%3-1)*3.1} ${fmt(len/2)} ${(i%5-2)*.85} ${len}" fill="none" stroke="${i%3?"#bf986e":"#201518"}" stroke-width="${i%3?1:1.4}" opacity="${i%3?.13:.4}"/>`;
     }).join("");
     const hingeY=[leafH*.32,leafH*.76];
     const leafScrews=hingeY.map(v=>`<g fill="#695746" stroke="#251c18" stroke-width="1">
@@ -109,7 +110,7 @@ const RoomArt = (() => {
     const hardware=latchSet(latch,handleY);
     const xhinge=flip?w-leafInset:leafInset, opening=Math.max(.12,Math.min(.39,options.swing??.25));
     const slab=leaf?`<g clip-path="url(#${prefix}-opening)"><g transform="translate(${xhinge} ${leafInset}) scale(${handed} 1)">
-     ${hinge(0,0,open,moving,[opening,-.42],`<g clip-path="url(#${prefix}-slab)">
+     ${hinge(0,0,open,moving,[opening,-.21],`<g clip-path="url(#${prefix}-slab)">
        ${planks}${grain}<path data-door-outline d="${outline}" fill="none" stroke="#2d201e" stroke-width="6"/>
        <path d="M${stile} ${crestHeight}h${leafW-stile*2}v${leafH-crestHeight-18}H${stile}Z" fill="#30211c" opacity=".3" stroke="#211a17" stroke-width="2"/>
        <path d="M${stile} ${leafH-18}h${leafW-stile*2}V${crestHeight}" fill="none" stroke="#a58467" opacity=".44" stroke-width="1.7"/>
