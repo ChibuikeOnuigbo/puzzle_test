@@ -3308,53 +3308,18 @@ const Rooms = (() => {
     const returning = ReturnDelivery.active();
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
-    <defs>
-    <linearGradient id="basement-poured-floor" x2="0" y2="1">
-      <stop stop-color="#2d2a22"/><stop offset=".36" stop-color="#24211b"/><stop offset="1" stop-color="#141413"/>
-    </linearGradient>
-    <linearGradient id="basement-pier" x2="1" y2="0">
-      <stop stop-color="#292923"/><stop offset=".24" stop-color="#49443a"/><stop offset=".83" stop-color="#39352c"/><stop offset="1" stop-color="#24221e"/>
-    </linearGradient>
-    <linearGradient id="doorlight" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c8d2da" stop-opacity="0.10"/>
-      <stop offset="0.45" stop-color="#c8d2da" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
-    </linearGradient></defs>
-    <g id="layer-back">
-      <rect width="1280" height="720" fill="#141210"/>
-      <rect width="1280" height="500" fill="#232019"/>
-      ${[...Array(16)].map((_, i) => [...Array(7)].map((_, j) => `<rect x="${i * 82 + (j % 2) * 40}" y="${70 + j * 62}" width="78" height="58" fill="none" stroke="#191612" stroke-width="3"/>`).join("")).join("")}
-      <rect x="0" y="500" width="1280" height="220" fill="url(#basement-poured-floor)"/>
-      <path d="M0 502H1280M0 558H1280M0 624H1280M0 708H1280M256 502L110 720M479 502L420 720M764 502L814 720M1018 502L1162 720" fill="none" stroke="#141311" stroke-width="3" opacity=".63"/>
-      <path d="M0 501H1280M0 559H1280M0 625H1280" stroke="#514738" opacity=".35"/>
-      <!-- Full-height brick piers separate the reel bay, workbench and lower stair service bay. -->
-      ${[181, 882].map(x => `<g><path d="M${x} 84h22v416l-7 8h-25l10-12Z" fill="url(#basement-pier)" stroke="#191813" stroke-width="3"/>
-        <path d="M${x+3} 86v407M${x} 145h21m-21 58h21m-21 58h21m-21 58h21m-21 58h21m-21 58h21" fill="none" stroke="#6b5d48" opacity=".45"/></g>`).join("")}
-      <path d="M32 515h140l13 9H18Z" fill="#4c4637" opacity=".68"/>
-      <path d="M902 508H1000M1070 508h184" stroke="#5b5241" opacity=".58" stroke-width="3"/>
-      <!-- pipes -->
-      <rect x="0" y="46" width="1280" height="16" fill="#3c4043"/>
-      <rect x="0" y="70" width="1280" height="8" fill="#33363a"/>
-      <circle cx="300" cy="54" r="14" fill="#4a4d50"/><circle cx="880" cy="54" r="14" fill="#4a4d50"/>
-      ${FixtureLight.hang("basement-pendant",640,126,{roof:68,lit:power,wide:.71,enamel:"#45443c"})}
-    </g>
-    <g id="layer-mid" ${power ? "" : 'opacity="0.35"'}>
-      <!-- boiler -->
-      <g id="v_boiler" transform="translate(154 125) scale(.76)">
-        <rect x="70" y="220" width="150" height="300" rx="16" fill="url(#metalg)" stroke="#1c1e20" stroke-width="4"/>
-        <circle cx="145" cy="300" r="30" fill="#22262a" stroke="#4a4d50" stroke-width="5"/>
-        <line x1="145" y1="300" x2="160" y2="284" stroke="#a5503c" stroke-width="4"/>
-        ${DeadFeed.pending() ? '<path d="M252 249q0 32-26 32h-54" fill="none" stroke="#816e4d" stroke-width="4"/><path d="M133 310l-3 4m23-26 4-5" stroke="#a69777" stroke-width="2"/>' : ""}
-        <rect x="100" y="520" width="12" height="40" fill="#33363a"/><rect x="180" y="520" width="12" height="40" fill="#33363a"/>
-        <path d="M145,220 L145,120" stroke="#3c4043" stroke-width="12"/>
-      </g>
+    ${BasementArt.defs()}
+    <g id="layer-back">${BasementArt.wall(power)}</g>
+    <g id="layer-mid" ${power ? "" : 'opacity="0.52"'}>
+      ${BasementArt.boiler(DeadFeed.pending())}
       <g transform="translate(138 -169)">${GateNegative.shelfArt()}</g>
-      <!-- monitor desk -->
-      ${FurnitureArt.table("monitor-desk",{x:344,y:398,w:532,depth:13,splay:14,apron:13,floor:579,material:"painted"})}
+      ${BasementArt.bench()}
       ${Survey.enabled() ? `<g id="v_receiver">
         <path d="M499 415v57m229-57v57" stroke="#222822" stroke-width="7"/>
         <path d="M491 437h242l-8 34H499Z" fill="#1e2621" stroke="#664c35" stroke-width="2"/>
         <rect x="502" y="432" width="218" height="31" rx="4" fill="#545d50" stroke="#292d27" stroke-width="2"/>
+        ${BasementArt.texture("deck","steel","M504 433h214v29H504Z",504,433,214,29,.3)}
+        <path d="M501 463h220m-206 3h105" fill="none" stroke="#979072" stroke-width="1.2" opacity=".53"/>
         <path d="M510 436h196" stroke="#96917a" opacity=".45"/>
         <rect x="510" y="438" width="110" height="16" rx="2" fill="#20342a" stroke="#303d31"/>
         <path d="M516 448h20l4-6 5 10 5-4h17l6-7 4 10h33" stroke="${power ? "#87a77e" : "#3c4938"}" opacity=".82" fill="none"/>
@@ -3364,47 +3329,10 @@ const Rooms = (() => {
       </g>` : ""}
       ${power && OfficeReport.available() ? OfficeReport.deckArt() : ""}
       ${power ? ReferenceReplay.stripArt() : ""}
-      <!-- 4 CRT monitors -->
-      ${[
-        { x: 350, cam: "01", t: "6:52", room: "PORCH" },
-        { x: 486, cam: "02", t: "7:46", room: "KITCHEN" },
-        { x: 622, cam: "03", t: "8:17", room: "HALLWAY" },
-        { x: 758, cam: "04", t: "9:03", room: "STUDY" },
-      ].map((m, i) => `
-      <g id="v_mon${i}">
-        <rect x="${m.x}" y="290" width="120" height="100" rx="8" fill="#3c4043" stroke="#22262a" stroke-width="4"/>
-        <rect x="${m.x + 10}" y="300" width="100" height="72" rx="3" fill="${power ? "#1a2b22" : "#0d0f0e"}"/>
-        ${power ? `
-          <rect x="${m.x + 10}" y="300" width="100" height="72" fill="#7fa89a" opacity="0.07">
-            <animate attributeName="opacity" values="0.07;0.12;0.07" dur="${2 + i * 0.7}s" repeatCount="indefinite"/></rect>
-          ${[...Array(4)].map((_, l) => `<line x1="${m.x + 10}" y1="${306 + l * 18}" x2="${m.x + 110}" y2="${306 + l * 18}" stroke="#7fa89a" stroke-width="1" opacity="0.12"/>`).join("")}
-          <text x="${m.x + 16}" y="${314}" font-family="monospace" font-size="10" fill="#9ec7a8">CAM ${m.cam}</text>
-          <text x="${m.x + 104}" y="${366}" text-anchor="end" font-family="monospace" font-size="12" fill="#9ec7a8">${m.t}</text>
-          ${i === 2 ? surveyMark(m.x + 60, 342, .73, "#bed3ab") : ""}
-        ` : ""}
-        <rect x="${m.x + 46}" y="390" width="28" height="12" fill="#33363a"/>
-      </g>`).join("")}
-      <!-- fifth monitor, unplugged, on floor -->
-      <g id="v_mon5" transform="translate(-530 -2)">
-        <path d="M906 630h145l7 15H897Z" fill="#34302a" stroke="#201c19" stroke-width="3"/>
-        <path d="M908 643h10v11h-10m124-11h10v11h-10" fill="#342f29"/>
-        <rect x="920" y="540" width="110" height="92" rx="8" fill="#33363a" stroke="#202326" stroke-width="4" transform="rotate(-6 975 586)"/>
-        <rect x="930" y="550" width="88" height="64" rx="3" fill="${returning ? "#20352e" : "#0d0f0e"}" transform="rotate(-6 975 586)"/>
-        ${returning ? `<g transform="rotate(-6 975 586)">
-          <path d="M943 580l19-10 19 10v17h-38Z" fill="#748272" opacity=".72"/><path d="M938 595h71" stroke="#8b9d82" opacity=".6"/>
-          <text x="940" y="563" font-family="monospace" font-size="9" fill="#b6cda3">CAM 05</text>
-          <text x="1009" y="604" text-anchor="end" font-family="monospace" font-size="9" fill="#c0cfa4">6:52</text>
-        </g><path d="M985 634q75 19 96-24q17-19 10-64" stroke="#22262a" stroke-width="5" fill="none"/>
-        <rect x="1084" y="535" width="15" height="17" rx="2" fill="#3e4640" stroke="#252a25"/>` : `
-        <path d="M985,634 q40,18 66,4" stroke="#22262a" stroke-width="5" fill="none"/>
-        <rect x="1048" y="630" width="16" height="10" fill="#22262a"/>`}
-      </g>
-      <!-- breaker box -->
-      <g id="v_breaker" transform="translate(2 -12)">
-        <rect x="248" y="160" width="64" height="96" rx="4" fill="#4a4d50" stroke="#26282b" stroke-width="4"/>
-        <rect x="262" y="${power ? 178 : 208}" width="36" height="30" rx="4" fill="${power ? "#9ec7a8" : "#a5503c"}"/>
-        <circle cx="280" cy="172" r="4" fill="${power ? "#9ec7a8" : "#5d3a34"}">${power ? "" : '<animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>'}</circle>
-      </g>
+      ${["6:52","7:46","8:17","9:03"].map((time,i)=>BasementArt.crt(i,348+136*i,296,power,{time,
+        mark:i===2?surveyMark(57,43,.7,"#cfecb1"):""})).join("")}
+      ${BasementArt.floorMonitor(returning)}
+      ${BasementArt.breaker(power)}
       <!-- metal door + keypad + knocker: framed, recessed, seated on the floor line -->
       <g id="v_mdoor" ${RoomArt.aperture(156, 340)}>
         <!-- contact shadow + threshold so the door sits ON the floor, not in it -->
@@ -3421,13 +3349,17 @@ const Rooms = (() => {
         <!-- the leaf itself, set back into the reveal -->
         <rect x="1088" y="166" width="144" height="334" fill="url(#metalg)" stroke="#1c1e20" stroke-width="3"/>
         <!-- directional falloff: the one bulb hangs far to the left -->
-        <rect x="1088" y="166" width="144" height="334" fill="url(#doorlight)"/>
+        ${BasementArt.texture("vault","steel","M1089 168h142v330h-142Z",1089,168,142,330,.54)}
+        <path d="M1096 189h129m-129 283h129" stroke="#747059" opacity=".34" stroke-width="3"/>
         <line x1="1091" y1="168" x2="1091" y2="498" stroke="#5a6066" stroke-width="2" opacity="0.7"/>
         <line x1="1090" y1="169" x2="1230" y2="169" stroke="#5a6066" stroke-width="2" opacity="0.6"/>
         <line x1="1229" y1="170" x2="1229" y2="498" stroke="#101214" stroke-width="3" opacity="0.8"/>
         <line x1="1090" y1="497" x2="1230" y2="497" stroke="#101214" stroke-width="3" opacity="0.8"/>
         <!-- recessed center panel: dark top/left lip, light bottom/right lip -->
-        <rect x="1106" y="202" width="108" height="238" fill="#2e3134"/>
+        <rect x="1106" y="202" width="108" height="238" fill="#2d312d"/>
+        ${BasementArt.texture("panel","steel","M1106 202h108v238h-108Z",1106,202,108,238,.63)}
+        <path d="M1117 218v208h85V218Z" stroke="#8b7a5d" opacity=".23" fill="none"/>
+        <path d="M1210 305h25v15h-25zm0 90h25v15h-25Z" fill="#3e4035" stroke="#23251d"/>
         <rect x="1106" y="202" width="108" height="18" fill="#0d0e10" opacity="0.35"/>
         <rect x="1106" y="202" width="10" height="238" fill="#0d0e10" opacity="0.22"/>
         <polyline points="1106,440 1106,202 1214,202" fill="none" stroke="#17191b" stroke-width="3"/>
@@ -3449,6 +3381,7 @@ const Rooms = (() => {
         <rect x="1026" y="304" width="46" height="64" rx="4" fill="#000000" opacity="0.35"/>
         <path d="M1068,332 q10,-2 14,0" stroke="#26282b" stroke-width="4" fill="none"/>
         <rect x="1022" y="300" width="46" height="64" rx="4" fill="#2e3134" stroke="#1c1e20" stroke-width="3"/>
+        ${BasementArt.texture("keypad","steel","M1024 302h42v60h-42Z",1024,302,42,60,.34)}
         <line x1="1025" y1="303" x2="1065" y2="303" stroke="#565b60" stroke-width="2"/>
         <line x1="1025" y1="303" x2="1025" y2="361" stroke="#4d5257" stroke-width="2"/>
         ${[...Array(6)].map((_, i) => `<rect x="${1031 + (i % 2) * 16}" y="${309 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="#17191b" opacity="0.7"/><rect x="${1030 + (i % 2) * 16}" y="${308 + Math.floor(i / 2) * 16}" width="12" height="11" rx="2" fill="${kpOk ? "#3a4a40" : "#4a4d50"}"/><line x1="${1031 + (i % 2) * 16}" y1="${309 + Math.floor(i / 2) * 16}" x2="${1040 + (i % 2) * 16}" y2="${309 + Math.floor(i / 2) * 16}" stroke="#6a7076" stroke-width="1" opacity="0.6"/>`).join("")}
@@ -3462,6 +3395,7 @@ const Rooms = (() => {
       <!-- Cropped steps curl out of frame; the exit is behind the camera, not the reel door. -->
       <g id="v_basement-up">
         <path d="M0 548h83l53 172H0Z" fill="#42382b" stroke="#252019" stroke-width="4"/>
+        ${BasementArt.texture("upper-stair","concrete","M0 548h83l53 172H0Z",0,548,136,172,.49)}
         <path d="M0 562h87M0 582h94M0 608h102M0 641h113M0 682h125" stroke="#1d1915" stroke-width="7"/>
         <path d="M0 559h83M0 579h90M0 605h98M0 638h109M0 679h121" stroke="#786247" opacity=".7" stroke-width="2"/>
         <path d="M76 539v30m47 45v75m-54-173 59 106" fill="none" stroke="#1e1b17" stroke-width="9"/>
@@ -3469,7 +3403,8 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="layer-front">
-      ${power ? "" : `<rect width="1280" height="720" fill="#060505" opacity="0.55"/>`}
+      <rect width="1280" height="720" fill="url(#security-vignette)" pointer-events="none"/>
+      ${power ? "" : `<rect width="1280" height="720" fill="#060505" opacity="0.41"/>`}
     </g>
     <g id="hotspots">
       ${Annex.entranceHotspot("basement", hs)}

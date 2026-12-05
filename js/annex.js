@@ -438,8 +438,10 @@ const Annex = (() => {
 
   function entranceArt(room) {
     const entry = entrances[room];
-    const leaf = door(entry.id, entry.x, entry.y, entry.width, entry.height,
-      { diningroom: "STAFF", gallery: "LINEN", basement: "REELS" }[room], entry.color);
+    const leaf = room === "basement" ? RoomArt.door(entry.id, entry, {label:"REELS",color:entry.color,
+      leafFinish: BasementArt.texture("reel-panel","paint",`M12 55h${entry.width-24}v${entry.height-76}H12Z`,
+        12,55,entry.width-24,entry.height-76,.66)})
+      : door(entry.id, entry.x, entry.y, entry.width, entry.height, { diningroom: "STAFF", gallery: "LINEN" }[room], entry.color);
     if (room !== "basement") return leaf;
     return leaf + `<circle data-jamb-fixture="latch-light" cx="${entry.x + entry.width + 6}" cy="${entry.y + 55}" r="4"
       fill="${!State.flag("basementPower") ? "#5c4c3e" : OperatorTrail.pending() ? "#c49c60" : "#b0c089"}" stroke="#23221d" stroke-width="2"/>`;

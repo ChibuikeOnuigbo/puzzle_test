@@ -21,6 +21,19 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Rebuild the basement security bay
+
+- Replaced flat monitor boxes with depth-built CRTs, four channel previews,
+  power states, and a damaged fifth television. Rebuilt the environment in
+  JavaScript/SVG with eight small material/detail maps.
+- Updated the desk, tuner, boiler, breaker, steel door and keypad, Reels leaf,
+  hanging lamp, masonry, floors and lower stair openings. Kept all coordinates,
+  camera investigations and route requirements unchanged.
+- Exact prior basement and watcher guided checks completed REMEMBER in about
+  9m40s and 9m30s respectively; both are known-solution regression runs only.
+- Next: rework the Collector retrieval around an identifiable shelf and actual
+  cover, without adding a new dial or lengthening the route through waits.
+
 ## 2026-12-05: Put clues on the room and the mechanism
 
 - Completed a [28-interaction source review](docs/VISIBLE_CLUE_AUDIT.md).

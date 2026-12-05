@@ -46,7 +46,7 @@ const RoomArt = (() => {
     </g>`;
   }
 
-  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false, receiving = "" } = {}) {
+  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false, receiving = "", leafFinish = "" } = {}) {
     const floor = y + height, hingeId = `v_${id}-opening`;
     const plate = label ? doorCaption(label,width/2,30.5) : "";
     return `<g id="v_${id}" ${aperture(width, height)} data-door-pose="${ajar ? "ajar" : "closed"}">
@@ -66,6 +66,7 @@ const RoomArt = (() => {
           <path d="M${width-4} 2v${height-3}" stroke="#392921" stroke-width="5"/>
           <path d="M4 4v${height-7}" stroke="#aa8a66" stroke-width="2" opacity=".5"/>
           ${[height*.25,height*.74].map(v=>`<g data-door-mounted="hinge"><rect x="0" y="${v-6}" width="11" height="12" rx="1.2" fill="#664e3d" stroke="#2b211c"/><circle cx="6.5" cy="${v}" r="1.35" fill="#be986b"/></g>`).join("")}
+          ${leafFinish}
           ${latchSet(width-15,height*.54)}
           ${plate}`)}
       </g>

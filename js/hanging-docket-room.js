@@ -22,10 +22,14 @@ const DocketRoom=(()=>{
    owns(from)&&owns(to)&&E.travel(state(by[from]),by[to]));
  const homeArt=()=>enabled()?RoomArt.threshold("hd-entry",
    {x:910,y:262,width:86,height:238},{arch:true,leaf:false,stone:"#625d4f",apertureDetail:`<g>
-     <path d="M0 0h86v238H0Z" fill="#1c1c18"/>
-     <path d="M0 238v-91l25-39v118Z" fill="#3b3830"/><path d="M86 238v-91l-24-39v118Z" fill="#302c26"/>
-     <path d="M4 225h77l-10-11H14Zm12-15h54l-8-8H23Zm9-12h36l-5-6H30Z" fill="#706251"/>
-     <path d="M5 178l23-31m53 31-24-31" stroke="#88765d" stroke-width="3"/>
+     <path d="M0 0h86v238H0Z" fill="#171812"/>
+     ${BasementArt.texture("wire-bore","masonry","M0 0h86v238H0Z",0,0,86,238,.42)}
+     <path d="M6 238v-98l20-49v130Zm74 0v-98L59 91v130Z" fill="#655745" opacity=".65"/>
+     <path d="M30 104h28v67H30Z" fill="#171711"/>
+     ${[0,1,2,3,4,5].map(i=>`<path d="M${13-i} ${169+i*11}h${60+2*i}l2 6H${11-i}Z" fill="#5b5143"/>
+       <path d="M${13-i} ${169+i*11}h${60+2*i}" stroke="#a38a62" opacity="${.4+i*.05}"/>`).join("")}
+     <path d="M6 193l22-41m52 41-22-41" stroke="#806849" stroke-width="3"/>
+     <path d="M62 102h9v15h-9Z" fill="#dda159" stroke="#3e3429"/>
    </g>`})+RoomArt.doorCaption("WIRE STAIR",953,242,{width:105}):"";
  const homeSpot=hs=>enabled()?hs("hd-enter",906,258,94,246,"Take the lower wire stair","v_hd-entry"):"";
  let data=null,frame=0,last=0,persist=0,controlled=null,transit=false,light=false;

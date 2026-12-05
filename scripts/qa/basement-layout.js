@@ -33,8 +33,33 @@ async function check(browser,{width,height,quality,touch=false},before=false){
       State.setRoom("basement");State.save();Dialogue.clear();Rooms.render();Game.refreshHUD();
     },quality);
     await room("basement");
+    if(!before)await page.waitForFunction(quality=>quality==="low" || performance.getEntriesByType("resource").some(entry=>entry.name.endsWith("/crt-4.webp")), quality);
     await capture(before?"before":"service-bays");
     if(before)return;
+
+    const art=await page.evaluate(()=>[...document.querySelectorAll("#scene-holder image[href*=basement-security]")].map(node=>node.getAttribute("href")));
+    const textures=[...new Set(art)];
+    assert.equal(textures.length,quality==="low"?0:8);
+    for(const asset of textures)assert.ok((await page.request.get(new URL(asset,url).href)).ok(),asset);
+    assert.equal(await page.locator("[data-security-crt=on]").count(),4);
+    assert.equal(await page.locator("[data-security-crt=off]").count(),1);
+    assert.equal(await page.locator("[data-security-sweep]").count(),0);
+    await use(hit("mon2"));
+    await page.locator(".recorder-channels [data-channel='2']").waitFor({state:"visible"});
+    assert.equal(await page.locator(".recorder-channels [data-channel='2']").getAttribute("aria-pressed"),"true");
+    await page.evaluate(()=>Popups.closeAll());
+    await page.evaluate(()=>{State.setFlag("basementPower",false);Dialogue.clear();Rooms.render();});
+    assert.equal(await hit("mon2").count(),0);
+    assert.equal(await page.locator("[data-security-crt=off]").count(),5);
+    await use(hit("breaker"));
+    await page.locator("[data-dead-feed]").waitFor({state:"visible"});
+    assert.equal(await page.evaluate(()=>State.flag("basementPower")),false);
+    // The challenge still gates Full Survey; the direct switch models Standard.
+    await page.evaluate(()=>{Popups.closeAll();State.setFlag("deadFeedRequired",false);});
+    await use(hit("breaker"));
+    await page.waitForFunction(()=>State.flag("basementPower")&&document.querySelectorAll("[data-security-crt=on]").length===4);
+    await room("basement");
+    await page.evaluate(()=>Dialogue.clear());
 
     const collision=await page.evaluate(()=>{
       const hits=[...document.querySelectorAll("#scene-holder .hotspot")];
@@ -67,7 +92,7 @@ async function check(browser,{width,height,quality,touch=false},before=false){
     await page.evaluate(()=>{State.setFlag("keypadSolved");State.setFlag("finalOpen");Rooms.render();});
     await go("mdoor","memory");
     assert.deepEqual(errors,[]);
-    console.log("PASS basement",quality,width,"zero overlapping targets; Reels, Wire Stairs, Sluice, Transfer, Hallway and steel door");
+    console.log("PASS basement",quality,width,"CRT imagery, reduced motion, CAM 03, power restore, zero overlapping targets; Reels, Wire Stairs, Sluice, Transfer, Hallway and steel door");
   }finally{await page.close();}
 }
 (async()=>{

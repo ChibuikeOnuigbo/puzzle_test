@@ -2082,7 +2082,7 @@ const RoomActions = {
         AudioM.flicker();
         setTimeout(() => AudioM.unlock(), 250);
         Rooms.goto("basement", [
-          "The breaker slams up. Fluorescents stutter awake, one by one, like the room is remembering how.",
+          "The breaker slams up. The pendant hums.",
           "Four monitors fade in. Four rooms. Four different times of the same evening.",
         ]);
       };
