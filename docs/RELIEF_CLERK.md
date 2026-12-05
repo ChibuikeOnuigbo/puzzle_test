@@ -34,3 +34,23 @@ model checks 1,000 seeds covering all 96 layouts. Desktop exercises
 letter recognition, a real second-bay jam and Continue; 320 × 568
 portrait and 568 × 320 landscape exercise the complete route without
 needing the letter. These are not first-play measurements.
+
+## Recovery and visual audit
+
+`node scripts/qa/relief-reachability.js` explores the native rule model's
+finite state graph, with and without the optional letter. A safe retreat
+and successful return were reachable from all 549,120 scoped states
+across 96 editions, including all 69,120 states at maximum alert. The
+[raw model receipt](benchmarks/relief-clerk-reachability.json) does not
+cover the rest of the campaign's runtime or establish its length.
+
+A six-room Chromium snapshot audit counted 712 scene vector shapes on
+High, 532 on Medium and 384 on Low. The named control sets and all
+three crossing footprints were identical between tiers. These are
+[shape counts](benchmarks/relief-clerk-quality.json), not frame rates.
+
+Cart references for plausibility only: the [Science Museum Group
+laundry trolley](https://collection.sciencemuseumgroup.org.uk/objects/co8406951/laundry-trolley-bolton-c-1927)
+and the [Health Museum washhouse account](https://healthmuseumsa.org.au/2023/09/the-humble-laundry-trolley/).
+Both inform caster scale and the choice of a linen workplace; no
+photography, visual assets, or original fixture plans were packaged.

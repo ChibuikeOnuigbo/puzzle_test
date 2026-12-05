@@ -1066,6 +1066,38 @@ There are still 0 of 3 qualifying duration passes.
   Focused browser tests and the exact public campaign cover different
   routes; neither is an uncoached first-time duration measurement.
 
+### Relief Clerk verification
+
+- Published gameplay `ee14671`. [Pinned public replay](docs/benchmarks/guided-ee14671-relief-public.json):
+  511.016 seconds active, 511.221 elapsed, 182 matching code files,
+  21/21 case filings, all three closing checks and no browser errors.
+  114 Node tests, 16 Python tests, 174 registered rooms, five navigation
+  layouts, and all three live chapter layouts passed. A separate
+  post-publish browser run repeated the desktop and phone checks.
+- [Scoped reachability](docs/benchmarks/relief-clerk-reachability.json):
+  all 549,120 modeled states preserve a finish and a safe retreat,
+  including 69,120 maximum-alert states. This does not certify every
+  campaign route. High/Medium/Low preserve every new clue and target;
+  [counts](docs/benchmarks/relief-clerk-quality.json) are SVG shapes,
+  not frame rate.
+
+### Fresh-game replay with the Relief Clerk detour
+
+- Published harness `d4e6d68`. The
+  [pinned detour replay](docs/benchmarks/guided-d4e6d68-relief-detour.json)
+  walked Lantern Semaphore → Repair Room → Linen Room → Relief Clerk
+  without staging flags or jumping rooms for the linked chapters.
+  The clerk recognized the earned letter, all three records were kept,
+  and the normal ending still completed 21/21 case filings, three
+  closing checks and both receipts, with no browser errors.
+- 528.704 seconds active, 528.869 elapsed, 182 matching code files.
+  115 Node and 16 Python tests passed. The guided detour is deliberately
+  not counted in the public-duration streak. Status: **0/3 qualifying
+  210-minute runs; no verified uncoached first-time sample**.
+- Next: a main-route story slice involving Nell and the House’s
+  changing floor plan, not another optional lock. Keep old saves
+  viable and do not condition an ordinary door on a matching letter.
+
 ## Next cycle
 
 1. Test a later narrative consequence for the repaired shortcut.
