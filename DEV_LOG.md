@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:29.375 active (9:31.418 wall)** in [the combined doorway and toilet build](docs/benchmarks/guided-25a65cc-toilet.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
+| Exact guided main-route benchmark | [Milk, cake, porch and Transom glass, and bath depth](docs/benchmarks/guided-9f1a683-milk-porch-and-bath-depth.json): 560.710 s active / 561.815 s wall, 199 checked responses. Known-answer run; not a first-play time. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1253,3 +1253,31 @@ There are still 0 of 3 qualifying duration passes.
   source-room cast shadows, bath/sink water and recognizable food. Then
   grow real, distinct house responses with warning, safe recovery and
   stored active-time phases. No 100-reaction implementation is claimed.
+
+## December 5: materials, room views and House reactions
+
+- `0281985` [Wet tile, grounded bath and running sink](docs/benchmarks/guided-0281985-wet-rooms.json): 555.180 s active / 557.012 s wall, 193 checked responses.
+- `ab4ad89` [Apples, pastries and the dining plates](docs/benchmarks/guided-ab4ad89-food-graphics.json): 734.018 s active / 738.017 s wall, 194 checked responses.
+- `272246d` [Bedroom sash and drawer warnings](docs/benchmarks/guided-272246d-two-house-reactions.json): 742.534 s active / 745.759 s wall, 195 checked responses.
+- `49446f8` [West Bedroom and Basement return-door views](docs/benchmarks/guided-49446f8-return-door-views.json): 737.750 s active / 739.814 s wall, 195 checked responses.
+- `7d8418e` [Tactile stock lock and landscape fit](docs/benchmarks/guided-7d8418e-steel-lockbox.json): 660.145 s active / 662.779 s wall, 197 checked responses.
+- `32f35bb` [Six weathered windows](docs/benchmarks/guided-32f35bb-window-materials.json): 664.444 s active / 667.892 s wall, 198 checked responses.
+- `8556f73` [Bread, roast and vegetables](docs/benchmarks/guided-8556f73-supper-graphic-detail.json): 680.766 s active / 683.034 s wall, 198 checked responses.
+- `8093b63` [Steel box, attic crates, enamel bath and more glazing](docs/benchmarks/guided-8093b63-steel-enamel-glass.json): 639.346 s active / 641.101 s wall, 199 checked responses.
+- `831730b` [Fitted attic trunk and West Bedroom chest](docs/benchmarks/guided-831730b-attic-and-linen-trunk.json): 610.927 s active / 613.781 s wall, 199 checked responses.
+- `9f1a683` [Milk, cake, porch and Transom glass, and bath depth](docs/benchmarks/guided-9f1a683-milk-porch-and-bath-depth.json): 560.710 s active / 561.815 s wall, 199 checked responses.
+
+All listed guides filed 21/21 survey cases, both receipts and three closing checks. None reported a browser error. Native checks covered desktop and phone. The scoped 1,000-seed Act I model is not a human playtest or whole-game safety check. First-play campaign length remains unmeasured; 0/3 duration qualifications.
+
+### Next work
+
+- The major base-house food surfaces, key lockbox, attic crates and
+  chests, clawfoot tub, and central and selected optional windows have
+  now had specific passes. Keep auditing later optional rooms and
+  protect environmental clue contrast and matching-key travel.
+- Return to a connected story puzzle after this visual tranche. Verify
+  recovery at zero Pardon and ensure missing spaces cannot remove a
+  critical item or the only return path.
+- The latest opt-in first-play export passed separate-save, pause,
+  reload and no-upload tests. Recruit independent first-time players
+  on one unchanged build before publishing a duration claim.
