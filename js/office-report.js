@@ -32,6 +32,7 @@ const OfficeReport = (() => {
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
     if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
+    if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
     return "Reconstruct the filing route at the basement office recorder";
   }
@@ -340,6 +341,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
       return;
     }
+    if (HoistRoom.pending()) {
+      Puzzles.paperPopup("THE PORTER’S ROUTE","<p>The open construction stair is at the Transfer Landing.</p>");
+      return;
+    }
     if (witnessPending()) witnessDesk();
     else reconstruct();
   }
@@ -500,6 +505,7 @@ const OfficeReport = (() => {
       ${WeightRoom.receipt()}
       ${PumpRoom.receipt()}
       ${CorkRoom.receipt()}
+      ${HoistRoom.receipt()}
       ${Counterfoil.filed() ? "<p>Mara’s 8:16 counterfoil proves the office display could copy all five marks without copying the four original strikes.</p>" : ""}
       ${StreetIndex.filed() ? "<p>The separately kept street copy confirms Mara sent pressure evidence before the ink vanished.</p>" : ""}
       ${SurveyHandoff.done() ? "<p>The unsigned handoff proves that the fifth filing used the absent clerk’s name without her signature.</p>" : ""}

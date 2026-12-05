@@ -4264,6 +4264,7 @@ const Rooms = (() => {
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
+    if (from !== room && (HoistRoom.owns(from) || HoistRoom.owns(room)) && !HoistRoom.linked(from,room)) return;
     if (from !== room && (CorkRoom.owns(from) || CorkRoom.owns(room)) && !CorkRoom.linked(from,room)) return;
     if (from !== room && (PumpRoom.owns(from) || PumpRoom.owns(room))) {
       if (!PumpRoom.linked(from,room)) return;

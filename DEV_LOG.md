@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **5:37.207 active** (5:37.376 wall), at [7e64210](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/7e6421070c412de6af9f28186bb13bbae1700477), tree `bb826b77b0880fbd8e9edb14f2787c930638847e`. Known solutions, 21/21 cases, both closing receipts and zero captured browser errors. [Raw receipt](docs/benchmarks/guided-7e64210.json). |
+| Exact guided main-route benchmark | **5:38.709 active** (5:38.852 wall), at [4687c60](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/4687c60423b2f4888c5d3f7b7cdec0e14374075f). Known solutions, 21/21 cases, both closing receipts and zero captured browser errors. [Raw receipt](docs/benchmarks/guided-4687c60.json). The next tree needs its own receipt. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -71,16 +71,43 @@ increase the number.
   library; browser gameplay still uses no Node server. Use a current
   Node LTS, Python 3, FFprobe, and the installed Chromium path for QA.
 
+## Exact verified follow-up receipts
+
+- QA baseline `b8d0faf`: [338.042 s active / 338.265 s elapsed](docs/benchmarks/guided-b8d0faf.json).
+- Development dependency follow-up `4687c60`: [338.709 s active / 338.852 s elapsed](docs/benchmarks/guided-4687c60.json).
+- Both hit REMEMBER, filed 21/21 survey cases and both receipts, and captured
+  no browser errors. Both were known-answer regressions; these times estimate
+  neither discovery nor a whole-game route. Qualifying duration passes: 0/3.
+
+## Stone Hoist: one new playable investigation loop
+
+- Fresh Full Survey leads from Watch Gallery to the construction stair at
+  Transfer Landing; older Full Survey saves may enter without a new gate,
+  and Standard Visit is unchanged. No matching key has an added riddle.
+- Find the brass fork and plumb bob, work out the floor height and overhead
+  clearance from opposite faces, join the pieces, fit a face and shift
+  the stone porter. This changes actual paths: crosses left, closes the
+  right approach, leaves the crawl duct home. Keep the ledger as evidence
+  of how Mara moved without a second clerk appearing on the roller.
+- Wrong floor and wrong headroom have distinct visible contacts and
+  recover without lost inventory or artificial delays. A 1,000-edition
+  model checks both failures, sole valid fit, side change, and safe return.
+  The browser checks desktop keyboard, 320/360px touch, failed fits,
+  passage enforcement, ledger, and saves, including a jammed reload.
+- The porter is an original generated sprite, resized to a 193×292
+  transparent WebP. Stone and brass room geometry are code-authored;
+  no game art or videos from the private reference folder are shipped.
+
 ## Next loop
 
 1. Fetch and inspect the published diff before starting another feature.
    Rerun the audit from a clean tree. Prioritize broken gates and check
    browser-load failures, save migration and 320/360px touch rather than
    asserting everything is covered by one script.
-2. Build the promised Golem as a moving physical obstruction: keep
-   both exits in a stable view, use a two-piece clearance tool to align
-   a safe route, and preserve an alternate return while it moves. Reuse
-   graph guards without duplicating the Bell Room swap or adding filler.
+2. Test whether someone can read the clearance silhouette without
+   opening Help. Next substantial route: connect the porter's evidence
+   to a new downstream trace rather than another code terminal; make
+   the apparatus teach the rule in the room before adding pressure.
 3. Run focused, real-entry browser tests plus a full guided regression
    on the exact tree. Separately add coverage receipts for each other
    ending and optional branch. Save the next measured result here in the

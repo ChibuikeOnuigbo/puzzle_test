@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -31,6 +31,9 @@ const ROOM_CONFIG = {
   gallery:    { ripple: "#9a8f7a", name: "The Back Landing" },
   streetindex: { ripple: "#b29969", name: "The Street Index" },
   handoff: { ripple: "#a78b64", name: "The Transfer Landing" },
+  stonehoist: { ripple: "#a07859", name: "The Stone Hoist" },
+  hoistapron: { ripple: "#8c6a58", name: "The Right Apron" },
+  hoistledger: { ripple: "#89684e", name: "The Porter’s Ledger" },
   officegallery: { ripple: "#9a735a", name: "Watch Gallery" },
   weightjunction: { ripple: "#ad8966", name: "The Weighing Junction" },
   weightbell: { ripple: "#ad765f", name: "The Bell Room" },
@@ -228,8 +231,11 @@ const HOUSE_GRAPH = {
   corkbench: ["study", "corkwalk"],
   corkwalk: ["corkbench"],
   nightroster: ["study", "handoff"],
-  handoff:   ["nightroster", "basement", "streetindex", "officegallery"],
+  handoff:   ["nightroster", "basement", "streetindex", "officegallery", "stonehoist"],
   officegallery: ["handoff"],
+  stonehoist: ["handoff","hoistapron","hoistledger"],
+  hoistapron: ["stonehoist"],
+  hoistledger: ["stonehoist"],
   streetindex: ["handoff"],
   childroom: ["landing", "collectorpassage", "weightjunction"],
   weightjunction: ["childroom", "weightbell", "weightledger"],

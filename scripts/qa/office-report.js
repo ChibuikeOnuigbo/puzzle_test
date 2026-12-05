@@ -72,6 +72,7 @@ async function testEdition(browser, { code, mobile, savedLetter, ...expected }, 
     const inScene = new Map([
       ["walk-cork-ledger","corkwalk"],["walk-office-light-0","officegallery"],
       ["walk-office-light-1","officegallery"],["walk-office-attendance","officegallery"],
+      ["walk-hoist-porter","stonehoist"],["walk-hoist-open","stonehoist"],["walk-hoist-ledger","hoistledger"],
     ]);
     const shot = async (tab, name) => {
       // These checkpoints are the physical rooms after operating a fixture,
