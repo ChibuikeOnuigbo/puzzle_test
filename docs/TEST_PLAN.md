@@ -144,3 +144,19 @@ resuming the main route. The [archived replay](benchmarks/guided-green-sill-full
 shows a guided playthrough with the answers known. It is not a first-play
 duration. Run `node scripts/qa/green-sill.js` separately for wrong-jamb recovery,
 load and input coverage, and the optional night-slate appendix.
+
+### Blanket Drop browser regression
+
+Run `node scripts/qa/drying-passage.js` for both ways to reach and return from
+the drop, including unsafe attempts, ordinary key travel, saves, and input
+coverage. The `npm run benchmark:guided -- --blanket-drop` variant adds the
+quiet branch to the other three early investigations and the main campaign.
+The [archived run](benchmarks/guided-blanket-drop-full-route.json) follows
+known answers. Neither route test measures uncoached first-play time.
+
+For save migration, serve the previous and candidate Git revisions under
+distinct URL paths on one origin; run `node scripts/qa/drying-migration.js`
+with `HOUSE17_BASELINE_URL` and `HOUSE17_QA_URL`. This covers prior Full Survey
+on mouse and touch, and prior Standard on mouse, without touching personal
+saves. The first-play export regression also checks that the four early
+optional chapters survive pause, reload and local timing-receipt export.

@@ -28,7 +28,9 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   const chapters=[["transomcross","Transom Watch"],["tethercross","Tether Court"],["longward","The Long Ward"],
     ["wqtable","Witness Quarters"],["ejland","The Echo Joint"],["apland","The Aperture Ward"],
     ["abstair","The Absent Caller"],["pmstair","The Printmaker’s Survey"],
-    ["handoff","The Transfer Landing"],["streetindex","The Street Index"]];
+    ["handoff","The Transfer Landing"],["streetindex","The Street Index"],
+    ["rainbench","The Rain Bench"],["chalkyard","The Chalk Yard"],
+    ["sillwitness","The Green Sill"],["dryingdrop","The Blanket Drop"]];
   for(const [room,name] of chapters){
     await p.evaluate(room=>State.setRoom(room),room);
     await p.waitForTimeout(42);

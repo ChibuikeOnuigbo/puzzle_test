@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Green Sill variant](docs/benchmarks/guided-green-sill-full-route.json): 555.092 s active / 555.590 s wall; Rain Bench 2.732 s, Chalk Yard / Dry Store 2.963 s, Green Sill 3.820 s. Public REMEMBER; 21/21, three closing checks, both final receipts and no browser errors. Replay pins the Green Sill runtime before the later optional slate appendix. Known-answer play, not a first-time duration. |
+| Exact guided main-route benchmark | [Blanket Drop variant](docs/benchmarks/guided-blanket-drop-full-route.json): 554.632 s active / 555.114 s wall; the quiet Blanket Drop route 3.317 s in the chapter clock. Rain Bench, Chalk Yard, and Green Sill also included. Public REMEMBER; 21/21, three closing checks, both final receipts and no browser errors. Known-answer play, not a first-time duration. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
