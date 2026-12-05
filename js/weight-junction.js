@@ -186,7 +186,7 @@ const WeightRoom = (() => {
           <path d="M658 435v52q-10 17-22 2h39" stroke="#8e674f" stroke-width="6" fill="none"/>
           ${!(s.parts&2)?'<path d="M782 555h83v34h-83Z" fill="#73573f" stroke="#33262a" stroke-width="6"/><path d="M810 541l6-17h19l7 17v24h-32Z" fill="#bf9762" stroke="#473033" stroke-width="4"/>':""}
         </g>
-        ${hereWatcher?watcher(939,424,s,true):""}`
+        ${hereWatcher?watcher(939,424,s,true):""}${PumpRoom.bellArt()}`
       :`
         ${hereWatcher?watcher(962,448,s,true):""}
         <path d="M816 186h299v290H816Z" fill="none" stroke="#887364" stroke-width="9"/>
@@ -199,7 +199,7 @@ const WeightRoom = (() => {
         <g id="v_weight-file" data-weight-drawer="${s.filed?"kept":s.folded?"open":"held"}"><path d="M465 395h267v169H465Z" fill="#46383b" stroke="#302530" stroke-width="6"/>
           <path d="M484 422h231v76H484Z" fill="${s.folded?"#18171b":"#665343"}" stroke="#8c6f58" stroke-width="5"/>
           ${s.folded&&!s.filed?'<path d="M493 461h198l-36 53H476Z" fill="#c6a780" stroke="#624e42" stroke-width="4"/><path d="M503 477h147m-145 12h129" stroke="#715b4b" stroke-width="3" stroke-dasharray="7 4"/>':
-          '<path d="M570 455h50" stroke="#bb9171" stroke-width="6"/>'}</g>`;
+          '<path d="M570 455h50" stroke="#bb9171" stroke-width="6"/>'}</g>${PumpRoom.ledgerArt()}`;
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-weight-zone="${r}" data-weight-folded="${s.folded}">
       <defs>
         <linearGradient id="wj-wall" x2="0%" y2="100%"><stop stop-color="#22242a"/><stop offset=".55" stop-color="${hub?"#5b4f42":bell?"#644a42":"#485353"}"/><stop offset="1" stop-color="#30292b"/></linearGradient>
@@ -236,9 +236,9 @@ const WeightRoom = (() => {
         ${s.strikes===3?hs("weight-cover",1058,239,184,332,"Hide behind the baffle","v_weight-baffle"):""}
         ${s.calibrated&&!s.folded&&!s.filed?hs("weight-ring",360,536,195,75,"Sound the Bell Room","v_weight-ring"):""}
         ${s.calibrated&&(!s.filed||s.folded)?hs("weight-fold",806,514,230,80,s.folded?"Release the lever and restore the Bell Room":"Pull the lever to fold the Bell Room","v_weight-fold"):""}`
-      :bell?`${!(s.parts&2)?hs("weight-bob",744,508,142,104,"Lift the brass weight below the bell","v_weight-bob"):""}`
+      :bell?`${!(s.parts&2)?hs("weight-bob",744,508,142,104,"Lift the brass weight below the bell","v_weight-bob"):""}${PumpRoom.bellEntry(hs)}`
       :`${!s.filed?hs("weight-trace",367,188,331,140,"Inspect the reverse side of the brass trace","v_weight-trace"):""}
-        ${!s.filed&&s.folded?hs("weight-file",455,392,282,173,"Take Mara’s original stop-strip","v_weight-file"):""}`}
+        ${!s.filed&&s.folded?hs("weight-file",455,392,282,173,"Take Mara’s original stop-strip","v_weight-file"):""}${PumpRoom.ledgerEntry(hs)}`}
       </g>
     </svg>`;
   }

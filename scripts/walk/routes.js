@@ -811,7 +811,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   const beats = await page.locator("[data-witness-beats]").getAttribute("data-witness-beats");
   await shot(page, "walk-report-impression");
   await close(page);
-  if(await page.evaluate(()=>WeightRoom.pending()))await require("./weight-junction").visitWeightJunction(page,hit);
+  if(await page.evaluate(()=>WeightRoom.pending()))await require("./weight-junction").visitWeightJunction(page,hit,undefined,()=>require("./return-pump").visitReturnPump(page,hit));
   await travel("cback", "landing");
   await travel("gostudy", "study");
   await resume("study");

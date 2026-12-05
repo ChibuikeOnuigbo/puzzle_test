@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
-async function visitWeightJunction(page, hit, shot=async()=>{}) {
+async function visitWeightJunction(page, hit, shot=async()=>{}, after=async()=>{}) {
   const wait=dest=>page.waitForFunction(x=>State.get().room===x&&!Rooms.transitioning(),dest);
   const go=async(id,dest)=>{await hit(page,id);await wait(dest);};
   const close=async()=>{
@@ -30,7 +30,8 @@ async function visitWeightJunction(page, hit, shot=async()=>{}) {
   assert.equal(await page.evaluate(()=>State.flag("weight-junction").filed),true);
   await go("weight-return","weightjunction");
   if(await page.evaluate(()=>State.flag("weight-junction")?.folded))await hit(page,"weight-fold");
-  await go("weight-return","childroom");
   assert.equal(await page.evaluate(()=>WeightRoom.done()),true);
+  if(await page.evaluate(()=>PumpRoom.pending()))await after();
+  await go("weight-return","childroom");
 }
 module.exports={visitWeightJunction};

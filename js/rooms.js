@@ -4264,7 +4264,9 @@ const Rooms = (() => {
     if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
-    if (from !== room && (WeightRoom.owns(from) || WeightRoom.owns(room)) && !WeightRoom.linked(from,room)) return;
+    if (from !== room && (PumpRoom.owns(from) || PumpRoom.owns(room))) {
+      if (!PumpRoom.linked(from,room)) return;
+    } else if (from !== room && (WeightRoom.owns(from) || WeightRoom.owns(room)) && !WeightRoom.linked(from,room)) return;
     moving = true;
     Dialogue.clear();
     RoomFeedback.clear();

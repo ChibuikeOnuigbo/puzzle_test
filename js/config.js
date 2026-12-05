@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -34,6 +34,7 @@ const ROOM_CONFIG = {
   officegallery: { ripple: "#9a735a", name: "Watch Gallery" },
   weightjunction: { ripple: "#ad8966", name: "The Weighing Junction" },
   weightbell: { ripple: "#ad765f", name: "The Bell Room" },
+  returnpump: { ripple: "#8faba0", name: "The Return Pump" },
   weightledger: { ripple: "#8e9895", name: "The Ledger Recess" },
   nightroster: { ripple: "#b79668", name: "The Night Roster" },
   study:    { ripple: "#c98f6a", name: "The Study" },
@@ -228,8 +229,9 @@ const HOUSE_GRAPH = {
   streetindex: ["handoff"],
   childroom: ["landing", "collectorpassage", "weightjunction"],
   weightjunction: ["childroom", "weightbell", "weightledger"],
-  weightbell: ["weightjunction"],
-  weightledger: ["weightjunction"],
+  weightbell: ["weightjunction", "returnpump"],
+  weightledger: ["weightjunction", "returnpump"],
+  returnpump: ["weightledger", "weightbell"],
   collectorpassage: ["collectorstair", "landing"],
   collectorstair: ["collectorpassage", "landing"],
   attic:     ["landing"],

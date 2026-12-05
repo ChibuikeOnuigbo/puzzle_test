@@ -164,8 +164,9 @@ const Annex = (() => {
     handoff: SurveyHandoff.actions,
     officegallery: OfficeGallery.actions,
     weightjunction: WeightRoom.hubActions,
-    weightbell: WeightRoom.bellActions,
-    weightledger: WeightRoom.ledgerActions,
+    weightbell: {...WeightRoom.bellActions,...PumpRoom.bellActions},
+    weightledger: {...WeightRoom.ledgerActions,...PumpRoom.ledgerActions},
+    returnpump: PumpRoom.actions,
     streetindex: StreetIndex.actions,
     collectorpassage: CollectorRun.passageActions,
     collectorstair: CollectorRun.stairActions,
@@ -327,6 +328,7 @@ const Annex = (() => {
     weightjunction: WeightRoom.scene,
     weightbell: WeightRoom.scene,
     weightledger: WeightRoom.scene,
+    returnpump: PumpRoom.scene,
     streetindex: StreetIndex.scene,
     collectorpassage: CollectorRun.passageScene,
     collectorstair: CollectorRun.stairScene,
@@ -501,7 +503,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery");
-    floors.Upstairs.push(...WeightRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
@@ -540,6 +542,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (PumpRoom.owns(room) || PumpRoom.owns(exit)) return PumpRoom.linked(room,exit);
           if (WeightRoom.owns(room) || WeightRoom.owns(exit)) return WeightRoom.linked(room,exit);
           if (exit === "nightroster") return NightRoster.available();
           if (exit === "sluice") return SluiceEscape.available() && (room !== "porch" || SluiceEscape.done());

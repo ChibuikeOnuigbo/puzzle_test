@@ -167,3 +167,11 @@ substitute the Ledger Recess for the Bell Room while a marked watcher is
 inside. The original stop-strip only counts after the same watcher returns.
 See [The Weighing Junction](WEIGHING_JUNCTION.md) for the timetable, failure
 recovery, exact graph conditions and legacy behavior.
+
+### The Return Pump
+
+The stop-strip now leads to a flooded service crossing. Read the scorched
+collar at the bell and trace the live line through the pump's glass bed;
+build the sealed draw handle, recover from back pressure when necessary,
+and actually cross to prove where the tracks end. The opened route stays
+available and the report retains the finding. See [The Return Pump](RETURN_PUMP.md).

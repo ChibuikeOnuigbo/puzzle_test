@@ -12,3 +12,11 @@
   .weight-buttons { gap:.35rem; }
   .weight-buttons .weight-choice { flex:1 1 4.3rem; }
 }
+
+.pump-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; margin:.4rem 0; }
+.pump-row button { min-block-size:44px; min-inline-size:0; padding:.25em .3em; overflow-wrap:anywhere; }
+.pump-row button:only-child { grid-column: 1 / -1; justify-self:center; }
+.pump-row button[aria-pressed="true"] { background:#584734; border-color:#e2bd8e; color:#fff5e4; }
+.pump-pressure { display:flex; gap:.35rem; justify-content:center; margin:.3rem auto; }
+.pump-pressure i { inline-size:1.1rem; block-size:.2rem; background:#746453; }
+.pump-pressure i.lit { background:#ff9e7c; }
