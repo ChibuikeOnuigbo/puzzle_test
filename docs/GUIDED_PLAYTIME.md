@@ -23,6 +23,14 @@ The later [QA baseline](benchmarks/guided-b8d0faf.json) and
 338.042 and 338.709 seconds active, respectively. Both closing receipts,
 all 21 cases and no browser errors were required. The [Stone Hoist receipt](benchmarks/guided-6693bbf.json) measured 355.670 seconds active and traversed the new physical crossing. The [Breath Register](benchmarks/guided-bc1b1f9.json) and [Blind Landing](benchmarks/guided-ca904f4.json) runs measured 359.988 and 358.467 seconds active with their actual new routes. Raw differences include edition and environment variation, not human playtime.
 
+The [Collector watched-shelf receipt](benchmarks/guided-collector-watched-shelf.json)
+took **554.625 s active / 555.118 s wall** to reach public REMEMBER
+with both receipts, 21/21 cases, three closing checks, and no browser errors.
+The local run and public commit `44dc8a7` have identical tree
+`b0c2a975f8ed4fb69ac952f454ec99b2ca1cff9b`. The source checker verified 218 responses.
+A short known-route run is regression evidence only; neither the subsequent
+Rain Bench nor uncoached exploration is timed by this receipt.
+
 Use `npm run qa:playtime -- RECEIPT.json` to read the evidence. These V1
 receipts remain valid smoke tests, not qualifying reports. New runs
 include a unique run identifier and UTC start/end. Run

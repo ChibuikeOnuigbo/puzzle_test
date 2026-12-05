@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Physical CAM 03 strip](docs/benchmarks/guided-c1b8e17-physical-cam03-strip.json): 564.979 s active / 565.501 s wall, 216 checked responses. Known-answer run, not first-play duration. |
+| Exact guided main-route benchmark | [Collector watched shelf](docs/benchmarks/guided-collector-watched-shelf.json): 554.625 s active / 555.118 s wall, 218 checked responses, 21/21 cases, both receipts. Known-answer run on the tree published as `44dc8a7`, not first-play duration or the subsequent optional Rain Bench. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
