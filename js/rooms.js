@@ -2121,7 +2121,7 @@ const Rooms = (() => {
       </g>
       ${typeof Birds !== "undefined" ? Birds.part("front") : ""}
       ${returnView ? ReturnDelivery.porchArt(!!capture) : ""}
-      ${!capture ? StreetCarrier.art()+WaitingRoom.entryArt() : ""}
+      ${!capture ? StreetCarrier.art()+WaitingRoom.entryArt()+Undelivered.porchArt() : ""}
       ${reducedMotion ? "" : `
       <!-- wind: streaks so faint they are more felt than seen -->
       <g id="v_wind" pointer-events="none" opacity="0.06">
@@ -2155,7 +2155,7 @@ const Rooms = (() => {
         : hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
       ${returnView && !capture ? hs("returngate16", 157, 506, 166, 125, "Read the gate 16 survey tag", "v_returngate16") +
         hs("returngate18", 964, 506, 166, 125, "Read the gate 18 survey tag", "v_returngate18") : ""}
-      ${!capture ? StreetCarrier.hotspots(hs)+WaitingRoom.entrySpot(hs) : ""}
+      ${!capture ? StreetCarrier.hotspots(hs)+WaitingRoom.entrySpot(hs)+Undelivered.porchSpot(hs) : ""}
       ${hs("plight", 450, 244, 64, 126, "The porch light", "v_plight")}
       ${hs("plate", 606, 253, 68, 42, "The number plate", "v_numplate")}
       ${hs("win", 890, 200, 140, 168, "An upstairs window", "v_win2")}
@@ -2473,6 +2473,7 @@ const Rooms = (() => {
         <path d="M398,350 q-9,60 8,104 q12,10 20,0 q13,-48 2,-104 Z" fill="#42392c"/>
         ${DeadFeed.pending() ? '<path d="M401 404l19-2 2 12-20 3Z" fill="#7a6c51"/><path d="M400 415l23-4-2 17-17 2Z" fill="#3c3429" stroke="#30291f"/>' : ""}
       </g>
+      ${capture?"":Undelivered.hallArt()}
       <!-- rug -->
       <ellipse cx="560" cy="600" rx="240" ry="46" fill="#4a2f24" opacity="0.85"/>
       <ellipse cx="560" cy="600" rx="200" ry="36" fill="none" stroke="#5d4a35" stroke-width="3" opacity="0.7"/>
@@ -2493,7 +2494,7 @@ const Rooms = (() => {
       ${hs("leave", 0, 140, 44, 380, !capture && (ReturnDelivery.active() || !act2 && State.flag("fullSurvey") === true) ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "Hallway lamp", "v_stable")}
       ${capture ? "" : ReferenceReplay.fieldHotspot("hallway", hs)}
-      ${capture ? "" : DispatchCage.hallwayHotspot(hs)}
+      ${capture ? "" : DispatchCage.hallwayHotspot(hs)+Undelivered.hallSpots(hs)}
     </g>
     </svg>`;
   }

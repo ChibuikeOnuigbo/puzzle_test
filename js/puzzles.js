@@ -812,6 +812,7 @@ const RoomActions = {
         Dialogue.say("A square of clean tile where the survey slip was.");
       }
     },
+    "post-send"() { Undelivered.act("send"); },
     returngate16() { ReturnDelivery.inspectGate(16); },
     returngate18() { ReturnDelivery.inspectGate(18); },
     "carrier-guide"() { StreetCarrier.inspect(); },
@@ -843,6 +844,9 @@ const RoomActions = {
 
   /* ============ HALLWAY ============ */
   hallway: {
+    "post-turn"() { Undelivered.act("turn"); },
+    "post-tray"() { Undelivered.act("tray"); },
+    "post-receive"() { Undelivered.act("receive"); },
     "cage-shortcut"() { DispatchCage.enter(); },
     "intake-tag"() { ReferenceReplay.inspect("hallway"); },
     gokitchen() { Rooms.goto("kitchen", State.flag("visitedKitchen") ? null : ["The kitchen. Someone was interrupted here. Years ago, or minutes ago."]); State.setFlag("visitedKitchen"); },

@@ -343,3 +343,20 @@ campaign ending requires the new seal. The existing three original Ash
 Annex rooms, viewer, temporary deletion and foil route are unchanged.
 Shift or the touch run control gives a short burst of movement in this
 route. This is a true WebGL scene, not an estimate of uncoached playtime.
+
+### The Undelivered — a letter that reached the house
+
+After filing the extra street exposure in Full Survey, return to the porch. A
+sealed envelope rests on a fixed chute to the right of the front door. Look at
+the open brass mouth and the cut in its crest. From the hall, the mouths are
+mirrored. Choose the two straight or crossing runners, then slide the tray
+under their outlet. Both observations are drawn into the scenes without an
+Inspect prompt. The chute works even with sound muted. Someone can try the
+letter first and retrieve it unspoiled from the catch grate inside.
+
+The note gives the copy’s claim of vacancy a human consequence: a neighbour
+was still making deliveries. None of the letter, tray or runner states affect
+the key, receipt, endings or any item slot. The scene works before either
+REMEMBER dispatch; old saves can simply carry on or try the chute. Inspired
+by how [FM Studio uses evidence in one room to explain an object elsewhere](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/),
+not by a borrowed sequence, image or answer. No observed first-play length yet.

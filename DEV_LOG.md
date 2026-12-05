@@ -1767,3 +1767,19 @@ once, even if the browser retargets the click after redraw. Keyboard
 actions and separate touch taps are unchanged. The retained-angle
 assertion verifies both the saved angle and the visible angle after the
 wipe.
+
+## December 5: The Undelivered
+
+An optional Act VI scene uses both faces of the porch wall in the Second
+Delivery: a brass crest and chute on the porch, then the runners and a sliding
+tray inside the hall. The letter can be caught safely, or picked up from the
+grate to retry. Four layouts, fully reversible; no new code entry, required
+conversation, inventory slot or ordinary-door gate. The discovery persists
+in Mission Notes. Standard Visit does not show the chute.
+
+Model checks enumerate all 24 configurations and verify recovery, persistence
+normalization and wrong-room interaction. Run the separate live proof with
+`HOUSE17_QA_URL=http://127.0.0.1:3000 node scripts/qa/undelivered.js`.
+First-time duration is still unmeasured; this encounter adds no claimed human
+minutes. Next: build a larger playable late-case destination or scene, then
+rerun the preserved public and sealed delivery stories.
