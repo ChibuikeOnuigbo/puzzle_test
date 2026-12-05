@@ -67,6 +67,8 @@ async function drive(b,width,edition,mode){
     await go("pull-"+fake,"processionbrake");await hit("reset");await go("gallery","processiongallery");
     await hit("look");await hit("tension-"+good);await shot("procession-witness-line");
     if(!mobile){
+      // Screenshot startup can hide the deliberate asynchronous GPU mount.
+      await p.waitForFunction(()=>document.querySelector("#scene-holder").dataset.processionRender==="webgl");
       await p.evaluate(()=>document.querySelector("#scene-holder canvas").getContext("webgl").getExtension("WEBGL_lose_context").loseContext());
       await p.waitForFunction(()=>document.querySelector("#scene-holder").dataset.processionRender==="svg");
       a.equal(await p.locator("[data-rail-line]").count(),1);

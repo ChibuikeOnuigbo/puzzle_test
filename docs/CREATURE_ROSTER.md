@@ -47,7 +47,7 @@ from the encounter count is necessary to track porting honestly.
 | Ape | 3, 15 | Not ported. Plan one shape that climbs between two cover heights. |
 | Golem | 4, 16 | The original Stone Porter uses the architectural-blocker idea. Neither source variant is an exact art port; the porter is a mechanical obstacle, not a new autonomous searcher. |
 | Horned | 5, 17 | Not ported. Plan timed/ringing threat with predictable turns and safe side routes. |
-| Skeletal | 6, 18 | Not ported. Plan threat tracked by differences between loose and loaded joints. |
+| Skeletal | 6, 18 | The Lintel Attendant is one original hinged-skeleton interpretation and one active role. Neither supplied variation has been reproduced as a distinct playable form. |
 | Giant | 7, 19 | Not ported. Plan at-most-one large figure read across windows or openings; avoid clipping frames. |
 | Crawler | 8, 20 | Existing crawler is a related role; neither uploaded form is counted as an exact port. |
 | Centipede | 9, 21 | Multi-joint motion informed the original Sluice scorpion; source variants not ported. |

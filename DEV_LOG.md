@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **6:08.421 active** (6:08.560 wall), at [1ac7297](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/1ac729727c3700bec64b02fbcaa40a36db9873b4). Known solutions, 21/21 cases, Lintel and earlier story proofs, both closing receipts, no captured browser errors. Lintel bucket 11.159 seconds. [Raw receipt](docs/benchmarks/guided-1ac7297.json). This is not first-time length or a speedrun. |
+| Exact guided main-route benchmark | **6:41.810 active** (6:42.031 wall), at [067c815](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/067c815d4d1d6418ef88e4ce97dee9f084c2537a). Known solutions, 21/21 cases, prior route proofs, both closing receipts, no captured browser errors. Procession bucket 8.782 seconds. [Raw receipt](docs/benchmarks/guided-067c815.json). This is not first-time length or a speedrun. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -226,3 +226,12 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   Not a game-wide engine replacement or measured first-time length.
 - Next: fresh published checkout, then native browser tests for the backtrack
   and restored gallery; continue adding original routes rather than padding.
+
+## Exact release evidence and roster cleanup
+
+- [Lintel render follow-up](docs/benchmarks/guided-7e84ff7.json): 6:20.191 active / 6:20.572 wall. [Last Procession](docs/benchmarks/guided-067c815.json): 6:41.810 active / 6:42.031 wall. Different editions and machine load; do not interpret the difference as added playtime. These are unchanged receipts from the two pinned gameplay trees, not a fresh run of this documentation-only tree.
+- Release qualification stays at 0/3; no reliable first-play measurement. The Attendant is one original Skeletal-inspired searcher, not two exact forms. The roster now records that without changing the count.
+- A fresh checkout revealed a race in the reference test (not a room soft-lock):
+  it could ask the deferred GPU to lose context before the canvas existed.
+  Wait for that render mode before testing context loss, also without any
+  screenshot delay. The still-usable SVG remains visible during startup.
