@@ -26,11 +26,20 @@ async function check(b,width){
    }else await grip.press("ArrowRight");
    a.equal(await current(),(turn+1)%4);
    a.equal(await board.locator("details").evaluate(e=>e.open),true);
-   turn=await current();await use(board.locator('[data-paint-act="color-1"]'));
+   turn=await current();
+   const rail=board.locator(".puzzle-stamp-rail");
+   // Send the first pigment tap immediately after rotation, without a cooldown.
+   await use(board.locator('[data-paint-act="color-1"]'));
+   await p.waitForFunction(()=>document.querySelector(".puzzle-stamp-rail")?.getAttribute("aria-label")==="Impression: Cobalt",null,{polling:50,timeout:1500});
+   a.equal(await rail.getAttribute("aria-label"),"Impression: Cobalt");
+   a.equal(await board.locator("details").evaluate(e=>e.open),true);
+   // A second successive real tap adds exactly one stroke, not two.
+   await use(board.locator('[data-paint-act="color-3"]'));
+   a.equal(await rail.getAttribute("aria-label"),"Impression: Cobalt, Ochre");
    await p.reload();await use(p.locator("#btn-continue"));
    await p.waitForFunction(()=>State.get().room==="frontbedroom"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"));
    await open();a.equal(await current(),turn);
-   a.match(await board.locator(".puzzle-stamp-rail").getAttribute("aria-label"),/Cobalt/);
+   a.equal(await rail.getAttribute("aria-label"),"Impression: Cobalt, Ochre");
    await use(board.locator('[data-paint-act="erase"]'));
    a.equal(await board.locator(".puzzle-stamp-rail").getAttribute("aria-label"),"Impression: empty");
    a.equal(await board.evaluate(e=>e.scrollWidth<=e.clientWidth),true);
@@ -38,4 +47,4 @@ async function check(b,width){
    console.log("PASS Painted Witness cube",width,"single turn, accessible readout, draft continues after reload");
  }finally{await c.close();}
 }
-(async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});try{await check(b,1280);await check(b,360);await check(b,320);}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});try{await check(b,1280);for(let i=0;i<(process.env.HOUSE17_CUBE_STRESS==="1"?5:1);i++){await check(b,360);await check(b,320);}}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

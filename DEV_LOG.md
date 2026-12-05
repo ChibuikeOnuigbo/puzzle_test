@@ -760,3 +760,13 @@ still no uncoached first-time receipts.
   and 500 dropped-original reloads.
 - The Python runner still marks total campaign coverage incomplete.
   These are rule replays, not 1,000 full game clears or human playtests.
+
+## Post-PR touch vet: first pigment after a cube swipe
+
+- A detached-checkout test reproduced a lost first tap at 360px. The
+  browser emitted the pigment's touch release but sometimes no click.
+  The impression was already empty before reload; the save was not lost.
+- Keep the cube grip mounted through the gesture, update only its faces,
+  and commit a short physical touch release over a pigment exactly once.
+  Mouse and keyboard still use click, and the tracing stays open while
+  entering a draft. The regression uses two immediate taps and Continue.

@@ -49,6 +49,7 @@ const PaintedWitness = (() => {
   function gallery(rake, canLift = false, surface = "inspect") {
     return PaintedWitnessArt.gallery({rake,canLift,erased:read("erased") === true,forged:fake(),titles,surface});
   }
+  const faceDescription = turn => Object.entries(facets(turn)).map(([position,id])=>`${position}: ${pigments[id].label} / ${pigments[id].pattern}`).join(". ") + ".";
   function stencil() {
     return PaintedWitnessArt.stencil(requestedOrder()[0] === "Right",chipSide() === "Left" ? 54 : 186,chipFace(),glyph);
   }
@@ -74,7 +75,7 @@ const PaintedWitness = (() => {
     const hasDraft=snapshot?.edition===version()&&Number.isInteger(snapshot.turn)&&snapshot.turn>=0&&snapshot.turn<4;
     let rake=false,turn=hasDraft?snapshot.turn:(turnGoal()+2)%4;
     let choices=hasDraft&&Array.isArray(snapshot.choices)?snapshot.choices.filter(v=>Number.isInteger(v)&&v>=0&&v<pigments.length).slice(0,3):[];
-    let drag=null;
+    let drag=null,tap=null,handledTouch=null;
     const saveDraft=()=>save("cube-draft",{edition:version(),turn,choices:choices.slice()});
     const button = (id,text) => `<button type="button" class="btn small" data-paint-act="${id}">${text}</button>`;
     const title = "THE PAINTED WITNESS";
@@ -90,11 +91,11 @@ const PaintedWitness = (() => {
           <div class="paint-controls">${button("light",rake?"Return lamp":"Rake light across the paint")}
           ${!read("tool") ? button("fit","Fit pad to grip") : rake ? titles.map((title,i)=>button("lift-"+i,"Lift "+title)).join("") : ""}</div>`;
       } else {
-        const names = facets(turn);
+        const tracingOpen = view.querySelector("[data-paint-tracing]")?.closest("details")?.open;
         view.innerHTML = `<div class="paint-display">${stencil()}<button type="button" class="paint-cube-grip" data-paint-cube-grip aria-label="Turn cube with the left and right arrow keys">${cube(turn)}</button></div>
-          <details class="recorder-transcript"><summary>Read the tracing</summary>
+          <details class="recorder-transcript" ${tracingOpen ? "open" : ""}><summary>Read the tracing</summary>
           <p data-paint-tracing>Put the ${pigments[chipFace()].pattern.toLowerCase()} mark to the ${chipSide().toLowerCase()}. The groove runs ${requestedOrder().join(" → ")}.</p>
-          <p data-paint-facets>${Object.entries(names).map(([position,id])=>`${position}: ${pigments[id].label} / ${pigments[id].pattern}`).join(". ")}.</p></details>
+          <p data-paint-facets>${faceDescription(turn)}</p></details>
           <div class="paint-controls">${button("ccw","Turn left")}${button("cw","Turn right")}</div>
           <div class="paint-controls paint-colors" aria-label="Pigment buttons">${pigments.map((p,i)=>`<button class="btn small puzzle-glyph-control" type="button" aria-label="${p.label}" title="${p.label}" data-paint-act="color-${i}">
             <svg aria-hidden="true" viewBox="0 0 28 28"><rect width="28" height="28" fill="${p.color}"/>${glyph(i,14,14)}</svg></button>`).join("")}</div>
@@ -107,8 +108,7 @@ const PaintedWitness = (() => {
       save("strikes",spent()+1); AudioM.error();
       status.textContent = spent()===3 ? "Lamp clouded. Wipe the lens." : message + ` (${spent()} of 3 cloud marks.)`;
     }
-    panel.addEventListener("click",evt=>{
-      const id=evt.target.closest("[data-paint-act]")?.dataset.paintAct;
+    function activate(id){
       if (!id || !pending() || !inFront()) return;
       let focus=id;
       if (spent()===3) {
@@ -148,20 +148,39 @@ const PaintedWitness = (() => {
       if(spent()===3) focus="rinse";
       if(read("erased"))saveDraft();
       draw(); view.querySelector(`[data-paint-act="${focus}"]`)?.focus({preventScroll:true});
+    }
+    panel.addEventListener("click",evt=>{
+      const id=evt.target.closest("[data-paint-act]")?.dataset.paintAct;
+      if(id && handledTouch?.button===id && evt.detail>0 &&
+          (evt.pointerType==="touch" || evt.sourceCapabilities?.firesTouchEvents) &&
+          performance.now()-handledTouch.at<500)return;
+      activate(id);
     });
     function nudge(step){
       if(!read("erased")||spent()===3||!pending()||!inFront())return;
-      const details=view.querySelector("details")?.open;
-      turn=(turn+step+4)%4;AudioM.woodCatch();saveDraft();draw();
-      if(details)view.querySelector("details").open=true;
-      view.querySelector("[data-paint-cube-grip]")?.focus({preventScroll:true});
+      const grip=view.querySelector("[data-paint-cube-grip]");
+      if(!grip)return;
+      turn=(turn+step+4)%4;AudioM.woodCatch();saveDraft();
+      // Keep the button receiving pointer capture mounted until native touchend.
+      // Replacing the entire board on pointerup can suppress the next tap's click.
+      grip.innerHTML=cube(turn);
+      view.querySelector("[data-paint-facets]").textContent=faceDescription(turn);
+      grip.focus({preventScroll:true});
     }
     panel.addEventListener("pointerdown",event=>{
+      if(!event.isPrimary||event.button!==0)return;
+      const action=event.target.closest("[data-paint-act]");
+      if(event.pointerType==="touch"&&action){
+        tap={id:event.pointerId,action,x:event.clientX,y:event.clientY};
+        return;
+      }
       const grip=event.target.closest("[data-paint-cube-grip]");
-      if(!grip||!event.isPrimary||event.button!==0)return;
+      if(!grip)return;
       drag={grip,id:event.pointerId,x:event.clientX,y:event.clientY,armed:false};
     });
+    const distance=(event,from)=>Math.hypot(event.clientX-from.x,event.clientY-from.y);
     panel.addEventListener("pointermove",event=>{
+      if(tap?.id===event.pointerId&&distance(event,tap)>12)tap=null;
       if(!drag||event.pointerId!==drag.id)return;
       const x=event.clientX-drag.x,y=event.clientY-drag.y;
       if(!drag.armed&&Math.abs(y)>Math.abs(x)+10){drag=null;return;}
@@ -174,9 +193,27 @@ const PaintedWitness = (() => {
     const cancelDrag=()=>{
       if(drag)drag.grip.style.removeProperty("--paint-turn");drag=null;
     };
-    panel.addEventListener("pointercancel",cancelDrag);
-    panel.addEventListener("lostpointercapture",cancelDrag);
+    panel.addEventListener("pointercancel",event=>{
+      if(tap?.id===event.pointerId)tap=null;
+      if(drag?.id===event.pointerId)cancelDrag();
+    });
+    panel.addEventListener("lostpointercapture",event=>{
+      if(tap?.id===event.pointerId)tap=null;
+      if(drag?.id===event.pointerId)cancelDrag();
+    });
     panel.addEventListener("pointerup",event=>{
+      if(tap?.id===event.pointerId){
+        const current=tap;tap=null;
+        // A real thumb tap can finish without a compatibility click immediately
+        // after the browser interprets the preceding horizontal swipe.
+        const target=document.elementFromPoint(event.clientX,event.clientY);
+        if(distance(event,current)<=12&&target?.closest("[data-paint-act]")===current.action){
+          const button=current.action.dataset.paintAct;
+          handledTouch={button,at:performance.now()};
+          activate(button);
+        }
+        return;
+      }
       if(!drag||event.pointerId!==drag.id)return;
       const current=drag;cancelDrag();
       const dx=event.clientX-current.x,dy=event.clientY-current.y;
