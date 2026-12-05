@@ -35,6 +35,9 @@ const capture=process.env.HOUSE17_COPY_CAPTURE;
    await page.screenshot({path:capture+"/copy-"+q+".png",animations:"disabled"});
   }
  }
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.evaluate(()=>{Settings.set("quality","high");Settings.set("reducedMotion",false);Rooms.render();});
+ assert.equal(await scene.locator("path[fill='url(#pressure-practical)'] animate").count(),0,"OS reduced motion also keeps the high-tier lamp steady");
  assert.deepEqual(faults,[]);console.log("PASS texture fetched, high/medium visuals, low raster-free, reduced-light motion and same accessible route");
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

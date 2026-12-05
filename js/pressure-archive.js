@@ -95,6 +95,7 @@ const PressureArchive=(()=>{
  }
  function scene(hs){
   const s=save(),quality=Settings.get("quality");
+  const steady=Settings.get("reducedMotion")||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-pressure-room="">
     <defs>
       <linearGradient id="pressure-room-wall" x2="11%" y2="100%"><stop stop-color="#211d24"/><stop offset=".62" stop-color="#3b322e"/><stop offset="1" stop-color="#2a2327"/></linearGradient>
@@ -125,7 +126,7 @@ const PressureArchive=(()=>{
        ${quality==="high"?'<path d="M434 646l27-3-8 7-15 1ZM523 641l18-5-2 9-12 1Zm-39 11 7-1 4 1-11 3Z" fill="#877155" opacity=".42"/><path d="M448 623q15-7 38-6m12-5 17 3m-51 20 5-1m50-3 19-3" fill="none" stroke="#98706b" stroke-width="1" opacity=".46"/>':""}
       </g>
       <ellipse cx="619" cy="394" rx="410" ry="263" fill="url(#pressure-room-warm)"/>
-      <path d="M592 207h52l177 351H428Z" fill="url(#pressure-practical)" ${quality==="low"?'opacity=".38"':'filter="url(#pressure-practical-soft)"'} pointer-events="none">${quality==="high"&&!Settings.get("reducedMotion")?'<animate attributeName="opacity" dur="6.4s" values="1;.92;.96;.89;1" keyTimes="0;.24;.37;.65;1" repeatCount="indefinite"/>':""}</path>
+      <path d="M592 207h52l177 351H428Z" fill="url(#pressure-practical)" ${quality==="low"?'opacity=".38"':'filter="url(#pressure-practical-soft)"'} pointer-events="none">${quality==="high"&&!steady?'<animate attributeName="opacity" dur="6.4s" values="1;.92;.96;.89;1" keyTimes="0;.24;.37;.65;1" repeatCount="indefinite"/>':""}</path>
       <g data-pressure-practical="">
        <path d="M623 95q-4 35-3 82" fill="none" stroke="#17151a" stroke-width="4.4"/><path d="M624 101q-2 44-2 65" fill="none" stroke="#967c64" stroke-width="1" opacity=".48"/>
        <ellipse cx="621" cy="99" rx="11" ry="3" fill="#2e2526" stroke="#211a21"/>
