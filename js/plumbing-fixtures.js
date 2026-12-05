@@ -3,7 +3,7 @@
 const PlumbingFixtures = (() => {
   const detail = () => Settings.get("quality") || "high";
   const animate = () => !Settings.get("reducedMotion");
-  const tapMotion = { opener: 0, flushUntil: 0, timer: null, owner: null };
+  const tapMotion = { opener: 0, pitchFrom:0, pitchTo:0, flushUntil: 0, timer: null, owner: null };
   const clock = () => performance.now();
   const seatOpen = () => !!State.flag("bathToiletOpen");
   const flushingNow = () => tapMotion.owner === State.get() && clock() < tapMotion.flushUntil;
@@ -60,10 +60,11 @@ const PlumbingFixtures = (() => {
     const spot=(id,x,y,w,h,label)=>hs(id,
       Math.round(toiletPose.x+x*toiletPose.width), Math.round(toiletY+y*toiletPose.height),
       Math.round(w*toiletPose.width),Math.round(h*toiletPose.height),label,"v_"+id);
-    return spot("bflush",44,16,26,25,"Flush the toilet")+
+    return spot("bflush",tankLever.x-11,tankLever.y-12,27,25,"Flush the toilet")+
       spot("btoilet",23,53,97,56,seatOpen()?"Close the toilet lid":"Lift the toilet lid");
   }
 
+  const tankLever={x:22,y:28};
   const FLUSH_MS = 1930;
   const LEVER_MS = 265;
   const systemReducesMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -126,14 +127,14 @@ const PlumbingFixtures = (() => {
     const elapsed=flushing ? FLUSH_MS-(tapMotion.flushUntil-clock()) : 0;
     const progress=Math.min(1,Math.max(0,elapsed/FLUSH_MS));
     const down=flushing&&elapsed<LEVER_MS;
-    const lidElapsed=tapMotion.seatOwner===State.get() ? clock()-tapMotion.opener : 250;
-    const lidTo=open?-2.15:1;
-    const lidFrom=open?1:-2.15;
-    const lidTilt=open?-44:0, tiltFrom=open?0:-44;
-    const lidAnim=moving&&lidElapsed<240 ? `<animateTransform attributeName="transform" type="scale" from="1 ${lidFrom+(lidTo-lidFrom)*lidElapsed/240}" to="1 ${lidTo}" dur="${240-lidElapsed}ms" fill="freeze"/>` : "";
-    const tiltAnim=moving&&lidElapsed<240 ? `<animateTransform attributeName="transform" type="skewX" from="${tiltFrom+(lidTilt-tiltFrom)*lidElapsed/240}" to="${lidTilt}" dur="${240-lidElapsed}ms" fill="freeze"/>` : "";
+    const hinge=ToiletHinge;
+    const lidElapsed=tapMotion.seatOwner===State.get()?clock()-tapMotion.opener:hinge.MS;
+    const lidTo=open?hinge.OPEN:0;
+    const track=moving?hinge.track(tapMotion.pitchFrom,lidTo,lidElapsed):null;
+    const lidScale=track?.initial??hinge.vertical(lidTo);
+    const lidAnim=track?.remaining?`<animateTransform attributeName="transform" type="scale" values="${track.values.map(v=>"1 "+v).join(";")}" keyTimes="${track.keys.join(";")}" dur="${track.remaining}ms" fill="freeze"/>`:"";
     const handleAngle=down ? (moving ? -24*(1-elapsed/LEVER_MS) : -24) : 0;
-    const handleReturn=down&&moving ? `<animateTransform attributeName="transform" type="rotate" from="${handleAngle} 56 28" to="0 56 28" dur="${LEVER_MS-elapsed}ms" fill="freeze"/>` : "";
+    const handleReturn=down&&moving ? `<animateTransform attributeName="transform" type="rotate" from="${handleAngle} ${tankLever.x} ${tankLever.y}" to="0 ${tankLever.x} ${tankLever.y}" dur="${LEVER_MS-elapsed}ms" fill="freeze"/>` : "";
     return `<g id="v_btoilet" transform="translate(${toiletPose.x} ${toiletY}) scale(${toiletPose.width} ${toiletPose.height})" data-quality="${quality}" data-prop-state="${open?"open":"closed"}" data-flush-state="${flushing?"flushing":"idle"}">
       <defs>
         <clipPath id="bfixture-water-clip"><ellipse cx="72" cy="72.5" rx="36.4" ry="11.6"/></clipPath>
@@ -162,10 +163,12 @@ const PlumbingFixtures = (() => {
       </g>`:""}
       <path d="M6 10l8-6 50-1 11 5 2 6-6 4H8l-3-6Z" fill="${ceramic(depth,"lip","#a2aa98")}" stroke="#59685c" stroke-width="1.1"/>
       <path d="M8 14q34 2 66-1m-62-3 47-1" fill="none" stroke="#d1cbb4" stroke-width=".95" opacity=".52"/>
-      <circle data-flush-mount cx="56" cy="28" r="5.2" fill="#535244" stroke="#a09570" stroke-width="1.1"/>
-      <g id="v_bflush" data-lever="${down?"down":"up"}" transform="rotate(${handleAngle} 56 28)">${handleReturn}
-        <path d="M58 26 53 25q-2.4 0-2.4 2.5T53 30h5q1.6-.2 1.6-2Z" fill="#a4976d" stroke="#4b4736" stroke-width=".8"/>
-        ${depth?'<path d="M53 26.2l4 .45" stroke="#e4cf91" stroke-width=".7" stroke-linecap="round"/>':""}
+      <circle data-flush-mount cx="${tankLever.x}" cy="${tankLever.y}" r="5.2" fill="#535244" stroke="#a09570" stroke-width="1.1"/>
+      <g id="v_bflush" data-lever="${down?"down":"up"}" transform="rotate(${handleAngle} ${tankLever.x} ${tankLever.y})">${handleReturn}
+        <g transform="translate(${tankLever.x} ${tankLever.y})">
+          <path d="M2-2-4-3q-3-.2-3 2.5T-4 2h6q1.6-.2 1.6-2Z" fill="#a4976d" stroke="#4b4736" stroke-width=".8"/>
+          ${depth?'<path d="M-5-1.9-.5-1.4" stroke="#e4cf91" stroke-width=".7" stroke-linecap="round"/>':""}
+        </g>
       </g>
       <path data-toilet-plinth="" d="M47 83h49l-5 23q-2 6 3 12l10 8q3 4-2 5H43q-6-1-4-5l11-8q5-6 4-12Z" fill="${ceramic(depth,"porcelain","#788477")}" stroke="#394741" stroke-width="1.5"/>
       <path data-toilet-base="" d="M40 125q16 4 32 4 15 0 31-4l1 2q1 3-3 4H43q-5-1-4-4Z" fill="#566259" stroke="#354039" stroke-width="1"/>
@@ -177,18 +180,16 @@ const PlumbingFixtures = (() => {
       <ellipse cx="72" cy="72.5" rx="36.7" ry="11.7" fill="${ceramic(depth,"inner","#4d625b")}"/>
       ${open?toiletWater({moving,flushing,depth,high,progress}):""}
       <path d="M37 78q16 8 35 8 22 0 37-10" fill="none" stroke="#a0a88f" stroke-width=".95" opacity=".58"/>
-      <path d="M49 61h9v6h-9zm24-1h9v6h-9z" fill="#606a5f" stroke="#435146" stroke-width=".85"/>
-      <g transform="translate(29 58)">
-       <g transform="skewX(${lidTilt})">${tiltAnim}
-        <g transform="scale(1 ${lidTo})" data-toilet-lid>${lidAnim}
+      <path d="M48 56h9v8h-9zm25 0h9v8h-9z" fill="#606a5f" stroke="#435146" stroke-width=".85"/>
+      <g transform="translate(29 58)" data-lid-hinge="">
+        <g transform="scale(1 ${lidScale})" data-toilet-lid>${lidAnim}
           <path data-seat-slab="" d="M9 6q12-6 26-6h12q19-1 34 7 11 5 7 12-6 11-42 12-36 0-44-12-4-7 7-13Z" fill="${ceramic(depth,"porcelain","#778576")}" stroke="#46594e" stroke-width="1.15"/>
           <path d="M9 5q12-5 26-5h12q19-1 34 6 10 5 6 11-6 10-41 11-34 0-42-11Q0 11 9 5Z" fill="${ceramic(depth,"lip","#a1aa97")}" stroke="#687969" stroke-width="1.12"/>
           ${depth?'<path d="M13 8q21-7 47-3m-36 16q17 3 34 1m13-1 9-4" fill="none" stroke="#d6d1b6" stroke-width=".85" opacity=".63"/>':""}
           ${high?'<path data-porcelain-crazing d="m19 11 3 1.5-1.5 2.6 4 .4m46-4 3 2-.6 1.6 3 .9m-27 5 5-.7" fill="none" stroke="#777b64" stroke-width=".7" opacity=".51"/>':""}
         </g>
-       </g>
       </g>
-      <path d="M49 60h8v3.5h-8zm24-1h9v3.5h-9z" fill="#78796a" stroke="#4c5245" stroke-width=".7"/>
+      <path data-lid-hinge-pins="" d="M48 56.5h9v3h-9zm25 0h9v3h-9z" fill="#8a8b7a" stroke="#4c5245" stroke-width=".7"/>
       ${high?`<g data-toilet-weathering fill="none" stroke-linecap="round">
         <path d="M37 82q12 8 32 10m23-2 11-5m-52 40 14 1" stroke="#ddd2b5" stroke-width=".75" opacity=".62"/>
         <path d="M45 90q6 4 18 6m-24-7 3 3m44 30 5 1m13-43 3-1.1" stroke="#887451" stroke-width="1.15" opacity=".65"/>
@@ -199,10 +200,13 @@ const PlumbingFixtures = (() => {
   }
 
   function toggleSeat() {
-    const open=!seatOpen();
-    State.setFlag("bathToiletOpen",open);
-    tapMotion.opener=clock();
+    const before=seatOpen(),open=!before,now=clock(),hinge=ToiletHinge;
+    const active=tapMotion.seatOwner===State.get()&&animate()&&!systemReducesMotion();
+    tapMotion.pitchFrom=active?hinge.pitch(tapMotion.pitchFrom,tapMotion.pitchTo,(now-tapMotion.opener)/hinge.MS):before?hinge.OPEN:0;
+    tapMotion.pitchTo=open?hinge.OPEN:0;
+    tapMotion.opener=now;
     tapMotion.seatOwner=State.get();
+    State.setFlag("bathToiletOpen",open);
     AudioM.woodCatch();
     Rooms.render();
   }

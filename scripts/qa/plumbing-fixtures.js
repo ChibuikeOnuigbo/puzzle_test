@@ -61,8 +61,44 @@ async function capture(browser,mobile) {
       await page.mouse.move(1200,735);
       await page.screenshot({path:`${output}/bathroom-high-lid-closed.png`});
     }
+    // Observe the real SVG from the front before it can settle. Replaying its
+    // own compositor time samples both ends of the same horizontal hinge.
+    await page.evaluate(()=>{
+      window.hingeTrace=new Promise(resolve=>{
+        document.querySelector('[data-hs="btoilet"]').addEventListener("click",()=>queueMicrotask(()=>{
+          const plate=document.querySelector("[data-toilet-lid]");
+          const hinge=document.querySelector("[data-lid-hinge]");
+          const mounting=document.querySelector("[data-flush-mount]");
+          const slab=document.querySelector("[data-seat-slab]");
+          const svg=plate.ownerSVGElement, previouslyPaused=svg.animationsPaused();
+          const time=svg.getCurrentTime();
+          const at=(x,y)=>Object.assign(svg.createSVGPoint(),{x,y});
+          const duration=plate.querySelector("animateTransform")?.getSimpleDuration()||.28;
+          const phases=[0,.16,.28,.42,.58,.75,.91,1];
+          try {
+            svg.pauseAnimations();
+            const values=phases.map(f=>{
+              svg.setCurrentTime(duration*f);
+              const m=hinge.getScreenCTM().inverse().multiply(plate.getScreenCTM());
+              const ring=at(mounting.cx.baseVal.value,mounting.cy.baseVal.value);
+              const inLid=ring.matrixTransform(mounting.getScreenCTM()).matrixTransform(slab.getScreenCTM().inverse());
+              return [m.a,m.b,m.c,m.d,m.e,m.f,slab.isPointInFill(inLid)];
+            });
+            resolve({values,zoom:svg.getScreenCTM().a});
+          } finally {
+            svg.setCurrentTime(time);
+            if(!previouslyPaused)svg.unpauseAnimations();
+          }
+        }),{once:true});
+      });
+    });
     if(mobile) await hit("btoilet");
     else await spot("btoilet").press("Enter");
+    const {values,zoom}=await page.evaluate(()=>window.hingeTrace);
+    assert.ok(zoom>0);
+    assert.ok(values[0][3]>.87&&values.at(-1)[3]<-2,"the lid lifts from above the bowl to above both hinge pins");
+    assert.ok(values.every(([a,b,c,d,e,f,blocked],i)=>Math.abs(a-1)<.001&&Math.abs(b)+Math.abs(c)+Math.abs(e)+Math.abs(f)<.003&&
+      !blocked&&(!i||d<=values[i-1][3]+.001)), "only Y changes; no shear, drift, pivot shift or lever overlap");
     assert.equal(await attribute(bowl,"data-prop-state"),"open");
     assert.equal(await attribute(spot("btoilet"),"aria-label"),"Close the toilet lid");
     // A raised lid must not paint over the mounting point of the live lever.
