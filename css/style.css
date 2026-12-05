@@ -1298,3 +1298,21 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .recorder-viewer [data-recorder-flip] { grid-column:1 / -1; }
 .recorder-viewer:has([data-recorder-flip]:not([hidden])) [data-full-room] { grid-area:auto; grid-column:2; grid-row:4; }
 .recorder-viewer:has([data-recorder-flip]:not([hidden])) #recorder-zoom-instructions { grid-row:4; }
+
+.aperture-evidence {text-align:center}
+.aperture-evidence svg {display:block;width:min(100%,245px);height:auto;margin:0 auto .6rem}
+.aperture-bench {display:grid;gap:.6rem;justify-items:center}
+.aperture-bench .aperture-tools {display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
+.aperture-bench .aperture-tools .btn {min-height:44px;padding-inline:.64rem}
+.aperture-bench [aria-pressed="true"] {background:#65503a;color:#f9dfab}
+.aperture-bench [data-ap-grid] {width:min(100%,268px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:2px solid #8a725a;background:#261e1d}
+.aperture-bench [data-ap-cell] {aspect-ratio:1;min-width:0;display:grid;place-items:center;border:1px solid #574938;background:#332724;color:#bba287;cursor:pointer}
+.aperture-bench [data-ap-cell] svg {width:76%;height:76%;pointer-events:none}
+.aperture-bench [data-ap-cell]:focus-visible {position:relative;z-index:1;outline:2px solid #ffdbac}
+.aperture-bench [data-ap-show] {min-height:44px}
+.aperture-bench [role="status"]:empty {display:none}
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-ap-moving-panel="opening"] {animation:ap-reveal .28s ease-in-out both;transform-box:fill-box}
+}
+@keyframes ap-reveal {to {transform:translateY(-105%)}}

@@ -580,3 +580,17 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   both recenter and drag. Page scroll is unchanged outside a zoomed image.
 - Next: confirm all recorder reports at desktop and portrait sizes and
   validate the guided route; then return to a distinct live investigation.
+
+## The Aperture Ward
+
+- Seven rooms beyond the Echo Joint. Recover two pieces and two separate
+  picture clues, work backward through a reflection and a turn, set three
+  shaped pins in the real grille, then file the exposed shutter record.
+- Focused rules exercised 1,000 editions. Incorrect placements and three
+  strikes do not consume unique parts; the cold well remains reachable.
+  Native phone-sized browser tests also cover saving hot, cooling and
+  completing. Room illustration uses original textured surfaces and
+  geometry rather than footage or copied puzzle imagery.
+- [Mechanism and boundaries](docs/APERTURE_WARD.md). Next: independently
+  reverify the narrower input and integrate the exact guided time before
+  publication. No first-play duration estimate from its authored steps.

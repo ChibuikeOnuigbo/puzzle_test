@@ -67,7 +67,8 @@ const EchoJointRoom=(()=>{
    else if(feedback[out])RoomFeedback.show(feedback[out]);
  }
  function scene(hs){
-   return EchoJointArt.scene(here(),data(),M.plate(seed()),M,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   const raw=EchoJointArt.scene(here(),data(),M.plate(seed()),M,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   return here()==="archive"&&ApertureRoom.enabled()?raw.replace('<g id="hotspots">',ApertureRoom.homeArt()+'<g id="hotspots">'+ApertureRoom.homeSpot(hs)):raw;
  }
  function walk(){
    if(!enabled()||here()!=="adjuster"||Popups.count()||Rooms.transitioning())return;
