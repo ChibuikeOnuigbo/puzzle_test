@@ -49,3 +49,15 @@ test("archived streaks cannot qualify a different checkout",()=>{
   const r=summarize(xs,"d".repeat(40));assert.equal(r.consecutiveDurationPassesOnLatestTree,3);
   assert.equal(r.meetsExpectedTree,false);assert.equal(r.threeGuidedPasses,false);
 });
+
+test("sealed custody is independent smoke evidence, never a public duration pass",()=>{
+  const alternate={routeVariant:"sealed-custody",
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:5,browserErrors:[]},
+    dispatchReceipt:"The address held for review.",returnReceipt:"Received at the window archive."};
+  const r=summarize([sample("a"),sample("b"),sample("c",alternate)]);
+  assert.equal(r.runs[2].guidedPass,true);
+  assert.equal(r.runs[2].durationPass,false);
+  assert.equal(r.threeGuidedPasses,false);
+  assert.equal(summarize([sample("x",{...alternate,returnReceipt:"Mara Hale’s signature"})]).runs[0].guidedPass,false);
+  assert.equal(summarize([sample("x",{routeVariant:"unexpected"})]).runs[0].guidedPass,false);
+});

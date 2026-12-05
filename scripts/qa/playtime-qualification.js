@@ -14,13 +14,18 @@ function summarize(receipts,expectedTree=null){
   const seen=new Set(),ids=new Set();
   const runs=receipts.map(({file,data})=>{
     const d=data||{},active=d.activeMs,elapsed=d.elapsedMs;
+    const route=d.routeVariant===undefined?"public-register":d.routeVariant;
+    const isPublic=route==="public-register";
+    const routeProof=(d.routeVariant===undefined)||
+      (isPublic&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
+      (route==="sealed-custody"&&d.checks?.closingChecks===5&&typeof d.dispatchReceipt==="string"&&/address held for review/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/window archive/.test(d.returnReceipt));
     const payload=identity(d), duplicate=seen.has(payload)||(validId(d.runId)&&ids.has(d.runId));
     seen.add(payload);
     if(validId(d.runId))ids.add(d.runId);
     const structurallyValid=d.mode===guidedMode&&/^[a-f0-9]{40}$/.test(d.tree||"")&&
       Number.isSafeInteger(active)&&active>0&&Number.isSafeInteger(elapsed)&&elapsed>=active&&
       Array.isArray(d.excluded)&&d.ending==="remember"&&Number.isSafeInteger(d.checks?.surveyCasesTotal);
-    const allChecks=structurallyValid&&d.checks.surveyCasesTotal>0&&d.checks.surveyCasesFiled===d.checks.surveyCasesTotal&&
+    const allChecks=structurallyValid&&routeProof&&d.checks.surveyCasesTotal>0&&d.checks.surveyCasesFiled===d.checks.surveyCasesTotal&&
       Array.isArray(d.checks.browserErrors)&&!d.checks.browserErrors.length&&
       typeof d.dispatchReceipt==="string"&&d.dispatchReceipt.trim().length>0&&typeof d.returnReceipt==="string"&&d.returnReceipt.trim().length>0;
     const start=parseTime(d.startedAt),end=parseTime(d.completedAt);
@@ -29,10 +34,10 @@ function summarize(receipts,expectedTree=null){
     const guidedPass=allChecks&&!duplicate;
     if(d.tree!==tree){tree=d.tree;consecutive=0;lastEnd=-Infinity;}
     const followsLastRun=hasProvenance&&start>=lastEnd;
-    const durationPass=guidedPass&&hasProvenance&&followsLastRun&&active>=gateMs;
+    const durationPass=isPublic&&guidedPass&&hasProvenance&&followsLastRun&&active>=gateMs;
     if(guidedPass&&hasProvenance)lastEnd=Math.max(lastEnd,end);
     consecutive=durationPass?consecutive+1:0;
-    return {file,tree:d.tree,activeMinutes:structurallyValid?Number((active/60000).toFixed(3)):null,
+    return {file,tree:d.tree,route,activeMinutes:structurallyValid?Number((active/60000).toFixed(3)):null,
       mode:d.mode,excluded:d.excluded,guidedPass,durationPass,duplicate,hasProvenance,followsLastRun};
   });
   const meetsExpectedTree=expectedTree===null||tree===expectedTree;

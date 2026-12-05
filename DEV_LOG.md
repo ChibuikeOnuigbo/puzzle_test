@@ -741,3 +741,12 @@ still no uncoached first-time receipts.
   out of per-chapter estimates. Each cohort still uses one fingerprint.
 - Synthetic receipt fixtures check mixed builds and duplicate IDs
   without adding any actual playtime evidence. No human duration estimate.
+
+## Route coverage: sealed custody
+
+- Added a separate fresh-start known-answer browser route for the sealed
+  custody ending. It does not seed a late save or count against the
+  public-route duration streak. The receipt requires the reflected
+  carrier's five checks, both matching receipts and a withheld address.
+- The four excluded optional/ending paths are distinct from puzzle
+  blueprint schema checks. First-play duration remains unknown.

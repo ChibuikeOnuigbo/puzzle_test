@@ -37,3 +37,13 @@ records, not cryptographic attestation. Current audit status belongs
 in [DEV_LOG](../DEV_LOG.md).
 
 Do not use the difference between the two QA runs to infer extra human playtime. The next duration work is more playable exploration and an uncoached timing sample, not lengthening scripted waits.
+
+### Sealed custody route
+
+Run `npm run benchmark:guided -- --sealed` to start a separate fresh
+Full Survey, seal the original for custody rather than file it publicly,
+and complete the reflected carrier at the window archive. It writes its
+own receipt only after the real ending, all 21 survey cases, all five
+closing checks, both custody receipts, a withheld street address and a
+clean browser error scan. This is a known-answer alternate, not
+first-play evidence and not part of the three-pass public duration gate.

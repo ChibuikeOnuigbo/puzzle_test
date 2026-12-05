@@ -919,7 +919,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   return { across, down, reel: matches[0], beats };
 }
 
-async function splicer(page, hit, shot, beforeDispatch) {
+async function splicer(page, hit, shot, beforeDispatch, destination = "register") {
   await page.locator('[data-survey-file="splice"]').waitFor();
   await close(page);
   const rig = page.locator("#v_splice-rig");
@@ -940,7 +940,7 @@ async function splicer(page, hit, shot, beforeDispatch) {
   assert.equal(await rig.getAttribute("data-splice-phase"), "filed");
   await beforeDispatch?.();
   await hit(page, "bed");
-  await sealDispatch(page, shot, "register");
+  await sealDispatch(page, shot, destination);
 }
 
 async function sealDispatch(page, shot, destination) {

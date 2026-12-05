@@ -9,6 +9,8 @@ const { randomUUID } = require("node:crypto");
 const { recorderFlow, runReel } = require("./recorder-flow");
 const path = require("path");
 const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BENCHMARK === "1";
+const sealed = benchmark && process.argv.includes("--sealed");
+const destination = sealed ? "sleeve" : "register";
 const recording = benchmark || process.env.HOUSE17_WALKTHROUGH === "1";
 const routes = recording ? require("../walk/routes") : null;
 const { proveCounterfoil } = require("../walk/counterfoil");
@@ -403,15 +405,16 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await runReel(page, shot);
   let dispatchSave;
   if (recording) {
-    await routes.splicer(page, clickHotspot, shot, async () => { dispatchSave = await ctx.storageState(); });
+    await routes.splicer(page, clickHotspot, shot, benchmark ? undefined : async () => { dispatchSave = await ctx.storageState(); }, destination);
     await clickHotspot(page, "machine");
   }
   await shot(page, "24-choice");
   await page.click(".popup-foot .btn.primary"); // remember
   if (recording) {
     capture.mark(9);
-    const receipt = await routes.secondDelivery(page, clickHotspot, shot);
-    await receipt.click();
+    const receipt = await routes.secondDelivery(page, clickHotspot, shot, destination);
+    if (sealed) await routes.finishCustody(page, clickHotspot, shot, receipt);
+    else await receipt.click();
   }
   if (benchmark) await page.locator('#ending[data-ending="remember"]').waitFor({ state: "visible" });
   else await page.waitForTimeout(900);
@@ -425,10 +428,11 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     assert.match(await page.locator("#ending").innerText(), /Second-pass checks filed · 4 of 4/);
     assert.match(await page.locator("#ending").innerText(), /Transfer checks filed · 5 of 5/);
     assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
-    assert.match(await page.locator("#ending").innerText(), /Closing checks filed · 3 of 3/);
-    assert.match(await page.locator("[data-dispatch-receipt]").innerText(), /has accepted number 17/);
-    assert.match(await page.locator("[data-return-receipt]").innerText(), /Mara Hale’s signature/);
-    assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), "17");
+    const closingChecks = sealed ? 5 : 3;
+    assert.ok((await page.locator("#ending").innerText()).includes(`Closing checks filed · ${closingChecks} of ${closingChecks}`));
+    assert.match(await page.locator("[data-dispatch-receipt]").innerText(), sealed ? /address held for review/ : /has accepted number 17/);
+    assert.match(await page.locator("[data-return-receipt]").innerText(), sealed ? /window archive/ : /Mara Hale’s signature/);
+    assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), sealed ? "—" : "17");
     assert.deepEqual(errors, []);
     if (benchmark) {
       const result = await page.evaluate(() => {
@@ -478,7 +482,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
-        schemaVersion: 2, runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
+        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
         mode: "guided browser regression, solutions known",
         purpose: "Reproducible comparison, not first-play duration or a speedrun",
         commit,
@@ -486,13 +490,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: "Fresh Full Survey to public REMEMBER; includes the Service Chime, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
-        excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", "sealed-custody alternate ending", "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery`,
+        excluded: ["Ash Annex", "Street Index", "Beyond the Last Lamp", sealed ? "public-register ending" : "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
-        checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, browserErrors: errors, chapterCheckpoints: marks },
+        checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));
