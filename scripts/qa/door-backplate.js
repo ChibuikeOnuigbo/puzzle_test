@@ -48,6 +48,7 @@ async function trial(browser, variant, mode = "fresh") {
         "signalRunComplete","signalReturnComplete","operator-order","report-filed"]) State.setFlag(flag);
       for (let i = 0; i < 3; i++) State.setFlag("survey-case-cut-" + i);
       State.get().investigation.encounter = mode === "early" ? "" : "restored";
+      delete State.get().flags.brassReaderRequired; // Retain the original Full Survey path for old saves.
       if (mode === "legacy") delete State.get().flags.doorBackplateRequired;
       State.setRoom("basement"); State.save();
       Rooms.render(); Game.refreshHUD();

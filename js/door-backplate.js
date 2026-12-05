@@ -11,7 +11,7 @@ const DoorBackplate = (() => {
     && !State.flag("keypadSolved") && !State.flag("finalOpen");
   const hasClock = () => State.flag("clue_gclock") === true;
   const hasRule = () => State.flag("backplate-service-note") === true;
-  const objective = () => !hasClock() ? "Check the stopped Hallway clock" : !hasRule()
+  const objective = () => BrassReaderPuzzle.enabled()?BrassReaderPuzzle.objective(): !hasClock() ? "Check the stopped Hallway clock" : !hasRule()
     ? "Find the latch service note in the Study drawer" : "Decode the stopped time on the sealed door’s brass plate";
   const variant = () => (Number(State.get().counts?.code) || 0) % faces.length;
   const time = () => PUZZLE_CONFIG.keypad817.code;
@@ -24,6 +24,7 @@ const DoorBackplate = (() => {
       AudioM.discover();
       Game.refreshHUD();
     }
+    if (BrassReaderPuzzle.note())return true;
     Puzzles.paperPopup("LATCH SERVICE NOTE", `<p>${serviceRule}</p>
       <p class="dim">Beneath the torn corner, Mara wrote: “They polished the wrong face so you would think it was the right one.”</p>`);
     return true;
@@ -35,6 +36,7 @@ const DoorBackplate = (() => {
       Puzzles.paperPopup("THE SEALED DOOR", "<p>The brass plate is wedged behind the return catch. A plate beside it reads: COMPLETE THE ROOM RECORD FIRST.</p>");
       return true;
     }
+    if(BrassReaderPuzzle.open(onSolve))return true;
     const i = variant();
     const original = faces[i];
     let flipped = false;
@@ -75,5 +77,5 @@ const DoorBackplate = (() => {
     });
     return true;
   }
-  return { pending, readNote, objective, hints, open };
+  return { pending, readNote, objective, get hints(){return BrassReaderPuzzle.enabled()?BrassReaderPuzzle.hints:hints;}, open };
 })();

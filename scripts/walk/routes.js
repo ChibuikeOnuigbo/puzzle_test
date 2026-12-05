@@ -109,8 +109,10 @@ async function dispatchCage(page, hit, shot = async () => {}, beforeHall) {
 
 async function doorBackplate(page, hit, shot = async () => {}) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
+  const newer=await page.evaluate(()=>BrassReaderPuzzle.enabled());
   await travel("goup", "hallway");
   if (!await page.evaluate(() => State.flag("clue_gclock"))) await hit(page, "gclock");
+  if(newer&&await page.locator('[data-hs="brass-shoe"]').count())await hit(page,"brass-shoe");
   await travel("goup", "landing");
   await travel("gostudy", "study");
   await hit(page, "drawer1");
@@ -119,7 +121,28 @@ async function doorBackplate(page, hit, shot = async () => {}) {
   await travel("sback", "landing");
   await travel("godown", "hallway");
   await travel("udoor", "basement");
+  if(newer&&await page.locator('[data-hs="brass-lug"]').count())await hit(page,"brass-lug");
   await hit(page, "keypad");
+  if(newer){
+    const panel=page.getByRole("dialog",{name:"THE BRASS READER"});
+    const act=(id,v="")=>panel.locator(`[data-reader-action="${id}"][data-reader-value="${v}"]`).click();
+    for(const part of ["shoe","lug"])if(await panel.locator(`[data-reader-action="mount"][data-reader-value="${part}"]`).count())await act("mount",part);
+    await act("scar");
+    await panel.locator("details summary").click();
+    const marks=(await panel.locator("[data-reader-clock]").innerText()).replace(":","").split("").map(Number);
+    const cue=panel.locator("[data-reader-scar]"),base=Number(await cue.getAttribute("data-reader-scar")),side=Number(await cue.getAttribute("data-reader-direction"));
+    const target=(base+side*marks.reduce((sum,v,i)=>sum+v*(i+1),0)+400)%4;
+    const l=await panel.locator("[data-reader-sled]").getAttribute("transform");
+    const current = Number(/translate\((\d+)/.exec(l)[1])/13;
+    for(let i=0;i<(target-current+4)%4;i++)await act("advance",1);
+    for(let i=0;i<3;i++){
+      const stud=await panel.locator(`[data-reader-rail="${i}"] [data-reader-stud]:has([data-reader-witness])`).getAttribute("data-reader-stud");
+      await act("pin",i+":"+stud);
+    }
+    await panel.locator("details summary").click();
+    await shot(page,"walk-brass-reader");
+    await act("read");await page.waitForFunction(()=>State.flag("keypadSolved"));return;
+  }
   const panel = page.getByRole("dialog", { name: "THE BRASS BACKPLATE" });
   await panel.locator(".backplate-notes summary").click();
   const stamp = (await panel.locator("[data-stopped-time]").innerText()).replace(":", "");

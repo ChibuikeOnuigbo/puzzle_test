@@ -1113,6 +1113,7 @@ const Game = (() => {
       State.setFlag("collectorRunRequired");
       State.setFlag("campaignWingRequired");
       State.setFlag("doorBackplateRequired");
+      State.setFlag("brassReaderRequired");
       State.setFlag("missingMinuteRequired");
       State.setFlag("minuteCarrierRequired");
     }

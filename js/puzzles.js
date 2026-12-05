@@ -852,8 +852,10 @@ const RoomActions = {
         <p>A survey plate, numbered 17. The four inspection stamps are dry and square to the line underneath them.</p>
         <p class="dim">There is a fifth box, half hidden under the mat. It is empty.</p>`);
     },
+    "brass-shoe"() { BrassReaderPuzzle.take("shoe"); },
     gclock() {
       Puzzles.writeClue("gclock");
+      BrassReaderPuzzle.clockSeen();
       if (DoorBackplate.pending() && Investigation.ready()) Game.refreshHUD();
       seventeenSense();
       const n = State.bumpClick("gclock");
@@ -2112,6 +2114,7 @@ const RoomActions = {
         Dialogue.say("CAM 05: STREET. Unplugged. I'm not plugging it in. Probably.");
       }
     },
+    "brass-lug"() { BrassReaderPuzzle.take("lug"); },
     keypad() {
       if (State.flag("keypadSolved")) { Dialogue.say("The keypad glows a settled green."); return; }
       const onSolve = () => {

@@ -2478,6 +2478,7 @@ const Rooms = (() => {
           : `<rect x="914" y="598" width="26" height="16" rx="3" fill="#12100c"/>`}
       </g>
       ${capture ? "" : DispatchCage.hallwayArt()}
+      ${capture?"":BrassReaderPuzzle.prop("shoe")}
       <!-- coat rack -->
       <g id="v_rack">
         <rect x="418" y="330" width="8" height="176" fill="#33261a"/>
@@ -2496,6 +2497,7 @@ const Rooms = (() => {
     <g id="hotspots">
       ${hs("gokitchen", 52, 160, 196, 350, "Go to the kitchen", "v_kdoor")}
       ${hs("photo", 458, 188, 174, 134, "The inspection plate", "v_photo")}
+      ${capture?"":BrassReaderPuzzle.prop("shoe",hs)}
       ${hs("gclock", 288, 188, 110, 336, "Grandfather clock", "v_gclock")}
       ${hs("mirror", 650, 166, 140, 182, "An old mirror", "v_mirror")}
       ${hs("udoor", 824, 574, 250, 100, act2 ? "A hatch in the floor" : "An outline in the floorboards", "v_udoor")}
@@ -3436,6 +3438,7 @@ const Rooms = (() => {
         <circle cx="1045" cy="358" r="3.4" fill="${kpOk ? "#9ec7a8" : "#a5503c"}"/>
       </g>
       ${SluiceEscape.basementArt()}
+      ${BrassReaderPuzzle.prop("lug")}
       ${DocketRoom.homeArt()}
       ${SurveyHandoff.basementArt()}
       ${Annex.entranceArt("basement")}
@@ -3451,6 +3454,7 @@ const Rooms = (() => {
       ${SluiceEscape.basementHotspots(hs)}
       ${DocketRoom.homeSpot(hs)}
       ${SurveyHandoff.basementSpot(hs)}
+      ${BrassReaderPuzzle.prop("lug",hs)}
       ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
         ${hs("mon0", 338, 278, 144, 126, "CAM 01 · 6:52", "v_mon0")}
