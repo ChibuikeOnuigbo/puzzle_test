@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Seal the undersides of suspended dream props
+
+The geometry renderer gave boxes sides and a top, but no underside. At
+the real upward camera limit, the far grey stone appeared through a slot
+in the Census lintel. The missing plane affected other lifted jambs,
+shelves, and fittings too. Elevated boxes now draw their physical
+underside against the same depth buffer. Grounded boxes still share the
+floor without a competing coplanar base. No movement bounds, unlocks,
+light hitboxes or stage timing change. The WebGL regression samples the
+actual brass face in both directions while holding the real look key.
+
 ## 2026-12-05: The Erased Census (Ash Return)
 
 The north bend of the 3D dream now has a short optional side passage

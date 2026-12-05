@@ -215,6 +215,9 @@
     quad(list,image,[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],.67);
     quad(list,image,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],.72);
     quad(list,image,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],1);
+    // A suspended lintel or shelf still has volume when seen from below.
+    // Grounded boxes share the floor instead of drawing a coplanar base.
+    if(y0>0)quad(list,image,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],.63);
   };
   const drawSolids=(list,parts)=>{
     const textures={floor,metal,brass};
