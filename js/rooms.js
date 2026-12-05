@@ -3520,7 +3520,7 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="layer-mid">
-      ${returning ? `${RoomArt.door("returnbasement", exit, { label: "BASEMENT", color: "#505754", ajar: true })}
+      ${returning ? `${RoomArt.door("returnbasement", exit, { label: "BASEMENT", color: "#505754", ajar: true, receiving: "basement" })}
       <path d="M353 500h116l34 41H313Z" fill="#89a59a" opacity=".13"/>` : ""}
       <g id="v_bed">
         <path d="M94 416H317l23 24H78Z" fill="#514238" stroke="#2b211b" stroke-width="4"/>
@@ -3831,6 +3831,7 @@ const Rooms = (() => {
     const wall = front ? "#554337" : "#41444a";
     const oak = front ? "#694a34" : "#57473f";
     const open = front && !!State.flag("frontSashOpen");
+    const clearWestExit = !front && !!State.flag("portraitSorted");
     const floor = `<path d="M0 720L134 486H1150L1280 720Z" fill="#332923"/>
         <path d="M134 486H1150M104 539H1175M73 594H1209M42 647H1241M18 694H1267M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
@@ -3852,7 +3853,7 @@ const Rooms = (() => {
         <path d="M952 548l57 65m2-72 63 58m-142-27 196-28" fill="none" stroke="#252529" stroke-width="4" opacity=".39"/>
       </g>
       <g id="layer-mid">
-        ${RoomArt.door("roomreturn", exit, { label: "LANDING", color: oak })}
+        ${RoomArt.door("roomreturn", exit, { label: front ? "LANDING" : "WEST", color: oak, ajar: clearWestExit, receiving: clearWestExit ? "gallery" : "" })}
         ${front ? "" : RefugeArt.westArt()}
         ${front ? (PaintedWitness.art() || Bedrooms.art()) : `<g id="v_register">
           <path d="M374 169h280v117H374Z" fill="#271f1c" stroke="#705d46" stroke-width="7"/>
@@ -3927,7 +3928,8 @@ const Rooms = (() => {
   }
 
   const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
-    conservatory:()=>svgConservatory(), servicepassage:()=>Annex.rooms.servicepassage(()=>"") };
+    conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
+    servicepassage:()=>Annex.rooms.servicepassage(()=>"") };
   function doorwayDestination(room){
     const build=doorwayBuilders[room];
     if(!build)return null;

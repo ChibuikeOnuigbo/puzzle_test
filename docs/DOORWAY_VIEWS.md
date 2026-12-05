@@ -39,3 +39,20 @@ Next: carry the same physical opening approach into other rooms, choose
 dedicated wet-wall materials, then improve the plumbing and food assets.
 
 Published [pinned fresh replay](benchmarks/guided-298f647-doorways.json), known solutions.
+
+## Return views
+
+- Looking out of the West Bedroom after the painting route is corrected
+  shows the actual Back Landing. The West leaf opens inward and carries
+  its plate, hardware and hinges; the model, fog and far room stay behind it.
+  The ordinary Front Bedroom exit remains solid.
+- During the Second Delivery, the ajar Splice Room leaf shows the actual
+  basement monitor bank and power state. It does not create a basement
+  passage earlier in the campaign or overwrite the existing connection
+  to the Minute Rack.
+- Both use the same room projection and source-jamb overlay. The actual
+  travel handlers, target controls, story gates and three quality settings
+  are unchanged. Neither opening emits fog across its sill.
+
+Run `node scripts/qa/doorway-return-views.js` to check desktop and
+touch travel, layer order, mounted hardware, and the closed variants.

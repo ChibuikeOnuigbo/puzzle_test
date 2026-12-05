@@ -8,7 +8,7 @@ const DoorwayView=(()=>{
    kitchen:{eye:[592,376],span:536,dark:.15,mist:.14,props:["v_stove","v_cup","v_lockbox","v_tap","v_fridge","v_milk","v_bread","v_bowl","v_table","v_counter","v_chair1","v_chair2"]},
    gallery:{eye:[660,360],span:606,dark:.22,mist:.18,props:["v_gphoto","v_gchair","v_gbath","v_gcons","v_linenentry","v_gowest"]},
    conservatory:{eye:[640,366],span:570,dark:.26,mist:.35,props:null},
-   basement:{eye:[654,366],span:598,dark:.30,mist:.18,props:["v_bmon","v_projector","v_basementbreaker","v_switch","v_gauges"]},
+   basement:{eye:[654,366],span:598,dark:.30,mist:.18,props:["v_mon1","v_mon2","v_mon3","v_mon4","v_mon5","v_breaker","v_boiler","v_receiver"]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
  };
  function project(box,view,stageX){

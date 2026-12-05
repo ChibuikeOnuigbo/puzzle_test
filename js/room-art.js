@@ -46,13 +46,15 @@ const RoomArt = (() => {
     </g>`;
   }
 
-  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false } = {}) {
+  function door(id, { x, y, width, height }, { label, color = "#624d3a", ajar = false, moving = false, receiving = "" } = {}) {
     const floor = y + height, hingeId = `v_${id}-opening`;
     const plate = label ? doorCaption(label,width/2,30.5) : "";
     return `<g id="v_${id}" ${aperture(width, height)} data-door-pose="${ajar ? "ajar" : "closed"}">
       <path d="M${x - 9} ${floor}V${y - 9}H${x + width + 9}V${floor}Z" fill="#211a16" stroke="#15120f" stroke-width="4"/>
       <path d="M${x - 5} ${floor - 5}V${y - 5}H${x + width + 5}" fill="none" stroke="#ab8965" stroke-width="2" opacity=".48"/>
       <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#171816"/>
+      ${ajar && receiving && typeof DoorwayView !== "undefined"
+        ? DoorwayView.slot(receiving,{x,y,width,height},{stageX:x+width/2}) : ""}
       ${ajar ? `<path d="M${x + 9} ${floor}l-22 38h${width + 38}l-26 -38Z" fill="#c7a67c" opacity=".15"/>` : ""}
       <defs><clipPath id="${hingeId}"><rect x="${x}" y="${y}" width="${width + 1}" height="${height}"/></clipPath></defs>
       <g clip-path="url(#${hingeId})">
