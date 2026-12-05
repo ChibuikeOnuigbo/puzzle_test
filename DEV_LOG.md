@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Neighbour’s Landing variant](docs/benchmarks/guided-neighbour-full-route.json): 584.198 s active / 584.690 s wall; 3.921 s in the scripted rescue chapter. Public REMEMBER, 21/21, three closing checks, both receipts, 227 matched runtime responses and no browser errors. [Previous Blanket Drop run](docs/benchmarks/guided-blanket-drop-full-route.json). Known answers, not first-play duration. |
+| Exact guided main-route benchmark | [Offset Print public route](docs/benchmarks/guided-offset-public.json): 586.035 s active, 586.563 s wall, 3.262 s in the scripted Offset Print chapter. Public REMEMBER, 21/21 cases, three closing checks, 229 source-matched responses and no browser errors. Pinned to 52ad242, before Waiting Signal. [Earlier Neighbour run](docs/benchmarks/guided-neighbour-full-route.json). Not first-play timing. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -36,7 +36,10 @@ increase the number.
   the receiver clipped and all preview hotspots removed.
 - Checks: model across 1,000 editions, live pointer, touch and keyboard,
   old key use, existing gate tags, Standard exclusion, save/reload,
-  and export. Exact whole-route timing is tracked independently.
+  and export. Same-origin previous-version saves retained return flags,
+  inventory and clocks for the public mouse and sealed native-touch
+  entries, and completed a round trip through the new rooms. Exact
+  whole-route timing is tracked independently.
 
 ## 2026-12-05: The Offset Print
 

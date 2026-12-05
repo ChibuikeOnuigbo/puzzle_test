@@ -21,3 +21,23 @@ Public starting points: [FM Studio's Fall guide](https://www.forgotten-hill.com/
 [FM Studio’s Disillusion walkthrough index](https://www.forgotten-hill.com/videos/f-h-disillusion/),
 [Machinarium from Amanita Design](https://amanita-design.net/games/machinarium.html), and
 [Focus Entertainment's Chants of Sennaar](https://www.focus-entmt.com/en/games/chants-of-sennaar).
+
+## Follow-up: keys that open directly and visible motion
+
+A later focused pass revisited two of the already counted recordings and
+added 36 individual frames, sampled one per second in these two windows.
+They are not new recordings or full watches. No reference frames ship.
+
+- **Mementoes: Playground, 3:44–4:01.** The matching inventory key is used
+  straight on the door. The adjoining room rewards exploration through
+  differently placed floor and wall objects, including a moving beetle
+  that reads against a darker wall. Keep ordinary key use immediate and
+  place the actual exploration in the room, not in a post-key menu.
+- **First Steps: Into the Woods, 3:10–3:27.** A figure reads against fog,
+  trees and a stone landmark. Its arm direction is visible across
+  fixed scenes. Use gesture and a stationary reference to make the
+  Waiting Signal require observation without subtitles; keep a
+  nonvisual description optional. This work reuses no gesture sequence,
+  room arrangement, footage or puzzle answer from the source.
+
+Public reference: [FM Studio's Into the Woods walkthrough](https://www.forgotten-hill.com/videos/forgotten-hill-first-steps-into-the-woods-official-walkthrough/).
