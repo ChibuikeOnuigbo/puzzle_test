@@ -9,6 +9,10 @@
   const reticle = document.querySelector("#reticle");
   const trapTime=new URLSearchParams(location.search);
   const token=trapTime.get("campaign");
+  const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
+  const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
+  const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
+  const alcoveEmitter=Object.freeze([-2.53,1.465,-3.145]);
   const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
   const reportToCampaign=(kind,detail={})=>{
     if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
@@ -59,6 +63,7 @@
     uniform vec3 uFlashOrigin;
     uniform float uLayer;
     uniform float uAlcove;
+    uniform vec3 uAlcoveOrigin;
     uniform mediump vec3 uEye;
     uniform mediump vec3 uForward;
     uniform mediump vec3 uRight;
@@ -97,7 +102,7 @@
       }
       vec3 direct = uFlashOrigin.z>.1 ? vec3(.68,.57,.39) : vec3(.32);
       vec3 worldPoint=vPoint+uEye;
-      vec3 fromAlcove=worldPoint-vec3(-2.58,1.46,-3.14);
+      vec3 fromAlcove=worldPoint-uAlcoveOrigin;
       float pool=(1.-smoothstep(.16,1.84,length(fromAlcove))) *
         (1.-smoothstep(-2.48,-2.19,worldPoint.z))*uAlcove;
       vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct + pool*vec3(.62,.32,.13));
@@ -106,7 +111,7 @@
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove","AlcoveOrigin"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   for (const [name,count,offset] of [["Position",3,0],["UV",2,12],["Shade",1,20]]) {
@@ -117,6 +122,7 @@
   gl.depthFunc(gl.LEQUAL);
   gl.clearColor(.04,.04,.047,1);
   gl.uniform1i(uniforms.Texture,0);
+  gl.uniform3fv(uniforms.AlcoveOrigin,alcoveEmitter);
 
   const texture = (size, pixel, repeat = true) => {
     const bytes = new Uint8Array(size*size*4);
@@ -286,7 +292,11 @@
     box(hub,brass,-2.60,1.27,-3.23,-2.46,1.35,-3.06);
     box(hub,glass,-2.58,1.35,-3.20,-2.48,1.58,-3.09);
     box(hub,brass,-2.59,1.58,-3.21,-2.47,1.63,-3.08);
-    for(const x of [-2.60,-2.48])box(hub,metal,x,1.31,-3.21,x+.018,1.60,-3.19);
+    for(const x of [-2.60,-2.48])for(const z of [-3.21,-3.09])
+      box(hub,metal,x,1.31,z,x+.016,1.60,z+.016);
+    box(hub,metal,-2.548,1.64,-3.32,-2.515,1.674,-3.12);
+    box(hub,brass,-2.545,1.60,-3.16,-2.517,1.665,-3.134);
+    box(hub,brass,-2.594,1.45,-3.216,-2.463,1.465,-3.201);
     const imprint=texture(32,(x,y)=>{
       const edge=x<=1||y<=1||x>=30||y>=30;
       const glyph=(x===9&&y>8&&y<23)||(x===22&&y>8&&y<23)||(y===18&&x>=9&&x<=22)||(y===12&&x===15);
@@ -471,7 +481,7 @@
   const lens=()=>[1.55*canvas.height/canvas.width,1.55];
   const setFrameSize=()=>{
     const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
-    const scale=Math.min(1,480/w,270/h);
+    const scale=Math.min(1,frameMaxWidth/w,frameMaxHeight/h);
     const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
     if(canvas.width!==width||canvas.height!==height){ canvas.width=width;canvas.height=height; }
     gl.viewport(0,0,width,height);
@@ -643,7 +653,7 @@
   }:null;
   let dustTime=0,lastMoteCount=0;
   function drawAnnexLight(right,up,forward,dt,shift) {
-    if(dt&&!reducedMotion.matches&&!stagedAnnex)dustTime+=dt;
+    if (dt&&!still()&&!stagedAnnex) dustTime+=dt;
     const worldAt=([x,y,z])=>["x","y","z"].map((key,i)=>player[key]+right[i]*(x+shift)+up[i]*y+forward[i]*z);
     const source=worldAt(AnnexLight.origin);
     const batch=(plates)=>{
@@ -651,7 +661,7 @@
       plates.forEach(({p,shade},i)=>v.set(vertices(...p,shade),i*36));
       return v;
     };
-    const near=stagedAnnex?.points??AnnexLight.dust(player,dustTime);
+    const near=maxDust?(stagedAnnex?.points??AnnexLight.dust(player,dustTime)):[];
     const plates=[];
     if(huntLight&&!hunt.hidden)for(const p of near) {
       const d=[p.x-source[0],p.y-source[1],p.z-source[2]],dist2=d[0]**2+d[1]**2+d[2]**2;
@@ -659,7 +669,7 @@
       if(depth<.30||dist2>41||depth*depth<dist2*.86)continue;
       const v=[p.x,p.y,p.z], corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
       plates.push({shade:.90,p:corners.map(([a,b])=>v.map((n,i)=>n+p.half*(a*right[i]+b*up[i])))});
-      if(plates.length===48)break;
+      if(plates.length>=maxDust)break;
     }
     lastMoteCount=plates.length;
     if(plates.length){
@@ -678,6 +688,8 @@
   }
   const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:Math.PI,time:0,frame:0,motion:"idle"};
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const still=()=>reducedMotion.matches||trapTime.get("still")==="1";
+  let lampTime=0;
   const contact=texture(32,(x,y)=>{
     const r=Math.hypot((x-15.5)/15.5,(y-15.5)/15.5);
     const core=r<.48 || (r<.90 && ((x*5+y*3)%9)/9 > r);
@@ -698,7 +710,7 @@
     if(hunt){
       if(!stagedAnnex)hunt.step(dt);
       paintHunt();
-      if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,reducedMotion.matches);
+      if(!stagedAnnex&&!hunt.suspended&&!hunt.won)AnnexCreature.pose(creature,hunt.enemy,dt,still());
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
       if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign("folio",{witnessTag:hunt.searchTag});}
     }
@@ -711,7 +723,9 @@
       trapUI();
     }
     gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
-    gl.uniform1f(uniforms.Alcove,hunt?1:0);
+    if (hunt&&!still()&&quality!=="low"&&!stagedAnnex) lampTime+=dt;
+    const practical=.94+.029*Math.sin(lampTime*2.7)+.013*Math.sin(lampTime*5.1);
+    gl.uniform1f(uniforms.Alcove,hunt?practical:0);
     const shift=hunt?AnnexLight.gripShift(canvas.width/canvas.height):0;
     gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
@@ -754,7 +768,7 @@
     window.getVaultPreviewState=()=>({ ...player, heading:doll.lastHeading, frame, width:canvas.width,height:canvas.height,
       webgl:gl.getParameter(gl.VERSION),error:gl.getError(),
       creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
-      light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount} : null,
+      light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount,lampTime,quality,maxDust} : null,
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {

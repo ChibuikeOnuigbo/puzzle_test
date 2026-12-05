@@ -1,9 +1,9 @@
 /* Period fixture silhouettes. The glass centre is the scene's optical origin. */
 "use strict";
 const FixtureLight = (() => {
-  const hang=(name,x,y,{lit=true,roof=8,wide=1,enamel="#3b4840"}={})=>{
+  const hang=(name,x,y,{lit=true,roof=8,wide=1,enamel="#3b4840",spill=null}={})=>{
     const sx=x, sy=y;
-    return `<g data-fixture="${name}" data-fixture-on="${lit}" data-emitter="${sx},${sy}">
+    return `<g data-fixture="${name}" data-fixture-on="${lit}" data-emitter="${sx},${sy}" ${spill?`data-fixture-spill="${spill.join(",")}"`:""}>
       <rect x="${x-15}" y="${roof-3}" width="30" height="8" rx="3" fill="#221d1d" stroke="#726151" stroke-width="1.7"/>
       <path d="M${x} ${roof+4}V${y-37}" stroke="#241b1e" stroke-width="6"/><path d="M${x-1} ${roof+5}V${y-38}" stroke="#887563" stroke-width="1.4"/>
       <g transform="translate(${x} ${y}) scale(${wide})">

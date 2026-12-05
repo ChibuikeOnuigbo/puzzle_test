@@ -138,8 +138,7 @@ const DocketRoom=(()=>{
   if(r==="press"){
    if(!data.safe)target("work",459,346,378,156,"Use the two-sided treadle",fixture(492,408)+'<path d="M536 395h202v34H536Z" fill="#917352" stroke="#44322d" stroke-width="6"/>');
    target("light",858,157,83,95,light?"Turn the beam off":"Light the upper door",
-    '<path d="M884 132v60m-15 10 13-15h21l19 15Z" fill="#66534a" stroke="#917150" stroke-width="5"/>'+
-    (light?'<path d="M872 205h40l101 272H759Z" fill="#d4af69" opacity=".13"/>':""));
+    FixtureLight.hang("docket-controlled-lamp",890,207,{roof:132,lit:light,wide:.79,enamel:"#61503d",spill:[920,520,155]}));
   }
   if(r==="recess"&&!data.safe)target("cover",451,244,385,262,"Settle the ratchet behind the felt",
     '<path d="M455 266h382v271l-72-18-63 13-55-18-79 14-73-6-40 10Z" fill="#40383a" stroke="#716054" stroke-width="8"/><path d="M505 279v240m89-244v238m83-239v233m93-230v244" stroke="#6a5250" stroke-width="7"/>');

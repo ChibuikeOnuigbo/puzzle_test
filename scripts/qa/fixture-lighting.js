@@ -11,7 +11,10 @@ const output=process.env.HOUSE17_LIGHT_ART;
    const stats=await tab.evaluate(()=>{
     const cases=[["porch","porch-coach"],["hallway","hall-table-lamp","hallLampOn"],["kitchen","kitchen-pendant"],
       ["diningroom","dining-pendant"],["study","study-table-lamp","studyLampOn"],["basement","basement-pendant","basementPower"],
-      ["mobench","margin-pendant"]];
+      ["mobench","margin-pendant"],["dispatchcage","cage-pendant"],["trackload","track-pendant"],
+      ["trackpoints","track-pendant"],["trackreceive","track-pendant"],["longward","long-ward-pendant"],
+      ["ejadjust","echo-joint-pendant"],["apgantry","aperture-pendant"],
+      ["servicepassage","service-pendant"],["linenroom","linen-pendant"],["vault","vault-pendant"]];
     Settings.set("fog",false);Settings.set("parallax",false);
     const out=[];
     for(const q of ["low","medium","high"]){
@@ -43,6 +46,17 @@ const output=process.env.HOUSE17_LIGHT_ART;
     const r=svg.getBoundingClientRect();svg.dispatchEvent(new PointerEvent("pointermove",{clientX:r.left+r.width*x,clientY:r.top+r.height*y,bubbles:true}));
     return ["#torch-hole","#torch-shaft","#torch-housing"].map(sel=>{const el=svg.querySelector(sel);return [el?.getAttribute("cx"),el?.getAttribute("cy"),el?.getAttribute("d"),el?.getAttribute("transform")];});
    },[x,y]);
+   const outputCurve=await tab.evaluate(()=>{
+    Settings.set("quality","medium");Settings.set("reducedMotion",true);Rooms.render();
+    const opacity=id=>Number(getComputedStyle(document.querySelector("#"+id)).opacity);
+    const staged=(remaining,status)=>{Flashlight.paint({remaining,status,on:true,fraction:.3});
+      return [opacity("torch-shaft"),opacity("torch-hole")];};
+    const full=staged(480000,"steady"),weak=staged(10,"low");
+    Settings.set("quality","high");Rooms.render();
+    return {full,weak};
+   });
+   a.ok(outputCurve.full.every(k=>k>.95),JSON.stringify(outputCurve));
+   a.ok(outputCurve.weak.every(k=>k>.3&&k<.55),JSON.stringify(outputCurve));
    const first=await aim(.35,.46),second=await aim(.67,.58);
    a.equal(+first[0][0],448);a.equal(+second[0][0],858);a.ok(second[1][2]?.startsWith("M"));a.notEqual(first[2][3],second[2][3]);
    if(output&&width===1280){
@@ -57,6 +71,6 @@ const output=process.env.HOUSE17_LIGHT_ART;
    }
    a.deepEqual(errors,[]);await tab.close();
   }
-  console.log("Seven mounted sources, three presets, switch/blackout, reduced motion, dust clipping and optical pointer axis pass at 1280 and 360px.");
+  console.log("Seventeen mounted room/fixture checks, three presets, switch/blackout, reduced motion, dust clipping and optical pointer axis pass at 1280 and 360px.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

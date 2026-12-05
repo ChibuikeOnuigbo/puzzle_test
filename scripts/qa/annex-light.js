@@ -58,6 +58,29 @@ const url=base+"/src/preview/?hunt=1&qa=1";
       assert.equal(await page.evaluate(()=>getVaultPreviewState().error),0);
       await page.close();
     }
+    const variants=[];
+    for(const quality of ["low","medium","high"]){
+      const page=await browser.newPage({viewport:{width:1080,height:600}});
+      await page.goto(url+"&quality="+quality+"&still=1");
+      await page.waitForFunction(()=>window.getVaultPreviewState?.().frame>3);
+      const state=await page.evaluate(()=>getVaultPreviewState());
+      assert.equal(state.light.quality,quality);
+      assert.equal(state.light.lampTime,0);
+      assert.equal(state.light.dustTime,0);
+      assert.equal(state.error,0);
+      assert.ok(state.light.motes<=state.light.maxDust);
+      assert.equal(state.light.on,true);
+      if(quality==="low"){assert.equal(state.light.maxDust,0);assert.equal(state.light.motes,0);}
+      else assert.ok(state.light.motes>0);
+      variants.push([state.width*state.height,state.light.maxDust]);
+      await page.locator("#scene").press("f");
+      await page.waitForFunction(()=>getVaultPreviewState().light.on===false);
+      assert.equal(await page.evaluate(()=>getVaultPreviewState().light.motes),0);
+      await page.close();
+    }
+    assert.ok(variants[0][0]<variants[1][0]&&variants[1][0]<variants[2][0]);
+    assert.deepEqual(variants.map(v=>v[1]),[0,18,48]);
+    console.log("Three native resolutions and dust budgets; optical on/off and deliberate reduced-motion override pass.");
     console.log("PASS flashlight keyboard and native 360px touch, on/off, stable reduced motion, pause, and pixel-identical behind-wall/outside-cone motes.");
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

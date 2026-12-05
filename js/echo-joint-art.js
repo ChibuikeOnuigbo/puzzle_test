@@ -112,7 +112,7 @@ const EchoJointArt=(()=>{
       '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#29272e"/><path d="M135 130h1010v359H135Z" fill="url(#ej-wall)"/>'+
       '<path d="M0 720l134-231h1014l132 231Z" fill="#564a43"/><path d="M0 720l134-231h1014l132 231Z" fill="url(#ej-wood)" opacity=".66"/>'+
       '<path d="M135 222h1010m-1010 77h1010m-1010 72h1010m-1010 75h1010M101 550h1075m-1108 67h1145m-1175 56h1203" stroke="#3c3337" stroke-width="8" opacity=".52"/>'+
-      '<ellipse cx="630" cy="357" rx="412" ry="254" fill="url(#ej-lamp)"/>'+lower+'</g><g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
+      '<ellipse cx="630" cy="357" rx="412" ry="254" fill="url(#ej-lamp)"/>'+lower+FixtureLight.hang("echo-joint-pendant",630,137,{roof:20,wide:.91,enamel:"#504a48",spill:[630,565,233]})+'</g><g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
  const homeArt=()=>'<g id="v-ej-enter">'+door(1009,257,176,254)+'</g>';
  return {scene,homeArt,sig,joint};

@@ -28,3 +28,33 @@ dust clipping, and pointer optics at 1280 and 360 pixels.
 
 When adding a fixture, test on/off, anchor the beam to actual emissive glass,
 and do not use a decorative bloom to conceal environmental clues or hit targets.
+
+
+## WebGL Ash Annex
+
+The cage lamp is mounted on the recess post and its glass-centre coordinates
+are shared with the shader. Its warm spill has a restrained motion profile.
+The same brightness and angle of the controllable beam are used on all tiers;
+the rendering canvas is capped at 320×180, 416×234, or 480×270 with 0,
+18, or 48 dust quads. The campaign's preset and reduced-motion settings
+carry through the 3D hatch. The browser test samples light occlusion through
+a real wall and rejects off-axis dust as well as testing on/off at each tier.
+
+Medium's thinner atmospheric beam changes the gradient, not the shaft's
+battery-driven opacity, so a low cell dims both the aim spot and shaft.
+
+
+## Additional annex fixture pass
+
+The Dispatch Cage and three Blank Track rooms now have attached enamel
+pendants in place of flat wedges. The Long Ward, Echo Joint and Aperture
+Gantry had glow without a source; their ceilings now carry physical pendants.
+The room owns its location and projection footprint; the shared renderer
+uses that socket and tiers its detail automatically. Track, meter and
+shutter clues keep their original mechanics and app-layer positions.
+
+
+The Service Passage, Linen Room and Negative Vault also use the same socket
+geometry. The Docket bench's controllable lamp follows the actual switch;
+it is visibly dead when it cannot deter the climber. The old ledger, labels,
+and shadow or route clues stay separate from the cosmetic spill.

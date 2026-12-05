@@ -404,13 +404,8 @@ const Annex = (() => {
     </svg>`;
   }
 
-  function sceneLamp(x, y, width, color) {
-    return `<g>
-      <path d="M${x} 0V${y}" stroke="#201916" stroke-width="5"/>
-      <path d="M${x - 30} ${y + 19}l12 -19h36l12 19Z" fill="#2d2620" stroke="#1b1715" stroke-width="3"/>
-      <ellipse cx="${x}" cy="${y + 20}" rx="25" ry="5" fill="${color}"/>
-      <path d="M${x - 24} ${y + 21}h48l${width} ${550 - y}h-${width * 2 + 48}Z" fill="url(#annex-lamp)"/>
-    </g>`;
+  function sceneLamp(name, x, y, width, enamel) {
+    return FixtureLight.hang(name,x,y+20,{enamel,wide:.92,spill:[x,568,width]});
   }
 
   const rooms = {
@@ -558,7 +553,7 @@ const Annex = (() => {
       return scene({ wall: "#6d523e", dark: "#30221a", side: "#3a2c23", floor: "#4b362b", light: "#e3b879" },
         `<path d="M135 176H1150M135 254H1150M135 332H1150M135 410H1150M135 488H1150" stroke="#3f3229" stroke-width="3" opacity=".5"/>
         <path d="M715 492V169h310v323Z" fill="#1e1b17" stroke="#402e24" stroke-width="13"/>
-        ${sceneLamp(580, 91, 270, "#ecc183")}`,
+        ${sceneLamp("service-pendant",580,91,270,"#645045")}`,
         `${door("dining", 150, 174, 135, 333, "DINING", "#6a4833")}
         <g id="v_linen">
           <path d="M744 505L854 253H993L1020 505Z" fill="#604a38" stroke="#241c18" stroke-width="1"/>
@@ -592,7 +587,7 @@ const Annex = (() => {
       return scene({ wall: "#555851", dark: "#2a2c29", side: "#333b37", floor: "#48433a", light: "#d9bd89" },
         `<path d="M127 94H1153M127 496H1153" stroke="#212820" stroke-width="9"/>
         ${Array.from({ length: 10 }, (_, i) => `<path d="M${143 + i * 105} 110v385" stroke="#b4a88b" stroke-opacity=".11" stroke-width="2"/>`).join("")}
-        ${sceneLamp(698, 95, 300, "#e6c99d")}`,
+        ${sceneLamp("linen-pendant",698,95,300,"#536052")}`,
         `${door("service", 152, 174, 135, 333, "STAIR", "#526059")}
         ${door("backlanding", 979, 166, 142, 341, "LANDING", "#5d604d")}
         <path d="M345 149h516v317H345Z" fill="#40382d" stroke="#251f1a" stroke-width="12"/>
@@ -684,7 +679,7 @@ const Annex = (() => {
         `<path d="M334 121H1114V488H334Z" fill="#3c3533" stroke="#302827" stroke-width="13"/>
         <path d="M340 216H1111M340 316H1111M340 416H1111" stroke="#73605b" stroke-width="10"/>
         ${[194, 292, 392].flatMap((y, row) => Array.from({ length: 9 }, (_, i) => `<g transform="translate(${352 + i * 82} ${y - (i % 2) * 7})"><rect width="69" height="24" rx="3" fill="${["#786d60", "#615850", "#92745c"][(i + row) % 3]}"/><rect x="7" y="8" width="29" height="8" fill="#bcb197" opacity=".57"/></g>`)).join("")}
-        ${sceneLamp(722, 130, 283, "#e2a079")}`,
+        ${sceneLamp("vault-pendant",722,130,283,"#5f4541")}`,
         `${door("projection", 151, 173, 133, 332, "BOOTH", "#694f48")}
         <g id="v_ledger">
           <path d="M382 386h100v100H382Z" fill="#b0947b" stroke="#472f25" stroke-width="5"/>

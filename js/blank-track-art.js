@@ -33,9 +33,8 @@ const BlankTrackArt = (() => {
   function spot(hs,name,x,y,w,height,label) { return hs("track-"+name,x,y,w,height,label,id(name)); }
   function falloff(x,y,ir=260) { return `<ellipse cx="${x}" cy="${y}" rx="${ir}" ry="${ir*.9}" fill="url(#track-practical)" pointer-events="none"/>`; }
   function lamp(x,y) {
-    return `<path d="M${x} 0v${y-21}" stroke="#282b22" stroke-width="8"/>${falloff(x,y,418)}
-      <path d="M${x-40} ${y}l15-26h50l15 26Z" fill="#987957" stroke="#453729" stroke-width="6"/>
-      <path d="M${x-31} ${y+3}h62" stroke="#e6bf86" stroke-width="7"/>`;
+    return falloff(x,y+77,356)+FixtureLight.hang("track-pendant",x,y,{
+      wide:.93,enamel:"#615240",spill:[x,564,240]});
   }
   function view(name,tint,back,props,clicks,front="") {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-blank-track-view="${name}">

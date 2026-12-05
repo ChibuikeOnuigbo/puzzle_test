@@ -77,8 +77,7 @@ const DispatchCage = (() => {
         <path d="M0 720l98-209h1080l102 209Z" fill="#352c22"/>
         <path d="M98 511h1080m-1110 62h1136M30 648h1215M462 511 395 720m366-209 75 209" stroke="#29211b" stroke-width="4"/>
         <ellipse cx="551" cy="378" rx="430" ry="357" fill="url(#cage-lamp)"/>
-        <path d="M577 0v120m-45 15 16-29h59l15 29Z" fill="#3d3021" stroke="#251e16" stroke-width="5"/>
-        <path d="M535 137h84" stroke="#edbd76" stroke-width="8"/>
+        ${FixtureLight.hang("cage-pendant",577,138,{enamel:"#5d4936",spill:[551,580,223]})}
       </g>
       <g id="layer-mid">
         ${RoomArt.threshold("cage-linen",{x:145,y:177,width:163,height:340},

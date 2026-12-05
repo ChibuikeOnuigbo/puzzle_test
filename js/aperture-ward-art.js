@@ -81,7 +81,7 @@ const ApertureWardArt=(()=>{
     '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#30272b"/><path d="M0 117h1280v385H0Z" fill="url(#ap-horsehair)"/><path d="M0 504h1280v216H0Z" fill="#473b39"/>'+
     '<path d="M0 504h1280v216H0Z" fill="url(#ap-floor)" opacity=".67"/><ellipse cx="645" cy="397" rx="453" ry="257" fill="url(#ap-lamp)"/>'+
     '<path d="M0 505h1280M0 580h1280m-1280 70h1280M173 720l195-216m88 216 64-216m198 216-41-216m355 216L862 504" stroke="#292228" stroke-width="6"/>'+
-    '<path d="M0 0h1280v720H0Z" fill="url(#ap-shade)"/></g><g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+taps+'</g></svg>';
+    '<path d="M0 0h1280v720H0Z" fill="url(#ap-shade)"/>'+FixtureLight.hang("aperture-pendant",645,130,{roof:12,wide:.87,enamel:"#584538",spill:[645,574,250]})+'</g><g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+taps+'</g></svg>';
  }
  return {icon,grid,ruleGrid,diagram,scene,homeArt,names};
 })();

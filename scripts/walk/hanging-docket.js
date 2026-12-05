@@ -30,9 +30,14 @@ async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
   for(const i of wrong)await bench.locator('[data-hd-load="'+i+'"]').click();
   await bench.locator("[data-hd-pull]").click();await bench.waitFor({state:"hidden"});
   await act("hd-light");
+  if(await tab.locator("[data-fixture=docket-controlled-lamp]").count()){
+    a.equal(await tab.locator("[data-fixture=docket-controlled-lamp]").getAttribute("data-fixture-on"),"true");
+    await tab.locator("[data-fixture-beam=docket-controlled-lamp]").waitFor({state:"attached"});
+  }
   await tab.waitForFunction(()=>State.flag("hanging-docket")?.actor?.frozen===true,null,{polling:60,timeout:9000});
   await shot(tab,"walk-hanging-climber");
   await act("hd-light");
+  a.equal(await tab.locator("[data-fixture-beam=docket-controlled-lamp]").count(),0);
   await tab.waitForFunction(()=>State.get().room==="hdrecess"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),null,{polling:75});
   a.ok(await tab.evaluate(()=>State.flag("hanging-docket")?.joined&&State.flag("hanging-docket")?.caught===1));
   await act("hd-cover");

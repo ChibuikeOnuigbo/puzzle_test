@@ -72,6 +72,9 @@ async function trial(browser,mode){
     const f=getFrame();
     assert.ok(f);
     assert.match(await f.evaluate(()=>getDeletedWingState().webgl),/WebGL/);
+    assert.equal(await f.evaluate(()=>getVaultPreviewState().light.quality),"low");
+    assert.equal(await f.evaluate(()=>getVaultPreviewState().light.motes),0);
+    assert.equal(await f.evaluate(()=>getVaultPreviewState().light.lampTime),0);
     await page.evaluate(()=>{
       const token=new URL(document.querySelector(".campaign-wing-panel iframe").src).searchParams.get("campaign");
       window.postMessage({channel:"house17-wing",token,kind:"folio"},location.origin);

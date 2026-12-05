@@ -83,7 +83,7 @@ const FX = (() => {
         cone:[[579,140],[619,140],[864,582],[337,582]], pool:[[337,582],[864,582],[833,618],[368,618]], op:.24,poolOp:.23,motes:14 },
     ],
     servicepassage: [
-      { src: [580, 110], floorY: 568, spread: [390, 745], color: "#e7bc86",
+      { fixture:"service-pendant", src: [580,111], floorY: 568, spread: [390, 745], color: "#e7bc86",
         cone: [[556, 113], [604, 113], [747, 569], [382, 569]],
         pool: [[385, 569], [747, 569], [792, 602], [354, 602]], op: .12, poolOp: .15, motes: 11 },
     ],
@@ -176,7 +176,7 @@ const FX = (() => {
     const points = ps => ps.map(p => p.join(",")).join(" ");
     const clipId = "fx-light-clip"+i;
     const clip = mk("clipPath",{id:clipId,clipPathUnits:"userSpaceOnUse"},g);
-    mk("polygon",{points:points(conePoints)},clip);
+    const dustBounds=mk("polygon",{points:points(conePoints)},clip);
     const fl = quality === "low" ? "none" : "url(#house-cone-soft)";
     const gradId = "fxcone" + i;
     const poolId = "fxpool" + i;
@@ -203,7 +203,8 @@ const FX = (() => {
       if (!named) mk("animateTransform", { attributeName: "transform", type: "translate", values: "0,0;-6,0;0,0;6,0;0,0", dur: "14s", repeatCount: "indefinite" }, cone);
       else if (quality === "high") {
         const sway = d => points(conePoints.map(([x,y],j)=>[x+(j>1?d:0),y]));
-        mk("animate",{attributeName:"points", values:[0,-6,0,6,0].map(sway).join(";"),dur:"13s",repeatCount:"indefinite"},cone);
+        const ease={attributeName:"points",values:[0,-6,0,6,0].map(sway).join(";"),dur:"13s",repeatCount:"indefinite"};
+        for(const element of [cone,dustBounds]) mk("animate",ease,element);
       }
     }
 
@@ -253,9 +254,22 @@ const FX = (() => {
     return g;
   }
 
+  function mountedLights() {
+    const fixtures = Array.from(svgEl.querySelectorAll('[data-fixture-spill][data-fixture-on="true"]'));
+    return fixtures.slice(0,3).flatMap(fixture=>{
+      const [x,y]=fixture.dataset.emitter.split(",").map(Number),
+        [cx,floor,spread]=fixture.dataset.fixtureSpill.split(",").map(Number);
+      if (![x,y,cx,floor,spread].every(Number.isFinite)||floor<=y||spread<24||spread>600) return [];
+      return [{fixture:fixture.dataset.fixture,src:[x,y],color:"#dfad78",op:.132,poolOp:.16,motes:9,
+        cone:[[x-13,y],[x+13,y],[cx+spread,floor],[cx-spread,floor]],
+        pool:[[cx-spread,floor],[cx+spread,floor],[cx+spread-26,floor+25],[cx-spread+26,floor+25]]}];
+    });
+  }
+
   function buildLights(room) {
     const root = svgEl.querySelector("#fx-lights");
-    (LIGHTS[room] || []).forEach((spec, i) => {
+    const fixed = LIGHTS[room] || [], added = mountedLights().filter(spec=>!fixed.some(s=>s.fixture===spec.fixture));
+    [...fixed,...added].forEach((spec, i) => {
       if (spec.when && !spec.when()) return;
       if (spec.fixture && !svgEl.querySelector('[data-fixture="'+spec.fixture+'"][data-fixture-on="true"]')) return;
       root.appendChild(lightLayer(spec, i));
@@ -358,7 +372,7 @@ const FX = (() => {
     mk("g", { id: "fx-flies" }, fx);
 
     const quality=Settings.get("quality");
-    if ((LIGHTS[room] || []).length && quality !== "low") {
+    if (((LIGHTS[room] || []).length || svgEl.querySelector("[data-fixture-spill]")) && quality !== "low") {
       const defs=mk("defs",{},fx);
       for (const [id,std] of [["house-cone-soft",quality==="high"?5.6:1.8],["house-core-soft",quality==="high"?2.3:1.2]]) {
         const f=mk("filter",{id,x:"-24%",y:"-25%",width:"148%",height:"150%"},defs);

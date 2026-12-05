@@ -1336,7 +1336,7 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 .printmaker-panel [aria-pressed="true"] {background:#665139;color:#fcdeb0}
 
 /* Readable hardware on every preset; expensive volume and detail scale down. */
-body.q-medium #scene-holder [data-player-lamp] #torch-shaft{opacity:.68}
+body.q-medium #scene-holder [data-player-lamp] #flashlight-cone stop:first-child{stop-opacity:.12}
 body.q-low #scene-holder .fixture-detail,
 body.q-low #scene-holder .fixture-bloom,
 body.q-low #scene-holder [data-player-lamp] #torch-shaft{display:none}

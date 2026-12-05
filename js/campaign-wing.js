@@ -49,6 +49,8 @@ const CampaignWing = (() => {
     frame.tabIndex=0;
     const src=new URL("src/preview/",location.href);
     src.searchParams.set("hunt","1");src.searchParams.set("campaign",token);
+    src.searchParams.set("quality",Settings.get("quality")||"high");
+    if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
     const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null};
     State.logTime();

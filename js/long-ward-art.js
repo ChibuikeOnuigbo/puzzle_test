@@ -129,7 +129,7 @@ const LongWardArt=(()=>{
       '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#29262e"/><path d="M159 108h972v385H159Z" fill="url(#lw-wall)"/>'+
       '<path d="M0 720l159-227h972l149 227Z" fill="#49423e"/><path d="M0 720l159-227h972l149 227Z" fill="url(#lw-weave)" opacity=".55"/>'+
       '<path d="M150 494h984m-1038 78h1088m-1136 73h1194M217 720l134-225m544 225-104-225" stroke="#322c30" stroke-width="6"/>'+
-      scratches(174,120,930,372,136,31)+'<ellipse class="lw-lamp" cx="654" cy="369" rx="380" ry="272" opacity="'+(low?".75":"1")+'" fill="url(#lw-lamp)"/>'+floors+'</g>'+
+      scratches(174,120,930,372,136,31)+'<ellipse class="lw-lamp" cx="654" cy="369" rx="380" ry="272" opacity="'+(low?".75":"1")+'" fill="url(#lw-lamp)"/>'+floors+FixtureLight.hang("long-ward-pendant",654,115,{roof:18,wide:.82,enamel:"#53564d",spill:[654,574,240]})+'</g>'+
       '<g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
  const homeArt=()=>'<g id="v-lw-enter">'+door(982,270,191,248)+'</g>';
