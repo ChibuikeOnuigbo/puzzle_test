@@ -176,3 +176,22 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   door proportions. It uses the configured test URL for both desktop
   and mobile. The full geometry, prop, and control run passed at a
   non-default port. No game runtime changed.
+
+## The Lintel Survey
+
+- Added five connected, playable rooms from the Blind Landing, with a live
+  Attendant and a two-component optical gauge. The baffle and pause are safe,
+  a disconnected pipe cannot transmit, and the moving grille shows when
+  the actual bypass is occupied. Facing away or lowering the lamp separately
+  defeats the freeze. The marked plate establishes Nell's original view.
+- Fixed two issues found during development: lowering the lamp accidentally
+  turned the camera away, and the alcove's silent cue stopped updating when
+  the creature was not rendered. Now tested on the normal route. A physical
+  shake clears the three-strike jam after reload with parts and clues intact.
+- Original rendered Attendant and credited reused plaster. No changes to
+  ordinary keys, older mandatory paths, or the optional Ash Annex WebGL. This
+  route is 2.5D and does not require WebGL. See [Lintel Survey](docs/LINTEL_SURVEY.md).
+- Next: recheck exact remote geometry, browser source, recovery and receipt.
+  Then add original story progression beyond the far face; choose a route
+  that rewards predicting house state, not another two-stop device. Expand
+  actual failure-route coverage separately from the REMEMBER guide.

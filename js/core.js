@@ -112,6 +112,7 @@ const State = (() => {
   let timedChapter = "The Delivery";
   function chapter() {
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return "The Ash Annex";
+    if (typeof LintelRoom !== "undefined" && LintelRoom.owns(st.room)) return "The Lintel Survey";
     if (typeof BlindRoom !== "undefined" && BlindRoom.owns(st.room)) return "The Blind Landing";
     if (typeof BreathRoom !== "undefined" && BreathRoom.owns(st.room)) return "The Breath Register";
     if (typeof HoistRoom !== "undefined" && HoistRoom.owns(st.room)) return "The Stone Hoist";

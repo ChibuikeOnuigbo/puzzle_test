@@ -74,7 +74,7 @@ async function testEdition(browser, { code, mobile, savedLetter, ...expected }, 
       ["walk-office-light-1","officegallery"],["walk-office-attendance","officegallery"],
       ["walk-hoist-porter","stonehoist"],["walk-hoist-open","stonehoist"],["walk-hoist-ledger","hoistledger"],
       ["walk-breath-chart","breathregister"],["walk-breath-leaf","quietward"],
-      ["walk-blind-arch","blindlanding"],
+      ["walk-blind-arch","blindlanding"],["walk-lintel-attendant","lintelbay"],["walk-lintel-alignment","lintelbay"],
     ]);
     const shot = async (tab, name) => {
       // These checkpoints are the physical rooms after operating a fixture,

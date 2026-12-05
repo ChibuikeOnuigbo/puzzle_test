@@ -3993,6 +3993,7 @@ const Rooms = (() => {
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     wireHotspots(holder, room);
     BorrowedWall.mount(holder,room);
+    LintelRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4265,7 +4266,9 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
-      if (BlindRoom.owns(from) || BlindRoom.owns(room)) {
+      if (LintelRoom.owns(from) || LintelRoom.owns(room)) {
+        if (!LintelRoom.linked(from,room)) return;
+      } else if (BlindRoom.owns(from) || BlindRoom.owns(room)) {
         if (!BlindRoom.linked(from,room)) return;
       } else if (BreathRoom.owns(from) || BreathRoom.owns(room)) {
         if (!BreathRoom.linked(from,room)) return;
