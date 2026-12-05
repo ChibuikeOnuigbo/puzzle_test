@@ -154,6 +154,21 @@ class ModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ModelError, "0% Pardon"):
             audit(data, 1, True)
 
+    def test_live_room_cli_keeps_exact_counts_and_scope(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = StringIO()
+        with redirect_stdout(out):
+            status = main(["--seeds", "7", "--seed-start", "391", "--allow-incomplete", "--with-live-room-rules"])
+        self.assertEqual(status, 0)
+        report = json.loads(out.getvalue())
+        self.assertFalse(report["releaseReady"])
+        self.assertEqual(report["productionRuntimeTrials"], 0)
+        self.assertEqual(len(report["liveRuleModules"]), 4)
+        for scope in report["liveRuleModules"]:
+            self.assertEqual((scope["seeds"], scope["seedStart"], scope["passed"], scope["failed"]), (7, 391, 7, 0))
+            self.assertEqual((scope["browserTrials"], scope["humanTrials"]), (0, 0))
+
     def test_cli_status(self):
         from contextlib import redirect_stdout
         from io import StringIO

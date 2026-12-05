@@ -659,3 +659,15 @@ still no uncoached first-time receipts.
   replaced a flat placeholder with an original grainy bitmap and
   physically grounded boot motion before publishing. Do not use it to infer main
   campaign first-play duration.
+
+## A seeded runner for four live room rules
+
+- The Python simulator can now run the actual Service Chime, Tether
+  Court, Aperture Ward, and Absent Caller logic separately from its
+  opening model. 1,000 scenarios per room rule, zero unexpected failures
+  in this run. Includes 333 synthetic full-bag recoveries at the Tether
+  proof step, 1,000 dropped-item vetoes there, and 1,000 exact held
+  actor restores plus protected log vetoes in the Caller model.
+- [Repeat the check](docs/LIVE_RULE_AUDIT.md). These are live rules called
+  by tests, not sampled browser campaigns. Strict release still fails
+  while modeled Acts II–VI and exact first-play duration are missing.

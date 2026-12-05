@@ -574,25 +574,35 @@ def main(argv=None):
                         help="return success for a passing scoped model; never certify release")
     parser.add_argument("--with-live-service-chime", action="store_true",
                         help="also exercise the real JS Act I service chime rules; not a browser or campaign trial")
+    parser.add_argument("--with-live-room-rules", action="store_true",
+                        help="also exercise four live room rule modules, separately from the campaign model")
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.data.read_text(encoding="utf-8"))
         report = audit(raw, args.seeds, args.allow_incomplete, args.seed_start)
-        if args.with_live_service_chime:
+        if args.with_live_service_chime or args.with_live_room_rules:
+            runner = "scripts/qa/live-room-seeds.js" if args.with_live_room_rules else "scripts/qa/service-chime-seeds.js"
             result = subprocess.run(
-                ["node", "scripts/qa/service-chime-seeds.js",
-                 f"seeds={args.seeds}", f"seedStart={args.seed_start}"],
+                ["node", runner, f"seeds={args.seeds}", f"seedStart={args.seed_start}"],
                 cwd=ROOT, capture_output=True, text=True, timeout=40,
             )
-            need(bool(result.stdout.strip()), "Service chime rule run did not produce evidence")
-            live = json.loads(result.stdout)
-            need(live.get("seeds") == args.seeds and live.get("seedStart") == args.seed_start
-                 and live.get("passed", -1) + live.get("failed", -1) == args.seeds,
-                 "Service chime rule output did not match the requested seeds")
-            report["liveRuleModules"] = [live]
-            if result.returncode or live.get("failed"):
+            need(bool(result.stdout.strip()), "Live room rule run did not produce evidence")
+            decoded = json.loads(result.stdout)
+            live = decoded if args.with_live_room_rules else [decoded]
+            expected = ["ServiceChime", "TetherCourt", "ApertureWard", "AbsentCaller"] if args.with_live_room_rules else ["ServiceChime"]
+            need(isinstance(live, list) and len(live) == len(expected), "Unexpected live rule scope")
+            for record, module in zip(live, expected):
+                need(isinstance(record, dict) and record.get("implementation") == f"src/engine/{module}.js"
+                     and record.get("seeds") == args.seeds and record.get("seedStart") == args.seed_start
+                     and type(record.get("passed")) is int and type(record.get("failed")) is int
+                     and record["passed"] >= 0 and record["failed"] >= 0
+                     and record["passed"] + record["failed"] == args.seeds
+                     and record.get("browserTrials") == 0 and record.get("humanTrials") == 0,
+                     "Live rule output did not match the requested seeds and scope")
+            report["liveRuleModules"] = live
+            if result.returncode or any(record["failed"] for record in live):
                 report["modelPassed"] = False
-                report["releaseBlockers"].append("The live service chime rule check failed")
+                report["releaseBlockers"].append("A live room rule check failed")
     except (ModelError, OSError, ValueError, TypeError, RecursionError, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"modelPassed": False, "releaseReady": False, "error": str(exc)}, indent=2))
         return 2
