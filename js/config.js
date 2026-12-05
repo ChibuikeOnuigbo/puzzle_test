@@ -13,7 +13,7 @@ const GAME_CONFIG = {
 
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive"];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -38,6 +38,11 @@ const ROOM_CONFIG = {
   breathward: {ripple:"#89765e",name:"The Folded Ward"},
   breathregister: {ripple:"#987862",name:"The Breath Register"},
   quietward: {ripple:"#8b735c",name:"The Quiet Ward"},
+  belltower: {ripple:"#9a7a60",name:"The Second Bell Tower"},
+  bellbench: {ripple:"#906c61",name:"The Curtained Bench"},
+  bellstairs: {ripple:"#a08065",name:"The Protected Bell Stair"},
+  bellwash: {ripple:"#827069",name:"The Wet Archive"},
+  belldry: {ripple:"#9c826b",name:"The Dry Archive"},
   processiongallery: {ripple:"#a08165",name:"The Procession Gallery"},
   processionanchor: {ripple:"#967458",name:"The Anchor Station"},
   processionbrake: {ripple:"#8f6a58",name:"The Brake Station"},
@@ -269,7 +274,12 @@ const HOUSE_GRAPH = {
   processionbrake: ["processiongallery"],
   processionport: ["processiongallery","processionloading"],
   processionstarboard: ["processiongallery","processionloading"],
-  processionloading: ["processionport","processionstarboard"],
+  processionloading: ["processionport","processionstarboard","bellstairs"],
+  bellstairs: ["processionloading","belltower"],
+  belltower: ["bellstairs","bellbench","bellwash","belldry"],
+  bellbench: ["belltower"],
+  bellwash: ["belltower"],
+  belldry: ["belltower"],
   blindrecessleft: ["blindlanding"],
   blindrecessright: ["blindlanding"],
   streetindex: ["handoff"],

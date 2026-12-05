@@ -235,3 +235,24 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   it could ask the deferred GPU to lose context before the canvas existed.
   Wait for that render mode before testing context loss, also without any
   screenshot delay. The still-usable SVG remains visible during startup.
+
+## Second Bell Exchange
+
+- Added five connected rooms from the memorial casting. Physical corner
+  impressions and two routing marks lead to a reusable chained wax spool.
+  A three-strike brace, two void tells and the fixed stair leave a safe
+  return. The official filing can now be checked against a storage slip.
+- The case carrier really follows an open acoustic path, stops while
+  rummaging, remains in an archive when it is removed and comes back
+  with exact position, target and actor clock intact. The bench gives
+  either immediate manual restoration or 17 active seconds under cover.
+- Optional true first-person scene and accessible room view share
+  collision, flashlight and actor state. Context loss safely leaves
+  the player in the room view and never files evidence for them.
+- Corrected the development-only shader precision mismatch so the GPU
+  path actually starts. Held-arrow navigation, physical portal blocking,
+  context fallback, desktop/320/360 touch, jammed reload, paused clocks
+  and safely retained proof are tracked separately from duration.
+- Next: review the exact remote checkout, then build an original late
+  evidence chain with larger navigable space and real first-play timing
+  available as a separate proof, not an extrapolation from the guide.

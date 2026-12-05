@@ -3995,6 +3995,7 @@ const Rooms = (() => {
     BorrowedWall.mount(holder,room);
     LintelRoom.mount(holder,room);
     ProcessionRoom.mount(holder,room);
+    BellRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4247,6 +4248,7 @@ const Rooms = (() => {
     BorrowedWall.leave();
     LintelRoom.suspend();
     ProcessionRoom.suspend();
+    BellRoom.suspend();
     cancelFade();
     moving = false;
     if (document.getElementById("stage").classList.contains("room-zoomed")) setRoomZoom(false);
@@ -4269,7 +4271,9 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
-      if (ProcessionRoom.owns(from) || ProcessionRoom.owns(room)) {
+      if (BellRoom.owns(from) || BellRoom.owns(room)) {
+        if (!BellRoom.linked(from,room)) return;
+      } else if (ProcessionRoom.owns(from) || ProcessionRoom.owns(room)) {
         if (!ProcessionRoom.linked(from,room)) return;
       } else if (LintelRoom.owns(from) || LintelRoom.owns(room)) {
         if (!LintelRoom.linked(from,room)) return;

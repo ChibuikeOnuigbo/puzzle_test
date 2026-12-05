@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-Count **13 distinct active threat roles** in the campaign entry points at
+Count **14 distinct active threat roles** in the campaign entry points at
 this revision (including the optional 3D and outdoor routes). This counts
 a creature with a distinct authored threat or encounter behavior, not
 every spawned copy, painted face, silhouette on a wrong-answer meter,
@@ -23,6 +23,8 @@ cutscene scenery, and the same visual family can appear in several rooms.
 | Hound | Cork Walk | Two original coat variants, one sound-reactive role. Holds the walk until the player breaks contact behind the crates. |
 
 | Attendant | The Lintel Survey | Live searcher follows acoustic paths through the open bypass and freezes only when in view and illuminated. The original hinged skeleton evokes forms 6 and 18; this is one role and one appearance. |
+
+| Case carrier | Second Bell Exchange | An original low Imp-inspired figure follows the actual tower’s acoustic graph. A removed archive holds the actor with its exact occupied room and running search intact. One independent role. |
 
 The Stone Porter changes a passage, and the Breath Register copy reacts to committed wrong seals. Neither runs an independent search or patrol, so neither adds to the active creature count.
 
@@ -51,7 +53,7 @@ from the encounter count is necessary to track porting honestly.
 | Giant | 7, 19 | Not ported. Plan at-most-one large figure read across windows or openings; avoid clipping frames. |
 | Crawler | 8, 20 | Existing crawler is a related role; neither uploaded form is counted as an exact port. |
 | Centipede | 9, 21 | Multi-joint motion informed the original Sluice scorpion; source variants not ported. |
-| Imp | 10, 22 | Not ported. Plan a small fast scavenger that moves evidence only to a recoverable place. |
+| Imp | 10, 22 | One original crouched, case-carrying interpretation in the Second Bell Exchange. No individual uploaded appearance was copied. |
 | Zombie | 11, 23 | Not ported. Plan the asymmetric gait as a timing clue. |
 | Spider | 12, 24 | Articulated stance informed the original Sluice scorpion; source variants not ported. |
 

@@ -1,0 +1,52 @@
+"use strict";
+const {chromium}=require("playwright-core"),a=require("node:assert/strict");
+(async()=>{
+const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
+try{
+const c=await b.newContext({viewport:{width:360,height:790},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+const p=await c.newPage(),errors=[];
+p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+const hit=n=>p.locator('#scene-holder .hotspot[data-hs="bell-'+n+'"]').tap();
+const wait=r=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
+const go=async(n,r)=>{await hit(n);await wait(r);};
+const status=()=>p.evaluate(()=>State.flag("bell-exchange"));
+await p.goto(process.env.HOUSE17_QA_URL);
+await p.locator("#btn-full-survey").tap();
+await p.evaluate(()=>{
+ Settings.set("master",0);Settings.set("fog",false);Settings.set("tiredness",false);
+ State.setFlag("entered");State.setFlag("last-procession",{proof:true,shifted:true,loadedSide:"port",crossed:true});
+ State.get().counts.code="4124";State.setRoom("processionloading");Dialogue.clear();Rooms.render();Game.refreshHUD();
+});
+await go("enter","bellstairs");await go("tower","belltower");
+const frame=p.locator("[data-bell-room]");
+const shape=await frame.getAttribute("data-bell-shape");
+const real=await frame.getAttribute("data-bell-custody"), fake=real==="wash-archive"?"dry-archive":"wash-archive";
+const wrong=["keyhole","step","rake"].find(s=>s!==shape);
+await hit("left");await hit("right");await go("bench","bellbench");await hit("chain");await hit("wax");await hit("splice");await hit("press-"+wrong);
+await go("tower","belltower");await hit("look");
+for(let i=0;i<3;i++)await hit("swap-"+fake);
+a.equal((await status()).lostStrike,3);a.equal(await frame.locator("[data-bell-shear]").count(),3);
+await p.reload();await p.locator("#btn-continue").tap();await wait("belltower");
+await hit("swap-"+fake);a.equal((await status()).deleted,null);a.equal((await status()).lostStrike,3);
+await go("bench","bellbench");await hit("restore");await hit("press-"+shape);
+a.equal((await status()).lostStrike,0);a.equal((await status()).spool,true);
+await hit("cover");await hit("lure-"+fake);
+await p.locator('[data-bell-ring="'+fake+'"][data-occupied="true"]').waitFor();
+await go("tower","belltower");await hit("look");
+await hit("swap-"+real);a.equal((await status()).deleted,null,"original critical record is protected");
+await hit("swap-"+fake);a.equal((await status()).deleted,fake);
+const sealed=(await status()).actor;
+a.equal(sealed.room,fake);
+await go("bench","bellbench");await hit("cover");
+const safe=(await status()).actor;
+a.deepEqual(safe,sealed);
+await p.locator("#btn-menu").tap();
+await p.getByRole("dialog",{name:"PAUSED"}).waitFor();
+await p.waitForTimeout(1050);a.equal((await status()).deleted,fake);
+await p.getByRole("button",{name:"Resume",exact:true}).tap();
+await p.waitForFunction(()=>State.flag("bell-exchange")?.deleted===null,null,{timeout:23000});
+a.equal((await status()).actor.room,fake,"carrier returns at its saved location");
+a.equal((await status()).actor.time,sealed.time,"removed time does not advance actor");
+a.deepEqual(errors,[]);console.log("PASS muted 360px three-strike reload, critical record guard, paused clock, active-time return and preserved actor");
+}finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

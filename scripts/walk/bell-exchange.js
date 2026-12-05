@@ -1,0 +1,30 @@
+"use strict";
+const a=require("node:assert/strict");
+async function visitBell(page,hit,shot=async()=>{}){
+  const tap=id=>hit(page,"bell-"+id);
+  const wait=r=>page.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
+  const go=async(id,r)=>{await tap(id);await wait(r);};
+  await go("enter","bellstairs");await go("tower","belltower");
+  const scene=page.locator("[data-bell-room]");
+  const shape=await scene.getAttribute("data-bell-shape");
+  const proof=await scene.getAttribute("data-bell-custody");
+  const missing=proof==="wash-archive"?"dry-archive":"wash-archive";
+  await tap("left");await tap("right");
+  await go("bench","bellbench");await tap("chain");await tap("wax");
+  await tap("splice");await tap("press-"+shape);await tap("cover");await tap("lure-"+missing);
+  await page.locator('[data-bell-ring="'+missing+'"][data-occupied="true"]').waitFor();
+  await go("tower","belltower");await tap("look");await tap("swap-"+missing);await tap("look");
+  const voidMarker=page.locator('[data-bell-missing="'+missing+'"]');
+  a.equal(await voidMarker.count(),1);
+  a.equal(await voidMarker.locator("[data-bell-shadow]").count(),0);
+  a.equal(await voidMarker.locator("[data-bell-cord]").getAttribute("data-bell-cord"),"slack");
+  a.equal(await page.locator("#v-bell-"+proof+" [data-bell-shadow]").count(),1);
+  a.equal(await page.locator("#v-bell-"+proof+" [data-bell-cord]").getAttribute("data-bell-cord"),"drawn");
+  await shot(page,"walk-bell-absence");
+  await go(proof,proof==="wash-archive"?"bellwash":"belldry");await tap("proof");
+  a.equal(await page.evaluate(()=>BellRoom.done()),true);
+  await go("tower","belltower");await go("bench","bellbench");await tap("restore");
+  a.equal(await page.evaluate(()=>State.flag("bell-exchange")?.deleted),null);
+  await go("tower","belltower");await go("stairs","bellstairs");await go("home","processionloading");
+}
+module.exports={visitBell};

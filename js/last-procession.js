@@ -136,6 +136,7 @@ const ProcessionRoom=(()=>{
         '<path d="M860 533l102-25m-33-17 30 17-19 26" stroke="#a56557" stroke-width="11" fill="none"/>');
       if(s.jammed&&!isAnchor)art+='<path d="M1000 397l-53 32 79-19-24 43 82-56" stroke="#b67c62" stroke-width="7" fill="none"/>';
     }else if(r==="loading"){
+      art+=BellRoom.homeArt();hits+=BellRoom.homeSpot(hs);
       const side=s.loadedSide;
       if(side)door(side,66,257,198,283,"Return by the weighted platform");
       const cast='<path d="M508 279l249-49 209 131-197 138-247-45Z" fill="url(#procession-boards)" stroke="#533c39" stroke-width="9"/>'+

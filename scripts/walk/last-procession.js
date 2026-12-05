@@ -24,6 +24,7 @@ async function visitProcession(page,hit,shot=async()=>{}){
   await tap("pull-"+side);
   await go(side,"procession"+side);await go("loading","processionloading");await tap("proof");
   a.equal(await page.evaluate(()=>ProcessionRoom.done()),true);
+  if(await page.evaluate(()=>BellRoom.pending()))await require("./bell-exchange").visitBell(page,hit,shot);
   await go(side,"procession"+side);await go("gallery","processiongallery");await go("home","lintelplate");
 }
 module.exports={visitProcession};
