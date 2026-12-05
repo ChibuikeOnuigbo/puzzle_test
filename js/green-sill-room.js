@@ -37,6 +37,32 @@ const GreenSillRoom=(()=>{
   const listed=()=>available()||owns(here())?[court,bay,...(GreenSill.canCross(read())||here()===witness?[witness]:[])]:[];
   const journal=()=>read().filed?`<section class="investigation-journal"><h3>The Green Sill</h3>
     <p>The office’s shelter list was corrected after the fact. Mara’s night slate preserves three missing names and their assigned beds.</p></section>`:"";
+  function receipt(){
+    if(read().filed!==true)return "";
+    const shelter=State.flag("chalk-yard")?.filed===true;
+    return `<figure class="work-illustration" data-green-sill-receipt>
+      <svg viewBox="0 0 360 126" role="img" aria-label="Night slate: beds 1, 2 and 3 assigned. Office copy: vacant, no names.">
+        <path d="M4 4h352v118H4Z" fill="#aa9870" stroke="#695941" stroke-width="3"/>
+        <path d="M17 13h156v100H17Z" fill="#35443c" stroke="#6f5c40" stroke-width="4"/>
+        <path d="M187 13h156v100H187Z" fill="#d5bf91" stroke="#7d664a" stroke-width="2"/>
+        <g font-family="Georgia, serif" font-size="13" text-anchor="middle">
+          <text x="95" y="35" fill="#eee0ac">NIGHT SLATE</text>
+          <text x="264" y="35" fill="#58422b">OFFICE COPY</text>
+          <text x="264" y="86" fill="#723c29">VACANT</text>
+        </g>
+        <path d="M208 49h112m-112 8h112m-112 45h112" stroke="#a18b65" opacity=".66"/>
+        <g fill="none" stroke="#ddcda6" stroke-width="2.6" stroke-linecap="round">
+          <path d="M41 59v30m0-9h24v9m-24-14h24v5m-21-5v-6h8v6"/>
+          <path d="M83 59v30m0-9h24v9m-24-14h24v5m-21-5v-6h8v6"/>
+          <path d="M125 59v30m0-9h24v9m-24-14h24v5m-21-5v-6h8v6"/>
+        </g>
+        <text x="53" y="105" fill="#e8d7ad" text-anchor="middle" font-size="10">1</text>
+        <text x="95" y="105" fill="#e8d7ad" text-anchor="middle" font-size="10">2</text>
+        <text x="137" y="105" fill="#e8d7ad" text-anchor="middle" font-size="10">3</text>
+      </svg>
+      <figcaption>Mara’s slate assigned three beds. The office copy listed none.${shelter?" The Dry Store’s card separately records that the blankets were used.":""}</figcaption>
+    </figure>`;
+  }
   const objective=()=>here()===court&&!read().filed?(read().braced?"Follow the braced passage":read().shifted?"Seat the bolt at the live jamb":"Look away from the two jambs"):
     here()===bay&&!read().shifted?"Close the running tap":here()===witness&&!read().filed?"Read the night slate":null;
   const hints=[
@@ -157,5 +183,5 @@ const GreenSillRoom=(()=>{
   const actions={"sill-entry":()=>go(court),"sill-out":()=>go(home),"sill-hide":()=>go(bay),"sill-unhide":()=>go(court),
     "sill-listen":hear,"sill-bolt-0":()=>fasten(0),"sill-bolt-1":()=>fasten(1),"sill-cross":()=>go(witness),
     "sill-slate":recover,"sill-return":()=>go(court),"sill-describe":describe};
-  return {owns,linked,listed,benchArt,benchSpot,actions,courtScene,bayScene,witnessScene,objective,hints,journal};
+  return {owns,linked,listed,benchArt,benchSpot,actions,courtScene,bayScene,witnessScene,objective,hints,journal,receipt};
 })();

@@ -584,6 +584,7 @@ const OfficeReport = (() => {
       ${BellRoom.receipt()}
       ${RainRoom.receipt()}
       ${RainBench.receipt()}
+      ${GreenSillRoom.receipt()}
       ${TransomRoom.receipt()}
       ${TetherRoom.receipt()}
       ${LongWardRoom.receipt()}

@@ -23,6 +23,25 @@ async function visit(browser,edition,input,standard=false){
     await page.mouse.move(1278,4);
     await page.screenshot({path:join(root,`${name}-${edition}.png`)});
   };
+  async function report(found,other){
+    await page.evaluate(()=>{
+      State.get().investigation.encounter="restored";
+      for(const flag of ["basementPower","annexProof","signalReturnComplete","report-filed"])State.setFlag(flag);
+      State.setRoom("basement");Rooms.render();Game.refreshHUD();
+    });
+    await here("basement");await resume("basement");await hit("office-line");
+    const report=page.getByRole("dialog",{name:"THE LOST ADDRESS"});
+    await report.waitFor();const appendix=report.locator("[data-green-sill-receipt]");
+    assert.equal(await appendix.count(),found?1:0);
+    if(found){
+      assert.match(await appendix.locator("svg").getAttribute("aria-label"),/beds 1, 2 and 3 assigned.*vacant/);
+      assert.match(await appendix.innerText(),/assigned three beds.*listed none/);
+      assert.equal((await appendix.innerText()).includes("Dry Store"),other);
+      assert.equal(await report.locator(".popup-body").evaluate(n=>n.scrollWidth<=n.clientWidth),true);
+    }
+    assert.equal((await page.evaluate(()=>OfficeReport.checks())),1);
+    await close();
+  }
   try{
     await page.goto(url);await click(page.locator(standard?"#btn-new":"#btn-full-survey"));
     await here("porch");
@@ -38,6 +57,9 @@ async function visit(browser,edition,input,standard=false){
       assert.equal(await state(),undefined);assert.deepEqual(errors,[]);return;
     }
     await go("leave","porch");await go("rain-bench-side","rainbench");
+    if(edition===2&&input==="key"){
+      assert.equal(await state(),undefined);await report(false,false);assert.deepEqual(errors,[]);return;
+    }
     const start=Date.now();
     await go("sill-entry","greensill");
     const a=edition%2,b=1-a;
@@ -78,6 +100,14 @@ async function visit(browser,edition,input,standard=false){
     await go("rain-back","porch");await go("door","hallway");
     assert.match(await page.evaluate(()=>GreenSillRoom.journal()),/three missing names/);
     assert.ok(await page.evaluate(()=>State.get().chapterMs["The Green Sill"]>0));
+    if(edition===0&&input==="touch"){
+      await go("leave","porch");await go("rain-bench-side","rainbench");
+      await go("chalk-to-yard","chalkyard");await hit("chalk-lift");
+      await hit("chalk-place-"+(3204%3));await go("chalk-cross","chalkstore");
+      await hit("chalk-cover");await hit("chalk-card");await close();
+      await report(true,true);
+    }
+    if(edition===0&&input==="pointer")await report(true,false);
     assert.deepEqual(errors,[]);
     console.log(`Green Sill edition ${edition}, ${input}: safe wrong bolt, observed shift, receipt and return; ${elapsed} ms scripted wall incl. checks/capture`);
   }finally{await page.close();}
@@ -87,6 +117,7 @@ async function visit(browser,edition,input,standard=false){
   const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox"]});
   try{
     for(const input of ["pointer","touch","key"])for(let ed=0;ed<2;ed++)await visit(b,ed,input);
+    await visit(b,2,"key");
     await visit(b,0,"pointer",true);
   }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

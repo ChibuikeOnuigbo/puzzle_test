@@ -21,6 +21,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Put the night slate next to the office copy
+
+- Mara's optional evidence now appears in the final report beside the
+  office's VACANT copy. Assigned beds and occupied bedding are separate
+  claims; the second appears only if the Dry Store card was recovered.
+  No added gate, popup, or forced return to Act I.
+- Covered through real room interactions, receipt replay after reload,
+  low-quality touch, and a route that skips the entire wing.
+- Next: another original chapter with a physical clue chain and no
+  post-key checks. Keep testing time separately from the story tally.
+
 ## 2026-12-05: Build the Green Sill's shifting passage
 
 - Optional early wing off the Rain Bench: two fixed bays and the Night Room.
