@@ -41,7 +41,7 @@ const SurveyKitchen = (() => {
       ${dish ? `<ellipse cx="330" cy="104" rx="76" ry="9" fill="#332b21" opacity=".57"/>
         <path d="M258 88h144q-8 25-72 25t-72-25Z" fill="#929386" stroke="#504c3d"/>
         <ellipse cx="330" cy="88" rx="72" ry="12" fill="#bcab80" stroke="#82765d"/>
-        ${food ? `<ellipse cx="330" cy="89" rx="56" ry="8" fill="#75452d"/><path d="M280 89l18-4 11 4 18-6 20 7 19-5 15 5" stroke="#d2a060" stroke-width="2" fill="none"/>` : ""}
+        ${food ? TablewareArt.stewSurface() : ""}
         ${lid ? `<path d="M255 86q19-39 75-38 56-1 75 38-71 14-150 0Z" fill="url(#scale-iron)" stroke="#737360" stroke-width="2"/>
           <path d="M272 80q18-26 60-26" stroke="#b1aa8a" stroke-width="3" fill="none" opacity=".74"/><rect x="315" y="45" width="30" height="6" rx="3" fill="#332b23"/>` : ""}`
         : `<path d="M169 97h326l-12 12H179Z" fill="#8e7e5e" stroke="#554735"/>

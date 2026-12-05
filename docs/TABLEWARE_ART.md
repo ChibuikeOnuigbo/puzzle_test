@@ -44,3 +44,14 @@ High adds crust marks and small interior shadows, while Low retains the
 same count and plate positions with fewer shapes. Original still-life
 references for plating include [Georg Flegel’s *Still Life*](https://www.metmuseum.org/art/collection/search/436305);
 no third-party artwork is used on the textures or props themselves.
+
+## Glassware and the covered dish
+
+Milk bottles have a visible milk line and a readable neck and cap.
+Their gaps and random count are unchanged, as is the missing bottle
+tell in the later kitchen. The cake has a translucent glass cover,
+worn stand and icing profile; the original seventeen-candle clue stays
+visible only where the story already supplies it. The Survey stew adds
+distinct ingredients and highlights without changing dish mass, tare,
+empty-state or spooning behavior. These are original illustrations
+with quality-tier details and no additional downloaded asset.

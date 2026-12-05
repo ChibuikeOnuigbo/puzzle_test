@@ -73,6 +73,46 @@ const TablewareArt=(()=>{
     ${q==="high"?'<path d="M579 609l3 4m9-1 1 3m12-5-2 3m-19 11 6 2m4 0 9-2" fill="none" stroke="#a3a678" opacity=".58" stroke-width="1.2"/>':""}
    </g>`;
  }
+ function milkBottle(x,y,w){
+   const q=tier(),m=w/2;
+   return `<g data-count-item="milk" transform="translate(${x} ${y})">
+    <ellipse cx="${m}" cy="46" rx="${m+1}" ry="2.5" fill="#181c1c" opacity=".54"/>
+    <path d="M2 44V13Q2 8 ${m-5} 5V-7h10V5Q${w-2} 8 ${w-2} 13V44Q${w-2} 47 ${w-5} 47H5Q2 47 2 44Z" fill="${q==="low"?"#d3d2ba":"#ced9c8"}" stroke="#677d72" stroke-width="1.15"/>
+    <path d="M4 16h${w-8}v25q-${m-4} 3-${w-8} 0Z" fill="#ede3c6" opacity=".85"/>
+    <path d="M4 17q${m-4} 2 ${w-8} 0" stroke="#b6ac91" fill="none" stroke-width="1"/>
+    <rect x="${m-6}" y="-9" width="12" height="6" rx="1.6" fill="#ac8f5f" stroke="#645339" stroke-width=".7"/>
+    ${q!=="low"?`<path d="M5 9v33m${w-10}-27v25" stroke="#f0eee0" fill="none" opacity=".66" stroke-width="1.15"/>`:""}
+    ${q==="high"?`<path d="M7 31q${m-7} 2 ${w-14} 0m-${w-14} 3h${Math.max(2,w-14)}" stroke="#979d86" fill="none" opacity=".58" stroke-width=".8"/>`:""}
+   </g>`;
+ }
+ function cakeUnderGlass(withCandles){
+   const q=tier();
+   return `<g data-tableware="cake-under-glass" data-tier="${q}" pointer-events="none">
+    <ellipse cx="640" cy="613" rx="55" ry="11.5" fill="#32251a" opacity=".66"/>
+    <ellipse cx="640" cy="610" rx="54" ry="10" fill="#a68a60"/>
+    <ellipse cx="640" cy="608" rx="50" ry="8.4" fill="#c2aa83"/>
+    <path d="M615 588q25-9 50 0v16q-25 9-50 0Z" fill="#a37450" stroke="#684a38" stroke-width="1.15"/>
+    <ellipse cx="640" cy="587.5" rx="26" ry="6.4" fill="#e0ccb0"/>
+    <path d="M616 588q3 8 7 2 4-4 8 3 4 3 7 0 4-7 8-3 5 5 9 0 5-2 9 0" fill="#dfc3a4" stroke="#c5a682" stroke-width="1.4"/>
+    ${q!=="low"?'<path d="M616 599q22 6 49 0m-44 5q13 4 25 3" stroke="#dfb883" fill="none" stroke-width="1.1" opacity=".71"/>':""}
+    ${withCandles?Array.from({length:17},(_,i)=>`<path data-cake-candle="" d="M${615+i*3.2} 580v-6" stroke="#a5503c" stroke-width="1.6"/>`).join(""):""}
+    <path d="M598 608q4-43 42-44 39 1 42 44-42 10-84 0Z" fill="#9cacaf" fill-opacity=".17" stroke="#a6bbbd" stroke-opacity=".57" stroke-width="1.8"/>
+    <path d="M607 586q8-13 21-17m38 7q9 8 12 21" fill="none" stroke="#e4eeed" stroke-width="${q==="low"?1:2.1}" opacity=".51"/>
+    ${q==="high"?'<path d="M612 582q8-8 14-11m-18 39q16 3 24 2" fill="none" stroke="#edf2e8" stroke-width="1.2" opacity=".66"/>':""}
+    <path d="M636 564q-2-8 4-8t4 8Z" fill="#729291" stroke="#b2c2bb" stroke-width="1"/>
+    <path d="M673 608h35l-4 2h-31Z" fill="#8f9691" stroke="#565a50" stroke-width=".9"/>
+   </g>`;
+ }
+ function stewSurface(){
+   const q=tier();
+   return `<g data-stew-surface="" pointer-events="none">
+     <ellipse cx="330" cy="88" rx="58" ry="9" fill="#683e2a"/>
+     <path d="M276 89q42-9 110-1m-92 3q40-3 79 0" fill="none" stroke="#b38555" stroke-width="1.15" opacity=".66"/>
+     <path d="M293 86h11l3 4-11 2Zm32-2 12 1-1 4-11 1Zm30 2 10-1 4 3-13 2Z" fill="#ba8249"/>
+     <path d="M314 89q3-5 8-4 2 5-7 6Zm35 2q5-4 10-1-3 3-9 4Z" fill="#676644"/>
+     ${q==="high"?'<path d="M282 89l9-1m16-2 6 1m26-1 7-1m11 7 4-1m11-1 5-.7" stroke="#dcc094" fill="none" stroke-width=".9" opacity=".5"/>':""}
+   </g>`;
+ }
  function plate(x,i){
    const q=tier();
    return `<g data-tableware="dinner-plate" pointer-events="none" transform="translate(${x} 635.5) rotate(${[-1.6,1.2,-.6,2][i]})">
@@ -95,6 +135,6 @@ const TablewareArt=(()=>{
     ${q==="low"?"":'<path d="M691 616l6 4m3-2 6 4m3-3 6 4m3-4 6 3m3-4 5 2m1-4 5 2" stroke="#9f7850" stroke-width="1" opacity=".69"/>'}
    </g>`;
  }
- return {appleLayout,appleBowl,plate,pastryBasket,breadBoard,roastDish,vegetableBowl};
+ return {appleLayout,appleBowl,plate,pastryBasket,breadBoard,roastDish,vegetableBowl,milkBottle,cakeUnderGlass,stewSurface};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=TablewareArt;

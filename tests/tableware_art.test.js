@@ -50,3 +50,12 @@ test("Bread count and the supper service hold their silhouettes in all tiers",()
  }
  function qHasDetail(q){return q!=="low";}
 });
+test("Milk container and covered cake maintain visual clue counts",()=>{
+ for(const tier of ["high","medium","low"]){
+  quality=tier;
+  assert.match(TablewareArt.milkBottle(100,200,18),/data-count-item="milk"/);
+  assert.equal((TablewareArt.cakeUnderGlass(true).match(/data-cake-candle/g)||[]).length,17);
+  assert.equal((TablewareArt.cakeUnderGlass(false).match(/data-cake-candle/g)||[]).length,0);
+  assert.match(TablewareArt.stewSurface(),/data-stew-surface/);
+ }
+});

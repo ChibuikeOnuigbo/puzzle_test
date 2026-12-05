@@ -1248,17 +1248,7 @@ const Rooms = (() => {
         <ellipse cx="950" cy="621" rx="9" ry="5" fill="#cfc4a8"/>
         <ellipse cx="950" cy="619.6" rx="7" ry="3.6" fill="#8a7f6c"/>
       </g>
-      <g id="v_dcake" transform="translate(0,24)">
-        <ellipse cx="640" cy="612" rx="54" ry="12" fill="#8a7454"/>
-        <ellipse cx="640" cy="610" rx="54" ry="11" fill="#9a8464"/>
-        <path d="M598,610 q0,-46 42,-46 q42,0 42,46" fill="#b8c4c9" opacity="0.3" stroke="#9aa3ad" stroke-width="2"/>
-        <path d="M606,586 q10,-14 34,-14 q24,0 34,14" fill="none" stroke="#dfe6ea" stroke-width="1.6" opacity="0.5"/>
-        <rect x="612" y="588" width="56" height="20" rx="4" fill="#c9a878"/>
-        <rect x="612" y="584" width="56" height="8" rx="4" fill="#e0d5c0"/>
-        <path d="M616,592 q6,6 10,0 q6,6 10,0 q6,6 10,0 q6,6 10,0" stroke="#a5825a" stroke-width="1.6" fill="none" opacity="0.7"/>
-        ${act2 ? [...Array(17)].map((_, i) => `<line x1="${615 + i * 3.2}" y1="580" x2="${615 + i * 3.2}" y2="574" stroke="#a5503c" stroke-width="1.6"/>`).join("") : ""}
-        <rect x="674" y="606" width="34" height="5" rx="2" fill="#8f9691"/>
-      </g>
+      <g id="v_dcake" transform="translate(0,24)">${TablewareArt.cakeUnderGlass(act2)}</g>
       <!-- the feast: food the house keeps impossibly fresh -->
       <g id="v_feast" transform="translate(0,22)">
         ${TablewareArt.roastDish()}
@@ -2615,7 +2605,7 @@ const Rooms = (() => {
             const n = C.milk, gone = act2 && flag("lockboxOpen");
             const sp = n <= 3 ? 42 : (n === 4 ? 33 : 27), w = n <= 3 ? 24 : 18;
             const idxs = [...Array(n).keys()].filter(i => !(gone && i === 1));
-            return idxs.map(i => `<g><rect x="${1012 + i * sp}" y="372" width="${w}" height="48" rx="5" fill="#e6e9e4"/><rect x="${1012 + i * sp + (w - 10) / 2}" y="362" width="10" height="14" fill="#e6e9e4"/><rect x="${1012 + i * sp + (w - 10) / 2}" y="360" width="10" height="5" fill="#c9a35f"/></g>`).join("");
+            return idxs.map(i => TablewareArt.milkBottle(1012+i*sp,372,w)).join("");
           })()}
           </g>
           <path d="M996 531h158l49 89H940Z" fill="url(#lampglow)" opacity="${fridgeOpen ? .24 : 0}">
