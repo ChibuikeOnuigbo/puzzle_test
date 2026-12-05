@@ -7,8 +7,8 @@ const rotate=(row,dir,anchor="")=>{
  open.forEach((i,n)=>{out[open[(n+dir+open.length)%open.length]]=row[i];});
  return out;
 };
-async function run(b,w,edition){
- const mobile=w<500,p=await b.newPage({viewport:{width:w,height:mobile?693:810},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
+async function run(b,w,edition,landscape=false){
+ const mobile=w<500||landscape,p=await b.newPage({viewport:{width:w,height:landscape?375:mobile?693:810},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",x=>errors.push(x.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  p.setDefaultTimeout(9000);
  const click=l=>mobile?l.tap():l.press("Enter");
@@ -78,4 +78,4 @@ async function run(b,w,edition){
  }catch(e){console.error(await p.evaluate(()=>({r:State.get().room,s:State.flag("still-life-workshop"),errors:[...document.querySelectorAll(".popup-head")].map(el=>el.textContent)})));throw e;}
  finally{await p.close();}
 }
-(async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});try{await run(b,1280,4002);await run(b,320,4011);}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});try{await run(b,1280,4002);await run(b,320,4011);await run(b,667,4017,true);}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

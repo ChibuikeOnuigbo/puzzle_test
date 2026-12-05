@@ -42,7 +42,9 @@ async function trial(browser,n,touch){
    assert.equal(await material.getAttribute("data-puzzle-material"),touch?"low":"high");
    assert.equal(await material.getAttribute("pointer-events"),"none");
    assert.ok(await material.locator("path").count()>=19);
-   assert.equal(await page.locator("#scene-holder image").count(),0);
+   // Keep the optical tool raster-free without banning room artwork. Wall
+   // textures and doorway previews belong to the surrounding room.
+   assert.equal(await page.locator("[data-borrow-interaction] image").count(),0);
    const box=await track.boundingBox();
    assert.ok(box&&box.width>76);
    for(let i=0;i<3;i++){

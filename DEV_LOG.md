@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Grounded ceramic toilet and neglected bathroom](docs/benchmarks/guided-e5d358b-toilet-and-bathroom-atmosphere.json): 541.390 s active / 543.284 s wall, 200 checked responses. Known-answer run, not first-play duration. |
+| Exact guided main-route benchmark | [Still Life Workshop](docs/benchmarks/guided-7ba69ba-still-life-workshop.json): 543.345 s active / 545.010 s wall, 216 checked responses. Known-answer run, not first-play duration. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -20,6 +20,42 @@ stage splits, tested endings, manual interventions and error scan.
 Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
+
+## 2026-12-05: Still Life Workshop
+
+- Added a physical rearrangement puzzle off the Impression Archive. One
+  observed unpinned return teaches the House's movement; two separately
+  gathered parts build the holdfast, and two independent, individually
+  ambiguous impressions identify the anchor. Three failed proofs catch
+  the ratchet; clearing it preserves the two tools, marks, and way out.
+- First entry, restaging, clash, reload, recovery, deduction, proof and
+  return passed on desktop and 320px native touch. The previous Archive
+  route and Standard Visit still work. The shared plaster is CC0;
+  no outside game's artwork or footage was added.
+- The [exact public REMEMBER guide](docs/benchmarks/guided-7ba69ba-still-life-workshop.json)
+  now includes the optional workshop and follows the physical
+  observations. It does not time an uncoached playthrough.
+- Next: extend the Collector's Round using an actual traversable return
+  vent. Preserve both current escape paths and all existing saves. Check
+  the Borrowed Wall's live recovery before making any new required gate.
+
+## 2026-12-05: Act II recovery
+
+- Fixed a mobile-only double action after wiping the Painted Witness lens.
+  Even if rendering redirects the browser's compatibility click, one
+  physical gesture now performs just one action.
+- Desktop and native 320px touch verify replay, jam, reload, preserved
+  tools and the real West Bedroom exit. The bounded [Act II model](docs/ACT_TWO_REACHABILITY.md)
+  retained completion from 14,673 states, 2,144 of them clouded.
+- The [exact guided receipt](docs/benchmarks/guided-9d49856-act-two-recovery.json)
+  reaches the public REMEMBER ending, 21 cases, all three closing checks,
+  both receipts and no browser errors. The structural model does not
+  time Act II. Three qualifying long-duration runs remain unachieved.
+- Fixed an overbroad QA assertion that mistook later Dining Room art for
+  raster images in the Borrowed Wall finder. The finder-only assertion
+  and six real routes pass across keyboard and native touch. The live
+  Collector browser suite also passes both exits, hiding, catching,
+  reload, and the Standard and legacy controls.
 
 ## 2026-12-05: QA baseline
 
