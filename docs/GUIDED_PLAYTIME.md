@@ -37,6 +37,15 @@ Rain Bench and Chalk Yard objects, files both pieces of evidence, and then
 continues to the usual ending. It records their separate active chapter
 splits; the route flag changes coverage, not the definition of first play.
 
+The [fresh Chalk Yard route](benchmarks/guided-chalk-yard-full-route.json) reached
+public REMEMBER with the Rain Bench sleeve and Dry Store card both filed. The
+run recorded **547.647 s active / 548.115 s wall**, including
+**2.155 s** in the Rain Bench and **2.970 s** in the Chalk Yard and Dry Store.
+Both ending receipts, 21/21 survey cases, three closing checks and no browser
+errors were verified. The tested published commit is `9b244cd` with tree
+`29712d0fa83f765a95b28958cb45a4ba68572218`. There were 221 verified responses.
+This is a known-answer full-route check, not a first-play sample.
+
 Use `npm run qa:playtime -- RECEIPT.json` to read the evidence. These V1
 receipts remain valid smoke tests, not qualifying reports. New runs
 include a unique run identifier and UTC start/end. Run
