@@ -7,31 +7,37 @@ const { createServer } = require("node:http");
 const { join } = require("node:path");
 const { chromium } = require(process.env.HOUSE17_PLAYWRIGHT || "playwright-core");
 
-const preview = join(__dirname, "../src/preview");
+const root = join(__dirname, "..");
 const executablePath = process.env.HOUSE17_CHROMIUM;
 const state = page => page.evaluate(() => window.getVaultPreviewState());
 
 test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", async () => {
-  const files = { "/preview/": ["index.html","text/html"], "/preview/scene.js": ["scene.js","text/javascript"],
-    "/preview/rehearsal.js": ["rehearsal.js","text/javascript"],
-    "/preview/hud.js": ["hud.js","text/javascript"], "/preview/hud.css": ["hud.css","text/css"],
-    "/preview/icons.svg": ["icons.svg","image/svg+xml"],
-    ...Object.fromEntries(["HouseDirector","PardonMeter","EntityAI"].map(name =>
-      ["/engine/"+name+".js",["../engine/"+name+".js","text/javascript"]])) };
+  const types={js:"text/javascript",html:"text/html",svg:"image/svg+xml",css:"text/css"};
   const server = createServer((req,res)=>{
-    const file = files[new URL(req.url,"http://localhost").pathname];
-    if (!file) { res.writeHead(404).end(); return; }
-    res.setHeader("Content-Type",file[1]);
-    res.end(readFileSync(join(preview,file[0])));
+    let file=new URL(req.url,"http://localhost").pathname;
+    if(file==="/src/preview/")file+="index.html";
+    if(!/^[/](?:src[/](?:preview|engine)[/][\w.-]+|js[/]phone-play-tip[.]js|css[/]phone-play-tip[.]css)$/.test(file)){
+      res.writeHead(404).end();return;
+    }
+    try {
+      const body=readFileSync(join(root,file));
+      res.setHeader("Content-Type",types[file.split(".").at(-1)]||"application/octet-stream");
+      res.end(body);
+    } catch { res.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
-  const url = `http://127.0.0.1:${server.address().port}/preview/?qa`;
+  const url = `http://127.0.0.1:${server.address().port}/src/preview/?qa`;
   let browser;
   try {
     browser = await chromium.launch({ executablePath,
       args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"] });
     const page = await browser.newPage({ viewport:{width:1000,height:720} });
-    const errors=[]; page.on("pageerror",error=>errors.push(error.message));
+    const errors=[];
+    const captureErrors=tab=>{
+      tab.on("pageerror",error=>errors.push(error.message));
+      tab.on("response",r=>{if(!r.ok()&&r.status()!==304)errors.push(`${r.status()} ${new URL(r.url()).pathname}`);});
+    };
+    captureErrors(page);
     const iconResponse = page.waitForResponse(r=>r.url().endsWith("/icons.svg"));
     await page.goto(url);
     await page.waitForFunction(()=>window.getVaultPreviewState?.().frame>=3);
@@ -96,8 +102,11 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     await page.close();
 
     const phone=await browser.newPage({viewport:{width:360,height:780},isMobile:true,hasTouch:true});
+    captureErrors(phone);
     await phone.goto(url);
     await phone.waitForFunction(()=>window.getVaultPreviewState?.().frame>=3);
+    const rotateTip=phone.locator(".phone-play-tip");
+    if(await rotateTip.isVisible())await rotateTip.locator("button").tap();
     const cdp=await phone.context().newCDPSession(phone);
     const touchBox=await phone.locator("canvas").boundingBox();
     const x=touchBox.x+40,y=touchBox.y+90;
@@ -278,6 +287,7 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     assert.equal((await state(trap)).error,0);
     if(process.env.HOUSE17_TRAP_SCREENSHOT) await trap.screenshot({path:process.env.HOUSE17_TRAP_SCREENSHOT});
     await trap.close();
+    assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));

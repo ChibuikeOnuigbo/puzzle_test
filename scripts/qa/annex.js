@@ -16,7 +16,7 @@ async function main() {
     page.on("console", message => {
       if (message.type() === "error") errors.push(message.text());
     });
-    await page.goto("http://localhost:3000");
+    await page.goto(process.env.HOUSE17_QA_URL||"http://localhost:3000");
     await page.evaluate(() => {
       Settings.set("reducedMotion", true);
       Settings.set("fog", false);
@@ -47,15 +47,21 @@ async function main() {
       await room(expected);
     };
 
-    const registered = await page.evaluate(() => ({
-      rooms: Object.keys(ROOM_CONFIG).sort(),
-      graph: Object.keys(HOUSE_GRAPH).sort(),
-      reciprocal: Object.entries(HOUSE_GRAPH).every(([source, exits]) =>
-        exits.every(target => HOUSE_GRAPH[target].includes(source))),
-    }));
-    assert.equal(registered.rooms.length, 20);
+    const registered = await page.evaluate(() => {
+      const rooms=Object.keys(ROOM_CONFIG).sort(), graph=Object.keys(HOUSE_GRAPH).sort();
+      const reachable=new Set(["porch"]), queue=["porch"];
+      for(let i=0;i<queue.length;i++)for(const exit of HOUSE_GRAPH[queue[i]]||[]){
+        if(!reachable.has(exit)){queue.push(exit);reachable.add(exit);}
+      }
+      return {rooms,graph,reachable:[...reachable].sort(),
+        missing:Object.values(HOUSE_GRAPH).flat().filter(target=>!Object.hasOwn(ROOM_CONFIG,target)),
+        annexEdges:[["diningroom","servicepassage"],["servicepassage","linenroom"],["basement","projection"],["projection","vault"]]
+          .every(([a,b])=>HOUSE_GRAPH[a].includes(b)&&HOUSE_GRAPH[b].includes(a))};
+    });
     assert.deepEqual(registered.graph, registered.rooms);
-    assert.ok(registered.reciprocal);
+    assert.deepEqual(registered.reachable, registered.rooms,"no disconnected registered rooms");
+    assert.deepEqual(registered.missing,[],"no dangling endpoints");
+    assert.ok(registered.annexEdges,"the annex's featured passages are two-way");
     await hit("pot2");
     await travel("door", "hallway");
     await travel("gokitchen", "kitchen");

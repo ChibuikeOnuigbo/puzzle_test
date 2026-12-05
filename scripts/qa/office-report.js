@@ -69,8 +69,18 @@ async function testEdition(browser, { code, mobile, savedLetter, ...expected }, 
     await hit(page, "mdoor");
     assert.match(await page.locator('[data-survey-file="cut"]').innerText(), /Reconstruct Mara’s unsent report/);
     await page.locator(".popup-close").click();
+    const inScene = new Map([
+      ["walk-cork-ledger","corkwalk"],["walk-office-light-0","officegallery"],
+      ["walk-office-light-1","officegallery"],["walk-office-attendance","officegallery"],
+    ]);
     const shot = async (tab, name) => {
-      const panel = await tab.locator(".popup-overlay:not(.closing) .popup-panel").last().boundingBox();
+      // These checkpoints are the physical rooms after operating a fixture,
+      // not popup dialogs. Keep asserting modal bounds everywhere else.
+      const expectedRoom=inScene.get(name);
+      const panel = expectedRoom
+        ? await tab.locator("#scene-holder svg").boundingBox()
+        : await tab.locator(".popup-overlay:not(.closing) .popup-panel").last().boundingBox();
+      if (expectedRoom) assert.equal(await tab.locator("#stage").getAttribute("data-room"),expectedRoom);
       const viewport = tab.viewportSize();
       assert.ok(panel && panel.x >= -1 && panel.x + panel.width <= viewport.width + 1);
       assert.ok(panel.y >= -1 && panel.y + panel.height <= viewport.height + 1);
@@ -183,6 +193,7 @@ async function witness(browser, mobile = false) {
     assert.equal(await page.evaluate(() => State.flag("witnessDeskRequired")), true);
     await page.evaluate(() => {
       for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
+      State.setFlag("cork-walk",{...CorkWalk.fresh(),parts:3,fit:true,print:true,stage:2,filed:true});
       delete State.get().flags.surveyHandoffRequired; // isolate the existing recorder stage
       Game.refreshHUD();
     });
@@ -257,6 +268,7 @@ async function earlierReportSave(browser) {
       for (const flag of ["report-letter", "report-impression", "report-carbon", "report-line", "roster-filed"]) State.setFlag(flag);
       delete State.get().flags.surveyHandoffRequired; // isolate the existing recorder stage
       delete State.get().flags.witnessDeskRequired;
+      delete State.get().flags.corkWalkRequired;
       State.save();
     });
     await resume("basement");
