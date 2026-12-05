@@ -1367,3 +1367,10 @@ body.reduced .repair-apron-passed { animation:none; }
   .repair-sliding-panel { animation:none; transform:translateY(-298px); }
   .repair-apron-passed { animation:none; }
 }
+.relief-steps { animation:relief-clerk-arrives .34s ease-out both; }
+@keyframes relief-clerk-arrives {
+  from { transform:translateX(-42px) translateY(2px); }
+  to { transform:none; }
+}
+body.reduced .relief-steps { animation:none; }
+@media(prefers-reduced-motion:reduce){.relief-steps { animation:none; }}

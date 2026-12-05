@@ -1054,6 +1054,18 @@ There are still 0 of 3 qualifying duration passes.
   uncoached sample. The known-answer replay did not visit the two optional
   Lantern and Repair wings, which have separate live browser checks.
 
+## The Relief Clerk
+
+- Six new optional rooms connect the familiar Linen Room with a two-bay
+  crossing. Use two recovered parts to hang a linen screen, read mirrored
+  stitching from the rear, and signal only when the real shoeprint rail
+  is clear. A wrong signal leaves the clerk in the last shelter. Mara’s
+  letter changes their conversation and the record rather than adding
+  a requirement or lock to any normal doorway.
+- See [the chapter rules and verification](docs/RELIEF_CLERK.md).
+  Focused browser tests and the exact public campaign cover different
+  routes; neither is an uncoached first-time duration measurement.
+
 ## Next cycle
 
 1. Test a later narrative consequence for the repaired shortcut.

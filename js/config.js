@@ -15,7 +15,7 @@ const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Ash Annex",
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "Transom Watch", "Tether Court", "The Long Ward", "Witness Quarters", "The Echo Joint", "The Aperture Ward",
-  "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
+  "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -34,6 +34,12 @@ const ROOM_CONFIG = {
   repairrack: { ripple: "#ab896a", name: "The Salvage Rack" },
   repairwall: { ripple: "#ab896a", name: "The Planer’s Wall" },
   repairscreen: { ripple: "#ab896a", name: "The Hanging Apron" },
+  reliefentry: { ripple: "#b69878", name: "The Linen Annex" },
+  reliefstock: { ripple: "#b69878", name: "The Return Stock" },
+  reliefrub: { ripple: "#b69878", name: "Behind the Curtain" },
+  reliefwalk: { ripple: "#b69878", name: "The Inspection Walk" },
+  reliefshelter: { ripple: "#b69878", name: "The Blanket Shelter" },
+  reliefexit: { ripple: "#b69878", name: "The Night Pass" },
   repairletter: { ripple: "#ab896a", name: "The Unsent Letter" },
   loventry: { ripple: "#a28562", name: "The Loft Threshold" },
   lovrack: { ripple: "#a28562", name: "The Lamp Rack" },
@@ -478,7 +484,13 @@ const HOUSE_GRAPH = {
   minutemouth: ["minutegantry","memory"],
   sluice:    ["basement", "porch"],
   servicepassage: ["diningroom", "linenroom"],
-  linenroom: ["servicepassage", "gallery", "dispatchcage"],
+  linenroom: ["servicepassage", "gallery", "dispatchcage", "reliefentry"],
+  reliefentry: ["linenroom","reliefstock","reliefrub","reliefwalk"],
+  reliefstock: ["reliefentry"],
+  reliefrub: ["reliefentry"],
+  reliefwalk: ["reliefentry","reliefshelter","reliefexit"],
+  reliefshelter: ["reliefwalk"],
+  reliefexit: ["reliefwalk","linenroom"],
   dispatchcage: ["linenroom", "hallway", "movest"],
   movest:["dispatchcage","mohandoff","mofoil","mobench"],
   mohandoff:["movest"],

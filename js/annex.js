@@ -153,6 +153,12 @@ const Annex = (() => {
     repairwall: RepairWing.actions,
     repairscreen: RepairWing.actions,
     repairletter: RepairWing.actions,
+    reliefentry: ReliefWing.actions,
+    reliefstock: ReliefWing.actions,
+    reliefrub: ReliefWing.actions,
+    reliefwalk: ReliefWing.actions,
+    reliefshelter: ReliefWing.actions,
+    reliefexit: ReliefWing.actions,
     lovproof: LouverRoom.actions,
     hdentry: DocketRoom.actions,
     hdunder: DocketRoom.actions,
@@ -302,6 +308,7 @@ const Annex = (() => {
       trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
     linenroom: {
+      "rel-enter": ReliefWing.enter,
       "paint-pad": PaintedWitness.pad,
       "cage-entry"() { DispatchCage.enter(); },
       "transfer-book"() { OperatorTrail.inspect("linenroom"); },
@@ -463,6 +470,12 @@ const Annex = (() => {
     repairwall: RepairWing.scene,
     repairscreen: RepairWing.scene,
     repairletter: RepairWing.scene,
+    reliefentry: ReliefWing.scene,
+    reliefstock: ReliefWing.scene,
+    reliefrub: ReliefWing.scene,
+    reliefwalk: ReliefWing.scene,
+    reliefshelter: ReliefWing.scene,
+    reliefexit: ReliefWing.scene,
     lovproof: LouverRoom.scene,
     hdentry: DocketRoom.scene,
     hdunder: DocketRoom.scene,
@@ -650,8 +663,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}${PaintedWitness.linenArt()}`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots(), ...PaintedWitness.linenSpots()], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}${PaintedWitness.linenArt()}${ReliefWing.entrance()}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots(), ...PaintedWitness.linenSpots(), ...ReliefWing.entranceSpots()], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
@@ -761,7 +774,7 @@ const Annex = (() => {
     };
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed());
+    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -805,6 +818,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (ReliefWing.owns(room) || ReliefWing.owns(exit)) return ReliefWing.linked(room,exit);
           if (RepairWing.owns(room) || RepairWing.owns(exit)) return RepairWing.linked(room,exit);
           if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);
           if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
