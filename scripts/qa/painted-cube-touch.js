@@ -1,5 +1,6 @@
 "use strict";
-const a=require("node:assert/strict"),{chromium}=require("playwright-core");
+const a=require("node:assert/strict"),{chromium}=require("playwright-core"),{join}=require("node:path"),{mkdirSync}=require("node:fs");
+const proof=process.env.HOUSE17_PAINT_WELLS_PROOF;
 async function check(b,width){
  const mobile=width<=600,c=await b.newContext({viewport:{width,height:790},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
  const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
@@ -28,6 +29,13 @@ async function check(b,width){
    a.equal(await board.locator("details").evaluate(e=>e.open),true);
    turn=await current();
    const rail=board.locator(".puzzle-stamp-rail");
+   const tray=board.getByRole("group",{name:"Pigment wells"});
+   a.equal(await tray.locator("[data-paint-well]").count(),5);
+   a.equal(await tray.locator("[data-paint-well]").evaluateAll(items=>items.every(w=>{
+     const box=w.getBoundingClientRect();
+     return box.width>=44&&box.height>=44&&!!w.querySelector("ellipse");
+   })),true,"Each drawn well has a usable tap target on phones");
+   a.equal(await tray.locator("button").first().getAttribute("aria-label"),"Vermilion");
    // Send the first pigment tap immediately after rotation, without a cooldown.
    await use(board.locator('[data-paint-act="color-1"]'));
    await p.waitForFunction(()=>document.querySelector(".puzzle-stamp-rail")?.getAttribute("aria-label")==="Impression: Cobalt",null,{polling:50,timeout:1500});
@@ -36,6 +44,11 @@ async function check(b,width){
    // A second successive real tap adds exactly one stroke, not two.
    await use(board.locator('[data-paint-act="color-3"]'));
    a.equal(await rail.getAttribute("aria-label"),"Impression: Cobalt, Ochre");
+   if(proof){
+     mkdirSync(proof,{recursive:true});
+     await use(board.locator("summary"));
+     await p.screenshot({path:join(proof,"pigment-wells-"+width+".png")});
+   }
    await p.reload();await use(p.locator("#btn-continue"));
    await p.waitForFunction(()=>State.get().room==="frontbedroom"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"));
    await open();a.equal(await current(),turn);

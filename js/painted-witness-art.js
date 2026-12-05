@@ -112,5 +112,37 @@ const PaintedWitnessArt = (() => {
       <path d="M43 52l77-30 77 30m-77 34v74" stroke="#d0a884" opacity=".45" stroke-width="1.15" fill="none" pointer-events="none"/>
     </svg>`;
   }
-  return {gallery,stencil,cube};
+  function palette(pigments,glyph){
+    return `<div class="paint-well-tray" role="group" aria-label="Pigment wells" data-painted-wells>
+      <svg viewBox="0 0 320 81" class="paint-well-shelf" aria-hidden="true" preserveAspectRatio="none">
+        <defs><linearGradient id="pw-palette-wood" x2=".44" y2="1"><stop stop-color="#795741"/><stop offset=".48" stop-color="#3c2d26"/><stop offset="1" stop-color="#29201c"/></linearGradient></defs>
+        <path d="M7 5h306l5 56-8 14H10L2 60Z" fill="#1b1816" stroke="#30241e" stroke-width="3"/>
+        <path d="M9 5h302l6 54-7 9H10L4 59Z" fill="url(#pw-palette-wood)" stroke="#785f48"/>
+        <path d="M14 9h293m-295 52h296M10 68h301" fill="none" stroke="#ac8864" opacity=".46"/>
+        ${weave(315,67,103,"wood")}
+        <path d="M12 19v28m293-33v29" stroke="#b39a75" stroke-width="3" opacity=".69"/>
+      </svg>
+      ${pigments.map(({label,color},i)=>`<button class="paint-well" type="button" aria-label="${label}" title="${label}" data-paint-act="color-${i}" data-paint-well="${i}">
+        <svg viewBox="0 0 64 62" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="pw-ink-${i}" cx="36%" cy="30%" r="74%"><stop stop-color="#fff4cf" stop-opacity=".26"/><stop offset=".48" stop-color="#352620" stop-opacity=".05"/><stop offset="1" stop-color="#211b1c" stop-opacity=".65"/></radialGradient>
+            <linearGradient id="pw-rim-${i}" x2=".4" y2="1"><stop stop-color="#d9c29a"/><stop offset=".42" stop-color="#98816c"/><stop offset="1" stop-color="#484039"/></linearGradient>
+          </defs>
+          <ellipse cx="33" cy="49" rx="26" ry="10" fill="#1b1616" opacity=".76"/>
+          <path d="M7 28q2-18 25-18t25 18l-4 19Q48 54 32 56 16 55 11 47Z" fill="#5d4a40" stroke="#261d1d" stroke-width="2"/>
+          <ellipse cx="32" cy="28" rx="25" ry="18" fill="url(#pw-rim-${i})" stroke="#3e2e27" stroke-width="1.6"/>
+          <ellipse cx="32" cy="29" rx="20" ry="13.5" fill="${color}" stroke="#4b3632" stroke-width="2"/>
+          <ellipse cx="32" cy="29" rx="19.2" ry="13" fill="url(#pw-ink-${i})"/>
+          <path d="M15 22q7-8 18-7m9 27 7-4-1-5" fill="none" stroke="#e4d0a4" stroke-width="1.4" opacity=".65"/>
+          ${glyph(i,32,29,"#f6e1bf")}
+        </svg></button>`).join("")}
+    </div>`;
+  }
+  function impression(choices,pigments,glyph){
+    return `<div class="puzzle-stamp-rail paint-press-slate" role="img" aria-label="Impression: ${choices.map(id=>pigments[id].label).join(", ") || "empty"}">
+      ${Array.from({length:3},(_,i)=>`<span class="puzzle-stamp-cell" aria-hidden="true">${choices[i]===undefined ? "" :
+        `<svg viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="2" fill="${pigments[choices[i]].color}"/><path d="M2 8l4-2m16 18 4-2" stroke="#e3bd85" stroke-width=".6" opacity=".63"/>${glyph(choices[i],14,14)}</svg>`}</span>`).join("")}
+    </div>`;
+  }
+  return {gallery,stencil,cube,palette,impression};
 })();

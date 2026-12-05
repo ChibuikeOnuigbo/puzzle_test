@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: Make the Painted Witness pigments part of the bench
+
+The flat color-button row is now five touchable, glazed paint wells on a
+worn palette. The impressions appear in a recessed slate beneath the
+wells. Pigments still carry the cube’s original etched shapes and
+accessible names. Each well gets its own tap target even at 320 px. No
+solution, save data, recovery, room or key rule changed. The real
+swipe-then-tap test still checks single presses, active focus, readout,
+and the same draft after reopening and reload.
+
 ## 2026-12-05: Make the guided Projection retry deterministic
 
 The source-pinned public replay on `2cedebd` reached the Signal Test but

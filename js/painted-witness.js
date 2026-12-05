@@ -97,11 +97,9 @@ const PaintedWitness = (() => {
           <p data-paint-tracing>Put the ${pigments[chipFace()].pattern.toLowerCase()} mark to the ${chipSide().toLowerCase()}. The groove runs ${requestedOrder().join(" → ")}.</p>
           <p data-paint-facets>${faceDescription(turn)}</p></details>
           <div class="paint-controls">${button("ccw","Turn left")}${button("cw","Turn right")}</div>
-          <div class="paint-controls paint-colors" aria-label="Pigment buttons">${pigments.map((p,i)=>`<button class="btn small puzzle-glyph-control" type="button" aria-label="${p.label}" title="${p.label}" data-paint-act="color-${i}">
-            <svg aria-hidden="true" viewBox="0 0 28 28"><rect width="28" height="28" fill="${p.color}"/>${glyph(i,14,14)}</svg></button>`).join("")}</div>
-          <div class="puzzle-stamp-rail" role="img" aria-label="Impression: ${choices.map(id=>pigments[id].label).join(", ") || "empty"}">
-            ${Array.from({length:3},(_,i)=>`<span class="puzzle-stamp-cell" aria-hidden="true">${choices[i]===undefined ? "" : `<svg viewBox="0 0 28 28"><rect width="28" height="28" fill="${pigments[choices[i]].color}"/>${glyph(choices[i],14,14)}</svg>`}</span>`).join("")}</div>
-          <div class="paint-controls">${button("erase","Clear impression")}${button("file","Press the seal")}</div>`;
+          <div class="paint-palette-bench">${PaintedWitnessArt.palette(pigments,glyph)}
+          ${PaintedWitnessArt.impression(choices,pigments,glyph)}
+          <div class="paint-controls">${button("erase","Clear impression")}${button("file","Press the seal")}</div></div>`;
       }
     }
     function fail(message) {
