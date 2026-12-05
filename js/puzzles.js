@@ -2062,6 +2062,7 @@ const RoomActions = {
   /* ============ BASEMENT ============ */
   basement: {
     "sluice-inlet"() { SluiceEscape.enter("basement"); },
+    "hd-enter"() { DocketRoom.actions["hd-enter"](); },
     "sluice-coil"() { SluiceEscape.coil(); },
     projectionentry() { Annex.openEntrance("basement"); },
     goup() {
@@ -2091,6 +2092,7 @@ const RoomActions = {
     "gate-carrier"() { GateNegative.inspect(); },
     receiver() {
       if (!GateNegative.evidenceReady()) return;
+      if (DocketRoom.pending()) { Survey.work("receiver"); return; }
       if (!GateNegative.open() && !ReferenceReplay.open()) Survey.work("receiver");
     },
     "handoff-lift-return": SurveyHandoff.climb,

@@ -892,3 +892,15 @@ still no uncoached first-time receipts.
   brightness falloff from the original cell, and leaves the attic
   mask and puzzle state unchanged.
 - Scope and exact lighting checks: [Fixture lighting](docs/FIXTURE_LIGHT.md).
+
+## The Hanging Docket
+
+- Six main-route spaces now document why Mara's original signal
+  and the dummy call cannot both belong to a single report. Two
+  physical views from different floors, separate cord and jaw,
+  and distinct treadle loads open the live shelf without touching
+  the basement key.
+- A wrong load rings the false route. The climber takes its own
+  vertical path; deliberate light and line of sight can freeze
+  it, and the felt recess remains safe after a catch. No wait
+  pads the correct route. Earlier saves retain their sequence.

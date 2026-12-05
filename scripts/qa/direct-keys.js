@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { serviceWing, deadFeed, gateNegative, sluiceEscape } = require("../walk/routes");
+const { visitDocket } = require("../walk/hanging-docket");
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
 
 async function check(browser, mobile, full) {
@@ -67,6 +68,11 @@ async function check(browser, mobile, full) {
       await go("udoor","basement");
       await gateNegative(page,hit);
       await sluiceEscape(page,hit);
+      if (await page.evaluate(()=>DocketRoom.pending())) {
+        await hit(page,"receiver");
+        await page.getByRole("dialog",{name:"THE WIRE GOES UP"}).waitFor();await close();
+        await visitDocket(page,hit);
+      }
       await hit(page,"receiver");await page.locator('[data-workbench="receiver"]').waitFor();
     }
     assert.deepEqual(errors,[]);

@@ -1,0 +1,50 @@
+"use strict";
+const a=require("node:assert/strict");
+async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
+ const act=id=>hit(tab,id);
+ const move=async(id,room)=>{
+  await act(id);
+  await tab.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),room,{polling:70});
+ };
+ const drawer=tab.locator(".popup-overlay:not(.closing)");
+ const close=async()=>{
+  await drawer.last().getByRole("button",{name:"Close",exact:true}).click();
+  await drawer.last().waitFor({state:"hidden"});
+ };
+ const words=async id=>{
+  await act(id);const details=drawer.last().locator("details");await details.locator("summary").click();
+  const text=await details.innerText();await close();return text;
+ };
+ await move("hd-enter","hdentry");await move("hd-go-under","hdunder");
+ const dents=await words("hd-under");
+ const tags=["Circle","Twin groove","Notch"],treadles=["left","middle","right"];
+ const held=tags.filter(k=>dents.includes(k));a.equal(held.length,2);
+ await move("hd-go-entry","hdentry");await move("hd-go-landing","hdlanding");
+ const rope=await words("hd-landing");
+ const picked=held.map(k=>treadles.indexOf(rope.match(new RegExp(k+" feeds the (left|middle|right) treadle"))?.[1]));
+ a.equal(new Set(picked).size,2);a.ok(picked.every(x=>x>=0));
+ await move("hd-go-press","hdpress");await act("hd-work");
+ const bench=tab.locator("[data-hd-bench]");await bench.locator("[data-hd-join]").click();
+ if(enforceThreat){
+  const wrong=[[0,1],[0,2],[1,2]].find(set=>!set.every(x=>picked.includes(x)));
+  for(const i of wrong)await bench.locator('[data-hd-load="'+i+'"]').click();
+  await bench.locator("[data-hd-pull]").click();await bench.waitFor({state:"hidden"});
+  await act("hd-light");
+  await tab.waitForFunction(()=>State.flag("hanging-docket")?.actor?.frozen===true,null,{polling:60,timeout:9000});
+  await shot(tab,"walk-hanging-climber");
+  await act("hd-light");
+  await tab.waitForFunction(()=>State.get().room==="hdrecess"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),null,{polling:75});
+  a.ok(await tab.evaluate(()=>State.flag("hanging-docket")?.joined&&State.flag("hanging-docket")?.caught===1));
+  await act("hd-cover");
+  await move("hd-go-press","hdpress");await act("hd-work");
+  a.equal(await bench.locator("[data-hd-join]").isVisible(),false);
+ }
+ for(const i of picked)await bench.locator('[data-hd-load="'+i+'"]').click();
+ await bench.locator("[data-hd-pull]").click();await bench.waitFor({state:"hidden"});
+ await move("hd-go-proof","hdproof");await act("hd-collect");
+ a.equal(await tab.evaluate(()=>DocketRoom.done()),true);
+ await shot(tab,"walk-hanging-docket");
+ await move("hd-go-press","hdpress");await move("hd-go-recess","hdrecess");
+ await move("hd-go-entry","hdentry");await move("hd-go-home","basement");
+}
+module.exports={visitDocket};

@@ -142,6 +142,12 @@ const Annex = (() => {
 
   const actions = {
     dispatchcage: DispatchCage.actions,
+    hdentry: DocketRoom.actions,
+    hdunder: DocketRoom.actions,
+    hdlanding: DocketRoom.actions,
+    hdpress: DocketRoom.actions,
+    hdrecess: DocketRoom.actions,
+    hdproof: DocketRoom.actions,
     movest: MarginRoom.actions,
     mohandoff: MarginRoom.actions,
     mofoil: MarginRoom.actions,
@@ -409,6 +415,12 @@ const Annex = (() => {
 
   const rooms = {
     dispatchcage: DispatchCage.scene,
+    hdentry: DocketRoom.scene,
+    hdunder: DocketRoom.scene,
+    hdlanding: DocketRoom.scene,
+    hdpress: DocketRoom.scene,
+    hdrecess: DocketRoom.scene,
+    hdproof: DocketRoom.scene,
     movest: MarginRoom.scene,
     mohandoff: MarginRoom.scene,
     mofoil: MarginRoom.scene,
@@ -709,7 +721,7 @@ const Annex = (() => {
     };
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...MarginRoom.listed());
+    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -753,6 +765,7 @@ const Annex = (() => {
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
           if (exit === "handoff") return room === "basement" ? SurveyHandoff.done() : SurveyHandoff.available();
           if (exit === "officegallery") return OfficeGallery.available();
+          if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
           if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);
           if (PrintmakerRoom.owns(room) || PrintmakerRoom.owns(exit)) return PrintmakerRoom.linked(room,exit);
           if (CallerRoom.owns(room) || CallerRoom.owns(exit)) return CallerRoom.linked(room,exit);

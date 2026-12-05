@@ -3508,6 +3508,7 @@ const Rooms = (() => {
         <circle cx="1045" cy="358" r="3.4" fill="${kpOk ? "#9ec7a8" : "#a5503c"}"/>
       </g>
       ${SluiceEscape.basementArt()}
+      ${DocketRoom.homeArt()}
       ${SurveyHandoff.basementArt()}
       ${Annex.entranceArt("basement")}
       <!-- the way up is the open hatch: a shaft of light falls down from above,
@@ -3520,6 +3521,7 @@ const Rooms = (() => {
       ${Annex.entranceHotspot("basement", hs)}
       ${GateNegative.shelfHotspot(hs)}
       ${SluiceEscape.basementHotspots(hs)}
+      ${DocketRoom.homeSpot(hs)}
       ${SurveyHandoff.basementSpot(hs)}
       ${hs("breaker", 236, 148, 90, 122, power ? "The breaker box" : "A breaker box, a red light blinks", "v_breaker")}
       ${power ? `
@@ -4294,6 +4296,7 @@ const Rooms = (() => {
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
     if (from !== room && (FoldStair.owns(from) || FoldStair.owns(room)) && !FoldStair.linked(from,room)) return;
     if (from !== room) {
+      if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
       if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
         if (!PrintmakerRoom.linked(from,room)) return;

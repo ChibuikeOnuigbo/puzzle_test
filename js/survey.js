@@ -179,6 +179,10 @@ const Survey = (() => {
       Puzzles.paperPopup("NO RETURN FROM THE STREET", "<p>The reel proves the street is there. The deck still gets no physical return. Follow the real drain under the desk and reach the porch by the service route.</p>");
       return true;
     }
+    if (id === "receiver" && DocketRoom.pending()) {
+      Puzzles.paperPopup("THE WIRE GOES UP", "<p>The intake listens to the dummy line. Mara left its original docket at the top of the wire stair.</p>");
+      return true;
+    }
     if (id === "loupe" && DarkroomBypass.pending()) return DarkroomBypass.open();
     const closeLabel = Popups.count() ? "Close the workbench" : "Back to the room";
     const file = SURVEY_FILES.find(candidate => candidate.id === station.file);

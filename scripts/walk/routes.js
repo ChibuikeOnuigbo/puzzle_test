@@ -301,6 +301,7 @@ async function receiver(page, hit, shot, onPorch) {
   await travel("udoor", "basement");
   await gateNegative(page, hit, shot);
   await sluiceEscape(page, hit, shot, onPorch);
+  if(await page.evaluate(()=>DocketRoom.pending()))await require("./hanging-docket").visitDocket(page,hit,shot);
   await hit(page, "receiver");
   const work = bench(page, "receiver");
   await work.locator("[data-play-call]").click();
