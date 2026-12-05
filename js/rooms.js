@@ -3567,6 +3567,7 @@ const Rooms = (() => {
     const cabinetCracked = State.flag("bathCabinetCracked");
     const cabinetMoving = RoomArt.consume("bath-cabinet");
     const cabinetMirrorQuality = Settings.get("quality");
+    const housekeeping=HouseReactions.bathPhase();
     const reduced = Settings.get("reducedMotion")||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     /* one tile row of the wainscot, with the odd tile cracked or gone */
     const tiles = cabinetMirrorQuality==="low"?(() => {
@@ -3621,7 +3622,7 @@ const Rooms = (() => {
       <polygon points="430,596 900,596 950,668 380,668" fill="#0d1418" opacity="0.5"/>
       <polygon points="520,600 820,600 850,640 490,640" fill="#2a3a44" opacity="0.18"/>
       <polygon points="60,600 260,600 280,636 40,636" fill="#2a3a44" opacity="0.12"/>
-      ${BathroomDreadArt.behind(cabinetMirrorQuality)}
+      ${BathroomDreadArt.behind(cabinetMirrorQuality,housekeeping)}
       <!-- the high window: a moonlit sea, horizon dead flat, moon path on it -->
       <g id="v_bwin">
         <rect x="852" y="102" width="256" height="176" rx="4" fill="#3d4348"/>
@@ -3714,8 +3715,9 @@ const Rooms = (() => {
           <circle cx="119" cy="88" r="3" fill="#a38a61" data-door-mounted="handle"/>
         `)}
       </g>
+      ${BathroomDreadArt.folded(housekeeping)}
       <!-- towel rail and a grey towel, damp at the hem -->
-      <g id="v_btowel">
+      <g id="v_btowel" transform="translate(0 -62)">
         <rect x="946" y="376" width="150" height="7" rx="3.5" fill="#6b5a3a"/>
         <circle cx="946" cy="379" r="5" fill="#4a3d26"/><circle cx="1096" cy="379" r="5" fill="#4a3d26"/>
         <path d="M972,382 l96,0 l6,120 q-52,10 -108,0 Z" fill="#4a4f54"/>
@@ -3737,9 +3739,8 @@ const Rooms = (() => {
       ${hs("bwin", 846, 100, 268, 190, "A high window over a moonlit sea", "v_bwin")}
       ${hs("bstand", 150, 420, 190, 190, "A washstand, jug and basin", "v_bstand")}
       ${hs("bcab", 166, 200, 182, 172, cabinetClosed ? "Open the bathroom cabinet" : "Shut the bathroom cabinet", "v_bcab")}
-      ${hs("btoilet", 982, 565, 105, 81, PlumbingFixtures.seatOpen() ? "Close the toilet lid" : "Lift the toilet lid", "v_btoilet")}
-      ${hs("bflush", 1015, 523, 32, 38, "Flush the toilet", "v_bflush")}
-      ${hs("btowel", 940, 366, 168, 140, "A grey towel on a rail", "v_btowel")}
+      ${PlumbingFixtures.toiletSpots(hs)}
+      ${hs("btowel", 940, 304, 168, 140, "A grey towel on a rail", "v_btowel")}
       ${hs("bmat", 516, 636, 288, 50, "A bath mat, wrung out", "v_bmat")}
       ${OperatorTrail.spots("bathroom").map(spot => hs(...spot, "v_transfer-book")).join("")}
     </g>
@@ -4316,6 +4317,7 @@ const Rooms = (() => {
     RoomFeedback.clear();
     fadeTransition(() => {
       moving = false;
+      HouseReactions.onTravel(from,room);
       State.setRoom(room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       Bedrooms.onTravel(from, room);

@@ -9,6 +9,41 @@ const HouseReactions=(()=>{
    drawer:Object.freeze({flag:"bedside-drawer",anim:"bedside-drawer",warn:11000,act:27000,delayAway:true,
      note:"The front bedroom drawer slid home."}),
  });
+ const bathRoom="bathroom", bathFlag="bathroom-housekeeping", bathDelay=17000;
+ // One cleaning and one reversal per visit/save. No state can change while
+ // observed, and leaving before the wait completes does not burn the event.
+ function bathModel(raw,now,event){
+   const valid=["untouched","cleaned","returned"];
+   const phase=valid.includes(raw?.phase)?raw.phase:"untouched";
+   const began=Number.isFinite(raw?.awayAt)&&raw.awayAt>=0&&raw.awayAt<=now?raw.awayAt:null;
+   const seen=phase==="cleaned"&&raw?.seen===true;
+   if(phase==="returned")return {phase,seen:false,awayAt:null};
+   if(event==="leave")return {phase,seen,awayAt:phase==="untouched"||seen?now:null};
+   if(event!=="arrive"&&event!=="away")return {phase,seen,awayAt:began};
+   if(began!==null&&now-began>=bathDelay&&(phase==="untouched"||seen)){
+     if(phase==="untouched")return {phase:"cleaned",seen:event==="arrive",awayAt:null};
+     return {phase:"returned",seen:false,awayAt:null};
+   }
+   if(event==="arrive")return {phase,seen:phase==="cleaned",awayAt:null};
+   return {phase,seen,awayAt:began};
+ }
+ function bathPhase(){return bathModel(State.flag(bathFlag),State.get().playMs,"near").phase;}
+ function updateBath(event){
+   const past=State.flag(bathFlag);
+   if(event==="away"&&!Number.isFinite(past?.awayAt))return;
+   State.logTime();
+   const next=bathModel(past,State.get().playMs,event);
+   if(!past&&event==="arrive")return;
+   if(past?.phase===next.phase&&past?.seen===next.seen&&past?.awayAt===next.awayAt)return;
+   State.setFlag(bathFlag,next);
+   if(next.phase!==past?.phase&&next.phase==="cleaned")State.logEvent("house","Someone wiped the bathroom tiles and folded the discarded cloth.");
+   else if(next.phase!==past?.phase&&next.phase==="returned")State.logEvent("house","The discarded cloth was back on the bathroom floor.");
+ }
+ function onTravel(from,to){
+   if(from===to)return;
+   if(from===bathRoom)updateBath("leave");
+   else if(to===bathRoom)updateBath("arrive");
+ }
  function key(id){return "small-house-reaction-"+id;}
  function model(spec,data,now,near){
    if(!data||!Number.isFinite(data.since)||data.since>now)return "idle";
@@ -31,6 +66,7 @@ const HouseReactions=(()=>{
  }
  function tick(){
    if(document.hidden||Rooms.transitioning()||Popups.count()||CampaignWing.isOpen())return;
+   if(State.get().room!==bathRoom)updateBath("away");
    if(!Object.keys(catalog).some(id=>State.flag(key(id))))return;
    State.logTime();
    const {room:here,playMs:now}=State.get(),near=here===room;
@@ -69,6 +105,6 @@ const HouseReactions=(()=>{
      <path d="M820 487l-3 3m43-3 3 3" stroke="#818074" stroke-width="1.15" opacity=".7"/>
    </g>`;
  }
- return {catalog,model,toggle,phase,tick,warning};
+ return {catalog,model,toggle,phase,tick,warning,bathPhase,bathModel,onTravel};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseReactions;

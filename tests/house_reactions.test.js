@@ -25,3 +25,24 @@ test("Only the noncritical front room sash and drawer are writable",()=>{
  a.equal(model(catalog.sash,{},0,true),"idle");
  a.equal(model(catalog.sash,{since:2000},0,true),"idle");
 });
+
+test("bathroom only changes off-screen and can return after the player saw the cleaning",()=>{
+ const {bathModel:step}=require("../js/house-reactions");
+ const start=step(null,2000,"leave");
+ a.deepEqual(start,{phase:"untouched",seen:false,awayAt:2000});
+ a.deepEqual(step(start,18999,"away"),start);
+ a.equal(step(start,99000,"near").phase,"untouched");
+ const backEarly=step(start,8000,"arrive");
+ a.equal(step(backEarly,99000,"away").phase,"untouched");
+ const clean=step(start,19000,"away");
+ a.deepEqual(clean,{phase:"cleaned",seen:false,awayAt:null});
+ a.deepEqual(step(clean,99000,"away"),clean);
+ const observed=step(clean,99000,"arrive");
+ a.equal(observed.seen,true);
+ const again=step(observed,105000,"leave");
+ a.equal(step(again,121999,"arrive").phase,"cleaned");
+ const returned=step(again,122000,"arrive");
+ a.deepEqual(returned,{phase:"returned",seen:false,awayAt:null});
+ a.deepEqual(step(returned,900000,"leave"),returned);
+ a.deepEqual(step({phase:"cleand",awayAt:9999},100,"away"),{phase:"untouched",seen:false,awayAt:null});
+});

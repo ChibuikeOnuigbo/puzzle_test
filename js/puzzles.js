@@ -1779,7 +1779,7 @@ const RoomActions = {
       const first = !State.flag("visitedBathroom");
       State.setFlag("visitedBathroom");
       Rooms.goto("bathroom", first ? [
-        "A bathroom. Small, tiled, scrubbed. Off an upstairs corridor in a house with no plumbing that runs.",
+        "Cold tile. Wet grout. Someone left the bath full.",
         "The bath is full. The water is still, and it is warm. I know it is warm before I touch it, the way you know a kettle has just boiled.",
         "And the window over the tub is looking out at the sea. Moonlight on open water, moving. This house stands twenty miles from any coast.",
       ] : null);

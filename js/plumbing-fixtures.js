@@ -52,6 +52,18 @@ const PlumbingFixtures = (() => {
     </g>`;
   }
 
+  // Transform the assembly about its floor anchor, not its center. Every
+  // water/lever/lid coordinate stays in the same local fixture projection.
+  const toiletPose=Object.freeze({x:961,floor:641,foot:131,width:1.2,height:1.52});
+  const toiletY=toiletPose.floor-toiletPose.foot*toiletPose.height;
+  function toiletSpots(hs){
+    const spot=(id,x,y,w,h,label)=>hs(id,
+      Math.round(toiletPose.x+x*toiletPose.width), Math.round(toiletY+y*toiletPose.height),
+      Math.round(w*toiletPose.width),Math.round(h*toiletPose.height),label,"v_"+id);
+    return spot("bflush",44,16,26,25,"Flush the toilet")+
+      spot("btoilet",23,53,97,56,seatOpen()?"Close the toilet lid":"Lift the toilet lid");
+  }
+
   const FLUSH_MS = 1930;
   const LEVER_MS = 265;
   const systemReducesMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -122,7 +134,7 @@ const PlumbingFixtures = (() => {
     const tiltAnim=moving&&lidElapsed<240 ? `<animateTransform attributeName="transform" type="skewX" from="${tiltFrom+(lidTilt-tiltFrom)*lidElapsed/240}" to="${lidTilt}" dur="${240-lidElapsed}ms" fill="freeze"/>` : "";
     const handleAngle=down ? (moving ? -24*(1-elapsed/LEVER_MS) : -24) : 0;
     const handleReturn=down&&moving ? `<animateTransform attributeName="transform" type="rotate" from="${handleAngle} 56 28" to="0 56 28" dur="${LEVER_MS-elapsed}ms" fill="freeze"/>` : "";
-    return `<g id="v_btoilet" transform="translate(962 510)" data-quality="${quality}" data-prop-state="${open?"open":"closed"}" data-flush-state="${flushing?"flushing":"idle"}">
+    return `<g id="v_btoilet" transform="translate(${toiletPose.x} ${toiletY}) scale(${toiletPose.width} ${toiletPose.height})" data-quality="${quality}" data-prop-state="${open?"open":"closed"}" data-flush-state="${flushing?"flushing":"idle"}">
       <defs>
         <clipPath id="bfixture-water-clip"><ellipse cx="72" cy="72.5" rx="36.4" ry="11.6"/></clipPath>
         ${depth?`<linearGradient id="bfixture-porcelain" x1="0%" y1="26%" x2="95%" y2="75%"><stop stop-color="#6f7771"/><stop offset=".24" stop-color="#b3b5a5"/><stop offset=".41" stop-color="#92998d"/><stop offset=".68" stop-color="#717e76"/><stop offset="1" stop-color="#3b4b48"/></linearGradient>
@@ -160,8 +172,9 @@ const PlumbingFixtures = (() => {
       ${depth?'<path data-toilet-trapway d="M56 96q15 5 17 15 2 7-7 11h12q10-4 8-13-3-9-9-13Z" fill="#475b53" opacity=".58"/><path d="M57 100q13 5 13 14-1 6-8 8m-16 3q25 3 47 0" fill="none" stroke="#adb29d" stroke-width="1.15" opacity=".72"/>':""}
       <path d="M28 74q3 21 25 29 15 4 34-1 23-7 29-26l-2-5Z" fill="${ceramic(depth,"porcelain","#939c8b")}" stroke="#3b4b43" stroke-width="1.6"/>
       <path d="M29 76q16 13 43 13 28 0 43-14" fill="none" stroke="#637365" stroke-width="1.5" opacity=".78"/>
-      <ellipse cx="72" cy="72" rx="45" ry="16" fill="${ceramic(depth,"lip","#a5a996")}" stroke="#5e6d60" stroke-width="1.15"/>
-      <ellipse cx="72" cy="72.5" rx="37" ry="12.1" fill="${ceramic(depth,"inner","#4d625b")}"/>
+      <ellipse data-toilet-rim cx="72" cy="72" rx="45" ry="16" fill="${ceramic(depth,"lip","#a5a996")}" stroke="#5e6d60" stroke-width="1.15"/>
+      <path data-toilet-seat-ring="" d="M27 72a45 16 0 1 0 90 0 45 16 0 1 0-90 0Zm9 0a36 11.5 0 1 1 72 0 36 11.5 0 1 1-72 0Z" fill-rule="evenodd" fill="${ceramic(depth,"lip","#a6ad9b")}" stroke="#6c7869" stroke-width=".55"/>
+      <ellipse cx="72" cy="72.5" rx="36.7" ry="11.7" fill="${ceramic(depth,"inner","#4d625b")}"/>
       ${open?toiletWater({moving,flushing,depth,high,progress}):""}
       <path d="M37 78q16 8 35 8 22 0 37-10" fill="none" stroke="#a0a88f" stroke-width=".95" opacity=".58"/>
       <path d="M49 61h9v6h-9zm24-1h9v6h-9z" fill="#606a5f" stroke="#435146" stroke-width=".85"/>
@@ -208,5 +221,5 @@ const PlumbingFixtures = (() => {
       if(State.get()===owner && owner.room==="bathroom") Rooms.render();
     },FLUSH_MS+10);
   }
-  return { kitchenSink,toilet,toggleSeat,flush,seatOpen };
+  return { kitchenSink,toilet,toiletSpots,toggleSeat,flush,seatOpen };
 })();
