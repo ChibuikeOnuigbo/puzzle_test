@@ -15,6 +15,7 @@ const DoorwayView=(()=>{
    impressionarchive:{eye:[606,389],span:591,dark:.23,mist:.16,props:["v_pressure-press","v_pressure-index","v_pressure-shoe","v_pressure-foil"]},
    officegallery:{eye:[803,358],span:604,dark:.27,mist:.18,props:["v_gallery-roller","v_gallery-visor","v_gallery-cover"]},
    sillalcove:{eye:[651,349],span:549,dark:.26,mist:.14,props:["v_sill-basin"]},
+   neighbourlanding:{eye:[650,355],span:580,dark:.25,mist:.12,props:["v_neighbour-diagram","v_neighbour-pull"]},
    dryingservice:{eye:[720,360],span:570,dark:.26,mist:.11,props:["v_drying-felt"]},
    dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},
    sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},

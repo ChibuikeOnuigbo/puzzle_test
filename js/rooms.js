@@ -3755,8 +3755,10 @@ const Rooms = (() => {
     const oak = front ? "#694a34" : "#57473f";
     const open = front && !!State.flag("frontSashOpen");
     const clearWestExit = !front && !!State.flag("portraitSorted");
-    const floor = `<path d="M0 720L134 486H1150L1280 720Z" fill="#332923"/>
-        <path d="M134 486H1150M104 539H1175M73 594H1209M42 647H1241M18 694H1267M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
+    const wideWest = !front && NeighbourRoom.available();
+    const wallRight = wideWest ? 1261 : 1150;
+    const floor = `<path d="M0 720L134 486H${wallRight}L1280 720Z" fill="#332923"/>
+        <path d="M134 486H${wallRight}M104 539H${wideWest?1265:1175}M73 594H${wideWest?1270:1209}M42 647H${wideWest?1274:1241}M18 694H${wideWest?1278:1267}M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
       ${DEFS}
       <defs>
@@ -3765,9 +3767,9 @@ const Rooms = (() => {
       </defs>
       <g id="layer-back">
         <rect width="1280" height="720" fill="#262121"/>
-        <path d="M134 76H1150V486H134Z" fill="url(#guestwall)"/>
-        <path d="M0 18l134 58v410L0 720ZM1280 18l-130 58v410l130 234Z" fill="${front ? "#382d27" : "#303237"}"/>
-        <path d="M137 101H1147M136 478H1149" stroke="#261f1b" stroke-width="11"/>
+        <path d="M134 76H${wallRight}V486H134Z" fill="url(#guestwall)"/>
+        <path d="M0 18l134 58v410L0 720ZM1280 18L${wallRight} 76v410L1280 720Z" fill="${front ? "#382d27" : "#303237"}"/>
+        <path d="M137 101H${wallRight-3}M136 478H${wallRight-1}" stroke="#261f1b" stroke-width="11"/>
         ${Array.from({ length: 16 }, (_, i) => `<path d="M${145 + i * 65} 114v348" stroke="#b0a080" stroke-width="1" opacity=".10"/>`).join("")}
         ${floor}
         ${guestWindow("roomwindow", w.x, w.y, w.w, w.h, { reverse: !front, open, leafMoves: front && RoomArt.consume("front-sash") })}
@@ -3777,7 +3779,7 @@ const Rooms = (() => {
       </g>
       <g id="layer-mid">
         ${RoomArt.door("roomreturn", exit, { label: front ? "LANDING" : "WEST", color: oak, ajar: clearWestExit, receiving: clearWestExit ? "gallery" : "" })}
-        ${front ? "" : RefugeArt.westArt()}
+        ${front ? "" : RefugeArt.westArt()+NeighbourRoom.entryArt()}
         ${front ? (PaintedWitness.art() || Bedrooms.art()) : `<g id="v_register">
           <path d="M374 169h280v117H374Z" fill="#271f1c" stroke="#705d46" stroke-width="7"/>
           <path d="M385 179h258v93H385Z" fill="#ac9879"/>
@@ -3806,7 +3808,7 @@ const Rooms = (() => {
       <g id="hotspots">
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
         ${hs(front ? "witnesses" : "register", 347, 141, 397, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
-        ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)}
+        ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)+NeighbourRoom.entrySpot(hs)}
         ${!front && Survey.enabled() ? hs("surveyfolio", 364, 448, 108, 42, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
         ${hs("bed", front ? 349 : 457, 318, front ? 474 : 464, 330, "Inspect the bed", "v_bed")}
         ${front ? hs("bedside-drawer", 813, 469, 49, 56, State.flag("bedside-drawer") ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
@@ -3856,6 +3858,8 @@ const Rooms = (() => {
     chalkstore:()=>ChalkYard.storeScene(()=>""),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
+    neighbourlanding:()=>NeighbourRoom.landing(()=>""),
+    neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""),
     dryingservice:()=>DryingPassageRoom.annex(()=>""),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
@@ -4220,6 +4224,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
     else if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}

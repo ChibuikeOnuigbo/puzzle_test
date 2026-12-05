@@ -255,3 +255,26 @@ iron shoe and the cork, compare loaded positions to the brass studs on
 two tread banks, and break the Hound's search using the low crates.
 The far ledger gives Mara's quiet witness route a place in the report.
 See [The Cork Walk](CORK_WALK.md).
+
+## The Neighbour’s Landing: the person in the vacant booth
+
+The restored West Bedroom acquires a separate service threshold in Full
+Survey, after the spare room has come back. It leads to a still-occupied booth
+and a sheltered receiving room. Follow the continuous conduit to the living
+shutter; the false line ends in a blind duct and can answer with a tap without
+moving the grille. Go to the shelter to withdraw the receiving bolt, decide
+which line to seat the grip on, and pull. The semaphore rotates, the grille
+lifts, and the resident moves out behind it. Meet them on the other side.
+Visual changes and an optional description convey the same information as
+sound. The blanket changes the resident’s line only.
+
+The service door is independent of the resident’s shutter. The player can
+retreat through it, leave for the West Bedroom, or save at any point. A closed
+bolt or wrong line cannot move the resident into the corridor. Once they
+cross, the receiving bolt cannot trap them again. No player paths are deleted,
+no resources consumed, and no new requirement is added to the main ending.
+The two illustrated views are not a new WebGL zone. The [Science Museum’s
+two-bell crank board](https://collection.sciencemuseumgroup.org.uk/objects/co49323/board-with-two-indicator-bells-and-cranks-c-1880)
+is a reference for physical signaling hardware. The drawings and audio use
+the game's own compounds; no museum photo or external art ships. There is no
+uncoached playtime measurement for this chapter yet.

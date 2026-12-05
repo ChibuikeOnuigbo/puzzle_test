@@ -608,7 +608,7 @@ function permute(options) {
   return options.flatMap(option => permute(options.filter(value => value !== option)).map(rest => [option, ...rest]));
 }
 
-async function transferTrail(page, hit, shot, resume = async () => {}) {
+async function transferTrail(page, hit, shot, resume = async () => {}, afterWest = async () => {}) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   const work = id => page.locator(`[data-operator-work="${id}"]`);
   const readNote = () => page.locator(".popup-overlay:not(.closing) [data-transfer-relation]").evaluate(note => ({
@@ -617,6 +617,7 @@ async function transferTrail(page, hit, shot, resume = async () => {}) {
 
   await travel("gogallery", "gallery");
   await travel("gowest", "westbedroom");
+  await afterWest(travel);
   await refugeRoute(page, id => hit(page,id), travel, close, shot);
   await hit(page, "surveyfolio");
   const fit = work("carrier");

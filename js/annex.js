@@ -182,6 +182,8 @@ const Annex = (() => {
     greensill: GreenSillRoom.actions,
     sillalcove: GreenSillRoom.actions,
     sillwitness: {...GreenSillRoom.actions,"drying-entry":DryingPassageRoom.actions["drying-entry"]},
+    neighbourlanding: NeighbourRoom.actions,
+    neighbourrefuge: NeighbourRoom.actions,
     dryinggallery: DryingPassageRoom.actions,
     dryingservice: DryingPassageRoom.actions,
     dryingdrop: DryingPassageRoom.actions,
@@ -529,6 +531,8 @@ const Annex = (() => {
     greensill: GreenSillRoom.courtScene,
     sillalcove: GreenSillRoom.bayScene,
     sillwitness: GreenSillRoom.witnessScene,
+    neighbourlanding: NeighbourRoom.landing,
+    neighbourrefuge: NeighbourRoom.refugeScene,
     dryinggallery: DryingPassageRoom.gallery,
     dryingservice: DryingPassageRoom.annex,
     dryingdrop: DryingPassageRoom.drop,
@@ -840,6 +844,7 @@ const Annex = (() => {
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...TransomRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
+    floors.Upstairs.push(...NeighbourRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
@@ -874,6 +879,7 @@ const Annex = (() => {
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
+          if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
           if (ChalkYard.owns(room)||ChalkYard.owns(exit)) return ChalkYard.linked(room,exit);

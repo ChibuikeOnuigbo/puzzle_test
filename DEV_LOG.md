@@ -21,6 +21,24 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-05: The Neighbour’s Landing
+
+- Optional two-room rescue off the restored West Bedroom. Trace which line
+  reaches the living shutter instead of an echo duct, withdraw the receiving
+  bolt, then work the grip. The resident actually leaves the booth and later
+  speaks in the shelter. Earlier blanket handoff changes the line, not access.
+- The ordinary retreat stays open; neither wrong line nor blocked shutter
+  consumes an item or takes away control. Standard and existing story gates
+  do not depend on the rescue. Both new areas use the same optional chapter
+  clock. High and medium retain wall texture; low keeps the physical clues.
+- Coverage: both mirrored lines, programmatic seed and retreat checks,
+  browser mouse/touch/keyboard, save/reload before and after rescue, immediate
+  front-key entry, Standard exclusion, and first-play data export. Local
+  known-answer route checks are not a first-time estimate.
+- Next: exact full public replay through the rescue and back to REMEMBER,
+  checking an older save in the restored bedroom and preserving separate
+  reported clock data. Then expand a later section that does not need this rescue.
+
 ## 2026-12-05: Open the Blanket Drop
 
 - Optional continuation off the Night Room, with three playable rooms and
