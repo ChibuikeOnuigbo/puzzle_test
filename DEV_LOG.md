@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **6:56.221 active** (6:56.399 wall), pinned to [e94e793](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/e94e793c481daae8d6be97705af86cb8f7505c02). Known solutions, 21/21 cases, Tether and earlier story proofs, both closing receipts, and no captured browser errors. [Raw receipt](docs/benchmarks/guided-e94e793.json). Does not estimate first play. |
+| Exact guided main-route benchmark | **7:11.511 active** (7:11.645 wall), pinned to [e8b3882](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/e8b38824e4230de33e24c6002271adafd754fe6d). Known solutions, 21/21 cases, Long Ward and prior story proofs, both closing receipts, no captured browser errors. [Raw receipt](docs/benchmarks/guided-e8b3882.json). Does not estimate first play. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -424,8 +424,30 @@ See [benchmark method](docs/GUIDED_PLAYTIME.md) and
   The same physics now drives the bed legs, sled sweep and under-bed
   controls. First-person in the issued chapter is optional, and supported
   at desktop and portrait without changing the illustrated puzzle.
-- See [The Long Ward](docs/LONG_WARD.md). Do not replace the last published
-  timing with a new scope until the exact guide and independent fresh pull
-  are complete. No first-time duration or global zero critical bug claim.
+- See [The Long Ward](docs/LONG_WARD.md). The timed source and fresh-pulled checks are archived below. No
+  first-time duration or global zero critical bug claim.
 - Next: check actual 0% live play, context loss and old save route; then
   vet the published branch before adding another different puzzle family.
+
+### Long Ward exact-tree receipt and remote vetting
+
+- [Raw exact-source receipt](docs/benchmarks/guided-e8b3882.json),
+  run `cdd1eb65-60d1-4640-b704-798cd354f2a9`, edition `3144`,
+  source tree `8464ee8927cee4320b96aceae971064b80654e5a`.
+  Public REMEMBER, all 21 survey cases, both closing receipts and
+  zero captured browser errors. Known-answer Ward bucket 9.235s.
+  The public and local commits have different metadata but the same tree.
+- The fresh exact public checkout repeated the Long Ward desktop and
+  320/360px walkthroughs, matching ordinary keys, and all 456 source/asset
+  file checks. Before publishing, 65 Node and 10 Python checks, 1,176 authored
+  clue entries, both DOM suites, Office Report, 105 registered rooms
+  (19 in Standard), 30 proportions, and 58 attached props passed. Separate
+  live checks confirmed 360px touch first-person crouch, can't stand
+  under the bed, graphics-context fallback, and pause freezes the visible figure.
+- No qualification for the 210-minute target: 0/3 and zero uncoached samples.
+  Ash Annex, Street Index, Beyond the Last Lamp, sealed alternate, setup
+  and capture remain excluded. Timed scripted transitions do not predict
+  discovery time; no universal absence of bug claims.
+- Next: Witness Quarters with two independent deductions whose physical
+  placements and flipped faces reconcile a witness account. The local
+  1,000-layout constraint check is planning evidence, not playable content.
