@@ -71,3 +71,13 @@ test("Last Lamp verifies the optional proof without joining the public gate",()=
   assert.equal(r.durationPass,false);
   assert.equal(summarize([sample("x",{...lamp,optionalLastLamp:false})]).runs[0].guidedPass,false);
 });
+
+test("Street Index route must include its real index proof",()=>{
+  const extra={routeVariant:"street-index",optionalStreetIndex:true,
+    checks:{surveyCasesFiled:21,surveyCasesTotal:21,closingChecks:3,browserErrors:[]},
+    dispatchReceipt:"The register has accepted number 17.",returnReceipt:"Mara Hale’s signature is on the plate."};
+  const r=summarize([sample("x",extra)]).runs[0];
+  assert.equal(r.guidedPass,true);
+  assert.equal(r.durationPass,false);
+  assert.equal(summarize([sample("x",{...extra,optionalStreetIndex:false})]).runs[0].guidedPass,false);
+});

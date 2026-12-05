@@ -858,3 +858,13 @@ still no uncoached first-time receipts.
   and a return to the receiver. It requires the optional completion
   flag and both public receipts. It reports its own known-answer scope
   and never counts toward the plain public duration gate.
+
+## Optional timing route: Street Index
+
+- The fresh-route tester can detour through the Street Index after the
+  handoff. The same board is physically cracked and later restored;
+  only the changed pressure sites and drawer note establish the filed
+  proof. No injected shortcut or seed sets the accomplishment.
+- This optional variant has its own known-answer receipt and cannot
+  qualify for public duration. The Ward, Annex and final ERASE paths
+  still require independent coverage at the campaign level.

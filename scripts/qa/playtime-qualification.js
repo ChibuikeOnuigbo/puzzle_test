@@ -17,7 +17,7 @@ function summarize(receipts,expectedTree=null){
     const route=d.routeVariant===undefined?"public-register":d.routeVariant;
     const isPublic=route==="public-register";
     const routeProof=(d.routeVariant===undefined)||
-      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
+      ((isPublic||route==="last-lamp"&&d.optionalLastLamp===true||route==="street-index"&&d.optionalStreetIndex===true)&&d.checks?.closingChecks===3&&typeof d.dispatchReceipt==="string"&&/has accepted number 17/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/Mara Hale’s signature/.test(d.returnReceipt))||
       (route==="sealed-custody"&&d.checks?.closingChecks===5&&typeof d.dispatchReceipt==="string"&&/address held for review/.test(d.dispatchReceipt)&&typeof d.returnReceipt==="string"&&/window archive/.test(d.returnReceipt));
     const payload=identity(d), duplicate=seen.has(payload)||(validId(d.runId)&&ids.has(d.runId));
     seen.add(payload);

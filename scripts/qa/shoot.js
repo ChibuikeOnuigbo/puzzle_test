@@ -11,7 +11,8 @@ const path = require("path");
 const benchmark = process.argv.includes("--benchmark") || process.env.HOUSE17_BENCHMARK === "1";
 const sealed = benchmark && process.argv.includes("--sealed");
 const lamp = benchmark && process.argv.includes("--last-lamp");
-if(lamp && sealed) throw Error("Benchmark one alternate route at a time");
+const index = benchmark && process.argv.includes("--street-index");
+if([lamp,sealed,index].filter(Boolean).length>1) throw Error("Benchmark one alternate route at a time");
 const destination = sealed ? "sleeve" : "register";
 const recording = benchmark || process.env.HOUSE17_WALKTHROUGH === "1";
 const routes = recording ? require("../walk/routes") : null;
@@ -379,7 +380,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     capture.mark(6);
     await routes.cutFrames(page, clickHotspot, shot);
     capture.mark(7);
-    await routes.officeReport(page, clickHotspot, shot);
+    await routes.officeReport(page, clickHotspot, shot, undefined, index ? require("../walk/street-index").visitStreetIndex : undefined);
   }
   await clickHotspot(page, "mon5"); await closeTopPopup(page);
   if (recording) await routes.doorBackplate(page, clickHotspot, shot);
@@ -481,11 +482,11 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         };
       });
       assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.stoneHoist && result.breathRegister && result.blindLanding && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.longWard && result.witnessQuarters && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.serviceChime && result.weighingJunction && result.returnPump && result.corkWalk);
-      assert.ok(!result.optionalAshAnnex && !result.optionalStreetIndex && result.optionalLastLamp === lamp);
+      assert.ok(!result.optionalAshAnnex && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
       const commit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const tree = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: path.join(__dirname, "../.."), encoding: "utf8" }).trim();
       const data = {
-        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
+        schemaVersion: 2, routeVariant: sealed ? "sealed-custody" : lamp ? "last-lamp" : index ? "street-index" : "public-register", runId, startedAt: runStartedAt, completedAt: new Date().toISOString(),
         mode: "guided browser regression, solutions known",
         purpose: "Reproducible comparison, not first-play duration or a speedrun",
         commit,
@@ -493,13 +494,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the optional Margin of Error, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery${lamp ? ", plus optional Beyond the Last Lamp" : ""}`,
-        excluded: ["Ash Annex", "Street Index", ...(lamp ? [] : ["Beyond the Last Lamp"]), sealed ? "public-register ending" : "sealed-custody alternate ending", "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${sealed ? "sealed-custody" : "public"} REMEMBER; includes the Service Chime, the optional Margin of Error, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, The Long Ward, Witness Quarters, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ""}`,
+        excluded: ["Ash Annex", ...(index ? [] : ["Street Index"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), sealed ? "public-register ending" : "sealed-custody alternate ending", "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

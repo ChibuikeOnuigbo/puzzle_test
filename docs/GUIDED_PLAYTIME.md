@@ -56,3 +56,12 @@ reversed lamp, uses cover, records the tram tracks and comes back
 through the real drain before completing public REMEMBER. It requires
 the optional proof in addition to both regular receipts. Its evidence
 does not count for the plain public-route duration gate.
+
+### Street Index
+
+Run `npm run benchmark:guided -- --street-index` for a separate fresh
+route. At Transfer Landing it joins the fork and skin, prints the
+cracked state, rings the chime from outside, compares the mended
+impression, and files the correct drawer’s unclaimed departure record.
+Its receipt requires that filed proof as well as both public receipts.
+It is not part of the plain public duration gate.

@@ -766,7 +766,7 @@ async function nightRoster(page, hit, shot = async () => {}) {
   await hit(page,"roster-back"); await room(page,"study");
 }
 
-async function surveyHandoff(page, hit, shot = async () => {}) {
+async function surveyHandoff(page, hit, shot = async () => {}, afterHandoff) {
   if (!await page.evaluate(() => SurveyHandoff.pending())) return;
   const travel=async(id,dest)=>{await hit(page,id);await room(page,dest);};
   await travel("goup","hallway"); await travel("goup","landing"); await travel("gostudy","study");
@@ -793,6 +793,7 @@ async function surveyHandoff(page, hit, shot = async () => {}) {
   }
   assert.ok(found,"one face-down parcel matches the reflected rubbing");
   await page.getByRole("dialog",{name:"THE UNSIGNED HANDOFF"}).waitFor(); await close(page);
+  await afterHandoff?.(page,hit,shot);
   if (await page.evaluate(() => OfficeGallery.pending())) await require("./office-gallery").visitOfficeGallery(page, hit, shot);
   if (await page.evaluate(() => HoistRoom.pending())) await require("./stone-hoist").visitStoneHoist(page, hit, shot);
   if (await page.evaluate(() => BreathRoom.pending())) await require("./breath-register").visitBreathRegister(page, hit, shot);
@@ -801,7 +802,7 @@ async function surveyHandoff(page, hit, shot = async () => {}) {
   await hit(page,"office-line");
 }
 
-async function officeReport(page, hit, shot, resume = async () => {}) {
+async function officeReport(page, hit, shot, resume = async () => {}, afterHandoff) {
   const travel = async (id, destination) => { await hit(page, id); await room(page, destination); };
   const work = id => page.locator(`[data-report-work="${id}"]`);
   await travel("goup", "hallway");
@@ -877,7 +878,7 @@ async function officeReport(page, hit, shot, resume = async () => {}) {
   if(await page.evaluate(()=>SurveyHandoff.pending())){
     await page.getByRole("dialog",{name:"THE UNSIGNED PARCEL"}).waitFor();
     await close(page);
-    await surveyHandoff(page,hit,shot);
+    await surveyHandoff(page,hit,shot,afterHandoff);
   }
   if (await work("witness").count()) {
     const board = work("witness");
