@@ -9,7 +9,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | **9:43.921 active (9:44.104 wall)** on [The Second Crossing](docs/benchmarks/guided-62bb7f4-second-crossing.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
+| Exact guided main-route benchmark | **9:45.134 active (9:46.508 wall)** in [the walkable Service Chime build](docs/benchmarks/guided-b3f9b58-walkable-service-chime.json). 21/21 cases, both receipts, no browser errors. Not a first-play result. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. The current automated receipt covers the public REMEMBER path only. It excludes Ash Annex, Street Index, Beyond the Last Lamp, the sealed alternate, setup and capture. Different paths need their own receipts. |
 | Critical bugs | None observed on the pinned guided route. No all-route, all-platform, or zero-critical certification. |
@@ -1198,3 +1198,28 @@ There are still 0 of 3 qualifying duration passes.
 - Next: verify room travel and receipt recovery before expanding the
   early story beyond the single encounter. Do not count the two views
   twice or treat a known-solution replay as uncoached playtime.
+
+### Pinned walkable Service Chime evidence
+
+- [Published gameplay b3f9b58](https://github.com/ChibuikeOnuigbo/puzzle_test/commit/b3f9b5890d489a466213c8ce000701d6d980eb5e);
+  the [fresh source-attested public REMEMBER run](docs/benchmarks/guided-b3f9b58-walkable-service-chime.json)
+  took **9:45.134 active / 9:46.508 wall** through all 21 Survey cases,
+  three closing checks and both receipts with no browser errors.
+  It spent **0:07.443** in the broader A Door That Breathes timing
+  bucket. This is a known-solution route, not a first-play time claim.
+- 123 Node and 16 Python tests, the catalog and tracked asset checks,
+  189 registered rooms, five navigation viewports, and direct first-use
+  ordinary keys passed. Focused desktop keyboard and two touch layouts
+  exercised observed clue pauses, 0 Pardon, wrong door and resumed
+  timeout, the animated mounted leaf, and real press cover. Standard,
+  previous Full Survey and an explicit pre-arm alternate panel all pass.
+- The [finite route audit](docs/benchmarks/walkable-chime-reachability.json)
+  found 159,381 reachable scoped states across 12 initial variants
+  (24,480 retries, 11,232 behind the press). Each has a route to escape
+  or the fixed foyer. This uses discrete timer steps, not a proof for
+  all game states or real human time. The [quality geometry audit](docs/benchmarks/walkable-chime-quality.json)
+  records 886/587/399 primitives across the five views with identical
+  click targets. It is not an FPS or memory benchmark.
+- Still 0/3 qualifying 210-minute same-tree guided passes and no verified
+  uncoached first-play samples. A physical renderer is not a second
+  copy of the puzzle and did not replace the existing causal evidence.

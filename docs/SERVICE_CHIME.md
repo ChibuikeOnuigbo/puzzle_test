@@ -65,3 +65,5 @@ was a reference for keeping the room dressing visible while a small
 clue is examined. Neither game art nor museum images are shipped.
 Run `node --test tests/chime_hall.test.js` and
 `node scripts/qa/chime-hall.js` with the local browser configuration.
+
+Published evidence: [pinned browser replay](benchmarks/guided-b3f9b58-walkable-service-chime.json), [finite transfer audit](benchmarks/walkable-chime-reachability.json) and [room quality audit](benchmarks/walkable-chime-quality.json).
