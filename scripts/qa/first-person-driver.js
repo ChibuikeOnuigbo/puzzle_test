@@ -1,8 +1,8 @@
 "use strict";
 const a=require("node:assert/strict"),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.PI/2,Math.PI/2],touchSteps=7,directTap=false}={}){
+function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.PI/2,Math.PI/2],touchSteps=7,directTap=false,timeout=12000}={}){
  const canvas=scene.locator("canvas"),state=()=>page.evaluate(k=>window[k],trace);
- const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:12000,polling:25});
+ const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout,polling:25});
  let mobileSession;
  const connect=()=>mobileSession??=page.context().newCDPSession(page);
  const use=async el=>{

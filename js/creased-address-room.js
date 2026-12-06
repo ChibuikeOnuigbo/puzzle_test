@@ -54,6 +54,17 @@ const CreasedAddressRoom=((M,A)=>{
   }else if(r==="catch")AudioM.woodCatch();
   if(note[r])RoomFeedback.show(note[r]);
  }
+ function walk(){
+  const id=live();if(!good()||!owns(id))return;
+  const {e,s}=data();
+  const ok=CreasedAddressNative.open(id,e,s,{save(next,r){State.setFlag(M.key,next);
+    if(r==="filed"){State.setCheckpoint(lead);State.logEvent("survey","Recovered Mara’s original creased address");}},
+    leave(room,lost){
+      if(lost)RoomFeedback.show("The press still works in this view.");
+      if(room!==id)requestAnimationFrame(()=>go(room));else{Rooms.render();Game.refreshHUD();}
+    }});
+  if(!ok)RoomFeedback.show("The press still works in this view.");
+ }
  const wide={x:1019,y:177,width:154,height:349},west={x:115,y:177,width:154,height:349};
  function entry(hs,preview=false){
   if(!enabled())return {art:"",hit:""};
@@ -72,6 +83,7 @@ const CreasedAddressRoom=((M,A)=>{
     return RoomArt.threshold("crease-"+key,box,{open:true,leaf:false,arch:false,stone:"#69594b",receiving});
    };
    const door=atStock?d(west,"to-press",press,"Return to the envelope press"):d(west,"back",home,"Return to the calibration shelf");
+   h("native",atStock?1012:111,587,126,67,atStock?"Walk around the envelope stock":"Walk around the envelope press");
    const side=atStock?"":d(wide,"to-stock",stock,"Enter the envelope stock room");
    if(atStock){
     if(!s.pressed&&!s.filed)A.pos.paperShelf.forEach((x,i)=>h("stock-"+i,x-59,416,118,62,"Take the stock with a "+M.stocks[i].edge));
@@ -92,7 +104,7 @@ const CreasedAddressRoom=((M,A)=>{
    return A.scene(atStock?"stock":"press",e,s,{door,side,hot,q:Settings.get("quality")});
   };
  }
- const actions={"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
+ const actions={"crease-native":walk,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
    ...Object.fromEntries(["x","y","turn","foldX","foldY","press","lift","take"].map(k=>["crease-"+k,()=>use(k)])),
    ...Object.fromEntries(M.stocks.map((_,i)=>["crease-stock-"+i,()=>use("stock",i)]))};
  return Object.freeze({press,stock,owns,linked,listed:()=>enabled()?areas:[],entry,scene,actions,pending,receipt,journal,objective,hints});

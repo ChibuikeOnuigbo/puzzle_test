@@ -129,7 +129,10 @@ const CreasedAddressArt=(M=>{
     ${E(lightX,140,25,6,"#ad8c5b","#3c3027",2.2)+E(lightX,140,17,4.4,"#e5bd82")}
     ${P("M0 0H1280V720H0Z","url(#ca-light)")}
     ${door}${side}</g>
-   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g></g>
+   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g>
+    <g transform="translate(${drawer?1075:171} 610)" pointer-events="none">
+    ${P("M-43 20l12-42h62l15 42Z","#41382e","#6d5b4a",2.1)}
+    ${P("M-17 10l11-6H9l-12 6Zm9-9L2-5h15l-11 6Z","#c9ab79","none",1,'opacity=".82"')}</g></g>
    <g id="hotspots">${hot}</g></svg>`;
  }
  return Object.freeze({xy,notch,pos,scene,laminate});
