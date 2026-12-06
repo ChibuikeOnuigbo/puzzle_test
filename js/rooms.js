@@ -3895,6 +3895,7 @@ const Rooms = (() => {
     DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
     wireHotspots(holder, room);
     BorrowedWall.mount(holder,room);
+    NellRoom.mount(holder,room);
     LintelRoom.mount(holder,room);
     ProcessionRoom.mount(holder,room);
     BellRoom.mount(holder,room);

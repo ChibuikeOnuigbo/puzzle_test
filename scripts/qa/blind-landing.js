@@ -1,5 +1,7 @@
 "use strict";
 const {chromium}=require("playwright-core"),a=require("node:assert/strict");
+const {visitNellPassage}=require("../walk/nell-passage");
+const {visitLintelSurvey}=require("../walk/lintel-survey");
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 async function run(b,width,edition,mode="full"){
   const mobile=width<=600,c=await b.newContext({viewport:{width,height:780},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
@@ -19,6 +21,8 @@ async function run(b,width,edition,mode="full"){
       State.setFlag("breath-register",{...BreathRegister.fresh(),parts:3,coupled:true,rubbing:true,feeder:true,sleeve:0,sealed:true,filed:true});
       State.get().counts.code=String(edition);
       if(mode==="legacy")delete State.get().flags.blindLandingRequired;
+      // Keep the joined test scoped to the Far Face, not the next Act.
+      State.setFlag("lastProcessionRequired",false);
       State.setRoom("quietward");Dialogue.clear();Rooms.render();Game.refreshHUD();
       if(width===320)document.documentElement.style.setProperty("--tx","1.35");
     },{edition,width,mode});
@@ -61,7 +65,21 @@ async function run(b,width,edition,mode="full"){
     await p.evaluate(id=>Rooms.goto(id),"blindrecess"+falseSide);await wait("blindlanding");
     await go(realSide,"blindrecess"+realSide);await hit("receipt");
     a.match(await p.evaluate(()=>BlindRoom.receipt()),/second witness as Nell/);
-    await go("landing","blindlanding");await go("stair","quietward");
+    await go("landing","blindlanding");
+    if(width===1280||width===360){
+      const clickId=(_page,id)=>act(p.locator('#hotspots .hotspot[data-hs="'+id+'"]'));
+      a.equal(await p.evaluate(()=>!NellRoom.done()&&!LintelRoom.done()),true);
+      a.equal(await p.locator('[data-hs="lintel-enter"]').count(),1,"Nell's hem must not gate the Far Face");
+      const first=width===1280?visitLintelSurvey:visitNellPassage;
+      const second=width===1280?visitNellPassage:visitLintelSurvey;
+      await first(p,clickId);
+      a.deepEqual(await p.evaluate(()=>[NellRoom.done(),LintelRoom.done()]),width===1280?[false,true]:[true,false]);
+      await second(p,clickId);
+      await p.reload();await act(p.locator("#btn-continue"));await wait("blindlanding");
+      a.deepEqual(await p.evaluate(()=>[NellRoom.done(),LintelRoom.done()]),[true,true]);
+      console.log("PASS joined branches",width,width===1280?"Far Face first":"Nell first","both receipts survive Continue");
+    }
+    await go("stair","quietward");
     a.deepEqual(errors,[]);console.log("PASS Blind Landing",width,edition,falseSide,"two independent tells, bad alignment reload, graph enforcement and return");
   }finally{await c.close();}
 }

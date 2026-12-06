@@ -6,12 +6,12 @@ async function visitNellPassage(page,hit,shot=async()=>{}){
   const go=async r=>{await tap("go-"+r);await room(r);};
   await tap("enter");await room("nellstair");
   await go("nellcover");await tap("frame");await go("nellstair");
-  await go("nellwork");await tap("film");await tap("mount");await tap("trace");
-  const label=id=>page.locator('#hotspots [data-hs="np-'+id+'"]').getAttribute("aria-label");
-  if((await label("trace")).includes("Release face."))await tap("turn");
-  await tap("trace");
+  await go("nellwork");await tap("film");await tap("mount");
+  const label=id=>page.locator('[data-nell-reading="'+id+'"]').textContent();
+  if((await label("lift")).includes("Release face."))await tap("turn");
+
   const lengthWords=text=>(text.match(/short|medium|long/g)||[]).join(",");
-  const model=lengthWords(await label("trace"));
+  const model=lengthWords(await label("lift"));
   await shot(page,"walk-nell-lift");
   assert.equal(model.split(",").length,3);
   await go("nellstair");
@@ -19,7 +19,7 @@ async function visitNellPassage(page,hit,shot=async()=>{}){
   for(const r of ["nellwest","nelleast"]){
     await go(r);
     record[r]=lengthWords(await label("sill"));
-    await tap("sill");await go("nellstair");
+    await go("nellstair");
   }
   const [witness,copy]=Object.keys(record).sort((a,b)=>Number(record[b]===model)-Number(record[a]===model));
   assert.equal(record[witness],model);assert.notEqual(record[copy],model);

@@ -56,6 +56,8 @@ const NellArt=(()=>{
       mid+='<g id="v_np-'+id+'">'+art+'</g>';
       spots+=hs("np-"+id,x,y,w,h,label,"v_np-"+id);
     };
+    // Text alternative for these visible, non-interactive clues.
+    const clue=(kind,label,art)=>'<g data-nell-clue="'+kind+'" aria-hidden="true" data-reading="'+label+'">'+art+'</g>';
     const quality=Settings.get("quality"),high=quality==="high";
     const density=high?51:quality==="medium"?21:0;
     const walk=r==="nellstair",table=r==="nellwork",look=walk&&s.down,hide=r==="nellcover";
@@ -107,8 +109,20 @@ const NellArt=(()=>{
       if(s.film&&s.frame&&!s.mounted)add("mount",584,360,240,100,"Clip the lift film into the frame",'<path d="M608 370h192l-11 63H594Z" fill="#6d634f" stroke="#b59c74" stroke-width="6"/><path d="M610 416h177" stroke="#d2b588" stroke-width="5"/>');
       if(s.mounted){
         const current=s.reverse?e.rear:e.trace;
-        add("trace",604,283,191,94,"Inspect mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"));
-        add("turn",734,385,119,65,"Turn the mounted lift over",'<path d="M752 405l24-13 47 3 10 26-24 14h-45Z" fill="#816c56" stroke="#544539" stroke-width="4"/><path d="M789 424q-21-6-7-18l14 1m-3-8 9 9-10 7" stroke="#c4b28f" stroke-width="3" fill="none"/>');
+        // Two feet sit on the oak plane. The film turns within this holder;
+        // its shaft and handle stay connected to the stand on both faces.
+        mid+='<g data-nell-film-stand><ellipse cx="695" cy="420" rx="122" ry="11" fill="#221615" opacity=".55"/>'+
+          '<path d="m614 344 15 1-17 65h31v12h-53zM766 343l15 1 29 66h19v12h-56v-12h18Z" fill="#554336" stroke="#261f1b" stroke-width="3"/>'+
+          '<path d="M608 421h29m146 0h41M608 403l15-55m156 4 24 54" fill="none" stroke="#9d7d56" stroke-width="2" opacity=".76"/>'+
+          '<path d="M599 292h194v79H599z" fill="#42372c" stroke="#221c18" stroke-width="5"/>'+
+          '<path d="M604 296h184v70H604z" fill="none" stroke="#8b724e" stroke-width="2"/>'+
+          '<path d="M590 338h15m183 0h18" stroke="#987953" stroke-width="7" stroke-linecap="round"/></g>';
+        mid+=clue("lift","Mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"));
+        add("turn",773,315,92,107,"Turn the mounted lift over",
+          '<path d="M800 338h13l10 28h17" fill="none" stroke="#33271e" stroke-width="10" stroke-linejoin="round"/>'+
+          '<path d="M800 337h13l10 28h17" fill="none" stroke="#a78557" stroke-width="4" stroke-linejoin="round"/>'+
+          '<circle cx="806" cy="338" r="7" fill="#b6935e" stroke="#504130" stroke-width="3"/>'+
+          '<path d="M831 374l11-17 9 5-11 17z" fill="#544137" stroke="#2a211b" stroke-width="2"/>');
       }
       if(s.nell===3&&!s.filed)add("file",397,474,172,71,"Keep the returned coat hem",'<path d="M416 489l128-7-1 34-122 13Z" fill="#8d7160" stroke="#4f3a34" stroke-width="4"/><path d="M427 510l105-11" stroke="#d4b198" stroke-width="4" stroke-dasharray="4 7"/>');
     }else if(hide){
@@ -118,7 +132,7 @@ const NellArt=(()=>{
     }else if(bay){
       const original=r===e.real, lengths=original?e.trace:e.wrong;
       const boardX=original?448:641;
-      add("sill",boardX-28,485,205,90,"Examine floor cuts: "+describe(lengths),floorCuts(boardX,513,lengths,high));
+      mid+=clue("sill","Floor cuts: "+describe(lengths),floorCuts(boardX,513,lengths,high));
       if(!original)mid+=resident(715-s.shade.x*113,492,true,s.shade.pose);
       if(original&&s.nell<3){
         if(s.nell===0)add("speak",593,316,129,148,"Talk to Nell",resident(649,471));

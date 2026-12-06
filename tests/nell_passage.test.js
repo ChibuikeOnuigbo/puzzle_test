@@ -9,8 +9,8 @@ function prepare(k){
   a.equal(use(s,hub,"fold",k),"unready");
   use(s,work,"film",k);use(s,shelter,"frame",k);use(s,work,"mount",k);
   if(s.reverse)use(s,work,"turn",k);
-  use(s,work,"trace",k);
-  M.bays.forEach(r=>use(s,r,"sill",k));
+  M.observe(s,work);
+  M.bays.forEach(r=>M.observe(s,r));
   use(s,e.real,"speak",k);use(s,e.real,"screen",k);
   use(s,hub,"board",k);
   return {s,e};
@@ -27,7 +27,7 @@ test("every lift, copy and pressure state remains reversible",()=>{
     a.equal(use(s,hub,"fold",k),"caught");
     a.equal(use(s,hub,"fold",k),"jammed");
     const at=s.alarm;
-    for(let i=0;i<13;i++){use(s,work,"trace",k);use(s,e.real,"sill",k);}
+    for(let i=0;i<13;i++){M.observe(s,work);M.observe(s,e.real);}
     a.equal(s.alarm,at);
     use(s,hub,"select-"+copy,k);
     a.equal(use(s,hub,"fold",k),"held");
@@ -66,4 +66,21 @@ test("serialized missing state cannot remove the real witness or orphan legacy s
  const good=prepare(0);use(good.s,hub,"select-"+good.e.copy,0);use(good.s,hub,"fold",0);
  const v=M.restore({...good.s,missing:good.e.real,seconds:600},0);
  a.equal(v.missing,null);a.equal(v.seconds,0);a.equal(v.nell,2);
+});
+test("the visible film and sill supply observations without invisible click targets",()=>{
+ const k=12,s=M.fresh(),e=M.edition(k);
+ a.equal(M.observe(s,work),false);
+ use(s,work,"film",k);use(s,shelter,"frame",k);use(s,work,"mount",k);
+ a.equal(s.reverse,true);a.equal(M.observe(s,work),false);
+ a.equal(use(s,work,"trace",k),"ignored");a.equal(use(s,e.real,"sill",k),"ignored");
+ a.equal(s.marks,0);
+ use(s,work,"turn",k);
+ a.equal(M.observe(s,work),true);a.equal(M.observe(s,work),false);
+ a.equal(M.observe(s,e.real),true);
+ use(s,hub,"board",k);use(s,hub,"select-"+e.copy,k);
+ a.equal(use(s,hub,"fold",k),"unready");
+ a.equal(M.observe(s,e.copy),true);
+ a.equal(use(s,hub,"fold",k),"folded");
+ a.equal(M.observe(s,e.copy),false);
+ a.equal(s.marks,7);
 });

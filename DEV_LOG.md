@@ -1990,3 +1990,19 @@ local server, on keyboard and touch, including both canvas positions, reload
 and a Standard Visit control. Next: compare route legibility with a reader
 who hasn't seen the solution, then expand another connected chapter rather
 than adding repeated delays or locks.
+
+## December 6: Nell’s coat trace without inspect buttons
+
+The Returned Hem no longer asks the player to click the already-visible cuts
+on the lift film or either sill. Visiting each bay and showing the contact face
+of the mounted film records the observations. The film sits in a hinged
+stand on the workbench. Players still match the cuts to the original sill,
+choose the nonmatching bay, and move Nell while it is missing. Screen readers
+can read the cuts without an extra button.
+
+Check with `node scripts/qa/nell-passage.js` for direct interaction, a held
+hook, both ways to reopen the copy, and older saves. The Blind Landing joined
+check exercises both playable investigation orders: the Returned Hem may
+come before or after the Far Face. No ordinary door rule changed. First-time
+campaign duration remains unmeasured. Next: extend the live-rule audit
+through both Act V paths and the final return.

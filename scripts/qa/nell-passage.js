@@ -28,14 +28,25 @@ async function run(b,width,height,mobile,edition,adversarial){
     assert.equal(await p.locator("[data-nell-sill-shadow]").count(),2);
     await go("nellcover");await tap("frame");await go("nellstair");
     await go("nellwork");await tap("film");await tap("mount");
-    if((await spot("trace").getAttribute("aria-label")).includes("Release face."))await tap("turn");
-    await tap("trace");await snap("02-lift");
+    assert.equal(await spot("trace").count(),0);
+    assert.equal(await p.locator("[data-nell-film-stand]").count(),1);
+    if((await p.locator('[data-nell-reading="lift"]').textContent()).includes("Release face.")){
+      assert.equal((await p.evaluate(saved)).marks&1,0,"the back of the film cannot record the contact face");
+      await tap("turn");
+    }
+    assert.equal((await p.evaluate(saved)).marks&1,1);
+    await snap("02-lift");
     const read=label=>(label.match(/short|medium|long/g)||[]).join(",");
-    const trace=read(await spot("trace").getAttribute("aria-label"));
+    const trace=read(await p.locator('[data-nell-reading="lift"]').textContent());
     const records={};
     await go("nellstair");
     for(const r of ["nellwest","nelleast"]){
-      await go(r);records[r]=read(await spot("sill").getAttribute("aria-label"));await tap("sill");
+      await go(r);records[r]=read(await p.locator('[data-nell-reading="sill"]').textContent());
+      assert.equal(await spot("sill").count(),0);
+      assert.notEqual((await p.evaluate(saved)).marks&(r==="nellwest"?2:4),0);
+      const drawn=await p.locator('[data-nell-clue="sill"] [data-nell-cuts]').getAttribute("data-nell-cuts");
+      const lengths={"1":"short","2":"medium","4":"long"};
+      assert.equal(drawn.split(",").map(n=>lengths[n]).join(","),records[r]);
       await go("nellstair");
     }
     const witness=Object.keys(records).find(r=>records[r]===trace), copy=Object.keys(records).find(r=>r!==witness);

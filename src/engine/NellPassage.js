@@ -62,14 +62,19 @@ const NellPassage=Director=>{
     if(!s.missing)s.shade={pose:s.alarm,x:Math.max(.19,1-s.alarm*.27),target:home};
     return s.alarm===3?"jammed":"caught";
   }
+  // These clues are the visible floor and film, not invisible buttons.
+  function observe(s,room){
+    const before=s.marks;
+    if(room===work&&s.mounted&&!s.reverse)s.marks|=1;
+    if(bays.includes(room)&&room!==s.missing)s.marks|=room===left?2:4;
+    return s.marks!==before;
+  }
   function act(s,room,id,code){
     const e=edition(code);
     if(id==="film"&&room===work&&!s.film){s.film=true;return "taken";}
     if(id==="frame"&&room===shelter&&!s.frame){s.frame=true;return "taken";}
     if(id==="mount"&&room===work&&!s.mounted&&s.film&&s.frame){s.mounted=true;s.reverse=e.flip;return "mounted";}
     if(id==="turn"&&room===work&&s.mounted){s.reverse=!s.reverse;return "turned";}
-    if(id==="trace"&&room===work&&s.mounted){s.marks|=1;return "read";}
-    if(id==="sill"&&bays.includes(room)&&room!==s.missing){s.marks|=room===left?2:4;return "read";}
     if(id==="board"&&room===hub&&!s.missing){s.down=!s.down;return "looked";}
     if(id==="restore"&&room===hub&&reopen(s)){s.down=false;return "restored";}
     if(id==="cover"&&room===shelter&&s.alarm){
@@ -100,6 +105,6 @@ const NellPassage=Director=>{
     if(id==="file"&&room===work&&s.nell===3&&!s.filed){s.filed=true;return "filed";}
     return "ignored";
   }
-  return {home,hub,work,left,right,shelter,plan,bays,edition,fresh,restore,linked,tick,act};
+  return {home,hub,work,left,right,shelter,plan,bays,edition,fresh,restore,linked,tick,observe,act};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=NellPassage;

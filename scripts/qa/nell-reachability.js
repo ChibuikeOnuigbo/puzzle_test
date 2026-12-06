@@ -4,15 +4,16 @@ const root=process.env.HOUSE17_SOURCE||path.join(__dirname,"../..");
 const M=require(path.join(root,"src/engine/NellPassage.js"))(require(path.join(root,"src/engine/HouseDirector.js")));
 function visibleActions(room,s,e){
   if(room===M.hub)return s.down?["board",...M.bays.map(b=>"select-"+b),...(s.mounted?["fold"]:[])]:["board",...(s.missing?["restore"]:[])];
-  if(room===M.work)return [...(!s.film?["film"]:[]),...(s.film&&s.frame&&!s.mounted?["mount"]:[]),...(s.mounted?["trace","turn"]:[]),...(s.nell===3&&!s.filed?["file"]:[])];
+  if(room===M.work)return [...(!s.film?["film"]:[]),...(s.film&&s.frame&&!s.mounted?["mount"]:[]),...(s.mounted?["turn"]:[]),...(s.nell===3&&!s.filed?["file"]:[])];
   if(room===M.shelter)return [...(!s.frame?["frame"]:[]),...(s.alarm?["cover"]:[])];
-  if(M.bays.includes(room))return ["sill",...(room!==e.real?[]:s.nell===0?["speak"]:s.nell===1?["screen"]:s.nell===2?["escort"]:[])];
+  if(M.bays.includes(room))return room!==e.real?[]:s.nell===0?["speak"]:s.nell===1?["screen"]:s.nell===2?["escort"]:[];
   return [];
 }
 const totals={editionCount:24,reachable:0,jammed:0,missing:0,unreachableFinish:0,unreachableReturn:0};
 for(let k=0;k<24;k++){
   const e=M.edition(k),states=[],previous=[],byKey=new Map();
   function visit(room,s,prev){
+    M.observe(s,room);
     const key=room+JSON.stringify(s);let i=byKey.get(key);
     if(i===undefined){i=states.length;byKey.set(key,i);states.push({room,s});previous.push([]);}
     if(prev!==undefined&&prev!==i)previous[i].push(prev);
@@ -32,7 +33,7 @@ for(let k=0;k<24;k++){
     for(const to of M.plan[room]){
       if(!M.linked(room,to,s))continue;
       if(room===M.hub&&s.down&&to!==M.home&&to!==M.shelter)continue;
-      visit(to,s,i);
+      visit(to,structuredClone(s),i);
     }
     for(const id of visibleActions(room,s,e)){
       const next=structuredClone(s);M.act(next,room,id,k);visit(room,next,i);

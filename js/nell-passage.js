@@ -87,9 +87,23 @@ const NellRoom=(()=>{
       RoomFeedback.show(feedback.restored);
     }
   },500);
+  function mount(holder,r){
+    if(!owns(r)||!enabled())return;
+    const clue=holder.querySelector("[data-nell-clue]");
+    if(!clue)return;
+    const s=state();
+    if(M.observe(s,r))State.setFlag(key,s);
+    // Keep a single text alternative in reading order without adding a
+    // focus stop or a visible button.
+    const reading=document.createElement("p");
+    reading.className="office-gallery-state";
+    reading.dataset.nellReading=clue.dataset.nellClue;
+    reading.textContent=clue.dataset.reading;
+    clue.closest("svg").after(reading);
+  }
   const scene=hs=>NellArt.scene(hs,current(),state(),M.edition(code()),linked);
   const actions={...Object.fromEntries(Object.keys(M.plan).map(r=>["np-go-"+r,()=>go(r)])),
-    ...Object.fromEntries(["film","frame","mount","turn","trace","sill","board","restore","cover","fold","speak","screen","escort","file",
+    ...Object.fromEntries(["film","frame","mount","turn","board","restore","cover","fold","speak","screen","escort","file",
       ...M.bays.map(b=>"select-"+b)].map(id=>["np-"+id,()=>step(id)]))};
-  return {owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,scene,actions,enter:()=>go(M.hub)};
+  return {owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,scene,mount,actions,enter:()=>go(M.hub)};
 })();
