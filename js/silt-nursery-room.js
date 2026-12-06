@@ -12,7 +12,7 @@ const SiltNurseryRoom=((N,A)=>{
    "Hang the felt so the rat will come out, then raise the grate. If it goes back, keep the shade and change the route."
  ];
  const journal=()=>done()?'<section class="investigation-journal"><h3>The Silt Nursery</h3><p>Nell left the spindle above its wet cage. The rat took the same dry track she used.</p></section>':"";
- let t=null,root=null,raf=0,last=0,previousX=0,face=1;
+ let t=null,root=null,raf=0,last=0,previousX=0,previousY=0,face=1,distance=0;
  const init=()=>t||(t=N.session(seed(),State.flag(N.key)));
  const scene=hs=>A.scene(init(),hs,Settings.get("quality"));
  const preview=()=>A.scene(N.session(seed()),()=>"",Settings.get("quality"),true);
@@ -21,11 +21,11 @@ const SiltNurseryRoom=((N,A)=>{
    if(!root||!t)return;
    const [x,y]=N.position(t),m=t.motion,rat=root.querySelector("[data-sn-rat]");
    const d=x-previousX; if(Math.abs(d)>.03)face=d<0?-1:1;
-   previousX=x;
-   const movement=m&&!Settings.get("reducedMotion"),phase=movement?m.seconds*38:0,hop=movement?Math.abs(Math.sin(phase))*3:0;
-   rat?.setAttribute("transform","translate("+x.toFixed(2)+" "+(y+5-hop).toFixed(2)+") scale("+face+" 1)");
-   rat?.querySelector("[data-sn-tail]")?.setAttribute("d","M-9-5q-13-3-20 2t-14 "+(6+Math.sin(phase)*3).toFixed(2));
-   rat?.querySelector("[data-sn-legs]")?.setAttribute("d","M-9-1l"+(Math.cos(phase)*2).toFixed(1)+" 5h4m14-5 "+(2-Math.cos(phase)*2).toFixed(1)+" 5h3");
+   const movement=!!m&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+   if(movement)distance+=Math.hypot(d,y-previousY);else distance=0;
+   previousX=x;previousY=y;
+   rat?.setAttribute("transform","translate("+x.toFixed(2)+" "+(y+5).toFixed(2)+") scale("+face+" 1)");
+   SiltRatRig.paint(rat,distance,movement);
    for(const [k,v] of [["origin",t.e.origin],["dry",t.e.dry],["spindle",t.e.spindle],["a",t.s.a],["b",t.s.b],["running",!!m],["out",t.s.out],["filed",t.s.filed]])
      root.setAttribute("data-sn-"+k,String(v));
    for(const node of root.querySelectorAll('#hotspots [data-hs^="sn-"]:not([data-hs="sn-out"])'))node.setAttribute("aria-disabled",String(!!m));
@@ -45,8 +45,8 @@ const SiltNurseryRoom=((N,A)=>{
    }
    last=active?now:0;if(t.motion&&!raf)raf=requestAnimationFrame(frame);
  }
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;root=null;t=null;previousX=0;face=1;}
- function mount(holder,room){if(!owns(room)){stop();return;}init();root=holder.querySelector(":scope > svg");previousX=N.position(t)[0];last=0;view();if(t.motion&&!raf)raf=requestAnimationFrame(frame);}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;root=null;t=null;previousX=previousY=distance=0;face=1;}
+ function mount(holder,room){if(!owns(room)){stop();return;}init();root=holder.querySelector(":scope > svg");[previousX,previousY]=N.position(t);last=0;view();if(t.motion&&!raf)raf=requestAnimationFrame(frame);}
  document.addEventListener("visibilitychange",()=>{last=0;});
  function go(room){if(!Rooms.transitioning()&&!Popups.count()&&linked(here(),room))Rooms.goto(room);}
  function use(id){

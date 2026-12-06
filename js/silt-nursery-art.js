@@ -49,6 +49,27 @@ const SiltNurseryArt=(N=>{
  }
  const knob=(x,y,angle,id)=>svg("v_sn-"+id,E(x+1,y+5,33,23,"#313031")+E(x,y,28,22,"#a08762")+
    '<g transform="rotate('+angle+' '+x+' '+y+')">'+P("M"+(x-18)+" "+y+"h36m-5-5 6 5-6 5","none","#463228",5)+'</g>');
+ function drainRat(q){
+   const detail=q!=="low",body="M-24-4q-1-12 9-20 11-8 21-3l12 10q9 2 16 10l-5 4-13-1Q9-2 2-4l-21 2Z";
+   const hairs=detail?Array.from({length:q==="high"?38:15},(_,i)=>{
+     const x=-19+i*17%32,y=-23+i*11%19;
+     return P(`M${x} ${y}l${2+i%5} ${2-i%3}`,"none",i%3?"#392b28":"#a19a8e",i%2?.5:.78);
+   }).join(""):"";
+   return `<g data-sn-rat pointer-events="none"><defs>
+    <linearGradient id="sn-rat-fur" x1="36%" y1="3%" x2="60%" y2="100%"><stop stop-color="#59534e"/><stop offset=".52" stop-color="#49382f"/><stop offset="1" stop-color="#2e2929"/></linearGradient>
+    <clipPath id="sn-rat-furline"><path d="${body}"/></clipPath>
+   </defs><ellipse cx="0" cy="2.5" rx="25" ry="5" fill="#1e211f" opacity=".62"/>
+   ${[0,1,2,3].map(i=>`<ellipse data-sn-shadow="${i}" cy="3" rx="4" ry="1.2" fill="#171819"/>`).join("")}
+   <path data-sn-tail d="M-19-7q-10 0-18 5t-16 4" stroke="#90736c" fill="none" stroke-width="2.3" stroke-linecap="round"/>
+   ${[0,3].map(i=>`<path data-sn-foot="${i}" stroke="#533e38" fill="none" stroke-width="2.4" stroke-linecap="round"/>`).join("")}
+   <g data-sn-shoulder><path data-sn-body d="${body}" fill="url(#sn-rat-fur)" stroke="#282023" stroke-width="1.8"/>
+   <g clip-path="url(#sn-rat-furline)">${hairs}</g>
+   <path d="M12-16q-6-4-3-10 3-5 8 0l-1 3 3-1 1 6Z" fill="#7e5d54" stroke="#36292a" stroke-width="1.4"/>
+   <path d="M23-12q3-2 5 1-1 4-5 1Z" fill="#191719"/><circle cx="25" cy="-11.2" r=".7" fill="#d0ae87"/>
+   <path d="M31-7l3-1-1 3Z" fill="#ac7b6e"/>
+   ${detail?'<path d="M20-5l6 3 3-.6" stroke="#773735" stroke-width="2" fill="none"/><path d="M24-3q3 4 .7 5-2 .3-.7-5Z" fill="#8c423c" data-sn-wet-jaw/><circle cx="24.5" cy="-4" r=".85" fill="#8f4038" data-sn-drip opacity="0"/><path d="M29-6l11-2m-11 3 11 1" stroke="#8f8278" stroke-width=".55"/>':''}
+   </g>${[1,2].map(i=>`<path data-sn-foot="${i}" stroke="#92796e" fill="none" stroke-width="2" stroke-linecap="round"/>`).join("")}</g>`;
+ }
  function scene(g,hs,q,passive=false){
    const s=g.s,clothY=N.y[g.e.origin]-39;
    const defs=`<defs>
@@ -75,14 +96,7 @@ const SiltNurseryArt=(N=>{
      knob(467,568,s.a*35,"a")+knob(733,568,s.b*35,"b")+
      svg("v_sn-lift",R(254,239,81,33,"#655547","#362d29",3)+P("M278 238v-17q14-13 29 0v17","none","#a2815a",4))+
      (s.cloth?"":svg("v_sn-cloth",P("M348 183l84-16 18 28-17 19-87 4Z","#777661","#454637",2)+P("M357 194l72-7m-62 15 62-8","none","#9a9572",2)))+
-     (!passive?`<g data-sn-rat><ellipse cx="0" cy="1" rx="18" ry="4" fill="#24231f"/>
-       <path data-sn-tail d="M-9-5q-13-3-20 2t-14 6" fill="none" stroke="#96796a" stroke-width="3"/>
-       <path data-sn-body d="M-15-3q2-17 17-15 9 0 14 11l8 1 5 5-8 4-37-1Z" fill="#70584f" stroke="#342a28" stroke-width="2"/>
-       <ellipse cx="14" cy="-14" rx="5" ry="6" fill="#887167" stroke="#4d3a36" stroke-width="1.4"/>
-       <circle cx="21" cy="-7" r="1.5" fill="#d3a37c"/>
-       <path data-sn-legs d="M-9-1v5h4m14-5 2 5h3" fill="none" stroke="#a38a74" stroke-width="2"/>
-       <path d="M-7-11l8-4 3 4m-9 4 9-3" fill="none" stroke="#a17663" stroke-width="1.2"/>
-       </g>`:"")+
+     (!passive?drainRat(q):"")+
      (s.cloth?svg("v_sn-cloth",'<g transform="translate(0 '+clothY+')">'+
        P("M241 10l50-7 17 16-10 31-38 6-18-11Z","#414a3f","#313b34",2)+
        P("M250 17l39-8m-33 15 38-6m-35 17 42-5","none","#64705c",1.8)+'</g>'):"");

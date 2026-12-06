@@ -70,3 +70,9 @@ walking sprite. When the existing sightline and flashlight stop the doll,
 the accumulated distance and exact pose stop too. Boots meet the floor
 and share a local contact shadow; the sprite remains behind any nearer
 opaque scene geometry.
+
+## Silt Nursery drain rat
+
+The supplied Forge's alternating limb timing informed the separate diagonal gait and shoulder movement, rather than animating the entire character vertically. An original built-in image generation study used this prompt: “Original creature design reference for House 17, a side-profile wet drain rat seen at a very slight downward angle, head to the right and full tail left. A single living fictional horror creature, no frame, no text, no scenery. It crouches close to the floor, alert, hunched shoulders, trailing thin bare articulated tail, visible forepaw with curled toe, hindpaw tucked, a broken ear edge and deep brown matted fur. Damp reddish smudge and one small dark bead on the jaw, not exaggerated; no human elements. Semi-realistic hand-painted dark horror point-and-click game material study, deliberate large shapes so silhouette is distinct at 100px, neutral overhead key and cool wet edge light, authentic anatomy, transparent background no floor or shadows, full head, paws and tail in frame.”
+
+Only the JS reconstruction is used at runtime. The gait phase advances from real route displacement; visual changes do not change the nursery simulation.

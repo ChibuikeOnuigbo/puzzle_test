@@ -5,7 +5,7 @@ const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HO
 const mod=n=>(n+3)%3,delta=(from,to)=>[0,1,-1][mod(to-from)];
 async function test(b,mode){
  const touch=mode==="phone",keys=mode==="key";
- const p=await b.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+ const p=await b.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:mode==="desktop"?"no-preference":"reduce"});
  const errs=[];p.on("pageerror",e=>errs.push(String(e)));p.on("console",c=>{if(c.type()==="error")errs.push(c.text());});p.on("response",r=>{if(r.status()>=400)errs.push(r.status()+": "+r.url());});
  try{
    const use=x=>touch?x.tap():keys?x.press("Enter"):x.click();
@@ -25,6 +25,8 @@ async function test(b,mode){
    const [x,y,width,height]=(await p.locator("#sn-entry-door").getAttribute("data-wall-frame")).split(",").map(Number);
    a.deepEqual(verify({x,y,width,height},{left:105,top:68,right:1175,floor:502}),[]);
    await hit("in");await where("siltnursery");await attr("out",false);
+   a.equal(await p.locator("#scene-holder [data-sn-foot]").count(),4);
+   a.equal(await p.locator("#scene-holder [data-sn-wet-jaw]").count(),touch?0:1);
    a.equal(await p.locator('#scene-holder #sn-wet image').count(),touch?0:1);
    const clue=async (name,label)=>Number(await p.getByRole("img",{name:label,exact:true}).getAttribute("data-nursery-"+name));
    const origin=await clue("hole","Paw prints at the near hole"),dry=await clue("gutter","Dry gutter"),dest=await clue("cage","Brass spindle behind this cage");
@@ -46,6 +48,11 @@ async function test(b,mode){
    }
    await turn("b",delta(dry,dest));await hit("lift");await attr("running",true);
    await p.waitForFunction(()=>/translate\((\d+)/.exec(document.querySelector("[data-sn-rat]").getAttribute("transform"))?.[1]>530);
+   if(mode==="desktop"){
+     const foot=p.locator('[data-sn-foot="1"]');
+     const planted=await foot.getAttribute("d");
+     await p.waitForFunction(d=>document.querySelector("[data-sn-foot='1']")?.getAttribute("d")!==d,planted);
+   }
    await shot("rat-on-route");
    await attr("running",false);await attr("out",true);
    await hit("take");await attr("filed",true);

@@ -3362,3 +3362,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The Reel Booth, Relay Bay, Drying Service and Washed Record Shed now have original stained debris laid on the floor plane, with individual reactions on inspection. No prompts are forced, and the optional action cannot change the puzzle, Pardon Meter or route.
 - The same material reference became a small three-tier floor relief in the first-person Return Shunt. A deleted bay removes its dressings as well as its walls, and the floor relief never blocks movement. Low still uses no debris texture.
+
+### Silt Nursery: a wet rat with grounded paws
+
+- Rebuilt the nursery rat after an original generated study of the torn ear, wet fur and dark-stained jaw. There is no full generated cutout in the game: the engine draws and repositions each limb, tail, torso and shadow.
+- The paws alternate based on distance along the real drain route. Reduced Motion uses the same readable body and a stationary stance. The three gutters and existing outcomes are unchanged.
