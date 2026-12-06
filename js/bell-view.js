@@ -11,7 +11,7 @@ const BellView=(()=>{
    const space=mode.space||S;
    const scene=document.createElement("div");
    scene.className="bell-walk";
-   const control=mode.control??{label:"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
+   const control=mode.control??{label:mode.lanternLabel?"Lantern":"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
    const sideMotion={left:"strafeL",right:"strafeR"};
    const touchSidesteps=mode.touchStrafe===true;
    const prefersTouch=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;

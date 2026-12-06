@@ -10,7 +10,7 @@ const CoatShadeNative=((M,S,A)=>{
     advance:v=>S.leaving(v)?{passage:M.rail}:{},
     leave(v,request,lost){if(window.__QA__)delete window.__coatWalk;leave(v,request,lost);}
   },{
-    title:"Walk up to the Shadow Rail",space:S,mesh:A.world,portrait:true,touchStrafe:true,sprint:true,adaptive:true,
+    title:"Walk up to the Shadow Rail",space:S,mesh:A.world,portrait:true,touchStrafe:true,sprint:true,adaptive:true,lanternLabel:true,
     fallback:"3D is unavailable. Work the same rail from the room view.",
     use({name}){
        const hang=name.startsWith("hang-");
@@ -22,7 +22,7 @@ const CoatShadeNative=((M,S,A)=>{
        return notices[result]||true;
     },
     trace:window.__QA__?v=>{
-      window.__coatWalk={x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,eyeY:v.eyeY,
+      window.__coatWalk={x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,eyeY:v.eyeY,lamp:v.lamp,
        coat:s.coat,stop:s.stop,reverse:s.reverse,latch:s.latch,filed:s.filed,tried:s.tried,focus:S.pick(t,v)?.name??null};
     }:null
   });

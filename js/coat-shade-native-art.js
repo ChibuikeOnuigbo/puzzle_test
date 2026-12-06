@@ -131,7 +131,7 @@ const CoatShadeNativeArt=((M,S)=>{
    }
    return {pos:new Float32Array(pos),color:new Float32Array(colors)};
  }
- const world={buildMesh:mesh,signature:({e,s})=>[e.catch.join(","),...e.beams.map(b=>b.join(",")),s.coat,s.stop,s.reverse,s.latch,s.filed,s.tried].join("|"),
+ const world={buildMesh:mesh,carriedLamp:true,lampFootprint:S.fits,lampBoxes:S.boxes,signature:({e,s})=>[e.catch.join(","),...e.beams.map(b=>b.join(",")),s.coat,s.stop,s.reverse,s.latch,s.filed,s.tried].join("|"),
   practicals:lamps,moteVolume:{boxes:[{x0:-2.98,x1:2.98,z0:-2.62,z1:2.86}]},wallHeight:()=>S.height};
  return {world,triangles};
 })(CoatShade,CoatShadeSpace);

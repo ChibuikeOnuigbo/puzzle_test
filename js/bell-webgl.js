@@ -118,6 +118,7 @@ const BellWebGL=(()=>{
    if(!gl||(mirrorMode&&!gl.getContextAttributes()?.stencil))return null;
    const programs=[],shaders=[],buffers=[];
    const geometry=world.buildMesh||mesh, getSprite=world.sprite||sprite;
+   const carried=world.carriedLamp===true&&typeof world.lampFootprint==="function";
    let tex=null;
    function shader(kind,source){
      const s=gl.createShader(kind);shaders.push(s);gl.shaderSource(s,source);gl.compileShader(s);
@@ -172,19 +173,47 @@ const BellWebGL=(()=>{
        }
        return light;
      }`:`vec3 lampWash() { return vec3(0.); }`;
+   const shadowBoxes=carried&&quality!=="low"?(world.lampBoxes||[]).slice(0,3):[];
+   const vec=a=>"vec3("+a.map(n=>Number(n).toFixed(4)).join(",")+")";
+   const shadows=shadowBoxes.length?`
+     float carryOcclusion(vec3 d,vec3 lo,vec3 hi) {
+       vec3 signD=mix(vec3(-1.),vec3(1.),step(vec3(0.),d));
+       vec3 inv=signD/max(abs(d),vec3(.0001));
+       vec3 a=(lo-handOrigin)*inv,b=(hi-handOrigin)*inv;
+       vec3 nearT=min(a,b),farT=max(a,b);
+       float t=max(max(nearT.x,nearT.y),nearT.z);
+       float endT=min(min(farT.x,farT.y),farT.z);
+       return step(max(t,.015),min(endT,.979));
+     }`:"";
+   const shadeAt=shadowBoxes.map(v=>"carryOcclusion(r,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")").join("+");
+   const carriedLight=carried?`
+     uniform vec3 handOrigin;
+     uniform bool handOn;
+     ${shadows}
+     vec3 handWash() {
+       if(!handOn)return vec3(0.);
+       vec3 r=worldPoint-handOrigin;
+       float d=length(r);
+       float forward=smoothstep(.18,.88,dot(r,axisZ)/max(d,.0001));
+       float field=(.28+.60*forward)*(1.-smoothstep(2.9,6.0,d))/(1.+.56*d*d);
+       float shade=${shadeAt?"1.-.78*min(1.,"+shadeAt+")":"1."};
+       return vec3(.87,.56,.29)*(field*shade);
+     }`:`vec3 handWash() { return vec3(0.); }`;
    const luminance=`
      varying vec3 worldPoint,rel;
      uniform bool lamp;
      uniform vec3 axisZ;
      float lit() {
        float d=length(rel),cone=smoothstep(.80,.98,dot(normalize(rel),axisZ));
-       return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
-     }`+actualLight;
+       return clamp(.51-d*.038,.17,.51)${carried?"":"+(lamp?cone*max(.06,.46-d*.058):0.)"};
+     }`+actualLight+carriedLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let animatedPos,animatedColor;
    const requestedQuads=world.dynamicQuads;
    const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(128,requestedQuads)):16;
    const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18)}:null;
+   const lampRig=carried?{pos:new Float32Array(176*18),paint:new Float32Array(176*18)}:null;
+   let lampPos,lampPaint;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
    const shadowVertices=world.contactShadow?new Float32Array(162):null;
@@ -194,7 +223,8 @@ const BellWebGL=(()=>{
      const uniform=n=>gl.getUniformLocation(p,n);
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
         source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),axes:uniform("practicalAxes[0]"),tints:uniform("practicalTints[0]"),
-        eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp")};
+        eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp"),
+        handOrigin:uniform("handOrigin"),handOn:uniform("handOn")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
    function spriteFrame(angle){
@@ -216,14 +246,19 @@ const BellWebGL=(()=>{
        float hash(vec3 q){return fract(sin(dot(q,vec3(37.9,7.3,19.8)))*13519.3);}
        void main(){vec3 q=floor(worldPoint*96.);float dirt=.82+hash(q)*.25;
        float mortar=step(.025,fract(worldPoint.y*3.4))*step(.09,fract((worldPoint.x+worldPoint.z)*2.+step(.5,fract(worldPoint.y*1.7))*.5));
-       gl_FragColor=vec4(shade*(vec3(lit())+lampWash())*dirt*(.87+mortar*.13)+vec3(.038,.022,.021),1.);}`);
+       gl_FragColor=vec4(shade*(vec3(lit())+lampWash()+handWash())*dirt*(.87+mortar*.13)+vec3(.038,.022,.021),1.);}`);
      entity=program(perspective+`attribute vec2 coords; varying vec2 uv;void main(){depth();uv=coords;}`,
        `precision mediump float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
-       void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76),1.);}`);
+       void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76+handWash()*.74),1.);}`);
      shellSlots=attrSlots(shell,"paint");actorSlots=attrSlots(entity,"coords");
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
      if(anim){animatedPos=buffer();animatedColor=buffer();
        initBuffer(animatedPos,anim.p.byteLength,gl.DYNAMIC_DRAW);initBuffer(animatedColor,anim.c.byteLength,gl.DYNAMIC_DRAW);}
+     if(lampRig){
+       lampPos=buffer();lampPaint=buffer();
+       initBuffer(lampPos,lampRig.pos.byteLength,gl.DYNAMIC_DRAW);
+       initBuffer(lampPaint,lampRig.paint.byteLength,gl.DYNAMIC_DRAW);
+     }
      initBuffer(actorBuf,actorVertices.byteLength,gl.DYNAMIC_DRAW);
      initBuffer(uvBuf,new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0]),gl.STATIC_DRAW);
      if(mirrorMode){
@@ -249,13 +284,15 @@ const BellWebGL=(()=>{
          motes=program(perspective+`
            uniform float time;
            varying float alpha;
+           ${carried?"uniform vec3 handOrigin;":""}
            void main(){
             vec3 drift=vec3(sin(point.z*11.4+time*.42)*.034,sin(point.x*7.7+time*.54)*.046,cos(time*.42+point.y*7.)*.028);
             rel=point+drift-eye;worldPoint=point+drift;
             float d=length(rel), n=dot(rel,axisZ);
             gl_Position=vec4(dot(rel,axisX)*focal.x,dot(rel,axisY)*focal.y,n*1.00669-.160535,n);
             gl_PointSize=n<1.5?2.:1.;
-            alpha=smoothstep(.868,.976,dot(normalize(rel),axisZ))*smoothstep(.45,.85,d)*(1.-smoothstep(3.3,5.,d))*.32;
+            vec3 air=${carried?"worldPoint-handOrigin":"rel"};
+            alpha=smoothstep(.868,.976,dot(normalize(air),axisZ))*smoothstep(.45,.85,d)*(1.-smoothstep(3.3,5.,d))*.32;
            }`,
            `precision mediump float; varying float alpha;
            void main(){if(alpha<.014)discard;gl_FragColor=vec4(.89,.77,.57,alpha);}`);
@@ -299,12 +336,16 @@ const BellWebGL=(()=>{
          lightPower[i]=p?DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced):0;
        }
      }
+     const hand=carried?CarriedLantern.pose(v,world.lampFootprint,reduced):null;
+     const source=hand?.origin??[v.x,(v.eyeY??1.57)-.38,v.z];
      const uniforms=t=>{
        gl.useProgram(t.p);
        gl.uniform3f(t.eye,v.x,Number.isFinite(v.eyeY)?v.eyeY:1.57,v.z);
        gl.uniform3f(t.x,cy,0,-sy);gl.uniform3f(t.y,-sy*sp,cp,-cy*sp);gl.uniform3f(t.z,sy*cp,sp,cy*cp);
        gl.uniform2f(t.focal,1.48*canvas.height/canvas.width,1.48);
        gl.uniform1i(t.lamp,v.lamp?1:0);
+       if(carried&&t.handOrigin!==null)gl.uniform3fv(t.handOrigin,source);
+       if(carried&&t.handOn!==null)gl.uniform1i(t.handOn,v.lamp?1:0);
        if(litStage&&t.source!==null){
          gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);gl.uniform3fv(t.axes,lightAxes);gl.uniform3fv(t.tints,lightTints);
        }
@@ -325,6 +366,18 @@ const BellWebGL=(()=>{
        if(floats){
          attr(shellSlots.point,animatedPos,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.p.subarray(0,floats));
          attr(shellSlots.paint,animatedColor,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.c.subarray(0,floats));
+         gl.drawArrays(gl.TRIANGLES,0,floats/3);
+       }
+     }
+     if(hand&&lampRig){
+       let floats=0;
+       CarriedLantern.mesh(hand,quality,v.lamp,(ink,a,b,c,d)=>{
+         if(floats+18>lampRig.pos.length)return;
+         for(const p of [a,b,c,a,c,d]){lampRig.pos.set(p,floats);lampRig.paint.set(ink,floats);floats+=3;}
+       });
+       if(floats){
+         attr(shellSlots.point,lampPos,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,lampRig.pos.subarray(0,floats));
+         attr(shellSlots.paint,lampPaint,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,lampRig.paint.subarray(0,floats));
          gl.drawArrays(gl.TRIANGLES,0,floats/3);
        }
      }

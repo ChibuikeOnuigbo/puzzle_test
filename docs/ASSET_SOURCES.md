@@ -117,3 +117,11 @@ grayscale, and encoded at 500×224 and 260×116. The source SHA-256 was
 `d646fa8f29c01282b2af61d757659b9f159f337de213c1a234816233973466d0`.
 The grain only colors the existing wall behind the lantern, casing
 and windows. It adds no collision, required item, or texture on Low.
+
+### Shadow Rail carried lantern (original procedural mesh)
+
+Study reference: [Poly Haven Lantern 01](https://polyhaven.com/a/Lantern_01),
+CC0. Reference photographs and the official material manifest were consulted
+for the brass cage, glass highlights and relative size of the lamp body.
+The shipped mesh, materials, flame and shadow approximation are original
+JavaScript/WebGL; no reference files are bundled.

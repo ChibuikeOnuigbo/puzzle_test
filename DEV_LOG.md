@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give the native Shadow Rail a handheld lantern
+
+The warm spot now comes from the wick of a carried lantern, below and
+left of the aiming point. The body tucks in by walls; passage lamps run
+independently. On Medium and High, nearby storage can intercept the
+wick light. Low uses fewer faces and skips that shadow sampling.
+F and the touch Lantern control stay unchanged, as do the encounter
+and its save state. Verified with actual desktop WebGL and touch
+screenshots, not a mock-up.
+
 ## 2026-12-06: Preserve the cold service proof in The Unfired Plate
 
 New Full Survey runs visit the scullery beneath the Transfer Landing to
