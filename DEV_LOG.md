@@ -2105,3 +2105,18 @@ capture. The 360 px run held walk forward and walked backward without turning
 the flashlight. The illustrated route and its rearranging doors are
 unchanged. No time estimate is added. Next: inspect the wider dream-room
 collision layouts and add more original investigation scenes.
+
+## December 6: Walk through the rain culvert in first person
+
+The 3D Bell Stair now has the same alternate route as the illustrated
+room. When the House swaps out the filed archive, the culvert opens as
+physical walkable space with a visible sill and drainage rungs. It leads
+directly into the Mile of Rain. Restoring the archive restores the solid
+wall as well, not just the missing hotspot. The protected stair remains
+usable in either configuration.
+
+Both real WebGL variants were checked with desktop keys and native 360px
+touch: open passage, arrival and Continue in Rain, return, restore the
+archive, then a physically blocked walk. The illustrated fallback still
+uses the same room graph. No duration claim. Next: continue auditing the
+first-person dream rooms and expand their original story paths.

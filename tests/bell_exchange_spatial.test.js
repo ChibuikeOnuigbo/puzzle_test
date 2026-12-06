@@ -58,3 +58,16 @@ test("the keeper shares the same masonry and cannot move onto the viewer",()=>{
  a.equal(m.pick(s,view,3.2)?.name,"wash-folio");
  a.ok(m.spriteSize[1]>1.57,"the keeper does not disappear below eye height at body contact");
 });
+test("the physical rain culvert opens only for the filed archive's alternate route",()=>{
+ const s={deleted:"wash-archive",rainCulvert:false},p={x:0,z:-3.2,room:"stairs",yaw:Math.PI/2,pitch:0};
+ for(let i=0;i<24;i++)m.move(s,p,{forward:1},.1);
+ a.ok(p.x<.46);a.equal(m.pick(s,p),null);
+ const frozen={...p};
+ s.rainCulvert=true;
+ for(let i=0;i<10;i++)m.move(s,p,{forward:1},.1);
+ a.ok(p.x>2.35);a.equal(p.room,"stairs");a.equal(m.pick(s,p)?.name,"rain-culvert");
+ a.notEqual(m.signature(s),m.signature({...s,rainCulvert:false}));
+ s.rainCulvert=false;
+ a.equal(m.floor(s,p.x,p.z),null);
+ a.equal(m.pick(s,frozen),null);
+});

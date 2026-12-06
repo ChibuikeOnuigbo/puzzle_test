@@ -13,18 +13,22 @@ const traversable=[
   box("bench",-4.72,-2.28,-1.45,1.45),
   box("wash-archive",2.41,4.85,-1.65,1.65),
   box("dry-archive",-1.59,1.59,2.43,4.95),
+  {...box("stairs",.64,2.83,-3.92,-2.49),requires:"rainCulvert"},
+  {...box("stairs",2.72,3.54,-3.68,-2.75),requires:"rainCulvert"},
 ];
 const panels={
   "spool":{room:"bench",axis:"x",location:-4.51,min:-.39,max:.39},
   "lookout":{room:"tower",axis:"z",location:1.18,min:.82,max:1.17},
   "wash-folio":{room:"wash-archive",axis:"x",location:4.74,min:-.42,max:.42},
   "dry-folio":{room:"dry-archive",axis:"z",location:4.86,min:-.45,max:.45},
-  "return":{room:"stairs",axis:"z",location:-3.86,min:-.4,max:.4}
+  "return":{room:"stairs",axis:"z",location:-3.86,min:-.4,max:.4},
+  "rain-culvert":{room:"stairs",axis:"x",location:3.46,min:-3.65,max:-2.78,requires:"rainCulvert",air:true}
 };
 const wraps=n=>((n%PI2)+PI2)%PI2;
 function fresh(){return {x:0,z:0,yaw:0,pitch:0,room:"tower"};}
+function present(s,item){return item.room!==s.deleted&&(!item.requires||s[item.requires]===true);}
 function floor(s,x,z){
-  return traversable.find(r=>r.room!==s.deleted&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)?.room??null;
+  return traversable.find(r=>present(s,r)&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)?.room??null;
 }
 function safe(s,x,z,r=SIZE){
   if(!floor(s,x,z))return false;
@@ -87,13 +91,14 @@ function pick(s,v,max=2.4,actor){
     const air=(Number.isFinite(v.eyeY)?v.eyeY:1.57)+d*Math.sin(v.pitch);
     if(air>=0&&air<=HEIGHT&&distance(obstacle,x,z)<KEEPER)return null;
     for(const [name,p] of Object.entries(panels)){
-      if(p.room!==room||p.room===s.deleted)continue;
+      if(p.room!==room||!present(s,p))continue;
       const axis=p.axis==="x"?x:z, cross=p.axis==="x"?z:x;
       if(Math.abs(axis-p.location)<=.021&&cross>=p.min&&cross<=p.max)return {name,distance:d,room};
     }
   }
   return null;
 }
-return {fresh,floor,safe,move,pick,resolveKeeper,bodyGap:(s,actor,v)=>distance(body(s,actor),v.x,v.z),clearance:SIZE+KEEPER,spriteSize:Object.freeze([.39,HEIGHT]),contactShadow:true,layout:traversable,panels};
+const signature=s=>(s.deleted||"")+"/"+Number(s.rainCulvert===true);
+return {fresh,floor,safe,move,pick,present,signature,resolveKeeper,bodyGap:(s,actor,v)=>distance(body(s,actor),v.x,v.z),clearance:SIZE+KEEPER,spriteSize:Object.freeze([.39,HEIGHT]),contactShadow:true,layout:traversable,panels};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BellExchangeSpatial;

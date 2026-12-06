@@ -38,10 +38,28 @@ const BellWebGL=(()=>{
      band(-.76,.76,2.12,2.19,gone?trim:copper);
      if(!gone)band(.44,.47,1.52,2.05,copper);
    }
+   if(state.rainCulvert===true){
+     // Cool stone sill and wet iron drainage rungs. Every plane belongs
+     // to the same conditional walkable box used by the camera.
+     const steel=[.28,.35,.35],wet=[.19,.27,.29],light=[.40,.52,.51],mouth=world.panels["rain-culvert"];
+     const z=mouth.min,Z=mouth.max,x=2.742,back=mouth.location+.029;
+     for(let i=0;i<7;i++){
+       const dx=.76+i*.34;
+       quad(steel,[dx,.013,z],[dx+.055,.013,z],[dx+.055,.013,Z],[dx,.013,Z]);
+     }
+     for(const edge of [z,Z])quad(light,[x-.7,.017,edge-.03],[back,.017,edge-.03],[back,.017,edge+.018],[x-.7,.017,edge+.018]);
+     // Two grounded bridgehead posts, then a real visible recess; the
+     // destination plane is on the far side of this unfilled opening.
+     for(const edge of [-3.718,-2.734])quad(steel,[x,0,edge-.017],[x,0,edge+.025],[x,2.22,edge+.025],[x,2.22,edge-.017]);
+     quad(steel,[x,2.17,z-.09],[x,2.17,Z+.097],[x,2.27,Z+.097],[x,2.27,z-.09]);
+     quad(wet,[back,0,z-.012],[back,0,Z+.012],[back,2.45,Z+.012],[back,2.45,z-.012]);
+     const bands=[.52,1.08,1.65,2.18];
+     for(const y of bands)quad([.25,.34,.36],[back-.005,y,z],[back-.005,y,Z],[back-.005,y+.022,Z],[back-.005,y+.022,z]);
+   }
    // A workbench pipe ends in the vent and must not occlude the walkable aisle.
    quad(trim,[-2.77,1.97,-1.40],[-3.74,1.97,-1.40],[-3.74,2.07,-1.40],[-2.77,2.07,-1.40]);
    for(const p of Object.values(world.panels)){
-     if(p.room===state.deleted)continue;
+     if(p.air||(world.present?!world.present(state,p):p.room===state.deleted))continue;
      const v=(offset,y)=>p.axis==="x"?[p.location,y,offset]:[offset,y,p.location];
      quad(copper,v(p.min,.71),v(p.max,.71),v(p.max,1.67),v(p.min,1.67));
      const fix=(a,y)=>p.axis==="x"?[p.location-.02,y,a]:[a,y,p.location-.02];

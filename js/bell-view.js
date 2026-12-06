@@ -2,7 +2,7 @@
 "use strict";
 const BellView=(()=>{
  const S=BellExchangeSpatial;
- const names={"spool":"Workbench","lookout":"Spindle","wash-folio":"Wet Archive shelf","dry-folio":"Dry Archive shelf","return":"Protected stair"};
+ const names={"spool":"Workbench","lookout":"Spindle","wash-folio":"Wet Archive shelf","dry-folio":"Dry Archive shelf","return":"Protected stair","rain-culvert":"Enter the rain culvert"};
  const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",duck:"M7 5h10M12 6v11m-6-5 6 6 6-6",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z",run:"M14 4h.01M10 22l4-6-3-3 2-5m3 14-2-6m-7-3 3-4 3-1 4 3h4M3 18h5"};
  const icon=id=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph[id]+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
  function open(api,mode={}){
