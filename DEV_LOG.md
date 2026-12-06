@@ -3714,3 +3714,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The bathroom keeps its normal gallery exit. Turn toward the wash recess in Full Survey for two connected rooms. A holder shows the old copper feet, and the tool-room chute shows which side once ran clear. The cloth reveals the protected strip on either face only after the copper and warm feed line up.
 - The copper is recoverable after a snag, the hot feed can be changed, and the hinge stays on its basin while the pane turns. Low and Reduced Motion keep the same clues, without requiring patience or a timer.
 - The new print is required only for fresh Full Survey saves. The original bath, toilet and Standard Visit stay unchanged. Guided route time does not measure a first play.
+
+### Walk around the wash-recess glass
+
+- The optional first-person view has a real tool-room opening, walk-around basin, attached copper feet, and two glass surfaces. Use the same spacer, feed, cloth and print from either view.
+- The shallow wet channel stays at the faucet, the pane blocks actions across its face, and the ordinary bath route remains available. On Reduced Motion the channel is still.

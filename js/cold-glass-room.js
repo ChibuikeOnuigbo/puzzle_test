@@ -50,6 +50,16 @@ const ColdGlassRoom=((M,A)=>{
   }else if(out==="catches")AudioM.woodCatch();
   if(notes[out])RoomFeedback.show(notes[out]);
  }
+ function walkNative(){
+  if(live()!==bay||!enabled()||Rooms.transitioning()||Popups.count())return;
+  const {e,s}=data(),before=s.filed;
+  const ok=ColdGlassNative.open(e,s,{save(next){State.setFlag(M.key,next);},leave(id,lost){
+   if(s.filed&&!before){State.setCheckpoint(lead);State.logEvent("survey","Preserved Mara’s two-sided print");}
+   if(lost)RoomFeedback.show("I can still use the glass from the recess.");
+   if(id!==bay)requestAnimationFrame(()=>go(id));else{Rooms.render();Game.refreshHUD();}
+  }});
+  if(!ok)RoomFeedback.show("I can still use the glass from the recess.");
+ }
  const entry=hs=>enabled()?hs("coldglass-entry",1219,311,46,138,"Turn to the wash recess"):"";
  const scene=(id,preview=false)=>(hs=()=>{})=>{
   const {s,e}=data(),isBay=id===bay,kind=isBay?"bay":"prep";
@@ -57,6 +67,7 @@ const ColdGlassRoom=((M,A)=>{
   const spot=(k,x,y,w,h,label)=>{if(!preview)hit+=hs("coldglass-"+k,x,y,w,h,label,"v_coldglass-"+k);};
   if(isBay){
    spot("back",27,329,51,117,"Turn back to the bath");
+   spot("native",103,628,108,55,"Walk around the glass");
    door=RoomArt.threshold("coldglass-to-prep",{x:1003,y:157,width:155,height:341},{open:true,leaf:false,arch:false,stone:"#675345",receiving:prep});
    spot("to-prep",1003,157,155,341,"Enter the tool room");
    if(!s.filed){
@@ -81,7 +92,7 @@ const ColdGlassRoom=((M,A)=>{
   }
   return A.scene(kind,e,s,{door,hit,quality:Settings.get("quality"),preview});
  };
- const actions={"coldglass-entry":()=>go(bay),"coldglass-back":()=>go(home),"coldglass-to-prep":()=>go(prep),"coldglass-to-bay":()=>go(bay),
+ const actions={"coldglass-entry":()=>go(bay),"coldglass-back":()=>go(home),"coldglass-to-prep":()=>go(prep),"coldglass-to-bay":()=>go(bay),"coldglass-native":walkNative,
    ...Object.fromEntries(["turn","cloth","flip","seat","remove","keep"].map(n=>["coldglass-"+n,()=>use(n)])),
    ...Object.fromEntries([["piece",4],["offset",4],["feed",2],["wipe",8]].flatMap(([name,n])=>Array.from({length:n},(_,i)=>["coldglass-"+name+"-"+i,()=>use(name,i)])))};
  return Object.freeze({owns,linked,listed:()=>enabled()?rooms:[],pending,objective,hints,receipt,journal,entry,scene,actions});

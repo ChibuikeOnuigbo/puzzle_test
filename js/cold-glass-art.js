@@ -145,6 +145,7 @@ const ColdGlassArt=(M=>{
     ${[190,410,631,847,1080].map(x=>P(`M${x} 499 ${640+(x-640)*1.20} 720`,"none","#343235",3.2)).join("")}
     ${P("M58 347h1164m-1164 54h1164m-1164 57h1164","none","#2d2d2d",2.3)}
     ${q!=="low"?Array.from({length:50},(_,i)=>{const x=86+i*79%1110,y=107+i*29%366;return P(`M${x} ${y}l${4+i%13} ${i%3-1}`,"none",i%3?"#5a5749":"#303232",1.1,'opacity=".42"');}).join(""):""}
+    ${isBay?'<g id="v_coldglass-native"><path d="M111 638h81l13 32H99Z" fill="#3b3930" stroke="#2d2b23" stroke-width="4"/><path d="M118 644h69m-76 18h84m-50-12h14l5 4-6 3h-12" fill="none" stroke="#988066" stroke-width="1.75"/></g>':""}
     ${vignette}${FixtureLight.hang("cg-"+kind,626,130,{roof:41,wide:.71,enamel:"#555344",spill:[628,486,215]})}</g>
     <g id="layer-mid">${door}${isBay?pane(e,s,q)+fitting(s,q):toolShelf(e,s,q)}</g><g id="layer-front"></g><g id="hotspots">${hit}</g></svg>`;
  }
