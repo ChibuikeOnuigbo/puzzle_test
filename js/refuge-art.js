@@ -9,9 +9,10 @@ const RefugeArt = (() => {
       <path d="M6 87v${h-102}m${w-12}-${h-102}v${h-102}" stroke="#b39365" fill="none" stroke-width="2" opacity=".42"/>
     </g>`;
   }
-  const westArt = () => Refuge.available() ? arch("refuge-entry",680,168,138,286) : "";
-  const westSpot = hs => Refuge.available() ? hs("refuge-entry",674,161,148,298,
-    "Follow the hammock cloth through the open loft passage","v_refuge-entry") : "";
+  const westBox={x:376,y:198,width:160,height:288};
+  const westArt = () => Refuge.available() ? `<g data-wall-frame="363,185,186,301">${RoomArt.threshold("refuge-entry",westBox,{leaf:false,stone:"#716554",receiving:"refugeloft"})}</g>` : "";
+  const westSpot = hs => Refuge.available() ? RoomArt.doorHit(hs,"refuge-entry",westBox,
+    "Follow the hammock cloth through the open loft passage") : "";
   function frame(view, objects, spots, warm, caught=false) {
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-refuge-view="${view}">
       <defs>
@@ -44,7 +45,7 @@ const RefugeArt = (() => {
   }
   function hit(hs,id,x,y,w,h,label) { return hs("refuge-"+id,x,y,w,h,label,"v_refuge-"+id); }
   function hammock(x,y,w,adult=false) {
-    return `<g transform="translate(${x} ${y})">
+    return `<g id="v_refuge-${adult?"tall":"small"}-hammock" transform="translate(${x} ${y})">
       <path d="M-38 115q${w/2} 44 ${w+76} 3l-40 63H17Z" fill="#2b2921" opacity=".59"/>
       <path d="M0 -128v153M${w} -135V29" stroke="#4a392d" stroke-width="8"/>
       <path d="M0 24q${w*.52} ${adult?141:108} ${w} 5-8 43-${w*.47} 63-73 5-${w*.39}-34Z" fill="url(#refuge-felt)" stroke="#3a3026" stroke-width="7"/>

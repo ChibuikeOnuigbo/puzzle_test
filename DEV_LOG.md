@@ -2348,3 +2348,14 @@ ambient room lights never freeze the keeper.
   recorded, and this is a visual upgrade.
 - Next: audit the old landing and bedroom departures against their actual
   wall planes, and reuse the surface detail only where it fits the room.
+
+## Follow-up: older bedroom doorway fit
+
+- Moved the Front and West returns off the wall joint and marked their full
+  frames. The West loft now meets the floor instead of floating behind the
+  bed. The neighbour passage is wider and has its own wall pier.
+- Repositioned the vacancy register, survey folio and West bed click targets
+  together with their props. The two optional rooms retain their original
+  prerequisites. Added a tiered plaster finish behind the doors.
+- This layout pass does not add playable minutes. Next: audit the Landing
+  bend and the spacing between its front, spare room and Study routes.

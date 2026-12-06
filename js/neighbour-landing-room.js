@@ -51,8 +51,8 @@ const NeighbourRoom=(()=>{
   ];
   const journal=()=>read().met?`<section class="investigation-journal"><h3>The Neighbour’s Landing</h3>
     <p>A resident crossed from the booth into the shelter. The office had marked the booth vacant.</p></section>`:"";
-  const entryBox={x:1141,y:182,width:103,height:304};
-  const entryArt=()=>available()?RoomArt.threshold("neighbour-entry",entryBox,{leaf:false,arch:false,stone:"#6c665a",receiving:M.landing}):"";
+  const entryBox={x:1071,y:182,width:156,height:304};
+  const entryArt=()=>available()?`<g data-wall-frame="1058,169,182,317">${RoomArt.threshold("neighbour-entry",entryBox,{leaf:false,arch:false,stone:"#6c665a",receiving:M.landing})}</g>`:"";
   const entrySpot=hs=>available()?RoomArt.doorHit(hs,"neighbour-entry",entryBox,"Follow the service steps to the Neighbour’s Landing"):"";
   const door=(id,x,to)=>RoomArt.door(id,{x,y:155,width:142,height:279},{color:"#514740",label:to});
   const doorSpot=(hs,id,x,label)=>RoomArt.doorHit(hs,id,{x,y:155,width:142,height:279},label);

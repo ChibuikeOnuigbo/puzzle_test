@@ -27,6 +27,7 @@ const DoorwayView=(()=>{
    signalstreet:{eye:[658,353],span:520,dark:.20,mist:.12,props:["v_signal-meet"]},
    offsetprint:{eye:[642,371],span:515,dark:.23,mist:.14,props:["v_offset-rule","v_offset-print","v_offset-pin-0","v_offset-pin-1","v_offset-pin-2"]},
    offsetwindow:{eye:[647,341],span:543,dark:.22,mist:.11,props:["v_offset-window"]},
+   refugeloft:{eye:[550,395],span:570,dark:.25,mist:.12,props:["v_refuge-small-hammock","v_refuge-tall-hammock"]},
    neighbourlanding:{eye:[650,355],span:580,dark:.25,mist:.12,props:["v_neighbour-diagram","v_neighbour-pull"]},
    dryingservice:{eye:[720,360],span:570,dark:.26,mist:.11,props:["v_drying-felt"]},
    dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},

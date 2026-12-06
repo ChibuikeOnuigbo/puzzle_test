@@ -3750,38 +3750,44 @@ const Rooms = (() => {
   }
 
   function bedroomScene(front) {
-    const w = { x: 891, y: 140, w: 226, h: 200 };
-    const exit = { x: 147, y: 154, width: 150, height: 334 };
+    const wideWest = !front && NeighbourRoom.available();
+    const w = wideWest ? { x: 842, y: 140, w: 188, h: 200 } : { x: 891, y: 140, w: 226, h: 200 };
+    const exit = { x: 173, y: 154, width: 156, height: 332 };
+    const quality = Settings.get("quality");
+    const material = quality !== "low" ? `art/service-interiors/plaster-${quality}.webp` : "";
     const wall = front ? "#554337" : "#41444a";
     const oak = front ? "#694a34" : "#57473f";
     const open = front && !!State.flag("frontSashOpen");
     const clearWestExit = !front && !!State.flag("portraitSorted");
-    const wideWest = !front && NeighbourRoom.available();
-    const wallRight = wideWest ? 1261 : 1150;
+    const wallRight = wideWest ? 1270 : 1150;
     const floor = `<path d="M0 720L134 486H${wallRight}L1280 720Z" fill="#332923"/>
         <path d="M134 486H${wallRight}M104 539H${wideWest?1265:1175}M73 594H${wideWest?1270:1209}M42 647H${wideWest?1274:1241}M18 694H${wideWest?1278:1267}M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-door-wall="134,76,${wallRight},486">
       ${DEFS}
       <defs>
         <radialGradient id="guestwall" cx=".68" cy=".38" r=".72"><stop stop-color="${wall}"/><stop offset="1" stop-color="#292320"/></radialGradient>
         <linearGradient id="guestlight" x2="0" y2="1"><stop stop-color="#a0b9c3" stop-opacity=".18"/><stop offset="1" stop-color="#a0b9c3" stop-opacity=".04"/></linearGradient>
+        ${material? `<pattern id="guest-patina" width="566" height="323" patternUnits="userSpaceOnUse"><image href="${material}" width="566" height="323" preserveAspectRatio="none"/></pattern>` : ""}
       </defs>
       <g id="layer-back">
         <rect width="1280" height="720" fill="#262121"/>
         <path d="M134 76H${wallRight}V486H134Z" fill="url(#guestwall)"/>
+        ${material ? `<path d="M134 76H${wallRight}V486H134Z" fill="url(#guest-patina)" opacity=".38" style="mix-blend-mode:soft-light" pointer-events="none"/>` : ""}
         <path d="M0 18l134 58v410L0 720ZM1280 18L${wallRight} 76v410L1280 720Z" fill="${front ? "#382d27" : "#303237"}"/>
         <path d="M137 101H${wallRight-3}M136 478H${wallRight-1}" stroke="#261f1b" stroke-width="11"/>
         ${Array.from({ length: 16 }, (_, i) => `<path d="M${145 + i * 65} 114v348" stroke="#b0a080" stroke-width="1" opacity=".10"/>`).join("")}
         ${floor}
         ${guestWindow("roomwindow", w.x, w.y, w.w, w.h, { reverse: !front, open, leafMoves: front && RoomArt.consume("front-sash") })}
         ${front ? HouseReactions.warning("sash") : ""}
-        <path d="M909 341h197l${open ? "153" : "83"} 223-270 54-${open ? "177" : "103"}-220Z" fill="url(#guestlight)"/>
+        <path d="M${w.x+18} 341h${w.w-29}l${open ? "153" : "83"} 223-${w.w+44} 54-${open ? "177" : "103"}-220Z" fill="url(#guestlight)"/>
         <path d="M952 548l57 65m2-72 63 58m-142-27 196-28" fill="none" stroke="#252529" stroke-width="4" opacity=".39"/>
       </g>
       <g id="layer-mid">
+        <g data-wall-frame="${[exit.x-11,exit.y-11,exit.width+22,exit.height+11].join(",")}">
         ${RoomArt.door("roomreturn", exit, { label: front ? "LANDING" : "WEST", color: oak, ajar: clearWestExit, receiving: clearWestExit ? "gallery" : "" })}
+        </g>
         ${front ? "" : RefugeArt.westArt()+NeighbourRoom.entryArt()}
-        ${front ? (PaintedWitness.art() || Bedrooms.art()) : `<g id="v_register">
+        ${front ? (PaintedWitness.art() || Bedrooms.art()) : `<g id="v_register" transform="translate(229 0) scale(.89 1)">
           <path d="M374 169h280v117H374Z" fill="#271f1c" stroke="#705d46" stroke-width="7"/>
           <path d="M385 179h258v93H385Z" fill="#ac9879"/>
           <text x="514" y="201" fill="#423124" font-size="13" text-anchor="middle" font-family="Georgia">PROPERTY 17</text>
@@ -3793,8 +3799,8 @@ const Rooms = (() => {
           ${HouseReactions.warning("drawer")}
           ${FixtureLight.desk("bedside-front-lamp",872,428,true,"#675740")}
         </g>` : `<g>
-          ${FurnitureArt.chest("west-linen-chest",349,484,151,63,{material:"oak",depth:14})}
-          ${Survey.enabled() ? `<g id="v_surveyfolio">
+          ${FurnitureArt.chest("west-linen-chest",982,487,69,62,{material:"oak",depth:14})}
+          ${Survey.enabled() ? `<g id="v_surveyfolio" transform="translate(755 14) scale(.62 .97)">
             <path d="M377 473l77-2 17 13-95-1Z" fill="#291f18" opacity=".78"/>
             <path d="M376 474l11-14h62l17 18-87 4Z" fill="#916344" stroke="#45362a"/>
             <path d="M385 474l9-10h50l14 12Z" fill="#cbb594" stroke="#857254"/>
@@ -3802,16 +3808,16 @@ const Rooms = (() => {
           </g>` : ""}
         </g>`}
         ${front ? PaintedWitness.partArt() : ""}
-        ${RoomArt.bed("bed", { x: front ? 577 : 714, y: 482, scale: front ? 1.04 : 1.085, width: front ? 1.12 : 1.26, drift: front ? -14 : 19, wood: oak,
+        ${RoomArt.bed("bed", { x: front ? 577 : 738, y: 482, scale: front ? 1.04 : 1.085, width: front ? 1.12 : 1.18, drift: front ? -14 : 13, wood: oak,
           linen: front ? "#c5b597" : "#b6b4a8", blanket: front ? "#727656" : "#4d6461", throwColor: front ? "#80534c" : "#86734d" })}
       </g>
       <g id="layer-front"><path d="M0 0h24v720H0Zm1256 0h24v720h-24Z" fill="#191517" opacity=".6"/></g>
       <g id="hotspots">
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
-        ${hs(front ? "witnesses" : "register", 347, 141, 397, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
+        ${hs(front ? "witnesses" : "register", front?347:531, 141, front?397:320, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
         ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)+NeighbourRoom.entrySpot(hs)}
-        ${!front && Survey.enabled() ? hs("surveyfolio", 364, 448, 108, 42, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
-        ${hs("bed", front ? 349 : 457, 318, front ? 474 : 464, 330, "Inspect the bed", "v_bed")}
+        ${!front && Survey.enabled() ? hs("surveyfolio", 981, 448, 74, 58, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
+        ${hs("bed", front ? 349 : 552, 318, front ? 474 : 411, 330, "Inspect the bed", "v_bed")}
         ${front ? hs("bedside-drawer", 813, 469, 49, 56, State.flag("bedside-drawer") ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}
       </g>
@@ -3859,6 +3865,7 @@ const Rooms = (() => {
     chalkstore:()=>ChalkYard.storeScene(()=>""),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
+    refugeloft:()=>RefugeArt.loft(()=>""),
     neighbourlanding:()=>NeighbourRoom.landing(()=>""),
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""),
     offsetprint:()=>OffsetRoom.bay(()=>""),
