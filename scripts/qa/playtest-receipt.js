@@ -4,6 +4,64 @@ const assert = require("node:assert/strict");
 const { readFile } = require("node:fs/promises");
 const { chromium } = require("playwright-core");
 
+async function lateChapters(browser){
+  const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    let now=1550000000000;Date.now=()=>now;window.advanceChapterClock=ms=>{now+=ms;};
+  });
+  const stages=[
+    ["study","wing-sightbreak","The Ash Return",1950],
+    ["study","wing-listening","The Listening Vault",2200],
+    ["warmrecess","warm-etta-rail","Etta’s Service Rail",2600],
+    ["warmvestibule","warm-ward","The Hand Signal Ward",3100],
+  ];
+  try{
+    await page.goto(process.env.HOUSE17_QA_URL||"http://localhost:3000");
+    await page.locator("#loader").waitFor({state:"hidden"});
+    await page.locator("#btn-full-survey").press("Enter");
+    await page.waitForFunction(()=>!Rooms.transitioning());
+    await page.evaluate(()=>{
+      for(const flag of ["entered","annexProof","signalRunComplete","signalReturnComplete",
+        "wing-pressure-foil","wing-erased-census","etta-rail-impression"])State.setFlag(flag);
+      State.setFlag(WarmCopy.key,{witness:"yard",intake:"slat"});
+      Settings.set("master",0);Settings.set("quality","low");Settings.set("reducedMotion",true);
+    });
+    for(const [room,spot,name,ms] of stages){
+      await page.evaluate(room=>{State.setRoom(room);Rooms.render();Game.refreshHUD();},room);
+      await page.locator('#scene-holder [data-hs="'+spot+'"]').press("Enter");
+      await page.waitForFunction(()=>CampaignWing.isOpen()&&!CampaignWing.clockPaused());
+      assert.equal(await page.evaluate(()=>CampaignWing.chapter()),name);
+      const inner=page.frameLocator(".campaign-wing-shell iframe");
+      await page.evaluate(ms=>window.advanceChapterClock(ms),ms);
+      await inner.locator("#open-help").click();
+      await page.waitForFunction(()=>CampaignWing.clockPaused());
+      const before=await page.evaluate(()=>{State.logTime();return State.get().playMs;});
+      await page.evaluate(()=>window.advanceChapterClock(5000));
+      assert.equal(await page.evaluate(()=>{State.logTime();return State.get().playMs;}),before);
+      await inner.locator("#close-help").click();
+      await page.waitForFunction(()=>!CampaignWing.clockPaused());
+      await page.locator("[data-wing-back]").click();
+      await page.waitForFunction(()=>!CampaignWing.isOpen());
+      assert.equal(await page.evaluate(name=>State.get().chapterMs[name],name),ms);
+    }
+    const total=stages.reduce((sum,stage)=>sum+stage[3],0);
+    await page.reload();
+    await page.locator("#btn-continue").press("Enter");
+    await page.waitForFunction(()=>!Rooms.transitioning()&&State.get().room==="warmvestibule");
+    await page.evaluate(()=>Game.ending("erase"));
+    await page.locator(".ending-timing summary").click();
+    const wait=page.waitForEvent("download");
+    await page.getByRole("button",{name:"Download timing receipt"}).click();
+    const receipt=await wait;
+    const data=JSON.parse(await readFile(await receipt.path(),"utf8"));
+    assert.equal(data.foregroundMilliseconds,total);
+    assert.deepEqual(data.chapterMilliseconds,Object.fromEntries(stages.map(([, ,name,ms])=>[name,ms])));
+    assert.deepEqual(errors,[]);
+    console.log("PASS: Ash Return, Listening Vault, Etta and Hand Ward clocks stay separate through real visit, pause, reload and receipt export.");
+  }finally{await page.close();}
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   try {
@@ -79,6 +137,8 @@ async function main() {
     });
     assert.deepEqual(errors, []);
     console.log("PASS: pre-hide time, paused and hidden exclusions, refresh, ending reload, and downloaded timing receipt.");
+    await page.close();
+    await lateChapters(browser);
   } finally {
     await browser.close();
   }

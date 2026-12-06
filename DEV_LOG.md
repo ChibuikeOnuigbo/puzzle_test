@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Preserve the new 3D chapter clocks
+
+Etta’s Service Rail and Hand Signal Ward previously fell into the
+unassigned bucket on Continue because their labels were absent from
+the save whitelist. The new shared registry also records Ash Return
+separately from the first Annex scene. Existing total time is not
+changed or guessed into old slots. A browser regression times real
+iframe visits with a controlled clock, checks that help is paused,
+and reloads and exports the same four buckets. This is a timing
+instrument check, not evidence of first-player duration.
+
 ## 2026-12-06: Joined end-to-end public REMEMBER replay
 
 The [raw signed-source receipt](docs/benchmarks/guided-e251b7f-etta-service-rail.json) recorded **17:46.150 active /

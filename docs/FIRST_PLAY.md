@@ -67,3 +67,13 @@ to each chapter. A chapter median is only shown with five valid
 receipts for that chapter on the same build. A player who skipped an
 optional chapter does not contribute a zero. Earlier unassigned time
 stays in the aggregate but does not produce a guessed room statistic.
+
+
+### Embedded dream chapters
+
+The Ash Return, Listening Vault, Etta’s Service Rail, and the Hand
+Signal Ward keep separate time rows through Continue and JSON export.
+They pause when their own help dialog is open. Older saves whose
+individual times are already absent keep the recorded total under
+**Earlier time (chapter not recorded)**; the game does not guess a
+split or retroactively divide old Ash Annex entries.

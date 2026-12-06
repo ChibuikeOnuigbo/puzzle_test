@@ -16,7 +16,7 @@ const CampaignWing = (() => {
   const canDream=()=>State.flag("fullSurvey")===true&&!State.get().ending&&WarmCopy.normalize(State.flag(WarmCopy.key)).witness;
   const canWard=()=>canDream()&&dreamRead();
   const wardRead=()=>State.flag("hand-ward-card")===true;
-  const chapter=()=>active?.ward?"The Hand Signal Ward":active?.dream?"Etta’s Service Rail":active?.listening?"The Listening Vault":"The Ash Annex";
+  const chapter=()=>WING_TIMING_NAMES[active?.ward?"ward":active?.dream?"dream":active?.listening?"listening":active?.returning?"returning":"annex"];
   const room=()=>State.get().room;
   const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,"0")).join("");
 
@@ -90,7 +90,7 @@ const CampaignWing = (() => {
     src.searchParams.set("quality",Settings.get("quality")||"high");
     if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
-    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening,dream,ward};
+    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening,dream,ward,returning};
     State.logTime();
     active=visit;
     const failed=(message)=>{
