@@ -12,7 +12,8 @@
     "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
     "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time.",
     "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing.",
-    "Act IV is structural only: Study to the Watch Gallery attendance roller after Mara’s report line is available. The roster and gallery local resets preserve tools and progress. The model abstracts individual clock punches and gallery steps; it is not a timing estimate or the entire Act."
+    "Act IV is structural only: Study to the Watch Gallery attendance roller after Mara’s report line is available. The roster and gallery local resets preserve tools and progress. The model abstracts individual clock punches and gallery steps; it is not a timing estimate or the entire Act.",
+    "Act VI structurally starts after the Witness Desk, includes the new Quiet Circuit needed by fresh Full Survey, then abstracts the already-open report/reel route into the Second Delivery. The separate live model tests keeper contact, light, lure and recovery; this is not human playtime."
   ],
   "acts": [
     {
@@ -2317,7 +2318,7 @@
       "id": 6,
       "title": "The second delivery to the public register",
       "timingMode": "structural-only",
-      "start": "memory",
+      "start": "basement",
       "exit": "porch",
       "rooms": [
         {
@@ -2331,6 +2332,15 @@
         },
         {
           "id": "porch"
+        },
+        {
+          "id": "quietthroat"
+        },
+        {
+          "id": "quietbend"
+        },
+        {
+          "id": "quietpress"
         }
       ],
       "edges": [
@@ -2351,10 +2361,112 @@
           "from": "hallway",
           "to": "porch",
           "requires": []
+        },
+        {
+          "id": "keeper-floor-hatch",
+          "from": "basement",
+          "to": "quietthroat",
+          "requires": []
+        },
+        {
+          "id": "keeper-bend",
+          "from": "quietthroat",
+          "to": "quietbend",
+          "requires": []
+        },
+        {
+          "id": "keeper-weighted-rail",
+          "from": "quietbend",
+          "to": "quietpress",
+          "requires": [
+            "quiet-circuit-brake"
+          ]
         }
       ],
       "items": [],
       "puzzles": [
+        {
+          "id": "quiet-circuit-brake",
+          "title": "Balance the original rail",
+          "steps": [
+            {
+              "id": "plan",
+              "room": "quietthroat",
+              "kind": "observe",
+              "clue": "Unfold the bent diagram and compare the three outlined seats.",
+              "requires": []
+            },
+            {
+              "id": "axle",
+              "room": "quietthroat",
+              "kind": "inspect",
+              "clue": "Step behind the shield to see the damaged end of the real axle.",
+              "requires": []
+            },
+            {
+              "id": "weight",
+              "room": "quietbend",
+              "kind": "compare",
+              "clue": "Match the axle profile to the correct seat and shift the counterweight.",
+              "requires": [
+                "plan",
+                "axle"
+              ]
+            },
+            {
+              "id": "lever",
+              "room": "quietbend",
+              "kind": "apply",
+              "clue": "Throw the lever once the weight is seated; the real rail settles level.",
+              "requires": [
+                "weight"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiet-circuit-testimony",
+          "title": "Recover the witness name",
+          "requiresPuzzles": [
+            "quiet-circuit-brake"
+          ],
+          "steps": [
+            {
+              "id": "rattle",
+              "room": "quietbend",
+              "kind": "listen",
+              "clue": "A decoy bell feeds into the far bay while the curtain blocks the keeper.",
+              "requires": []
+            },
+            {
+              "id": "detour",
+              "room": "quietbend",
+              "kind": "deduce",
+              "clue": "Use the bay’s rattle to choose the protected crossing rather than confronting the keeper.",
+              "requires": [
+                "rattle"
+              ]
+            },
+            {
+              "id": "tag",
+              "room": "quietpress",
+              "kind": "collect",
+              "clue": "Recover the original brass tag from the desk without losing the ordinary return.",
+              "requires": [
+                "detour"
+              ]
+            },
+            {
+              "id": "seat",
+              "room": "quietbend",
+              "kind": "file",
+              "clue": "Seat the original tag at the brake bench to send that worker’s name to the report.",
+              "requires": [
+                "tag"
+              ]
+            }
+          ]
+        },
         {
           "id": "second-delivery",
           "title": "Find the original address",
@@ -2434,6 +2546,9 @@
                 "flag"
               ]
             }
+          ],
+          "requiresPuzzles": [
+            "quiet-circuit-testimony"
           ]
         },
         {

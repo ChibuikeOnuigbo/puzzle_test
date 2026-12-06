@@ -3388,6 +3388,7 @@ const Rooms = (() => {
         <circle cx="1045" cy="358" r="3.4" fill="${kpOk ? "#9ec7a8" : "#a5503c"}"/>
       </g>
       ${SluiceEscape.basementArt()}
+      ${QuietCircuitRoom.homeArt()}
       ${BrassReaderPuzzle.prop("lug")}
       ${DocketRoom.homeArt()}
       ${SurveyHandoff.basementArt()}
@@ -3410,6 +3411,7 @@ const Rooms = (() => {
       ${Annex.entranceHotspot("basement", hs)}
       ${GateNegative.shelfHotspot((id,x,y,w,h,label,target)=>hs(id,x+138,y-169,w,h,label,target))}
       ${SluiceEscape.basementHotspots(hs)}
+      ${QuietCircuitRoom.homeSpot(hs)}
       ${DocketRoom.homeSpot(hs)}
       ${SurveyHandoff.basementSpot(hs)}
       ${BrassReaderPuzzle.prop("lug",hs)}
@@ -3864,6 +3866,7 @@ const Rooms = (() => {
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
+    quietthroat:QuietCircuitRoom.preview("quietthroat"),quietbend:QuietCircuitRoom.preview("quietbend"),quietpress:QuietCircuitRoom.preview("quietpress"),
     thirdfootfall:ThirdFootfallRoom.preview(false),footfallward:ThirdFootfallRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
@@ -3944,6 +3947,7 @@ const Rooms = (() => {
     FixedLandingRoom.mount(holder,room);
     BlindIntervalRoom.mount(holder,room);
     ThirdFootfallRoom.mount(holder,room,previousRoom);
+    QuietCircuitRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4274,6 +4278,7 @@ const Rooms = (() => {
     ErasedFootwayRoom.stop();
     FixedLandingRoom.stop();
     BlindIntervalRoom.stop();
+    QuietCircuitRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
     TensionShelfRoom.stop();
@@ -4349,7 +4354,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(ThirdFootfallRoom.owns(from)||ThirdFootfallRoom.owns(room)){
+      if(QuietCircuitRoom.owns(from)||QuietCircuitRoom.owns(room)){
+        if(!QuietCircuitRoom.linked(from,room))return;
+      }else if(ThirdFootfallRoom.owns(from)||ThirdFootfallRoom.owns(room)){
         if(!ThirdFootfallRoom.linked(from,room))return;
       }else if(BlindIntervalRoom.owns(from)||BlindIntervalRoom.owns(room)){
         if(!BlindIntervalRoom.linked(from,room))return;

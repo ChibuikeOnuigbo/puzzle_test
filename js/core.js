@@ -117,6 +117,7 @@ const State = (() => {
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";
     if (typeof DocketRoom !== "undefined" && DocketRoom.owns(st.room)) return "The Hanging Docket";
     if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
+    if(st.room==="quietthroat"||st.room==="quietbend"||st.room==="quietpress")return "The Keeper’s Quiet Circuit";
     if(st.room==="thirdfootfall"||st.room==="footfallward")return "The Third Footfall";
     if(st.room==="blindinterval"||st.room==="intervalshelter")return "The Blind Interval";
     if (st.room==="fixedlanding"||st.room==="landingwitness") return "Mara’s Fixed Landing";

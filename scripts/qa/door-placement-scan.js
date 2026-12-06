@@ -28,6 +28,8 @@ const scope=process.argv.includes("--scope");
      State.setFlag("blind-interval",{phase:interval.deck,hold:true,heldAt:interval.gate,pin:interval.pin,crossed:true,filed:true});
      const footfall=ThirdFootfall.edition(seed);
      State.setFlag("third-footfall",{rubbing:true,angle:footfall.turn,printed:true,crossed:true,trail:ThirdFootfall.steps[footfall.route]});
+     const quiet=QuietCircuit.edition(seed);
+     State.setFlags({quietCircuitRequired:true,"report-witness":true,"quiet-circuit":{saw:true,heard:true,pin:quiet.side,balanced:true}});
      const result={rooms:0,missing:[],measured:0,wallFrames:[],ratios:[],projection:0};
      const list=scope?rooms:Object.keys(ROOM_CONFIG);
      for(const r of list){

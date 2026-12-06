@@ -103,7 +103,23 @@ class ModelTests(unittest.TestCase):
         def move(state, kind, name):
             return next(a.state for a in model.admissible_actions(state) if (a.kind, a.name) == (kind, name))
         state = model.initial
-        for room in ("basement", "hallway", "porch"):
+        # The new report evidence is required, not a lock on the ordinary
+        # returns. Verify that going outside and coming back still works.
+        for room in ("hallway", "porch", "hallway", "basement", "quietthroat"):
+            state = move(state, "travel", room)
+        for step in ("plan", "axle"):
+            state = move(state, "step", "quiet-circuit-brake/" + step)
+        state = move(state, "travel", "quietbend")
+        self.assertNotIn("quietpress", {a.name for a in model.admissible_actions(state)})
+        for step in ("weight", "lever"):
+            state = move(state, "step", "quiet-circuit-brake/" + step)
+        for step in ("rattle", "detour"):
+            state = move(state, "step", "quiet-circuit-testimony/" + step)
+        state = move(state, "travel", "quietpress")
+        state = move(state, "step", "quiet-circuit-testimony/tag")
+        state = move(state, "travel", "quietbend")
+        state = move(state, "step", "quiet-circuit-testimony/seat")
+        for room in ("quietthroat", "basement", "hallway", "porch"):
             state = move(state, "travel", room)
         for step in ("west", "east", "stops"):
             state = move(state, "step", "second-delivery/" + step)

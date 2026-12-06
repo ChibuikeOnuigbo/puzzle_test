@@ -48,6 +48,7 @@ const OfficeReport = (() => {
     if (NellRoom.pending()) return "Follow the open ward hatch beside Nell’s tab";
     if (BlindRoom.pending()) return "Check the open stair off the Quiet Ward";
     if (witnessPending()) return "Compare the custody records at the basement Witness Desk";
+    if (QuietCircuitRoom.gate()) return "Find the brass witness tag down the hatch beneath the office recorder";
     return "Reconstruct the filing route at the basement office recorder";
   }
   function objective() { return pending() ? lead() : null; }
@@ -505,6 +506,7 @@ const OfficeReport = (() => {
       mark("witness", "Proved the address and matched the two custody stamps on the office copy that reached the street.");
       State.logEvent("survey", "Filed the Witness Desk custody chain");
       Popups.close(handle);
+      Rooms.render();
       witnessReceipt();
     });
     draw();
@@ -519,6 +521,10 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
+    if (QuietCircuitRoom.gate()) {
+      Puzzles.paperPopup("THE KEEPER’S QUIET CIRCUIT", "<p>The original brass tag is still down the floor hatch. Bring it back before filing.</p>");
+      return;
+    }
     bench("Reconstruct the filing route", "route", "Use the original line and the guide instructions to reproduce the dispatch that reached the street register. Run a proof first, then file the reconstruction.",
       ["The matching office line says Training was patched into File.", "The original Study instructions say what the Training guide did to the left field.", "Try Training, mask the left field, and send the proof to File."],
       ({ art, form, respond, close }) => {
@@ -599,12 +605,14 @@ const OfficeReport = (() => {
       ${CampaignWing.witnessTag() ? "<p>The inside of the screen kept the witness’s marked brass tag. They had waited out a search before Mara sent them down the stair.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}
-      ${KeeperBoltRoom.receipt()}`);
+      ${KeeperBoltRoom.receipt()}
+      ${QuietCircuitRoom.receipt()}`);
   }
 
   function deck() {
     if (!available()) return;
     if (filed("filed")) reportReceipt();
+    else if (QuietCircuitRoom.gate() && filed("witness")) reconstruct();
     else if (filed("line")) afterLine();
     else if (filed("carbon")) archiveLine();
     else Puzzles.paperPopup("OFFICE LINE", `<p>Three late strips are still in this recorder.</p><p>${lead()}.</p>`);

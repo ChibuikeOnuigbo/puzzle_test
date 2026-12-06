@@ -3204,3 +3204,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Two new Full Survey rooms beyond the workers' shelter. Lift a drain rubbing, turn its two asymmetric registration marks onto the press, and compare the printed sole and step spacing with the three floor trails.
 - Off-camera cleaning changes the wet stains after 17 seconds away. Raking the wall lamp exposes durable grooves; no evidence or ordinary return is removed. The peg ward preserves a short account of the workers' escape.
 - No campaign duration is claimed from this slice. Next: test the same room at player eye level and select a required campaign expansion point so the newest story doesn't stay optional forever.
+
+### The Keeper’s Quiet Circuit: a required witness encounter
+
+- Three new playable service rooms in fresh Full Survey. The existing Witness Desk points to a floor hatch below the recorder. Compare the real axle with the folded diagram to balance the rail, then carry the brass name tag back past the keeper before filing the main report.
+- Aim the lamp at a visible keeper, lure it with a bell, or recover behind the curtain. Catching only moves the player; it never removes a clue, tag, or ordinary return. Existing saves and Standard Visit are exempt from the new requirement.
+- Seed coverage and a playable browser replay test the added chapter separately from the 3.5–4 hour first-time target. Next: give the same encounter actual depth-tested 3D geometry and record real traversal around the curtain and bend.

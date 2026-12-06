@@ -2081,6 +2081,7 @@ const RoomActions = {
   /* ============ BASEMENT ============ */
   basement: {
     "sluice-inlet"() { SluiceEscape.enter("basement"); },
+    "qc-entry"() { QuietCircuitRoom.actions["qc-entry"](); },
     "hd-enter"() { DocketRoom.actions["hd-enter"](); },
     "sluice-coil"() { SluiceEscape.coil(); },
     projectionentry() { Annex.openEntrance("basement"); },

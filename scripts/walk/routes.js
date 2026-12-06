@@ -963,6 +963,12 @@ async function officeReport(page, hit, shot, resume = async () => {}, afterHando
     await shot(page, "walk-report-witness-receipt");
     await page.getByRole("button", { name: "Reconstruct the filing route" }).click();
   }
+  if(await page.evaluate(()=>QuietCircuitRoom.gate())){
+    await page.getByRole("heading",{name:"THE KEEPER’S QUIET CIRCUIT"}).waitFor();
+    await close(page);
+    await require("./quiet-circuit").visitQuietCircuit(page,hit,shot);
+    await hit(page,"office-line");
+  }
   const report = work("route");
   const proof = report.locator("[data-report-proof]");
   const submit = report.getByRole("button", { name: "File the reconstruction" });
