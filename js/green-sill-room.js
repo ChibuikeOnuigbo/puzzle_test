@@ -157,10 +157,10 @@ const GreenSillRoom=(()=>{
         (!settled?hs("sill-listen",627,268,105,133,"Turn off the running tap","v_sill-tap"):""));
   }
   function witnessScene(hs){
-    const s=read();
+    const s=read(),meridian=FalseMeridianRoom.fromNight(hs);
     return shell("The Night Room",`${lamp("sill-witness-light",673)}
       ${RoomArt.door("sill-return",{x:178,y:166,width:129,height:266},{label:"SILL",color:"#54634d"})}
-      ${DryingPassageRoom.entryArt()}
+      ${DryingPassageRoom.entryArt()}${meridian.art}
       <g id="v_sill-greenlight">
        <ellipse cx="632" cy="280" rx="295" ry="140" fill="url(#sill-spill)"/>
        <path d="M498 192h286v126H498Z" fill="#252e26" stroke="#544d3d" stroke-width="8"/>
@@ -179,7 +179,7 @@ const GreenSillRoom=(()=>{
        <path d="M892 386h168l24 29H868Z" fill="#797153" stroke="#3c4234" stroke-width="4"/>
        <path d="M879 415h194m-186 0v77m177-77v77" stroke="#4b4e3a" stroke-width="13"/>
        ${!s.filed?'<path d="M929 367h86l13 33h-112Z" fill="#384940" stroke="#b49b6a" stroke-width="4"/><path d="M933 377h64m-66 8h59m-65 8h72" opacity=".85" stroke="#c0b491" stroke-width="2"/>':""}
-      </g>`,DryingPassageRoom.entrySpot(hs)+hs("sill-return",166,156,153,284,"Return to the Green Sill","v_sill-return")+
+      </g>`,DryingPassageRoom.entrySpot(hs)+meridian.hot+hs("sill-return",166,156,153,284,"Return to the Green Sill","v_sill-return")+
         (!s.filed?hs("sill-slate",877,349,194,71,"Take Mara’s night slate","v_sill-slate"):""));
   }
   const actions={"sill-entry":()=>go(court),"sill-out":()=>go(home),"sill-hide":()=>go(bay),"sill-unhide":()=>go(court),

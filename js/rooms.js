@@ -3879,7 +3879,7 @@ const Rooms = (() => {
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     chalkstore:()=>ChalkYard.storeScene(()=>""),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
-    sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
+    sillwitness:()=>GreenSillRoom.witnessScene(()=>""),falsemeridian:FalseMeridianRoom.preview,
     refugeloft:()=>RefugeArt.loft(()=>""),
     neighbourlanding:NeighbourRoom.preview,
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""), windapron:()=>ShutWindRoom.preview("windapron"),
@@ -3949,6 +3949,7 @@ const Rooms = (() => {
     EmptyShiftRoom.mount(holder,room);
     UnplayedNoteRoom.mount(holder,room);
     DutyGearRoom.mount(holder,room);
+    FalseMeridianRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4274,6 +4275,7 @@ const Rooms = (() => {
     EmptyShiftRoom.stop();
     UnplayedNoteRoom.stop();
     DutyGearRoom.stop();
+    FalseMeridianRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
     TensionShelfRoom.stop();
@@ -4314,6 +4316,7 @@ const Rooms = (() => {
     else if(from!==room&&(DutyGearRoom.owns(from)||DutyGearRoom.owns(room))){if(!DutyGearRoom.linked(from,room))return;}
     else if(from!==room&&(UnplayedNoteRoom.owns(from)||UnplayedNoteRoom.owns(room))){if(!UnplayedNoteRoom.linked(from,room))return;}
     else if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
+    else if(from!==room&&(FalseMeridianRoom.owns(from)||FalseMeridianRoom.owns(room))){if(!FalseMeridianRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
     else if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}
     else if(from!==room&&(RainBench.owns(from)||RainBench.owns(room))&&!RainBench.linked(from,room))return;

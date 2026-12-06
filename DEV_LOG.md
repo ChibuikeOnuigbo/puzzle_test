@@ -3073,3 +3073,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Four live monitors and the dropped spare have separate seat shadows, recessed controls, and curved seals. Glass glare stays inside the tube and disappears on Low. CAM labels, screen state, power, and all exits remain unchanged.
 - Fixed a stale browser-test assumption on the older branch: the feeds loaded with HTTP 200 even when the timing buffer filled first. The check now verifies the installed SVG image and decodes it, so it catches actual missing/corrupt art. Tested every quality tier and all six basement exit paths.
+
+### The False Meridian: a crooked survey beyond the Night Room
+
+- Added a new optional room after the Green Sill witness. Sliding two real bar magnets and reversing one pole changes the summed field at three compasses. Each needle must match its own engraved notch before the witness can be pressed and recovered.
+- Eight authored magnetic settings each have one solution. No code entry, no expendable items, and no disappearing exit. A wrong press never locks anything. Motion may be skipped; bearings have text alternatives.
+- Desktop, keyboard and phone verify the actual SVG marks, motion, retry, receipt, Continue and ordinary exits. New playable chapter; the total uncoached 3.5–4-hour target is still unverified.
