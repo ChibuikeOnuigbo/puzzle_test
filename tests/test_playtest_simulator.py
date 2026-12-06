@@ -39,18 +39,19 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result["acts"][0]["trialModes"][0]["passed"], 100)
         self.assertIn("model median", " ".join(result["releaseBlockers"]))
 
-    def test_act_two_is_structural_and_never_reports_placeholder_times(self):
+    def test_modeled_acts_two_and_three_never_report_placeholder_times(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
         result = audit(raw, seeds=1, allow_incomplete=True)
         self.assertTrue(result["modelPassed"])
         self.assertFalse(result["releaseReady"])
-        self.assertEqual(result["missingActs"], [3, 4, 5, 6])
-        act = next(report for report in result["acts"] if report["act"] == 2)
-        self.assertEqual(act["timingMode"], "structural-only")
-        self.assertEqual(act["trialModes"], [])
-        graph = act["graphAudit"]
-        self.assertEqual(graph["deadStates"], 0)
-        self.assertGreater(graph["jammedStates"]["clouded-lens"], 0)
+        self.assertEqual(result["missingActs"], [4, 5, 6])
+        for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle")):
+            act = next(report for report in result["acts"] if report["act"] == act_id)
+            self.assertEqual(act["timingMode"], "structural-only")
+            self.assertEqual(act["trialModes"], [])
+            graph = act["graphAudit"]
+            self.assertEqual(graph["deadStates"], 0)
+            self.assertGreater(graph["jammedStates"][jam], 0)
 
     def test_the_clouded_lens_survives_a_return_trip_without_losing_evidence(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
@@ -74,6 +75,31 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(cleared.done, notes)
             self.assertFalse(cleared.faults)
             self.assertIsNotNone(model.shortest(cleared))
+
+    def test_act_three_refuge_jam_recovers_in_the_other_room_and_keeps_dispatch_reachable(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        fragment = next(row for row in raw["acts"] if row["id"] == 3)
+        model = Act(fragment)
+        baseline = model.shortest(model.initial)
+        self.assertIsNotNone(baseline)
+        loaded = next(a.state for a in baseline if a.name == "empty-hammocks/seat")
+        blocked = next(a.state for a in model.admissible_actions(loaded)
+                       if a.kind == "wrong-commit" and a.name == "unbalanced-cradle")
+        self.assertEqual(blocked.room, "refugewalk")
+        self.assertFalse(any(a.kind == "recover" or a.name == "empty-hammocks/test"
+                             for a in model.admissible_actions(blocked)))
+        safe = next(a.state for a in model.admissible_actions(blocked)
+                    if a.kind == "travel" and a.name == "refugeloft")
+        clean = next(a.state for a in model.admissible_actions(safe)
+                     if a.kind == "recover" and a.name == "unbalanced-cradle")
+        self.assertEqual(clean.done, blocked.done)
+        self.assertEqual(clean.ground, blocked.ground)
+        self.assertEqual(clean.faults, ())
+        self.assertIsNotNone(model.shortest(clean))
+        broken = deepcopy(fragment)
+        broken["jams"][0]["recoverRoom"] = "nowhere"
+        with self.assertRaisesRegex(ModelError, "room and usable strike limit"):
+            Act(broken)
 
     def test_a_local_jam_cannot_block_other_rooms_or_have_no_trigger(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))

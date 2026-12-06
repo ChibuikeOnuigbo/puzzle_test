@@ -117,6 +117,7 @@ class Shift:
 class Jam:
     id: str
     room: str
+    recovery: str
     limit: int
     windows: tuple[tuple[frozenset[str], frozenset[str]], ...]
     blocks: frozenset[str]
@@ -291,7 +292,8 @@ class Act:
         self.jams = {}
         for key, row in records(raw.get("jams", []), "local jams").items():
             loc, limit = row.get("room"), row.get("strikeLimit")
-            need(loc in self.rooms and type(limit) is int and 2 <= limit <= 6,
+            recovery = row.get("recoverRoom", loc)
+            need(loc in self.rooms and recovery in self.rooms and type(limit) is int and 1 <= limit <= 6,
                  f"jam {key}: room and usable strike limit required")
             blocked = frozenset(names(row.get("blocks", []), key + " blocked steps", self.steps))
             need(blocked and all(self.steps[step].room == loc for step in blocked),
@@ -304,7 +306,7 @@ class Act:
                      f"jam {key}/{name}: independent start and end needed")
                 windows.append((before, until))
             need(windows, f"jam {key}: no valid failure window")
-            self.jams[key] = Jam(key, loc, limit, tuple(windows), blocked)
+            self.jams[key] = Jam(key, loc, recovery, limit, tuple(windows), blocked)
         self.initial = State(self.start, frozenset(),
                              tuple(sorted((key, item["room"]) for key, item in self.items.items())),
                              frozenset())
@@ -395,14 +397,13 @@ class Act:
         blocked = set()
         for key, jam in self.jams.items():
             count = faults.get(key, 0)
-            if state.room != jam.room:
-                continue
             if count == jam.limit:
                 blocked.update(jam.blocks)
-                actions.append(Action("recover", key, replace(state, faults=tuple(
-                    (name, n) for name, n in state.faults if name != key)), 0))
-            elif any(before <= state.done and not until.intersection(state.done)
-                     for before, until in jam.windows):
+                if state.room == jam.recovery:
+                    actions.append(Action("recover", key, replace(state, faults=tuple(
+                        (name, n) for name, n in state.faults if name != key)), 0))
+            elif state.room == jam.room and any(before <= state.done and not until.intersection(state.done)
+                                               for before, until in jam.windows):
                 updated = {**faults, key: count + 1}
                 actions.append(Action("wrong-commit", key, replace(
                     state, faults=tuple(sorted(updated.items()))), 0))

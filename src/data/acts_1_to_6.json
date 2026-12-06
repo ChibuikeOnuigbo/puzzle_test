@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "coverage": "partial-acts-1-and-2",
+  "coverage": "partial-acts-1-through-3",
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
@@ -10,7 +10,8 @@
     "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model.",
     "Act II is structural only. It starts after the gate record, drain, hanging docket and three original reference cases are filed and assumes the normal study and basement keys have already been used. It ends at the restored West Bedroom; it is not a complete Act II campaign or a time estimate.",
     "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
-    "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time."
+    "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time.",
+    "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing."
   ],
   "acts": [
     {
@@ -1160,6 +1161,405 @@
               ],
               "until": [
                 "painted-witness/stamp"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Where Things Go and the original dispatch",
+      "timingMode": "structural-only",
+      "start": "westbedroom",
+      "exit": "diningroom",
+      "rooms": [
+        {
+          "id": "westbedroom"
+        },
+        {
+          "id": "gallery"
+        },
+        {
+          "id": "bathroom"
+        },
+        {
+          "id": "linenroom"
+        },
+        {
+          "id": "servicepassage"
+        },
+        {
+          "id": "diningroom"
+        },
+        {
+          "id": "refugeloft"
+        },
+        {
+          "id": "refugewalk"
+        }
+      ],
+      "edges": [
+        {
+          "id": "west-gallery",
+          "from": "westbedroom",
+          "to": "gallery"
+        },
+        {
+          "id": "gallery-bath",
+          "from": "gallery",
+          "to": "bathroom"
+        },
+        {
+          "id": "gallery-linen",
+          "from": "gallery",
+          "to": "linenroom"
+        },
+        {
+          "id": "linen-service",
+          "from": "linenroom",
+          "to": "servicepassage"
+        },
+        {
+          "id": "service-dining",
+          "from": "servicepassage",
+          "to": "diningroom"
+        },
+        {
+          "id": "west-refuge",
+          "from": "westbedroom",
+          "to": "refugeloft",
+          "requires": [
+            "west-folio"
+          ]
+        },
+        {
+          "id": "loft-balance",
+          "from": "refugeloft",
+          "to": "refugewalk"
+        },
+        {
+          "id": "service-stair-west",
+          "from": "refugewalk",
+          "to": "westbedroom",
+          "requires": [
+            "empty-hammocks"
+          ],
+          "oneWay": true
+        }
+      ],
+      "items": [
+        {
+          "id": "split-yoke",
+          "room": "refugeloft",
+          "critical": true
+        },
+        {
+          "id": "padded-heel",
+          "room": "refugewalk",
+          "critical": true
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "west-folio",
+          "title": "Window, linen and vacancy register",
+          "steps": [
+            {
+              "id": "window",
+              "room": "westbedroom",
+              "kind": "observe",
+              "clue": "Read the alcove and center rail through the actual West Bedroom window.",
+              "requires": []
+            },
+            {
+              "id": "reverse",
+              "room": "westbedroom",
+              "kind": "align",
+              "clue": "Turn the overlay until the edge marks agree with the window aperture.",
+              "requires": [
+                "window"
+              ]
+            },
+            {
+              "id": "window-proof",
+              "room": "westbedroom",
+              "kind": "file",
+              "clue": "File the corrected window outline from the folio.",
+              "requires": [
+                "reverse"
+              ]
+            },
+            {
+              "id": "linen",
+              "room": "westbedroom",
+              "kind": "observe",
+              "clue": "Read the sheet, slip and seam marks on the measured linen bolt.",
+              "requires": []
+            },
+            {
+              "id": "cut-order",
+              "room": "westbedroom",
+              "kind": "deduce",
+              "clue": "Choose the combination that reaches the corrected bolt length.",
+              "requires": [
+                "linen"
+              ]
+            },
+            {
+              "id": "linen-proof",
+              "room": "westbedroom",
+              "kind": "apply",
+              "clue": "Check the cut length at the same physical folio leaf.",
+              "requires": [
+                "cut-order"
+              ]
+            },
+            {
+              "id": "register",
+              "room": "westbedroom",
+              "kind": "read",
+              "clue": "Read the clock corrections for all five vacancy strips.",
+              "requires": []
+            },
+            {
+              "id": "late",
+              "room": "westbedroom",
+              "kind": "interpret",
+              "clue": "Correct fast and slow readings and compare them to the 8:16 cutoff.",
+              "requires": [
+                "register"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "westbedroom",
+              "kind": "file",
+              "clue": "Enter the restored address and the count of accepted returns.",
+              "requires": [
+                "window-proof",
+                "linen-proof",
+                "late"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "empty-hammocks",
+          "title": "The Empty Hammocks",
+          "steps": [
+            {
+              "id": "loads",
+              "room": "refugeloft",
+              "kind": "observe",
+              "clue": "Compare the small and tall load marks on the refuge canvas.",
+              "requires": []
+            },
+            {
+              "id": "yoke",
+              "room": "refugeloft",
+              "kind": "collect",
+              "clue": "Bring the split yoke out from beneath the empty hammock.",
+              "requires": [],
+              "item": "split-yoke"
+            },
+            {
+              "id": "heel",
+              "room": "refugewalk",
+              "kind": "collect",
+              "clue": "Take the padded heel resting beside the square seam.",
+              "requires": [],
+              "item": "padded-heel"
+            },
+            {
+              "id": "seat",
+              "room": "refugewalk",
+              "kind": "combine",
+              "clue": "Seat the pad on the yoke before clamping the load.",
+              "requires": [
+                "heel",
+                "yoke"
+              ],
+              "item": "padded-heel"
+            },
+            {
+              "id": "jaw",
+              "room": "refugewalk",
+              "kind": "align",
+              "clue": "Measure each jaw out from the fixed square seam, not the end of the rail.",
+              "requires": [
+                "loads",
+                "seat"
+              ],
+              "item": "split-yoke"
+            },
+            {
+              "id": "brake",
+              "room": "refugewalk",
+              "kind": "apply",
+              "clue": "Hold the felt brake over the drum before testing with weight.",
+              "requires": [
+                "seat"
+              ]
+            },
+            {
+              "id": "test",
+              "room": "refugewalk",
+              "kind": "verify",
+              "clue": "Test the balanced cradle with the brake held.",
+              "requires": [
+                "brake",
+                "jaw"
+              ]
+            },
+            {
+              "id": "sleeve",
+              "room": "refugewalk",
+              "kind": "collect",
+              "clue": "Lift the original contact sleeve from the exposed catcher.",
+              "requires": [
+                "test"
+              ]
+            }
+          ],
+          "requiresPuzzles": [
+            "west-folio"
+          ]
+        },
+        {
+          "id": "carrier-fit",
+          "title": "The proof inside the carrier",
+          "steps": [
+            {
+              "id": "board",
+              "room": "westbedroom",
+              "kind": "observe",
+              "clue": "Find the half-scale board on the West folio drawing.",
+              "requires": []
+            },
+            {
+              "id": "width",
+              "room": "westbedroom",
+              "kind": "interpret",
+              "clue": "Double the outline width, then find the smallest carrier with clearance on both sides.",
+              "requires": [
+                "board"
+              ]
+            },
+            {
+              "id": "seat",
+              "room": "westbedroom",
+              "kind": "apply",
+              "clue": "Seat the board in that carrier and use the original sleeve to read the proof.",
+              "requires": [
+                "width"
+              ]
+            }
+          ],
+          "requiresPuzzles": [
+            "empty-hammocks"
+          ]
+        },
+        {
+          "id": "stairs-and-order",
+          "title": "The original transfer order",
+          "steps": [
+            {
+              "id": "blotter",
+              "room": "bathroom",
+              "kind": "read",
+              "clue": "Keep the relative order in the bathroom blotting stub after taking out the carrier.",
+              "requires": []
+            },
+            {
+              "id": "linen",
+              "room": "linenroom",
+              "kind": "read",
+              "clue": "Read the linen dispatch note and the rise and tread sizes.",
+              "requires": []
+            },
+            {
+              "id": "steps",
+              "room": "servicepassage",
+              "kind": "observe",
+              "clue": "Count the physical service treads from the real doorway view.",
+              "requires": []
+            },
+            {
+              "id": "tally",
+              "room": "servicepassage",
+              "kind": "deduce",
+              "clue": "Multiply both faces of each tread for the tape return, not the treads alone.",
+              "requires": [
+                "linen",
+                "steps"
+              ]
+            },
+            {
+              "id": "staff",
+              "room": "servicepassage",
+              "kind": "verify",
+              "clue": "Check the calculated stair tally and keep the staff note behind it.",
+              "requires": [
+                "tally"
+              ]
+            },
+            {
+              "id": "line",
+              "room": "diningroom",
+              "kind": "deduce",
+              "clue": "Use all three before and next-to relations to reconstruct the middle rooms.",
+              "requires": [
+                "blotter",
+                "linen",
+                "staff"
+              ]
+            },
+            {
+              "id": "stamp",
+              "room": "diningroom",
+              "kind": "apply",
+              "clue": "Stamp the West Bedroom first, the recovered order in the middle, and Dining Room last.",
+              "requires": [
+                "line"
+              ]
+            },
+            {
+              "id": "file",
+              "room": "diningroom",
+              "kind": "file",
+              "clue": "Commit the transfer order and read Mara’s original dispatch.",
+              "requires": [
+                "stamp"
+              ]
+            }
+          ],
+          "requiresPuzzles": [
+            "carrier-fit"
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": [
+        {
+          "id": "unbalanced-cradle",
+          "room": "refugewalk",
+          "recoverRoom": "refugeloft",
+          "strikeLimit": 1,
+          "blocks": [
+            "empty-hammocks/jaw",
+            "empty-hammocks/brake",
+            "empty-hammocks/test"
+          ],
+          "windows": [
+            {
+              "id": "failed-load",
+              "after": [
+                "empty-hammocks/seat"
+              ],
+              "until": [
+                "empty-hammocks/test"
               ]
             }
           ]

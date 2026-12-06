@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Checking West Bedroom through the original dispatch
+
+The [Act III structural audit](docs/ACT_THREE_REACHABILITY.md) covers
+the West evidence, the Empty Hammocks, the carrier and the transfer
+order. A jam occurs on the Balance Walk but must be released in the
+Refuge Loft; the model keeps that return route physically separate.
+All 24,993 scoped states remain recoverable, including 3,888 with a
+jam. Other Acts, browser behavior and uncoached time are not certified
+by these state counts.
+
 ## 2026-12-06: Seeded checks for two live dream rule modules
 
 The [scoped 1,000-seed addition](docs/DREAM_RULE_CHECKS.md) checks

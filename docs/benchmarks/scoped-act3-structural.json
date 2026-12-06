@@ -1,0 +1,222 @@
+{
+  "audit": "scoped-model",
+  "coverage": "partial-acts-1-through-3",
+  "releaseReady": false,
+  "modelPassed": true,
+  "seedStart": 0,
+  "seedsPerModePerAct": 1000,
+  "timingScope": "Only authored slices have action estimates with seeded variance. Structural slices deliberately have no timings. Neither is human playtime.",
+  "safetyScope": "Exhaustive finite modeled states plus sampled routes; not a proof about the game runtime.",
+  "missingActs": [
+    4,
+    5,
+    6
+  ],
+  "modeledPuzzleCounts": {
+    "required": 14,
+    "optional": 1
+  },
+  "productionRuntimeTrials": 0,
+  "acts": [
+    {
+      "act": 1,
+      "title": "The address in the margin",
+      "timingMode": "authored",
+      "trialModes": [
+        {
+          "mode": "cautious",
+          "passed": 1000,
+          "failed": 0,
+          "zeroPardonRuns": 334,
+          "minutesMin": 11.513,
+          "minutesP50": 12.086,
+          "minutesP95": 12.443,
+          "minutesMax": 12.7
+        },
+        {
+          "mode": "speedrunner",
+          "passed": 1000,
+          "failed": 0,
+          "zeroPardonRuns": 334,
+          "minutesMin": 9.503,
+          "minutesP50": 9.973,
+          "minutesP95": 10.213,
+          "minutesMax": 10.423
+        }
+      ],
+      "counts": {
+        "stepActions": 74000,
+        "pickActions": 13128,
+        "travelActions": 58000,
+        "accidentalDrops": 7128,
+        "trapEscapes": 2000,
+        "zeroPardonTrapEscapes": 668
+      },
+      "puzzles": 9,
+      "requiredPuzzles": 8,
+      "traps": 1,
+      "shifts": 0,
+      "failureExamples": [],
+      "graphAudit": {
+        "states": 12581,
+        "recoverableStates": 12581,
+        "deadStates": 0,
+        "counterexample": [],
+        "guardVetoesByShift": {},
+        "jammedStates": {}
+      }
+    },
+    {
+      "act": 2,
+      "title": "Second-pass calibration and the West Door",
+      "timingMode": "structural-only",
+      "trialModes": [],
+      "counts": {},
+      "puzzles": 2,
+      "requiredPuzzles": 2,
+      "traps": 0,
+      "shifts": 0,
+      "failureExamples": [],
+      "graphAudit": {
+        "states": 14673,
+        "recoverableStates": 14673,
+        "deadStates": 0,
+        "counterexample": [],
+        "guardVetoesByShift": {},
+        "jammedStates": {
+          "clouded-lens": 2144
+        }
+      }
+    },
+    {
+      "act": 3,
+      "title": "Where Things Go and the original dispatch",
+      "timingMode": "structural-only",
+      "trialModes": [],
+      "counts": {},
+      "puzzles": 4,
+      "requiredPuzzles": 4,
+      "traps": 0,
+      "shifts": 0,
+      "failureExamples": [],
+      "graphAudit": {
+        "states": 24993,
+        "recoverableStates": 24993,
+        "deadStates": 0,
+        "counterexample": [],
+        "guardVetoesByShift": {},
+        "jammedStates": {
+          "unbalanced-cradle": 3888
+        }
+      }
+    }
+  ],
+  "releaseBlockers": [
+    "Missing modeled acts: 4, 5, 6",
+    "Act 1 does not model dynamic room shifts",
+    "Act 1 model median is below 30 minutes: cautious, speedrunner",
+    "Act 2 is a structural slice without a timing estimate",
+    "Act 2 does not model dynamic room shifts",
+    "Act 2 does not model any trap encounters",
+    "Act 3 is a structural slice without a timing estimate",
+    "Act 3 does not model dynamic room shifts",
+    "Act 3 does not model any trap encounters",
+    "No browser evidence or human first-play timings are read by this simulator",
+    "Modeled puzzles: 14 required and 1 optional; requested 300 and 100"
+  ],
+  "liveRuleModules": [
+    {
+      "scope": "Act I service chime's live JavaScript rules only",
+      "implementation": "src/engine/ServiceChime.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "zeroPardon": 250,
+      "voidRecovered": 130,
+      "timeoutRecovered": 91,
+      "safeRoutes": 1000,
+      "retreatReloads": 334,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "syntheticTimingUsedOnlyToExerciseRules": true
+    },
+    {
+      "scope": "Rules exercised via the actual TetherCourt module",
+      "implementation": "src/engine/TetherCourt.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "fullBags": 333,
+      "fullProofRecoveries": 333,
+      "recoveredJams": 250,
+      "coverRestores": 500,
+      "droppedItemVetoes": 1000
+    },
+    {
+      "scope": "Rules exercised via the actual ApertureWard module",
+      "implementation": "src/engine/ApertureWard.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "reversedParts": 500,
+      "hotReloads": 333
+    },
+    {
+      "scope": "Rules exercised via the actual AbsentCaller module",
+      "implementation": "src/engine/AbsentCaller.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "zeroStarts": 250,
+      "retreated": 333,
+      "heldReloads": 1000,
+      "logVetoes": 1000
+    },
+    {
+      "scope": "Rules exercised via the actual PrintmakerSurvey module",
+      "implementation": "src/engine/PrintmakerSurvey.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "reversedEvidence": 500,
+      "heldReloads": 333,
+      "originalReloads": 500,
+      "droppedOriginalVetoes": 1000
+    }
+  ],
+  "liveDreamModules": [
+    {
+      "implementation": "src/preview/etta-walk.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "examples": []
+    },
+    {
+      "implementation": "src/preview/hand-ward.js",
+      "seeds": 1000,
+      "seedStart": 0,
+      "passed": 1000,
+      "failed": 0,
+      "browserTrials": 0,
+      "humanTrials": 0,
+      "examples": []
+    }
+  ]
+}
