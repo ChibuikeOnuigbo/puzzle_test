@@ -53,13 +53,36 @@ const NameSidingRoom=((M,A)=>{
           if(s.carried||count>2||r===1&&count>1)return `<span class="ns-shoe" role="img" aria-label="${M.glyphs[n]}" data-ns-piece="${n}" data-ns-symbol="${M.glyphs[n]}">${A.sketched(M.glyphs[n])}</span>`;
           const selected=current?.rail===r&&count<=current.count;
           return `<button type="button" class="ns-shoe" aria-label="Select ${count===1?"the front shoe":"the coupled pair up to"} ${M.glyphs[n]} on ${labels[r]}" data-ns-select="${r}" data-ns-count="${count}" data-ns-piece="${n}" data-ns-symbol="${M.glyphs[n]}" aria-pressed="${selected}">${A.sketched(M.glyphs[n])}</button>`;
-        }).join("");
+        }).join("")+(M.capacity[r]===2?'<span class="ns-buffer" aria-hidden="true"></span>':"");
         return `<section class="ns-rail" data-ns-track="${r}" aria-label="${labels[r]}"><header><b>${labels[r]}</b><small>${start}</small></header>
           <div class="ns-cells">${cells}</div><button type="button" class="ns-points" data-ns-receive="${r}" aria-label="Roll to ${labels[r]}" aria-disabled="${!available}"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 5h11l6 6H30M2 15h11l6-4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></section>`;
       }).join("");
       for(const button of root.querySelectorAll("[data-ns-action]"))button.disabled=s.carried;
    }
    const tell=t=>{line.textContent=t;};
+   const bounds=el=>{
+      const r=el.getBoundingClientRect();return {x:(r.left+r.right)*.5,y:(r.top+r.bottom)*.5};
+   };
+   const animated=()=>!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+   function roll(shoes,from,to){
+     if(!shoes.length)return;
+     const a=root.querySelector(`[data-ns-receive="${from}"]`),b=root.querySelector(`[data-ns-receive="${to}"]`);
+     if(!a||!b)return;
+     const p=bounds(a),q=bounds(b),fan=Math.max(p.x,q.x)-10;
+     for(const [n,start]of shoes){
+       const piece=root.querySelector(`[data-ns-piece="${n}"]`);
+       if(!piece?.animate)continue;
+       const end=bounds(piece),offset=(x,y)=>`translate(${(x-end.x).toFixed(1)}px,${(y-end.y).toFixed(1)}px)`;
+       piece.dataset.nsRolling="";
+       const motion=piece.animate([
+         {transform:offset(start.x,start.y)},
+         {transform:offset(fan,p.y),offset:.34},
+         {transform:offset(fan,q.y),offset:.67},
+         {transform:"translate(0,0)"}
+       ],{duration:315,easing:"cubic-bezier(.24,.51,.40,1)"});
+       motion.finished.then(()=>delete piece.dataset.nsRolling,()=>{});
+     }
+   }
    root.addEventListener("click",event=>{
      if(Popups.top()!==handle||here()!=="namedepot")return;
      const select=event.target.closest("[data-ns-select]"),target=event.target.closest("[data-ns-receive]"),
@@ -73,9 +96,14 @@ const NameSidingRoom=((M,A)=>{
      }
      if(target){
        if(!current){tell("Take a shoe from the front first.");return;}
-       const to=Number(target.dataset.nsReceive),r=M.act(s,e,"move",{from:current.rail,to,count:current.count});
+       const to=Number(target.dataset.nsReceive),from=current.rail;
+       const shoes=animated()?s.tracks[from].slice(-current.count).flatMap(n=>{
+          const piece=root.querySelector(`[data-ns-piece="${n}"]`);
+          return piece?[[n,bounds(piece)]]:[];
+       }):[];
+       const r=M.act(s,e,"move",{from,to,count:current.count});
        if(r!=="moved"){tell("The points won’t line up, the bend takes singles, or that rail is full.");return;}
-       store(s);current=null;AudioM.woodCatch();render();
+       store(s);current=null;AudioM.woodCatch();render();roll(shoes,from,to);
        root.querySelector(`[data-ns-select="${to}"][data-ns-count="1"]`)?.focus({preventScroll:true});
        tell("The shoes roll into the new rail.");
        return;

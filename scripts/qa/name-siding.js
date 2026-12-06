@@ -4,7 +4,7 @@ const {visitNameSiding}=require("../walk/name-siding"),url=process.env.HOUSE17_Q
 const out=process.env.HOUSE17_NAME_SIDING_PROOF;
 async function test(b,mode,seed,q){
  const touch=mode==="phone",standard=mode==="standard",legacy=mode==="legacy";
- const p=await b.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+ const p=await b.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},hasTouch:touch,isMobile:touch,reducedMotion:touch?"reduce":"no-preference"});
  p.setDefaultTimeout(9000);
  const errors=[];p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("pageerror",e=>errors.push(String(e)));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
  const apply=l=>touch?l.tap():mode==="mouse"?l.click():l.press("Enter");
@@ -14,7 +14,7 @@ async function test(b,mode,seed,q){
  try{
    await p.goto(url);await p.locator("#loader").waitFor({state:"hidden"});await apply(p.locator(standard?"#btn-new":"#btn-full-survey"));await ready("porch");
    await p.evaluate(({seed,q,legacy})=>{
-      Settings.set("quality",q);Settings.set("master",0);Settings.set("fog",false);Settings.set("reducedMotion",true);
+      Settings.set("quality",q);Settings.set("master",0);Settings.set("fog",false);Settings.set("reducedMotion",q==="low");
       if(legacy)delete State.get().flags.nameSidingRequired;
       State.setFlags({entered:true,"roster-filed":true,"report-line":true,"report-carbon":true,annexProof:true,signalReturnComplete:true});
       State.get().investigation.encounter="restored";State.get().counts.code=String(seed);
@@ -25,7 +25,7 @@ async function test(b,mode,seed,q){
    // The ordinary exit belongs to the roster, not the new survey request.
    a.equal(await n("roster-back").count(),1);
    if(legacy||standard){a.deepEqual(errors,[]);console.log("PASS "+mode+" unaffected");return;}
-   const size=await visitNameSiding(p,hit,shot,{apply,wrong:true,resume:true});
+   const size=await visitNameSiding(p,hit,shot,{apply,wrong:true,resume:true,observeMotion:touch?"off":"on"});
    a.equal(await p.evaluate(()=>NameSidingRoom.pending()),false);
    a.ok(await p.evaluate(()=>NameSidingRoom.receipt()));
    a.deepEqual(errors,[]);

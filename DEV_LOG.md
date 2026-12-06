@@ -3291,3 +3291,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Geometry and doorway scans now count browser console errors as well as thrown script errors. The three-tier scene scan tags each error with the room and tier that produced it, catching malformed SVG even when the browser still draws the rest of the room.
 - Verified the registered 263 rooms at High, Medium and Low: 58 tabletop projections, 240 measured apertures and 89 mounted previews without errors. This is scene registration coverage, not every puzzle state or a duration claim.
+
+### Carrier works motion and visible buffer stops
+
+- A legal transfer now travels from its old position through the common points and into the receiving rail. The carriage order, game state, save point and clues still update immediately and independently of the drawing.
+- The two short sidings visibly end at a solid buffer instead of showing an empty third place. Reduced motion moves the shoes directly; keyboard and touch use the same selections and decisions.

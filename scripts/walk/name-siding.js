@@ -48,6 +48,9 @@ async function visitNameSiding(page,hit,shot=async()=>{},option={}){
    await reply(/not clear/);
    await select(moves[0].from,moves[0].count);await receive(moves[0].to);
    a.notDeepEqual(await current(),first);
+   if(option.observeMotion==="on")a.ok(await bench.locator("[data-ns-rolling]").count()>0);
+   if(option.observeMotion==="off")a.equal(await bench.locator("[data-ns-rolling]").count(),0);
+   a.equal(await bench.locator(".ns-buffer").count(),2);
    await apply(bench.locator('[data-ns-action="reset"]'));
    a.deepEqual(await current(),first);
  }

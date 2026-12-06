@@ -17,3 +17,6 @@
 .ns-bench button:focus-visible { outline:2px solid #e7c886; outline-offset:2px; }
 .ns-line { min-height:2.25rem; margin:.3rem 0 0; font-size:.86rem; line-height:1.21; color:#dfd0ab; }
 .ns-brass-read { filter:brightness(1.17); }
+
+.ns-buffer { display:block; min-height:44px; border-radius:3px; border:1px solid #66584b; background: repeating-linear-gradient(112deg,#322b26 0 6px,#514236 7px 11px); box-shadow:inset 0 2px #594e3c, 0 2px #1b1816; }
+.ns-shoe[data-ns-rolling] { z-index:2; pointer-events:none; }
