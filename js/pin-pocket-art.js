@@ -92,6 +92,7 @@ const PinPocketArt=(M=>{
        art+=R(430,232,240,87,"#493934","#30262a",3)+P("M450 257q56-26 165-9m-171 42 169-23","none","#8a6b54",1.5,.7);
     }else if(room===M.wall){
        door(M.vest,133,224,150,"Return to the perforated sheet");
+       if(!preview){const entry=CoatShadeRoom.entry(hs);art+=entry.art;spots+=entry.hit;}
        art+=FurnitureArt.table("pp-register-table",{x:408,y:436,w:458,depth:43,splay:17,floor:580,style:"workshop",material:"oak"});
        art+=P("M429 417h409l-15 32H441Z","#795c49","#473733",3)+P("M479 212h322l17 218H470Z","url(#pp-wood)","#302729",5);
        art+=preview?R(509,249,248,147,"#4c4440","#81705c",4):sheet(e.witness,4,4,640,228,269,194,q,"pins");

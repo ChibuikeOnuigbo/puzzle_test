@@ -22,6 +22,18 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Find the witness in the Room That Kept Its Coat
+
+Recover a hidden ward affidavit beyond the old pin register. Look at the
+three lit slits and the separate cable eye, then hang one physical coat
+on the rail. Its real silhouette blocks the watcher, and turning it
+over moves the torn edges. Light through any slit makes the watcher
+notice a reach. The only safe arrangement leaves the cable eye exposed
+while blocking all three. Wrong setups never spend an item or shut the
+ordinary return. Fourteen installations each have one solution and four
+independent geometric constraints. See [room and tests](docs/COAT_SHADE.md).
+No first-play timing claim.
+
 ## 2026-12-06: Dress the real Long Ward floor with local traces
 
 Stained plaster trails now lie on the 3D Ward floor instead of on a

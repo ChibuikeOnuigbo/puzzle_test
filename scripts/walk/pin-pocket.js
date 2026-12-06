@@ -46,6 +46,7 @@ async function visitPinPocket(p,hit,shot=async()=>{},opts={}){
  a.equal(await form.getAttribute("data-pp-form"),pins);
  await snap("folder");await tap("press");await tap("record");
  a.ok(await p.evaluate(()=>PinPocketRoom.receipt()));
+ if(opts.shade){await go("pinvest");await go("pinwall");await require("./coat-shade").visitCoatShade(p,hit,shot,opts.shade);}
  await go("pinvest");await go("levelbench");
 }
 module.exports={visitPinPocket,solution};
