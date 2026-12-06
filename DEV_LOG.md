@@ -22,6 +22,24 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Complete a guided campaign through the Hand Signal Ward
+
+The [unaltered signed-source recording](docs/benchmarks/guided-8dffe3c-hand-signal-ward.json)
+shows a fresh Full Survey reaching public REMEMBER in **18:40.695
+active / 18:46.499 elapsed**, with 21/21 filed cases, three closing
+checks, both public receipts, the street frame, and no browser errors.
+It recorded 251 source-matched responses and completed both Ash routes,
+the Warm Copy, Etta’s textured rail, Hand Signal Ward, Waiting Signal,
+and the Undelivered route. The exact tested commit is
+`8dffe3c2a6686baa8578d712a1ebf56d6e3e917b` and tree
+`0c7114d72409a7bf72e37e295c8f386a10c68f28`.
+File SHA256: `58d34798416d899534e52f37341a01d217bebb9c6c58aa5e2ad24b38251dd822`.
+
+The timing is from a scripted route with solutions known and excludes
+other alternate branches listed in the receipt. It predates the carrier
+bench and the subsequent Ward movement/contact fixes. It verifies the
+integrated route, not first-play length. No new uncoached run was added.
+
 ## 2026-12-06: Give the Ward watcher real contact
 
 In both Ward views the player's feet can no longer pass through the
