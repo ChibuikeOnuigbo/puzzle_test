@@ -8,15 +8,18 @@ const pts=[[-1.34,0],[0,0],[1.34,0]];
 const cycles=[{from:"lower",to:"gantry",len:2.3},{from:"gantry",to:"linen",len:2.7},{from:"linen",to:"turn",len:1.6},{from:"turn",to:"lower",len:2.5}];
 const mod=(n,m)=>((n%m)+m)%m;
 const patrolNodes={lower:[-1.77,3.44],gantry:[1.48,3.44],linen:[1.85,4.21],turn:[-2.03,4.07]};
+const legDistance=({from,to})=>Math.hypot(patrolNodes[to][0]-patrolNodes[from][0],patrolNodes[to][1]-patrolNodes[from][1]);
 const patrolCycle=cycles.reduce((sum,r)=>sum+r.len,0);
+const patrolDistance=cycles.reduce((sum,leg)=>sum+legDistance(leg),0);
 function patrolPose(active){
- let time=mod(Number.isFinite(active)?active:0,patrolCycle),i=0,walk=0;
+ const elapsed=Number.isFinite(active)?Math.max(0,active):0;
+ let time=mod(elapsed,patrolCycle),i=0,walk=Math.floor(elapsed/patrolCycle)*patrolDistance;
  for(;i<cycles.length-1&&time>=cycles[i].len;i++){
-  const from=patrolNodes[cycles[i].from],to=patrolNodes[cycles[i].to];
-  walk+=Math.hypot(to[0]-from[0],to[1]-from[1]);time-=cycles[i].len;
+  walk+=legDistance(cycles[i]);time-=cycles[i].len;
  }
  const leg=cycles[i],phase=Math.min(1,time/leg.len),from=patrolNodes[leg.from],to=patrolNodes[leg.to],dx=to[0]-from[0],dz=to[1]-from[1];
- return {x:from[0]+phase*dx,z:from[1]+phase*dz,facing:Math.atan2(dx,dz),stride:Math.floor((walk+phase*Math.hypot(dx,dz))/.31)%2+1};
+ const distance=walk+phase*legDistance(leg);
+ return {distance,x:from[0]+phase*dx,z:from[1]+phase*dz,facing:Math.atan2(dx,dz),stride:Math.floor(distance/.31)%2+1};
 }
 function clues(seed){
  const raw=Number(seed),n=Number.isFinite(raw)?Math.trunc(raw):0,turn=mod(n,3),inside=mod(Math.floor(n/3),3);
