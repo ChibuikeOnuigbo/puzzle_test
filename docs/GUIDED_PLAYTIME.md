@@ -2,6 +2,23 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+## Refreshed sealed-custody replay, 2026-12-06
+
+The [unaltered browser receipt](benchmarks/guided-604a046-sealed-after-dream.json)
+pins public commit `604a046876afa900ed42ae954002ba82484a529e`.
+It reached REMEMBER in **9:45.284 active / 9:45.959 wall**, verified
+**240 served source responses**, all **21 survey cases**, all **five
+sealed closing checks**, both receipts, and a masked street number
+with no browser errors. It includes The Waiting Signal and The
+Undelivered, took the illustrated sluice route, and predates the
+Button Ledger. The separate native sluice and room tests do not
+add time to this receipt.
+
+Reproduce on that pinned checkout with
+`node scripts/qa/shoot.js --benchmark --sealed --waiting-signal --undelivered`.
+This is a scripted known-answer regression for one ending. It is
+not the older public route, a speedrun, or a first-time sample.
+
 ## Joined public REMEMBER replay, 2026-12-06
 
 The [unaltered raw browser result](benchmarks/guided-e251b7f-etta-service-rail.json)
