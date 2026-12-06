@@ -3942,6 +3942,7 @@ const Rooms = (() => {
     hemhall:TideCabinetArt.hemArrival,
     rainbasin:RainRoom.basinPreview,buttonhooks:ButtonLedgerRoom.preview,transomcross:TransomRoom.crossingPreview,
     stockpantry:()=>WashReceiptArt.pantry(()=>"",true),
+    countervoice:CountervoiceRoom.preview,
     tinesbay:TwoTinesRoom.scene("tinesbay",true),tinesledger:TwoTinesRoom.scene("tinesledger",true),
     coldglassbay:ColdGlassRoom.scene("coldglassbay",true),coldglassprep:ColdGlassRoom.scene("coldglassprep",true),
     returnservingfront:ReturnedServingsRoom.scene("returnservingfront",true),returnservingrail:ReturnedServingsRoom.scene("returnservingrail",true),returnservingback:ReturnedServingsRoom.scene("returnservingback",true),
@@ -4404,6 +4405,8 @@ const Rooms = (() => {
       if(!KeeperBoltRoom.linked(from,room))return;
     }else if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
       if(!UnderpaintRoom.linked(from,room))return;
+    }else if(from!==room&&(CountervoiceRoom.owns(from)||CountervoiceRoom.owns(room))){
+      if(!CountervoiceRoom.linked(from,room))return;
     }else if(from!==room&&(TwoTinesRoom.owns(from)||TwoTinesRoom.owns(room))){
       if(!TwoTinesRoom.linked(from,room))return;
     }else if(from!==room&&(ColdGlassRoom.owns(from)||ColdGlassRoom.owns(room))){

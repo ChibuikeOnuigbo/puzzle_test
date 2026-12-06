@@ -669,6 +669,7 @@ const OfficeReport = (() => {
       ${WitnessLiningRoom.receipt()}
       ${ColdGlassRoom.receipt()}
       ${TwoTinesRoom.receipt()}
+      ${CountervoiceRoom.receipt()}
       ${ReturnedServingsRoom.receipt()}
       ${DryStairWitnessRoom.receipt()}
       ${LevelTableRoom.receipt()}

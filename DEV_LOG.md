@@ -62,6 +62,25 @@
 and measurement milestone. Pause only on Chibuike's explicit instruction.
 This log is a coverage and evidence record, not a release certificate.
 
+## 2026-12-06: The Countervoice glasshouse
+
+- Added a separate optional passage after the Two Tines, with two acoustic
+  shutters, an attendance tag and grounded furniture. The caretaker
+  follows sight and sound, freezes in the player's clear beam, quickens
+  after two seconds unseen and can be outmaneuvered behind real cover.
+- The native and fixed views share a reversible search and receipt.
+  Capture leaves retained evidence intact. Fixed-view step targets now
+  leave the actual tray and tag clickable.
+- Added an original eight-angle planted gait, wet terracotta and apron work,
+  physical floor litter and localized stains; Low and Reduced Motion retain
+  geometry and navigation without secondary motion.
+- Scoped 1,000-seed model: 36,000 verified stationary observations, 333
+  recoveries with the tag retained, 212,718 movement/collision samples and
+  33,350 cover checks. This scope is not all-game QA or real first-play time.
+- Continue with real uncoached sessions and test the remaining fixtures
+  and pursuit routes. 210–240+ active minutes remains unverified.
+
+
 ## 2026-12-06: Two voices beside the conservatory
 
 - Added the Two Tines resonance bench and calibration shelf. Their heel

@@ -92,6 +92,7 @@ const DoorwayView=(()=>{
    sootbay:{eye:[603,366],span:630,dark:.23,mist:.05,props:[]},ceramicrack:{eye:[594,354],span:650,dark:.23,mist:.05,props:[]},coldrange:{eye:[629,373],span:647,dark:.24,mist:.05,props:[]},
    shiftbay:{eye:[643,362],span:605,dark:.26,mist:.04,props:[]},
    shiftclock:{eye:[583,349],span:590,dark:.24,mist:.02,props:[]},
+   countervoice:{eye:[632,383],span:686,dark:.24,mist:.041,props:["counter-work"]},
    tinesbay:{eye:[653,408],span:690,dark:.23,mist:.025,props:["tines-work"]},
    tinesledger:{eye:[642,375],span:622,dark:.25,mist:.022,props:["tines-work"]},
    coldglassbay:{eye:[622,380],span:635,dark:.23,mist:.025,props:[]},
