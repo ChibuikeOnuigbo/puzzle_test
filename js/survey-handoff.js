@@ -56,6 +56,7 @@ const SurveyHandoff = (() => {
   const basementSpot=hs=>done()&&State.flag("basementPower") ?hs("handoff-lift-return",155,576,169,102,"Climb the unlocked Transfer Landing stair","v_handoff-lift-return"):"";
 
   function scene(hs) {
+    const plate=UnfiredPlateRoom.entry(hs);
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="handoff-lamp" cx=".48" cy=".28" r=".48"><stop stop-color="#d6ae79" stop-opacity=".51"/><stop offset="1" stop-color="#d6ae79" stop-opacity="0"/></radialGradient>
@@ -107,11 +108,13 @@ const SurveyHandoff = (() => {
         ${OfficeGallery.entryArt()}
         ${PressureArchive.pageArt("statements")}
         ${HoistRoom.homeArt()}
+        ${plate.art}
       </g><g id="layer-front"></g><g id="hotspots">
         ${StreetIndex.landingSpots(hs)}
         ${OfficeGallery.entry(hs)}
         ${PressureArchive.pageSpot("statements",hs)}
         ${HoistRoom.homeSpot(hs)}
+        ${plate.hit}
         ${hs("handoff-back",135,252,182,238,"Return to the Night Roster","v_handoff-back")}
         ${done()?hs("handoff-down",945,252,183,241,"Take the unlocked stair to the basement","v_handoff-down"):""}
         ${hs("handoff-rubbing",378,201,135,155,"Read the original wrapper rubbing","v_handoff-rubbing")}

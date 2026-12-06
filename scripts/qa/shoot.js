@@ -573,6 +573,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           levelTable: !!LevelTableRoom.receipt(),
           pinPocket: !!PinPocketRoom.receipt(),
           coatShade: !!CoatShadeRoom.receipt(),
+          unfiredPlate: !!UnfiredPlateRoom.receipt(),
           stoneHoist: HoistRoom.done(),
           breathRegister: BreathRoom.done(),
           blindLanding: BlindRoom.done(),
@@ -625,7 +626,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           streetFrameShown: Boolean(document.querySelector("[data-street-frame]")),
         };
       });
-      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.pressureArchive && result.stillLife && result.secondShadow && result.levelTable && result.pinPocket && result.coatShade && result.brassReader && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.claimRoom && result.longWard && result.returnShunt && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.hallContact && result.weighingJunction && result.returnPump && result.corkWalk);
+      assert.ok(result.activeMs > 0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.pressureArchive && result.stillLife && result.secondShadow && result.levelTable && result.pinPocket && result.coatShade && result.unfiredPlate && result.brassReader && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.claimRoom && result.longWard && result.returnShunt && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.hallContact && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(result.optionalAshAnnex === ash && result.optionalStreetIndex === index && result.optionalLastLamp === lamp);
       assert.equal(result.optionalReliefClerk,relief);
       assert.equal(result.optionalRainBench,chalk);assert.equal(result.optionalChalkYard,chalk);

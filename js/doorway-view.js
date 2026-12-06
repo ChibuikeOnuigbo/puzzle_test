@@ -88,6 +88,8 @@ const DoorwayView=(()=>{
    pinwall:{eye:[636,362],span:643,dark:.23,mist:.044,props:[]},
    pindesk:{eye:[630,386],span:655,dark:.20,mist:.055,props:[]},
    coatrack:{eye:[590,366],span:640,dark:.24,mist:.048,props:[]},
+   handoff:{eye:[582,374],span:698,dark:.23,mist:.048,props:["v_handoff-press","v_handoff-rubbing","v_handoff-tape"]},
+   sootbay:{eye:[603,366],span:630,dark:.23,mist:.05,props:[]},ceramicrack:{eye:[594,354],span:650,dark:.23,mist:.05,props:[]},coldrange:{eye:[629,373],span:647,dark:.24,mist:.05,props:[]},
    coatglass:{eye:[598,359],span:620,dark:.19,mist:.05,props:[]},
    coatrail:{eye:[585,382],span:657,dark:.23,mist:.059,props:[]},
    levelvest:{eye:[595,379],span:634,dark:.24,mist:.057,props:[]},

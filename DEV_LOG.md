@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Preserve the cold service proof in The Unfired Plate
+
+New Full Survey runs visit the scullery beneath the Transfer Landing to
+prove a timeline discrepancy before filing the office report. Match
+two visible cast impressions to a real plate, orient the whole trivet,
+level the cradle and keep the chalk transfer. A mismatched foot or
+tilted tray never spends the plate. Older Full Survey saves can visit
+without a new gate, Standard is unchanged, and the Transfer Landing
+stair always opens normally. See [mechanics and proof](docs/UNFIRED_PLATE.md).
+The implementation does not claim additional uncoached minutes.
+
 ## 2026-12-06: Widen three workshop passages after measuring clear space
 
 The follow-up sweep caught two Coat Rack passages measuring too narrow

@@ -34,6 +34,7 @@ const OfficeReport = (() => {
     if (NameSidingRoom.pending()) return "Follow the carrier-works grate off the filed Night Roster";
     if (SecondShadowRoom.pending()) return "Take the open steps below the carrier press to compare the two shadow impressions";
     if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
+    if (UnfiredPlateRoom.pending()) return "Recover the chalk transfer through the open scullery hatch at the Transfer Landing";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
     if (BreathRoom.pending()) return "Follow the fitting-bay stair behind the porter’s ledger";
@@ -364,6 +365,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE UNSIGNED PARCEL", "<p>The roster proves the clerk had left, but the office still credits her with the filing. Her original wrapper is at the Transfer Landing beyond the open Night Roster alcove. Check it before trusting the filing line.</p>");
       return;
     }
+    if (UnfiredPlateRoom.pending()) {
+      Puzzles.paperPopup("THE COLD SERVICE STAMP","<p>The stove’s dry proof remained in the scullery below the Transfer Landing. Follow the open hatch and recover the chalk impression before reconstructing the filing.</p>");
+      return;
+    }
     if (OfficeGallery.pending()) {
       Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
       return;
@@ -533,6 +538,7 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
+    if(UnfiredPlateRoom.pending()){afterLine();return;}
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
@@ -616,6 +622,7 @@ const OfficeReport = (() => {
       ${NameSidingRoom.receipt()}
       ${PinPocketRoom.receipt()}
       ${CoatShadeRoom.receipt()}
+      ${UnfiredPlateRoom.receipt()}
       ${LevelTableRoom.receipt()}
       ${SecondShadowRoom.receipt()}`);
   }

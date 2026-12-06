@@ -117,6 +117,7 @@ const State = (() => {
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";
     if (typeof DocketRoom !== "undefined" && DocketRoom.owns(st.room)) return "The Hanging Docket";
     if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
+    if(typeof UnfiredPlateRoom!=="undefined"&&UnfiredPlateRoom.owns(st.room))return "The Unfired Plate";
     if(typeof CoatShadeRoom!=="undefined"&&CoatShadeRoom.owns(st.room))return "The Room That Kept Its Coat";
     if(typeof PinPocketRoom!=="undefined"&&PinPocketRoom.owns(st.room))return "The Punched Pocket";
     if(typeof LevelTableRoom!=="undefined"&&LevelTableRoom.owns(st.room))return "The Level Table";
