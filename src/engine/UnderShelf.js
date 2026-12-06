@@ -1,6 +1,8 @@
 "use strict";
 const UnderShelf=(G=>{
   const room="undershelf",returnRoom="keeperback",cartZ=1.4,reachZ=2.40;
+  const linked=(from,to,available)=>from===room&&to===returnRoom||
+    from===returnRoom&&to===room&&available===true;
   const fresh=()=>({cart:-1,phase:"quiet"});
   const valid=i=>Number.isInteger(i)&&i>=0&&i<G.rails.length;
   const carton=i=>valid(i)?G.trolley(G.rails[i],cartZ):null;
@@ -38,6 +40,6 @@ const UnderShelf=(G=>{
     }
     return "ignore";
   }
-  return Object.freeze({room,returnRoom,cartZ,reachZ,fresh,carton,listener,reach,sheltered,restore,act});
+  return Object.freeze({room,returnRoom,cartZ,reachZ,linked,fresh,carton,listener,reach,sheltered,restore,act});
 })(typeof module!=="undefined"&&module.exports?require("./UnderShelfGeometry"):UnderShelfGeometry);
 if(typeof module!=="undefined"&&module.exports)module.exports=UnderShelf;

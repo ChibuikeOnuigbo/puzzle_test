@@ -32,5 +32,7 @@ art and mechanics and includes no frames or sounds from the reference.
 Run `node --test tests/under-shelf.test.js` and, with a local game
 server, `node scripts/qa/under-shelf.js`. Those cover the six physical
 editions, visible scene clues, muted touch, a keyboard path, two
-Continue states, bad cover and retreat. This room has not been timed
+Continue states, bad cover and retreat. The Python scoped live-room audit
+also enumerates the reducer’s reachable states and retries randomized
+setbacks. This room has not been timed
 by an uncoached first-time campaign player.

@@ -4,6 +4,7 @@ const T=require("../../src/engine/TetherCourt");
 const A=require("../../src/engine/ApertureWard");
 const C=require("../../src/engine/AbsentCaller");
 const P=require("../../src/engine/PrintmakerSurvey");
+const {run:shelf}=require("./under-shelf-seeds");
 const {audit:chime}=require("./service-chime-seeds");
 const num=(i,m,offset=17)=>((Math.imul(i+offset,1664525)+1013904223)>>>0)%m;
 const pass=(model,s,...states)=>states.forEach(r=>a.equal(model.step(s,r),true));
@@ -140,6 +141,7 @@ function audit({seeds=1000,seedStart=0}={}){
   ["ApertureWard",aperture,{reversedParts:0,hotReloads:0}],
   ["AbsentCaller",caller,{zeroStarts:0,retreated:0,heldReloads:0,logVetoes:0}],
   ["PrintmakerSurvey",printmaker,{reversedEvidence:0,heldReloads:0,originalReloads:0,droppedOriginalVetoes:0}],
+  ["UnderShelf",shelf,{statesChecked:0,attempts:0,flinches:0,reloads:0,ordinaryReturns:0}],
  ]){
   const scope={scope:"Rules exercised via the actual "+name+" module",implementation:"src/engine/"+name+".js",
    seeds,seedStart,passed:0,failed:0,browserTrials:0,humanTrials:0,...extra};

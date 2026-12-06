@@ -5,7 +5,7 @@ const UnderShelfRoom=(()=>{
  const here=()=>State.get().room;
  const owns=r=>r===K.room;
  const available=()=>KeeperBoltRoom.available();
- const linked=(from,to)=>from===K.room&&to===K.returnRoom||from===K.returnRoom&&to===K.room&&available();
+ const linked=(from,to)=>K.linked(from,to,from===K.returnRoom&&available());
  const listed=()=>available()?[K.room]:[];
  const layout=()=>G.layout(State.get().counts.code);
  const state=()=>K.restore(State.flag(key),layout());

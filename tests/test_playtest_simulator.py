@@ -347,8 +347,13 @@ class ModelTests(unittest.TestCase):
         report = json.loads(out.getvalue())
         self.assertFalse(report["releaseReady"])
         self.assertEqual(report["productionRuntimeTrials"], 0)
-        self.assertEqual(len(report["liveRuleModules"]), 5)
-        self.assertEqual(report["liveRuleModules"][-1]["droppedOriginalVetoes"], 7)
+        self.assertEqual(len(report["liveRuleModules"]), 6)
+        printmaker, shelf = report["liveRuleModules"][-2:]
+        self.assertEqual(printmaker["droppedOriginalVetoes"], 7)
+        self.assertEqual(shelf["implementation"], "src/engine/UnderShelf.js")
+        self.assertGreaterEqual(shelf["flinches"], 7)
+        self.assertGreaterEqual(shelf["ordinaryReturns"], 7)
+        self.assertGreater(shelf["statesChecked"], 7)
         for scope in report["liveRuleModules"]:
             self.assertEqual((scope["seeds"], scope["seedStart"], scope["passed"], scope["failed"]), (7, 391, 7, 0))
             self.assertEqual((scope["browserTrials"], scope["humanTrials"]), (0, 0))

@@ -1,4 +1,4 @@
-# Repeatable tests for five live room rules
+# Repeatable tests for six live room rules
 
 Run from the repo root:
 
@@ -14,7 +14,7 @@ The Python output has two distinct sections:
   transition. The separate engine replay covers failure, timing holds
   and recovery; the explicit release blockers still apply.
 - **Live room rules:** actions against the actual Service Chime, Tether
-  Court, Aperture Ward, Absent Caller and Printmaker Survey JavaScript. Each scenario
+  Court, Aperture Ward, Absent Caller, Printmaker Survey and Under-Shelf Route JavaScript. Each scenario
   completes with its own seeded exceptions and counters. It does not
   boot the browser, rate clue quality, or measure first-play duration.
 
@@ -29,6 +29,12 @@ claim that the whole browser game uses a six-item inventory limit.
 The Printmaker replay mixes which clue and part is handled first,
 continues a held press and a dropped original after reload, and proves
 unguarded reprinting cannot sever the last route to that original.
+The Under-Shelf replay uses the actual room state reducer and doorway
+eligibility. It enumerates every reachable cart/approach state for each
+seed, then checks variable moves, failed cover, serialization and exit.
+The same ten states recur across six layout editions. The replay proves
+that each scoped state can reach the wax and leave the ordinary passage;
+it is not a claim about unmodeled chapters, inventory or monsters.
 
 Omit `--allow-incomplete` for an intentionally failing release check
 while coverage is partial. Previous automation using

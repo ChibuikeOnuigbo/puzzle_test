@@ -2604,3 +2604,14 @@ files as foreground history only, and does not count checkpoints.
 - Duration: instrument verified. No qualifying uncoached first-time
   completion was produced. The estimate is not a measure of attention.
 - Next: keep exercising recoverable states on current live modules.
+
+## 2026-12-06: Seeded Under-Shelf recovery coverage
+
+Added the playable Under-Shelf room’s actual rules to the scoped
+Python and JavaScript audit, including the unconditional return.
+A backward search from the recovered wax checks all ten reachable
+cart and approach states for each of six layouts. Randomized runs then
+exercise wrong cover, direct returns and save restoration.
+
+- Duration: seeded rules only, not a campaign completion or timing.
+- Next: continue practical prop and full-act recovery audits.

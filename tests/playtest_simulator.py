@@ -707,7 +707,7 @@ def main(argv=None):
     parser.add_argument("--with-live-service-chime", action="store_true",
                         help="also exercise the real JS Act I service chime rules; not a browser or campaign trial")
     parser.add_argument("--with-live-room-rules", action="store_true",
-                        help="also exercise five live room rule modules, separately from the campaign model")
+                        help="also exercise six live room rule modules, separately from the campaign model")
     parser.add_argument("--with-live-dream-rules", action="store_true",
                         help="also exercise Etta and Ward contact/progression models, not a browser playthrough")
     parser.add_argument("--with-live-act-five-rules", action="store_true",
@@ -717,7 +717,7 @@ def main(argv=None):
         raw = json.loads(args.data.read_text(encoding="utf-8"))
         report = audit(raw, args.seeds, args.allow_incomplete, args.seed_start)
         if args.with_live_service_chime or args.with_live_room_rules:
-            expected = ["ServiceChime", "TetherCourt", "ApertureWard", "AbsentCaller", "PrintmakerSurvey"] if args.with_live_room_rules else ["ServiceChime"]
+            expected = ["ServiceChime", "TetherCourt", "ApertureWard", "AbsentCaller", "PrintmakerSurvey", "UnderShelf"] if args.with_live_room_rules else ["ServiceChime"]
             runner = "scripts/qa/live-room-seeds.js" if args.with_live_room_rules else "scripts/qa/service-chime-seeds.js"
             live, failed = read_live_rules(runner, [f"src/engine/{name}.js" for name in expected],
                                            args.seeds, args.seed_start, singleton=not args.with_live_room_rules)
