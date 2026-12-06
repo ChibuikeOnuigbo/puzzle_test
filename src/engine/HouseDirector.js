@@ -8,6 +8,7 @@ class HouseDirector {
       throw new TypeError("Room IDs must be nonempty and unique");
     }
     this.rooms = new Set(roomIds);
+    this.authoredRooms = new Set(roomIds);
     if (!this.rooms.has(start) || !this.rooms.has(exit)) throw new TypeError("Unknown start or exit");
     this.start = start;
     this.exit = exit;
@@ -63,7 +64,7 @@ class HouseDirector {
   // Pass preservedRooms to protect currently needed clues or unlock mechanisms, in
   // addition to the critical inventory and exit. Model checks aren't a complete
   // game solvability proof: doors can have arbitrary script conditions.
-  tryShift({ remove = [], add = [], deleteRooms = [], trigger = "lookAway" } = {},
+  tryShift({ remove = [], add = [], deleteRooms = [], restoreRooms = [], trigger = "lookAway" } = {},
       { playerRoom = this.start, collected = [], itemLocations = {}, solved, preservedRooms = [], visibleDoors = [] } = {}) {
     const deny = reason => ({ ok: false, reason, revision: this.revision });
     if (!["lookAway", "blink", "chime"].includes(trigger)) return deny("unsupported-trigger");
@@ -71,6 +72,14 @@ class HouseDirector {
     const rooms = new Set(this.rooms);
     const edges = new Map(this.edges);
     const deleted = new Set(deleteRooms);
+    const restored = new Set(restoreRooms);
+    if (restored.size !== restoreRooms.length) return deny("duplicate-restored-room");
+    for (const room of restored) {
+      if (!this.authoredRooms.has(room) || this.rooms.has(room) || deleted.has(room)) {
+        return deny("invalid-restored-room");
+      }
+      rooms.add(room);
+    }
     const visible = new Set(visibleDoors);
     const collectedIds = new Set(collected);
     const protectedRooms = new Set([this.exit, ...preservedRooms]);
@@ -102,10 +111,20 @@ class HouseDirector {
       return deny("invalid-added-edge");
     }
     const afterFuture = this.reachable(playerRoom, undefined, edges);
+    if ([...restored].some(room => {
+      if (!afterFuture.has(room)) return true;
+      const exits = this.reachable(room, undefined, edges);
+      return !exits.has(playerRoom) && !exits.has(this.exit);
+    })) return deny("stranded-restored-room");
     if ([...protectedRooms].some(room => !afterFuture.has(room))) return deny("severed-future-route");
     if (solved !== undefined) {
       const before = this.reachable(playerRoom, solved);
       const after = this.reachable(playerRoom, solved, edges);
+      if ([...restored].some(room => {
+        if (!after.has(room)) return true;
+        const exits = this.reachable(room, solved, edges);
+        return !exits.has(playerRoom) && !exits.has(this.exit);
+      })) return deny("stranded-restored-room");
       if ([...protectedRooms].some(room => before.has(room) && !after.has(room))) return deny("severed-open-route");
       if (before.size > 1 && after.size === 1) return deny("stranded-behind-locked-door");
     }
@@ -120,7 +139,7 @@ class HouseDirector {
     this.rooms = rooms;
     this.edges = edges;
     this.revision++;
-    return { ok: true, revision: this.revision, removed: [...removed], deletedRooms: [...deleted], trigger };
+    return { ok: true, revision: this.revision, removed: [...removed], deletedRooms: [...deleted], ...(restored.size ? { restoredRooms: [...restored] } : {}), trigger };
   }
 
   // The puzzle manager owns the deduction; this adapter owns the reversible

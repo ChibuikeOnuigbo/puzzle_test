@@ -129,6 +129,7 @@ const State = (() => {
     if (typeof EchoJointRoom !== "undefined" && EchoJointRoom.owns(st.room)) return "The Echo Joint";
     if (typeof HandoffRoom !== "undefined" && HandoffRoom.owns(st.room)) return "The Second Crossing";
     if (typeof WitnessRoom !== "undefined" && WitnessRoom.owns(st.room)) return "Witness Quarters";
+    if (typeof ReturnShuntRoom !== "undefined" && ReturnShuntRoom.owns(st.room)) return "The Return Shunt";
     if (typeof LongWardRoom !== "undefined" && LongWardRoom.owns(st.room)) return "The Long Ward";
     if(st.room==="claimroom") return "The Claim Room";
     if (typeof TetherRoom !== "undefined" && TetherRoom.owns(st.room)) return "Tether Court";

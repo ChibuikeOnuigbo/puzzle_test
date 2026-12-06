@@ -84,6 +84,11 @@ const DoorwayView=(()=>{
    sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},
    chalkyard:{eye:[643,479],span:591,dark:.12,mist:.11,props:null},
    chalkstore:{eye:[824,387],span:550,dark:.24,mist:.12,props:["v_chalk-locker","v_chalk-bunk"]},
+   longrecord:{eye:[654,371],span:648,dark:.24,mist:.075,props:[]},
+   shuntworks:{eye:[631,379],span:651,dark:.19,mist:.08,props:[]},
+   shunteast:{eye:[746,358],span:681,dark:.25,mist:.085,props:[]},
+   shuntwest:{eye:[715,358],span:681,dark:.25,mist:.085,props:[]},
+   shuntcover:{eye:[663,365],span:678,dark:.23,mist:.072,props:[]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
  };
  function project(box,view,stageX){

@@ -3327,3 +3327,13 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Replaced three dropdowns with a metal stamp rack and three recessed sockets. Drag a stamp or pick it up and tap a socket; keyboard activation performs the same action. The engraved marks and pressed positions remain visible without opening a text explanation.
 - Changing a slot moves the previous physical stamp back to the rack. Jam recovery, the one placement per stamp rule, the foil lip, the solved record and saved layouts still use the existing logic.
+
+### Integration review and the next encounter
+
+- Fixed a Reel art integration that had selected an older Long Ward sprite. The corrected build retains both sets of changes; reran the Ward and Reel browser tests together, and checked that the full suite still includes the new gait tests.
+- The Return Shunt engine now supports a reversible atomic room trade on authored bays. It refuses to trade away the player’s room, a dropped clue, or the last safe route. The workshop and pursuer interaction are still in development; these graph tests alone are not a new playable chapter.
+
+### The Return Shunt: a missing room trades places with its pursuer
+
+- Built four playable workshop rooms off the old ward record. The thread and threshold give clear physical clues to which bay is gone. A striker can move the same hunt creature onto the scale, then the counterweight trades the missing room for its bay.
+- The player must retrieve the original impression, see the same wrist band return, and file the record. Late returns, wrong sound, an occupied deleted-room candidate, 0 Pardon and pause have recovery paths. Normal doors and the existing campaign route are unchanged. Native 3D and uncoached time remain separate work.

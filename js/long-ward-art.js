@@ -112,7 +112,7 @@ const LongWardArt=(()=>{
         '<path d="M0 320h1280m-1186-69h1117m-230-218v355m-684-355v355" stroke="#241e25" stroke-width="18"/>';
    }else if(room==="record"){
      route("lower",81,282,178,251,"Return to the low aisle");
-     art+=WitnessRoom.homeArt();spots+=WitnessRoom.homeSpot(hs);
+     if(!opts.preview){art+=WitnessRoom.homeArt()+ReturnShuntRoom.homeArt();spots+=WitnessRoom.homeSpot(hs)+ReturnShuntRoom.homeSpot(hs);}
      if(!s.proof)tap("proof",430,221,435,236,"Keep the patient’s original ward assignment",
         '<path d="M505 245l288-16 36 196-329 14Z" fill="#ac9d7d"/><path d="M530 295l239-15m-235 51 230-14m-225 54 212-15" stroke="#634e45" opacity=".66" stroke-width="6"/>');
    }

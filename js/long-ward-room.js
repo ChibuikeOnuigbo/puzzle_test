@@ -97,6 +97,8 @@ const LongWardRoom=(()=>{
   const s=enabled()?sync(here()):data(here());
   return LongWardArt.scene(here(),s,M.clues(seed()),G,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:rooms[r])});
  }
+ const recordPreview=()=>LongWardArt.scene("record",{...data("record"),proof:true},M.clues(seed()),G,()=>"",
+    {enabled:false,preview:true,link:()=>false});
  function walk(){
   if(!enabled()||here()!=="press"||Rooms.transitioning()||Popups.count())return;
   const s=sync("press");
@@ -114,5 +116,5 @@ const LongWardRoom=(()=>{
    ...Object.fromEntries(["home",...Object.keys(rooms)].map(r=>["lw-to-"+r,()=>travel(r)])),
    ...Object.fromEntries(["felt","slat","hinge","look","polite","cradle","cover","seat","proof"].map(id=>["lw-"+id,()=>act(id)])),
    ...Object.fromEntries([0,1,2].map(i=>["lw-slide-"+i,()=>act("bed",i)]))};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend};
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend,recordPreview};
 })();

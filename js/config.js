@@ -22,7 +22,7 @@ const WING_TIMING_NAMES=Object.freeze({
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Duty Gear", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "The Return Shunt", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Siding of Names", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -158,6 +158,10 @@ const ROOM_CONFIG = {
   longbed: {ripple:"#9a8176",name:"The Bed Cradle"},
   longshadow: {ripple:"#9a8176",name:"The Shadow Aisle"},
   longrecord: {ripple:"#9a8176",name:"The Empty Assignment"},
+  shuntworks: {ripple:"#8e967d",name:"The Return Shunt"},
+  shunteast: {ripple:"#8f8872",name:"East Scale Bay"},
+  shuntwest: {ripple:"#90836d",name:"West Scale Bay"},
+  shuntcover: {ripple:"#867d6e",name:"Baffle Station"},
   wqcross: {ripple:"#a98b76",name:"The Witness Quarters"},
   wqwork: {ripple:"#a98b76",name:"The Ribbon Bench"},
   wqcloth: {ripple:"#a98b76",name:"The Folded Hem"},
@@ -575,7 +579,11 @@ const HOUSE_GRAPH = {
   longlinen: ["longward", "longhinge"],
   longbed: ["longrub", "longhinge", "longshadow"],
   longshadow: ["longbed", "longrecord"],
-  longrecord: ["longshadow", "wqcross"],
+  longrecord: ["longshadow", "wqcross", "shuntworks"],
+  shuntworks: ["longrecord","shunteast","shuntwest","shuntcover"],
+  shunteast: ["shuntworks"],
+  shuntwest: ["shuntworks"],
+  shuntcover: ["shuntworks"],
   wqcross: ["longrecord", "wqwork", "wqtable", "wqcloth", "wqpantry"],
   wqwork: ["wqcross", "wqcloth", "wqrecess"],
   wqcloth: ["wqcross", "wqwork", "wqpantry"],

@@ -295,7 +295,9 @@ const Annex = (() => {
     longlinen: LongWardRoom.actions,
     longbed: LongWardRoom.actions,
     longshadow: LongWardRoom.actions,
-    longrecord: {...LongWardRoom.actions,"wq-enter":WitnessRoom.actions["wq-enter"]},
+    longrecord: {...LongWardRoom.actions,"wq-enter":WitnessRoom.actions["wq-enter"],"rs-entry":ReturnShuntRoom.actions["rs-entry"]},
+    shuntworks: ReturnShuntRoom.actions, shunteast: ReturnShuntRoom.actions,
+    shuntwest: ReturnShuntRoom.actions, shuntcover: ReturnShuntRoom.actions,
     chimefoyer: ChimeRoom.actions,
     chimehall: ChimeRoom.actions,
     chimelanding: ChimeRoom.actions,
@@ -686,6 +688,8 @@ const Annex = (() => {
     longbed: LongWardRoom.scene,
     longshadow: LongWardRoom.scene,
     longrecord: LongWardRoom.scene,
+    shuntworks: ReturnShuntRoom.scene("shuntworks"), shunteast: ReturnShuntRoom.scene("shunteast"),
+    shuntwest: ReturnShuntRoom.scene("shuntwest"), shuntcover: ReturnShuntRoom.scene("shuntcover"),
     chimefoyer: ChimeRoom.scene,
     chimehall: ChimeRoom.scene,
     chimelanding: ChimeRoom.scene,
@@ -931,7 +935,7 @@ const Annex = (() => {
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
-    floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed());
+    floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed(),...ReturnShuntRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
@@ -1018,6 +1022,7 @@ const Annex = (() => {
           if (EchoJointRoom.owns(room) || EchoJointRoom.owns(exit)) return EchoJointRoom.linked(room,exit);
           if (HandoffRoom.owns(room) || HandoffRoom.owns(exit)) return HandoffRoom.linked(room,exit);
           if (WitnessRoom.owns(room) || WitnessRoom.owns(exit)) return WitnessRoom.linked(room,exit);
+          if (ReturnShuntRoom.owns(room) || ReturnShuntRoom.owns(exit)) return ReturnShuntRoom.linked(room,exit);
           if (LongWardRoom.owns(room) || LongWardRoom.owns(exit)) return LongWardRoom.linked(room,exit);
           if (room===ClaimRoom.room || exit===ClaimRoom.room) return ClaimRoom.links(room,exit);
           if (TetherRoom.owns(room) || TetherRoom.owns(exit)) return TetherRoom.linked(room,exit);

@@ -3899,6 +3899,9 @@ const Rooms = (() => {
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
+    longrecord:LongWardRoom.recordPreview,
+    shuntworks:ReturnShuntRoom.preview("shuntworks"),shuntcover:ReturnShuntRoom.preview("shuntcover"),
+    shunteast:ReturnShuntRoom.preview("shunteast"),shuntwest:ReturnShuntRoom.preview("shuntwest"),
     nightroster:()=>NightRoster.scene(()=>""),
     namegallery:NameSidingRoom.preview("namegallery"),namedepot:NameSidingRoom.preview("namedepot"),nameoffice:NameSidingRoom.preview("nameoffice"),
     rookeryglass:FalseRookeryRoom.preview("rookeryglass"),rookerygarden:FalseRookeryRoom.preview("rookerygarden"),rookeryrecess:FalseRookeryRoom.preview("rookeryrecess"),
@@ -4416,6 +4419,8 @@ const Rooms = (() => {
         if (!HandoffRoom.linked(from,room)) return;
       } else if (WitnessRoom.owns(from) || WitnessRoom.owns(room)) {
         if (!WitnessRoom.linked(from,room)) return;
+      } else if (ReturnShuntRoom.owns(from) || ReturnShuntRoom.owns(room)) {
+        if (!ReturnShuntRoom.linked(from,room)) return;
       } else if (LongWardRoom.owns(from) || LongWardRoom.owns(room)) {
         if (!LongWardRoom.linked(from,room)) return;
       } else if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
@@ -4468,6 +4473,7 @@ const Rooms = (() => {
       HouseReactions.onTravel(from,room);
       if(from!==room&&(StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room)))StillLifeWorkshop.onTravel(from,room);
       State.setRoom(room);
+      ReturnShuntRoom.onTravel(from,room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       Bedrooms.onTravel(from, room);
       RoomArt.clearMotion();
