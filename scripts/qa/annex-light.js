@@ -74,7 +74,11 @@ const url=base+"/src/preview/?hunt=1&qa=1";
       else assert.ok(state.light.motes>0);
       variants.push([state.width*state.height,state.light.maxDust]);
       await page.locator("#scene").press("f");
-      await page.waitForFunction(()=>getVaultPreviewState().light.on===false);
+      // Optical state flips in the key handler; motes clear in the next GPU frame.
+      await page.waitForFunction(()=>{
+        const {on,motes}=getVaultPreviewState().light;
+        return on===false&&motes===0;
+      });
       assert.equal(await page.evaluate(()=>getVaultPreviewState().light.motes),0);
       await page.close();
     }

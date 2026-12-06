@@ -73,7 +73,7 @@ const GlassSidingNative=((G,O,A,T)=>{
        leave(request?.name==="exit"&&!lost&&(lostToKeeper===false),lostToKeeper,lost);
      }
    },{
-     space,mesh:A.mesh,portrait:true,touchStrafe:true,title:"Walk the Glass Siding",
+     space,mesh:A.forEdition(state.e),portrait:true,touchStrafe:true,title:"Walk the Glass Siding",
      fallback:"3D reflection isn’t available here. The illustrated glass remains playable.",
      shelter:v=>ready(state,v),
      use(p,v){

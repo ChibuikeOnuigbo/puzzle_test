@@ -22,3 +22,18 @@ test("the subtle high-quality shimmer is continuous, bounded, and disabled by re
  }
  a.throws(()=>D.config({...light,zone:[6,3,1,5]}),TypeError);
 });
+test("a window spill has a normalized, steady, cool axis and cannot cross its shadow boundary",()=>{
+ const source=D.config({x:-2.54,y:2.42,z:2.081,axis:[.15,-.66,-.87],
+   tint:[.37,.63,1],level:.46,phase:0,steady:true,zone:[-3.56,-.15,-.24,2.12]});
+ a.ok(Math.abs(Math.hypot(...source.axis)-1)<1e-9);
+ a.deepEqual(source.tint,[.37,.63,1]);
+ const at=y=>({x:-2.37,z:.72,y});
+ a.ok(D.pool(source,at(1.42),"high")>.20);
+ a.equal(D.pool(source,{x:.02,y:1.42,z:.72},"high"),0);
+ a.equal(D.pool(source,{x:-2.37,y:1.42,z:-.3},"high"),0);
+ a.equal(D.pool(source,{x:-2.54,y:2.8,z:2.1},"high"),0);
+ a.equal(D.pool(source,at(1.42),"low"),0);
+ for(const t of [0,6.21,9.913,19])a.equal(D.power(source,"high",t),source.level);
+ a.throws(()=>D.config({...source,axis:[0,0,0]}),TypeError);
+ a.throws(()=>D.config({...source,tint:[0,2,0]}),TypeError);
+});

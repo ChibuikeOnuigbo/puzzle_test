@@ -2918,3 +2918,21 @@ The native mirror, cover, chase coordinates and return are unchanged.
 
 First-play duration remains unmeasured. Next: improve directional light
 spill from windows without flattening dark, enclosed areas.
+
+## 2026-12-06: Keep cold window spill inside the Glass Siding
+
+The back wall now holds a sealed, framed window. Its blue light has
+a fixed world direction, distance falloff and a boundary stopping at the
+stone divider. The two warm practicals retain their previous power and
+falloff. Light in this room does not replace the physical flashlight
+for freezing the watcher. Low keeps the frame and pane without running
+the multi-light shader.
+
+The browser comparison uses the same real 3D camera with only the
+window's light contribution removed for the second capture; it checks
+that the cool spill is visible and leaves other surfaces unchanged.
+For spot direction and falloff, see
+[Godot's SpotLight3D reference](https://docs.godotengine.org/en/stable/classes/class_spotlight3d.html).
+The standalone Annex assertion now waits for the rendered dust count as
+well as the key handler: the old same-frame check failed on the prior
+branch too. No first-play time is inferred from this renderer pass.

@@ -141,22 +141,24 @@ const BellWebGL=(()=>{
    const quality=Settings.get("quality");
    const reduced=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
    const litStage=lights.length>0&&DreamPracticalLight.tier(quality)>0;
-   const sourcePos=new Float32Array(9),lightZones=new Float32Array(12),lightPower=new Float32Array(3);
-   if(litStage)lights.forEach((p,i)=>{sourcePos.set([p.x,p.y,p.z],i*3);lightZones.set(p.zone,i*4);});
+   const sourcePos=new Float32Array(9),lightZones=new Float32Array(12),lightPower=new Float32Array(3),lightAxes=new Float32Array(9),lightTints=new Float32Array(9);
+   if(litStage)lights.forEach((p,i)=>{sourcePos.set([p.x,p.y,p.z],i*3);lightZones.set(p.zone,i*4);lightAxes.set(p.axis||[0,-1,0],i*3);lightTints.set(p.tint||[1,.63,.32],i*3);});
    const actualLight=litStage?`
      uniform vec3 practicalSources[3];
      uniform vec4 practicalZones[3];
+     uniform vec3 practicalAxes[3];
+     uniform vec3 practicalTints[3];
      uniform vec3 practicalPower;
      vec3 lampWash() {
-       float strength=0.0;
+       vec3 light=vec3(0.0);
        for(int i=0;i<3;i++){
          vec4 b=practicalZones[i];
          float mask=step(b.x,worldPoint.x)*step(worldPoint.x,b.y)*step(b.z,worldPoint.z)*step(worldPoint.z,b.w);
-         vec3 d=practicalSources[i]-worldPoint;
-         float dist=length(d),cone=smoothstep(.19,.89,d.y/max(dist,.0001));
-         strength+=mask*practicalPower[i]*cone/(1.+.29*dist*dist);
+         vec3 d=worldPoint-practicalSources[i];
+         float dist=length(d),cone=smoothstep(.19,.89,dot(d,practicalAxes[i])/max(dist,.0001));
+         light+=practicalTints[i]*(mask*practicalPower[i]*cone/(1.+.29*dist*dist));
        }
-       return vec3(1.0,.63,.32)*strength;
+       return light;
      }`:`vec3 lampWash() { return vec3(0.); }`;
    const luminance=`
      varying vec3 worldPoint,rel;
@@ -175,7 +177,7 @@ const BellWebGL=(()=>{
    const attrSlots=(p,paint)=>{
      const uniform=n=>gl.getUniformLocation(p,n);
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
-        source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),
+        source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),axes:uniform("practicalAxes[0]"),tints:uniform("practicalTints[0]"),
         eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
@@ -282,7 +284,7 @@ const BellWebGL=(()=>{
        gl.uniform2f(t.focal,1.48*canvas.height/canvas.width,1.48);
        gl.uniform1i(t.lamp,v.lamp?1:0);
        if(litStage&&t.source!==null){
-         gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);
+         gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);gl.uniform3fv(t.axes,lightAxes);gl.uniform3fv(t.tints,lightTints);
        }
      };
      if(lastWidth!==canvas.width||lastHeight!==canvas.height){

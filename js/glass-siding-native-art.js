@@ -27,6 +27,7 @@ const GlassNativeArt=((O,G,T)=>{
      ])quad(c.map(n=>n*tone),...indices.map(p=>v(...p)));
    }
    const ground=(c,x,z,X,Z)=>quad(c,[x,.012,z],[X,.012,z],[X,.012,Z],[x,.012,Z]);
+   const screen=(c,x,y,X,Y,z)=>quad(c,[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]);
    const m=O.pane(s.state.tilt),E=s.e,side=E.side,k=Settings.get("quality");
    slab([.43,.39,.38],-.14,0,-2.84,.14,2.77,.68);
    GlassSidingMasonry.build(O.blocker,side,k,quad);
@@ -35,6 +36,23 @@ const GlassNativeArt=((O,G,T)=>{
      ground([v,v*.91,v*.88],x,z,Math.min(3.53,x+.59),Math.min(2.10,z+.39));
    }
    T.build(E,k,s.state.trace,quad);
+   // Frame and glass are part of the back wall. The sill Light lives
+   // just inside it, and its bounds never cross the solid partition.
+   const center=-2.54*side;
+   const window=(c,x,y,X,Y,z)=>screen(c,center+x,y,center+X,Y,z);
+   window([.226,.223,.22],-.60,1.95,.60,2.69,2.112);
+   window([.348,.359,.36],-.54,2.002,.54,2.631,2.107);
+   window([.25,.318,.431],-.499,2.036,.499,2.585,2.102);
+   window([.386,.466,.604],-.489,2.304,.489,2.577,2.100);
+   window([.276,.352,.467],-.486,2.181,.486,2.304,2.098);
+   window([.162,.201,.265],-.485,2.043,.485,2.181,2.096);
+   if(k!=="low")for(let j=0;j<12;j++){
+     const x=-.475+j*.081,y=2.066+(j*29%97)*.004,w=.013+(j*13%31)*.001;
+     window(j%4===0?[.477,.519,.60]:[.231,.313,.413],x,y,x+w,y+.014+(j%5)*.009,2.093);
+   }
+   slab([.337,.31,.288],center-.578,1.963,2.086,center+.578,2.010,2.119);
+   window([.192,.18,.171],-.506,2.253,.506,2.278,2.086);
+   window([.195,.206,.223],-.018,2.033,.018,2.587,2.084);
    const w=m.width/2,h=m.height/2;
    quad([.28,.40,.45],...corners(m,w,h,0));
    quad([.35,.46,.48],...corners(m,w*.977,h*.974,.002));
@@ -87,5 +105,11 @@ const GlassNativeArt=((O,G,T)=>{
    contactShadow:true,sprite:HemExchangeArt.mesh.sprite,spriteSize:[.51,2.06],
    practicals:[-1.12,1.19].map(x=>DreamPracticalLight.config({x,y:2.46,z:1.79,zone:[-3.56,3.56,-2.95,2.12],level:.55,phase:x}))
  });
- return {layout,floor,mesh,fittings};
+ function forEdition(e){
+   const wall=e.side===1?[-3.56,-.15]:[.15,3.56];
+   const moon=DreamPracticalLight.config({x:-2.54*e.side,y:2.42,z:2.081,axis:[.15*e.side,-.66,-.87],
+     tint:[.37,.63,1],level:.46,phase:0,steady:true,zone:[...wall,-.24,2.12]});
+   return {...mesh,practicals:[...mesh.practicals,moon]};
+ }
+ return {layout,floor,mesh,fittings,forEdition};
 })(GlassOptics,GlassSiding,GlassSidingTraces);
