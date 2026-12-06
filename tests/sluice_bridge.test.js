@@ -1,0 +1,23 @@
+"use strict";
+const test=require("node:test"),a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const ctx={Settings:{get:()=>"high"}};
+vm.createContext(ctx);
+for(const file of ["sluice-bridge-art","sluice-fauna"])vm.runInContext(fs.readFileSync("js/"+file+".js","utf8"),ctx);
+const Art=vm.runInContext("SluiceBridgeArt",ctx),Fauna=vm.runInContext("SluiceFauna",ctx);
+test("wet deck slats grow smoothly toward the camera from one common projection",()=>{
+  let prior=0;
+  for(let i=0;i<11;i++){
+    const [,y]=Art.point(.5,i/11),[,b]=Art.point(.5,(i+1)/11);
+    a.ok(b>y&&b-y>prior);
+    prior=b-y;
+  }
+  for(const q of ["low","medium","high"])a.equal((Art.art(q).match(/data-sluice-deck-board=/g)||[]).length,11);
+  a.ok(Art.art("high").length>Art.art("medium").length&&Art.art("medium").length>Art.art("low").length);
+});
+test("all actual scorpion feet finish on the same wet deck in both states",()=>{
+  for(const [name,[x,y,s]] of Object.entries(Art.specs)){
+    const toes=[...Fauna.scorpion(x,y,s,name).matchAll(/data-foot-x="(-?\d+)" data-foot-y="(\d+)"/g)];
+    a.equal(toes.length,8);
+    for(const [_,u,v] of toes)a.ok(Art.fits(x+s*u*(name==="away"?-1:1),y+s*v),name+": "+u+", "+v);
+  }
+});

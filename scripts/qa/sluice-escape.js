@@ -105,6 +105,18 @@ async function attempt(browser, mode, variant=0) {
     assert.equal(await stain.locator("[data-sluice-oak-grain]").count(),animate?1:0);
     assert.equal(await stain.locator("[data-sluice-drag-path]").count(),0);
     const guard=page.locator('[data-sluice-pose="guard"]');
+    const deckFeet = p => p.evaluate(root=>{
+      const m=root.ownerSVGElement.getCTM().inverse().multiply(root.getCTM());
+      const deck=root.parentNode.querySelector("[data-sluice-wet-deck]");
+      const feet=[...root.querySelectorAll("[data-sluice-leg]")];
+      return !!deck&&!!(deck.compareDocumentPosition(root)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+        feet.length===8&&feet.every(k=>{
+          const {x,y}=new DOMPoint(+k.dataset.footX,+k.dataset.footY).matrixTransform(m);
+          return SluiceBridgeArt.fits(x,y);
+        });
+    });
+    assert.equal(await page.locator("[data-sluice-deck-board]").count(),11);
+    assert.equal(await deckFeet(guard),true,"every guard toe is over the deck");
     assert.equal(await guard.locator('[data-sluice-contact]').count(),1);
     assert.equal(await guard.locator('[data-sluice-resin]').count(),1);
     assert.equal(await guard.locator(".sluice-tail-beat [data-sluice-stinger-seep]").count(),animate?1:0);
@@ -211,6 +223,7 @@ async function attempt(browser, mode, variant=0) {
     await hit(page,"sluice-line"); await pull(physical);
     assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
     assert.equal(await stain.getAttribute("data-sluice-residue"),"fresh");
+    assert.equal(await deckFeet(page.locator('[data-sluice-pose="away"]')),true,"rear pose stays grounded");
     assert.ok(await page.locator('[data-sluice-pose="away"] [data-sluice-contact]').evaluate(n=>{
       const svg=n.ownerSVGElement,m=svg.getCTM().inverse().multiply(n.getCTM());
       return new DOMPoint(+n.getAttribute("cx"),+n.getAttribute("cy")).matrixTransform(m).y>=520;

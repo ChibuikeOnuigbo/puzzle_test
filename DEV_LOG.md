@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Ground both Sluice scorpion poses on a wet deck
+
+Replaced the flat ladder-like bridge with eleven weathered planks laid
+on one projected plane. The seams contract toward the threshold, the
+near fascia has thickness, and actual creature feet and contact shadows
+stay inside the deck in both poses. Low keeps the shape without grain
+and rivets. No changed puzzle gate, creature timing or collision.
+
 ## 2026-12-06: Caged native service lamps
 
 Replaced both blocky native Fixed Landing fixtures with ceiling-mounted

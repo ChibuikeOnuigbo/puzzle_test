@@ -233,8 +233,8 @@ const SluiceEscape = (() => {
           <g stroke="#dac090" stroke-width="3" fill="none">${mark}</g>
         </g>`).join(""))
         + SluiceFauna.culverts(outlet())
-        + '<path d="M769 618l162-120h80l159 120Z" fill="#4c4e3e" stroke="#777258" stroke-width="7"/><path d="M802 600h337m-307-21h281m-259-18h235m-211-18h188" stroke="#292e26" stroke-width="7"/>'
-        + (flag("lured") ? SluiceFauna.scorpion(797,419,.61,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(968,402,.97,"guard"));
+        + SluiceBridgeArt.art(quality)
+        + (flag("lured") ? SluiceFauna.scorpion(...SluiceBridgeArt.specs.away,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(...SluiceBridgeArt.specs.guard,"guard"));
       clicks = hit("sluice-back",81,207,203,323,"Back to the intake") + hit("sluice-smear",...Object.values(SluiceTracesArt.bounds),"Look beneath the splintered crate")
         + hit("sluice-lantern",...Object.values(SluiceTracesArt.lanternBounds),flag("lantern-up")?"Set down the broken lantern":"Right the broken lantern") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
         + (flag("lured") ? "" : hit("sluice-line",506,384,200,111,"Thread the coil to a spur"))
@@ -263,7 +263,7 @@ const SluiceEscape = (() => {
     }).join("");
     const marks = Array.from({length:7},(_,i)=>`<path d="M${i*213-73} ${floorY+2}l${(i-3)*83} ${716-floorY}"/>`).join("");
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-sluice-view="${view}" ${bend?'data-door-wall="30,135,1250,520"':""}>
-      <defs>${SluiceFauna.material(quality)}
+      <defs>${SluiceFauna.material(quality)}${bend?SluiceBridgeArt.defs():""}
       <linearGradient id="sluice-reveal" x2="0%" y2="100%"><stop stop-color="#101812"/><stop offset=".61" stop-color="#1d261f"/><stop offset="1" stop-color="#3d4438"/></linearGradient>
       ${bend&&quality!=="low"?'<pattern id="sluice-surface" width="380" height="213" patternUnits="userSpaceOnUse"><image href="art/wet-fixtures/bath-glazed-'+quality+'.webp" width="380" height="213" preserveAspectRatio="none"/></pattern>':""}
       <radialGradient id="sluice-light"><stop stop-color="#d3af73" stop-opacity=".27"/><stop offset="1" stop-color="#121612" stop-opacity="0"/></radialGradient></defs>
