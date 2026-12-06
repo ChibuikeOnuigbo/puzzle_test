@@ -112,7 +112,7 @@ async function casework(browser,n,touch){
   await resume("stockwash");
   assert.equal(await page.locator('#v_stock-carrier [data-carrier-state="filed"] [data-carrier-arm]').count(),1);
   await go("stock-pantry","stockpantry");await go("stock-kitchen","kitchen");
-  assert.equal(await spot("stock-entry").count(),0);
+  assert.equal(await spot("stock-entry").count(),1,"optional Underpaint remains reachable after the receipt");
   assert.equal(await page.evaluate(()=>State.hasItem("studyKey")),false);
   await hit("lockbox");assert.equal(await page.evaluate(()=>State.hasItem("studyKey")),true);
   await go("goback","hallway");await go("goup","landing");await go("gostudy","study");

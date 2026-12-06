@@ -2313,3 +2313,11 @@ true doorway in its east wall carries the player through; before
 then that wall is solid. The receiving landing preserves facing,
 side position and lamp state. Map-only and WebGL-loss recovery
 still leave a valid route.
+
+## 2026-12-06: Lift the false figure in the Underpaint
+
+Two rooms beyond the Washhouse let the player compare genuine glass
+impressions with fresh varnish. Wipe the one portrait that has both
+fresh paint and no pressed footprints; other paint stays set. A
+partial wipe survives Continue. The expected Study key and its
+ordinary door still work on first use. See [The Underpaint](docs/UNDERPAINT.md).

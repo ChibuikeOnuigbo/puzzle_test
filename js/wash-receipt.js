@@ -9,7 +9,8 @@ const WashReceipt=(()=>{
   const available=()=>enabled()&&!State.flag("falseKitchen");
   const pending=()=>available()&&!State.flag("lockboxOpen");
   const active=()=>available()&&owns(here());
-  const linked=(a,b)=>available()&&((a===pantry&&b===kitchen)||(a===kitchen&&b===pantry&&pending())||
+  const canVisit=()=>available()&&(pending()||get("filed")===true);
+  const linked=(a,b)=>available()&&((a===pantry&&b===kitchen)||(a===kitchen&&b===pantry&&canVisit())||
     (a===pantry&&b===wash)||(a===wash&&b===pantry));
   const travel=to=>{if(linked(here(),to))Rooms.goto(to);};
   const redraw=()=>{Rooms.render();Game.refreshHUD();};
@@ -149,6 +150,6 @@ const WashReceipt=(()=>{
     "stock-clip":()=>take("clip",pantry),"stock-ledger":readInstruction,"stock-muffler":muffler};
   const washActions={"stock-pantry":()=>travel(pantry),"stock-paper":()=>take("paper",wash),
     "stock-cradle":readCradle,"stock-carrier":tray};
-  return {enabled,pending,available,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
-    enter:()=>{if(inRoom(kitchen)&&pending())travel(pantry);},lockbox,pantryActions,washActions};
+  return {enabled,pending,available,canVisit,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
+    enter:()=>{if(inRoom(kitchen)&&canVisit())travel(pantry);},lockbox,pantryActions,washActions};
 })();

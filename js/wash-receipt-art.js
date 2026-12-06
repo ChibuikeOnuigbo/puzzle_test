@@ -62,9 +62,10 @@ const WashReceiptArt=(()=>{
     const state=jam?"jammed":WashReceipt.get("filed")?"filed":WashReceipt.get("fit")?"seated":"empty";
     const view=WashReceipt.get("view")||{};
     const spots=[spot("pantry",51,149,164,334,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
+    if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1078,147,160,339,"Walk to the underpaint studio"));
     if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
-    return scene("wash",hs,"#617473",`${portal("pantry",55,150,152,329)}
+    return scene("wash",hs,"#617473",`${portal("pantry",55,150,152,329)}${UnderpaintRoom.entryArt()}
       ${FurnitureArt.table("wash-copper-stand",{x:324,y:489,w:632,depth:54,splay:31,apron:20,floor:631,material:"painted",style:"workshop"})}
       <path d="M254 478l146-89h517l112 85-55 59-600 18-119-45Z" fill="url(#stock-copper)" stroke="#4a3d3b" stroke-width="9"/>
       <path d="M759 149v125q3 36 36 36h31v43m-89-204v136q-2 48 48 48h19v20" fill="none" stroke="#93796c" stroke-width="7"/>
@@ -77,8 +78,8 @@ const WashReceiptArt=(()=>{
         <path d="M927 257l100 12m-98 12 110 12m-92 4 88 10" stroke="#896962" stroke-width="5" fill="none"/></g>`:""}
       <g id="${id("carrier")}">${WashStockFixtures.mounted(state,WashReceipt.edition(),view)}</g>`,spots);
   }
-  const entryArt=()=>!WashReceipt.pending()?"":portal("entry",807,111,140,226)+
+  const entryArt=()=>!WashReceipt.canVisit()?"":portal("entry",807,111,140,226)+
     '<path d="M905 337v31l-44 14" stroke="#987459" stroke-width="5" fill="none"/>';
-  const entrySpot=hs=>WashReceipt.pending()?hs("stock-entry",797,107,162,232,"Enter the Cold Pantry",id("entry")):"";
+  const entrySpot=hs=>WashReceipt.canVisit()?hs("stock-entry",797,107,162,232,"Enter the Cold Pantry",id("entry")):"";
   return {pantry,wash,entryArt,entrySpot};
 })();

@@ -194,7 +194,9 @@ const Annex = (() => {
     tramsteps: LanternCut.tramActions,
     nightroster: {...NightRoster.actions,...PressureArchive.leads.nightroster},
     stockpantry: WashReceipt.pantryActions,
-    stockwash: WashReceipt.washActions,
+    stockwash: {...WashReceipt.washActions,"stock-underpaint":UnderpaintRoom.actions["stock-underpaint"]},
+    underpaintstudio: UnderpaintRoom.actions,
+    underpaintglass: UnderpaintRoom.actions,
     minuterack: MinuteCarrier.rackActions,
     minutegantry: MinuteCarrier.gantryActions,
     minutemouth: MinuteCarrier.mouthActions,
@@ -561,6 +563,8 @@ const Annex = (() => {
     nightroster: NightRoster.scene,
     stockpantry: WashReceiptArt.pantry,
     stockwash: WashReceiptArt.wash,
+    underpaintstudio: UnderpaintRoom.scene,
+    underpaintglass: UnderpaintRoom.scene,
     minuterack: MinuteCarrierArt.rack,
     minutegantry: MinuteCarrierArt.gantry,
     minutemouth: MinuteCarrierArt.mouth,
@@ -883,7 +887,8 @@ const Annex = (() => {
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     floors.Upstairs.push(...NeighbourRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
-    if (WashReceipt.pending() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
+    if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
+    floors["Ground floor"].push(...UnderpaintRoom.listed());
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
       ...(MinuteCarrier.phase()==="through"?["minutemouth"]:[]));
     floors.Basement.push(...OffsetRoom.listed(),...WarmRoom.listed());
@@ -909,6 +914,7 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (UnderpaintRoom.owns(room) || UnderpaintRoom.owns(exit)) return UnderpaintRoom.linked(room,exit);
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);
           if (WaitingRoom.owns(room)||WaitingRoom.owns(exit)) return WaitingRoom.linked(room,exit);

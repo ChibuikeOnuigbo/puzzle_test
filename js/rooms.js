@@ -3871,6 +3871,8 @@ const Rooms = (() => {
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     hemhall:TideCabinetArt.hemArrival,
+    stockwash:()=>WashReceiptArt.wash(()=>""),
+    underpaintstudio:()=>UnderpaintRoom.preview("underpaintstudio"),underpaintglass:()=>UnderpaintRoom.preview("underpaintglass"),
     unheardfloor:UnheardFloorArt.arrival,
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
@@ -3907,6 +3909,7 @@ const Rooms = (() => {
     TetherRoom.mount(holder,room);
     LongWardRoom.mount(holder,room);
     WitnessRoom.mount(holder,room);
+    UnderpaintRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4246,7 +4249,9 @@ const Rooms = (() => {
       if(!StillLifeWorkshop.linked(from,room))return;
     } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
     if (from !== room && (ChimeRoom.owns(from) || ChimeRoom.owns(room)) && !ChimeRoom.linked(from,room)) return;
-    if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
+    if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
+      if(!UnderpaintRoom.linked(from,room))return;
+    }else if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
 
     if (from!==room){
