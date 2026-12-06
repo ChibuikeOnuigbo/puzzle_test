@@ -2405,3 +2405,16 @@ No new mandatory door lock, wait or inventory demand. See
   solved automation and the 210–240+ minute active first-time target separate.
 - Next: review original story pacing and first-step legibility; resume
   the older corridor casing and remaining creature/prop visual sweep.
+
+## 2026-12-06: Hallway stair and kitchen casing
+
+The kitchen frame now has grounded inner and outer trim on the same
+wall and keeps the real kitchen behind it. The stair uses paired
+projected stringers and 12 complete tread/riser seams, with both rails
+in depth order and a passive view of the real Upstairs Landing at its
+top. Low strips grain, not geometry. The iron key still opens and
+traverses the original basement hatch on first use.
+
+- Duration: no change. No qualifying uncoached first-time play sample.
+- Next: audit the remaining early-room apertures and continue new
+  original campaign investigations rather than repeating locks.

@@ -16,6 +16,7 @@ const DoorwayView=(()=>{
    warmvestibule:{eye:[740,365],span:554,dark:.20,mist:.15,props:["v_warm-to-room","v_warm-to-yard"]},
    warmrecess:{eye:[708,369],span:528,dark:.16,mist:.06,props:["v_warm-witness","v_warm-cloths"]},
    kitchen:{eye:[592,376],span:536,dark:.15,mist:.14,props:["v_stove","v_cup","v_lockbox","v_tap","v_fridge","v_milk","v_bread","v_bowl","v_table","v_counter","v_chair1","v_chair2"]},
+   landing:{eye:[737,350],span:543,dark:.31,mist:.11,props:["v_lwin"]},
    gallery:{eye:[660,360],span:606,dark:.22,mist:.18,props:["v_gphoto","v_gchair","v_gbath","v_gcons","v_linenentry","v_gowest"]},
    conservatory:{eye:[640,366],span:570,dark:.26,mist:.35,props:null},
    basement:{eye:[654,366],span:598,dark:.30,mist:.18,props:["v_mon1","v_mon2","v_mon3","v_mon4","v_mon5","v_breaker","v_boiler","v_receiver"]},

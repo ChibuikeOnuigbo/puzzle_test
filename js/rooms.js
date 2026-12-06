@@ -2168,42 +2168,64 @@ const Rooms = (() => {
   /* =====================================================================
      HALLWAY (hub)
   ===================================================================== */
-  function hallStairArt() {
-    const tier = quality();
-    // Draw a straight flight with slightly contracting runs and rises. The
-    // wallpaper, skirting and floor behind it are the real hallway backdrop.
-    const point = i => [Math.round(943 + 33 * i - .37 * i * i), Math.round(563 - 24 * i + .22 * i * i)];
-    const rail = i => [point(i)[0] + 6, point(i)[1] - Math.round(94 - 1.5 * i)];
-    const [endX, endY] = point(12);
+  function hallStairArt(showLanding) {
+    const tier=quality(),N=12;
+    // Project one straight pair of stringers. A step's back shares the next
+    // riser's exact lower edge; depth and tread width narrow with distance.
+    const pt=(i,right=0,lift=0)=>{
+      const depth=1-.024*i;
+      return [+(927+15.85*i-.107*i*i+right*150*depth).toFixed(2),
+        +(539-20*i+.095*i*i-right*29*depth-lift*depth).toFixed(2)];
+    };
+    const line=(a,b)=>"M"+a.join(" ")+"L"+b.join(" ");
+    const quad=(a,b,c,d)=>[a,b,c,d].map(x=>x.join(",")).join(" ");
+    const poly=(a,b,c,d,fill,rest="")=>`<polygon points="${quad(a,b,c,d)}" fill="${fill}" ${rest}/>`;
+    const rail=(right)=>{
+      const height=78;
+      const supports=[0,2,4,6,8,10,12].map((i)=>{
+        const base=pt(i,right),top=pt(i,right,height),bold=(i===0||i===N);
+        return `<path d="${line(base,top)}" stroke="${right?"#352c25":"#251e1b"}" stroke-width="${bold?10:5}"/>
+        <path d="${line([base[0]-1.5,base[1]-2],[top[0]-1.5,top[1]+3])}" stroke="${right?"#806444":"#aa8155"}" stroke-width="${bold?2:1.25}" opacity=".7"/>`;
+      }).join("");
+      const points=Array.from({length:N+1},(_,i)=>pt(i,right,height).join(",")).join(" ");
+      const gloss=Array.from({length:N+1},(_,i)=>pt(i,right,height+2).join(",")).join(" ");
+      return `<g data-hall-rail="${right?"far":"near"}">${supports}<polyline points="${points}" fill="none" stroke="#2a211d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${points}" fill="none" stroke="url(#hallTread)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${gloss}" fill="none" stroke="#bf9668" opacity=".63" stroke-width="1.3" stroke-linecap="round"/></g>`;
+    };
+    const near0=pt(0),far0=pt(0,1),nearTop=pt(N),farTop=pt(N,1);
+    const nearDrop=[near0[0],near0[1]+17],topDrop=[nearTop[0],nearTop[1]+21];
+    const stairs=Array.from({length:N},(_,n)=>{
+      const i=N-1-n,l=pt(i),r=pt(i,1),next=pt(i+1),nextR=pt(i+1,1);
+      const lip=pt(i,0,11),lipR=pt(i,1,11);
+      const edge=line(lip,lipR),grains=tier==="low"?"":Array.from({length:tier==="high"?5:2},(_,j)=>{
+        const left=[lip[0]+7+j*1.2,lip[1]-1.9-j*1.15],width=(74+(i*13+j*57)%49)*(1-.024*i);
+        return `<path data-stair-grain="" d="M${left.join(" ")}q${width*.44} ${-width*.071} ${width} ${-width*.178}" fill="none" stroke="${j%2?"#d8aa73":"#2c211c"}" opacity="${j%2?.28:.39}" stroke-width=".75"/>`;
+      }).join("");
+      return `<g data-hall-step="${i}">${poly(l,r,lipR,lip,"url(#hallRiser)",'stroke="#251b19" stroke-width="1"')}
+        ${poly(lip,lipR,nextR,next,"url(#hallTread)",'stroke="#2a211b" stroke-width="1"')}
+        ${grains}<path d="${edge}" stroke="#9d764d" stroke-width="2"/></g>`;
+    }).join("");
     return `<g id="v_stairs" data-stair-tier="${tier}">
-      <path data-stair-contact d="M944 556l62-22 274-23v54l-229 13-111-11z" fill="#15100d" opacity=".29"/>
-      <path data-stair-carriage d="M960 539L${endX + 17} ${endY - 10}v17L960 558Z" fill="#2b221e" stroke="#1c1613" stroke-width="2"/>
-      <path d="M950 551L${endX + 8} ${endY + 7}v17L950 571Z" fill="#433125" stroke="#211913" stroke-width="2"/>
-      ${Array.from({length: 12}, (_, i) => {
-        const [x, y] = point(i), [nx, ny] = point(i + 1);
-        const [rx, ry] = rail(i);
-        const d = Math.round(24 - i * .75), edge = Math.round(d * .42);
-        return `<g data-hall-step="">
-          <path d="M${x} ${y}v${ny-y}L${x+d} ${ny-edge}v${y-ny}Z" fill="#32241d" stroke="#211913" stroke-width="1"/>
-          <path d="M${x} ${ny}H${nx}l${d} ${-edge}H${x+d}Z" fill="${i%3 ? "#594331" : "#654c36"}" stroke="#2f231b" stroke-width="1.2"/>
-          <path d="M${x-2} ${ny+1}H${nx+1}" stroke="#826245" stroke-width="2"/>
-          ${tier === "low" ? "" : `<path data-stair-grain="" d="M${x+7} ${ny-3}q7-2.5 ${Math.round((nx-x)*.66)}-1.8" fill="none" stroke="#332720" stroke-width=".85" opacity=".68"/>`}
-          ${tier !== "high" ? "" : `<path data-stair-grain="" d="M${x+12} ${ny-5}q8-2 ${Math.round((nx-x)*.62)}-2M${rx+1} ${ry+13}v23" fill="none" stroke="#b38b60" stroke-width=".7" opacity=".36"/>`}
-          ${i ? `<path d="M${rx} ${ry}V${ny}" stroke="#514031" stroke-width="5"/><path d="M${rx-1.3} ${ry+5}V${ny-1}" stroke="#927459" stroke-width="1.15" opacity=".58"/>` : ""}
-        </g>`;
-      }).join("")}
-      <polyline points="${Array.from({length: 13}, (_, i) => rail(i).join(",")).join(" ")}" fill="none"
-        stroke="#35281f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline points="${Array.from({length: 13}, (_, i) => { const [x,y]=rail(i); return `${x},${y-2}`; }).join(" ")}"
-        fill="none" stroke="#8a694c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <g data-hall-newel="">
-        <path d="M941 470l10-3 11 3v93l-9 6-12-2z" fill="#4e392b" stroke="#241a15" stroke-width="2"/>
-        <path d="M941 502l12 3v64l-12-2Z" fill="#3f2f25" opacity=".66"/>
-        <path d="M943 475v86m10-87v87" stroke="#a08460" stroke-width="1.6" opacity=".48"/>
-        <path d="M939 469l12-5 13 4-2 6-9 2-13-3Z" fill="#715339" stroke="#31251d" stroke-width="1.4"/>
-        <path d="M945 463v-7l6-5 7 4v8l-6 3Z" fill="#76583d" stroke="#30241e" stroke-width="1.4"/>
-        ${tier==="high"?'<path d="M947 457l4-3 5 2m-11 61v28m12-61v22" stroke="#b49464" stroke-width=".85" opacity=".62" fill="none"/>':""}
-      </g>
+      <defs>
+        <clipPath id="hall-upper-void"><path d="M1104 140h130v154l-130 27Z"/></clipPath>
+        <linearGradient id="hallTread" x2=".19" y2="1"><stop stop-color="#9c7851"/><stop offset=".57" stop-color="#67482f"/><stop offset="1" stop-color="#4c392c"/></linearGradient>
+        <linearGradient id="hallRiser" x2=".16" y2="1"><stop stop-color="#654830"/><stop offset=".28" stop-color="#413023"/><stop offset="1" stop-color="#2d231d"/></linearGradient>
+        <linearGradient id="hallStringer" x2="1" y2=".19"><stop stop-color="#38291f"/><stop offset=".56" stop-color="#6e4e34"/><stop offset="1" stop-color="#423025"/></linearGradient>
+      </defs>
+      <path data-stair-contact="" d="M891 548q65-15 189-40l175 9-154 42-149 10Z" fill="#120f10" opacity=".42"/>
+      <path d="M1090 323V126h158v165l-18 10-126 28Z" fill="url(#hallRiser)" stroke="#211b1a" stroke-width="3" data-upper-recess=""/>
+      <path d="M1104 140h130v154l-130 27Z" fill="#211e20"/>
+      ${showLanding?DoorwayView.slot("landing",{x:1104,y:140,width:130,height:181},{cut:"hall-upper-void"}):""}
+      <path d="M1095 319V132h145v160M1101 317V138h135v155" fill="none" stroke="#9a7353" stroke-width="1.25" opacity=".57"/>
+      ${rail(1)}
+      ${poly(nearTop,farTop,[farTop[0]+18,farTop[1]-9],[nearTop[0]+19,nearTop[1]-7],"url(#hallTread)",'data-hall-landing="" stroke="#30241e" stroke-width="2"')}
+      ${stairs}
+      ${poly(near0,nearTop,topDrop,nearDrop,"url(#hallStringer)",'data-stair-carriage="" stroke="#2c221d" stroke-width="2"')}
+      <path d="${line([near0[0],near0[1]+4],[nearTop[0],nearTop[1]+4])}" stroke="#99704a" stroke-width="1.6"/>
+      ${rail(0)}
+      <g data-hall-newel=""><path d="M920 459l8-6 9 4v91l-8 7-9-3Z" fill="url(#hallRiser)" stroke="#211b19" stroke-width="2"/>
+        <path d="M920 474h17m-17 68h17" stroke="#9e7954" stroke-width="2"/>
+        <path d="M920 457q-4-5 1-11l7-4 8 4q4 6 0 12Z" fill="url(#hallTread)" stroke="#30241e" stroke-width="2"/>
+        ${tier!=="high"?"":'<path data-stair-grain="" d="M924 479l-.7 57m7-55 .4 18m-6-47q1-4 5-4" fill="none" stroke="#cca77e" opacity=".52"/>'}</g>
     </g>`;
   }
 
@@ -2213,9 +2235,10 @@ const Rooms = (() => {
     const hallLampOn = capture ? !capture.intake?.changed : flag("hallLampOn") === true;
     const reducedMotion = Settings.get("reducedMotion");
     const mirrorQuality = Settings.get("quality");
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-door-wall="0,98,1280,500">
     ${DEFS}
     <defs>
+      <linearGradient id="hallKitchenJamb" x2=".93" y2=".21"><stop stop-color="#816347"/><stop offset=".19" stop-color="#614532"/><stop offset=".49" stop-color="#2a211c"/><stop offset=".81" stop-color="#604631"/><stop offset="1" stop-color="#947053"/></linearGradient>
       <filter id="blurf"><feGaussianBlur stdDeviation="2.6"/></filter>
       <filter id="fogblur"><feGaussianBlur stdDeviation="8"/></filter>
       <filter id="mirrorblur"><feGaussianBlur stdDeviation="2.4"/></filter>
@@ -2286,9 +2309,12 @@ const Rooms = (() => {
     </g>
     <g id="layer-mid">
       <!-- kitchen doorway (left): open, showing the kitchen through the opening -->
-      <g id="v_kdoor" ${RoomArt.aperture(168, 324)}>
-        <rect x="60" y="170" width="180" height="330" fill="#171310"/>
-        <rect x="60" y="170" width="180" height="330" fill="none" stroke="#3f342a" stroke-width="10"/>
+      <g id="v_kdoor" data-wall-frame="54,160,192,340">
+        <path d="M50 500V156h199v344h-14V178H67v322Z" fill="#1a1413" opacity=".82"/>
+        <path d="M54 500V160h192v340h-12V176H66v324Z" fill="url(#hallKitchenJamb)" stroke="#261d17" stroke-width="2"/>
+        <path d="M58 498V164h184v334M62 496V171h176v325" fill="none" stroke="#a5855e" stroke-width="1.3" opacity=".72"/>
+        <rect x="66" y="176" width="168" height="318" fill="#171310"/>
+        ${quality()==="low"?"":'<path data-hall-jamb-grain="" d="M57 192v83m2 53v94m182-238v69m-1 35v74m1 21v94M70 165h63m22 0h73" stroke="#34261e" opacity=".48" fill="none"/>'}
         <!-- the kitchen, masked by the doorway so only what the eye could see shows -->
         ${capture ? `<g clip-path="url(#kdoorclip)">
           <!-- far wall with the window over the sink, receding to the left -->
@@ -2328,6 +2354,8 @@ const Rooms = (() => {
         </g>` : DoorwayView.slot("kitchen",{x:66,y:176,width:168,height:318},{stageX:150,draught:flag("kitchenSashOpen")&&flag("stoveOn")&&!flag("falseKitchen")})}
         <!-- inner reveal of the opening -->
         <polygon points="66,176 234,176 234,494 66,494" fill="none" stroke="#1c1510" stroke-width="6" opacity="0.85"/>
+        <path d="M68 493h164l12 8H55Z" fill="#4b3629" stroke="#281e18" stroke-width="1.8" data-hall-sill="500"/>
+        <path d="M59 499h181" stroke="#ad865b" opacity=".65" stroke-width="1.5"/>
         <line x1="70" y1="179" x2="230" y2="179" stroke="#4a3826" stroke-width="4" opacity="0.5"/>
       </g>
       <!-- the way out is the left side arrow; no door drawn for it -->
@@ -2462,7 +2490,7 @@ const Rooms = (() => {
         ${FixtureLight.desk("hall-table-lamp",720,396,hallLampOn,"#63523c")}
       </g>
       ${capture ? "" : ReferenceReplay.fieldTag("hallway")}
-      ${hallStairArt()}
+      ${hallStairArt(!capture)}
       <!-- Recessed flush to the Hallway floor; lock and pull share the cover plane. -->
       ${FloorHatchArt.draw({id:"udoor",x:833,y:583,w:232,h:82,kind:"lid",trim:"wood",
         lock:act2?(flag("basementUnlocked")?"#91856a":"#b68a59"):"#28221a"})}
@@ -2491,7 +2519,7 @@ const Rooms = (() => {
       ${hs("gclock", 288, 188, 110, 336, "Grandfather clock", "v_gclock")}
       ${hs("mirror", 650, 166, 140, 182, "An old mirror", "v_mirror")}
       ${hs("udoor", 824, 574, 250, 100, act2 ? "A hatch in the floor" : "An outline in the floorboards", "v_udoor")}
-      ${hs("goup", 938, 230, 342, 338, "Up the stairs", "v_stairs")}
+      ${hs("goup", 914, 120, 334, 434, "Up the stairs", "v_stairs")}
       ${hs("rack", 384, 322, 84, 190, "A coat that stayed", "v_rack")}
       ${hs("leave", 0, 140, 44, 380, !capture && (ReturnDelivery.active() || !act2 && State.flag("fullSurvey") === true) ? "Step back onto the porch" : "The way out", "")}
       ${hs("hlamp", 648, 356, 144, 90, "Hallway lamp", "v_stable")}
@@ -3844,7 +3872,7 @@ const Rooms = (() => {
     return svg;
   }
 
-  const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(),
+  const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     chalkstore:()=>ChalkYard.storeScene(()=>""),
