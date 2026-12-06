@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: The Erased Footway
+
+The Underprint now leads to a real boarded passage and playable yard step.
+Compare the gaps at two real viewing positions; use the visible or audible
+double return to identify the yard chain. A false pull or abandoned visit
+does not break either ordinary return. The far-side tally adds new evidence
+for the night beds. See [mechanics and asset notes](docs/ERASED_FOOTWAY.md).
+No first-time timing added.
+
 ## 2026-12-06: Survey Underprint
 
 An optional printing room beyond the filed False Meridian connects the

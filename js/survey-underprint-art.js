@@ -94,10 +94,11 @@ const SurveyUnderprintArt=(F=>{
       R(998,456,79,35,"#2c3333","#44483e",2)+
       (t.s.opened&&!t.s.filed?P("M1002 447l72-9 3 48-69 5Z","#7a9d9c","#354f53",2)+
       P("M1009 458l31-3 2 18-31 2Zm5 8 25-3m9-10 16-3m-16 10 15-2","none","#d5e3ce",1.8):""));
+    const footway=passive?{art:"",hot:""}:ErasedFootwayRoom.fromPress(h);
     let hot="";
     const hs=(id,x,y,w,z,label)=>h("up-"+id,x,y,w,z,label,"v_up-"+id);
     if(!passive){
-      hot=hs("out",...door,"Return to the survey recess");
+      hot=hs("out",...door,"Return to the survey recess")+footway.hot;
       if(!t.s.opened){
         for(let i=0;i<3;i++)hot+=hs(String(i),xs[i]+53,466,72,57,`Turn cylinder ${i+1}, notch ${t.s.positions[i]+1}. Routes from top to bottom: ${[0,1,2].map(j=>["top","middle","bottom"][F.shift(i,j,t.s.positions[i])]).join(", ")}.`);
         hot+=hs("trace",989,287,103,121,`Pull the tracer. Ink enters at the ${["top","middle","bottom"][t.e.start]} groove. Pinned waypoints: ${t.e.proof.map(i=>["top","middle","bottom"][i]).join(", ")}.`);
@@ -107,7 +108,7 @@ const SurveyUnderprintArt=(F=>{
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-survey-underprint data-door-wall="94,65,1186,510">${defs}
       <g id="layer-back">${wall+floor+pipes+arch+FixtureLight.hang("up-lamp",662,143,{wide:1.13,roof:65,enamel:"#695e4e",spill:[660,383,291]})}</g>
-      <g id="layer-mid"><g id="up-press">${furniture+routePanel(t)+lever+proof+rag}</g></g>
+      <g id="layer-mid"><g id="up-press">${furniture+routePanel(t)+lever+proof+rag+footway.art}</g></g>
       <g id="layer-front"></g><g id="hotspots">${hot}</g></svg>`;
   }
   return {scene,display};

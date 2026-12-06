@@ -3885,6 +3885,7 @@ const Rooms = (() => {
     chalkstore:()=>ChalkYard.storeScene(()=>""),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
+    erasedfootway:ErasedFootwayRoom.preview(),underprintstep:ErasedFootwayRoom.preview(true),
     refugeloft:()=>RefugeArt.loft(()=>""),
     neighbourlanding:NeighbourRoom.preview,
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""), windapron:()=>ShutWindRoom.preview("windapron"),
@@ -3956,6 +3957,7 @@ const Rooms = (() => {
     DutyGearRoom.mount(holder,room);
     FalseMeridianRoom.mount(holder,room);
     SurveyUnderprintRoom.mount(holder,room);
+    ErasedFootwayRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4283,6 +4285,7 @@ const Rooms = (() => {
     DutyGearRoom.stop();
     FalseMeridianRoom.stop();
     SurveyUnderprintRoom.stop();
+    ErasedFootwayRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
     TensionShelfRoom.stop();
@@ -4323,6 +4326,7 @@ const Rooms = (() => {
     else if(from!==room&&(DutyGearRoom.owns(from)||DutyGearRoom.owns(room))){if(!DutyGearRoom.linked(from,room))return;}
     else if(from!==room&&(UnplayedNoteRoom.owns(from)||UnplayedNoteRoom.owns(room))){if(!UnplayedNoteRoom.linked(from,room))return;}
     else if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
+    else if(from!==room&&(ErasedFootwayRoom.owns(from)||ErasedFootwayRoom.owns(room))){if(!ErasedFootwayRoom.linked(from,room))return;}
     else if(from!==room&&(SurveyUnderprintRoom.owns(from)||SurveyUnderprintRoom.owns(room))){if(!SurveyUnderprintRoom.linked(from,room))return;}
     else if(from!==room&&(FalseMeridianRoom.owns(from)||FalseMeridianRoom.owns(room))){if(!FalseMeridianRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}

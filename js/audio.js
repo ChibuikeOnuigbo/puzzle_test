@@ -80,6 +80,11 @@ const AudioM = (() => {
         if(pan)setTimeout(()=>pan.disconnect(),900);
       }
     },
+    footwayChain(delay = 0) {
+      noiseBurst(.05,.074,3100,delay,1.4);
+      tone(1164,"triangle",.115,.048,delay+.012,null,817);
+      tone(693,"sine",.195,.031,delay+.022,null,641);
+    },
     woodCatch(delay = 0) { noiseBurst(0.09, 0.14, 320, delay); tone(127, "triangle", 0.10, 0.09, delay, null, 75); },
     glassImpact(delay = 0) { noiseBurst(0.065, 0.24, 4100, delay, 1.6); noiseBurst(0.16, 0.08, 5800, delay + 0.07); tone(2350, "sine", 0.086, 0.065, delay + 0.04); },
     unheardTread(n) { for(let i=0;i<Math.min(3,n);i++)tone(187,"triangle",.18,.105,i*.185,null,96); },

@@ -12,6 +12,8 @@ flowchart LR
   GreenSill <-->|unwatched shift and a seated floor bolt| SillWitness[The Night Room]
   SillWitness <-->|filed Green Sill witness| FalseMeridian[The False Meridian]
   FalseMeridian <-->|corrected bearing filed| SurveyUnderprint[Survey Underprint]
+  SurveyUnderprint <-->|original sheet recovered| ErasedFootway[The Erased Footway]
+  ErasedFootway <-->|yard chain established| UnderprintStep[The Erased Step]
   SillWitness <--> DryingGallery[The Drying Gallery]
   DryingGallery <--> ServiceTurn[The Service Turn]
   DryingGallery <-->|continuous screen cover; return via entry route| BlanketDrop[The Blanket Drop]

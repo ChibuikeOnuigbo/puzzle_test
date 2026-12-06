@@ -141,6 +141,7 @@ const State = (() => {
     if (st.room==="dutygear") return "The Duty Gear";
     if (st.room==="unplayednote") return "The Unplayed Note";
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";
+    if (st.room==="erasedfootway"||st.room==="underprintstep") return "The Erased Footway";
     if (st.room==="surveyunderprint") return "Survey Underprint";
     if (st.room==="falsemeridian") return "The False Meridian";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";

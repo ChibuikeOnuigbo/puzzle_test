@@ -77,12 +77,12 @@ const SurveyUnderprintRoom=((F,A)=>{
     persist();redraw();
     if(result==="filed"){
       State.logEvent("survey","Recovered the erased route from the night beds");
-      Game.refreshHUD();AudioM.discover();RoomFeedback.show("They erased the way out.");
+      Rooms.render();Game.refreshHUD();AudioM.discover();RoomFeedback.show("They erased the way out.");
     }
     if(result==="rag")RoomFeedback.show("Someone wiped only the wet side.");
     if(result==="turned")AudioM.woodCatch();
   }
   const go=r=>{if(linked(State.get().room,r)&&!Popups.count()&&!Rooms.transitioning())Rooms.goto(r);};
   const actions={"up-entry":()=>go(F.room),"up-out":()=>go(F.home),...Object.fromEntries(["0","1","2","trace","take","rag"].map(x=>["up-"+x,()=>run(x)]))};
-  return {owns,linked,listed,objective,journal,hints,scene,preview,fromMeridian,mount,stop,actions};
+  return {owns,linked,listed,filed:()=>read().s.filed,objective,journal,hints,scene,preview,fromMeridian,mount,stop,actions};
 })(SurveyUnderprint,SurveyUnderprintArt);

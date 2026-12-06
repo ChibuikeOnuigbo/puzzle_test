@@ -57,6 +57,8 @@ const DoorwayView=(()=>{
    tensionshelf:{eye:[650,365],span:650,dark:.27,mist:.045,props:[]},
    backlitalibi:{eye:[640,368],span:665,dark:.25,mist:.045,props:[]},
    siltnursery:{eye:[655,366],span:620,dark:.19,mist:.04,props:[]},
+   erasedfootway:{eye:[617,351],span:688,dark:.26,mist:.026,props:[]},
+   underprintstep:{eye:[615,389],span:721,dark:.21,mist:.06,props:[]},
    surveyunderprint:{eye:[639,367],span:720,dark:.21,mist:.041,props:[]},
    falsemeridian:{eye:[640,366],span:669,dark:.23,mist:.052,props:[]},
    dutygear:{eye:[646,360],span:645,dark:.24,mist:.04,props:[]},

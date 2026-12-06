@@ -183,7 +183,8 @@ const Annex = (() => {
     sillalcove: GreenSillRoom.actions,
     sillwitness: {...GreenSillRoom.actions,"drying-entry":DryingPassageRoom.actions["drying-entry"],"fm-in":FalseMeridianRoom.actions["fm-in"]},
     falsemeridian: {...FalseMeridianRoom.actions,"up-entry":SurveyUnderprintRoom.actions["up-entry"]},
-    surveyunderprint: SurveyUnderprintRoom.actions,
+    surveyunderprint: {...SurveyUnderprintRoom.actions,"ef-entry":ErasedFootwayRoom.actions["ef-entry"]},
+    erasedfootway: ErasedFootwayRoom.actions,underprintstep: ErasedFootwayRoom.actions,
     neighbourlanding: NeighbourRoom.actions,
     neighbourrefuge: {...NeighbourRoom.actions,"sw-entry":ShutWindRoom.actions["sw-entry"]},
     windapron:ShutWindRoom.actions, windintake:ShutWindRoom.actions, windreturn:ShutWindRoom.actions, windpocket:ShutWindRoom.actions,
@@ -570,6 +571,7 @@ const Annex = (() => {
     sillwitness: GreenSillRoom.witnessScene,
     falsemeridian: FalseMeridianRoom.scene,
     surveyunderprint: SurveyUnderprintRoom.scene,
+    erasedfootway: ErasedFootwayRoom.scene,underprintstep: ErasedFootwayRoom.yardScene,
     neighbourlanding: NeighbourRoom.landing,
     neighbourrefuge: NeighbourRoom.refugeScene,
     windapron:ShutWindRoom.scene, windintake:ShutWindRoom.scene, windreturn:ShutWindRoom.scene, windpocket:ShutWindRoom.scene,
@@ -906,7 +908,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -971,6 +973,7 @@ const Annex = (() => {
           if (DutyGearRoom.owns(room)||DutyGearRoom.owns(exit)) return DutyGearRoom.linked(room,exit);
           if (UnplayedNoteRoom.owns(room)||UnplayedNoteRoom.owns(exit)) return UnplayedNoteRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
+          if (ErasedFootwayRoom.owns(room)||ErasedFootwayRoom.owns(exit)) return ErasedFootwayRoom.linked(room,exit);
           if (SurveyUnderprintRoom.owns(room)||SurveyUnderprintRoom.owns(exit)) return SurveyUnderprintRoom.linked(room,exit);
           if (FalseMeridianRoom.owns(room)||FalseMeridianRoom.owns(exit)) return FalseMeridianRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
