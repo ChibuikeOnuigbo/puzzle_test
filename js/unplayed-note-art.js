@@ -95,8 +95,9 @@ const UnplayedNoteArt=(B=>{
  }
  function scene(t,hs,q,passive=false){
    let hot="";
+   const gear=DutyGearRoom.fromNote(hs);
    if(!passive){
-     hot=hs("un-exit",158,187,146,307,"Return to the Blanket Drop","un-return-door");
+     hot=gear.hot+hs("un-exit",158,187,146,307,"Return to the Blanket Drop","un-return-door");
      if(!t.state.open){
        hot+=hs("un-end",418,445,67,40,"Reverse the pinned cylinder","un-direction")+
          hs("un-crank",921,312,83,82,"Crank one full five-beat turn","un-crank");
@@ -109,7 +110,7 @@ const UnplayedNoteArt=(B=>{
    }
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-unplayed-note="'+(passive?"preview":"room")+'" data-door-wall="124,83,1156,494">'+defs(q)+
      '<g id="layer-back">'+room(q,passive)+'</g><g id="layer-mid"><g id="un-pins">'+panel(t,q,passive)+(passive?"":'<g id="un-stop">'+P("M790 461h17v14h-17Z","#63454b","#aa7c64",1.6)+'</g>')+'</g></g>'+
-     '<g id="layer-front"></g><g id="hotspots">'+hot+'</g></svg>';
+     '<g id="layer-front">'+(passive?"":gear.art)+'</g><g id="hotspots">'+hot+'</g></svg>';
  }
  return {entry,scene,note,pegX};
 })(UnplayedNote);

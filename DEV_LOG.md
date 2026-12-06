@@ -3022,3 +3022,13 @@ thread from its real console. An early crossing sends them back under
 cover. The keeper's directional pixel rig and mounted hanger change in
 world space. Both views share the hook, evidence, and chapter timer.
 No extra first-play duration was counted for this camera.
+
+## 2026-12-06: The Duty Gear adds a clockwork workshop
+
+Following the recorded silence opens a side workshop with three
+actual interchangeable gears. The signed output travel is driven by
+the fitted ratio; inserting the idler changes direction without
+changing distance. The scratched brass mark is visible while trying
+the mechanism. Wrong turns and mid-turn retreats do not lock the
+door, lose a part, or produce fake evidence. Twelve authored
+arrangements and one ordinary return. No first-play duration inferred.

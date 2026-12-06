@@ -190,7 +190,8 @@ const Annex = (() => {
     lowercistern: {...LowerCisternRoom.actions,"sn-in":SiltNurseryRoom.actions["sn-in"]},
     siltnursery: SiltNurseryRoom.actions,
     dryingdrop: {...DryingPassageRoom.actions,"un-enter":UnplayedNoteRoom.actions["un-enter"]},
-    unplayednote: UnplayedNoteRoom.actions,
+    unplayednote: {...UnplayedNoteRoom.actions,"dg-in":DutyGearRoom.actions["dg-in"]},
+    dutygear: DutyGearRoom.actions,
     chalkyard: ChalkYard.actions,
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
@@ -574,6 +575,7 @@ const Annex = (() => {
     siltnursery: SiltNurseryRoom.scene,
     dryingdrop: DryingPassageRoom.drop,
     unplayednote: UnplayedNoteRoom.scene,
+    dutygear: DutyGearRoom.scene,
     chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
@@ -900,7 +902,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -962,6 +964,7 @@ const Annex = (() => {
           if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
           if (SiltNurseryRoom.owns(room)||SiltNurseryRoom.owns(exit)) return SiltNurseryRoom.linked(room,exit);
           if (LowerCisternRoom.owns(room)||LowerCisternRoom.owns(exit)) return LowerCisternRoom.linked(room,exit);
+          if (DutyGearRoom.owns(room)||DutyGearRoom.owns(exit)) return DutyGearRoom.linked(room,exit);
           if (UnplayedNoteRoom.owns(room)||UnplayedNoteRoom.owns(exit)) return UnplayedNoteRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);

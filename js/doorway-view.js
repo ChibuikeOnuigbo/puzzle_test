@@ -57,6 +57,7 @@ const DoorwayView=(()=>{
    tensionshelf:{eye:[650,365],span:650,dark:.27,mist:.045,props:[]},
    backlitalibi:{eye:[640,368],span:665,dark:.25,mist:.045,props:[]},
    siltnursery:{eye:[655,366],span:620,dark:.19,mist:.04,props:[]},
+   dutygear:{eye:[646,360],span:645,dark:.24,mist:.04,props:[]},
    unplayednote:{eye:[649,352],span:600,dark:.24,mist:.07,props:[]},
    dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},
    sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},

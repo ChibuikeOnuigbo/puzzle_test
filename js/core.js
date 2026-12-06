@@ -138,6 +138,7 @@ const State = (() => {
     if (typeof NeighbourRoom !== "undefined" && NeighbourRoom.owns(st.room)) return "The Neighbour’s Landing";
     if (st.room==="siltnursery") return "The Silt Nursery";
     if (st.room==="lowercistern") return "The Lower Cistern";
+    if (st.room==="dutygear") return "The Duty Gear";
     if (st.room==="unplayednote") return "The Unplayed Note";
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";

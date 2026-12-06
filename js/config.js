@@ -21,7 +21,7 @@ const WING_TIMING_NAMES=Object.freeze({
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The Blanket Drop", "The Unplayed Note", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The Blanket Drop", "The Unplayed Note", "The Duty Gear", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
 
@@ -52,6 +52,7 @@ const ROOM_CONFIG = {
   lowercistern: {ripple:"#698485",name:"The Lower Cistern"},
   siltnursery: {ripple:"#756c5d",name:"The Silt Nursery"},
   unplayednote: {ripple:"#a48168",name:"The Unplayed Note"},
+  dutygear: {ripple:"#a58d68",name:"The Duty Gear"},
   dryingdrop:{ ripple:"#9b8b73", name:"The Blanket Drop" },
   sillwitness:{ ripple: "#93a381", name: "The Night Room" },
   chalkyard:{ ripple: "#8a967c", name: "The Chalk Yard" },
@@ -427,7 +428,8 @@ const HOUSE_GRAPH = {
   lowercistern: ["dryingservice","siltnursery"],
   siltnursery: ["lowercistern"],
   dryingdrop: ["dryinggallery","dryingservice","unplayednote"],
-  unplayednote: ["dryingdrop"],
+  unplayednote: ["dryingdrop","dutygear"],
+  dutygear: ["unplayednote"],
   chalkyard: ["rainbench","chalkstore"],
   chalkstore: ["chalkyard"],
   lanterncut: ["porch", "waitingroom", "tramsteps"],
@@ -664,6 +666,7 @@ const HOUSE_GRAPH = {
 const NAV_ARROWS = {
   reelbay: {right:"ba-in"},
   backlitalibi: {right:"ts-in"},
+  unplayednote: {right:"dg-in"},
   turnedplace: {right:"tp-tubes"},
   lastreply: {right:"lr-yard"},
   porch:      {left:"court-porch"},
