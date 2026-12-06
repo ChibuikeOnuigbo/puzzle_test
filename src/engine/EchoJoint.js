@@ -37,6 +37,12 @@ function go(s,r){
  if(!linked(s,r))return false;
  s.room=r;s.under=false;return true;
 }
+const reply=Object.freeze({beats:Object.freeze([0,.19,.46]),delay:.60});
+function observe(s){
+ if(s.room==="rubbing"&&!s.rubbed){s.rubbed=true;return true;}
+ if(s.room==="service"&&!s.lip){s.lip=true;return true;}
+ return false;
+}
 function press(s,id,value,n){
  if(id==="coupler"&&s.room==="rubbing"){s.coupler=true;return "taken";}
  if(id==="spacer"&&s.room==="service"){s.spacer=true;return "taken";}
@@ -58,6 +64,6 @@ function press(s,id,value,n){
  if(id==="lookout"&&s.room==="lookout"&&s.proof){s.looked=true;return "kept";}
  return "ignored";
 }
-return {fresh,plate,path,gap,linked,go,press};
+return {fresh,plate,path,gap,linked,go,ack:observe,reply,press};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=EchoJoint;

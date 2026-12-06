@@ -3966,6 +3966,7 @@ const Rooms = (() => {
     SurfaceTraces.mount(holder.querySelector("svg"),room,hs);
     wireHotspots(holder, room);
     SecondShadowRoom.mount(holder,room);
+    EchoJointRoom.onView(room);
     StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);
     NellRoom.mount(holder,room);

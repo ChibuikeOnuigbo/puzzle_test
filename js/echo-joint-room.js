@@ -66,6 +66,26 @@ const EchoJointRoom=(()=>{
    if(out==="read")RoomFeedback.show(id==="upper"?"The chalk trace rests at the "+EchoJointArt.sig[e.negative]+" and "+(e.turn?"faces the hinge.":"faces away from the hinge."):"The duct has "+e.wear+" worn "+(e.wear===1?"lip.":"lips."));
    else if(feedback[out])RoomFeedback.show(feedback[out]);
  }
+ // Evidence physically draws on entering these rooms. The optional
+ // accessible descriptions remain instead of acting as hidden prerequisites.
+ function onView(room){
+   if(!enabled()||!owns(room))return;
+   const s=data(lookup[room]);
+   if(M.ack(s))State.setFlag(key,s);
+ }
+ let lastEcho=-Infinity;
+ function hear(){
+   if(!enabled()||here()!=="archive"||!done()||Popups.count()||Rooms.transitioning())return;
+   const now=performance.now();if(now-lastEcho<1270)return;lastEcho=now;
+   AudioM.echoJointReply(M.reply);
+   RoomFeedback.show("Same knock. Twice.");
+   if(Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   document.querySelectorAll("#scene-holder [data-ej-echo-time]").forEach(el=>{
+     el.getAnimations().forEach(a=>a.cancel());
+     el.animate([{opacity:.58},{opacity:1,offset:.26},{opacity:.58}],
+       {duration:210,delay:Number(el.dataset.ejEchoTime)*1000,easing:"ease-out"});
+   });
+ }
  function scene(hs){
    const raw=EchoJointArt.scene(here(),data(),M.plate(seed()),M,hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
    return here()==="archive"&&ApertureRoom.enabled()?raw.replace('<g id="hotspots">',ApertureRoom.homeArt()+'<g id="hotspots">'+ApertureRoom.homeSpot(hs)):raw;
@@ -79,9 +99,9 @@ const EchoJointRoom=(()=>{
       if(lost)RoomFeedback.show("Back in room view. Your joint and position are kept.");
    }});
  }
- const actions={"ej-enter":()=>go("landing"),"ej-world":walk,
+ const actions={"ej-enter":()=>go("landing"),"ej-world":walk,"ej-hear":hear,
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["ej-to-"+r,()=>go(r)])),
    ...Object.fromEntries(["upper","lower","join","coupler","spacer","cover","settle","file","lookout"].map(a=>["ej-"+a,()=>act(a)])),
    ...Object.fromEntries(["pivot","rise"].flatMap(a=>[0,1,2].map(i=>["ej-"+a+"-"+i,()=>act(a,i)])))};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene};
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,onView};
 })();

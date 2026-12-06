@@ -44,10 +44,14 @@ async function test(b,w,code,gpu=false,mode="full"){
    a.equal(await p.evaluate(()=>EchoJointRoom.pending()),mode==="full");
    await hit("enter");await wait("ejland");
    if(mode==="legacy"){await go("home","wqrecord");return;}
-   await go("rubbing","ejrub");await hit("upper");await hit("coupler");
+   await go("rubbing","ejrub");
+   a.equal((await st()).rubbed,true,"visible on arrival without a second click");
+   await hit("coupler");
    const raw=Number(await p.locator("[data-ej-negative]").getAttribute("data-ej-negative")),
          flip=Number(await p.locator("[data-ej-turn]").getAttribute("data-ej-turn")),pivot=flip?2-raw:raw;
-   await go("bench","ejbench");await go("service","ejduct");await hit("lower");await hit("spacer");
+   await go("bench","ejbench");await go("service","ejduct");
+   a.equal((await st()).lip,true,"worn duct is visible as soon as entered");
+   await hit("spacer");
    const wear=Number(await p.locator("[data-ej-wear]").getAttribute("data-ej-wear")),rise=(wear-1-pivot+3)%3;
    await go("bench","ejbench");await hit("join");await go("adjuster","ejadjust");await hit("world");
    const world=p.locator(".bell-walk");
@@ -76,7 +80,16 @@ async function test(b,w,code,gpu=false,mode="full"){
      await cv.evaluate(el=>el.getContext("webgl").getExtension("WEBGL_lose_context").loseContext());
      await world.waitFor({state:"hidden"});await wait("ejarchive");
    }else {await go("joint","ejwalk");await go("archive","ejarchive");}
+   a.equal(await h("hear").count(),0);
    await hit("file");a.equal(await p.evaluate(()=>EchoJointRoom.done()),true);
+   const beforeEcho=await st(), times=await p.locator("#scene-holder [data-ej-echo-time]").evaluateAll(els=>els.map(el=>Number(el.dataset.ejEchoTime)));
+   a.equal(times.length,6);
+   for(let i=0;i<3;i++)a.ok(Math.abs(times[i+3]-times[i]-.6)<.00001);
+   await p.evaluate(()=>{window.__echoCalls=[];const previous=AudioM.echoJointReply;AudioM.echoJointReply=t=>{window.__echoCalls.push(t);previous(t);};});
+   await hit("hear");await hit("hear");
+   a.equal((await p.evaluate(()=>window.__echoCalls)).length,1,"the sound cannot be spammed");
+   a.match(await p.locator("#room-feedback").textContent(),/Same knock/);
+   a.deepEqual(await st(),beforeEcho);await shot("echo-pipe-proof");
    await go("lookout","ejlook");await hit("lookout");a.equal((await st()).looked,true);
    await go("return","ejreturn");await go("landing","ejland");await go("home","wqrecord");
    console.log("PASS Echo Joint",w,code,{gpu,pivot,rise},"actual floor support, jammed reload and protected return");

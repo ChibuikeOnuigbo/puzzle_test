@@ -103,6 +103,23 @@ const EchoJointArt=(()=>{
       const id=archive?"file":"lookout";
       const proof=frame(476,218,348,224)+'<path d="M506 255l264-16 34 139-275 45Z" fill="#ac9c7e"/><path d="M542 298l210-17m-203 50 217-13m-189 50 180-15" stroke="#685949" stroke-width="6"/>';
       if(archive?!s.proof:!s.looked)tap(id,452,211,391,242,archive?"Keep the exact route of the single returning voice":"Keep the lookout cut of the corridor",proof);else art+=proof;
+      if(archive&&s.proof){
+         const {beats,delay}=M.reply;
+         const x=491;
+         const wave=(offset,rate,repeat=false)=>beats.map(t=>{
+           const x0=x+Math.round((t+offset)*219),st=repeat?.58:.74;
+           return `<path data-ej-echo-time="${t+offset}" d="M${x0} ${rate}l5-18 5 28 7-10" fill="none" stroke="${repeat?"#9dac86":"#d4b784"}" stroke-width="3.5" opacity="${st}"/>`;
+         }).join("");
+         tap("hear",451,552,389,121,"Tap the intake and hear the returning echo",
+          `<g transform="translate(0 80)" data-ej-echo-comparison role="img" aria-label="One group of three taps, then the same softer group delayed">
+           <path d="M478 486h348v98H472Z" fill="url(#ej-metal)" stroke="#392b2e" stroke-width="6"/>
+           <path d="M493 498h299v66H493Z" fill="#332c31" stroke="#876a57" stroke-width="2"/>
+           <path d="M500 518h289m-289 28h289m-260-47v63m48-63v63m49-63v63m47-63v63m47-63v63" stroke="#756a54" stroke-width="1.1" opacity=".55"/>
+           ${wave(0,521)}${wave(delay,552,true)}
+           <circle cx="808" cy="530" r="12" fill="#68574c" stroke="#a68166" stroke-width="3"/>
+           <path d="M801 531q6-12 13-2" fill="none" stroke="#b29376" stroke-width="1.4"/>
+          </g>`);
+      }
    }
    return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-ej-room="'+room+'"><defs>'+
       '<linearGradient id="ej-wall" x2=".2" y2="1"><stop stop-color="#242632"/><stop offset=".51" stop-color="#59524c"/><stop offset="1" stop-color="#3d393a"/></linearGradient>'+

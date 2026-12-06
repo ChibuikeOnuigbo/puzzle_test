@@ -3372,3 +3372,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The same shadow evidence and two exposures can be found in a first-person version of the three rooms. Walk to the fixed and angled optics, fit the glass, align the actual stops and carry the plate out the hatch.
 - Walls block both the body and the interaction ray. Graphics tiers use the same room layout, clue placement and saved puzzle. Illustrated controls remain available without WebGL. This is a second perspective, not another counted chapter.
+
+### Echo Joint clarity pass
+
+- Entering the chalk alcove or marked duct now registers the evidence that is already in front of the player. Optional descriptions remain available; repeating them is no longer a requirement.
+- The filed return dock carries a physical two-trace panel. Three muted-compatible marks show the same rhythm returning late, and touching it plays the quieter reflected pattern. It doesn't set another flag, start a timer, or affect the supported joint.

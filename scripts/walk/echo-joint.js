@@ -6,12 +6,12 @@ async function visitEcho(page,hit,shot=async()=>{}){
  const go=async(x,r)=>{await tap("to-"+x);await wait(r);};
  const have=x=>page.locator('.hotspot[data-hs="ej-'+x+'"]').count();
  await tap("enter");await wait("ejland");
- await go("rubbing","ejrub");await tap("upper");
+ await go("rubbing","ejrub");
  const negative=Number(await page.locator("[data-ej-negative]").getAttribute("data-ej-negative"));
  const reverse=Number(await page.locator("[data-ej-turn]").getAttribute("data-ej-turn"));
  const pivot=reverse?2-negative:negative;
  if(await have("coupler"))await tap("coupler");
- await go("bench","ejbench");await go("service","ejduct");await tap("lower");
+ await go("bench","ejbench");await go("service","ejduct");
  const wear=Number(await page.locator("[data-ej-wear]").getAttribute("data-ej-wear")),rise=(wear-1-pivot+3)%3;
  if(await have("spacer"))await tap("spacer");
  await go("bench","ejbench");if(await have("join"))await tap("join");
