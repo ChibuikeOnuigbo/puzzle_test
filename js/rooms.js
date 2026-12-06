@@ -3581,6 +3581,7 @@ const Rooms = (() => {
       <rect width="1280" height="720" fill="url(#bwall)"/>
       <!-- damp plaster above the tiles, with a tide line of its own -->
       <path d="M0,120 q160,26 320,10 q200,-18 400,8 q180,22 360,4 q120,-10 200,2 l0,-124 l-1280,0 Z" fill="#101416" opacity="0.8"/>
+      ${WetFixtureArt.bathroomPlaster()}
       <path d="M0,296 q220,10 440,2 q260,-8 520,4 q180,8 320,0" stroke="#0a0d0f" stroke-width="3" fill="none" opacity="0.7"/>
       <g id="v_btiles">${tiles}</g>
       <rect x="0" y="556" width="1280" height="6" fill="#0a0d0f"/>

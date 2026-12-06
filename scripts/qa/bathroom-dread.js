@@ -4,7 +4,7 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 const capture=process.env.HOUSE17_BATH_DREAD_CAPTURE;
 async function testRoom(b,touch){
  const p=await b.newPage({isMobile:touch,hasTouch:touch,reducedMotion:"reduce",viewport:touch?{width:360,height:720}:{width:1280,height:720}});
- const errors=[];p.on("pageerror",e=>errors.push(e.message));
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  const press=x=>touch?x.tap():x.click();
  try {
   await p.goto(url);await press(p.locator("#btn-new"));
@@ -13,6 +13,12 @@ async function testRoom(b,touch){
   const door=scene.locator("#v_bback"),cabinet=scene.locator("#v_bcab");
   for(const tier of ["high","medium","low"]){
    await p.evaluate(t=>{Settings.set("quality",t);Rooms.render();Dialogue.clear();},tier);
+   const plaster=scene.locator('[data-wet-material="bath-plaster"]');
+   assert.equal(await plaster.count(),tier==="low"?0:1);
+   if(tier!=="low"){
+     assert.equal(await plaster.locator("image").getAttribute("href"),"art/wet-room-patina/plaster-"+tier+".webp");
+     assert.equal(await plaster.getAttribute("pointer-events"),"none");
+   }
    assert.equal(await wear.count(),1);
    assert.equal(await wear.getAttribute("data-bathroom-wear"),tier);
    assert.equal(await wear.getAttribute("pointer-events"),"none");

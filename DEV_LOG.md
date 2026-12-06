@@ -3252,3 +3252,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The same ruling is now recoverable from a first-person view. Real ribs meet glass gables, the garden opens to a cold sky, and the old shed’s closed leaf is solid. The animated rook begins on its actual branch.
 - Checked solid pots and trees, truthful hit rays, touch, ordinary returns and the illustrated fallback. Both views file the same state; this is not another block of measured campaign duration.
+
+
+### Bathroom material follow-through
+
+- Replaced flat upper wall shading with a tightly clipped, grayscale CC0 plaster crop and thin damp lines around the sill. The original ceramic wainscot, floor projection, dirt, interactive seat, flush and mirror remain independent.
+- High and Medium reference different compressed maps; Low loads neither. The texture can never capture pointer events. No rooms, puzzle progress or measured duration added by this art change.

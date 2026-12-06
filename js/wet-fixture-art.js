@@ -19,6 +19,20 @@ const WetFixtureArt=(()=>{
  }
  const animated=()=>!Settings.get("reducedMotion")&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  const quality=()=>Settings.get("quality")||"high";
+ function bathroomPlaster(){
+   const q=quality();if(q==="low")return "";
+   const wet="M0 21H1280V294q-140-13-280 1-144 10-279-4-105-9-191 1-103 11-228 5L0 291Z";
+   return `<g data-wet-material="bath-plaster" data-tier="${q}" pointer-events="none">
+     <defs>
+       <clipPath id="bath-plaster-band"><path d="${wet}"/></clipPath>
+       <linearGradient id="bath-plaster-fall" x2="0%" y2="100%"><stop stop-color="#080e11" stop-opacity=".38"/><stop offset=".56" stop-color="#0b1114" stop-opacity=".12"/><stop offset="1" stop-color="#273238" stop-opacity=".24"/></linearGradient>
+     </defs>
+     <path d="${wet}" fill="#485158" opacity=".25"/>
+     <image x="0" y="0" width="1280" height="307" href="art/wet-room-patina/plaster-${q}.webp" clip-path="url(#bath-plaster-band)" preserveAspectRatio="none" opacity="${q==="high"?.42:.30}" style="mix-blend-mode:soft-light"/>
+     <path d="${wet}" fill="url(#bath-plaster-fall)"/>
+     <path d="M778 248q26 11 45 25l19 24m-18-21 14 0m59 19 14-10 21-2m183-9 31 5 13 11" fill="none" stroke="#5e696a" stroke-width="1.15" opacity=".68"/>
+   </g>`;
+ }
  function bathroomWall(){
    const q=quality();if(q==="low")return "";
    const src="art/wet-fixtures/bath-glazed-"+q+".webp";
@@ -138,6 +152,6 @@ const WetFixtureArt=(()=>{
    return '<g data-wet-water="still-washbasin" aria-hidden="true"><ellipse cx="262" cy="465" rx="30" ry="5.35" fill="#2e4b56"/>'+
      (quality()!=="low"?'<path d="M235 465q17 3 36 0m2 1 10-1" stroke="#879da2" opacity=".48" stroke-width="1" fill="none"/>':"")+'</g>';
  }
- return {floorPoint,onStage,floorShadow,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,enamelTub,sinkPool,washbasin};
+ return {floorPoint,onStage,floorShadow,bathroomPlaster,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,enamelTub,sinkPool,washbasin};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=WetFixtureArt;
