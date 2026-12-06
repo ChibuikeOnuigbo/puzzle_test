@@ -31,7 +31,7 @@ const ProcessionGeometry=(()=>{
       const x=side==="port"?-2.5:2.5;
       deck("socket",x-1.65,x+1.65,-.02,-2.4,-1.8,side+"-near");
       deck("socket",x-1.65,x+1.65,-.02,2.4,2.85,side+"-far");
-      if(state.shifted&&state.loadedSide!==side)continue;
+      if(state.shifted&&!state.released&&state.loadedSide!==side)continue;
       const aligned=state.shifted&&state.loadedSide===side;
       const reach=state.tension??0, bend=aligned?0:.65+reach*.15;
       for(let i=0;i<9;i++){

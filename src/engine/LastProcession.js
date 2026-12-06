@@ -7,17 +7,32 @@ const baseline=[edge("anchor-stair","gallery","anchor"),edge("brake-stair","gall
   edge("port-rail","gallery","port"),edge("starboard-rail","gallery","starboard"),
   edge("port-loading","port","loading",["counterweight"]),edge("starboard-loading","starboard","loading",["counterweight"])];
 const fresh=()=>({room:"gallery",cord:false,hook:false,anchorSeen:false,brakeSeen:false,spliced:false,view:"room",
-  shifted:false,jammed:false,crossed:false,proof:false,loadedSide:null,weight:"bunk",tension:0});
+  shifted:false,jammed:false,crossed:false,proof:false,released:false,loadedSide:null,weight:"bunk",tension:0});
 function edition(seed){
   const n=Math.abs(Math.trunc(Number(seed)))||0;
   const sight=n%2, reflection=Math.floor(n/2)%2;
   const anchorPeg=Math.floor(n/4)%3, oppositePeg=Math.floor(n/12)%3;
   return {sight,reflection,real:sides[sight^reflection],anchorPeg,oppositePeg,depth:(anchorPeg-oppositePeg+3)%3};
 }
+// An older brake reset kept the filed receipt but cleared the only loaded
+// entrance. Reconstruct the deterministic original track without erasing
+// the empty platform the player explicitly restored.
+function normalize(raw,seed,room){
+  const s={...fresh(),...raw,room};
+  if(s.proof===true){
+    const valid=sides.includes(s.loadedSide),installed=s.shifted===true&&valid;
+    if(!valid)s.loadedSide=edition(seed).real;
+    s.released=s.released===true||!installed||(sides.includes(room)&&room!==s.loadedSide);
+    s.shifted=true;s.crossed=true;s.jammed=false;
+  }else s.released=false;
+  return s;
+}
 function director(s){
-  const h=new HouseDirector({rooms:track,edges:baseline,start:"gallery",exit:"loading",
+  const working=s.shifted&&sides.includes(s.loadedSide);
+  const paths=working?baseline.filter(e=>!e.id.endsWith("-loading")||e.id===s.loadedSide+"-loading"):baseline;
+  const h=new HouseDirector({rooms:track,edges:paths,start:"gallery",exit:"loading",
     critical:[{id:"witnessLine",room:"anchor"},{id:"plate",room:"loading"}]});
-  if(!s.shifted||!sides.includes(s.loadedSide))return h;
+  if(!working||(s.proof&&s.released))return h;
   const dry=s.loadedSide==="port"?"starboard":"port";
   if(s.room===dry)return null;
   const shifted=h.tryShift({deleteRooms:[dry]},
@@ -47,7 +62,12 @@ function apply(s,id,v,seed){
     s.spliced=true;s.weight="bunk";return "spliced";
   }
   if(id==="reset"&&s.room==="brake"){
-    s.jammed=false;s.view="room";s.shifted=false;s.loadedSide=null;
+    if(s.proof){
+      if(s.released)return "ignored";
+      s.released=true;s.jammed=false;s.view="room";
+      return "released";
+    }
+    s.jammed=false;s.view="room";s.shifted=false;s.loadedSide=null;s.crossed=false;
     return "reset";
   }
   if(id==="tension"&&s.room==="gallery"&&s.spliced&&!s.shifted&&!s.jammed&&Number.isInteger(v)&&v>=0&&v<3){s.tension=v;return "drawn";}
@@ -71,6 +91,6 @@ function apply(s,id,v,seed){
   if(id==="proof"&&s.room==="loading"&&s.crossed){s.proof=true;return "filed";}
   return "ignored";
 }
-return {fresh,edition,director,linked,apply};
+return {fresh,edition,normalize,director,linked,apply};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=LastProcession(require("./HouseDirector"));

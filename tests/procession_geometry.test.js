@@ -17,3 +17,11 @@ test("the fallback and WebGL share the surviving bridge, floor dimensions and ac
   a.doesNotMatch(m.scene(s),new RegExp('data-procession-surface="'+other+'-deck"'));
  }
 });
+
+test("releasing the empty deck leaves the loaded casting on its original deck",()=>{
+ const s={shifted:true,tension:1,released:true,loadedSide:"port"};
+ const shapes=m.over(s);
+ a.equal(shapes.filter(p=>p.tag.endsWith("-deck")).length,18);
+ a.equal(shapes.filter(p=>p.tag==="port-memorial").length,3);
+ a.equal(shapes.filter(p=>p.tag==="starboard-memorial").length,0);
+});

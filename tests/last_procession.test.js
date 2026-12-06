@@ -18,7 +18,24 @@ test("no observed or occupied removal; both tracks stay resettable and only the 
   a.equal(d("travel",falseRail),"closed");a.equal(d("travel",real),"arrived");
   a.equal(d("travel","loading"),"arrived");a.equal(d("proof"),"filed");
   a.equal(d("travel",real),"arrived");a.equal(d("travel","gallery"),"arrived");
-  a.equal(d("travel","brake"),"arrived");a.equal(d("reset"),"reset");
+  a.equal(d("travel","brake"),"arrived");a.equal(d("reset"),"released");
+  a.equal(d("reset"),"ignored");
   a.equal(m.director(s).rooms.has(falseRail),true);a.equal(s.proof,true);
+  a.equal(d("travel","gallery"),"arrived");
+  a.equal(d("travel",falseRail),"arrived");a.equal(d("travel","loading"),"closed");
+  a.equal(d("travel","gallery"),"arrived");a.equal(d("travel",real),"arrived");
+  a.equal(d("travel","loading"),"arrived");
+ }
+});
+
+test("an old filed save with the brake reset keeps both platforms but only one loading path",()=>{
+ for(let n=0;n<36;n++){
+  const side=m.edition(n).real,other=side==="port"?"starboard":"port",old={proof:true,shifted:false,loadedSide:null,crossed:true};
+  const s=m.normalize(old,n,other);
+  a.equal(s.released,true);a.equal(s.loadedSide,side);a.equal(s.shifted,true);
+  a.equal(m.linked(s,"loading"),false);
+  a.ok(m.linked({...s,room:side},"loading"));
+  a.deepEqual(m.normalize(JSON.parse(JSON.stringify(s)),n,other),s);
+  a.equal(m.normalize({...old,proof:false,released:true},n,"gallery").released,false);
  }
 });

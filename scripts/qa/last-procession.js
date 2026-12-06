@@ -81,10 +81,39 @@ async function drive(b,width,edition,mode){
     a.equal(await p.evaluate(()=>ProcessionRoom.done()&&!ProcessionRoom.pending()),true);
     a.match(await p.evaluate(()=>ProcessionRoom.receipt()),/before the official bell/);
     await go(right,"procession"+right);await go("gallery","processiongallery");await go("brake","processionbrake");
-    await hit("reset");await go("gallery","processiongallery");
+    await hit("reset");
+    a.equal((await state()).released,true);
+    a.equal((await state()).loadedSide,right);
+    a.equal(await spot("reset").count(),0);
+    // Emulate a real old save created by the pre-fix reset, without changing
+    // the edition, proof, or active room. Then use native controls to return.
+    if(width===360){
+      await p.evaluate(()=>{
+        const old={...State.flag("last-procession"),shifted:false,loadedSide:null};
+        delete old.released;
+        State.setFlag("last-procession",old);
+      });
+      await p.reload();await act(p.locator("#btn-continue"));await wait("processionbrake");
+      a.equal(await spot("reset").count(),0);
+    }
+    await go("gallery","processiongallery");
     a.equal(await spot(fake).count(),1);a.equal(await p.evaluate(()=>ProcessionRoom.done()),true);
+    await go(fake,"procession"+fake);
+    a.equal(await spot("loading").count(),0);
+    await p.evaluate(()=>Rooms.goto("processionloading"));await wait("procession"+fake);
+    await go("gallery","processiongallery");
+    await go(right,"procession"+right);await go("loading","processionloading");
+    const bell=p.locator('#hotspots [data-hs="bell-enter"]');
+    a.equal(await bell.count(),1);
+    if(width===360){
+      await act(bell);await wait("bellstairs");
+      await act(p.locator('#hotspots [data-hs="bell-home"]'));
+      await wait("processionloading");
+    }
+    a.equal(await spot("proof").count(),0);
+    await go(right,"procession"+right);await go("gallery","processiongallery");
     await go("home","lintelplate");a.deepEqual(errors,[]);
-    console.log("PASS Last Procession",width,edition,right,"both wrong pulls, reload, GPU/fallback, protected shift, proof and restoration");
+    console.log("PASS Last Procession",width,edition,right,"both wrong pulls, reload, GPU/fallback, protected shift, proof, restored empty deck and a usable loading return");
   }catch(error){
     console.error(await p.evaluate(()=>({room:State.get().room,render:document.querySelector("#scene-holder").dataset.processionRender,hotspots:[...document.querySelectorAll("#scene-holder .hotspot")].map(x=>x.dataset.hs),state:State.flag("last-procession")})),errors);
     throw error;

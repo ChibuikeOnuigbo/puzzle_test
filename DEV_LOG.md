@@ -2039,3 +2039,17 @@ informed collision checks before movement in the two approach lanes. No
 third-party assets or source code are used here. This is a playable branch,
 not a measured increase in blind playtime. Next: test more view angles and
 plan routes, then extend late-game exploration toward the four-hour target.
+
+## December 6: The service brake leaves the loaded rail in place
+
+After the cast was filed, the brake used to restore the empty deck **and**
+remove the only route back to the casting and Bell Exchange. The brake now
+returns the empty deck without moving the loaded rail. The empty deck still
+does not lead to the casting. Older saves made after pulling the brake recover
+their original loaded side from the edition, without redoing the puzzle.
+
+Checks: 1,000 seeded trials of jam, release and crossing, both live drawn
+surfaces, and Last Procession native keyboard and touch including Continue
+on an old reset save. This is a route repair, not extra first-play runtime.
+Next: check the Bell Exchange and Mile of Rain together with the restored
+platforms, then expand the late game without forcing solved routes to repeat.

@@ -6,8 +6,8 @@ const ProcessionRoom=(()=>{
     port:"processionport",starboard:"processionstarboard",loading:"processionloading"};
   const byId=Object.fromEntries(Object.entries(ids).map(([k,v])=>[v,k]));
   const current=()=>byId[State.get().room];
-  const data=()=>({...M.fresh(),...State.flag(k),room:current()||"gallery"});
   const edition=()=>State.get().counts.code;
+  const data=()=>M.normalize(State.flag(k),edition(),current()||"gallery");
   const active=()=>State.flag("fullSurvey")===true&&LintelRoom.done();
   const owns=id=>Object.hasOwn(byId,id);
   const done=()=>State.flag(k)?.proof===true;
@@ -36,7 +36,7 @@ const ProcessionRoom=(()=>{
   const go=r=>Rooms.goto(r==="home"?home:ids[r]);
   const messages={taken:"The old tool still holds.",read:"One edge shows the abrasion.",parts:"The line still needs its weight.",
     drawn:null,spliced:"The line can now carry a weight.",observed:"The track will not move in sight.",
-    "caught-by-brake":null,jammed:"The brake caught. Free it from the side station.",reset:"The empty platform returns.",
+    "caught-by-brake":null,jammed:"The brake caught. Free it from the side station.",reset:"The empty platform returns.",released:"The empty platform returns. The loaded rail stays put.",
     "route-protected":"Something still rests on that platform.",crossing:"The loaded rail holds.",filed:"The original casting is filed.",
     unready:"Read both ends of the rails and splice the line first."};
   function act(id,v){
@@ -47,7 +47,7 @@ const ProcessionRoom=(()=>{
       State.setCheckpoint("The loaded rail fixes the memorial’s true route.");
       State.logEvent("survey","The loaded rail casts the original route");
       AudioM.discover();
-    }else if(result==="crossing"||result==="reset"||result==="caught-by-brake")AudioM.woodCatch();
+    }else if(result==="crossing"||result==="reset"||result==="released"||result==="caught-by-brake")AudioM.woodCatch();
     State.setFlag(k,s);
     if(result==="caught-by-brake"){go("brake");return;}
     Rooms.render();Game.refreshHUD();
@@ -93,7 +93,7 @@ const ProcessionRoom=(()=>{
         object("look",732,587,271,104,"Lean over the procession rail",
           '<path d="M791 617h142m-101 22h67m-50-30v49" stroke="#b39170" stroke-width="6"/>');
         for(const name of ["port","starboard"]){
-          if(s.shifted&&s.loadedSide!==name)continue;
+          if(s.shifted&&!s.released&&s.loadedSide!==name)continue;
           const marker=G.project([name==="port"?-2.5:2.5,.1,-1.3]);
           const x=Math.round(marker.x)-66,y=Math.round(marker.y)-31;
           button(name,x,y,132,74,"Step onto the "+name+" platform",
@@ -132,7 +132,7 @@ const ProcessionRoom=(()=>{
         '<path d="M'+(727+(isAnchor?ed.anchorPeg:ed.oppositePeg)*76)+' 382l12-17 13 17" fill="none" stroke="#d6af87" stroke-width="5"/>');
       if(isAnchor&&!s.spliced)object("splice",791,456,212,139,"Thread the cord through the hook close to the wall",
         '<path d="M842 520h106m-51-29v56m-19-49 41-11" stroke="#9e7f6a" stroke-width="9"/>');
-      if(!isAnchor&&(s.jammed||s.shifted))object("reset",807,473,222,134,"Release the safety brake and restore the empty track",
+      if(!isAnchor&&(s.jammed||(s.shifted&&!s.released)))object("reset",807,473,222,134,"Release the safety brake and restore the empty track",
         '<path d="M860 533l102-25m-33-17 30 17-19 26" stroke="#a56557" stroke-width="11" fill="none"/>');
       if(s.jammed&&!isAnchor)art+='<path d="M1000 397l-53 32 79-19-24 43 82-56" stroke="#b67c62" stroke-width="7" fill="none"/>';
     }else if(r==="loading"){
