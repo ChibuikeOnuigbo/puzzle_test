@@ -92,6 +92,8 @@ const DoorwayView=(()=>{
    sootbay:{eye:[603,366],span:630,dark:.23,mist:.05,props:[]},ceramicrack:{eye:[594,354],span:650,dark:.23,mist:.05,props:[]},coldrange:{eye:[629,373],span:647,dark:.24,mist:.05,props:[]},
    shiftbay:{eye:[643,362],span:605,dark:.26,mist:.04,props:[]},
    shiftclock:{eye:[583,349],span:590,dark:.24,mist:.02,props:[]},
+   coldglassbay:{eye:[622,380],span:635,dark:.23,mist:.025,props:[]},
+   coldglassprep:{eye:[635,366],span:635,dark:.25,mist:.022,props:[]},
    returnservingfront:{eye:[630,364],span:630,dark:.23,mist:.016,props:[]},
    returnservingrail:{eye:[629,374],span:649,dark:.23,mist:.024,props:[]},
    returnservingback:{eye:[633,372],span:623,dark:.26,mist:.021,props:[]},

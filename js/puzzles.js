@@ -1468,6 +1468,7 @@ const RoomActions = {
 
   /* ============ THE SMALL BATHROOM ============ */
   bathroom: {
+    "coldglass-entry":ColdGlassRoom.actions["coldglass-entry"],
     "transfer-book"() { OperatorTrail.inspect("bathroom"); },
     btoilet() { PlumbingFixtures.toggleSeat(); },
     bflush() { PlumbingFixtures.flush(); },

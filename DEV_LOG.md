@@ -3708,3 +3708,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Gave the three illustrated dishes different food surfaces, clipped each original cutout into its own plate, and added chipped enamel rims and small grease marks anchored to the wood.
 - Kept the tray handles, witness marks and hit areas separate from the food. Low requests no food images; the rails and solution remain identical.
+
+### The Cold Glass
+
+- The bathroom keeps its normal gallery exit. Turn toward the wash recess in Full Survey for two connected rooms. A holder shows the old copper feet, and the tool-room chute shows which side once ran clear. The cloth reveals the protected strip on either face only after the copper and warm feed line up.
+- The copper is recoverable after a snag, the hot feed can be changed, and the hinge stays on its basin while the pane turns. Low and Reduced Motion keep the same clues, without requiring patience or a timer.
+- The new print is required only for fresh Full Survey saves. The original bath, toilet and Standard Visit stay unchanged. Guided route time does not measure a first play.

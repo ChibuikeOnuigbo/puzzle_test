@@ -207,6 +207,7 @@ const Annex = (() => {
     pinvest:PinPocketRoom.actions,pinwall:{...PinPocketRoom.actions,"coat-entry":CoatShadeRoom.actions["coat-entry"]},pindesk:PinPocketRoom.actions,
     coatrack:CoatShadeRoom.actions,coatglass:CoatShadeRoom.actions,coatrail:CoatShadeRoom.actions,
     stockpantry:{...WashReceipt.pantryActions,"returns-entry":ReturnedServingsRoom.actions["returns-entry"]},
+    coldglassbay:ColdGlassRoom.actions,coldglassprep:ColdGlassRoom.actions,
     returnservingfront:ReturnedServingsRoom.actions,returnservingrail:ReturnedServingsRoom.actions,returnservingback:ReturnedServingsRoom.actions,
     stockwash: {...WashReceipt.washActions,"stock-underpaint":UnderpaintRoom.actions["stock-underpaint"]},
     underpaintstudio: UnderpaintRoom.actions,
@@ -612,6 +613,7 @@ const Annex = (() => {
     levelvest:LevelTableRoom.scene("levelvest"),levelmarks:LevelTableRoom.scene("levelmarks"),levelbench:LevelTableRoom.scene("levelbench"),
     shadowlanding:SecondShadowRoom.scene("shadowlanding"),shadowoblique:SecondShadowRoom.scene("shadowoblique"),shadowbench:SecondShadowRoom.scene("shadowbench"),
     stockpantry: WashReceiptArt.pantry,
+    coldglassbay:ColdGlassRoom.scene("coldglassbay"),coldglassprep:ColdGlassRoom.scene("coldglassprep"),
     returnservingfront:ReturnedServingsRoom.scene("returnservingfront"),returnservingrail:ReturnedServingsRoom.scene("returnservingrail"),returnservingback:ReturnedServingsRoom.scene("returnservingback"),
     stockwash: WashReceiptArt.wash,
     underpaintstudio: UnderpaintRoom.scene,
@@ -961,6 +963,7 @@ const Annex = (() => {
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
+    floors.Upstairs.push(...ColdGlassRoom.listed());
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash",...ReturnedServingsRoom.listed());
     floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed(),...BorrowedMinuteRoom.listed(),...EmptyShiftRoom.listed());
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
@@ -993,6 +996,7 @@ const Annex = (() => {
           if (BorrowedMinuteRoom.owns(room)||BorrowedMinuteRoom.owns(exit)) return BorrowedMinuteRoom.linked(room,exit);
           if (KeeperBoltRoom.owns(room) || KeeperBoltRoom.owns(exit)) return KeeperBoltRoom.linked(room,exit);
           if (UnderpaintRoom.owns(room) || UnderpaintRoom.owns(exit)) return UnderpaintRoom.linked(room,exit);
+          if (ColdGlassRoom.owns(room)||ColdGlassRoom.owns(exit))return ColdGlassRoom.linked(room,exit);
           if (ReturnedServingsRoom.owns(room)||ReturnedServingsRoom.owns(exit))return ReturnedServingsRoom.linked(room,exit);
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);

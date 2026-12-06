@@ -324,6 +324,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await shot(page, "13j2-bath-warm"); await closeTopPopup(page);
   await clickHotspot(page, "bwin"); await page.waitForTimeout(300);
   await closeTopPopup(page);
+  if (await page.evaluate(()=>ColdGlassRoom.pending())) await require("../walk/cold-glass").coldGlass(page,clickHotspot,shot);
   await page.click("#nav-left"); await waitFade(page);   // bback: the gallery again
   await page.click("#nav-right"); await waitFade(page);  // gback: the corridor again
 
@@ -578,6 +579,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           orchardRunoff: !!OrchardRunoffRoom.receipt(),
           cornerDeposition: !!CornerDepositionRoom.receipt(),
           witnessLining: !!WitnessLiningRoom.receipt(),
+          coldGlass: !!ColdGlassRoom.receipt(),
           returnedServings: !!ReturnedServingsRoom.receipt(),
           dryStairWitness: !!DryStairWitnessRoom.receipt(),
           stoneHoist: HoistRoom.done(),
