@@ -3387,3 +3387,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Replaced the flat rag mark with an original weathered tray, two weights, a bent buckle and stained linen seated on the same bench. The opposite side continues to hold the original reversible film lift.
 - Inspection moves only the linen tip and gives a short observation, not an extra puzzle action. Reduced Motion and Low rendering preserve the same clue geometry and ordinary exits.
+
+### The Level Table
+
+- Three rooms connect to the recovered Shadow plate. Match the old wax impression and catch rim, then tilt the actual board to roll a copper float into the correct stamp and onward to the matching tray.
+- Every practical stop is part of the movement model, not a number or a hidden answer click. The wrong basin sends the float safely back; mouth, paint, current stop and optional receipt survive Continue. Standard remains unchanged. Guided browser and model checks do not verify first-time play length.

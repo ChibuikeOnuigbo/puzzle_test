@@ -93,6 +93,7 @@ const SecondShadowArt=(M=>{
          face("M508 568l33-21 199 29-38 31-208-23Z","#ccb382","#70583e",3));
      }
    }
+   if(works&&s.done&&!preview){const branch=LevelTableRoom.enter(hs);art+=branch.art;spots+=branch.hit;}
    if(!preview)hit("walk",73,565,158,75,"Walk the shadow rooms in first person",
      FloorHatchArt.draw({id:"ss-native",x:92,y:579,w:110,h:36,kind:"grate"}));
    const plaster=low?"":`<pattern id="ss-plaster" width="415" height="356" patternUnits="userSpaceOnUse"><image href="art/service-interiors/plaster-${q}.webp" width="415" height="356" preserveAspectRatio="none"/></pattern>`;

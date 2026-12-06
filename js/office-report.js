@@ -614,6 +614,7 @@ const OfficeReport = (() => {
       ${QuietCircuitRoom.receipt()}
       ${FalseRookeryRoom.receipt()}
       ${NameSidingRoom.receipt()}
+      ${LevelTableRoom.receipt()}
       ${SecondShadowRoom.receipt()}`);
   }
 

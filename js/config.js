@@ -20,7 +20,7 @@ const WING_TIMING_NAMES=Object.freeze({
   cinder:"The Cinder Court",
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Level Table", "The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Duty Gear", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "The Return Shunt", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Siding of Names", "The Second Shadow", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
@@ -243,6 +243,9 @@ const ROOM_CONFIG = {
   namegallery: { ripple:"#858271",name:"The Break Hall"},
   namedepot: { ripple:"#7b7862",name:"The Siding of Names"},
   nameoffice: { ripple:"#8c7b61",name:"The Carrier Press"},
+  levelvest:{ripple:"#906e55",name:"The Catch Tray"},
+  levelmarks:{ripple:"#8f7565",name:"The Wax Imprint"},
+  levelbench:{ripple:"#a68664",name:"The Level Table"},
   shadowlanding: { ripple:"#92856b",name:"The Square Shadow"},
   shadowoblique: { ripple:"#718278",name:"The Raked Glass"},
   shadowbench: { ripple:"#82705a",name:"The Sliding Plate"},
@@ -508,7 +511,8 @@ const HOUSE_GRAPH = {
   nameoffice: ["namedepot","shadowlanding"],
   shadowlanding: ["nameoffice","shadowoblique","shadowbench"],
   shadowoblique: ["shadowlanding"],
-  shadowbench: ["shadowlanding"],
+  shadowbench: ["shadowlanding","levelvest"],
+  levelvest:["shadowbench","levelbench","levelmarks"],levelmarks:["levelvest"],levelbench:["levelvest"],
   handoff:   ["nightroster", "basement", "streetindex", "officegallery", "stonehoist"],
   officegallery: ["handoff","impressionarchive"],
   impressionarchive: ["officegallery","stillworkshop"],

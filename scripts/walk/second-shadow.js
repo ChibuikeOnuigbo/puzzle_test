@@ -81,6 +81,7 @@ async function visitSecondShadow(p,hit,shot=async()=>{},cfg={}){
  await snap("matched");
  await tap("lift");
  assert.equal(await p.evaluate(()=>State.flag("second-shadow")?.done),true);
+ if(cfg.level)await require("./level-table").visitLevelTable(p,hit,shot,cfg.level);
  await at(room.front);await at(room.home);
  return wanted;
 }
