@@ -3068,3 +3068,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Nell's lift sits on separately bolted cast-iron feet. Added bearings, a wooden holder, attached hinges, and restrained surface wear. Only the film leaf turns; the base and feet stay put. Reduced motion switches directly to the readable face.
 - The stained rag on the bench starts a short optional observation and leaves all evidence flags alone. Film marks, copy recovery, and door positions are unchanged.
 - High and Medium use original iron and oak material samples. Low retains the correct form without a texture. No increase in measured campaign duration.
+
+### Security basement: shared bench, five physical picture tubes
+
+- Four live monitors and the dropped spare have separate seat shadows, recessed controls, and curved seals. Glass glare stays inside the tube and disappears on Low. CAM labels, screen state, power, and all exits remain unchanged.
+- Fixed a stale browser-test assumption on the older branch: the feeds loaded with HTTP 200 even when the timing buffer filled first. The check now verifies the installed SVG image and decodes it, so it catches actual missing/corrupt art. Tested every quality tier and all six basement exit paths.

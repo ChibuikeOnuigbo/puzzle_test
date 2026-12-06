@@ -33,7 +33,20 @@ async function check(browser,{width,height,quality,touch=false},before=false){
       State.setRoom("basement");State.save();Dialogue.clear();Rooms.render();Game.refreshHUD();
     },quality);
     await room("basement");
-    if(!before)await page.waitForFunction(quality=>quality==="low" || performance.getEntriesByType("resource").some(entry=>entry.name.endsWith("/crt-4.webp")), quality);
+    if(!before&&quality!=="low"){
+      // Large campaign builds can fill Resource Timing before the first
+      // recorder image loads. Check the visible SVG binding and decode the
+      // exact local file instead of depending on an unrelated timing buffer.
+      const tube=page.locator('#scene-holder [data-security-crt="on"] image[href$="/crt-4.webp"]');
+      await tube.waitFor({state:"attached"});
+      const pixels=await tube.evaluate(async node=>{
+        const image=new Image();
+        image.src=new URL(node.getAttribute("href"),document.baseURI).href;
+        await image.decode();
+        return [image.naturalWidth,image.naturalHeight];
+      });
+      assert.ok(pixels[0]>16&&pixels[1]>16,"the installed CAM 04 image decodes at real dimensions");
+    }
     await capture(before?"before":"service-bays");
     if(before)return;
 
@@ -43,6 +56,9 @@ async function check(browser,{width,height,quality,touch=false},before=false){
     for(const asset of textures)assert.ok((await page.request.get(new URL(asset,url).href)).ok(),asset);
     assert.equal(await page.locator("[data-security-crt=on]").count(),4);
     assert.equal(await page.locator("[data-security-crt=off]").count(),1);
+    assert.equal(await page.locator("[data-security-tube]").count(),5);
+    assert.equal(await page.locator("[data-security-foot-contact]").count(),5);
+    assert.equal(await page.locator("[data-security-lens-glint]").count(),quality==="low"?0:5);
     assert.equal(await page.locator("[data-security-sweep]").count(),0);
     await use(hit("mon2"));
     await page.locator(".recorder-channels [data-channel='2']").waitFor({state:"visible"});

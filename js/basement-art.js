@@ -16,6 +16,11 @@ const BasementArt = (() => {
     <radialGradient id="security-vignette" r=".71"><stop offset=".34" stop-color="#030606" stop-opacity="0"/><stop offset="1" stop-color="#030606" stop-opacity=".63"/></radialGradient>
     <radialGradient id="security-floorwash"><stop stop-color="#b77b44" stop-opacity=".24"/><stop offset="1" stop-color="#936038" stop-opacity="0"/></radialGradient>
     <radialGradient id="security-glass"><stop stop-color="#93ae9b" stop-opacity=".21"/><stop offset="1" stop-color="#020806" stop-opacity=".47"/></radialGradient>
+    <linearGradient id="security-reel-milled" x2="82%" y2="100%">
+      <stop stop-color="#a8a28b"/><stop offset=".20" stop-color="#615f50"/><stop offset=".56" stop-color="#323931"/>
+      <stop offset=".89" stop-color="#4c5548"/><stop offset="1" stop-color="#292e27"/>
+    </linearGradient>
+    <radialGradient id="security-foot-shadow"><stop stop-color="#0d110e" stop-opacity=".74"/><stop offset="1" stop-color="#0a0e0b" stop-opacity="0"/></radialGradient>
     <pattern id="security-masonry" patternUnits="userSpaceOnUse" width="488" height="294">
      ${tier()==="low"?"":image("masonry",0,0,244,147)+`<g transform="translate(488 0) scale(-1 1)">${image("masonry",0,0,244,147)}</g><g transform="translate(0 294) scale(1 -1)">${image("masonry",0,0,244,147)}</g><g transform="translate(488 294) scale(-1 -1)">${image("masonry",0,0,244,147)}</g>`}
     </pattern>
@@ -95,14 +100,18 @@ const BasementArt = (() => {
 
   function crt(i,x,y,on,{time="",returning=false,mark=""}={}){
     const off=i===4, detailed=tier()!=="low", rich=tier()==="high";
-    const screen="M15 15Q56 10 98 15Q103 40 98 65Q57 70 15 65Q10 40 15 15Z";
+    const screen="M17 15Q56 8 96 15Q102 16 102 24Q105 44 99 61Q97 66 91 67Q57 72 22 67Q16 66 14 61Q8 43 12 24Q13 17 17 15Z";
+    const worn=["#a98c63","#7d9881","#a69373","#8b9772","#7d8072"][i];
     return `<g id="v_mon${off?5:i}" transform="translate(${x} ${y})${off?" rotate(-7 62 55)":""}" data-security-crt="${on?"on":"off"}">
       <defs><clipPath id="security-glass-${i}"><path d="${screen}"/></clipPath></defs>
+      <ellipse data-security-foot-contact cx="57" cy="103" rx="63" ry="7" fill="url(#security-foot-shadow)"/>
       <path d="M2 9l13-8h99l10 11v79l-12 10H0V13Z" fill="#252a24" stroke="#121710" stroke-width="3.5"/>
       <path d="M14 2h98l10 9H5Zm98 10 12 1v78l-12 9Z" fill="url(#security-pipe)"/>
       <path d="M6 10h105v86H5Z" fill="url(#security-body)" stroke="#1e211a" stroke-width="2"/>
       <path d="M9 11h99M8 12v78" stroke="#a39672" opacity=".65"/>
-      <path d="M11 12Q56 6 102 12Q108 40 102 69Q57 75 11 69Q4 40 11 12Z" fill="#121913" stroke="#837b61" stroke-width="1.25"/>
+      <path data-security-tube d="M14 10Q56 4 101 10Q111 15 110 32l-1 25q-1 11-9 15-44 7-85 0Q7 70 5 58L4 31Q4 16 14 10Z" fill="url(#security-reel-milled)" stroke="#252a23" stroke-width="2"/>
+      <path d="M11 12Q56 6 102 12Q108 40 102 69Q57 75 11 69Q4 40 11 12Z" fill="#141e17" stroke="#837b61" stroke-width="1.25"/>
+      ${detailed?`<path d="M7 25 8 17 14 12m84 1 5 4M16 71l9 1m73-1 5-5" stroke="${worn}" opacity=".80" stroke-width="1.5" fill="none"/>`:""}
       <g clip-path="url(#security-glass-${i})">
         <path d="${screen}" fill="${on?"#254633":"#141b18"}"/>
         ${on&&detailed&&!off?image("crt-"+(i+1),10,10,95,61,rich?.95:.68):""}
@@ -117,10 +126,12 @@ const BasementArt = (() => {
           <text x="17" y="30" fill="#c9e6ac" font-family="monospace" font-size="9.5" letter-spacing=".1">CAM 0${i+1}</text>
           <text x="96" y="63" fill="#d2e8b5" font-family="monospace" font-size="10" text-anchor="end">${time}</text>${mark}`:""}
         ${off&&!on?`<path d="M54 41 41 35 28 37 16 17m38 24L55 28l16-17M54 41l11 8 8 16M54 41 41 62M54 41l21-6 23 11m-44-5L31 54" stroke="#8c9688" opacity=".46" fill="none"/>`:""}
-        <path d="M16 23Q34 13 57 14L17 30Z" fill="#c3d9b2" opacity=".16"/>
+        ${detailed?`<path data-security-lens-glint d="M14 25q19-14 47-11-26 4-44 15Zm76 37 8-8-3 10-10 1Z" fill="${on?'#bed3af':'#a8b09b'}" opacity="${off?.13:.23}" pointer-events="none"/>`:""}
       </g>
       ${[77,81,85,89].map(v=>`<path d="M16 ${v}h29m-28 1h27" stroke="#1a201b" stroke-width="1.9"/>`).join("")}
-      ${[65,86].map(v=>`<circle cx="${v}" cy="83" r="6" fill="#272c24" stroke="#827b5e"/><path d="M${v} 79v4" stroke="#b0a281" opacity=".8"/>`).join("")}
+      ${[65,86].map((v,k)=>`<circle cx="${v}" cy="83" r="6.2" fill="#1d251f" stroke="#827b5e"/>
+        <circle cx="${v+.1}" cy="83" r="4.4" fill="url(#security-reel-milled)" stroke="#454a3b" stroke-width=".55"/>
+        <path d="M${v} 79v3.7" transform="rotate(${i*17-k*23} ${v} 83)" stroke="#bbb18e" opacity=".82"/>`).join("")}
       <circle cx="102" cy="85" r="3.8" fill="#182117"/><circle cx="102" cy="85" r="2.1" fill="${on?"#c7ee8a":"#57493a"}"/>
       <path d="M119 31v47m-3-43v40" stroke="#121812" stroke-width="1.7" stroke-dasharray="2 2"/>
       ${bolts([[12,92],[108,93]],1.3)}<path d="M17 98v4h16v-4m55 0v4h15v-4" stroke="#151715" stroke-width="4"/>
