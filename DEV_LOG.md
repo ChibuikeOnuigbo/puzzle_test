@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Put the quiet serving on the actual tabletop
+
+Pick up the apples, bread or stew from the sideboard and place it on
+one of the five physical settings. Porcelain rings; tin answers with
+a dull tap as described on the original serving slip. The game still
+files the same case and leaves retries open. The serving, stamping,
+and material cues share one surface instead of a second strip of
+selectors. The all-workbench browser audit covers 84 layouts, including
+this tabletop at 320 and 360 px.
+
 ## 2026-12-06: Put a real hospital bed in the native Long Ward
 
 The box-shaped bed is now a bevelled mattress, pleated cover, hooked

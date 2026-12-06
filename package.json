@@ -9,6 +9,7 @@
     "benchmark:guided": "node scripts/qa/shoot.js --benchmark",
     "qa:puzzles": "node scripts/qa/puzzle-ui.js",
     "qa:rooms": "node scripts/qa/room-audit.js",
+    "qa:survey-width": "node scripts/qa/survey-width.js",
     "walkthrough": "node scripts/walk/index.js",
     "research:games": "python3 scripts/research/game_references.py",
     "check": "node scripts/qa/jsdom_check.js",

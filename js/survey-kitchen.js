@@ -129,57 +129,5 @@ const SurveyKitchen = (() => {
     draw();
   }
 
-  function service({ art, controls, respond, finish }) {
-    const dishes = ["Apples", "Bread", "Stew"];
-    const places = [1, 2, 3, 4, 5];
-    let dish = "", place = 0;
-    controls.innerHTML = `<fieldset><legend>Carry from the sideboard</legend><div class="work-options">
-      ${dishes.map(item => `<button class="btn small" type="button" data-meal="${item}" aria-pressed="false">${item}</button>`).join("")}</div></fieldset>
-      <fieldset><legend>Set down at</legend><div class="work-options">
-      ${places.map(p => `<button class="btn small" type="button" data-setting="${p}" aria-pressed="false">Place ${p}</button>`).join("")}</div></fieldset>
-      <button class="btn small primary" type="button" data-log-service>Confirm the serving</button>`;
-    function draw() {
-      art.innerHTML = `<svg viewBox="0 0 660 222" role="img" aria-label="Plan of five settings. The first four have pale porcelain. The fifth has a dark tin stand.${place ? ` ${dish} is at place ${place}.` : ""}">
-        <defs><linearGradient id="service-paper" x2="1" y2="1"><stop stop-color="#e8d6a9"/><stop offset="1" stop-color="#ad8c65"/></linearGradient></defs>
-        <path d="M14 13 644 8l-4 192-16 15L18 208Z" fill="url(#service-paper)" stroke="#705236"/>
-        <path d="M42 70h579v111H42Z" fill="#634831" stroke="#442f22" stroke-width="4"/>
-        <path d="M43 96h577v32H43Z" fill="#7e4638"/><path d="M47 100h564m-561 21h556" stroke="#a77855" opacity=".62"/>
-        <text x="43" y="48" fill="#4d3929" font-size="23" font-family="Georgia">Serving slip · quiet setting</text>
-        ${places.map((p, index) => `<g transform="translate(${104 + index * 112} 126)">
-          <ellipse cy="3" rx="33" ry="29" fill="#2c221b" opacity=".63"/>
-          <circle r="28" fill="${p === 5 ? "#777967" : "#d4c5a2"}" stroke="${p === 5 ? "#b8baa5" : "#988a6a"}" stroke-width="2.5"/>
-          <circle r="20" fill="${p === 5 ? "#676959" : "#e0d3b1"}" stroke="${p === 5 ? "#959788" : "#bbab87"}"/>
-          <path d="M-38-15v34m-4-34v10m8-10v10m70-10v35" stroke="#c0ad8b" stroke-width="2.5" fill="none"/>
-          ${p === place ? `<ellipse rx="22" ry="14" fill="#845134" stroke="#edd5a5"/><text y="5" text-anchor="middle" fill="#fff0c8" font-size="12">${dish}</text>` : ""}
-          <text y="45" text-anchor="middle" font-size="15" fill="#e8d6a7">${p}</text>
-        </g>`).join("")}
-        <text x="530" y="199" font-family="Georgia" font-size="16" fill="#493725">M. · No clatter</text>
-      </svg>`;
-    }
-    controls.querySelectorAll("[data-meal]").forEach(button => button.addEventListener("click", () => {
-      dish = button.dataset.meal;
-      place = 0;
-      controls.querySelectorAll("[data-meal]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-      controls.querySelectorAll("[data-setting]").forEach(item => item.setAttribute("aria-pressed", "false"));
-      AudioM.pickup();
-      respond(`Carrying ${dish.toLowerCase()}. Choose a setting.`);
-      draw();
-    }));
-    controls.querySelectorAll("[data-setting]").forEach(button => button.addEventListener("click", () => {
-      if (!dish) return respond("Take a dish from the sideboard first.");
-      place = Number(button.dataset.setting);
-      controls.querySelectorAll("[data-setting]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-      if (place === 5) AudioM.woodCatch();
-      else AudioM.glassImpact();
-      respond(place === 5 ? "A dull tap in the tin. It hardly shows on the strip." : "The porcelain rings clearly enough to hear at the recorder.");
-      draw();
-    }));
-    controls.querySelector("[data-log-service]").addEventListener("click", () => {
-      if (dish !== "Stew" || place !== 5) return respond("Match the slip's dish and the quiet stand. Read where bread and apples were already served.", true);
-      finish();
-    });
-    draw();
-  }
-
-  return { scale: context => (context.index === 0 ? reserve : tare)(context), service };
+  return { scale: context => (context.index === 0 ? reserve : tare)(context), service:QuietSettingArt.setup };
 })();

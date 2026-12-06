@@ -1,0 +1,12 @@
+.quiet-table-controls {grid-template-columns:minmax(0,1fr)}
+.quiet-table {width:100%;min-width:0;max-width:min(100%,660px);margin-inline:auto;position:relative;isolation:isolate;aspect-ratio:660 / 392}
+.quiet-table [data-quiet-art], .quiet-table svg {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.quiet-table button {position:absolute;top:var(--y);left:var(--x);min-width:46px;min-height:46px;width:16%;height:15%;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation}
+.quiet-table [data-log-service] {height:13%;width:18%}
+.quiet-table button:focus-visible {outline:2px solid #fad39c;background:#e9c89822}
+@media (hover:hover) {.quiet-table button:hover{border-color:#b7a37c;background:#e9c89816}}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduced) .quiet-table .quiet-drop {animation:quiet-placement 180ms ease-out both}
+}
+@keyframes quiet-placement {from{transform:translateY(-5px);opacity:.8}to{transform:translateY(0);opacity:1}}
+@media (max-width:550px) {.quiet-table {min-height:166px;}}
