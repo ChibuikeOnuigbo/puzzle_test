@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Etta’s Service Rail
+
+The [service rail](docs/ETTA_SERVICE_RAIL.md) continues the Warm Copy
+with a reversible trolley, two solid bends and a witness impression that
+only appears out of the player’s view. The cloth has a visible stitch and
+is mounted on the moving prop, never on screen-space UI. The browser’s
+no-WebGL route is an overhead plan of the same space. Completion leaves
+the recess and all prior exits intact. No uncoached timing has been
+recorded for this chapter.
+
 ## 2026-12-06: Make the 3D rehearsal doorway solid at its actual edges
 
 The staff passage and false doorway use the rendered jamb and leaf

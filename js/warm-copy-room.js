@@ -44,6 +44,7 @@ const WarmRoom=(()=>{
     "warm-screen":()=>update("screen"),
     "warm-relief":()=>update("relief"),
     "warm-witness":()=>update("witness"),
+    "warm-etta-rail":()=>{if(ready()&&here()===M.niche&&state().witness)CampaignWing.openDream();},
   };
   const journal=()=>state().witness?'<section class="investigation-journal"><h3>The Warm Copy</h3><p>Etta and Mara shared a rail for their cloths. The survey kept the rail and the warmth, but left their belongings out of the frame.</p></section>':"";
   const objective=()=>M.owns(here())&&!state().witness?(flow().cleared?"Follow the cleared low opening":"Find where the air actually goes"):"";

@@ -12,7 +12,9 @@ const CampaignWing = (() => {
   const listened=()=>census()&&State.flag("wing-listening-proof")===true;
   const clockPaused=()=>!!active&&(active.phase!=="ready"||active.paused);
   const isOpen=()=>!!active;
-  const chapter=()=>active?.listening?"The Listening Vault":"The Ash Annex";
+  const dreamRead=()=>State.flag("etta-rail-impression")===true;
+  const canDream=()=>State.flag("fullSurvey")===true&&!State.get().ending&&WarmCopy.normalize(State.flag(WarmCopy.key)).witness;
+  const chapter=()=>active?.dream?"Etta’s Service Rail":active?.listening?"The Listening Vault":"The Ash Annex";
   const room=()=>State.get().room;
   const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,"0")).join("");
 
@@ -49,12 +51,16 @@ const CampaignWing = (() => {
   function open(){launch(false);}
   function openReturn(){launch(true);}
   function openListening(){if(canListen())launch(true,true);}
-  function launch(returning,listening=false){
-    const anchor=returning?"study":"projection";
-    if(!available()||room()!==anchor||active||returning&&!complete())return;
+  function openDream(){if(canDream())launch(true,false,true);}
+  function dreamJournal(){
+    return dreamRead()?'<section class="investigation-journal"><h3>Etta’s Service Rail</h3><p>When the walls wandered, Etta followed what could carry weight. Her pressing cloth left a real impression. The pictures kept the rail, not the people who used it.</p></section>':"";
+  }
+  function launch(returning,listening=false,dream=false){
+    const anchor=dream?WarmCopy.niche:returning?"study":"projection";
+    if(room()!==anchor||active||(dream?!canDream():!available()||returning&&!complete()))return;
     if(!returning&&complete()){Rooms.goto("study","The released Ash Annex stair still reaches the Study.");return;}
-    const backRoom=returning?"Study":"Booth";
-    const name=listening?"The Listening Vault":returning?"The Ash Return":"The Ash Annex";
+    const backRoom=dream?"Recess":returning?"Study":"Booth";
+    const name=dream?"Etta’s Service Rail":listening?"The Listening Vault":returning?"The Ash Return":"The Ash Annex";
     if(location.origin==="null"){
       Puzzles.paperPopup("THE ASH ANNEX","<p>This optional 3D room needs the campaign’s local web server. The ordinary exits still work.</p>");
       return;
@@ -64,21 +70,22 @@ const CampaignWing = (() => {
     shell.innerHTML=`<header><strong>${name}</strong><button class="btn small" type="button" data-wing-back>Back to ${backRoom}</button></header><p data-wing-load role="status">Opening the 3D passage…</p>`;
     const back=shell.querySelector("[data-wing-back]"), status=shell.querySelector("[data-wing-load]");
     const frame=document.createElement("iframe");
-    frame.title=listening?"The Listening Vault: light, sound and two paths":returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
+    frame.title=dream?"Etta’s rail: move the pressing cloth through the service passage":listening?"The Listening Vault: light, sound and two paths":returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
     frame.setAttribute("allow","fullscreen; autoplay");
     frame.setAttribute("sandbox","allow-scripts allow-same-origin");
     frame.tabIndex=0;
     const src=new URL("src/preview/",location.href);
     src.searchParams.set("hunt","1");src.searchParams.set("campaign",token);
-    if(listening){
-      src.searchParams.set("listening","1");
+    if(dream)src.searchParams.set("etta","1");
+    if(listening||dream){
+      if(listening)src.searchParams.set("listening","1");
       src.searchParams.set("sfx",String(Settings.get("master")*Settings.get("sfx")));
     }
     else if(returning)src.searchParams.set("sightbreak","1");
     src.searchParams.set("quality",Settings.get("quality")||"high");
     if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
-    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening};
+    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening,dream};
     State.logTime();
     active=visit;
     const failed=(message)=>{
@@ -103,6 +110,11 @@ const CampaignWing = (() => {
         State.logTime();visit.paused=data.paused;
       }else if(data.kind==="leave"&&visit.phase==="ready"){
         Popups.close(visit.handle);
+      }else if(data.kind==="etta-impression"&&dream&&visit.phase==="ready"&&room()===anchor&&canDream()&&!dreamRead()){
+        State.setFlag("etta-rail-impression");
+        State.logEvent("survey","Recovered the impression made by Etta’s pressing cloth");
+      }else if(data.kind==="etta-finish"&&dream&&visit.phase==="ready"&&room()===anchor){
+        State.logTime();visit.phase="finished";Popups.close(visit.handle);Rooms.render();Game.refreshHUD();
       }else if(data.kind==="listening-proof"&&listening&&visit.phase==="ready"&&room()==="study"&&canListen()&&!listened()){
         State.setFlag("wing-listening-proof");
         State.logEvent("survey","Recovered Mara's raised bell impression");
@@ -148,5 +160,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,openReturn,openListening,available,complete,witnessTag,returnSeal,census,listened,shortcut,clockPaused,isOpen,chapter,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,openReturn,openListening,openDream,dreamJournal,available,complete,witnessTag,returnSeal,census,listened,shortcut,clockPaused,isOpen,chapter,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();

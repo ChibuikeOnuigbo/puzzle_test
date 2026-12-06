@@ -10,19 +10,21 @@
   const trapTime=new URLSearchParams(location.search);
   const token=trapTime.get("campaign");
   const listening=trapTime.get("listening")==="1"&&trapTime.has("hunt");
-  const returnMode=(trapTime.get("sightbreak")==="1"&&trapTime.has("hunt"))||listening;
+  const dream=trapTime.get("etta")==="1"&&trapTime.has("hunt");
+  const returnMode=(trapTime.get("sightbreak")==="1"&&trapTime.has("hunt"))||listening||dream;
   const dynamics=trapTime.has("sfx")&&Number.isFinite(Number(trapTime.get("sfx")))?Math.min(1,Math.max(0,Number(trapTime.get("sfx")))):1;
-  const sceneTitle=listening?"The Listening Vault":returnMode?"The Ash Return":"The Deleted Wing";
+  const sceneTitle=dream?"Etta’s Service Rail":listening?"The Listening Vault":returnMode?"The Ash Return":"The Deleted Wing";
   const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
   const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
   const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
-  const alcoveEmitter=Object.freeze(listening?[3.25,2.10,.06]:[-2.53,1.465,-3.145]);
+  const alcoveEmitter=Object.freeze(dream?[1.14,2.58,-1.27]:listening?[3.25,2.10,.06]:[-2.53,1.465,-3.145]);
   const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
   const reportToCampaign=(kind,detail={})=>{
     if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
   };
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) {
+    if(dream&&EttaPaper.open(canvas,reportToCampaign,trapTime.has("qa"),embedded))return;
     status.classList.add("critical");
     status.textContent = "This 3D room requires WebGL.";
     reportToCampaign("no-webgl");
@@ -551,6 +553,85 @@
     box(hall,brass,.107,2.04,-.76,.19,2.16,.76);
     return batch(hall);
   }
+  function ettaGeometry(){
+    const E=EttaWalk,{left:l,right:r,near:n,far:f,ceiling:h}=E.bounds;
+    const aisle=[],gate=[],open=[],cloth=[];
+    const mat=texture(64,(x,y)=>{
+      const v=noise(x,y),brick=y%11===0||(x+((y/11)|0)*23)%32===0;
+      const seep=Math.max(0,Math.sin(x*.11+y*.04)*Math.sin(y*.12))*32;
+      return brick?rgb(44+v,39+v,37+v):rgb(112+v-seep,87+v-seep,69+v-seep*.75);
+    });
+    const textile=texture(32,(x,y)=>{
+      const folded=(x>22&&y<11+x-22)||(x<4&&y>10),fibers=noise(x,y)+(x^y)%4*5;
+      const rust=Math.abs(x-18+(y-18)*.46)<1.5&&y>11&&y<27;
+      return rust?rgb(103+fibers,52+fibers,44+fibers)
+        :folded?rgb(105+fibers,68+fibers,56+fibers):rgb(167+fibers,138+fibers,112+fibers);
+    },false);
+    const felt=texture(48,(x,y)=>{
+      const v=noise(x,y),edge=Math.abs(x-24)+Math.abs(y-24),smudge=(x-24)*(x-24)+(y-24)*(y-24);
+      return edge>43?rgb(81,55,43):smudge<125||x%9===0?rgb(128+v,93+v,70+v):rgb(200+v,165+v,115+v);
+    },false);
+    const tex={wall:mat,metal,brass,floor};
+    const drawPart=(list,part)=>box(list,tex[part.material],part.x0,part.y0,part.z0,part.x1,part.y1,part.z1);
+    const horiz=(t,x0,z0,x1,z1,y,shade=1)=>quad(aisle,t,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,5,4);
+    horiz(floor,l,n,r,f,0,.72);horiz(mat,l,n,r,f,h,.62);
+    const wall=(x,z,X,Z,y0=0,y1=h,shade=.85)=>quad(aisle,mat,[x,y1,z],[X,y1,Z],[X,y0,Z],[x,y0,z],shade,Math.hypot(X-x,Z-z)/1.5,2);
+    wall(l,n,r,n);wall(l,f,r,f);wall(r,n,r,f);
+    wall(l,n,l,-.64);wall(l,.64,l,f);wall(l,-.64,l,.64,2.10);
+    for(const z of [-.66,.66])box(aisle,brass,l,0,z-.05,l+.12,2.12,z+.05);
+    box(aisle,brass,l,2.08,-.71,l+.12,2.18,.71);
+    wall(l-.41,-.65,l-.41,.65,0,2.10,.43);
+    for(const w of E.stone)drawPart(aisle,w);
+    const normal=(a,b)=>{const m=Math.hypot(b.x-a.x,b.z-a.z);return [(b.z-a.z)/m,(a.x-b.x)/m];};
+    const joints=E.points.map((p,i)=>{
+      const a=i?normal(E.points[i-1],p):normal(p,E.points[i+1]);
+      const b=i===E.points.length-1?a:normal(p,E.points[i+1]);
+      const d=1+a[0]*b[0]+a[1]*b[1];
+      return [(a[0]+b[0])/d,(a[1]+b[1])/d];
+    });
+    for(let i=1;i<E.points.length;i++){
+      const a=E.points[i-1],b=E.points[i],len=Math.hypot(b.x-a.x,b.z-a.z);
+      const n=normal(a,b);
+      const q=(p,k,y,[ox,oz]=n)=>[p.x+ox*k,y,p.z+oz*k];
+      for(const off of [-.27,.27])quad(aisle,brass,q(a,off-.028,.014,joints[i-1]),q(b,off-.028,.014,joints[i]),
+        q(b,off+.028,.014,joints[i]),q(a,off+.028,.014,joints[i-1]),.54);
+      for(let j=.14;j<len;j+=.42){
+        const p={x:a.x+(b.x-a.x)*j/len,z:a.z+(b.z-a.z)*j/len},
+          m={x:a.x+(b.x-a.x)*(j+.055)/len,z:a.z+(b.z-a.z)*(j+.055)/len};
+        quad(aisle,metal,q(p,-.34,.008),q(p,.34,.008),q(m,.34,.008),q(m,-.34,.008),.7);
+      }
+    }
+    for(const [x,z] of [[1.15,-1.22],[5.56,2.27],[9.26,-1.48],[12.14,.69]]){
+      box(aisle,metal,x-.17,2.64,z-.16,x+.17,3.10,z+.16);
+      box(aisle,brass,x-.235,2.54,z-.215,x+.235,2.66,z+.215);
+      const lamp=texture(4,(u,v)=>rgb(231+noise(u,v),157+noise(u,v),91+noise(u,v)));
+      box(aisle,lamp,x-.195,2.515,z-.18,x+.195,2.541,z+.18);
+    }
+    drawPart(gate,E.seal);drawPart(aisle,E.recess);
+    const {x,y,z}=E.record;
+    quad(open,felt,[x,y+.31,z-.39],[x,y+.31,z+.39],[x,y-.30,z+.39],[x,y-.30,z-.39],1.23);
+    // The hanging cloth and reflected fold are fixed to a real crate, outside the walking lane.
+    const t=E.tools.cloth;
+    quad(cloth,textile,[t.x,t.y+.16,t.z-.26],[t.x,t.y+.16,t.z+.29],[t.x,t.y-.32,t.z+.24],[t.x,t.y-.30,t.z-.21],1.17);
+    quad(cloth,textile,[t.x,t.y+.16,t.z-.26],[1.68,.98,t.z-.26],[1.68,.98,t.z+.29],[t.x,t.y+.16,t.z+.29],.94);
+    const moving=(visit)=>{
+      const list=[],{x,z}=E.locate(visit.rail);
+      for(const p of E.cartAt(visit.rail))drawPart(list,p);
+      const [dx,dz]=E.orientation(visit.rail);
+      // A round bogie swivels under the independently square loading tray.
+      const wheel=(along,across,angle)=>[x+along*dx+(across+Math.cos(angle)*.029)*dz+Math.sin(angle)*.068*dx,
+        .081+Math.cos(angle)*.068,z+along*dz-(across+Math.cos(angle)*.029)*dx+Math.sin(angle)*.068*dz];
+      for(const along of [-.18,.18])for(const across of [-.27,.27])for(let i=0;i<8;i++){
+        const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+        quad(list,metal,wheel(along,across-.036,a),wheel(along,across+.036,a),wheel(along,across+.036,b),wheel(along,across-.036,b),.55);
+      }
+      box(list,brass,x-.39,.67,z-.18,x-.31,.88,z-.12);
+      box(list,brass,x-.34,.70,z+.30,x-.20,.91,z+.37);
+      if(visit.loaded)quad(list,textile,[x-.26,.624,z-.18],[x+.25,.624,z-.18],[x+.25,.624,z+.24],[x-.26,.624,z+.24],1.09);
+      for(const [mesh,image] of batch(list))draw(mesh,image);
+    };
+    return {aisle:batch(aisle),gate:batch(gate),open:batch(open),cloth:batch(cloth),moving};
+  }
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
   const keys=new Set();
@@ -564,7 +645,7 @@
   function cue(message,kind){
     if(message!==null){
       showStatus();ids["trap-caption"].textContent=message;
-      if(listening){clearTimeout(captionTimer);captionTimer=setTimeout(()=>{ids["trap-caption"].textContent="";},3800);}
+      if(listening||dream){clearTimeout(captionTimer);captionTimer=setTimeout(()=>{ids["trap-caption"].textContent="";},3800);}
     }
     if (!audio || !dynamics || ["none","reveal"].includes(kind)) return;
     function knock(delay,frequency,volume){
@@ -608,6 +689,11 @@
     }
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    if(dream){
+      const label=hunt.held?"The trolley waits behind you":hunt.won?"Returned to the warming recess":"";
+      if(huntBar.textContent!==label)huntBar.textContent=label;
+      return;
+    }
     if(listening){
       const line=hunt.won?"Back at the Study":hunt.impact>.16?"The grating carries your step":
         hunt.frozen?"The watcher is held in the beam":hunt.ring>.01?"The far bell is rattling":"";
@@ -630,6 +716,7 @@
   function huntTask(id){
     wakeAudio();
     hunt.act(id);
+    if(embedded&&dream&&hunt.impression&&!sentCensus){sentCensus=true;reportToCampaign("etta-impression");}
     if(embedded&&listening&&hunt.listeningProof&&!sentListening){
       sentListening=true;reportToCampaign("listening-proof");
     }
@@ -638,8 +725,8 @@
     else canvas.focus({preventScroll:true});
   }
   if(huntMode){
-    hunt=listening?new ListeningRoom.Vault({cue}):returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
-    Object.assign(player,hunt.p);hunt.p=player;world=listening?listeningGeometry():huntGeometry();
+    hunt=dream?new EttaWalk.Passage({cue}):listening?new ListeningRoom.Vault({cue}):returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
+    Object.assign(player,hunt.p);hunt.p=player;world=dream?ettaGeometry():listening?listeningGeometry():huntGeometry();
     document.title="House 17 · "+sceneTitle;
     document.getElementById("help-title").textContent="Deleted Wing controls";
     document.getElementById("vault-help").hidden=true;
@@ -656,6 +743,7 @@
       sceneName.textContent=sceneTitle;
       sceneName.hidden=embedded;
       document.getElementById("hunt-help").textContent="Keep the beam on the watcher to hold it. Back away, then turn around either end of the stone partition. Take a witness seal and reach the near arch. Hold Shift or the on-screen run control for a short dash.";
+      if(dream)document.getElementById("hunt-help").textContent="Look for Etta’s folded cloth and the worn rail. The trolley brake only releases when you are close. Walk beside it, not in its path. You can always go back through the brass jamb.";
       if(listening)document.getElementById("hunt-help").textContent="Hold the tall watcher in the beam. The other follows vibration. The rug doesn't ring like the grate. Pull the cord to rattle the pipe away from you; the pulsing floor rings show where the sound reaches. Take either side and follow the exit after reading the raised impression.";
       canvas.setAttribute("aria-label",sceneTitle+". WASD walk, arrow keys look, E use, Shift run and F flashlight.");
       if(navigator.maxTouchPoints>0)document.getElementById("ash-run").hidden=false;
@@ -664,7 +752,7 @@
     link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
     if(embedded) {
       link.hidden=true;
-      document.getElementById("hunt-help").textContent+=returnMode?" Esc returns to the Study.":" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
+      document.getElementById("hunt-help").textContent+=dream?" Esc returns to the warming recess.":returnMode?" Esc returns to the Study.":" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
       window.addEventListener("keydown",event=>{
         if(event.key!=="Escape"||event.repeat||help.open)return;
         event.preventDefault();
@@ -688,7 +776,7 @@
     });
     document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
     updatePiece();
-    cue(listening?"The rug drinks the sound. The steel carries it.":returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
+    cue(dream?"The rail bends where the walls don’t.":listening?"The rug drinks the sound. The steel carries it.":returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
     paintHunt();
   }
   function startTrap(zero){
@@ -880,7 +968,7 @@
   thumbAction(ids["check-shadow"],()=>use(undefined,undefined,"shadow"));
   thumbAction(ids.knock,()=>use(undefined,undefined,"knock"));
 
-  const annexSprite=hunt?AnnexCreature.upload(gl):null;
+  const annexSprite=hunt&&!dream?AnnexCreature.upload(gl):null;
   const lamp=hunt?AnnexLight.model():null;
   const lampTextures=hunt?{
     body:texture(16,(x,y)=>{
@@ -930,7 +1018,7 @@
     }
     gl.uniform1f(uniforms.Layer,0);
   }
-  const creature={x:hunt?.enemy.x,z:hunt?.enemy.z,yaw:returnMode?-Math.PI/2:Math.PI,time:0,frame:0,motion:"idle"};
+  const creature={x:hunt?.enemy?.x,z:hunt?.enemy?.z,yaw:returnMode?-Math.PI/2:Math.PI,time:0,frame:0,motion:"idle"};
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const still=()=>reducedMotion.matches||trapTime.get("still")==="1";
   let lampTime=0;
@@ -996,10 +1084,10 @@
         origin:[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]}:undefined);
       if(before[0]!==player.yaw||before[1]!==player.pitch)[right,up,forward]=axes();
       paintHunt();
-      if(!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
+      if(!dream&&!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
       if(embedded&&hunt.censusRead&&!sentCensus){sentCensus=true;reportToCampaign("census");}
-      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(listening?"listening-finish":returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag,listeningProof:hunt.listeningProof});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(dream?"etta-finish":listening?"listening-finish":returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag,listeningProof:hunt.listeningProof});}
     }
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
@@ -1017,7 +1105,12 @@
     gl.uniform2fv(uniforms.Focal,lens());
     if(metrics){metrics.uploadCalls=0;metrics.uploadBytes=0;}
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(listening){
+    if(dream){
+      drawStatic(world.aisle);
+      drawStatic(hunt.open?world.open:world.gate);
+      if(!hunt.cloth&&!hunt.loaded)drawStatic(world.cloth);
+      world.moving(hunt);
+    }else if(listening){
       drawStatic(world);
     }else if(hunt) {
       const layers=[world.hub,hunt.deleted==="west"?world.shutWest:world.west,hunt.deleted==="east"?world.shutEast:world.east,
@@ -1032,14 +1125,14 @@
         drawStatic(layer);
       }
     }
-    const seen=hunt?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
+    const seen=hunt&&!dream?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
     const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
     const view=hunt?Math.atan2(player.x-seen.x,player.z-seen.z)-creature.yaw:theta;
     const heading=((Math.round(view/(Math.PI/4))%8)+8)%8;
     doll.lastHeading=heading;
     const half=hunt?.82:.42;
     const hx=Math.cos(theta)*half,hz=Math.sin(theta)*half;
-    if(!hunt || (!stagedAnnex?.hide&&!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
+    if(!hunt || (!dream&&!stagedAnnex?.hide&&!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
       const top=hunt ? 2.04 : 1.77, bottom=hunt ? -.055 : .427;
       const {x,z}=seen;
       if(hunt)draw(vertices([x-.35,.008,z-.20],[x+.35,.008,z-.20],[x+.35,.008,z+.20],[x-.35,.008,z+.20],.75),contact);
@@ -1062,9 +1155,9 @@
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
-        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...hunt.parts],solved:hunt.solution,
+        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression}:null,solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,listening,listeningProof:hunt.listeningProof,ear:hunt.ear?{...hunt.ear}:null,ring:hunt.ring,impact:hunt.impact,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
-      window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
+      if(!dream)window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};
         Object.assign(player,eye);
         Object.assign(hunt.enemy,target,{mode:"dormant"});

@@ -125,11 +125,18 @@ const WarmCopyArt=(()=>{
   }
   function recess(hs,s){
     const b=pieces.warmrecess;
+    const rail=s.witness?`<g id="v_warm-etta-rail">
+      <path d="M1048 482V261L1171 248V482Z" fill="#1c1a19" stroke="#635348" stroke-width="7"/>
+      <path d="m1053 478 39-75 75-1v76Z" fill="#43392f"/>
+      <path d="m1083 478 32-75m17 75 18-75" fill="none" stroke="#997551" stroke-width="2"/>
+      <path d="M1050 264h119m-118 5 111-12" fill="none" stroke="#6b5540" stroke-width="3"/>
+      <circle cx="1123" cy="291" r="4" fill="#a98a52"/>
+      </g>`:"";
     return layers("The Warming Recess","warmrecess",
       `${FixtureLight.hang("warm-recess-lamp",757,161,{wide:1.1,roof:83,enamel:"#75553c"})}
         <path d="M459 196h518v295H459Z" fill="#4f4940" stroke="#363731" stroke-width="8"/>
         <path d="M464 497h517l51 129H422Z" fill="#625344" opacity=".65"/>`,
-      `${port("warm-to-room",b.room,"WORKROOM")}
+      `${port("warm-to-room",b.room,"WORKROOM")}${rail}
        <path d="M500 436h428v34H500Z" fill="#715743" stroke="#4d4734" stroke-width="6"/>
        <path d="M510 470v67m390-67v67" stroke="#46392b" stroke-width="11"/>
        <g id="v_warm-cloths">${quilt(543,421,"#896750")}${quilt(776,416,"#576c65")}</g>
@@ -140,7 +147,7 @@ const WarmCopyArt=(()=>{
         <path d="M589 260q22 9 32 6m181 5q32 8 50-6" stroke="#231d19" stroke-width="6" stroke-linecap="round"/>
         <path d="M591 261l28 6m187 4 42-6" stroke="#ba9f6e" stroke-width="2.1" stroke-linecap="round"/>
        </g>`,
-      "",doorHit(hs,"warm-to-room",b.room,"Return to the workroom")+hs("warm-witness",539,353,358,103,"Read the names left between the folded cloths","v_warm-witness"));
+      "",doorHit(hs,"warm-to-room",b.room,"Return to the workroom")+hs("warm-witness",539,353,358,103,"Read the names left between the folded cloths","v_warm-witness")+(s.witness?hs("warm-etta-rail",1043,247,133,237,"Follow Etta’s service rail","v_warm-etta-rail"):""));
   }
   return {hatch,entry:()=>opening("warm-entry",hatch,"warmvestibule"),vestibule,yard,workroom,recess};
 })();

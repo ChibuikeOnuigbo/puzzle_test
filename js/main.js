@@ -360,6 +360,7 @@ const Game = (() => {
         ${WaitingRoom.journal()}
         ${Undelivered.journal()}
         ${WarmRoom.journal()}
+        ${CampaignWing.dreamJournal()}
         ${RainRoom.journal()}
         ${TransomRoom.journal()}
         ${TetherRoom.journal()}
