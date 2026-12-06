@@ -6,7 +6,7 @@ const capture=process.env.HOUSE17_NELL_CAPTURE;
 const saved=()=>State.flag("nell-passage-v1");
 async function run(b,width,height,mobile,edition,adversarial){
   const p=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
-  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
+  const errors=[];p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
   p.setDefaultTimeout(6500);
   const spot=id=>p.locator('#hotspots [data-hs="np-'+id+'"]');
   const press=loc=>mobile?loc.tap():loc.click();
@@ -29,6 +29,7 @@ async function run(b,width,height,mobile,edition,adversarial){
     assert.equal(await p.locator("[data-nell-sill-shadow]").count(),2);
     await go("nellcover");await tap("frame");await go("nellstair");
     await go("nellwork");
+    assert.equal(await p.locator("[data-nell-bench-hardware]").getAttribute("pointer-events"),"none");
     const beforeRag=await p.evaluate(saved);
     await tap("rag");
     await p.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("Oil on one corner"));

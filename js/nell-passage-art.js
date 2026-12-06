@@ -107,6 +107,15 @@ const NellArt=(()=>{
       }
     }else if(table){
       mid+=FurnitureArt.table("nell-bench",{x:363,y:401,w:591,depth:55,splay:26,floor:563,style:"workshop",material:"oak"});
+      mid+='<g data-nell-bench-hardware pointer-events="none">'+
+        '<path d="M858 425q31-9 64-4l-8 22-58 3-14-7Z" fill="#3e2b20" opacity=".64"/>'+
+        '<path d="M858 421l55-5 9 6-9 16-62 5-11-6 6-10Z" fill="#615245" stroke="#2d2722" stroke-width="2"/>'+
+        '<path d="M850 434l61-7 4 4-4 4-57 6Z" fill="#2e2b26"/>'+
+        '<path d="M872 425l-8 10m26-11-14 11m32-13-14 10" stroke="#9a8564" stroke-width="2"/>'+
+        '<path d="M862 433l7-5 4 1m14 2 6-3 6 1m-51 12 35-4" stroke="#b39268" stroke-width="1" fill="none"/>'+
+        '<path d="M384 529l16-4 11 3-7 11-26 8-10-2Z" fill="#372c28" opacity=".84"/>'+
+        '<path d="M381 528l16-4 8 1-4 5-17 8-10 0Z" fill="#756655" stroke="#3a3028" stroke-width="1.3"/>'+
+        (quality==="low"?'':'<path d="M846 436q23-4 37-4m18-11 11-1m-528 116 12-6" fill="none" stroke="#bba079" stroke-width="1.1" opacity=".67"/>')+'</g>';
       add("rag",391,410,70,41,"Look at the rag on the bench",
         '<g data-nell-bench-rag><path d="M404 431q24-11 48-4l11 10-32 8-25-6Z" fill="#28211d" opacity=".68"/>'+
         '<path d="M398 421l21-6 15 3 17 11-11 9-12-3-16 7-13-7 1-7Z" fill="#887861" stroke="#514437" stroke-width="1.6"/>'+

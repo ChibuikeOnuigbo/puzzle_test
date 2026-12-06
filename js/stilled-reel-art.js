@@ -81,6 +81,7 @@ const StilledReelArt=(()=>{
        ${polish?'<path d="M368 206h382v185H369Z" fill="url(#reel-lines)" opacity=".66" pointer-events="none"/><path data-reel-specular d="M373 228Q529 189 711 212L582 220Q466 218 377 240Z" fill="url(#reel-glint)" pointer-events="none"/>':""}
        ${high?'<path d="M376 248q3-13 14-17m-10 58 5-14M731 369l5-13m-344 23h6" fill="none" stroke="#a4ac91" opacity=".37" stroke-width="1.4" pointer-events="none"/>':""}
      </g>
+     ${polish?'<g data-reel-casing-wear pointer-events="none"><path d="M358 204l11-8 32-3 44 1m-85 2 6 1m383-8 36 7 13 12m-12 205 7-1 3-8M360 428l20 1 4 4 65 1" fill="none" stroke="#bbaa8f" stroke-width=".85" opacity=".62"/><path d="M372 193l5 3 6-1 5 2m402 206 4 3-1 9m-56 23 12-3 5 2" fill="none" stroke="#463226" stroke-width="1.65" opacity=".77"/></g>':""}
      ${bolts(347,186,452,258)}
      <path d="M791 220v132m-12-99h7m-7 16h7m-7 18h7m-7 17h7m-7 18h7m-7 18h7" stroke="#948169" fill="none" opacity=".64"/>
      <circle cx="779" cy="397" r="7.2" fill="#21271f" stroke="#79735b" stroke-width="1.3"/><circle cx="779" cy="397" r="3.3" fill="#a8bb88"/>
@@ -97,6 +98,15 @@ const StilledReelArt=(()=>{
    const lamp=room==="reelbooth"?589:718;
    art+=FixtureLight.hang("reel-lamp",lamp,170,{wide:.81,roof:84,enamel:"#6e5240",spill:[lamp,421,229]});
    if(room==="reelbooth"){
+     art+=`<g data-reel-table-spill pointer-events="none">
+       <path d="M364 603q59-15 117-9l98 21 33-2 26 7-42 11-71-4-47 8-54-4-37 6-38-11Z" fill="#252026" opacity=".73"/>
+       <path d="M390 618l38-15 20 4 24-4 49 14 26 4-24 6-59-6-30 6-33 1Z" fill="#50292a" opacity=".76"/>
+       <path d="M467 616l22-1 28 8m-109-3 23-8 13 1" stroke="#93564b" stroke-width="1.05" fill="none" opacity=".78"/>
+       <path d="M712 603l25-20 35-2 11-7 38 11-6 15-41 11-20-5-16 5Z" fill="#1f1e20" opacity=".67"/>
+       <path d="M708 598l22-15 32-3 16-8 38 10-10 14-34 11-21-9-15 10Z" fill="#675c4d" stroke="#34302c" stroke-width="1.8"/>
+       ${quality==="low"?"":'<path d="M724 594q29-13 46-12l13-6 23 8m-46 14 14 3 20-9m-61 6 9-3" fill="none" stroke="#a29478" opacity=".72"/><path d="M729 596l11 3-8 3m49-17 4 5 7-5" fill="none" stroke="#765047" stroke-width="1.4"/>'}
+     </g>`;
+
      door("home",168,214,143,283,"Return to the true sill");
      door("bay",966,202,150,295,"Step into the filmed relay bay");
      art+='<defs><clipPath id="reel-oak-clip"><path d="M342 478h573l26 52H327Z"/></clipPath></defs><ellipse cx="626" cy="615" rx="340" ry="28" fill="#211e20" opacity=".68"/>'+

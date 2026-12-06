@@ -176,6 +176,18 @@ const WarmCopyArt=(()=>{
       <path d="M189 75l4 4m16-14 6-2" stroke="#495861" stroke-width="2.1"/>
     </g>`;
   }
+  function workroomScars(quality){
+    const hi=quality!=="low";
+    return `<g data-warm-stone-wear pointer-events="none">
+      <path d="M458 496q57-13 98-16l18 5-16 10-46 5 19 7-52 8-27-2Z" fill="#2d2822" opacity=".52"/>
+      <path d="M472 497l51-4 20 5-39 5-12 5-29-3Z" fill="#61453a" opacity=".51"/>
+      <path d="M499 519l13-3-2 4-10 4-8-2Zm-31 10 11-7 5 3-7 5Z" fill="#775147" opacity=".53"/>
+      <path d="M1115 631q27-12 49-10 22 0 37-19l12 1-10 20-23 12-50 4Z" fill="#1c211d"/>
+      <path d="M1161 626l39-23 8-.7-21 16-13 7Z" fill="#78664f" stroke="#38342b" stroke-width="1.3"/>
+      <path d="M1117 632l36-5 11 4-4 3-41 3Z" fill="#635d4e" stroke="#35382f" stroke-width="1.2"/>
+      ${hi?'<path d="M474 500l17 1 15-4m12 31 14-4M1120 634l8-2m45-8 22-14" fill="none" stroke="#ad8469" opacity=".42" stroke-width="1.05"/>':""}
+    </g>`;
+  }
   function workroom(hs,s,d,side,reduce,debris){
     const b=pieces.warmroom, x={wall:506,middle:609,rail:710}[s.screen], mark=side==="wall"?506:710;
     return layers("The Warming Workroom","warmroom",
@@ -184,7 +196,7 @@ const WarmCopyArt=(()=>{
       <path d="M488 220h10m274 0h10m-231-81v12m141-12v12m-141 35v12m141-12v12" stroke="#494032" stroke-width="4"/>
       ${Settings.get("quality")==="low"?"":'<path d="M486 226V145h200v4H497v77Z M755 141h26v85h-5v-77h-21Z" fill="url(#warm-rust)" opacity=".62" style="mix-blend-mode:soft-light"/>'}
       ${FixtureLight.hang("warm-task-lamp",716,166,{wide:.9,roof:85,enamel:"#7c755c"})}`,
-      `${port("warm-to-hall",b.hall,"VESTIBULE")}${port("warm-to-yard",b.yard,"YARD")}${frame(b.niche,13,opening("warm-to-recess",b.niche,d.cleared?"warmrecess":null))}
+      `${workroomScars(Settings.get("quality"))}${port("warm-to-hall",b.hall,"VESTIBULE")}${port("warm-to-yard",b.yard,"YARD")}${frame(b.niche,13,opening("warm-to-recess",b.niche,d.cleared?"warmrecess":null))}
        <path d="M${mark-13} 516l16-30h98l21 30Z" fill="#403b30" opacity=".72" stroke="#877858" stroke-width="3"/>
        <path d="M491 519h314" stroke="#423f35" stroke-width="8"/>
        <g id="v_warm-screen" data-warm-screen="${s.screen}" transform="translate(${x} 297)">

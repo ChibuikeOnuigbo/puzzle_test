@@ -11,7 +11,7 @@ async function visit(browser,route,edition=0,touch=route==="inside",quality=touc
  const resume=async id=>{await p.reload();await click(p.locator("#btn-continue"));await here(id);};
  const draft=()=>p.evaluate(()=>WarmCopy.draft(State.flag(WarmCopy.key),State.get().counts.code));
  const shot=async name=>{if(out&&route==="yard"&&edition===0&&quality==="high")await p.screenshot({path:out+"/"+name+".png",timeout:30000,animations:"disabled"});};
- const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(19000);
+ const errors=[];p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(19000);
  try{
    await p.goto(host);await p.locator("#loader").waitFor({state:"hidden"});await click(p.locator(standard?"#btn-new":"#btn-full-survey"));await here("porch");
    await p.evaluate(({edition,quality})=>{
@@ -32,6 +32,7 @@ async function visit(browser,route,edition=0,touch=route==="inside",quality=touc
    a.equal(frames.length,3);
    for(const [x,y,width,height] of frames)a.deepEqual(verify({x,y,width,height},{left:0,top:0,right:1280,floor:497}),[]);
    a.equal(await p.locator('#scene-holder pattern image[href*="warm-workroom"]').count(),touch?0:2);
+   a.equal(await p.locator("[data-warm-stone-wear]").getAttribute("pointer-events"),"none");
    const original=await draft();
    await hit("warm-debris");
    a.equal(await p.locator('[data-warm-debris="lifted"]').count(),1);

@@ -36,6 +36,8 @@ async function run(b,mobile,edition,quality=mobile?"low":"high"){
    a.equal(await page.locator('[data-fixture="reel-lamp"]').count(),1);
    a.equal(await page.locator("[data-reel-vacuum-shell]").count(),1);
    a.equal(await page.locator("[data-reel-vents]").count(),1);
+   a.equal(await page.locator("[data-reel-casing-wear]").count(),mobile?0:1);
+   a.equal(await page.locator("[data-reel-table-spill]").getAttribute("pointer-events"),"none");
    a.equal(await page.locator("[data-reel-optical-layer]").getAttribute("clip-path"),"url(#reel-vacuum-clip)");
    a.equal(await page.locator("[data-reel-specular]").count(),mobile?0:1);
    a.equal(await page.locator("[data-reel-oak]").count(),mobile?0:1);

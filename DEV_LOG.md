@@ -3234,3 +3234,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Built a fallen service lantern, glazed shards, broken strap, and floor-level residue in the Sluice as original renderable geometry. Righting it exposes the ruined wick and a short player observation. No new steps, rewards, Pardon change or nav gates. Its pose persists through Continue in four seeded route editions. The original coil, low-budget graphics and return shortcuts remain.
 - In first person, added irregular floor drip edges and a folded strap beside the existing optional bandage. Blood threads are attached to the visible actor jaw in the eight directional sprite frames; reduced motion stops movement, not the material. The low setting draws fewer world faces.
 - Working queue: return to the Reel Booth, Nell's lift bench and Warming Workroom to replace flat surface blocks with readable physical materials. Duration target is unchanged; this is an atmosphere and art cycle, not new playtime.
+
+### Scene finishing: Reel Booth, Nell's lift bench, and Warming Workroom
+
+- Added clipped, chipped enamel wear to the CRT cabinet, dried and glossy floor residue below it, and a torn piece of cloth grounded under the work surface. The active feed, phosphor layer, press and switches remain clear.
+- Gave the lift bench its own oil tray and worked steel cut-offs. Added dusty grout, dark seepage, and fallen slats beneath the Warming Workroom's fittings, away from the floor track and from every reach target. Existing actions and accessible clues are unchanged.
+- Verify each route on touch and desktop, check actual door fit, and preserve the simpler Low profile. Next: continue the whole-room inventory and catch live-render errors before publishing any new chapter.
