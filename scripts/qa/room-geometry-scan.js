@@ -59,6 +59,7 @@ const {chromium}=require("playwright-core");
   assert.equal(scan.grain.low,0);
   assert.ok(scan.grain.high>scan.grain.medium&&scan.grain.medium>0);
   assert.deepEqual(scan.notableSkews.filter(s=>s.room.startsWith("mo")),[],"Margin hinged leaves must not have an extreme tilt");
+  assert.deepEqual(scan.notableSkews.filter(s=>s.room==="buttonhooks"),[], "Coat-check floor objects should not be sheared");
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify(scan,null,2));
  }finally{await browser.close();}

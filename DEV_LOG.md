@@ -2714,3 +2714,16 @@ and inspection points with fewer faces. Up close, the player can
 inspect either mark for a short first-person remark; it doesn't change
 the witness logic, uses no extra material download, and adds no
 measured minutes.
+
+## 2026-12-06: Ground loose brass in the old coat-check
+
+The whole-room three-tier pass found a hard -19° shear on two loose
+buttons. They now sit on individual floor-aligned ellipses, with shallow
+thickness, shadow and a different foreshortening for each position.
+Dark floor scraps do not count as sewn clue buttons or appear in the
+passive doorway. The original coat order, wrong attempt, Continue,
+Standard Visit and return doors are unchanged.
+
+The coat-check continuation also exposed invalid SVG path coordinates
+on adjacent Record Shed folders. The scratched edge paths now use
+separate signed coordinates rather than double minus signs.

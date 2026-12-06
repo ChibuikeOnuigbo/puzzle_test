@@ -110,7 +110,7 @@ const ServiceRoomArt=(()=>{
     const files=Array.from({length:14},(_,i)=>{
       const x=565+25*i,y=231+(i*19)%29,h=307-y, pitch=(i*7)%13-6;
       return `<g transform="translate(${x} ${y})"><path d="M${pitch} 0l16-2 7 5 ${-pitch-1} ${h-3}H0Z" fill="${["#6c5943","#51443a","#877459","#71684f","#615747"][i%5]}" stroke="#42362c" stroke-width="1.5"/><path d="M${pitch+3} 8h12v10h-12Z" fill="#b7a482" opacity=".63"/>
-      ${quality!=="low"?`<path d="M${pitch} 2 2 ${h-4}m${pitch+15} -${h-6}-${pitch+1} ${h-7}" fill="none" stroke="#b3a184" opacity=".45"/>`:""}</g>`;
+      ${quality!=="low"?`<path d="M${pitch} 2 2 ${h-4}m${pitch+15} ${6-h} l${-pitch-1} ${h-7}" fill="none" stroke="#b3a184" opacity=".45"/>`:""}</g>`;
     }).join("");
     return `<g pointer-events="none" data-service-desk>
       <ellipse cx="744" cy="569" rx="242" ry="40" fill="#1a1a19" opacity=".73"/>

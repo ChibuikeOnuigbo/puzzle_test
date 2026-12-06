@@ -19,6 +19,20 @@ const ButtonLedgerArt=(()=>{
     '<path d="M15 214h115" stroke="#77746b" stroke-width="7"/></g>';
  }
  const brassButton=(x,y,r=10)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#b49d72" stroke="#665738" stroke-width="3"/><path d="M'+(x-3)+' '+y+'h6" stroke="#564c39" stroke-width="3"/>';
+ function floorButton(x,y,r,quality){
+   // Orthographic placement on a shallow floor, not a sheared copy of
+   // the wall-facing coat buttons. The rest surface owns all local axes.
+   const ry=r*(.42+Math.min(.12,Math.max(0,(y-610)*.004)));
+   const ellipse=(cy,rx,h,fill,extra="")=>`<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${h}" fill="${fill}" ${extra}/>`;
+   const holes=[-.23,.23].map(a=>`<ellipse cx="${x+r*a}" cy="${y-.3}" rx="${r*.09}" ry="${ry*.19}" fill="#2f261d"/>`).join("");
+   return `<g data-button-floor aria-hidden="true" pointer-events="none">
+      ${ellipse(y+ry*.73,r*1.27,ry*.86,"#211e1b",'opacity=".66"')}
+      ${ellipse(y+2,r,ry,"#4c3d2b")}
+      ${ellipse(y,r,ry,"#796543",'stroke="#43372a" stroke-width=".9" data-button-floor-surface')}
+      ${quality==="low"?"":ellipse(y-.35,r*.79,ry*.75,"#8e774c")+ `<path d="M${x-r*.74} ${y-ry*.34}Q${x} ${y-ry*1.23} ${x+r*.73} ${y-ry*.35}" fill="none" stroke="#ad9267" stroke-width=".7" opacity=".64"/>`}
+      ${holes}
+    </g>`;
+ }
  function coat(i,x,count,quality,passive){
    const fine=quality==="low"?"":'<path d="M-90 117l32 40m141-42-24 46m-104-57-9 189m100-192 6 187m-83-27h66" fill="none" stroke="#a2a196" opacity=".23" stroke-width="3"/>';
    let buttons="";
@@ -46,7 +60,7 @@ const ButtonLedgerArt=(()=>{
      a+='<path d="M229 159h822" stroke="#2b2827" stroke-width="19"/><path d="M235 156h810" stroke="#8f7960" stroke-width="6"/>';
      [372,643,915].forEach((x,i)=>{a+=coat(i,x,e.buttons[i],quality,passive);});
      a+='<path d="M244 513h784l56 48-64 15H242l-43-17Z" fill="#615346" stroke="#302c2a" stroke-width="7"/><path d="M267 568v64m766-66v64" stroke="#322d2a" stroke-width="20"/>';
-     if(!passive)a+='<g transform="translate(490 623) skewX(-19) scale(1 .62)" opacity=".77">'+brassButton(0,0,11)+brassButton(31,10,10)+'</g>';
+     if(!passive)a+=floorButton(490,623,11,quality)+floorButton(522,631,10,quality);
      if(!passive&&!s.sleeve)hit("lift",707,510,255,68,"Take the cut rain sleeve from the bench",sleeve(e,725,519,225,43));
    }else{
      a+=HemExchangeRoom.homeArt();spots+=HemExchangeRoom.homeSpot(hs);

@@ -32,6 +32,13 @@ async function play(browser,mobile,standard=false){
    const coats=page.locator("[data-button-coat]");a.equal(await coats.count(),3);
    const nums=await coats.evaluateAll(cs=>cs.map(c=>c.querySelectorAll("circle").length));
    a.ok(nums.every(n=>n>=1&&n<=4));
+   const projection=await page.locator("[data-button-floor-surface]").evaluateAll(nodes=>nodes.map(el=>({
+     x:+el.getAttribute("cx"),y:+el.getAttribute("cy"),rx:+el.getAttribute("rx"),ry:+el.getAttribute("ry"),
+     group:el.parentElement.getAttribute("transform"),inCoat:!!el.closest("[data-button-coat]"),
+   })));
+   a.equal(projection.length,2);
+   a.ok(projection.every(el=>el.y>620&&el.ry/el.rx>=.46&&el.ry/el.rx<=.55&&!el.group&&!el.inCoat));
+   a.ok(projection[1].ry/projection[1].rx>projection[0].ry/projection[0].rx);
    await shot("coats");
    await go("desk","buttondesk");
    a.equal(await loc("seat").count(),0);a.equal(await loc("pull").count(),0);
