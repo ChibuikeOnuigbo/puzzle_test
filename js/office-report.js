@@ -38,6 +38,7 @@ const OfficeReport = (() => {
     if (ShiftDummyRoom.pending()) return "Check the rehearsal bay below the Cold Range";
     if (OrchardRunoffRoom.pending()) return "Follow the drain walk from the Listening Booth to the old flood gauge";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
+    if (CornerDepositionRoom.pending()) return "Find the raised corner in the printer’s room off Watch Gallery";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
     if (BreathRoom.pending()) return "Follow the fitting-bay stair behind the porter’s ledger";
     if (ApertureRoom.pending()) return "Take the low passage beneath the Echo Joint’s second record";
@@ -383,6 +384,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
       return;
     }
+    if (CornerDepositionRoom.pending()) {
+      Puzzles.paperPopup("THE PAINTED WITNESS CARD","<p>The printer’s room still has the cubical stamp. Compare the raised corner with the hand-painted witness.</p>");
+      return;
+    }
     if (HoistRoom.pending()) {
       Puzzles.paperPopup("THE PORTER’S ROUTE","<p>The open construction stair is at the Transfer Landing.</p>");
       return;
@@ -548,7 +553,7 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
-    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()){afterLine();return;}
+    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()||CornerDepositionRoom.pending()){afterLine();return;}
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
@@ -635,6 +640,7 @@ const OfficeReport = (() => {
       ${UnfiredPlateRoom.receipt()}
       ${ShiftDummyRoom.receipt()}
       ${OrchardRunoffRoom.receipt()}
+      ${CornerDepositionRoom.receipt()}
       ${LevelTableRoom.receipt()}
       ${SecondShadowRoom.receipt()}`);
   }

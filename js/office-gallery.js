@@ -48,6 +48,7 @@ const OfficeGallery = (() => {
     return s.position === 2 ? "Step back to the desk" : s.position === 1 ? "Return behind the screen" : "Return to the Transfer Landing";
   }
   function scene(hs) {
+    const corner=typeof CornerDepositionRoom!=="undefined"?CornerDepositionRoom.entry(hs):{art:"",hit:""};
     const s = saved(), p = read(s);
     const viewY = s.position === 2 ? -74 : s.position === 1 ? -24 : 0;
     const lit = i => s.pulse && !s.filed && (p.safe !== i || !s.tool);
@@ -115,9 +116,9 @@ const OfficeGallery = (() => {
         ${s.filed?"":'<path d="M850 305h135v79H850Z" fill="#cfb387" stroke="#8b6a53" stroke-width="4"/><path d="M867 332h101m-101 10h101m-101 10h101" stroke="#625043" stroke-width="3" stroke-dasharray="3 4"/>'}</g>`:""}
         ${xs.map((x,i)=>`<g id="v_gallery-lane-${i}"><path d="M${x-100} 597H${x+100}l-5 61h-190Z" fill="${lit(i)?"#865d43":"#4b4d4d"}" stroke="${lit(i)?"#d7ac78":"#8c8782"}" stroke-width="4"/>
           ${glyph(i,x,623,1.2,"#f0cc9c")}<path d="M${x-29} 646h58" stroke="${lit(i)?"#f0ba7f":"#b9b8ad"}" stroke-width="${lit(i)?4:2}"/></g>`).join("")}
-        <g id="v_gallery-cover">${panels}</g>
+        ${corner.art}<g id="v_gallery-cover">${panels}</g>
       </g>
-      <g id="layer-front"></g><g id="hotspots">
+      <g id="layer-front"></g><g id="hotspots">${corner.hit}
         ${hs("gallery-back",64,236,117,183,returnLabel(s),"v_gallery-back")}
         ${PressureArchive.entrySpot(hs)}
         ${PressureArchive.pageSpot("letter",hs)}

@@ -141,3 +141,15 @@ contact arm in [Starrett's telescoping gauges](https://www.starrett.com/products
 and the [Science Museum Group's brass gauger's slide rule](https://collection.sciencemuseumgroup.org.uk/objects/co60696/gaugers-slide-rule).
 The bedside equipment uses a fictional felt safety margin and a
 purpose-built visual cutaway; no photo or commercial asset was copied.
+
+### The Corner That Stayed Dry
+
+The carved-face block and paper impression are original game art. The
+[Museum of Modern Art's woodcut overview](https://www.moma.org/collection/terms/woodcut)
+informed the contrast between a raised face and the channels that do not
+take ink. The mechanism and the room's fictional flood evidence are original.
+
+An original generated tabletop reference informed the offset cast-iron
+hinge, short platen stroke and worn handle. No generated background or
+reference pixels are shipped. The press, panel, scratches, and lighting
+are built in SVG; Low omits the fine wear and plaster image.

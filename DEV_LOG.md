@@ -1,5 +1,12 @@
 # House 17 development log
 
+### The Corner That Stayed Dry
+
+- Added three connected illustrated rooms after Watch Gallery on new Full Survey runs. A raised rubbing identifies two faces of a cube; its 24 physical orientations and a separate choice of stock determine whether the press produces the pre-flood witness receipt.
+- Added a rooted oak stand, hinged iron lever, rising platen, and a stock tray on the press wall. Its reduced-motion state keeps the same physical clue and controls.
+- A bad impression is recoverable. Existing saves do not require the new receipt, and the Watch Gallery still retreats to the Handoff. Covered the orientations, compatible editions and reset state in model tests.
+- Next: run the new receipt through a fresh end-to-end report, verify touch and keyboard, and keep recruiting untutored playtesters. Guided browser timings do not establish a first-play duration.
+
 - Orchard native: a board cannot be lifted while it is still supporting the player’s feet. Step onto the stone first; this prevents movement from freezing after a legitimate lift.
 
 
