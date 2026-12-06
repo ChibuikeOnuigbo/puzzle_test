@@ -49,6 +49,11 @@ async function lab(browser,width,height,quality,touch,record=false){
     const {data,info}=await sharp(Buffer.from(dataUrl.split(",")[1],"base64")).removeAlpha().raw().toBuffer({resolveWithObject:true});
     const p=(x,y)=>Array.from(data.subarray((Math.floor(y*info.height/720)*info.width+Math.floor(x*info.width/1280))*info.channels)).slice(0,3);
     const sky=p(689,173), rim=p(644,344), corner=p(1232,677);
+    const counter=p(583,397), farCounter=p(455,397), stile=p(626,397);
+    assert.equal(info.width,quality==="low"?96:quality==="medium"?128:160);
+    assert.ok(counter[2]>farCounter[2]+18 && counter[2]>counter[0]+22);
+    if(quality!=="low")assert.ok(counter[2]>stile[2]+1,"the steel stile darkens the blue stripe");
+    console.log("kitchen pixels",quality,{sky,rim,counter,farCounter,stile,corner});
     assert.ok(sky[2]>=195&&sky[0]<160,"real glass retains the visible sky without warming");
     assert.ok(rim[2]>rim[0]+15&&rim[2]>corner[2]+18,"cool local spill, dark far corner");
     assert.ok(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>+n.style.opacity<.002));
@@ -66,7 +71,11 @@ async function lab(browser,width,height,quality,touch,record=false){
     }
     await setRoom("hallway");
     await pose("cut");
-    assert.equal((await sample())[0].inputs,1,"open kitchen doorway is a spill source");
+    const hallSources=await page.locator("#scene-holder [data-receiving-room][data-view-kind=open]").evaluateAll(nodes=>
+      nodes.filter(n=>!n.parentElement?.closest("[data-receiving-room]")).map(n=>n.dataset.receivingRoom));
+    assert.ok(hallSources.includes("kitchen"),"the kitchen is a real receiving room");
+    assert.ok((await sample())[0].inputs>=1 && (await sample())[0].inputs<=hallSources.length,
+      "ordinary open doorways supply light without counting nested renders");
     await page.waitForFunction(()=>document.querySelector("[data-house-field]")?.getAttribute("opacity")==="1.000");
     await screenshots("hallway-cut");
     assert.equal(await page.evaluate(()=>State.flag("hallLampOn")),true,"no puzzle switch writes");

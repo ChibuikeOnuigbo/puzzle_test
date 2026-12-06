@@ -3,7 +3,7 @@
 const HouseLightCuts=(()=>{
   const profiles={
     hallway:{lamp:"hall-table-lamp",base:.052,hold:true},
-    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen")},
+    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen"),cast:true},
     diningroom:{lamp:"dining-pendant",base:.070,hold:true,window:["#v_dwin",200,244,258,219,.077]},
     study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.116]},
     basement:{lamp:"basement-pendant",base:.050,hold:true,screen:true},
@@ -29,7 +29,7 @@ const HouseLightCuts=(()=>{
     let r=base,g=base,b=base;
     for(const p of sources){
       const dx=(x-p.x)/p.rx,dy=(y-p.y)/p.ry;
-      const gain=p.gain/(1+3.2*(dx*dx+dy*dy));
+      const gain=p.gain/(1+3.2*(dx*dx+dy*dy))*(p.projected?.78:1);
       r+=gain*p.tint[0];g+=gain*p.tint[1];b+=gain*p.tint[2];
     }
     return [r,g,b].map(c=>clamp(c,.05,.20));
@@ -39,8 +39,25 @@ const HouseLightCuts=(()=>{
   // neutral-grey reference to display space once, after all contributions.
   const display=t=>t<=.0031308?t*12.92:1.055*Math.pow(t,1/2.4)-.055;
   const smooth=t=>{const k=clamp(t);return k*k*(3-2*k);};
-  function displayField(x,y,base,lamps,glass){
-    const channels=field(x,y,base,lamps).map(display);
+  // The camera sees a wide sill, then a narrower and softer cast farther
+  // into the room. The left sash swings away; the fixed centre stile remains.
+  function windowCast(x,y,[l,t,r,b],open){
+    if(y<=b||y>=660)return 0;
+    const depth=(y-b)/(660-b), span=r-l, centre=(l+r)*.5-47*depth;
+    const half=span*(.47-.13*depth), softness=12+26*depth;
+    const aperture=smooth((half-Math.abs(x-centre))/softness);
+    const mullion=smooth((Math.abs(x-centre)-1.5)/(9+7*depth));
+    const through=x<centre&&open?1:.86;
+    return aperture*(.55+.45*mullion)*through*smooth((y-b)/24)*(1-depth)**1.45;
+  }
+  function displayField(x,y,base,lamps,glass,projection){
+    const channels=field(x,y,base,lamps);
+    if(projection){
+      const [aperture,open]=projection;
+      const gain=windowCast(x,y,aperture,open);
+      for(let i=0;i<3;i++)channels[i]=clamp(channels[i]+gain*[.011,.035,.065][i],.05,.20);
+    }
+    for(let i=0;i<3;i++)channels[i]=display(channels[i]);
     if(!glass)return channels;
     const [l,t,r,b]=glass;
     // Direct sky remains visible behind the glazing. Profile excludes an
@@ -56,8 +73,8 @@ const HouseLightCuts=(()=>{
     if(p.window){
       const [selector,x,y,rx,ry,gain]=p.window,win=svg.querySelector(selector);
       if(win&&(!p.windowCutout||p.windowCutout())){
-        const transmission=win.dataset.propState==="open"?1.21:1;
-        list.push(v(x,y+65,rx,ry,gain*transmission,[.48,.82,1.32]));
+        const transmission=!p.cast&&win.dataset.propState==="open"?1.21:1;
+        list.push({...v(x,y+65,rx,ry,gain*transmission,[.48,.82,1.32]),projected:!!p.cast});
       }
     }
     for(const node of svg.querySelectorAll('[data-receiving-room][data-view-kind="open"]')){
@@ -111,11 +128,15 @@ const HouseLightCuts=(()=>{
   }
   function makeField(p){
     const canvas=document.createElement("canvas");
-    canvas.width=96;canvas.height=54;
+    const quality=Settings.get("quality");
+    canvas.width=quality==="high"?160:quality==="medium"?128:96;
+    canvas.height=canvas.width*9/16;
     const ctx=canvas.getContext("2d"), grid=ctx.createImageData(canvas.width,canvas.height), lamps=sources(svg,p);
-    const data=grid.data, glass=p.glazing&&p.windowCutout?.()&&svg.querySelector(p.window[0])?p.glazing:null;
+    const data=grid.data, win=p.window&&svg.querySelector(p.window[0]);
+    const glass=p.glazing&&p.windowCutout?.()&&win?p.glazing:null;
+    const projection=p.cast&&glass?[glass,win.dataset.propState==="open"]:null;
     for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
-      const color=displayField((x+.5)*width/canvas.width,(y+.5)*height/canvas.height,p.base,lamps,glass);
+      const color=displayField((x+.5)*width/canvas.width,(y+.5)*height/canvas.height,p.base,lamps,glass,projection);
       const i=(y*canvas.width+x)*4;
       for(let j=0;j<3;j++)data[i+j]=Math.round(color[j]*255);
       data[i+3]=255;
@@ -169,6 +190,6 @@ const HouseLightCuts=(()=>{
     const choice=roll(0,kind==="cut"?0:.99,.55,profile().hold);
     attach({...choice,start:performance.now()});return true;
   }
-  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field,displayField}};
+  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field,displayField,windowCast}};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseLightCuts.model;

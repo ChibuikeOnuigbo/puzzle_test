@@ -46,3 +46,17 @@ test("a moonlit cut keeps the real window readable and gives the nearest plaster
   a.ok(M.displayField(690,180,.078,[window],null)[2]<.5);
   a.ok(M.displayField(90,620,.078,[],null)[2]>.30);
 });
+
+test("kitchen sidelights fall toward the counter, not past the jamb or room depth",()=>{
+  const box=[525,125,755,295], cast=(x,y,open=false)=>M.windowCast(x,y,box,open);
+  a.equal(cast(585,255),0);
+  a.equal(cast(585,661),0);
+  a.equal(cast(455,420),0);
+  a.ok(cast(582,362)>.45&&cast(582,362)>cast(582,553));
+  a.ok(cast(582,362,true)>cast(582,362));
+  a.equal(cast(680,362,true),cast(680,362,false));
+  a.ok(cast(631,362)<cast(592,362)*.8,"the fixed central stile casts a soft shadow");
+  const dark=[.078,.078,.078];
+  const light=M.displayField(582,362,.078,[],box,[box,true]);
+  a.ok(light[2]>light[1]&&light[1]>light[0]&&light[0]>dark[0]);
+});

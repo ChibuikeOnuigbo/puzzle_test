@@ -3032,3 +3032,9 @@ changing distance. The scratched brass mark is visible while trying
 the mechanism. Wrong turns and mid-turn retreats do not lock the
 door, lose a part, or produce fake evidence. Twelve authored
 arrangements and one ordinary return. No first-play duration inferred.
+
+### Kitchen lamp outages: a window-shaped instead of circular throw
+
+- The original colour field now gives way to a projected blue cast under the real kitchen sash. The centre stile cuts a soft line through the nearest counter, the open leaf transmits more on its side, and a falloff leaves the corners dim. No artificial light is added to the copy.
+- High/Medium/Low generate a 160/128/96-pixel-wide light field once per outage; the pulse, recovery controls and underlying puzzle flags are unchanged.
+- Added model and browser pixel assertions. This visual pass does not change campaign length; uncoached first-play duration remains unverified.
