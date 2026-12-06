@@ -1,5 +1,17 @@
 # House 17 development log
 
+### Water below the Orchard planks
+
+- The native Orchard has shallow moving reflections and ripples around the
+  watcher in the actual depth-tested water plane. The lifted boards,
+  low saddles and feet still share the same collision points.
+- Replaced schematic tree bars with rooted tapered trunks, bent branches and
+  layered crowns. The illustrated Orchard uses curved tree profiles and
+  a masked water film. Motion is quiet on Low and off in Reduced Motion.
+- The new backdrop does not change pursuit thresholds, plank capacity or
+  the location of the flood evidence. No added duration estimate.
+
+
 ### Two Witnesses, One Dry Stair
 
 - Three new playable rooms give two ways to record the last crossing.

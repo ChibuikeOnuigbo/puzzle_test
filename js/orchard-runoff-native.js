@@ -1,9 +1,9 @@
 /* Native camera, real board footprint and the same saved board
  * positions as the illustrated route. */
 "use strict";
-const OrchardRunoffNative=((M,S)=>{
+const OrchardRunoffNative=((M,S,Env)=>{
  const quality=()=>Settings.get("quality"),quiet=matchMedia("(prefers-reduced-motion: reduce)");
- const wood=[.51,.39,.25],end=[.65,.55,.34],water=[.16,.24,.21],rock=[.31,.34,.28],iron=[.31,.28,.22],grass=[.29,.37,.27];
+ const wood=[.51,.39,.25],end=[.65,.55,.34],water=[.172,.272,.246],rock=[.31,.34,.28],iron=[.31,.28,.22],grass=[.29,.37,.27];
  const response={set:"It sits on both saddles.",split:"That saddle has split.",length:"It won’t reach both ends.",lifted:"Free at this end.",
    reeled:"The line brought the boards back.",ashore:"The line pulled you ashore.",filed:"The original flood tab.",far:"I need to reach its end."};
  function watcher(t){
@@ -19,11 +19,23 @@ const OrchardRunoffNative=((M,S)=>{
      for(const [x1,z1,x2,z2] of [[x,z,x+w,z],[x+w,z,x+w,z+depth],[x+w,z+depth,x,z+depth],[x,z+depth,x,z]])
        quad(ink.map(v=>v*.77),[x1,y,z1],[x2,y,z2],[x2,y+h,z2],[x1,y+h,z1]);
    }
-   quad(water,[-1.9,-.04,-4.8],[9.0,-.04,-4.8],[9.0,-.04,4.8],[-1.9,-.04,4.8]);
-   const currents=high?53:low?13:26;
-   for(let i=0;i<currents;i++){
-     const x=-1.5+(i*113)%1052/100,z=-4.1+(i*79)%832/100;
-     face(i%3?[.27,.32,.27]:[.18,.29,.25],x,-.033,z,.22+i%7*.11,i%3 ? .019 : .034);
+   const b=Env.bounds;
+   quad(water,[b.x0,b.level,b.z0],[b.x1,b.level,b.z0],[b.x1,b.level,b.z1],[b.x0,b.level,b.z1]);
+   // Cooler sky color reflected down the open channel between the two
+   // tree lines. Layers are close to the real plane and depth-tested.
+   const bands=low?3:7;
+   for(let i=0;i<bands;i++){
+     const a=i/bands,b=(i+1)/bands,w=Math.sin(Math.PI*(i+.5)/bands)**1.4;
+     const tint=[water[0]+.019*w,water[1]+.037*w,water[2]+.031*w];
+     quad(tint,[-.78,-.0384,-1.15+2.20*a],[8.14,-.0384,-.19+2.66*a],
+       [8.14,-.0384,-.19+2.66*b],[-.78,-.0384,-1.15+2.20*b]);
+   }
+   if(low||Settings.get("reducedMotion")||quiet.matches)Env.flume(0,qualityNow,true,null,quad);
+   // Root and rock shadows mark the edge of the water instead of
+   // creating geometry the player could mistake for dry footing.
+   for(let i=0;i<(low?6:high?21:12);i++){
+     const dir=i%2?1:-1,x=-1.56+(i*113)%1021/100,z=dir*(2.91+(i*73)%89/100),w=.38+i%4*.21;
+     quad([.128,.19,.168],[x,-.039,z],[x+w,-.039,z+.09],[x+w*.74,-.039,z+dir*.27],[x-.09,-.039,z+dir*.22]);
    }
    for(const i of e.nodes.keys()){
      const p=S.station(e,i);
@@ -59,12 +71,7 @@ const OrchardRunoffNative=((M,S)=>{
        face(end,x-.018,.138,z-.033,.036,.066);
      }
    }
-   const trees=high?32:low?10:19;
-   for(let i=0;i<trees;i++){
-     const x=-1.8+(i*173)%1120/100,z=i%2?3.32+(i%4)*.28:-3.11-(i%4)*.29;
-     box([.23,.26,.21],x,-.038,z,.14+i%5*.032,1.9+i%7*.18,.13+i%6*.025);
-     quad([.21,.29,.225],[x-.43,1.92,z-.28],[x+.59,1.49,z+.16],[x+.63,2.14,z+.26],[x-.38,2.63,z+.03]);
-   }
+   Env.forest(qualityNow,quad);
    for(const p of S.posts)box([.26,.25,.18],p.x,p.y,p.z,p.w,p.h,p.d);
    const screen=S.forkScreen(e);
    box([.26,.28,.21],screen.x,screen.y,screen.z,screen.w,screen.h,screen.d);
@@ -84,7 +91,7 @@ const OrchardRunoffNative=((M,S)=>{
    return {pos:new Float32Array(pos),color:new Float32Array(color)};
  }
  function open(t,save=()=>{},leave=()=>{}){
-   let chosen=0,notice="",lastSeen=false,reeds=false,closing=false;
+   let chosen=0,notice="",lastSeen=false,reeds=false,closing=false,waterClock=0;
    const pose=i=>{
      const p=S.station(t.e,i);
      return {x:p.x,z:p.z,room:"stream",area:"stream",yaw:Math.PI*.50,pitch:-.16,eyeY:1.6,crouch:false};
@@ -118,7 +125,9 @@ const OrchardRunoffNative=((M,S)=>{
          label:p.action==="lay"?"Fit the "+M.boards[chosen]+" board":p.action==="remove"?"Lift this end":p.action==="keep"?"Take the flood tab":"Use the guide line"}))[0]||null;
      }
    };
-   const world={buildMesh:geometry,signature:t=>[...t.s.on,t.s.filed].join("|"),
+   const sceneQuality=quality(),calmWater=Settings.get("reducedMotion")||quiet.matches||sceneQuality==="low";
+   const world={buildMesh:geometry,sky:[.037,.054,.066],dynamicQuads:64,
+     dynamic:calmWater?null:(s,quad)=>Env.flume(waterClock,sceneQuality,false,watcher(s).position,quad),signature:t=>[...t.s.on,t.s.filed].join("|"),
      sprite:index=>OrchardWatcherArt.bitmap(index,quality()),angle:(v,actor)=>{
        const {position:p,facing,distance}=actor||watcher(t);
        return OrchardWatcherArt.frame(Math.atan2(v.x-p.x,v.z-p.z)-facing,distance,Settings.get("reducedMotion")||quiet.matches);
@@ -126,6 +135,7 @@ const OrchardRunoffNative=((M,S)=>{
    return BellView.open({
      position:()=>pose(t.s.n),state:()=>t,actor:()=>watcher(t),
      advance(v,dt){
+       if(!calmWater&&Number.isFinite(dt)&&dt>0)waterClock+=Math.min(dt,.085);
        const o=watcher(t).position,here=S.locate(t.e,v);
        reeds=here!==null&&M.hasCover(here)&&here!==0;
        t.s.hidden=reeds;
@@ -153,8 +163,8 @@ const OrchardRunoffNative=((M,S)=>{
      shelter:()=>reeds,trace:window.__QA__?v=>{
        const focus=space.pick(t,v);
        window.__runoffNative={x:v.x,z:v.z,eyeY:v.eyeY,yaw:v.yaw,pitch:v.pitch,slot:chosen,at:t.s.n,on:t.s.on.slice(),seen:lastSeen,lit:v.lamp,closing,filed:t.s.filed,
-         focus:focus?{action:focus.action,edge:focus.edge}:null};
+         waterClock, focus:focus?{action:focus.action,edge:focus.edge}:null};
      }:null});
  }
  return {open,geometry};
-})(OrchardRunoff,OrchardRunoffSpace);
+})(OrchardRunoff,OrchardRunoffSpace,OrchardEnvironment);

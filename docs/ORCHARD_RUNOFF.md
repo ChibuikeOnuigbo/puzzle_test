@@ -35,3 +35,12 @@ and wet coat folds. The two renderers use the same distance-sampled pose.
 High adds the thin highlight and length variation to one mask drip; Low
 leaves the silhouette and freeze behavior unchanged. The visual audit checks
 the illustrated watcher control, all eight viewpoints and reduced motion.
+
+The creek’s reflected streaks and wake use the real native water plane.
+They are depth-tested against the planks, saddle stones and fixed fence
+posts, so a bright streak cannot float above a dry board. The wake
+follows the watcher’s position, visually only. The static creek and
+backdrop are still independent of collision and chase calculations.
+The illustrated path clips ripples under the banks, retaining static
+marks on Low and in Reduced Motion. Original forest forms and reused
+wet-stone material ship, not a reference screenshot.

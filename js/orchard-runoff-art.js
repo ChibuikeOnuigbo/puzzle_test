@@ -15,12 +15,23 @@ const OrchardRunoffArt=(M=>{
    return P("M"+corners.join(" L")+"Z",ink,"#332c24",2)+
       (details?P(`M${f(x+nX*.68)} ${f(y+nY*.68)}L${f(zx+nX*.68)} ${f(zy+nY*.68)}`,"none","#af9470",1.75,.69):"");
  }
- function tree(x,base,l,s,shade){
-   return `<g transform="translate(${x} ${base}) scale(${s} ${l})">
-      ${P("M-16 0Q-4-85-16-285l13-13q19 132 29 290L51 5H-49Z",shade)+
-        P("M-4-185q-28-23-55-88l10 6 37 45 10-72 13 77 31-48 11-2-29 65-11 62Z",shade)+
-        P("M11-146l56-39 24-46 6-1-15 53-58 52Z",shade)+
-        P("M-12-105l-61-52-12-36 4-4 21 42 49 31Z",shade)}
+ function tree(x,base,l,s,shade,grade){
+   const tight=grade==="low",bend=Math.round((x*11)%21)-8;
+   const root=`M-44 6q16-17 37-22Q0-85 ${bend-8}-154t-4-125l8-11q21 73 21 132Q24-91 31-18q22 6 35 20-25-6-35 4-16-10-35 0-17-7-40 0Z`;
+   const left=`M${bend-7}-169q-30-11-59-48t-20-53q12 38 26 46l9-61 8 1q-9 32-4 60 22 24 38 32Z`;
+   const right=`M${bend+20}-121q20-22 40-40 13-10 28-43l7-3q-9 46-36 61-13 8-23 23Z`;
+   const details=tight?"":P(`M-16-9q24-82 20-114t-5-109m10 196q7-28 5-43m-30-138 13 17m38 9 29-33`,"none","#77614c",1.3,grade==="high"?.42:.24);
+   const leafy=tight?"":P("M-70-241q8-24 24-18 8-15 32-12 9 15-2 22 12 13-3 23-18-1-18-8-19 4-33-7ZM38-194q8-17 25-19 7-16 18-14 11 7 11 24-10 5-17 2 4 21-24 21-10 1-13-14Z","#2c3d35","none",1,.56);
+   return `<g transform="translate(${x} ${base}) scale(${s} ${l})">${P(root,shade)+P(left,shade)+P(right,shade)+details+leafy}</g>`;
+ }
+ function film(q){
+   const calm=q==="low"||Settings.get("reducedMotion")||quiet.matches,n=q==="high"?30:q==="medium"?18:9;
+   return `<g data-runoff-water-film="${q}" clip-path="url(#runoff-water-mask)" pointer-events="none">
+     ${Array.from({length:n},(_,i)=>{
+       const x=(i*103)%1260,y=397+(i*173)%312,r=(y-368)*.055+8+i%6;
+       return `<g opacity="${i%3?.42:.65}">${calm?"":`<animateTransform attributeName="transform" type="translate" values="-5 0;4 -2;8 0;-5 0" keyTimes="0;.31;.63;1" dur="${6.3+i%7*.36}s" begin="-${i*.79}s" repeatCount="indefinite"/>`}
+       ${P(`M${x} ${y}q${r*.56} -1.8 ${r} 0m${3+i%5} .2h${r*.27}`,"none",i%3?"#73857c":"#a0aba0",i%4===0?1.4:.62,.66)}</g>`;
+     }).join("")}
    </g>`;
  }
  function saddle(x,y,n,e,selected){
@@ -39,7 +50,7 @@ const OrchardRunoffArt=(M=>{
      const x=(i*97)%1240+16,y=306+i*179%391,z=(y-300)*.65;
      return P(`M${x} ${y}h${5+i%4+z*.064}`,"none",i%3?"#6f806d":"#26362f",i%3 ? .84 : 1.74,.54);
    }).join("");
-   const light=`<radialGradient id="runoff-lamp"><stop stop-color="#dcbf84" stop-opacity=".23"/><stop offset="1" stop-color="#baa47a" stop-opacity="0"/></radialGradient>`;
+   const light=`<radialGradient id="runoff-lamp"><stop stop-color="#b6c8bf" stop-opacity=".23"/><stop offset="1" stop-color="#879a9a" stop-opacity="0"/></radialGradient>`;
    const edgeSigns=t.e.spans.map(({pair,bad,id})=>{
      const [[x,y],[a,b]]=pair.map(n=>pts[n]);
      const v=.15+(id%2)*.02;
@@ -61,16 +72,16 @@ const OrchardRunoffArt=(M=>{
       <g transform="translate(-52 -75)" data-runoff-gait="${frame}">${OrchardWatcherArt.svg(frame,q)}</g>
    </g>`;
    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" data-runoff-stage>
-      <defs><linearGradient id="runoff-water" x2="5%" y2="100%"><stop stop-color="#182a27"/><stop offset="1" stop-color="#283c35"/></linearGradient>
+      <defs><clipPath id="runoff-water-mask"><path d="M0 343q440-113 682-87 345-9 598-3v467H0Z"/></clipPath><linearGradient id="runoff-water" x2="5%" y2="100%"><stop stop-color="#1b302e"/><stop offset="1" stop-color="#304740"/></linearGradient>
        <linearGradient id="runoff-air" x2="6%" y2="100%"><stop stop-color="#758877" stop-opacity="0"/><stop offset=".56" stop-color="#8a9c83" stop-opacity=".23"/><stop offset="1" stop-color="#2a4639" stop-opacity="0"/></linearGradient>${light}
         ${low?"":`<pattern id="runoff-silt" width="671" height="221" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wet-stone-${q}.webp" width="671" height="221" preserveAspectRatio="none"/></pattern>`}
       </defs>
       <g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#202926"/>
        ${Array.from({length:high?22:low?11:16},(_,i)=>tree((i*151)%1320-25,350+(i*47)%63,
-        .79+(i%6)*.105,(.61+(i%5)*.26)*(i%4===0?-1:1),i%2?"#29382e":"#24312b")).join("")}
+        .79+(i%6)*.105,(.61+(i%5)*.26)*(i%4===0?-1:1),i%2?"#29382e":"#24312b",q)).join("")}
        ${P("M0 343q440-113 682-87 345-9 598-3v467H0Z","url(#runoff-water)")}
        ${!low?`<g opacity=".28" style="mix-blend-mode:soft-light">${P("M0 343q440-113 682-87 345-9 598-3v467H0Z","url(#runoff-silt)")}</g>`:""}
-       ${moisture}
+       ${moisture}${film(q)}
        ${P("M0 399q199-31 363 4t470-37 447 6v128H0Z","url(#runoff-air)","none",1,.64)}
        ${P("M0 520q217-98 294 22l-53 68-20 110H0Z",bed,"#242e27",4)}
        ${E(297,493,282,149,"url(#runoff-lamp)")}
@@ -85,7 +96,7 @@ const OrchardRunoffArt=(M=>{
        ${ghost}
        ${P("M0 336q235-25 405 29t488 2 387-30l0 161H0Z","url(#runoff-air)")}
       </g><g id="layer-front" pointer-events="none">
-       ${tree(47,755,1.55,.80,"#1d2823")+tree(1228,726,1.8,.94,"#202b26")}
+       ${tree(47,755,1.55,.80,"#1d2823",q)+tree(1228,726,1.8,.94,"#202b26",q)}
        ${Array.from({length:low?15:high?49:28},(_,i)=>{
          const x=i%3===0?25+i*9:1000+(i*61)%280,y=620+i*27%100,h=15+(i*31)%62;
          return P(`M${x} ${y}q${-7-i%6} -${h*.8} ${i%5-10} -${h}m${12+i%4} ${h-6} 9 -${h*.7}`,
