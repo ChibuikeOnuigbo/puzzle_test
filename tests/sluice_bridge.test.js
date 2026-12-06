@@ -30,3 +30,14 @@ test("each pincer has a measured joint, one fixed tooth and a separate moving to
   a.equal((html.match(/data-sluice-jaw="fixed"/g)||[]).length,2);
  }
 });
+
+test("foreground wet chitin is quality-gated and falls into a fixed deposit",()=>{
+ const high=Fauna.scorpion(0,0,1,"guard");
+ a.equal((high.match(/data-sluice-wet-ridge/g)||[]).length,5);
+ a.match(high,/data-sluice-drip-run.+/);
+ a.match(high,/data-drop-distance="7"/);
+ a.notEqual(Fauna.scorpion(0,0,1,"away").includes("data-sluice-drip-run"),true);
+ ctx.Settings.get=()=>"low";
+ try{a.doesNotMatch(Fauna.scorpion(0,0,1,"guard"),/data-sluice-(wet-ridge|drip-run)/);}
+ finally{ctx.Settings.get=()=>"high";}
+});

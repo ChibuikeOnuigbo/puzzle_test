@@ -3681,3 +3681,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Full Survey offers an optional first-person view off the Dry Stair hub. Walk through the real openings, work both pins beside the worn rail, or compare the shutter from its near and far stops. The first witness stays first after returning to the illustrated rooms.
 - The steps and furnishings obstruct movement. The shutter's sightlines, window light, and rail hardware remain in world space; keyboard, mouse and touch use the same puzzle state. Standard Visit and the ordinary route are unchanged.
 - The assisted run checks progression, not first-play duration. Keep the new view out of the human playtime total until there is a qualifying uncoached run.
+
+### Wet chitin on the Sluice bridge
+
+- Put separate dark seams and copper highlights on the scorpion's shell. One side braces lower over the deck, but all eight toes keep their physical contact points.
+- A short intermittent bead falls vertically to a fixed wet mark. Low keeps the simple mesh of shapes, and reduced motion shows the static mark. The outgoing culvert clue, grille and recoverable escape have the same rules.

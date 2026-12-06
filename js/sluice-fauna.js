@@ -7,7 +7,7 @@ const SluiceFauna=(()=>{
     // Each toe and its contact patch are computed from the same endpoints.
     const limbs=Array.from({length:4},(_,i)=>[-1,1].map(sign=>({
       sign,i,rootX:sign*(38-i*3),rootY:130-i*10,
-      kneeX:sign*(73+i*2),kneeY:110-i*8,
+      kneeX:sign*(73+i*2+(sign<0&&i===0?5:0)),kneeY:110-i*8+(sign<0&&i%2===0?6:0),
       heelX:sign*(95-i*5),heelY:168-i*10,
       toeX:sign*(105-i*6),toeY:180-i*11
     }))).flat();
@@ -47,6 +47,26 @@ const SluiceFauna=(()=>{
       if(Math.hypot(rx*.78,(ry-134)*.94)>30)return "";
       return `<path d="M${rx} ${ry}l${2+i%5} ${i%3-1}" stroke="${i%3===0?"#d0a575":"#201d1b"}" stroke-width="${.4+i%3*.21}" opacity="${i%3===0?".52":".6"}"/>`;
     }).join("");
+    // Original chitin study: dark rough breaks below copper shell edges.
+    // The small pools and streak cores are separate colors, not an overall red tint.
+    const ragged=[[-35,126,11],[-25,143,14],[21,124,8],[30,146,9],[-9,151,7]];
+    const lesions=detail?ragged.map(([px,py,len],i)=>`<g transform="translate(${px} ${py})" data-sluice-wet-ridge>
+      <path d="M0-2l ${len*.26} -1 ${len*.19} 2 ${len*.29} -1 ${len*.26} 2 -3 3 -5-1 -3 2Z" fill="#351c1d"/>
+      <path d="M1-1l ${len*.24} -.8 ${len*.24} 1.4" stroke="#9a4f3f" stroke-width=".9" opacity=".81" fill="none"/>
+      ${high?`<path d="M${len*.43} 1l1.2 -.3 .8 .45" stroke="#d09979" stroke-width=".58" opacity="${i%2?.49:.68}" fill="none"/>`:""}
+      </g>`).join(""):"";
+    const moisture=detail&&!away?`<g data-sluice-drip-run pointer-events="none" transform="translate(-12 174)">
+      <path d="M-2-8q2 1 2 4l1 7q-2 3-3 1-1-3 0-7Z" fill="#572525" stroke="#28201e" stroke-width=".7"/>
+      <g transform="translate(0 2)">
+        <g class="sluice-falling-bead" data-drop-distance="7">
+          <path d="M.1-1.9Q-1.8.3-1.3 1.4.1 2.6 1.15 1.3.9-.15.1-1.9Z" fill="#8f4439"/>
+          ${high?'<path d="M-.42.55l-.22.57" fill="none" stroke="#c8927a" stroke-width=".65" stroke-linecap="round"/>':""}
+        </g>
+      </g>
+      <g transform="translate(0 11)">
+        <path d="M-8 0q3-1.3 6 0t10 .38q-4 1.9-11 1.3Z" fill="#4d2425" opacity=".93"/>
+        ${high?'<ellipse class="sluice-bead-impact" cy=".3" rx="3.3" ry=".67" stroke="#bc7668" stroke-width=".58" fill="none"/>':""}
+      </g></g>`:"";
     const pincers=[-1,1].map(dir=>{
       const crusher=dir<0, arm=dir*(danger?81:59), up=(danger?112:137)+(crusher?0:-5);
       // A pincer closes around its own lateral joint. The wrist still
@@ -93,12 +113,12 @@ const SluiceFauna=(()=>{
         <path d="M-40 123q33-24 74 0m-79 9q40-21 86 2m-88 11q40-16 85 0" stroke="#171a18" stroke-width="3.2" fill="none"/>
         ${high?`<path d="M-23 116q16-5 34-3M-37 130q13-5 25-5m20-1 20 4m-60 12 9-2" stroke="#caa687" opacity=".68" stroke-width="1.1" fill="none"/><path d="M23 130l-4 5 4 4-2 7m-36-5 3 3-5 8" stroke="#382823" stroke-width="1.7" fill="none"/>`:""}
         <path d="M-27 107q22-6 45-2m-39 16q19-6 39 1m-45 10 19-4m25 0 20 5m-54 21 12-1m14 5 17-3" stroke="#b18960" opacity=".6" stroke-width="2" fill="none"/>
-        ${scuffs}<path d="M-20 157q20-12 41 0l-9 14h-25z" fill="#3a2723" stroke="#31241e" stroke-width="3"/>
+        ${scuffs}${lesions}<path d="M-20 157q20-12 41 0l-9 14h-25z" fill="#3a2723" stroke="#31241e" stroke-width="3"/>
         ${away?"":`<g class="sluice-mouthparts"><path d="M-12 162l5 2 5 5-2 6-6-4Zm23 0-5 2-4 5 2 6 5-4Z" fill="#241d1a" stroke="#9d6351" stroke-width="1.15"/>
           ${high?'<path d="M-6 168q3 8 1 12m11-12q-3 4 0 6" fill="none" stroke="#8f4338" stroke-width="1.3"/>':""}</g>
-          <path d="M-17 161q7 10 5 18m21-16q1 7 4 10" fill="none" stroke="#6b3a38" stroke-width="2.1" stroke-linecap="round"/><path d="M1 174q-4 7-1 8t1-8Z" class="sluice-drip" fill="#843e35"/>
+          <path d="M-17 161q7 10 5 18m21-16q1 7 4 10" fill="none" stroke="#6b3a38" stroke-width="2.1" stroke-linecap="round"/>
           <ellipse cx="-12" cy="155.5" rx="3" ry="2" fill="#e6bf7d"/><ellipse cx="11" cy="155.5" rx="2.1" ry="1.7" fill="#e6bf7d"/>`}
-      </g>${pincers}
+      </g>${pincers}${moisture}
     </g>`;
   }
   function rat(x,y,s,ghost=false){

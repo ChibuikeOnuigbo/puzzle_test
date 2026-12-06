@@ -124,3 +124,24 @@ body:not(.reduced) [data-sluice-beast] .sluice-stinger-drop { animation-delay: .
   64% {transform:rotate(-29deg)}
   74% {transform:rotate(-25deg)}
 }
+
+/* Beads follow a short gravity-biased path to a fixed point on the deck.
+   The static stain remains readable without motion. Unlike the stinger
+   seep, neither the fall nor its contact moves with the tail. */
+.sluice-falling-bead,.sluice-bead-impact { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduced) .sluice-falling-bead { animation:sluice-bead-fall 3.8s infinite linear; }
+  body:not(.reduced) .sluice-bead-impact { animation:sluice-bead-impact 3.8s infinite linear; }
+}
+@keyframes sluice-bead-fall {
+  0%,66%,77%,100% { opacity:0; }
+  66.01% { transform:translateY(0); }
+  68% { opacity:.94; transform:translateY(.45px); }
+  73% { opacity:.96; transform:translateY(4.1px); }
+  76% { opacity:.81; transform:translateY(7px); }
+  77% { transform:translateY(7px); }
+}
+@keyframes sluice-bead-impact {
+  0%,76%,83%,100% { opacity:0; }
+  78% { opacity:.65; }
+}

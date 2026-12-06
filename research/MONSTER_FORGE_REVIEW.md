@@ -107,3 +107,13 @@ shoulder, patched paper-clay mask and slick orchard boots. Those details
 were reconstructed with original parts; neither the generated image nor
 Monster Forge pixels are bundled. Reduced Motion holds a quiet planted
 pose while keeping the threat position, reaction rules and path intact.
+
+## Wet shell study
+
+An original concept board highlighted two ways to break up an overly clean
+silhouette: soften the transitions between the dark wet bands and hard
+shell, and offset the bends of the crusher-side legs. The runtime uses
+authored procedural paths, highlights, and a red-brown contact stain, not
+the concept image. A short separate bead moves vertically instead of
+turning with the tail. The eight planted contact points, clue visibility,
+and the original Forge family inventory remain unchanged.

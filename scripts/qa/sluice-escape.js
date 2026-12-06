@@ -121,6 +121,24 @@ async function attempt(browser, mode, variant=0) {
     assert.equal(await guard.locator('[data-sluice-resin]').count(),1);
     assert.equal(await guard.locator(".sluice-tail-beat [data-sluice-stinger-seep]").count(),animate?1:0);
     assert.equal(await guard.locator('[data-sluice-grain]').count(),animate?1:0);
+    assert.equal(await guard.locator('[data-sluice-wet-ridge]').count(),animate?5:0);
+    const bead=await guard.locator('[data-sluice-drip-run]').evaluateAll(nodes=>nodes.map(g=>{
+      const drip=g.querySelector("[data-drop-distance]");
+      const patch=g.querySelector(".sluice-bead-impact");
+      const motion=drip.getAnimations()[0];
+      if(!motion)return {disabled:true};
+      motion.pause();motion.currentTime=2584;
+      const begin=new DOMPoint(0,0).matrixTransform(drip.getCTM());
+      motion.currentTime=2888;
+      const end=new DOMPoint(0,0).matrixTransform(drip.getCTM());
+      const landing=new DOMPoint(0,-2).matrixTransform(patch.getCTM());
+      motion.play();
+      return {falls:end.y>begin.y,vertical:Math.abs(begin.x-end.x)<.08,
+        joins:Math.hypot(end.x-landing.x,end.y-landing.y)<.12};
+    }));
+    if(animate)assert.deepEqual(bead,[{falls:true,vertical:true,joins:true}]);
+    else assert.deepEqual(bead,[]);
+
     assert.equal(await guard.locator(".sluice-tail-beat").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-tail-beat":"none");
     const stance=await guard.evaluate(root=>{
       const legs=[...root.querySelectorAll("[data-sluice-leg]")];
