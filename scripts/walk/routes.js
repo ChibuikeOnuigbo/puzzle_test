@@ -972,13 +972,13 @@ async function officeReport(page, hit, shot, resume = async () => {}, afterHando
   const report = work("route");
   const proof = report.locator("[data-report-proof]");
   const submit = report.getByRole("button", { name: "File the reconstruction" });
-  await report.locator('[name="feed"]').selectOption("training");
-  await report.locator('[name="guide"]').selectOption("mask");
+  await report.locator('[data-report-patch="training"]').click();
+  await report.locator('[data-report-patch="mask"]').click();
   await proof.click();
   assert.match(await report.getByRole("img").getAttribute("aria-label"), /Waiting in Hold/);
   await submit.click();
   assert.match(await report.getByRole("status").innerText(), /stayed at Hold/);
-  await report.locator('[name="out"]').selectOption("file");
+  await report.locator('[data-report-patch="file"]').click();
   await submit.click();
   assert.match(await report.getByRole("status").innerText(), /Run a proof/);
   await proof.click();

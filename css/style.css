@@ -1434,3 +1434,17 @@ body.reduced .relief-steps { animation:none; }
 /* Only the two physical cam faces capture drags; the rest of the room pans. */
 #stage[data-room="dresserbench"] :is([data-hs="dd-high"],[data-hs="dd-low"]){touch-action:none;cursor:grab}
 #stage[data-room="dresserbench"] :is([data-hs="dd-high"],[data-hs="dd-low"]):active{cursor:grabbing}
+
+/* The final report is a physical board; text controls are optional. */
+.office-patch-board { position:relative;width:min(100%,42rem);margin-inline:auto; }
+.office-patch-board [data-report-board-image] svg { display:block;width:100%;height:auto; }
+.office-patch-choice {
+  position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph);
+  border:1px solid transparent;border-radius:.18rem;background:transparent;color:#ead8af;
+  cursor:pointer;
+}
+.office-patch-choice:hover { background:#d0b27a15; }
+.office-patch-choice:focus-visible { border-color:#e4cb92;outline:2px solid #372c23;outline-offset:-3px; }
+.office-patch-alternate { margin:.18rem 0 .52rem;font-size:.9em;color:#ccb58b; }
+.office-patch-alternate > summary { cursor:pointer;width:fit-content;padding:.2em 0; }
+.office-patch-alternate .report-route-inputs { margin-top:.5em; }

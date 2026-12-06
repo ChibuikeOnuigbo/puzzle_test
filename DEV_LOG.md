@@ -3216,3 +3216,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The brake, gate and weight share geometry with a walkable passage. The real crates force a detour; the curtain blocks movement and light rays. Directional pixel frames hold still with the body in the lamp, not just with a power toggle.
 - First-person and illustrated mode share the report flag, witness tag and ordinary returns. Native movement and no-WebGL play have separate regression checks; neither changes the counted campaign chapter.
 - Next: replace more of the filing route’s form controls with physically readable patching and expand the required story with independent challenges, not longer waits.
+
+### Final report: physical sockets and address guide
+
+- Replaced three visible menus with an illustrated patch board. The lead seats in real source and output sockets, the mask slides across the address, and the tray shows the result of the proof.
+- Moving a contact clears the previous proof. Optional text controls update the same board, and the original evidence, save flags and completion requirements are unchanged.
+- Next: build a new required story beat where the evidence and the reaction to the player are different, rather than reusing a dial or a report form.

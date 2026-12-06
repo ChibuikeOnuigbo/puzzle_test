@@ -42,3 +42,11 @@ The new eight-direction pixel sprite and six stride frames are drawn in code.
 An original generated model study informed the stained apron, chipped mask
 and uneven posture. The reference image is not part of the game. High and
 Medium add scuff and seam pixels; Low keeps the same hull and pursuit.
+## The last office proof
+
+The last report now uses connected sockets and a physical sliding guide
+instead of three displayed menus. The original evidence still determines the
+same three settings. Run a proof to see where the output arrived and what the
+register sees. Moving any control invalidates the prior proof. The text
+controls remain available in a single folded panel; selecting either form of
+control moves the same cable, and does not change older saves.

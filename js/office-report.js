@@ -525,35 +525,22 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE KEEPER’S QUIET CIRCUIT", "<p>The original brass tag is still down the floor hatch. Bring it back before filing.</p>");
       return;
     }
-    bench("Reconstruct the filing route", "route", "Use the original line and the guide instructions to reproduce the dispatch that reached the street register. Run a proof first, then file the reconstruction.",
+    bench("Reconstruct the filing route", "route", "Reproduce the dispatch that reached the street.",
       ["The matching office line says Training was patched into File.", "The original Study instructions say what the Training guide did to the left field.", "Try Training, mask the left field, and send the proof to File."],
       ({ art, form, respond, close }) => {
-        form.innerHTML = `<div class="work-inputs report-route-inputs">
+        form.innerHTML = `<details class="office-patch-alternate"><summary>Controls in text</summary><div class="work-inputs report-route-inputs">
           <label>Feed tray<select name="feed"><option value="survey">Survey</option><option value="training">Training</option></select></label>
           <label>Left guide<select name="guide"><option value="open">Keep both fields</option><option value="mask">Mask address</option></select></label>
           <label>Out socket<select name="out"><option value="hold">Hold</option><option value="file">File</option></select></label>
-          </div><div class="work-options"><button class="btn small" type="button" data-report-proof>Run a proof</button>
+          </div></details><div class="work-options"><button class="btn small" type="button" data-report-proof>Run a proof</button>
           <button class="btn primary small" type="submit">File the reconstruction</button></div>`;
         let preview = false;
         const fields = ["feed", "guide", "out"];
         const values = () => fields.map(key => form.elements.namedItem(key).value);
+        const mount = OfficePatchBench.mount(art,form,Settings.get("quality"));
         function draw() {
-          const [feed, guide, out] = values();
-          const selected = fields.map(key => form.elements.namedItem(key).selectedOptions[0].textContent);
-          const reading = out === "hold" ? "Waiting in Hold" : guide === "mask" ? "Register copy · address blank" : "Register copy · House 17";
-          art.innerHTML = SurveyDelivery.paper(`<g font-family="Georgia" text-anchor="middle" fill="#574331">
-            <text x="330" y="41" font-size="22">Property office · filing circuit</text>
-            <path d="M75 103H586" stroke="${preview ? "#587358" : "#937e5c"}" stroke-width="4" stroke-dasharray="${preview ? "none" : "4 4"}"/>
-            ${selected.map((name, i) => `<g transform="translate(${41 + i * 204} 76)"><rect width="169" height="53" rx="3" fill="#c8b58c" stroke="#7a6149"/>
-              <text x="84.5" y="33" font-size="17">${name}</text></g>`).join("")}
-            <rect x="120" y="148" width="420" height="53" fill="${preview ? "#ded0a5" : "#c3ad82"}" stroke="#87694e"/>
-            ${preview && out === "file" ? `<path d="M242 148v53" stroke="#97835d"/>
-              <text x="181" y="168" font-size="13">ADDRESS</text><text x="181" y="189" font-size="18">${guide === "mask" ? "—" : "17"}</text>
-              <text x="391" y="169" font-size="14">VACANT · OFFICE COPY</text>
-              ${[351, 378, 405, 432].map(x => `<rect x="${x}" y="181" width="12" height="8" fill="#5b7056"/>`).join("")}
-              ${feed === "training" ? '<path d="M493 181l8-4 7 4-7 9Z" fill="#9a5745"/>' : ""}`
-              : `<text x="330" y="180" font-size="18">${preview ? reading : "Proof tray empty"}</text>`}
-            </g>`, preview ? reading : "Filing proof tray is empty.");
+          const [feed,guide,out]=values();
+          mount({feed,guide,out,preview});
         }
         form.addEventListener("input", () => { preview = false; respond(""); draw(); });
         form.querySelector("[data-report-proof]").addEventListener("click", () => {
