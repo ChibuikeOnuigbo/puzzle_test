@@ -2151,3 +2151,14 @@ touch. The player can hold the flashlight on the watcher while stepping
 backward; the solid screen and alternate return stay available. No
 completion time claim. Next: keep checking that the real 3D geometry
 matches what is drawn and grow the playable late story.
+
+## 2026-12-06: Keep both Listening Vault creatures physically separate
+
+The bell listener could all but occupy the frozen statue (minimum gap
+0.0084 world units in a reproducible approach). Both figures now check
+the player's body and each other's before each movement substep, sliding
+along blocked edges instead of passing through. A frozen or stationary
+figure still takes up space. Existing contact recovery keeps collected
+evidence, and both the carpet and the bell-and-grating routes still work.
+This is a local collision fix, not a change to the dream's layout or
+the campaign's duration estimate.

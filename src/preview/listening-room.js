@@ -27,7 +27,13 @@ const ListeningRoom=((S,A,Actor)=>{
  const facsimile=mark("flat",1.13,"Compare the flat training copy");
  const back=Object.freeze({id:"study",x:.23,y:1.42,z:0,r:.65,label:"Return to the Study"});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
- const actorClearance=S.actorRadius+S.watcherRadius;
+ const actorClearance=S.actorRadius+S.watcherRadius, pairClearance=2*S.watcherRadius;
+ // Static contact and body contact are separate: even an immobile, lit
+ // statue still occupies space. Older overlaps can move apart, not deeper.
+ function keepsClear(next,from,body,clearance){
+   const after=dist(next,body);
+   return after>=clearance||after>dist(from,body)+1e-7;
+ }
  const sameFloor=(a)=>a.x>=3.54&&a.x<=10.48;
  const carpet=(x,z)=>x>3.41&&x<10.61&&z<-.80;
  const conductive=(x,z)=>x>3.42&&x<10.61&&z>.82;
@@ -64,7 +70,7 @@ const ListeningRoom=((S,A,Actor)=>{
    room(){return "vault";}
    newListener(){return new Actor({position:ear,room:"vault",perception:"sound-only",speed:1.24,memorySeconds:6});}
    walkable(x,z){
-     return walkable(x,z)&&[this.enemy,this.ear].every(a=>Math.hypot(x-a.x,z-a.z)>=actorClearance);
+     return walkable(x,z)&&[this.enemy,this.ear].every(a=>keepsClear({x,z},this.p,a,actorClearance));
    }
    visible(a,b){return visible(a,b);}
    targets(){
@@ -109,9 +115,15 @@ const ListeningRoom=((S,A,Actor)=>{
        this.hum=.45;
        this.listener.hear({position:echo,kind:"bell",loudness:2.3});
      }
+     const canMove=(from,x,z,other)=>walkable(x,z,S.watcherRadius,true)
+       &&keepsClear({x,z},from,p,actorClearance)&&keepsClear({x,z},from,other,pairClearance);
      const sound=this.listener.update(dt,{positionForRoom:()=>echo,
        waypoint:(a,b)=>toward(a,{...b,y:a.y},1),
-       nextPosition:(q)=>walkable(q.x,q.z,S.watcherRadius,true)?q:false});
+       nextPosition:(q,from)=>{
+         const next={...from};
+         if(!S.slide(next,q.x-from.x,q.z-from.z,(x,z)=>canMove(next,x,z,e)))return false;
+         return {...q,x:next.x,z:next.z};
+       }});
      Object.assign(this.ear,sound.position,{mode:sound.target?"searching":"still"});
      this.frozen=A.observed(p,e,view,visible);
      if(this.frozen)this.unseen=0;
@@ -124,7 +136,7 @@ const ListeningRoom=((S,A,Actor)=>{
        const speed=.57+1.25*clamp((this.unseen-2)/1.15,0,1);
        if(d>.04){
          const scale=Math.min(1,dt*speed/d);
-         S.slide(e,(target.x-e.x)*scale,(target.z-e.z)*scale,(x,z)=>walkable(x,z,S.watcherRadius,true));
+         S.slide(e,(target.x-e.x)*scale,(target.z-e.z)*scale,(x,z)=>canMove(e,x,z,this.ear));
        }
      }else e.mode="frozen";
      if(sameFloor(p)&&this.clock>=this.grace&&(this.frozen?[this.ear]:[e,this.ear]).some(a=>dist(a,p)<.44&&visible(a,p))){

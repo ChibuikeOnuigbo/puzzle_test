@@ -80,3 +80,35 @@ test("the watched statue has a body but does not capture while frozen",()=>{
  v.step(.017,close);
  a.equal(v.caught,1);
 });
+test("the sound-following figure cannot occupy the frozen statue's body",()=>{
+ const v=new V.Vault(),dt=.04,aim={...look(),origin:[0,0,0]};
+ Object.assign(v.p,point(3.34,-1.35),{y:1.22});
+ Object.assign(v.enemy,point(4.19,-1.35),{y:1.22});
+ Object.assign(v.listener.position,point(4.19,-2.40),{y:1.30});
+ v.listener.hear({position:{x:4.19,y:1.30,z:-1.06},kind:"grating"});
+ let gap=Infinity;
+ for(let i=0;i<75;i++){
+   v.step(dt,aim);
+   gap=Math.min(gap,Math.hypot(v.ear.x-v.enemy.x,v.ear.z-v.enemy.z));
+ }
+ a.equal(v.frozen,true);a.equal(v.caught,0);
+ a.ok(gap>=2*S.watcherRadius-1e-6,"minimum actor separation was "+gap.toFixed(4));
+ a.ok(gap<2*S.watcherRadius+.10,"the listener still follows sound up to the obstruction");
+});
+test("a returning statue can slide beside the listener but not through it",()=>{
+ const v=new V.Vault(),dt=.05;
+ Object.assign(v.enemy,point(4.20,-2.65),{y:1.22});
+ Object.assign(v.listener.position,point(4.20,-1.89),{y:1.30});
+ v.lastSeen={x:4.20,y:1.22,z:-1.40};
+ let gap=Infinity;
+ for(let i=0;i<90;i++){
+   v.step(dt,look(false));
+   gap=Math.min(gap,Math.hypot(v.ear.x-v.enemy.x,v.ear.z-v.enemy.z));
+ }
+ a.ok(gap>=2*S.watcherRadius-1e-6,"minimum actor separation was "+gap.toFixed(4));
+ a.ok(gap<2*S.watcherRadius+.07,"the statue still approaches the blocker");
+ // Once the listener hears a sound from the side the statue can resume.
+ v.listener.hear({position:{x:3.74,y:1.30,z:-2.30},kind:"grating"});
+ for(let i=0;i<60;i++)v.step(dt,look(false));
+ a.ok(v.enemy.z>-1.56,"temporary contact does not permanently stall the statue");
+});
