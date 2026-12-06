@@ -14,7 +14,7 @@ const BorrowedMinuteRoom=(()=>{
    "Walk back to the relay and play the foil. While your earlier footsteps cross the room, walk onto the ribbed plate. Stay there until the drawer unlatches."
  ];
  const journal=()=>done()?'<section class="investigation-journal"><h3>The Borrowed Minute</h3><p>Etta kept her first set of footsteps on foil. The relay signed for two workers when she crossed alone. The missing line in the office book did not prove anyone had left.</p></section>':"";
- let s=null,root=null,raf=0,last=0,lastDraw=0,drawn="";
+ let s=null,root=null,raf=0,last=0,lastDraw=0,drawn="",native=false;
  const init=()=>s||(s=B.session(seed(),State.flag(key)));
  const scene=hs=>A.scene(init(),hs,Settings.get("quality"));
  const preview=()=>A.scene(B.session(seed()),()=>"",Settings.get("quality"),true);
@@ -55,7 +55,8 @@ const BorrowedMinuteRoom=(()=>{
    const idle=!s.legs.length,desk=idle&&s.at==="desk";
    const can={takefoil:idle&&s.at==="foil"&&!s.saved.foil,record:desk&&s.saved.foil&&!s.open&&["idle","ready"].includes(s.phase),
      seal:idle&&s.phase==="recording"&&s.at===s.e.echo,play:desk&&s.phase==="ready",reset:desk&&["playing","recording"].includes(s.phase),
-     witness:idle&&s.at==="pocket"&&s.open&&!s.saved.filed};
+     witness:idle&&s.at==="pocket"&&s.open&&!s.saved.filed,
+     world:desk&&["idle","opened"].includes(s.phase)};
    for(const [id,yes] of Object.entries(can)){
      const el=root.querySelector('[data-hs="bm-'+id+'"]');
      if(el&&el.getAttribute("aria-disabled")!==String(!yes))el.setAttribute("aria-disabled",String(!yes));
@@ -79,7 +80,7 @@ const BorrowedMinuteRoom=(()=>{
  }
  function frame(now){
    raf=0;if(!root?.isConnected||here()!==B.room||!s)return;
-   const active=!document.hidden&&!Popups.count()&&!Rooms.transitioning()&&!root.closest("[inert]");
+   const active=!native&&!document.hidden&&!Popups.count()&&!Rooms.transitioning()&&!root.closest("[inert]");
    if(active){
      const dt=last?Math.min(.1,(now-last)/1000):0;
      const result=B.tick(s,dt);
@@ -92,7 +93,7 @@ const BorrowedMinuteRoom=(()=>{
    if(!raf)raf=requestAnimationFrame(frame);
  }
  function stop(){
-   if(raf)cancelAnimationFrame(raf);raf=0;last=0;lastDraw=0;s=null;root=null;drawn="";
+   if(raf)cancelAnimationFrame(raf);raf=0;last=0;lastDraw=0;s=null;root=null;drawn="";native=false;
  }
  function mount(holder,room){
    if(room!==B.room){stop();return;}
@@ -111,7 +112,21 @@ const BorrowedMinuteRoom=(()=>{
    if(result){if(result==="witness")rebind();visible();notify(result);}
  }
  document.addEventListener("visibilitychange",()=>{last=0;});
- const actions={"bm-enter":()=>go(B.room),"bm-exit":()=>go(B.home),
+ function openNative(){
+   if(!owns(here())||native||Rooms.transitioning()||Popups.count())return;
+   const local=init();
+   if(local.at!=="desk"||local.legs.length||!["idle","opened"].includes(local.phase))return;
+   native=BorrowedMinuteNative.open(seed(),local.saved,(saved,result)=>{
+     State.setFlag(key,saved);
+     if(result==="witness"){State.logEvent("survey","Filed Etta’s borrowed minute from the footprint relay");AudioM.discover();}
+   },(outside,lost)=>{
+     native=false;s=B.session(seed(),State.flag(key));
+     if(outside){go(B.home);return;}
+     rebind();Game.refreshHUD();
+     if(lost)RoomFeedback.show("The illustrated relay is still open.");
+   });
+ }
+ const actions={"bm-enter":()=>go(B.room),"bm-exit":()=>go(B.home),"bm-world":openNative,
    ...Object.fromEntries(marks.map(id=>["bm-walk-"+id,()=>use(id)])),
    ...Object.fromEntries(["takefoil","record","seal","play","reset","witness"].map(id=>["bm-"+id,()=>use(id)]))};
  return {owns,linked,listed,scene,preview,entrance,objective,hints,journal,mount,stop,actions};

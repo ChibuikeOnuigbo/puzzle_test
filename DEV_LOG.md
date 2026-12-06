@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Walk the Borrowed Minute relay in first person
+
+Added a free-walk view using the same foil, pressure intervals and
+witness as the illustrated room. The body collides with the console,
+grille and lower case. The replay is seen through the actual bars
+and stands where the recorded player stood. Mounted controls have
+physical reach and the corridor still goes straight back out. Either
+view recovers from shortages in graphics support; this is not extra
+recorded chapter time.
+
 ## 2026-12-06: Play back a real walk in The Borrowed Minute
 
 Added an optional Full Survey chamber after the Under-Shelf wax.

@@ -104,6 +104,9 @@ const BorrowedMinuteArt=(B=>{
          E(px(x,z),py(z)+3,12,2,"#5d5045")+'</g>';
        hot+=name==="pocket"?id("walk-pocket",591,294,98,40,nav[name]):at(name,name==="left"||name==="right"?127:83,name==="left"||name==="right"?51:49,nav[name]);
      }
+     prop+='<g id="v_bm-world">'+P("M140 645h116l10 16-4 29H134l-4-29Z","url(#bm-timber)","#302724",3)+
+       P("M174 661l19-8 19 8v13l-19 8-19-8Zm0 0 19 9 19-9m-19 9v12","none","#d5af82",2.6)+'</g>';
+     hot+=id("world",130,644,133,46,"Walk inside the relay room in 3D");
      hot+=id("takefoil",200,431,78,54,"Take the relay foil from the rack");
      const sealSide=s.e.echo==="right"?877:366;
      hot+=id("seal",sealSide,327,47,53,"Pull the fibre-side brake to retain the recording")+

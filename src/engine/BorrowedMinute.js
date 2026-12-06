@@ -95,10 +95,11 @@ const BorrowedMinute=(()=>{
    if(!ok)s.trace=[];
    return ok?"sealed":"empty";
  }
- function tick(s,inSeconds){
+ function tick(s,inSeconds,target=null){
    let dt=Number.isFinite(inSeconds)?Math.min(.10,Math.max(0,inSeconds)):0,result="";
+   const direct=target&&Number.isFinite(target.x)&&Number.isFinite(target.z),total=dt,origin=s.p;
    while(dt>eps){
-     const next=s.legs[0],goal=next?node(next):s.p,d=dist(s.p,goal);
+     const next=direct?null:s.legs[0],goal=next?node(next):s.p,d=dist(s.p,goal);
      if(next&&d<=eps){s.p=goal;s.at=s.legs.shift();continue;}
      let step=Math.min(dt,next?d/speed:dt);
      if(s.phase==="recording")step=Math.min(step,limit-s.time);
@@ -112,7 +113,8 @@ const BorrowedMinute=(()=>{
        break;
      }
      const before=s.p;
-     s.p=next?lerp(before,goal,Math.min(1,step*speed/d)):before;
+     s.p=direct?lerp(origin,target,Math.min(1,(total-dt+step)/total)):
+       next?lerp(before,goal,Math.min(1,step*speed/d)):before;
      if(next&&dist(s.p,goal)<eps){s.p=goal;s.at=s.legs.shift();}
      if(s.phase==="recording"){
        s.time+=step;add(s);
