@@ -21,8 +21,13 @@ async function run(browser,quality,touch) {
    },quality);
    assert.equal(await page.locator("#scene-holder [data-porch-gate]").count(),2);
    assert.equal(await page.locator("#scene-holder [data-gate-plaque]").count(),0);
+   assert.equal(await page.locator("#scene-holder [data-fence-picket]").count(),16);
+   assert.equal(await page.locator("#scene-holder [data-fence-fixed-section]").count(),2);
+   assert.equal(await page.locator("#scene-holder [data-pot-crack]").count(),quality==="low"?0:3);
+   assert.equal(await page.locator("#scene-holder [data-fence-fixing]").count(),quality==="low"?0:16);
+   assert.equal(await page.locator("#scene-holder [data-fence-grain]").count(),quality==="low"?0:2);
    assert.equal(await page.locator("#scene-holder [data-pot-ground]").count(),3);
-   assert.equal(await page.locator('#scene-holder image[href*="art/porch-grounds/"]').count(),quality==="low"?0:8);
+   assert.equal(await page.locator('#scene-holder image[href*="art/porch-grounds/"]').count(),quality==="low"?0:10);
    const siding=page.locator("[data-porch-siding]");
    assert.equal(await siding.count(),quality==="low"?0:1);
    if(quality!=="low"){
@@ -52,6 +57,7 @@ async function run(browser,quality,touch) {
      };
    });
    assert.deepEqual(geometry,{behind:true,grounded:true,covered:true});
+   assert.equal(await page.locator("#v_signal-entry [data-path-engraving]").count(),1);
    if(out){await page.mouse.move(6,795);await page.screenshot({path:`${out}/porch-${quality}.png`,animations:"disabled"});}
    await use(spot("signal-entry"));await ready("signalawning");await use(spot("signal-home"));await ready("porch");
    assert.deepEqual(errors,[]);

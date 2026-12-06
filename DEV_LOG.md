@@ -3044,3 +3044,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - In the Bend a splintered crate sits against the wet floor. Nearby dried blood stays in place; the scorpion leaves a fresh drag path only after the decoy draws it away. An optional inspection gives different short first-person reactions before and after. None are required to solve the culvert puzzle.
 - Replaced the cut-out lamp silhouette with a mounted enamel practical and local throw. The retreating creature now plants its feet beyond the wall baseline, and a wet bead stays attached to the moving stinger.
 - Authored floor and creature shapes in SVG; for High and Medium only, used a small wood sample from an original generated scene study. Low has no crate image. No route or playtime claims changed.
+
+### Grounds: fixed fence runs, weathered pickets and a carved direction marker
+
+- Added short fence runs attached to the gate posts and made each picket read as solid timber, with chipped corners, dark edges and fitted screwheads. The three planters have fine cracks clipped to the clay, and the arrow is cut into a bolted face rather than floating over it.
+- Added lightweight original grain in High and Medium, no photographic assets on Low. The marker still sits on the side path behind the foreground trees; its hot area and story gate are unchanged.
+- Porch entry still opens from the pot key on first use. Return-docket plates still read 16 and 18; the side path still returns to the porch.

@@ -170,17 +170,33 @@ const ReturnDelivery = (() => {
       }).join("");
       const pickets=Array.from({length:8},(_,i)=>{
         const x=-54+i*14, y=-63-((i*17)%9), bottom=-13+(i*7)%3;
-        return `<path d="M${x} ${bottom}V${y}l4-7 4 5v${bottom-y+2}Z" fill="url(#${id})" stroke="#1b2928" stroke-width="1.25"/>
-        ${detailed?`<path d="M${x+2} ${y+3}v${bottom-y-8}" stroke="#96a588" opacity=".23"/>`:""}`;
-      }).join("");
+        return {x,y,bottom,face:`M${x} ${bottom}V${y}l3 -${i%3===2?3:7} 2 3 1 -2 2 5v${bottom-y+1}Z`};
+      });
+      const skin=pickets.map(p=>p.face).join(" ");
+      const slats=pickets.map(({x,y,bottom,face},i)=>`<g data-fence-picket>
+          <path d="${face}" fill="url(#${id})" stroke="#192623" stroke-width="1.25"/>
+          <path d="M${x+7} ${y+3}l2 2 0 ${bottom-y-5}-2 1Z" fill="#293a31"/>
+          ${detailed?`<path d="M${x+2} ${y+3}v${bottom-y-8}m0-19 2 4" stroke="#afaf89" opacity=".33" fill="none"/>
+          <path d="M${x+2} ${y+9}l2 6-1 7-1-3Z" fill="#9e8960" opacity="${i%3?.56:.81}"/>`:""}
+        </g>`).join("");
+      const nails=pickets.map(({x},i)=>`<g data-fence-fixing transform="translate(${x+4} ${i%3?-48:-32})"><circle r="1.55" fill="#695945" stroke="#292b21" stroke-width=".6"/><path d="M-.8 .6l1.7-1.2" stroke="#b79b6e" stroke-width=".65"/></g>`).join("");
       const face="M-72 2v-85l10-11 10 8V2Z M56 2v-90l10-10 10 9V3Z";
       return `<g id="v_returngate${number}" data-porch-gate="${number}" transform="translate(${cx} 623)">
-        <defs><linearGradient id="${id}" x2="1" y2=".23"><stop stop-color="#324a47"/><stop offset=".41" stop-color="#56695c"/><stop offset=".64" stop-color="#3a4c44"/><stop offset="1" stop-color="#293933"/></linearGradient><clipPath id="${id}-posts"><path d="${face}"/></clipPath></defs>
+        <defs><linearGradient id="${id}" x2="1" y2=".23"><stop stop-color="#324a47"/><stop offset=".41" stop-color="#56695c"/><stop offset=".64" stop-color="#3a4c44"/><stop offset="1" stop-color="#293933"/></linearGradient><clipPath id="${id}-posts"><path d="${face}"/></clipPath><clipPath id="${id}-pickets"><path d="${skin}"/></clipPath></defs>
         <path d="M-78-4q40-8 77-4t78 3q-16 19-80 16t-75-15Z" fill="#101514" opacity=".7"/>
+        <g data-fence-fixed-section transform="translate(${n<0?-69:-65} -11)">
+          <path d="M0-46l-60-7v7L0-38Zm0 26l-60-7v6L0-13Z" fill="#3b4e43" stroke="#202d27" stroke-width="1.1"/>
+          ${Array.from({length:n<0?5:4},(_,i)=>{
+            const x=-10-i*12,y=-50-i*1.8,foot=-1-i*1.1;
+            return `<path d="M${x} ${foot}V${y}l3-7 4 3v${foot-y+4}Z" fill="url(#${id})" stroke="#222e28" stroke-width="1.3"/>`;
+          }).join("")}
+          <path d="M-62-7v-53l5-5 5 3v55Z" fill="#4d5d51" stroke="#27352d" stroke-width="1.6"/>
+        </g>
         <g transform="rotate(${dx} 0 -40)">
         <path d="M-54-62H59l3 4H-52Zm0 33H59l3 4H-52Z" fill="#627764" opacity=".8"/>
         <path d="M-53-59H63v9H-53Zm0 32H63v9H-53Z" fill="#3b513f" stroke="#26382f" stroke-width="1.3"/>
-        ${pickets}
+        ${slats}
+        ${detailed?`<image data-fence-grain href="art/porch-grounds/flaking-picket-${quality}.webp" x="-56" y="-81" width="112" height="72" clip-path="url(#${id}-pickets)" preserveAspectRatio="none" opacity=".61" style="mix-blend-mode:soft-light"/>${nails}`:""}
         <path d="M-52 2v-86l7-1v84ZM76 3v-92l6 6v82Z" fill="#21302a"/>
         <path d="${face}" fill="url(#${id})" stroke="#28372d" stroke-width="1.65"/>
         ${detailed?`<g clip-path="url(#${id}-posts)">${lines}${[-73,55].map(x=>`<image href="art/porch-grounds/post-${quality}.webp" x="${x}" y="-97" width="23" height="103" opacity="${n===-1?.48:.35}" preserveAspectRatio="none" style="mix-blend-mode:soft-light"/>`).join("")}</g>`:""}

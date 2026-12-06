@@ -1692,6 +1692,7 @@ const Rooms = (() => {
      <g transform="${tipped?"rotate(-13 0 -3)":"translate(0 0)"}">
       <path d="M${-foot-4} -6Q0 -10 ${foot+4} -6l-2 5Q0 3 ${-foot-2} -1Z" fill="${dark}" stroke="#30241e" stroke-width="1.2"/>
       <path d="${outline}" fill="url(#${id})" stroke="#241d1a" stroke-width="1.3"/>
+      ${detailed?`<path data-pot-crack clip-path="url(#${id}-clay)" d="M${kind===1?-15:6} ${y+4}l-2 8 4 5-3 8 2 5m-2-13 4 0 3 4" stroke="#423227" stroke-width=".95" fill="none" opacity=".85"/>`:""}
       ${detailed?`<g clip-path="url(#${id}-clay)">
          <path d="M${-body-2} ${y+8}q${body} 10 ${body*2+4} 1m${-body*2-1} 4q${body} 9 ${body*2} 0m${-body*2} 7q${body} 9 ${body*2} 0" stroke="#d6a47a" stroke-width=".9" fill="none" opacity=".31"/>
          <path d="M${rim-6} ${y+7}q-8 7-7 16m${-rim+5} 6 2 7" stroke="#284135" stroke-width="2" opacity=".32" fill="none"/>

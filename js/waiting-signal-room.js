@@ -64,7 +64,9 @@ const WaitingRoom=(()=>{
        <path d="M-39-78l63-3 12 14-13 11-61 3Z" fill="#535e4d" stroke="#25332c" stroke-width="1.5"/>
        <path d="M-36-76l59-3 10 12-11 9-57 3Z" fill="none" stroke="#899174" opacity=".47"/>
        ${q==="low"?"":'<path d="M-34-72l31-2m10 15 11-2m-53 4 17-1m13 42v-25M4-8v-17" stroke="#9d9c77" opacity=".4" stroke-width=".9"/>'}
-       <path d="M-21-66l37-1m-7-5 7 5-7 5" fill="none" stroke="#c6b991" stroke-width="2.1" stroke-linecap="round"/>
+       <path d="M-21-66l37-1m-8-5 8 5-8 5" fill="none" stroke="#262c25" stroke-width="4.1" stroke-linecap="round"/>
+       <path data-path-engraving d="M-21-66l37-1m-8-5 8 5-8 5" fill="none" stroke="#ccc39c" stroke-width="2.2" stroke-linecap="round"/>
+       ${q==="low"?"":'<path d="M-20-63l29-1m0 3 5-3m-22-10-9 2M0-9l-.4-23m-31-23l7 1 3-2" fill="none" stroke="#aaad8a" stroke-width=".95" opacity=".64"/><path d="M-7-20l-4 7v9m14-11 3 6 3 3" fill="none" stroke="#496559" stroke-width="1.5" opacity=".8"/>'}
        <circle cx="-30" cy="-66" r="1.7" fill="#212924"/><circle cx="24" cy="-68" r="1.55" fill="#303527"/>
      </g>
    </g>`;
