@@ -38,8 +38,8 @@ const SecondShadowArt=(M=>{
      if(!preview)spots+=RoomArt.doorHit(hs,id,box,name[to]);
    }
    if(!preview){
-     if(room===M.front){door(M.home,111);door(M.side,1021);door(M.bench,832);}
-     else door(M.front,113);
+     if(room===M.front){door(M.home,123);door(M.side,1021);door(M.bench,830);}
+     else door(M.front,124);
    }
    const paper=works?"#a58d61":side?"#a49369":"#896c53";
    if(!works){

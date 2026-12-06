@@ -3402,3 +3402,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The fitted shoe presses two permanent damp patterns into the bench. The same shape reappears on a cast tray beside its matching bank, so the player can compare wet ridges and brass studs directly without opening a text prompt.
 - Physical pressing is still required and the safe tread is not highlighted. The guard, bad-step recovery, optional accessibility names and saved state use the same original rules.
+
+### Keep a solid pier beside each doorway
+
+- Five illustrated frames in the Return Shunt and Second Shadow stood too close to their wall edges. Moved their complete jamb, leaf, opening preview and hotspot together. Re-spaced neighboring bays so the openings no longer fight for the same strip of wall.
+- The full rendered scan now verifies wall clearance, sill placement and proportion for every explicit frontal frame it finds. It excludes untagged legacy shapes and intentional crawlways; 3D collision and puzzle routes are unchanged.

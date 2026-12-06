@@ -91,7 +91,7 @@ ${M.visible(s)&&s.runner.room===target?creature(w*.37,h-.8,.75,q,s):""}
        art+=`<path d="M116 96h1043v455H116Z" fill="#29312e" opacity=".85" data-shunt-instrument-wall/><path d="M446 141v146m388-146v146" stroke="#2b302a" stroke-width="22"/><path d="M444 147v140m388-146v146" stroke="#726454" stroke-width="5"/>`;
        control(true);
      }else{
-       surface(home,70,215,167,292);surface(west,291,194,172,313);surface(east,816,194,172,313);surface(cover,1049,215,167,292);
+       surface(home,90,215,167,292);surface(west,306,194,172,313);surface(east,802,194,172,313);surface(cover,1027,215,167,292);
        control(false);
        if(M.visible(s)&&s.runner.room===desk)art+=creature(473,546,1.1,q,s);
        if(s.phase==="traded")hit("return",548,610,175,58,"Restore the bay while its scale holds",`<path d="M567 621h132l17 28H555Z" fill="#69513d" stroke="#2c2426" stroke-width="4"/>${t("M605 636h55m-10-6 10 6-10 6")}`);

@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright-core");
+const {verify}=require("../../src/engine/DoorwayFit");
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
  try{
@@ -18,7 +19,7 @@ const {chromium}=require("playwright-core");
   const scan=await page.evaluate(prefix=>{
    const rooms=Object.keys(ROOM_CONFIG);
    const levels=["high","medium","low"],counts=Object.fromEntries(levels.map(q=>[q,0]));
-   const anomalies=[],notableSkews=[],tables=new Set(),roomShapes=new Set();
+   const anomalies=[],notableSkews=[],fascia=[],tables=new Set(),roomShapes=new Set();
    const grain=Object.fromEntries(levels.map(q=>[q,0]));
    Settings.set("reducedMotion",true);Settings.set("fog",false);
    for(const id of rooms){
@@ -46,6 +47,15 @@ const {chromium}=require("playwright-core");
      }
      if(q==="high"){
       roomShapes.add(id);
+      const authorWall=scene.getAttribute("data-door-wall");
+      if(authorWall){
+        const [left,top,right,floor]=authorWall.split(",").map(Number);
+        for(const node of scene.querySelectorAll("[data-wall-frame]")){
+          if(node.ownerSVGElement!==scene||node.parentElement?.closest("[data-receiving-room]"))continue;
+          const [x,y,width,height]=node.dataset.wallFrame.split(",").map(Number);
+          fascia.push({room:id,frame:{x,y,width,height},wall:{left,top,right,floor}});
+        }
+      }
       for(const node of scene.querySelectorAll("[transform]")){
        const value=node.getAttribute("transform");
        const angle=[...value.matchAll(/skew[XY]\(\s*(-?[\d.]+)/g)].map(m=>Number(m[1]));
@@ -57,7 +67,7 @@ const {chromium}=require("playwright-core");
      }
     }
    }
-   return {rooms:roomShapes.size,counts,grain,tables:tables.size,anomalies,notableSkews};
+   return {rooms:roomShapes.size,counts,grain,tables:tables.size,anomalies,notableSkews,fascia};
   },prefix);
   assert.equal(scan.rooms,scan.counts.high);
   assert.equal(scan.rooms,scan.counts.medium);
@@ -68,6 +78,11 @@ const {chromium}=require("playwright-core");
   assert.ok(scan.grain.high>scan.grain.medium&&scan.grain.medium>0);
   assert.deepEqual(scan.notableSkews.filter(s=>s.room.startsWith("mo")),[],"Margin hinged leaves must not have an extreme tilt");
   assert.deepEqual(scan.notableSkews.filter(s=>s.room==="buttonhooks"),[], "Coat-check floor objects should not be sheared");
+  scan.authoredFrontalFrames=scan.fascia.length;
+  assert.ok(scan.authoredFrontalFrames>=100);
+  scan.fittedFrameIssues=scan.fascia.flatMap(row=>verify(row.frame,row.wall).map(issue=>({...row,issue})));
+  delete scan.fascia;
+  assert.deepEqual(scan.fittedFrameIssues,[],"tagged full-height doors keep their clear side pier, floor landing, and usable proportion");
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify(scan,null,2));
  }finally{await browser.close();}
