@@ -17,6 +17,7 @@ const WING_TIMING_NAMES=Object.freeze({
   listening:"The Listening Vault",
   dream:"Etta’s Service Rail",
   ward:"The Hand Signal Ward",
+  cinder:"The Cinder Court",
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",

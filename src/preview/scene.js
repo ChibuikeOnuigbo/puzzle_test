@@ -11,14 +11,15 @@
   const token=trapTime.get("campaign");
   const listening=trapTime.get("listening")==="1"&&trapTime.has("hunt");
   const ward=trapTime.get("ward")==="1"&&trapTime.has("hunt");
+  const cinder=trapTime.get("cinder")==="1"&&trapTime.has("hunt");
   const dream=trapTime.get("etta")==="1"&&trapTime.has("hunt");
-  const returnMode=(trapTime.get("sightbreak")==="1"&&trapTime.has("hunt"))||listening||dream||ward;
+  const returnMode=(trapTime.get("sightbreak")==="1"&&trapTime.has("hunt"))||listening||dream||ward||cinder;
   const dynamics=trapTime.has("sfx")&&Number.isFinite(Number(trapTime.get("sfx")))?Math.min(1,Math.max(0,Number(trapTime.get("sfx")))):1;
-  const sceneTitle=ward?"The Hand Signal Ward":dream?"Etta’s Service Rail":listening?"The Listening Vault":returnMode?"The Ash Return":"The Deleted Wing";
+  const sceneTitle=cinder?"The Cinder Court":ward?"The Hand Signal Ward":dream?"Etta’s Service Rail":listening?"The Listening Vault":returnMode?"The Ash Return":"The Deleted Wing";
   const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
   const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
   const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
-  const lampScene=ward?"ward":dream?"etta":listening?"listening":"annex";
+  const lampScene=cinder?"cinder":ward?"ward":dream?"etta":listening?"listening":"annex";
   const installedLamps=PreviewPractical.pack(lampScene);
   const testLampOff=trapTime.has("qa")&&trapTime.has("practicalOff");
   const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
@@ -27,6 +28,7 @@
   };
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) {
+    if(cinder&&WardPaper.open(canvas,reportToCampaign,{seed:trapTime.get("edition"),qa:trapTime.has("qa"),embedded,cinder:true,revisit:trapTime.get("filed")==="1"}))return;
     if(ward&&WardPaper.open(canvas,reportToCampaign,{seed:trapTime.get("edition"),qa:trapTime.has("qa"),embedded}))return;
     if(dream&&EttaPaper.open(canvas,reportToCampaign,trapTime.has("qa"),embedded))return;
     status.classList.add("critical");
@@ -87,6 +89,10 @@
     varying vec3 vPoint;
     void main() {
       vec4 pixel = texture2D(uTexture, vUV);
+      if (uLayer > 4.5) {
+        gl_FragColor = vec4(pixel.rgb,pixel.a*vShade);
+        return;
+      }
       if (pixel.a < .5) discard;
       float light = clamp(vShade / (1. + vDepth*.092), .15, 1.);
       // Measure the cone from the lens per fragment, not from corner angles
@@ -701,7 +707,7 @@
   function cue(message,kind){
     if(message!==null){
       showStatus();ids["trap-caption"].textContent=message;
-      if(listening||dream||ward){clearTimeout(captionTimer);captionTimer=setTimeout(()=>{ids["trap-caption"].textContent="";},3800);}
+      if(listening||dream||ward||cinder){clearTimeout(captionTimer);captionTimer=setTimeout(()=>{ids["trap-caption"].textContent="";},3800);}
     }
     if (!audio || !dynamics || ["none","reveal"].includes(kind)) return;
     function knock(delay,frequency,volume){
@@ -746,6 +752,11 @@
     }
     puzzle.hidden=!hunt.panel;
     document.getElementById("viewport").classList.toggle("hunt-hidden",hunt.hidden);
+    if(cinder){
+      const line=hunt.won?"Returned to the Far Face":hunt.frozen?"The porter holds still":"";
+      if(huntBar.textContent!==line)huntBar.textContent=line;
+      return;
+    }
     if(ward){
       const line=hunt.won?"Returned to the vestibule":hunt.frozen?"The watcher holds still":hunt.pressure.backWash?"The ribbon pushes back":"";
       if(huntBar.textContent!==line)huntBar.textContent=line;
@@ -782,6 +793,7 @@
   function huntTask(id){
     wakeAudio();
     hunt.act(id);
+    if(embedded&&cinder&&hunt.note&&!sentCensus){sentCensus=true;reportToCampaign("cinder-note");}
     if(embedded&&ward&&hunt.note&&!sentCensus){sentCensus=true;reportToCampaign("ward-note");}
     if(embedded&&dream&&hunt.impression&&!sentCensus){sentCensus=true;reportToCampaign("etta-impression");}
     if(embedded&&listening&&hunt.listeningProof&&!sentListening){
@@ -792,8 +804,8 @@
     else canvas.focus({preventScroll:true});
   }
   if(huntMode){
-    hunt=ward?new HandWard.Passage({seed:trapTime.get("edition"),cue}):dream?new EttaWalk.Passage({cue}):listening?new ListeningRoom.Vault({cue}):returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
-    Object.assign(player,hunt.p);hunt.p=player;world=ward?HandWardArt.make(hunt,{texture,noise,rgb,box,quad,batch,mural,floor,metal,brass,paper}):dream?ettaGeometry():listening?listeningGeometry():huntGeometry();
+    hunt=cinder?new CinderCourt.Court({seed:trapTime.get("edition"),cue,revisit:trapTime.get("filed")==="1"}):ward?new HandWard.Passage({seed:trapTime.get("edition"),cue}):dream?new EttaWalk.Passage({cue}):listening?new ListeningRoom.Vault({cue}):returnMode?new AshReturn.ReturnPath(DeletedWing,{cue,paint:paintHunt}):new DeletedWing({cue,paint:paintHunt,campaign:embedded});
+    Object.assign(player,hunt.p);hunt.p=player;world=cinder?CinderArt.make(hunt,{texture,noise,rgb,box,quad,batch,mural,floor,metal,brass,paper}):ward?HandWardArt.make(hunt,{texture,noise,rgb,box,quad,batch,mural,floor,metal,brass,paper}):dream?ettaGeometry():listening?listeningGeometry():huntGeometry();
     document.title="House 17 · "+sceneTitle;
     document.getElementById("help-title").textContent="Deleted Wing controls";
     document.getElementById("vault-help").hidden=true;
@@ -810,6 +822,7 @@
       sceneName.textContent=sceneTitle;
       sceneName.hidden=embedded;
       document.getElementById("hunt-help").textContent="Keep the beam on the watcher to hold it. Back away, then turn around either end of the stone partition. Take a witness seal and reach the near arch. Hold Shift or the on-screen run control for a short dash.";
+      if(cinder)document.getElementById("hunt-help").textContent="Compare the brass stencil to the three plates. Aim the lantern at the match, then slide the zinc screen until the light reaches it. The far passage on the tiled side avoids the porter.";
       if(ward)document.getElementById("hunt-help").textContent="Match the working hand plates. The far casting is viewed from the other side. Trace the ribbon to see where the pressure goes. Stay in the light or use the other passage.";
       if(dream)document.getElementById("hunt-help").textContent="Look for Etta’s folded cloth and the worn rail. The trolley brake only releases when you are close. Walk beside it, not in its path. You can always go back through the brass jamb.";
       if(listening)document.getElementById("hunt-help").textContent="Hold the tall watcher in the beam. The other follows vibration. The rug doesn't ring like the grate. Pull the cord to rattle the pipe away from you; the pulsing floor rings show where the sound reaches. Take either side and follow the exit after reading the raised impression.";
@@ -820,7 +833,7 @@
     link.href="?vault=1";link.title="Return to the Vault";link.setAttribute("aria-label",link.title);
     if(embedded) {
       link.hidden=true;
-      document.getElementById("hunt-help").textContent+=ward?" Esc returns to the vestibule.":dream?" Esc returns to the warming recess.":returnMode?" Esc returns to the Study.":" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
+      document.getElementById("hunt-help").textContent+=cinder?" Esc returns to the Far Face.":ward?" Esc returns to the vestibule.":dream?" Esc returns to the warming recess.":returnMode?" Esc returns to the Study.":" Esc closes the picture, then returns you to the booth without any partial hunt progress.";
       window.addEventListener("keydown",event=>{
         if(event.key!=="Escape"||event.repeat||help.open)return;
         event.preventDefault();
@@ -844,7 +857,7 @@
     });
     document.getElementById("hunt-close").addEventListener("click",()=>{hunt.panel=false;paintHunt();canvas.focus({preventScroll:true});});
     updatePiece();
-    cue(ward?"The staff learned to signal without knocking.":dream?"The rail bends where the walls don’t.":listening?"The rug drinks the sound. The steel carries it.":returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
+    cue(cinder?null:ward?"The staff learned to signal without knocking.":dream?"The rail bends where the walls don’t.":listening?"The rug drinks the sound. The steel carries it.":returnMode?"Hold it with the beam. The brass rail splits around the stone.":embedded?"Mara’s pressure foil is beyond the safe stair. Take the torn picture and find its frame in the green Workshop.":"Find the torn picture at the entry and its frame in the green Workshop.","none");
     paintHunt();
   }
   function startTrap(zero){
@@ -1036,7 +1049,7 @@
   thumbAction(ids["check-shadow"],()=>use(undefined,undefined,"shadow"));
   thumbAction(ids.knock,()=>use(undefined,undefined,"knock"));
 
-  const annexSprite=hunt&&!dream?AnnexCreature.upload(gl):null;
+  const annexSprite=hunt&&!dream?AnnexCreature.upload(gl,cinder?"cinder":undefined):null;
   const lamp=hunt?AnnexLight.model():null;
   const lampTextures=hunt?{
     body:texture(16,(x,y)=>{
@@ -1155,7 +1168,7 @@
       if(!dream&&!stagedAnnex&&!hunt.suspended&&!hunt.won&&!hunt.frozen)AnnexCreature.pose(creature,hunt.enemy,dt,still());
       if(embedded&&sentPause!==help.open){sentPause=help.open;reportToCampaign("pause",{paused:sentPause});}
       if(embedded&&hunt.censusRead&&!sentCensus){sentCensus=true;reportToCampaign("census");}
-      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(ward?"ward-finish":dream?"etta-finish":listening?"listening-finish":returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag,listeningProof:hunt.listeningProof});}
+      if(embedded&&hunt.won&&!sentFolio){sentFolio=true;reportToCampaign(cinder?"cinder-finish":ward?"ward-finish":dream?"etta-finish":listening?"listening-finish":returnMode?"return-seal":"folio",{witnessTag:hunt.searchTag,listeningProof:hunt.listeningProof});}
     }
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
@@ -1173,7 +1186,14 @@
     gl.uniform2fv(uniforms.Focal,lens());
     if(metrics){metrics.uploadCalls=0;metrics.uploadBytes=0;}
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(ward){
+    if(cinder){
+      drawStatic(world.base);drawStatic(world.screen[hunt.mask]);
+      if(!hunt.stamp)drawStatic(world.wallStamp);
+      if(!hunt.open)drawStatic(world.shut);
+      if(hunt.open&&!hunt.note)drawStatic(world.sheet);
+      drawStatic(world.rays[hunt.aim]);
+      if(hunt.lit.clear)drawStatic(world.head[hunt.aim]);
+    }else if(ward){
       drawStatic(world.base);
       if(hunt.fold>=0)drawStatic(world.closure[hunt.fold]);
       if(!hunt.nearHand)drawStatic(world.references[0]);
@@ -1219,6 +1239,12 @@
       draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
         [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
     }
+    if(cinder){
+      gl.uniform1f(uniforms.Layer,5);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+      drawStatic(world.beams[hunt.aim][hunt.mask]);
+      gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(uniforms.Layer,0);
+    }
     if(listening&&!hunt.won&&!stagedAnnex?.hide)drawListener(hunt.ear,hunt.impact,hunt.ring);
     if(hunt)drawAnnexLight(right,up,forward,dt,shift);
     frame++;
@@ -1233,7 +1259,7 @@
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,y:player.y,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
-        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],ward:ward?{nearHand:hunt.nearHand,farHand:hunt.farHand,assembled:hunt.assembled,left:hunt.left,right:hunt.right,note:hunt.note,fold:hunt.fold,pressure:hunt.pressure}:null,etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression,materialSize:world.size,maps:{...world.maps}}:null,solved:hunt.solution,
+        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],cinder:cinder?{aim:hunt.aim,mask:hunt.mask,stamp:hunt.stamp,lit:hunt.lit.clear,open:hunt.open,note:hunt.note}:null,ward:ward?{nearHand:hunt.nearHand,farHand:hunt.farHand,assembled:hunt.assembled,left:hunt.left,right:hunt.right,note:hunt.note,fold:hunt.fold,pressure:hunt.pressure}:null,etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression,materialSize:world.size,maps:{...world.maps}}:null,solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,listening,listeningProof:hunt.listeningProof,ear:hunt.ear?{...hunt.ear}:null,ring:hunt.ring,impact:hunt.impact,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       if(!dream)window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};

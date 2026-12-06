@@ -2016,3 +2016,26 @@ saved jams, and preserving parts after the Attendant catches the player.
 This is additional rule testing, not first-time campaign duration or full
 Act V coverage. Next: expand the playable dream spaces with physical clues
 and a protected alternate approach.
+
+## December 6: The Cinder Court
+
+A new optional 3D route branches from Nell’s Far Face. Find the porter’s
+brass stencil, match its pattern to the three physical receiving plates,
+and aim the lantern through a movable zinc screen. When the plate is lit
+and the stencil matches, the counterweight opens the dispatch gate. The
+stone partition and tiled aisle offer a return out of the porter’s line of sight.
+The porter freezes under the flashlight, moves when unseen, and can send
+the player back to the entry without taking the stencil or restoring the
+shutter. Bring back the tracing to keep the new entry in Mission Notes.
+
+The screen, shutter, furniture, and partition meshes use the same volumes
+as movement and sight. A touch floor plan uses identical rules without
+WebGL. Revisiting a filed tracing keeps the gate open. Room lighting is
+separate from the task light. For reference:
+[FM Studio's official Disillusion walkthrough index](https://www.forgotten-hill.com/videos/f-h-disillusion/)
+and [Annapurna's Lorelei](https://annapurnainteractive.com/games/lorelei-and-the-laser-eyes)
+informed the placement of visible, tactile evidence; [id's movement source](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/p_map.c)
+informed collision checks before movement in the two approach lanes. No
+third-party assets or source code are used here. This is a playable branch,
+not a measured increase in blind playtime. Next: test more view angles and
+plan routes, then extend late-game exploration toward the four-hour target.

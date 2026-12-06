@@ -8,7 +8,7 @@ const AnnexCreature = (() => {
   const size = 128;
   const shade = (rgb, delta) => `rgb(${rgb.map(x => Math.max(0, Math.min(255, x + delta))).join(",")})`;
 
-  function makeFrame(heading, motion, frame) {
+  function makeFrame(heading, motion, frame, variant = "annex") {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -18,7 +18,9 @@ const AnnexCreature = (() => {
     const lean = heavy ? 12 : 3, lift = moving ? (heavy ? 4 : 2) * Math.abs(Math.sin(phase)) : Math.sin(phase);
     const cs = Math.cos(angle), sn = Math.sin(angle);
     const project = ([x, y, z]) => [64 + x * cs + z * sn, y, z * cs - x * sn];
-    const coat = [92, 70, 62], wear = [126, 99, 84], joint = [88, 70, 62], porcelain = [168, 143, 118];
+    const porter=variant==="cinder";
+    const coat = porter?[67,74,65]:[92,70,62], wear = porter?[122,94,68]:[126,99,84];
+    const joint = porter?[78,72,60]:[88,70,62], porcelain = porter?[142,126,99]:[168,143,118];
     const pieces = [];
     const path = (p, color, bevel = 0) => {
       ctx.beginPath();
@@ -65,6 +67,9 @@ const AnnexCreature = (() => {
       capsule(wrist,[side*18,wrist[1]+9,wrist[2]+4],3,1,joint);
     }
 
+    // Join the rigid kiln mask to the shoulders from all eight headings.
+    // Without a neck the side sprite appears to float above its uniform.
+    if(porter)capsule([2,35-lift,lean*.95],[0,47-lift,lean*.53],6,6,[63,62,52]);
     const chest = project([0,torsoY+10,lean*.49]);
     pieces.push({z:chest[2], draw() {
       const w = 13+5*Math.abs(cs), skew = sn*3;
@@ -77,12 +82,31 @@ const AnnexCreature = (() => {
       line([[x-6,y-5],[x-2,y-6]],"#b49976",1.4);
       line([[x-8,y+6],[x-4,y+7]],"#b49976",1.4);
       line([[x-9,y+11],[x-5,y+13]],"#a68865",1.3);
+      if(porter&&cs>-.38){
+        const drift=sn*7;
+        path([[x-9+drift,y-6],[x+8+drift,y-6],[x+9+drift,y+25],[x-12+drift,y+26]],[104,59,42],-9);
+        line([[x-8+drift,y-4],[x-9+drift,y+22],[x+8+drift,y+22]],"#9d7350",1);
+        path([[x+4+drift,y-12],[x+11+drift,y-12],[x+11+drift,y-8],[x+4+drift,y-8]],[160,128,65],-6);
+      }
     }});
     const head = project([2,24-lift,lean]);
     pieces.push({z:head[2]+.1, draw() {
       const [x,y] = head;
       const w = 9+Math.abs(cs)*3;
       const offset = sn*5;
+      if(porter){
+        const m=x+offset*.85;
+        path([[x-w-2,y-4],[x-w+1,y-13],[x-3,y-23],[x+4,y-20],[x+w+2,y-12],[x+w+1,y+9],[x+3,y+18],[x-w+4,y+13]],[55,55,48],-11);
+        path([[x-w,y-7],[x-3,y-20],[x+6,y-17],[x+w,y-11],[x+w+2,y-5],[x-w-1,y-4]],[102,102,80],-8);
+        line([[x-w-3,y-4],[x+3,y-5],[x+w+3,y-6]],"#3e392c",3);
+        if(cs>-.38){
+          path([[m-8,y-3],[m+8,y-4],[m+7,y+7],[m+3,y+13],[m-5,y+12],[m-8,y+4]],[144,124,87],-12);
+          line([[m-6,y],[m+6,y-1]],"#1e1914",3.8);
+          line([[m+1,y+3],[m-1,y+8],[m+4,y+9]],"#55412d",1.7);
+          line([[m-5,y+7],[m-2,y+10],[m+2,y+10]],"#663f33",1.3);
+        }else line([[x-3,y-17],[x-2,y-9],[x+1,y-5]],"#873f31",1.2);
+        return;
+      }
       // Hand-shaped silhouette, porcelain planes, glaze cracks and a fabric strap.
       path([[x-w,y-7],[x-w+2,y-16],[x-4,y-21],[x+4,y-20],[x+w-1,y-14],
         [x+w,y+4],[x+offset+5,y+13],[x+offset+1,y+18],[x-5,y+15],[x-w-1,y+2]],joint,-29);
@@ -132,12 +156,12 @@ const AnnexCreature = (() => {
     tracker.frame=reduced&&tracker.motion==="idle" ? 0 : Math.floor(tracker.time*FPS[tracker.motion])%FRAMES[tracker.motion];
   }
 
-  function upload(gl) {
+  function upload(gl, variant) {
     const cache = new Map();
     return (heading, motion, frame) => {
       const key = `${heading}/${motion}/${frame}`;
       if (cache.has(key)) return cache.get(key);
-      const art = makeFrame(heading,motion,frame);
+      const art = makeFrame(heading,motion,frame,variant);
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D,tex);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art);

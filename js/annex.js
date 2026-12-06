@@ -225,7 +225,7 @@ const Annex = (() => {
     lintelbay: LintelRoom.actions,
     lintelrecess: LintelRoom.actions,
     lintelhall: LintelRoom.actions,
-    lintelplate: {...LintelRoom.actions,"procession-enter":ProcessionRoom.actions["procession-enter"]},
+    lintelplate: {...LintelRoom.actions,"cinder-entry":CampaignWing.openCinder,"procession-enter":ProcessionRoom.actions["procession-enter"]},
     processiongallery: ProcessionRoom.actions,
     processionanchor: ProcessionRoom.actions,
     processionbrake: ProcessionRoom.actions,

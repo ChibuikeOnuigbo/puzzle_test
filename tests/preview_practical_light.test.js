@@ -1,9 +1,9 @@
 "use strict";
 const assert=require("node:assert/strict"),test=require("node:test");
 const P=require("../src/preview/practical-light"),E=require("../src/preview/etta-walk");
-const W=require("../src/preview/hand-ward"),L=require("../src/preview/listening-room");
+const W=require("../src/preview/hand-ward"),C=require("../src/preview/cinder-court"),L=require("../src/preview/listening-room");
 test("light bodies and bay bounds pack into the same four WebGL slots",()=>{
-  for(const [key,path] of [["etta",E],["ward",W],["listening",L]]){
+  for(const [key,path] of [["etta",E],["ward",W],["listening",L],["cinder",C]]){
     const rigs=P.sets[key], packed=P.pack(key);
     assert.equal(packed.rig.length,16);
     const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5);
@@ -20,6 +20,13 @@ test("the center Ward fixture is clear of the actual partition",()=>{
   const lamp=P.sets.ward[1];
   for(const b of W.partitions){
     const overlap=lamp.x+.24>b.x0&&lamp.x-.24<b.x1&&lamp.z+.27>b.z0&&lamp.z-.27<b.z1;
+    assert.equal(overlap,false);
+  }
+});
+
+test("no Cinder lamp shade straddles the physical masonry",()=>{
+  for(const lamp of P.sets.cinder)for(const b of C.partition){
+    const overlap=lamp.x+.23>b.x0&&lamp.x-.23<b.x1&&lamp.z+.24>b.z0&&lamp.z-.24<b.z1;
     assert.equal(overlap,false);
   }
 });
