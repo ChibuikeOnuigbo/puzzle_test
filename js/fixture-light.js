@@ -37,5 +37,27 @@ const FixtureLight = (() => {
     <path d="M-20-15q-6 22 4 34m36-34q6 22-4 34M-22 8q23 10 44 0" fill="none" stroke="#292729" stroke-width="2.5"/>
     <path d="M-15 13h30l6 10q-20 7-42 0Z" fill="#625042" stroke="#2a2527" stroke-width="2"/>
     <path d="M-15 22q15 5 29 0m-6-35q6 7 3 14" fill="none" stroke="#bea083" stroke-width="1.2" class="fixture-detail"/></g>`;
-  return {hang,desk,hand};
+  // A shuttered opal dome seals the hot bulb from wet air. The glass and
+  // metal stay attached even when the floor lighting is animated away.
+  const bathDome=(name,x,y,{lit=true,roof=12}={})=>`<g data-fixture="${name}" data-fixture-on="${lit}" data-emitter="${x},${y+10}" data-fixture-spill="${x},493,225">
+    <defs>
+      <linearGradient id="${name}-brass" x2=".57" y2="1"><stop stop-color="#3b322a"/><stop offset=".31" stop-color="#8b7758"/><stop offset=".48" stop-color="#baa283"/><stop offset=".8" stop-color="#4a3e37"/><stop offset="1" stop-color="#292625"/></linearGradient>
+      <radialGradient id="${name}-opal" cx=".44" cy=".45" r=".58"><stop stop-color="${lit?"#fff1ce":"#9a9484"}"/><stop offset=".59" stop-color="${lit?"#d8ba8b":"#655e54"}"/><stop offset="1" stop-color="${lit?"#8b7764":"#413b35"}"/></radialGradient>
+      <radialGradient id="${name}-ceiling"><stop stop-color="#ffe8c4" stop-opacity=".27"/><stop offset=".55" stop-color="#dfb37f" stop-opacity=".08"/><stop offset="1" stop-color="#bd8754" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="${x}" cy="${roof+4}" rx="85" ry="22" fill="#131518" opacity=".39"/>
+    <ellipse cx="${x}" cy="${roof}" rx="28" ry="8" fill="#262724" stroke="#80705d" stroke-width="2"/>
+    <path d="M${x} ${roof+7}V${y-23}" stroke="#2b2523" stroke-width="11"/><path d="M${x-3} ${roof+10}V${y-22}" stroke="#96836b" stroke-width="2" fill="none"/>
+    <g transform="translate(${x} ${y})">
+       ${lit?`<ellipse cy="8" rx="82" ry="39" fill="url(#${name}-ceiling)" class="fixture-bloom"/>`:""}
+       <path d="M-15-29q15-6 30 0v18h-30Z" fill="url(#${name}-brass)" stroke="#302723" stroke-width="2.3"/>
+       <ellipse cy="-9" rx="42" ry="10.4" fill="url(#${name}-brass)" stroke="#2d2925" stroke-width="2.2"/>
+       <path d="M-37-7q5 31 37 33 33-3 37-33" fill="#888273" stroke="#4b473d" stroke-width="2"/>
+       <path d="M-35-6q6 28 35 29 25-1 34-29" class="fixture-glass" fill="url(#${name}-opal)" stroke="#686050" stroke-width="1.5"/>
+       <path d="M-24-5q4 16 13 23m34-23-10 22M-2-3v23" fill="none" stroke="#5f5546" stroke-width="2.4" opacity=".72"/>
+       <path d="M-39-9q38 12 78 0m-60 25q17 10 38 1" fill="none" stroke="#8d775e" stroke-width="2.9"/>
+       <circle cx="-31" cy="-9" r="2.5" fill="#3a322c"/><circle cx="30" cy="-9" r="2.5" fill="#3a322c"/>
+       <path d="M-29-13l5 1m13 12 4 2m-11 12 2 2m31-28 8 1" fill="none" stroke="#cab899" stroke-width="1.3" opacity=".62" class="fixture-detail"/>
+    </g></g>`;
+  return {hang,desk,hand,bathDome};
 })();

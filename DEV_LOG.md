@@ -3692,3 +3692,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added the near serving shelf, wagon passage and far place setting beyond the Cold Pantry. The handles of the three trays turn on their actual pivots. Grease impressions split across two shelves show their original directions; two angled rail guides make the wagon catch unless its handles clear.
 - The wagon retreats on the same rails. A wrong angle cannot consume a tray or close an ordinary door. Finding the untouched meal adds Mara's original tally to the report, without a keypad or duplicate puzzle screen. Earlier saves do not require the new record; Standard Visit is unchanged.
 - All 192 reversible tray/station layouts in each of 16 editions have a return path and a solution. Guided checks remain separate from uncoached playtime.
+
+### The bathroom keeps its coast light
+
+- Built a brass-caged opal ceiling light attached to its real mount. During a House cut the window, sill and a slant of cool light on the wet tile remain; the warm spill over the bath goes away. The far corner stays dim.
+- The shared sine easing restores the fixture without resetting puzzle lights, changing the water, or strobing. Reduced Motion still opts out of the outage.

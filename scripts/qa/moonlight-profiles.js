@@ -18,6 +18,7 @@ async function run(b,touch){
   for(const q of [
    {room:"diningroom",kind:"cut",lamp:"dining-pendant",glass:[207,170],sill:[218,310],beam:[272,440],outside:[590,440],warm:true},
    {room:"study",kind:"cut",lamp:"study-table-lamp",glass:[1100,184],sill:[1032,374],beam:[987,443],outside:[1190,443]},
+   {room:"bathroom",kind:"cut",lamp:"bath-ceiling",glass:[1036,179],sill:[1004,279],beam:[914,422],outside:[1185,422]},
    {room:"frontbedroom",kind:"blink",lamp:"bedside-front-lamp",glass:[1041,193],sill:[990,342],beam:[1084,403],outside:[904,403]},
   ]){
     await p.evaluate(({room,touch})=>{

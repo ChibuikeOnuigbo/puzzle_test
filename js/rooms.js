@@ -3647,6 +3647,7 @@ const Rooms = (() => {
       ${[80, 240, 400].map(y => `<rect x="1162" y="${y}" width="26" height="9" rx="3" fill="#272c30"/>`).join("")}
       <circle cx="1175" cy="332" r="2.6" fill="#9cc3dc" opacity="0.5"/>
       <circle cx="1175" cy="470" r="2.2" fill="#9cc3dc" opacity="0.4"/>
+      ${FixtureLight.bathDome("bath-ceiling",610,94,{roof:24})}
     </g>
     <g id="layer-mid">
       ${RoomArt.door("bback", RoomArt.layout.bathExit, { label: "LANDING", color: "#55463b" })}

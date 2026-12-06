@@ -92,3 +92,13 @@ test("dawn after a dining-room cut travels inward across the left side of the ta
  a.equal(M.windowBounce(905,452,box,false,o),0);
  a.ok(M.windowCast(320,485,box,false,o)>M.windowCast(188,485,box,false,o)*3);
 });
+
+test("bathroom coast light reaches wet tiles only below the window",()=>{
+ const b=[862,112,1098,269],o={shift:-144,depthEnd:632,softness:17,power:.81,reflectY:430,reflectWidth:73,reflectGain:.72,sky:[.53,.67,.80]};
+ const blue=M.displayField(1012,153,.064,[],b,[b,false,o]);
+ a.ok(blue[2]>.72&&blue[2]-blue[0]>.19);
+ a.equal(M.windowBounce(980,236,b,false,o),0);
+ a.ok(M.windowBounce(1008,278,b,false,o)>.52);
+ a.ok(M.windowBounce(935,425,b,false,o)>.25&&M.windowBounce(1210,425,b,false,o)===0);
+ a.equal(M.windowCast(914,633,b,false,o),0);
+});

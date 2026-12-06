@@ -12,6 +12,11 @@ const HouseLightCuts=(()=>{
     study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.104],
       glazing:[968,118,1172,363],cast:true,bounce:true,spill:{shift:-124,depthEnd:668,softness:17,power:.74,
         reflectY:483,reflectWidth:72,reflectGain:.37,rgb:[67,93,134],alpha:111,sky:[.55,.66,.79]}},
+    // Salt-glazed tile sends a wider, colder return down to the enamel
+    // rim. The wet window sill stays independently readable during a cut.
+    bathroom:{lamp:"bath-ceiling",base:.064,hold:true,window:["#v_bwin",980,191,234,288,.126],
+      glazing:[862,112,1098,269],cast:true,bounce:true,spill:{shift:-144,depthEnd:632,softness:17,power:.81,
+        reflectY:430,reflectWidth:73,reflectGain:.72,rgb:[63,100,141],alpha:140,sky:[.53,.67,.80]}},
     basement:{lamp:"basement-pendant",base:.050,hold:true,screen:true},
     frontbedroom:{lamp:"bedside-front-lamp",base:.066,hold:false,window:["#v_roomwindow",1000,265,274,274,.093],
       glazing:[899,148,1109,332],cast:true,bounce:true,spill:{shift:84,depthEnd:655,softness:19,power:.64,
