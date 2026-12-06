@@ -22,9 +22,9 @@ const UnderpaintArt=(U=>{
  function portal(id,x,y,w,h,dest){
    const mask="underArch-"+id;
    const d="M"+(x+8)+" "+(y+h)+"v-"+(h-58)+"q0-57 "+((w-16)/2)+"-57t"+((w-16)/2)+" 57v"+(h-58)+"Z";
-   return '<defs><clipPath id="'+mask+'">'+p(d,"white")+'</clipPath></defs>'+p(d,"#261e25","#785941",11)+
+   return '<g data-wall-frame="'+[x,y,w,h].join(",")+'"><defs><clipPath id="'+mask+'">'+p(d,"white")+'</clipPath></defs>'+p(d,"#261e25","#785941",11)+
        DoorwayView.slot(dest,{x:x+8,y:y+6,width:w-16,height:h-8},{cut:mask})+
-       p("M"+(x+3)+" "+(y+h+2)+"h"+(w-6),"none","#aa7f59",7);
+       p("M"+(x+3)+" "+(y+h+2)+"h"+(w-6),"none","#aa7f59",7)+'</g>';
  }
  function portrait(id,x,y,setting,opacity,gloss,detail){
    const d="#403033",lit=pale[id],sh=paint[id],coats=[
@@ -56,23 +56,31 @@ const UnderpaintArt=(U=>{
  }
  function wall(s,rear,detail){
    return '<g id="layer-back">'+rect(0,0,1280,720,"#302729")+
-      p("M0 0L138 76v454L0 712ZM1280 0L1142 76v454l138 182Z","#262228","#3e3030",4)+
-      rect(138,76,1004,454,"url(#underGesso)")+
-      (detail?'<image x="138" y="76" width="1004" height="454" href="art/underpaint/damp-plaster.webp" preserveAspectRatio="none" opacity=".19"/>':rect(138,76,1004,454,"url(#underGrain)"))+
-      p("M138 520h1004l138 180v20H0v-20Z","#45342f","#271e21",7)+
+      p("M0 0L92 76v454L0 712ZM1280 0L1188 76v454l92 182Z","#262228","#3e3030",4)+
+      rect(92,76,1096,454,"url(#underGesso)")+
+      (detail?'<image x="92" y="76" width="1096" height="454" href="art/underpaint/damp-plaster.webp" preserveAspectRatio="none" opacity=".19"/>':rect(92,76,1096,454,"url(#underGrain)"))+
+      p("M92 530h1096l92 170v20H0v-20Z","#45342f","#271e21",7)+
       p("M69 620h1143M34 669h1212M181 520l-94 200m330-200-52 200m260-200-10 200m237-200 38 200m186-200 100 200","none","#2a2123",3)+
-      p("M138 113h1004m-1004 358h1004","none","#8f6d51",4)+
+      p("M92 113h1096m-1096 358h1096","none","#8f6d51",4)+
       '<ellipse cx="'+(rear?775:540)+'" cy="290" rx="'+(s.lamp?580:310)+'" ry="380" opacity="'+(s.lamp?.87:.35)+'" fill="url(#underLight)"/></g>';
  }
  function scene(room,s,e,hs,detail=Settings.get("quality")!=="low"){
    const rear=room==="underpaintglass";let art="",spots="";
+   const mount={sx:.78,sy:.90,x:140,y:18};
+   let painting=false;
    function add(name,x,y,w,h,label,element){
      const tag="v_under_"+name;
-     art+='<g id="'+tag+'">'+element+'</g>';spots+=hs("under-"+name,x,y,w,h,label,tag);
+     art+='<g id="'+tag+'">'+element+'</g>';
+     if(painting){
+       x=mount.x+x*mount.sx;y=mount.y+y*mount.sy;w*=mount.sx;h*=mount.sy;
+     }
+     spots+=hs("under-"+name,x,y,w,h,label,tag);
    }
-   add("back",49,206,139,346,rear?"Return to the painted wall":"Return to the Washhouse",
-      portal("back",59,216,119,332,rear?"underpaintstudio":"stockwash"));
-   if(!rear)add("side",1084,208,139,350,"Enter the glass room",portal("side",1094,216,118,333,"underpaintglass"));
+   add("back",128,205,184,327,rear?"Return to the painted wall":"Return to the Washhouse",
+      portal("back",134,211,172,318,rear?"underpaintstudio":"stockwash"));
+   if(!rear)add("side",970,205,184,327,"Enter the glass room",portal("side",976,211,172,318,"underpaintglass"));
+   const paintedAt=art.length;
+   painting=true;
    art+=rect(243,173,777,382,"#2a2022","#2b1e23",12)+
         rect(252,181,759,357,"url(#underWood)","#9b7552",6)+rect(271,198,719,323,"url(#underGesso)","#b69670",3);
    art+=rect(275,200,711,315,"url(#underCanvas)");
@@ -106,15 +114,18 @@ const UnderpaintArt=(U=>{
        else art+=artpart;
      });
      art+=p("M969 202h18v37h-18v-22h-19v-15Z","#8b6f54","#5b4031",3);
-     add("lamp",210,547,138,97,s.lamp?"Lower the raking lamp":"Raise the raking lamp",
+   }
+   const composition=art.slice(paintedAt);
+   art=art.slice(0,paintedAt)+'<g transform="translate('+mount.x+' '+mount.y+') scale('+mount.sx+' '+mount.sy+')">'+composition+'</g>';
+   painting=false;
+   if(!rear)add("lamp",210,547,138,97,s.lamp?"Lower the raking lamp":"Raise the raking lamp",
        p("M221 627h108l-12 13h-88Z","#30262b","#8e6849",4)+p(s.lamp?
         "M276 619l-14-58 18-5 15 56Zm-34-55 19-26 34 5-16 31Z":
         "M274 615l26-33 14 9-26 29Zm14-34 23-21 24 14-19 20Z","#80664c","#493338",4));
-   }
    if(rear&&!s.rag)add("rag",898,548,109,90,"Take the damp washcloth",
      p("M902 611l24-44 55-10 20 21-17 37-63 11Z","#8e9b89","#514d44",3)+p("M914 610l28-31 43-7m-60 43 43-11 16-15","none","#c0b296",3));
    if(s.filed&&!rear)art+=rect(406,550,380,71,"#bc9c72","#76523e",3)+p("M431 577l196-5m-181 18 124-2","none","#695049",3);
-   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-underpaint-room="'+room+'">'+defs+wall(s,rear,detail)+
+   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-underpaint-room="'+room+'" data-door-wall="92,76,1188,530">'+defs+wall(s,rear,detail)+
     '<g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
  const preview=(room,s,e)=>scene(room,s,e,()=>"");

@@ -19,7 +19,7 @@ const TideCabinetArt=(()=>{
    const inside="M"+t(13,273)+"V"+(y+h*60/275)+"Q"+t(13,23)+" "+t(47,15)+"H"+(x+w*111/158)+
      "Q"+t(145,23)+" "+t(145,60)+"V"+(y+h*273/275)+"Z";
    const mask="tide-aperture-"+dest+"-"+x;
-   return '<g>'+
+   return '<g data-wall-frame="'+[x,y,w,h].join(',')+'">'+
     '<g transform="translate('+x+' '+y+') scale('+w/158+' '+h/275+')">'+
     path("M0 275V58Q0 10 40 0H118Q158 10 158 58V275Z","#493a34","#745943",6)+
     path("M11 275V60Q11 20 44 12H114Q147 20 147 60V275Z",lit?"#222a2a":"#212123","#302721",6)+'</g>'+
@@ -130,12 +130,12 @@ const TideCabinetArt=(()=>{
      add("gallery",60,280,150,285,"Return along the iron runner",passage(63,284,142,280,false,"tidegallery"));
      if(!s.cup)add("cup",324,472,110,60,"Take the sprung cradle",path("M347 491q27 20 60 0l-13 24h-32Z","#a48b62","#4f3d2d",3));
      const cabinet=boardArt(s,add);art+=cabinet;
-     if(s.filed&&UnheardFloorRoom.enabled())add("unheard",1083,261,123,306,"Follow the open doorway to the Unheard Floor",passage(1089,270,112,289,true,"unheardfloor"));
+     if(s.filed&&UnheardFloorRoom.enabled())add("unheard",1075,261,164,306,"Follow the open doorway to the Unheard Floor",passage(1081,270,152,289,true,"unheardfloor"));
      if(s.cup&&s.bead&&!s.seated)add("seat",746,196,87,58,"Seat the cradle and the porcelain witness",path("M775 213h34l-11 24h-13Z","#a48b62","#4f3d2d",3));
    }
    add("world",1136,622,105,69,"Walk the tide rooms in first person",
       rect(1136,622,104,66,"#39332d","#867053",3,3)+path("M1159 647l19-10 18 10v18l-18 11-19-11Zm0 0 19 11 18-11m-18 11v18","none","#bea37a",2));
-   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-tide-room="'+esc(id)+'">'+defs+base(id)+
+   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-tide-room="'+esc(id)+'" data-door-wall="0,100,1280,562">'+defs+base(id)+
      '<g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
  function hemArrival(){

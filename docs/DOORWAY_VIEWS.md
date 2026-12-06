@@ -56,3 +56,21 @@ Published [pinned fresh replay](benchmarks/guided-298f647-doorways.json), known 
 
 Run `node scripts/qa/doorway-return-views.js` to check desktop and
 touch travel, layer order, mounted hardware, and the closed variants.
+
+## Frontal wall placement
+
+The Underpaint arches previously straddled the joins between the rear
+and side walls. The painting was remounted and given separate full-wall
+bays on both sides. The Glass Room shares its grounded arch geometry.
+The Cold Pantry and Washhouse now use broad single-plane walls with
+properly separated door frames, and the narrow Tide-to-Unheard arch
+has been widened. The Porter’s Register bench now clears the Hem doorway,
+whose sill has been dropped to its floor line. Existing transit and ordinary key behavior are
+unchanged.
+
+`node scripts/qa/door-placement-scan.js` renders the registered
+illustrated rooms and reports measurable frame proportions and active
+receiving projections. It verifies wall-pier clearance and sill position
+where an authored frontal wall is declared; `--scope` runs the eight
+focused layouts. Legacy art without a declared wall and native 3D
+portals are not falsely certified by those frontal-wall measurements.

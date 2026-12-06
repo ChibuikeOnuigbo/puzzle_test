@@ -17,8 +17,8 @@ const HemExchangeRoom=(()=>{
    "The porter can’t move while you hold him in the light. The south aisle rejoins the vestibule, and the low lintel shelters you.",
    "Turn the screen at its low handle if you need cover. Bring the matching strip back to the vestibule slot."
  ];
- const homeArt=()=>enabled()?'<g id="v_hem-enter">'+art.door(1082,251,130,257)+'</g>':"";
- const homeSpot=hs=>enabled()?hs("hem-entry",1073,249,150,266,"Follow the open passage to the hem exchange","v_hem-enter"):"";
+ const homeArt=()=>enabled()?'<g id="v_hem-enter" data-wall-frame="1090,239,148,284">'+art.door(1090,239,148,284)+'</g>':"";
+ const homeSpot=hs=>enabled()?hs("hem-entry",1082,234,164,296,"Follow the open passage to the hem exchange","v_hem-enter"):"";
  let source=null,s=null,actor=null,at="entry";
  function sync(){
    const raw=State.flag(key);

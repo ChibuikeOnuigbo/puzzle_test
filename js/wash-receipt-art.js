@@ -3,7 +3,7 @@ const WashReceiptArt=(()=>{
   const id=name=>"v_stock-"+name;
   const spot=(name,x,y,w,h,label)=>[name,x,y,w,h,label];
   function portal(name,x,y,w,h){
-    return `<g id="${id(name)}" transform="translate(${x} ${y})">
+    return `<g id="${id(name)}" transform="translate(${x} ${y})" data-wall-frame="${[x,y,w,h].join(",")}">
       <path d="M0 0h${w}v${h}H0Z" fill="#343633" stroke="#796954" stroke-width="9"/>
       <path d="M9 10h${w-18}v${h-20}H9Z" fill="#262629" stroke="#443a35" stroke-width="5"/>
       <path d="M10 11l${w*.22} 30v${h-65}L10 ${h-12}Z" fill="#635347" opacity=".76"/>
@@ -13,7 +13,7 @@ const WashReceiptArt=(()=>{
   }
   function scene(name,hs,wall,props,spots){
     const hi=Settings.get("quality")==="high";
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stock-room="${name}" data-stock-jam="${Number(!!WashReceipt.get("jam"))}">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stock-room="${name}" data-door-wall="28,88,1252,491" data-stock-jam="${Number(!!WashReceipt.get("jam"))}">
     <defs>
       <linearGradient id="stock-wall" x2="1" y2="1"><stop stop-color="${wall}"/><stop offset="1" stop-color="#363135"/></linearGradient>
       <linearGradient id="stock-floor" x2="0" y2="1"><stop stop-color="#726d5e"/><stop offset="1" stop-color="#343338"/></linearGradient>
@@ -22,10 +22,10 @@ const WashReceiptArt=(()=>{
     </defs>
     <g id="layer-back">
       <rect width="1280" height="720" fill="#282a2b"/>
-      <path d="M138 88h1004v403H138Z" fill="url(#stock-wall)"/>
-      <path d="M0 0l138 88v403L0 696Zm1280 0-138 88v403l138 205Z" fill="#363638"/>
-      <path d="M0 720v-24l138-205h1004l138 205v24Z" fill="url(#stock-floor)"/>
-      <path d="M137 163h1006M137 234h1006M137 305h1006M137 377h1006M137 449h1006M138 490h1003M95 556h1090M53 625h1174M11 692h1258" stroke="#403b3b" stroke-width="4" fill="none"/>
+      <path d="M28 88h1224v403H28Z" fill="url(#stock-wall)"/>
+      <path d="M0 0l28 88v403L0 696Zm1280 0-28 88v403l28 205Z" fill="#363638"/>
+      <path d="M0 720v-24l28-205h1224l28 205v24Z" fill="url(#stock-floor)"/>
+      <path d="M28 163h1224M28 234h1224M28 305h1224M28 377h1224M28 449h1224M28 490h1224M95 556h1090M53 625h1174M11 692h1258" stroke="#403b3b" stroke-width="4" fill="none"/>
       <path d="M298 491 180 720m334-229-37 229m243-229 45 229m151-229 122 229" fill="none" stroke="#403b3b" stroke-width="5"/>
       ${hi?`<g stroke="#8b8775" opacity=".44">${Array.from({length:60},(_,i)=>{
         const x=155+(i*131)%964,y=104+(i*37)%364;return `<path d="M${x} ${y}l${5+i%17} ${i%3-1}"/>`;
@@ -38,11 +38,11 @@ const WashReceiptArt=(()=>{
   }
   function pantry(hs){
     const jam=!!WashReceipt.get("jam"), clip=!WashReceipt.get("clip");
-    const spots=[spot("kitchen",49,149,172,336,"Return to the Kitchen"),spot("wash",1045,149,177,336,"Enter the Washhouse"),
+    const spots=[spot("kitchen",63,159,174,335,"Return to the Kitchen"),spot("wash",1042,159,174,335,"Enter the Washhouse"),
       spot("ledger",410,171,262,140,"Read the stock ledger")];
     if(clip)spots.push(spot("clip",442,365,145,111,"Take the copper clip"));
     if(jam)spots.push(spot("muffler",721,255,238,260,"Close the pantry muffler"));
-    return scene("pantry",hs,"#777563",`${portal("kitchen",56,152,149,327)}${portal("wash",1054,152,150,327)}
+    return scene("pantry",hs,"#777563",`${portal("kitchen",68,164,164,327)}${portal("wash",1047,164,164,327)}
         ${FurnitureArt.shelfFrame("stock-rack",278,332,666,231,[357,466,549])}
         <path d="M433 383v170" stroke="#796249" stroke-width="9"/>
         ${Array.from({length:7},(_,i)=>`<path d="M${302+i*17} 389h12l2 65h-17Z" fill="${["#82765e","#5f6c66","#6d4b46"][i%3]}" stroke="#483630" stroke-width="3"/>`).join("")}
@@ -61,11 +61,11 @@ const WashReceiptArt=(()=>{
     const jam=!!WashReceipt.get("jam"), wet=!WashReceipt.get("paper");
     const state=jam?"jammed":WashReceipt.get("filed")?"filed":WashReceipt.get("fit")?"seated":"empty";
     const view=WashReceipt.get("view")||{};
-    const spots=[spot("pantry",51,149,164,334,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
-    if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1078,147,160,339,"Walk to the underpaint studio"));
+    const spots=[spot("pantry",63,159,174,335,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
+    if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1051,159,174,335,"Walk to the underpaint studio"));
     if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
-    return scene("wash",hs,"#617473",`${portal("pantry",55,150,152,329)}${UnderpaintRoom.entryArt()}
+    return scene("wash",hs,"#617473",`${portal("pantry",68,164,164,327)}${UnderpaintRoom.entryArt()}
       ${FurnitureArt.table("wash-copper-stand",{x:324,y:489,w:632,depth:54,splay:31,apron:20,floor:631,material:"painted",style:"workshop"})}
       <path d="M254 478l146-89h517l112 85-55 59-600 18-119-45Z" fill="url(#stock-copper)" stroke="#4a3d3b" stroke-width="9"/>
       <path d="M759 149v125q3 36 36 36h31v43m-89-204v136q-2 48 48 48h19v20" fill="none" stroke="#93796c" stroke-width="7"/>

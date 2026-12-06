@@ -11,7 +11,7 @@ const ButtonLedgerArt=(()=>{
  const tag=(i,x,y,f=1)=>'<path data-button-tag="'+i+'" d="'+marks[i]+'" transform="translate('+x+' '+y+') scale('+f+')" fill="none" stroke="'+tagColor[i]+'" stroke-width="4"/>';
  const safeId=s=>s.replace(/[^a-z0-9-]/g,"");
  function door(x,y,w,h,kind){
-   return '<g transform="translate('+x+' '+y+') scale('+w/145+' '+h/220+')"><path d="M0 220V28L20 0h105l20 28v192Z" fill="#242426" stroke="#5c5950" stroke-width="9"/>'+
+   return '<g data-wall-frame="'+[x,y,w,h].join(",")+'" transform="translate('+x+' '+y+') scale('+w/145+' '+h/220+')"><path d="M0 220V28L20 0h105l20 28v192Z" fill="#242426" stroke="#5c5950" stroke-width="9"/>'+
     '<path d="M11 213V32L28 12h88l18 20v181Z" fill="#292f31" stroke="#474d49" stroke-width="4"/>'+
     '<path d="M17 207l32-61h48l32 61Z" fill="'+(kind==="hook"?"#514a3f":"#425151")+'" opacity=".72"/>'+
     '<path d="M34 187h82m-71-19h61m-49-17h39" stroke="#656259" stroke-width="3" opacity=".68"/>'+
@@ -41,7 +41,7 @@ const ButtonLedgerArt=(()=>{
    const hit=(name,x,y,w,h,label,v="")=>{const id="v_button-"+safeId(name);if(v)a+='<g id="'+id+'">'+v+'</g>';spots+=hs("button-"+name,x,y,w,h,label,v?id:"");};
    if(room==="buttonhooks"){
      hit("home",65,231,155,292,"Return to the washed record shed",door(72,236,146,286,"hook"));
-     hit("desk",1080,225,142,298,"Walk into the porter’s register room",door(1087,232,128,286,"desk"));
+     hit("desk",1074,225,156,298,"Walk into the porter’s register room",door(1079,232,146,291,"desk"));
      a+='<path d="M229 159h822" stroke="#2b2827" stroke-width="19"/><path d="M235 156h810" stroke="#8f7960" stroke-width="6"/>';
      [372,643,915].forEach((x,i)=>{a+=coat(i,x,e.buttons[i],quality);});
      a+='<path d="M244 513h784l56 48-64 15H242l-43-17Z" fill="#615346" stroke="#302c2a" stroke-width="7"/><path d="M267 568v64m766-66v64" stroke="#322d2a" stroke-width="20"/>';
@@ -50,8 +50,8 @@ const ButtonLedgerArt=(()=>{
    }else{
      a+=HemExchangeRoom.homeArt();spots+=HemExchangeRoom.homeSpot(hs);
      hit("hooks",66,232,169,290,"Return to the coat hooks",door(77,239,149,281,"hook"));
-     a+='<path d="M307 294h696l130 215H245Z" fill="#695748" stroke="#322c28" stroke-width="10"/>'+
-        '<path d="M247 512h886v51H247Z" fill="#493b33" stroke="#292521" stroke-width="9"/><path d="M291 561v90m798-90v90" stroke="#302823" stroke-width="31"/>'+
+     a+='<path d="M307 294h639l120 215H245Z" fill="#695748" stroke="#322c28" stroke-width="10"/>'+
+        '<path d="M247 512h819v51H247Z" fill="#493b33" stroke="#292521" stroke-width="9"/><path d="M291 561v90m732-90v90" stroke="#302823" stroke-width="31"/>'+
         '<path d="M356 333h591l48 140H309Z" fill="#373733" stroke="#9c7e5d" stroke-width="7"/>';
      if(!s.placed){
        const slot='<path d="M438 334h385l31 52H406Z" fill="#26292a" stroke="#746252" stroke-width="7"/>';
@@ -75,7 +75,7 @@ const ButtonLedgerArt=(()=>{
    const textures=coatTone.map((c,i)=>'<linearGradient id="button-coat-'+i+'" x2="1" y2=".7"><stop stop-color="'+hemTone[i]+'"/><stop offset=".43" stop-color="'+c+'"/><stop offset=".67" stop-color="'+c+'"/><stop offset="1" stop-color="'+hemTone[i]+'"/></linearGradient>').join("")+
      (quality==="low"?"":'<pattern id="button-weave" patternUnits="userSpaceOnUse" width="86" height="86"><image href="art/button-ledger/cloth-weave.webp" width="86" height="86"/></pattern><pattern id="button-plaster" patternUnits="userSpaceOnUse" width="392" height="246"><image href="art/mile-of-rain/cobble.webp" width="392" height="246"/></pattern>');
    const plaster=quality==="low"?"":'<path d="M0 24h1280v499H0Z" fill="url(#button-plaster)" opacity=".15" style="mix-blend-mode:soft-light"/>';
-   const scene='<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-button-room="'+room+'" data-button-filed="'+Number(s.filed)+'">'+
+   const scene='<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-button-room="'+room+'" data-button-filed="'+Number(s.filed)+'" data-door-wall="0,24,1280,523">'+
     '<defs>'+textures+'<linearGradient id="button-wall" x2="0" y2="1"><stop stop-color="#303838"/><stop offset=".55" stop-color="#565750"/><stop offset="1" stop-color="#383a38"/></linearGradient><radialGradient id="button-light"><stop stop-color="#e1ad61" stop-opacity=".27"/><stop offset="1" stop-color="#9e6749" stop-opacity="0"/></radialGradient></defs>'+
     '<path d="M0 0h1280v720H0Z" fill="#282a2d"/><path d="M0 24h1280v519H0Z" fill="url(#button-wall)"/>'+plaster+'<path d="M0 523h1280v197H0Z" fill="#45413c"/><path d="M0 526h1280m-1280 12h1280M394 537l-169 183m540-183 95 183M0 617h1280" stroke="#303031" stroke-width="7"/>'+
     '<ellipse cx="628" cy="317" rx="530" ry="290" fill="url(#button-light)"/><path d="M634 0v70m-33 26 16-27h35l16 27Z" fill="#827255" stroke="#4c433a" stroke-width="6"/>'+detail+'<g id="layer-mid">'+a+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';

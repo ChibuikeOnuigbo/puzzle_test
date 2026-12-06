@@ -80,6 +80,6 @@ const UnderpaintRoom=(()=>{
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
  return {owns,listed,enabled,linked,objective,done,journal,hints,actions,mount,
-   entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1080,152,151,327,studio)+'</g>':"",
+   entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
    scene:hs=>A.scene(here(),state(),board(),hs),preview:r=>A.preview(r,state(),board())};
 })();

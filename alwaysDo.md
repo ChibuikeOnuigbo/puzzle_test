@@ -153,3 +153,16 @@ Keep dense, multi-rail machines rare. A watcher starts with creeping movement
 when unseen, becomes fast only after roughly two continuous seconds unseen,
 and visibly freezes when watched. Break and restore sightlines fairly;
 don't use teleporting or excessive pursuit speeds as difficulty.
+
+### Front-facing illustrated doors
+
+A front-facing door belongs to one continuous wall plane. Do not
+paste a front-facing frame onto a perspective corner or across the
+line where two walls meet. Recompose the wall and its furniture
+instead of squeezing the doorway into leftover space. Where the
+scene declares a frontal wall, use a clear stage-space wall and
+frame box, keep real masonry on both sides, seat the sill at the
+floor line, and check a human-scale width-to-height ratio. Keep
+the destination image clipped inside that same opening and move
+the hit area with the frame. A side-facing doorway needs its own
+consistent perspective rather than a tilted frontal stamp.

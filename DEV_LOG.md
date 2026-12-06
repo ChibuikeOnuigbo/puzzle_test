@@ -2321,3 +2321,12 @@ impressions with fresh varnish. Wipe the one portrait that has both
 fresh paint and no pressed footprints; other paint stays set. A
 partial wipe survives Continue. The expected Study key and its
 ordinary door still work on first use. See [The Underpaint](docs/UNDERPAINT.md).
+
+## 2026-12-06: Seat the portrait-room doors in full walls
+
+The Underpaint's arts and hit areas were re-laid out so neither
+arch straddles a perspective corner. The wider frames meet the
+floor at the same depth as the wall. The Washhouse/Cold Pantry
+layout, low Hem sill and narrow Tide arch were checked and corrected
+as well. The new scanner inventories rendered door proportions
+and rejects bad placement on explicitly marked frontal walls.
