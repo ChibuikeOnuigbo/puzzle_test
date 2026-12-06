@@ -40,3 +40,18 @@ over a corner. Returning to room view restores the built-in fallback and
 keeps the safe position on the relevant side on Continue. Low, Medium and
 High use the same collision geometry. Standard and older optional returns
 are unchanged.
+
+## Native caged light fixtures
+
+The two practical-light coordinates also anchor solid pendant models.
+Each one has a stepped ceiling canopy, continuous support, enameled shade,
+frosted fluted glass, and four protective ribs. The copper-tinted front
+lamp and cooler tally lamp still illuminate their local zones with the
+player’s flashlight switched off. The High, Medium and Low models use
+20, 12 and 8 radial facets; Low omits minor fasteners and edge faces.
+The collision layout, gameplay and marks are unchanged.
+
+An original generated prop study informed the canopy, neck, and cage.
+The period [Holophane enclosed fixture advertisement](https://www.usmodernist.org/AJUK/AJUK-1951-09-20.pdf#page=27)
+was secondary visual reference. All in-game lamp geometry is code.
+Neither the generated reference nor third-party photography is bundled.

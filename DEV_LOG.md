@@ -22,6 +22,13 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Caged native service lamps
+
+Replaced both blocky native Fixed Landing fixtures with ceiling-mounted
+metal canopies, visible frosted lenses, and protective ribs. They use the
+existing localized light sources and live in the real depth mesh.
+High, Medium and Low use 20, 12 and 8 facets respectively.
+
 ## 2026-12-06: Hinged receiver inspection glass
 
 The third required Reference Frames check now moves its actual inspection

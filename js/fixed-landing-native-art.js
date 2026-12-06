@@ -91,11 +91,9 @@ const FixedLandingNativeArt=((F,S)=>{
      front(b,.48,1.17,1.80,1.196,6.673);front(b,.47,1.17,.50,2.37,6.674);
      front(b,1.80,1.17,1.833,2.37,6.674);front(b,.47,2.342,1.83,2.37,6.674);
    }
-   for(const {x,y,z}of lamps){
-     box(iron,x-.021,y+.113,z-.021,x+.021,2.9,z+.021);
-     box(steel,x-.20,y+.015,z-.158,x+.20,y+.115,z+.155);
-     box(hint,x-.155,y-.012,z-.116,x+.153,y+.018,z+.114);
-   }
+   // Use the photometric origin as the bulb center; no duplicate offset
+   // light or floating support is introduced by the richer shell.
+   for(const [i,{x,y,z}]of lamps.entries())CagedPendant.build({x,y,z,q,cool:i===1},quad);
  }
  function moving(t,quad){
    for(const [i,x]of cylinders.entries()){
