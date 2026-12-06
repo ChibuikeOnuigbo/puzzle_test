@@ -7,7 +7,7 @@ const RainArt=(()=>{
    '<path d="M'+x+' '+(y-15)+'l15 15-15 15-15-15Z" fill="'+fill+'"/>';
  function shed(s,enabled,hs){
    const Q=Settings.get("quality"), A=ServiceRoomArt;
-   let doors="", spots="";
+   let doors="", spots=enabled?ServiceTraces.spot("shed",hs):"";
    const door=(name,id,target,x,label,active)=>{
      const y=245,w=160,h=293;
      doors+=A.shedDoor(id,target,x,y,w,h);
@@ -20,7 +20,7 @@ const RainArt=(()=>{
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-rain-room="archive" data-rain-gate="${s.gate}" data-rain-view="${s.view}" data-door-wall="${A.wall(false)}">
      <g id="layer-back">${A.backdrop(false,Q)}</g>
      <g id="layer-mid">${doors}<g id="v-rain-proof">${A.shedDesk(Q)}</g></g>
-     <g id="layer-front"></g><g id="hotspots">${spots}</g></svg>`;
+     <g id="layer-front">${ServiceTraces.art("shed",Q)}</g><g id="hotspots">${spots}</g></svg>`;
  }
  function scene(room,s,e,enabled,hs){
    if(room==="archive")return shed(s,enabled,hs);

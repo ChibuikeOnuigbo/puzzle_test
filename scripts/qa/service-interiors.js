@@ -45,13 +45,44 @@ async function check(page,quality,touch,out){
   assert.equal(await stage.locator('[data-doorway-projection="stockpantry"] [id$="-v_stock-ledger"]').count(),0);
   assert.equal(await stage.locator("#v_stock-carrier [data-carrier-state]").count(),1);
   await shot("washhouse");
+  const trace=k=>stage.locator(`[data-service-trace="${k}"]`);
+  const grain=async k=>{
+    const tiles=trace(k).locator("[data-trace-grain]");
+    assert.equal(await tiles.count(),quality==="low"?0:1);
+    if(quality!=="low")assert.equal(await tiles.getAttribute("href"),`art/service-traces/${k}-${quality}.webp`);
+  };
+  const notice=()=>page.locator("#room-feedback").textContent();
+  const compareNotice=async re=>assert.match(await notice(),re);
+  const selectTrace=async id=>{
+    const t=spot(id);
+    if(quality==="medium"){await t.focus();await page.keyboard.press("Enter");}
+    else await act(t);
+  };
+  await grain("wash");
+  assert.equal(await trace("wash").getAttribute("data-trace-open"),"0");
+  assert.equal(await trace("wash").locator("[data-trace-scratches]").count(),0);
+  await selectTrace("stock-rag");
+  assert.equal(await trace("wash").getAttribute("data-trace-open"),"1");
+  assert.equal(await trace("wash").locator("[data-trace-scratches]").count(),1);
+  await compareNotice(/Not the scratches/);
+  if(quality==="medium")assert.equal(await page.evaluate(()=>document.activeElement?.dataset.hs),"stock-rag");
+  await shot("washhouse-trace");
   await act(spot("stock-pantry"));await ready("stockpantry");
   await act(spot("stock-wash"));await ready("stockwash");
+  assert.equal(await trace("wash").getAttribute("data-trace-open"),"1");
+  await selectTrace("stock-rag");
+  assert.equal(await trace("wash").getAttribute("data-trace-open"),"0");
   await act(spot("stock-underpaint"));await ready("underpaintstudio");
   await page.evaluate(()=>{
     State.setRoom("rainarchive");Dialogue.clear();Rooms.render();Game.refreshHUD();
   });
   await geometry(1);
+  await grain("shed");
+  assert.equal(await trace("shed").getAttribute("data-trace-open"),"0");
+  await selectTrace("rain-backing");
+  await compareNotice(/Four marks again/);
+  assert.equal(await trace("shed").locator("[data-trace-scratches]").count(),1);
+  await shot("record-shed-trace");
   assert.equal(await spot("button-entry").count(),0);
   assert.equal(await spot("transom-enter").count(),0);
   const through=id=>stage.locator(`[data-doorway-projection="${id}"]`);
@@ -99,7 +130,7 @@ async function check(page,quality,touch,out){
   await act(spot("transom-to-home"));await ready("rainarchive");
   await act(spot("rain-basin"));await ready("rainbasin");
   assert.deepEqual(errors,[]);
-  console.log("PASS",quality,touch?"touch":"mouse","Washhouse and Shed art, wall frames, proof and all exits");
+  console.log("PASS",quality,touch?"touch":quality==="medium"?"keyboard":"mouse","traces, continuity, tier grain, wall frames, original proof and all exits");
 }
 (async()=>{
   const out=process.env.HOUSE17_SERVICE_SHOTS;

@@ -33,8 +33,8 @@ const WashReceiptArt=(()=>{
       <ellipse cx="649" cy="321" rx="413" ry="329" fill="url(#stock-lamp)" pointer-events="none"/>
       <path d="M648 0v95m-47 29 22-29h51l22 29Z" fill="#8a7059" stroke="#3d3332" stroke-width="7"/>
       <path d="M611 126h74" stroke="#f0c990" stroke-width="7"/>
-    `} </g><g id="layer-mid">${props}</g><g id="layer-front"></g>
-    <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}</g></svg>`;
+    `} </g><g id="layer-mid">${props}</g><g id="layer-front">${isWash?ServiceTraces.art("wash",quality):""}</g>
+    <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}${isWash?ServiceTraces.spot("wash",hs):""}</g></svg>`;
   }
   function pantry(hs){
     const jam=!!WashReceipt.get("jam"), clip=!WashReceipt.get("clip");

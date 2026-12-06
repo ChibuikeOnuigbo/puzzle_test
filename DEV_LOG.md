@@ -2692,3 +2692,14 @@ wax strip, not an extra clue or test. The illustrated route remains
 available with no WebGL. Browser QA covered desktop WebGL, a 360px
 touch viewport, Continue with a saved pose, and software fallback.
 This alternative view is not additional campaign playtime.
+
+## 2026-12-06: Hide matching scratches under two service props
+
+The Washhouse rag and Record Shed backing now have separate, physical
+wear and stain materials. Fold either back to reveal the same four
+cuts in a different room; the player's brief remark remembers which
+one was seen first. The prop positions persist and neither blocks
+the receipt, rain record or any of the exits. Low downloads no prop
+texture; Reduced Motion keeps the same interaction without animation.
+Verified all three tiers and mouse, keyboard and 360px touch. This
+adds optional environmental storytelling, not measured active time.

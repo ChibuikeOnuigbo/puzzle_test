@@ -149,7 +149,7 @@ const WashReceipt=(()=>{
   const pantryActions={"stock-kitchen":()=>travel(kitchen),"stock-wash":()=>travel(wash),
     "stock-clip":()=>take("clip",pantry),"stock-ledger":readInstruction,"stock-muffler":muffler};
   const washActions={"stock-pantry":()=>travel(pantry),"stock-paper":()=>take("paper",wash),
-    "stock-cradle":readCradle,"stock-carrier":tray};
+    "stock-cradle":readCradle,"stock-carrier":tray,"stock-rag":()=>ServiceTraces.finish("wash")};
   return {enabled,pending,available,canVisit,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
     enter:()=>{if(inRoom(kitchen)&&canVisit())travel(pantry);},lockbox,pantryActions,washActions};
 })();

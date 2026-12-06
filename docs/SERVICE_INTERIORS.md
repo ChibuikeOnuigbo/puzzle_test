@@ -29,3 +29,14 @@ records and live actors stay out of the passive compositions.
 Verify in a running game with `node scripts/qa/service-interiors.js`. The browser
 test crosses the doors, files the record, verifies that Low omits the material
 images, and checks continuous wall bounds and actual floor coordinates.
+
+The Washhouse rag and Record Shed backing can be lifted and lowered
+in the room, independently of the wash receipt and inward rain record.
+Under either prop, four cuts remain after the house's attempt to clean
+the floor. A single line on first discovery acknowledges the other
+room only if the player already lifted its prop. The fold and first
+observations survive visits and Continue; neither blocks an exit or
+advances an investigation. These actions do not award any meter points.
+High and Medium use locally cropped [material
+studies](../art/service-traces/README.md); Low uses silhouette and
+paint only. Reduced Motion suppresses the lift animation.

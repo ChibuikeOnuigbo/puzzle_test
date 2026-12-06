@@ -97,7 +97,7 @@ const RainRoom=(()=>{
      trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,pitch:v.pitch,crossed:s.crossed,scoop:s.scoop,float:s.float,fitted:s.fitted,crest:s.crest,drop:s.drop,height:s.height,gate:s.gate,covered:s.covered};}:null});
  }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
- const actions={"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
+ const actions={"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
    "rain-look":()=>act("look",data().view==="bench"?"court":"bench"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["rain-"+r,()=>go(r)])),
    ...Object.fromEntries(["scoop","float","fit","crest","drop","cover","drain","proof","watermark"].map(x=>["rain-"+x,()=>act(x)])),
