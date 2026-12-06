@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),{chromium}=require("playwright-core");
+const {verify}=require("../../src/engine/DoorwayFit");
 const URL=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000";
 const capture=process.env.HOUSE17_NELL_CAPTURE;
 const saved=()=>State.flag("nell-passage-v1");
@@ -16,7 +17,7 @@ async function run(b,width,height,mobile,edition,adversarial){
   try{
     await p.goto(URL);await press(p.locator("#btn-full-survey"));
     await p.evaluate(({edition,adversarial})=>{
-      Settings.set("reducedMotion",true);Settings.set("fog",false);Settings.set("tiredness",false);
+      Settings.set("quality",adversarial?"high":"low");Settings.set("reducedMotion",true);Settings.set("fog",false);Settings.set("tiredness",false);
       State.get().counts.code=String(edition).padStart(4,"0");
       State.setFlag("breath-register",{filed:true});State.setFlag("blind-landing",{filed:true,selected:"left"});
       if(!adversarial)State.setFlag("nellPassageRequired",false);
@@ -30,6 +31,10 @@ async function run(b,width,height,mobile,edition,adversarial){
     await go("nellwork");await tap("film");await tap("mount");
     assert.equal(await spot("trace").count(),0);
     assert.equal(await p.locator("[data-nell-film-stand]").count(),1);
+    const frame=(await p.locator('[data-nell-room="nellwork"] [data-wall-frame]').getAttribute("data-wall-frame")).split(",").map(Number);
+    const [x,y,frameWidth,frameHeight]=frame;
+    assert.deepEqual(verify({x,y,width:frameWidth,height:frameHeight},{left:0,top:0,right:1280,floor:500}),[]);
+    assert.equal(await p.locator("[data-nell-bench-wear]").count(),adversarial?1:0);
     if((await p.locator('[data-nell-reading="lift"]').textContent()).includes("Release face.")){
       assert.equal((await p.evaluate(saved)).marks&1,0,"the back of the film cannot record the contact face");
       await tap("turn");

@@ -2,9 +2,10 @@
 "use strict";
 const NellArt=(()=>{
   const joinery={arch:false,leaf:false,stone:"#716655"};
+  const sill=500;
   const boxes={
     nellstair:{blindlanding:[74,209,143],nellwork:[312,210,127],nellwest:[506,218,137],nelleast:[766,218,137],nellcover:[1057,209,145]},
-    nellwork:{nellstair:[75,209,146]},nellcover:{nellstair:[1030,207,151]},
+    nellwork:{nellstair:[75,194,161]},nellcover:{nellstair:[1030,207,151]},
     nellwest:{nellstair:[1030,207,151]},nelleast:{nellstair:[74,209,146]}
   };
   const sizes={1:"short",2:"medium",4:"long"};
@@ -64,10 +65,11 @@ const NellArt=(()=>{
     const bay=r==="nellwest"||r==="nelleast";
     for(const [to,[x,y,w]] of Object.entries(boxes[r])){
       if(look&&to!=="blindlanding"&&to!=="nellcover")continue;
-      const b={x,y,width:w,height:500-y};
+      const b={x,y,width:w,height:sill-y};
       const id="np-go-"+to;
       if(live(r,to)){
-        mid+=RoomArt.threshold(id,b,joinery);
+        const trim=Math.min(11,w*.081)+2;
+        mid+='<g data-wall-frame="'+[x-trim,y-trim,w+trim*2,sill-y+trim].join(",")+'">'+RoomArt.threshold(id,b,joinery)+'</g>';
         const detail=to==="nellwork"?'<path d="M20 176h102v20H20Z" fill="#514136"/><path d="M28 196v34m81-34v34" stroke="#685044" stroke-width="5"/><ellipse cx="74" cy="122" rx="11" ry="5" fill="#a8875d" opacity=".64"/>':
           to==="nellcover"?'<path d="M28 16h96v175l-41-9-31 7-24-5Z" fill="#414a43"/><path d="M51 20v164m20-164q11 80 6 163m21-161 6 165" fill="none" stroke="#697063" stroke-width="4" opacity=".57"/>':
           to==="blindlanding"?'<path d="M16 244h112m-111-15h114m-111-14h110" stroke="#8a7161" stroke-width="4" opacity=".49"/>':"";
@@ -111,12 +113,14 @@ const NellArt=(()=>{
         const current=s.reverse?e.rear:e.trace;
         // Two feet sit on the oak plane. The film turns within this holder;
         // its shaft and handle stay connected to the stand on both faces.
-        mid+='<g data-nell-film-stand><ellipse cx="695" cy="420" rx="122" ry="11" fill="#221615" opacity=".55"/>'+
-          '<path d="m614 344 15 1-17 65h31v12h-53zM766 343l15 1 29 66h19v12h-56v-12h18Z" fill="#554336" stroke="#261f1b" stroke-width="3"/>'+
+        mid+='<g data-nell-film-stand><defs><linearGradient id="np-iron" x2=".14" y2="1"><stop stop-color="#9a896a"/><stop offset=".25" stop-color="#665a45"/><stop offset=".62" stop-color="#373b31"/><stop offset="1" stop-color="#34312b"/></linearGradient><linearGradient id="np-stand-edge" x2="1" y2="1"><stop stop-color="#b5a17e"/><stop offset=".42" stop-color="#6a5c43"/><stop offset=".93" stop-color="#433b30"/></linearGradient></defs><ellipse cx="695" cy="421" rx="121" ry="11" fill="#1b1716" opacity=".61"/>'+
+          '<path d="m614 344 15 1-17 65h31v12h-53zM766 343l15 1 29 66h19v12h-56v-12h18Z" fill="url(#np-iron)" stroke="#261f1b" stroke-width="3"/>'+
           '<path d="M608 421h29m146 0h41M608 403l15-55m156 4 24 54" fill="none" stroke="#9d7d56" stroke-width="2" opacity=".76"/>'+
-          '<path d="M599 292h194v79H599z" fill="#42372c" stroke="#221c18" stroke-width="5"/>'+
+          '<path d="M596 291h200v81H596Z" fill="url(#np-stand-edge)" stroke="#221c18" stroke-width="4"/><path d="M603 299h186v67H603Z" fill="#42392d"/>'+
           '<path d="M604 296h184v70H604z" fill="none" stroke="#8b724e" stroke-width="2"/>'+
-          '<path d="M590 338h15m183 0h18" stroke="#987953" stroke-width="7" stroke-linecap="round"/></g>';
+          '<path d="M590 338h15m183 0h18" stroke="#987953" stroke-width="7" stroke-linecap="round"/>'+
+          [605,788].map(x=>[300,363].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.1" stroke="#2c2d27" stroke-width="1.2" fill="#b6a485"/><path d="M'+(x-2)+' '+(y+1)+'l4 -2" stroke="#614d36" stroke-width="1.1"/>').join("")).join("")+
+          (high?'<path d="M610 369h171m-171-75 42 1m-63 126 25 1m167-3 41 1" stroke="#b0996e" opacity=".43" stroke-width="1.5"/>':"")+'</g>';
         mid+=clue("lift","Mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"));
         add("turn",773,315,92,107,"Turn the mounted lift over",
           '<path d="M800 338h13l10 28h17" fill="none" stroke="#33271e" stroke-width="10" stroke-linejoin="round"/>'+
@@ -124,6 +128,7 @@ const NellArt=(()=>{
           '<circle cx="806" cy="338" r="7" fill="#b6935e" stroke="#504130" stroke-width="3"/>'+
           '<path d="M831 374l11-17 9 5-11 17z" fill="#544137" stroke="#2a211b" stroke-width="2"/>');
       }
+      if(quality!=="low")mid+='<g data-nell-bench-wear pointer-events="none"><path d="M374 425l40-2m425 6h44m-453 11 14-2m264 13 59-1m90-36 43 3" stroke="#4a3729" stroke-width="1.6" opacity=".78"/><path d="M372 440l63-3m300 8h52m103-26 34-1" stroke="#b3986d" opacity=".52" stroke-width="1.5"/><ellipse cx="408" cy="434" rx="14" ry="5" fill="none" stroke="#756043" opacity=".7" stroke-width="1.4"/></g>';
       if(s.nell===3&&!s.filed)add("file",397,474,172,71,"Keep the returned coat hem",'<path d="M416 489l128-7-1 34-122 13Z" fill="#8d7160" stroke="#4f3a34" stroke-width="4"/><path d="M427 510l105-11" stroke="#d4b198" stroke-width="4" stroke-dasharray="4 7"/>');
     }else if(hide){
       mid+=screen(452,506,1.4);
@@ -142,7 +147,7 @@ const NellArt=(()=>{
       if(original&&s.nell===3)mid+=screen(658,493,.89,true);
     }
     const grain=Array.from({length:density},(_,i)=>'<path d="M'+(55+i*163%1170)+' '+(116+i*59%548)+'l'+(4+i%21)+' '+(i%5-1)+'"/>').join("");
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-nell-room="'+r+'" data-nell-view="'+(look?"floor":"front")+'"><defs>'+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-nell-room="'+r+'" data-door-wall="0,0,1280,500" data-nell-view="'+(look?"floor":"front")+'"><defs>'+
      '<linearGradient id="np-wall" x2="0" y2="1"><stop stop-color="#333632"/><stop offset="1" stop-color="#555951"/></linearGradient><linearGradient id="np-floor" x2="0" y2="1"><stop stop-color="#53514a"/><stop offset="1" stop-color="#373435"/></linearGradient>'+
      (density?'<pattern id="np-grain" width="341" height="341" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="341" height="341"/></pattern>':"")+'</defs>'+
      '<g id="layer-back"><rect width="1280" height="720" fill="url(#np-wall)"/><path d="M0 498h1280v222H0Z" fill="url(#np-floor)"/>'+
