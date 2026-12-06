@@ -335,13 +335,12 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     await clickHotspot(page, id);
     if (recording) {
       const dialog = page.getByRole("dialog", { name: /^PHOTOGRAPH/ });
-      const reading = (await dialog.innerText()).match(/Clock ([ABC]) reads 8:(\d+)\.[\s\S]*?The stamp is a (sun|star|moon)\./);
-      assert.ok(reading, "The guided run must inspect each photograph");
-      correctedPhotos.push({ clock: reading[1], minute: +reading[2], symbol: reading[3] });
-      if (id === "photoC") {
-        const slip = (await dialog.locator("[data-study-calibration]").innerText()).match(/Clock ([ABC]) ran (\d+) minutes (slow|fast)/);
-        assert.ok(slip);
-        correctedPhotos.find(photo => photo.clock === slip[1]).minute += +slip[2] * (slip[3] === "slow" ? 1 : -1);
+      const {proof,comparison}=await require("../walk/study-evidence").read(dialog);
+      correctedPhotos.push(proof);
+      if(comparison){
+        const subject=correctedPhotos.find(photo=>photo.clock===comparison.clock);
+        assert.ok(subject,"The guided sequence photographed the adjusted clock before reading the mount");
+        subject.minute+=comparison.delta;
       }
     }
     await closeTopPopup(page);

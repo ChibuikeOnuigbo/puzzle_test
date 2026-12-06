@@ -47,5 +47,53 @@ const StudyPhotoArt=(()=>{
      return p(`M${x} ${y}l${2+(i%4)} -.3`,"none",i%3?"#3334344c":"#d2c8a04c",.53);
    }).join("");
  }
- return {glyph,stamp,chevron,photo};
+ const covers=Object.freeze({
+   photoA:[52.95,30.86,9.2],
+   photoB:[83.61,22.48,7.9],
+   photoC:[71.33,16.41,7.8]
+ });
+ const lowPos=Object.freeze({photoA:[42,16,9],photoB:[83,24,8.6],photoC:[80,20,8.6]});
+ const C=(x,y,r,f,s="#474237",w=.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+ const T=(x,y,ink,size,label)=>`<text x="${x}" y="${y}" fill="${ink}" font-size="${size}" text-anchor="middle" font-family="Georgia,serif">${label}</text>`;
+ const modulo=(n,d)=>((n%d)+d)%d;
+ function dial(x,y,r,total,{label,trim="#61523d",paper="#b2a184",ink="#41382d",detail=true}={}){
+   const minute=modulo(total,60),h=modulo(total,720)/2;
+   const turn=(a)=>` transform="rotate(${a})"`;
+   const needle=(klass,a,len,w)=>`<path data-study-hand="${klass}" d="M0 ${r*.12}V${-(len*r)}" fill="none" stroke="${ink}" stroke-width="${r*w}" stroke-linecap="round"${turn(a)}/>`;
+   return `<g transform="translate(${x} ${y})" data-study-face="${label||""}">`+
+     C(0,0,r,trim,"#3a3228",r*.045)+C(0,0,r*.867,paper,"#79684b",r*.053)+
+     Array.from({length:60},(_,i)=>{
+       const major=i%5===0,L=r*(major?.719:.764),edge=r*.805;
+       if(!detail&&!major&&i%2)return "";
+       return `<path d="M0 -${edge}V-${L}" stroke="${ink}" opacity="${major?".93":".8"}" stroke-width="${r*(major?.042:.023)}"${turn(i*6)}/>`;
+     }).join("")+
+     T(0,-r*.51,ink,r*.205,"12")+T(r*.575,r*.078,ink,r*.184,"3")+
+     T(0,r*.631,ink,r*.18,"6")+T(-r*.58,r*.078,ink,r*.186,"9")+
+     needle("hour",h,.47,.073)+needle("minute",minute*6,.705,.054)+C(0,0,r*.08,ink,"#b9985c",r*.026)+"</g>";
+ }
+ function print(id,minute,symbol,q,mark){
+   const textured=q!=="low",[x,y,rr]=(textured?covers:lowPos)[id];
+   const texture=textured?`<image href="art/study-prints/print-${id.at(-1).toLowerCase()}-${q}.webp" x="4" y="3" width="100" height="106" preserveAspectRatio="none"/>`:
+     `<g transform="translate(4 3) scale(1.11111 1.55882)">${photo(id)}</g>`;
+   const handheld=textured?"":p(`M${x-rr-1} ${y+rr+2}h${(rr+1)*2}v3h-${(rr+1)*2}Z`, "#665342","#433a30",1);
+   return `<svg viewBox="0 0 108 122" aria-hidden="true" focusable="false" data-study-framed="${id}">`+
+     r(0,0,108,122,"#b8a689","#74644f",1.35)+texture+
+     `<g transform="translate(4 3)">${handheld+dial(x,y,rr,480+minute,{label:mark,trim:textured?"#675339":"#534432",paper:"#aa9875"})}</g>`+
+     p("M4 109h100v-106H4Z","none","#837459",.53)+
+     T(10,117,"#63543f",3.7,mark)+
+     `<g transform="translate(91 110) scale(.39)" style="color:#594d3a" data-study-stamp="${symbol}">${glyph(symbol)}</g>`+
+     p("M1 13l3-9m102 4-2 6M3 116l7 3m93-5-3 7","none","#d2c4a9",.68)+"</svg>";
+ }
+ function comparison(letter,correction){
+   // These faces were checked at the same instant. They never show the
+   // actual subject time printed in any of the three photographs.
+   const center=480, sample=480-correction;
+   return `<svg data-study-comparison viewBox="0 0 120 43" aria-hidden="true" focusable="false">`+
+     p("M1 4 38 1l41 2 40-1v39l-49-1-29 2-40-1Z","#a79b7d","#74654e",.5)+
+     dial(25,18,14.9,center,{label:"office",paper:"#bfb291"})+
+     dial(95,18,14.9,sample,{label:letter,paper:"#b3a586"})+
+     p("M44 18h32m-29 0 2-2m22 2-2 2","none","#6b5840",.6)+
+     T(60,14,"#5c4f3c",3.8,"SAME MOMENT")+T(25,37.5,"#4e4435",4,"OFFICE")+T(95,37.5,"#4e4435",4,letter)+"</svg>";
+ }
+ return {glyph,stamp,chevron,photo,print,comparison};
 })();

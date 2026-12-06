@@ -351,10 +351,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .puzzle-feedback { min-height:1.5em;margin-top:10px;text-align:center;color:#e6bf8b; }
 .puzzle-submit { display:block;margin:10px auto 0; }
 .clue-mark { color:#dfbb80; }
-.study-photo { margin:0 0 .9em; }
-.study-photo > svg { display:block;width:min(100%,11rem);height:auto;margin:0 auto .6em;border:1px solid #8a7056;background:#575047; }
-.study-photo figcaption { color:#d6c6a6; }
-.study-mount-note { border-inline-start:2px solid #a78659;padding-inline-start:.65em; }
+.study-print-card { display:grid;gap:.37rem;justify-items:center; }
+.study-photo { margin:0;width:min(100%,18rem,44vh); }
+.study-photo > svg { display:block;width:100%;height:auto;filter:drop-shadow(0 .22rem .3rem #17171785); }
+.study-mount-note { margin:0;width:min(100%,18rem,46vh); }
+.study-mount-note > svg { display:block;width:100%;height:auto;filter:drop-shadow(0 .16rem .2rem #17171770); }
+.study-reading { align-self:start;color:#d7c8ac;font-size:.9em;width:min(100%,18rem,46vh); }
+.study-reading > summary { cursor:pointer;width:fit-content;color:#ccb58b;padding:.3em 0; }
+.study-reading > p { margin:.35em 0;text-align:left; }
+.study-reading > summary:focus-visible { outline:1px solid var(--amber);outline-offset:2px; }
 .study-stamp { width:1.4em;height:1.4em;vertical-align:-.35em; }
 .study-chevron { width:1.15em;height:1.15em;display:block;margin:auto; }
 .closeup{padding:0 !important;background:#12100d}

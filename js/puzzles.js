@@ -185,10 +185,15 @@ const Puzzles = (() => {
     const showSlip = required && id === "photoC";
     if(showSlip)State.setFlag("studyCalibrationRead");
     const body = document.createElement("div");
-    body.innerHTML = `<figure class="study-photo"><svg viewBox="0 0 90 68" aria-hidden="true" focusable="false">${StudyPhotoArt.photo(id)}</svg><figcaption>${photo.scene}</figcaption></figure>
-      <p>${required ? `The face of Clock <strong>${instrument(photo)}</strong> reads` : "The clock reads"} <strong>${timeLabel(photo.minute)}</strong>.</p>
-      <p class="clue-mark">${StudyPhotoArt.stamp(photo.symbol)} The stamp is a <strong>${photo.symbol}</strong>.</p>
-      ${showSlip ? `<p class="study-mount-note" data-study-calibration>${calibrationText()}</p>` : ""}`;
+    const {id:bench,correction}=calibration();
+    const mark=instrument(photo);
+    body.className="study-print-card";
+    body.innerHTML = `<figure class="study-photo" aria-label="${photo.subject}">${StudyPhotoArt.print(id,photo.minute,photo.symbol,Settings.get("quality"),mark)}</figure>
+      ${showSlip ? `<figure class="study-mount-note" aria-label="Two reference clocks at the same moment">${StudyPhotoArt.comparison(instruments[bench],correction)}</figure>` : ""}
+      <details class="study-reading"><summary>Read the print</summary>
+        <p>${required ? `Clock <strong>${mark}</strong> reads` : "The clock reads"} <strong>${timeLabel(photo.minute)}</strong>. The stamp is a <strong>${photo.symbol}</strong>.</p>
+        ${showSlip ? `<p data-study-calibration>${calibrationText()}</p>` : ""}
+      </details>`;
     Popups.open({ title: "PHOTOGRAPH · " + photo.subject.toUpperCase(), bodyEl: body });
   }
 

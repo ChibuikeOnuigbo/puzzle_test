@@ -3192,3 +3192,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added a first-person option with a deep pit, seated steel braces, a sliding shutter, caged practical lights and a physical bench in the workers' shelter. The visible deck and the walkable deck meet only at the same valid stop; the side edges and closed passage are solid.
 - Both views share puzzle state. Tested ordinary returns, non-consumable retries, wrong-stop collisions, touch, and the no-WebGL fallback. Tracked the original main route separately; this adds another way to play the chapter, not another counted block of campaign time.
 - Next: turn an existing required case into a richer environmental chain or build its next connected area without blocking ordinary doors. Keep the next first-time measurement separate.
+
+### Study clocks: read the photograph, not a paragraph
+
+- The three Study prints now carry the correct clock hands and stamped shapes inside their own frames. The stair photograph's mounting slip gives two images of the same instant so the player must work out the clock error before ordering symbols.
+- An optional Read the print line gives the same clues in text. The iron key, old saves, timing calibration and Standard behavior are unchanged; Low uses drawn prints rather than photo files.
+- Next: a new connected core chapter with a playable consequence for following Mara's testimony, not another dial or a puzzle slapped onto an ordinary door. Uncoached full-campaign duration still needs independent evidence.
