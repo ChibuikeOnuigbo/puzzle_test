@@ -48,6 +48,7 @@ const ButtonLedgerArt=(()=>{
      a+='<g transform="translate(490 623) skewX(-19) scale(1 .62)" opacity=".77">'+brassButton(0,0,11)+brassButton(31,10,10)+'</g>';
      if(!s.sleeve)hit("lift",707,510,255,68,"Take the cut rain sleeve from the bench",sleeve(e,725,519,225,43));
    }else{
+     a+=HemExchangeRoom.homeArt();spots+=HemExchangeRoom.homeSpot(hs);
      hit("hooks",66,232,169,290,"Return to the coat hooks",door(77,239,149,281,"hook"));
      a+='<path d="M307 294h696l130 215H245Z" fill="#695748" stroke="#322c28" stroke-width="10"/>'+
         '<path d="M247 512h886v51H247Z" fill="#493b33" stroke="#292521" stroke-width="9"/><path d="M291 561v90m798-90v90" stroke="#302823" stroke-width="31"/>'+

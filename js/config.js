@@ -22,7 +22,7 @@ const WING_TIMING_NAMES=Object.freeze({
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The Blanket Drop", "The Neighbour’s Landing", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
-  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
+  "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
@@ -98,6 +98,7 @@ const ROOM_CONFIG = {
   rainarchive: {ripple:"#9f9882",name:"The Washed Record Shed"},
   buttonhooks: {ripple:"#a49376",name:"The Old Coat Check"},
   buttondesk: {ripple:"#978966",name:"The Porter’s Register"},
+  hemhall: {ripple:"#9d9b8c",name:"The Hem Exchange"},
   transomcross: {ripple:"#ae9475",name:"The Lantern Crossing"},
   transomglass: {ripple:"#ae9475",name:"The Glass Cabinet"},
   transombench: {ripple:"#ae9475",name:"The Sighting Bench"},
@@ -469,7 +470,8 @@ const HOUSE_GRAPH = {
   rainbasin: ["rainworkshop","rainwest","raineast","rainarchive"],
   rainarchive: ["rainbasin","transomcross","buttonhooks"],
   buttonhooks: ["rainarchive","buttondesk"],
-  buttondesk: ["buttonhooks"],
+  buttondesk: ["buttonhooks","hemhall"],
+  hemhall: ["buttondesk"],
   transomcross: ["rainarchive", "transomglass", "transombench", "transomdrapes"],
   transomglass: ["transomcross", "transomdrapes"],
   transombench: ["transomcross", "transomdrapes", "transomsill"],

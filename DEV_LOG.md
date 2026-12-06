@@ -2241,3 +2241,18 @@ or a look away interrupts the check. The assembly and pour still
 require matching physical actions. The illustrated puzzle and normal
 controls remain available. The standalone Rain regression now passes
 complete hotspot names to its Transom and Tether follow-on stages.
+
+## 2026-12-06: Open the Hem Exchange
+
+A new optional passage leads off the Porter’s Register after the
+Button Ledger. Take the torn guide, find its matching half in the
+real first-person archive, and bring it home. The keeper follows the
+open corners and only freezes while visibly lit. The screen changes
+sightlines, the low lintels provide real cover, and both approaches
+stay passable. Captures return you to the vestibule without taking
+the pieces. The mapped fallback shares the evidence, physical routes
+and state; Continue preserves the archive position as well as the
+joined signature. Details and art provenance: [The Hem Exchange](docs/HEM_EXCHANGE.md).
+
+This adds a playable investigation. No first-time completion time is
+claimed for it or the full campaign.
