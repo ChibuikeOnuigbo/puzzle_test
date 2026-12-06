@@ -1,5 +1,6 @@
 "use strict";
 const {chromium}=require("playwright-core"),{mkdir}=require("node:fs/promises"),a=require("node:assert/strict");
+const {verify}=require("../../src/engine/DoorwayFit");
 const base=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_REEL_PROOF;
 async function run(b,mobile,edition){
  const width=mobile?360:1280,page=await b.newPage({viewport:{width,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
@@ -18,16 +19,21 @@ async function run(b,mobile,edition){
  try{
    await page.goto(base);await page.locator("#loader").waitFor({state:"hidden"});await click(page.locator("#btn-full-survey"));
    await page.waitForFunction(()=>!Rooms.transitioning()&&!document.querySelector("#fader.on"));
-   await page.evaluate(n=>{
-     for(const [k,v] of Object.entries({master:0,quality:"high",reducedMotion:true,fog:false,tiredness:false}))Settings.set(k,v);
+   await page.evaluate(({n,mobile})=>{
+     for(const [k,v] of Object.entries({master:0,quality:mobile?"low":"high",reducedMotion:true,fog:false,tiredness:false}))Settings.set(k,v);
      State.get().counts.code=String(n).padStart(4,"0");
      State.setFlag("entered");State.setFlag("mile-of-rain",{proof:true});
      State.setFlag("transom-watch",{opened:true,proof:false});
      State.setRoom("transomsill");Dialogue.clear();Rooms.render();Game.refreshHUD();
-   },edition);
+   },{n:edition,mobile});
    a.equal(await spot("enter").count(),0);
    await click(page.locator('#hotspots [data-hs="transom-proof"]'));
    await go("enter","reelbooth");
+   const frames=await page.locator('[data-stilled-reel] [data-wall-frame]').evaluateAll(els=>els.map(e=>e.dataset.wallFrame.split(",").map(Number)));
+   a.equal(frames.length,2);
+   for(const [x,y,w,h] of frames)a.deepEqual(verify({x,y,width:w,height:h},{left:132,top:85,right:1148,floor:497}),[]);
+   a.equal(await page.locator('[id="reel-metal"]').count(),mobile?0:1);
+   a.equal(await page.locator('[data-fixture="reel-lamp"]').count(),1);
    a.equal(await frame(),"early");await use("print");
    a.equal(await page.evaluate(()=>StilledReelRoom.done()),false);
    const previous=[],later=[];

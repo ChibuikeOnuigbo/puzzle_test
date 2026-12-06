@@ -41,9 +41,12 @@ const StilledReelArt=(()=>{
      '<path d="M-15 2v-21q4-16 14-15" fill="none" stroke="'+hu+'" stroke-width="3" opacity=".74"/>'+mark(i,0,-14,.76,hu)+'</g>';
  }
  const name=(i,slot)=>names[i]+" rack, weight at the "+slots[slot];
- const base=(room)=>'<defs><radialGradient id="reel-wash"><stop stop-color="#53493f"/><stop offset="1" stop-color="#25282a"/></radialGradient>'+
+ const base=(room,quality)=>'<defs><radialGradient id="reel-wash"><stop stop-color="#53493f"/><stop offset="1" stop-color="#25282a"/></radialGradient>'+
    '<linearGradient id="reel-floor" x2="0" y2="1"><stop stop-color="#423b37"/><stop offset="1" stop-color="#242122"/></linearGradient>'+
    '<pattern id="reel-plaster" width="288" height="288" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="288" height="288"/></pattern>'+
+   '<radialGradient id="reel-glass"><stop stop-color="#4b6256"/><stop offset=".7" stop-color="#354b42"/><stop offset="1" stop-color="#1b2825"/></radialGradient>'+
+   '<linearGradient id="reel-enamel" x2=".16" y2="1"><stop stop-color="#706452"/><stop offset=".29" stop-color="#50493f"/><stop offset="1" stop-color="#2b2627"/></linearGradient>'+
+   (quality==="low"?"":'<pattern id="reel-metal" width="136" height="115" patternUnits="userSpaceOnUse"><image href="art/warm-workroom/rust-'+quality+'.webp" width="136" height="115"/></pattern>')+
    '<pattern id="reel-lines" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 4h7" stroke="#17201d" opacity=".41"/></pattern>'+
    '<radialGradient id="reel-practical" cx=".5" cy=".3" r=".65"><stop stop-color="#be9161" stop-opacity=".25"/><stop offset="1" stop-color="#d69252" stop-opacity="0"/></radialGradient></defs>'+
    '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#26262a"/><path d="M132 85h1016v410H132Z" fill="url(#reel-wash)"/>'+
@@ -57,23 +60,29 @@ const StilledReelArt=(()=>{
      art+='<g id="v_reel-'+id+'">'+markup+'</g>';
      buttons+=hs("reel-"+id,x,y,w,h,label,"v_reel-"+id);
    }
-   const door=(id,x,y,w,h,label)=>add(id,x,y,w,h,label,opening(x,y,w,h,id==="home"?"sill":id));
+   const door=(id,x,y,w,h,label)=>add(id,x-6,y-6,w+12,h+12,label,
+     '<g data-wall-frame="'+[x-7,y-7,w+14,h+7].join(",")+'">'+opening(x,y,w,h,id==="home"?"sill":id)+'</g>');
    const lamp=room==="reelbooth"?589:718;
-   art+='<path d="M'+lamp+' 84v72" stroke="#544438" stroke-width="7"/><path d="M'+(lamp-22)+' 169l13-18h16l15 18Z" fill="#6e5240" stroke="#352d2b" stroke-width="4"/><path d="M'+(lamp-18)+' 169h36" stroke="#dbb779" stroke-width="4"/>';
+   art+=FixtureLight.hang("reel-lamp",lamp,170,{wide:.81,roof:84,enamel:"#6e5240",spill:[lamp,421,229]});
    if(room==="reelbooth"){
-     door("home",79,288,172,221,"Return to the true sill");
-     door("bay",978,266,189,245,"Step into the filmed relay bay");
+     door("home",168,214,143,283,"Return to the true sill");
+     door("bay",966,202,150,295,"Step into the filmed relay bay");
      art+='<ellipse cx="626" cy="615" rx="340" ry="28" fill="#211e20" opacity=".68"/>'+
-      '<path d="M327 478h588l26 52H303Z" fill="#5e5344" stroke="#383134" stroke-width="7"/>'+
-      '<path d="M306 528h636v22H306Z" fill="#382e2c"/><path d="M345 545h26l-4 65h-24Zm535 0h27l8 65h-24Z" fill="#504239" stroke="#2d2727" stroke-width="6"/>'+
+      '<path d="M342 478h573l26 52H327Z" fill="#5e5344" stroke="#383134" stroke-width="7"/>'+
+      '<path d="M329 528h613v22H329Z" fill="#382e2c"/><path d="M345 545h26l-4 65h-24Zm535 0h27l8 65h-24Z" fill="#504239" stroke="#2d2727" stroke-width="6"/>'+
       '<path d="M337 497h583m-596 17h610M353 558v40m541-39 5 40" stroke="#877054" stroke-width="3" opacity=".52"/>'+
       '<ellipse cx="577" cy="499" rx="211" ry="13" fill="#262425" opacity=".48"/><ellipse cx="870" cy="508" rx="59" ry="9" fill="#262425" opacity=".53"/>';
      // A screw-mounted lead feeds the chassis, not the glass.
      art+='<path d="M761 284h124v-96q0-11 13-11h56m-200 225q89 61 98 78" fill="none" stroke="#2a2829" stroke-width="9"/>'+
       '<path d="M761 282h124v-94q0-10 13-10h56" stroke="#51463b" stroke-width="3" fill="none"/>'+
-      box(346,188,454,260,"#413a35")+box(365,203,387,197,"#252b26")+bolts(346,188,454,260)+
+      box(344,190,458,258,"#241f21")+box(347,185,453,259,"url(#reel-enamel)")+
+      (quality==="low"?"":'<rect x="352" y="189" width="441" height="249" rx="3" fill="url(#reel-metal)" opacity=".48" style="mix-blend-mode:soft-light"/>')+
+      '<path d="M352 192h439m-438 2v244m1 2h442" fill="none" stroke="#b39b74" opacity=".49" stroke-width="1.5"/>'+
+      '<path d="M377 393q-14-4-14-15V216q2-15 17-15h359q15 2 16 12v169q-2 16-18 16Z" fill="#202722" stroke="#2e342a" stroke-width="4"/>'+
+      '<path d="M382 389q-15-5-15-15V219q2-14 15-14h351q13 2 15 14v151q-3 19-18 19Z" fill="url(#reel-glass)" stroke="#636f5e" stroke-width="2"/>'+
+      bolts(347,186,452,258)+
       '<g data-reel-screen-contents transform="translate(383 206) scale(1.17 1.02)">'+rack(s.feed,StilledReel.visible(s,e),true)+'</g>'+
-      (quality==="low"?"":'<path d="M377 212h359v174H377Z" fill="url(#reel-lines)" pointer-events="none"/><path d="M389 232q167-48 334-6" stroke="#95a58e" opacity=".12" stroke-width="4" fill="none"/>')+
+      (quality==="low"?"":'<path d="M377 212h359v174H377Z" fill="url(#reel-lines)" pointer-events="none"/><path d="M380 235q166-50 352-12m-325-8q39-13 112-10" stroke="#b7c3a7" opacity=".20" stroke-width="3" fill="none"/>')+
       '<path d="M394 447h317l31 42H370Z" fill="#443832" stroke="#2b2525" stroke-width="6"/><path d="M381 485h349l8 10H369Z" fill="#302726" stroke="#5c4a3b" stroke-width="3"/>'+
       '<path d="M395 479h49m237 0h42" stroke="#a18d65" opacity=".45" stroke-width="3"/>';
      for(const i of choices){
@@ -93,7 +102,7 @@ const StilledReelArt=(()=>{
        (s.filed?'<path d="M833 456h74v38h-74Z" fill="#bda47a" stroke="#544234" stroke-width="3"/><path d="M843 478h46m-46 7h32" stroke="#7d5640" stroke-width="2"/>':
         s.sample?mark(s.sample.feed,870,430,.98,p[s.sample.feed]):'<path d="M853 427h34" stroke="#6c6054" stroke-width="4"/>'));
    }else{
-     door("booth",74,290,171,219,"Return to the reel booth");
+     door("booth",168,215,143,282,"Return to the reel booth");
      art+='<path d="M342 240h813v270H342Z" fill="url(#reel-practical)"/><path d="M309 527h861l22 32H291Z" fill="#6b5846" stroke="#3c2f2a" stroke-width="7"/>'+
        '<path d="M304 563h874v20H304Zm41 11h23v47h-23Zm775 0h22v47h-22Z" fill="#4b3c34"/>';
      for(const i of choices){
@@ -107,7 +116,7 @@ const StilledReelArt=(()=>{
        else add("sample-"+i,x+38,521,211,50,"Take the pressure strip from the "+name(i,e.actual[i]),strip);
      }
    }
-   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stilled-reel="'+room+'">'+base(room)+
+   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stilled-reel="'+room+'" data-door-wall="132,85,1148,497">'+base(room,quality)+
      '<g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+buttons+'</g></svg>';
  }
  return {scene,opening};

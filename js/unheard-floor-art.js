@@ -8,6 +8,52 @@ const UnheardFloorArt=(H=>{
    DreamPracticalLight.config({x:7.70,y:2.50,z:1.135,zone:[3.52,11.07,.98,2.80],level:.57,phase:2.0}),
    DreamPracticalLight.config({x:13.80,y:2.50,z:1.135,zone:[11.01,15.76,-3.02,3.02],level:.65,phase:3.2})
  ]);
+ // Raised only enough to clear the floor's depth buffer. This is residue and
+ // light ceramic litter, not collision geometry or a new route marker.
+ const debris=[
+   {x:2.67,z:.57,rx:.68,rz:.28,turn:.35},
+   {x:6.61,z:-2.54,rx:.62,rz:.17,turn:.02},
+   {x:10.00,z:2.51,rx:.55,rz:.15,turn:-.09},
+   {x:12.23,z:1.02,rx:.57,rz:.23,turn:-.46}
+ ];
+ function surfaceWear(s,quad,quality){
+   const circles=[.62,.96,.76,1,.67,.82,.95,.58,.92,.72,.87,.59];
+   const outer=[[.18,.118,.126],[.23,.127,.129],[.27,.132,.14]];
+   const inner=[[.27,.090,.095],[.30,.11,.115],[.24,.103,.108]];
+   const dot=(d,u,v,y)=>[d.x+u*Math.cos(d.turn)-v*Math.sin(d.turn),y,d.z+u*Math.sin(d.turn)+v*Math.cos(d.turn)];
+   function triangle(c,a,b,e){quad(c,a,b,e,e);}
+   for(const [j,d] of debris.entries()){
+     if(quality==="low"&&j%2)continue;
+     const room=H.roomAt(s,d.x,d.z);
+     // Rotate the blemish, but keep the rendered polygons inside their own
+     // room just as the main floor flat does.
+     const emit=(c,a,b,e)=>{
+       if([a,b,e].every(p=>H.roomAt(s,p[0],p[2])===room))triangle(c,a,b,e);
+     };
+     const point=(i,f,y)=>{
+       const a=Math.PI*(i%12)/6,r=circles[(i+j)%12]*f;
+       return dot(d,r*d.rx*Math.cos(a),r*d.rz*Math.sin(a),y);
+     };
+     for(let i=0;i<12;i++){
+       emit(outer[i%3],dot(d,0,0,.009),point(i,1,.009),point(i+1,1,.009));
+       if(quality!=="low")emit(inner[(i+j)%3],dot(d,-.04,.012,.012),point(i,.66,.012),point(i+1,.66,.012));
+     }
+     if(quality==="low")continue;
+     const flakes=quality==="high"?22:8;
+     for(let i=0;i<flakes;i++){
+       const u=((i*71+j*31)%99-49)*d.rx*.027,v=((i*47+j*23)%91-45)*d.rz*.025;
+       const k=.012+(i%6)*.007, tint=i%6===0?[.36,.39,.40]:i%2?[.20,.10,.105]:[.41,.197,.161];
+       emit(tint,dot(d,u,v,.016),dot(d,u+k,v+k*.4,.016),dot(d,u+k*.2,v+k,.016));
+     }
+     if(j===0||j===3){
+       for(const [u,v,k] of [[.47,.14,.071],[.36,.21,.038],[.67,.05,.044]]){
+         emit([.19,.176,.172],dot(d,u-.025,v,.013),dot(d,u+k+.04,v+.022,.013),dot(d,u+k*.8,v+k,.013));
+         emit([.55,.52,.46],dot(d,u,v,.022),dot(d,u+k,v-.013,.022),dot(d,u+k*.67,v+k*.8,.025));
+         emit([.36,.41,.415],dot(d,u,v,.024),dot(d,u+k*.6,v+.001,.024),dot(d,u+k*.59,v+k*.4,.025));
+       }
+     }
+   }
+ }
  function decorate(s,quad){
    const floor=(c,x,z,X,Z,y=.013)=>quad(c,[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]);
    const face=(c,x,y,X,Y,z)=>quad(c,[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]);
@@ -41,6 +87,7 @@ const UnheardFloorArt=(H=>{
        quad(c,[x,y+ay+w,z+az+v],[x,y+by+w,z+bz+v],[x,y+by-w,z+bz-v],[x,y+ay-w,z+az-v]);
      }
    }
+   surfaceWear(s,quad,Settings.get("quality"));
    for(const b of H.visibleVolumes(s))box(b,colors[b.material]);
    for(const side of ["north","south"])for(const g of H.gates[side]){
      if(side===s.closed)for(let y=.20;y<2.87;y+=.28){
@@ -118,7 +165,7 @@ const UnheardFloorArt=(H=>{
    angle:(v,e)=>((Math.round((Math.atan2(v.x-e.position.x,v.z-e.position.z)-(e.facing||0))/(Math.PI/4))+8)%8)*4+
        (e.frozen?0:Math.floor((e.stride||0)*5)%4),
    palette:{ground:[.33,.31,.28],wall:[.42,.37,.39],ash:[.27,.25,.30],trim:[.26,.25,.29],copper:[.57,.45,.30]},
-   sky:[.025,.021,.029],signature:s=>[s.closed,s.samples,s.filed,s.edition.wanted,s.edition.rhythm].join("/")});
+   sky:[.025,.021,.029],signature:s=>[s.closed,s.samples,s.filed,s.edition.wanted,s.edition.rhythm,Settings.get("quality")].join("/")});
  const ink=["#c8aa73","#c78967","#83afaf"],svgGlyph=(id,x,y,r)=>{
    const d=id===0?"M"+(x-r)+" "+y+"a"+r+" "+r+" 0 1 0 "+(2*r)+" 0a"+r+" "+r+" 0 1 0 "+(-2*r)+" 0":
      id===1?"M"+(x-r)+" "+(y-r)+"l"+r+" "+(r*2)+" "+r+" "+(-2*r):
@@ -181,5 +228,5 @@ const UnheardFloorArt=(H=>{
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#3b3036"/><path d="M0 720l435-265h439l406 265" fill="#302927"/><path d="M307 720l229-265m481 265L750 455" stroke="#6d5545" stroke-width="7"/></g><g id="layer-mid">'+
       '<path d="M444 478V154l35-44h147l35 44v324h-24V166l-25-28H490l-24 28v312Z" fill="#615453" stroke="#88715c" stroke-width="5"/><path d="M674 478V154l35-44h147l35 44v324h-24V166l-25-28H720l-24 28v312Z" fill="#615453" stroke="#88715c" stroke-width="5"/><path d="M502 476V202h103v274M729 476V202h107v274" fill="#261d22"/></g><g id="layer-front"></g></svg>';
  }
- return {mesh,map,arrival};
+ return {surfaceWear,mesh,map,arrival};
 })(UnheardFloor);
