@@ -2180,3 +2180,12 @@ keeper has no invisible contact while its room is deleted; restored
 masonry, reappearance grace, the lure, and evidence recovery are
 unchanged. The structural test now checks the underlying room floor
 separately from the position of a moving creature.
+
+## 2026-12-06: Bolt Etta's trolley controls to its physical tray
+
+The protruding brake and reversing grips were drawn without colliders,
+so the player and interaction rays could pass through them. The scene,
+movement, and sight now use the same grip and bracket volumes as the
+rest of the trolley. Its wheels also roll in line with the rail instead
+of wobbling sideways. The cloth, observation-only shift and return
+route use the original sequence, without adding an extra lock.

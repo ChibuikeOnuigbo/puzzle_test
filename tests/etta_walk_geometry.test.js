@@ -83,3 +83,14 @@ test("no raw answer: collect and load the cloth, follow it around the corner, th
  Object.assign(p.p,at(.85,0));a.ok(p.act("back"));
  a.ok(p.won);
 });
+
+test("the visible brake handle and reversing grip are solid pieces of the moving trolley",()=>{
+ for(const fraction of [0,.17,.39,.66,.85,1]){
+   const p=new E.Passage();p.rail=E.finish*fraction;
+   const {x,z}=E.locate(p.rail);
+   a.equal(p.walkable(x-.519,z-.151),false,"brake handle stops a shoulder before the tray");
+   a.equal(p.visible(at(x-.71,z-.15,.77),at(x-.27,z-.15,.77)),false,"brake handle occludes a ray through its drawn volume");
+   a.equal(p.visible(at(x-.71,z+.37,.77),at(x-.27,z+.37,.77)),true,"its neighboring empty air does not create a false wall");
+   a.equal(p.visible(at(x-.27,z+.58,.78),at(x-.27,z+.23,.78)),false,"reversing grip also occludes its own volume");
+ }
+});

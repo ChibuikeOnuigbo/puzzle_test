@@ -686,15 +686,20 @@
       const list=[],{x,z}=E.locate(visit.rail);
       for(const p of E.cartAt(visit.rail))drawPart(list,p);
       const [dx,dz]=E.orientation(visit.rail);
-      // A round bogie swivels under the independently square loading tray.
-      const wheel=(along,across,angle)=>[x+along*dx+(across+Math.cos(angle)*.029)*dz+Math.sin(angle)*.068*dx,
-        .081+Math.cos(angle)*.068,z+along*dz-(across+Math.cos(angle)*.029)*dx+Math.sin(angle)*.068*dz];
-      for(const along of [-.18,.18])for(const across of [-.27,.27])for(let i=0;i<8;i++){
-        const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
-        quad(list,metal,wheel(along,across-.036,a),wheel(along,across+.036,a),wheel(along,across+.036,b),wheel(along,across-.036,b),.55);
+      // The bogie swivels below the square tray. The wheels roll in the
+      // rail's plane, rather than wobbling sideways as the trolley travels.
+      const radius=.068,segments=size?10:6,phase=visit.rail/radius;
+      const wheel=(along,across,angle,ratio=1)=>[
+        x+(along+Math.sin(angle)*radius*ratio)*dx+across*dz,
+        .082+Math.cos(angle)*radius*ratio,
+        z+(along+Math.sin(angle)*radius*ratio)*dz-across*dx
+      ];
+      for(const along of [-.18,.18])for(const across of [-.27,.27])for(let i=0;i<segments;i++){
+        const a=phase+i*2*Math.PI/segments,b=a+2*Math.PI/segments;
+        const lo=across-.025,hi=across+.025,outer=across>0?hi:lo;
+        quad(list,metal,wheel(along,lo,a),wheel(along,hi,a),wheel(along,hi,b),wheel(along,lo,b),.52);
+        quad(list,i%2===0?brass:metal,wheel(along,outer,a),wheel(along,outer,b),wheel(along,outer,b,.19),wheel(along,outer,a,.19),.61);
       }
-      box(list,brass,x-.39,.67,z-.18,x-.31,.88,z-.12);
-      box(list,brass,x-.34,.70,z+.30,x-.20,.91,z+.37);
       if(visit.loaded)quad(list,textile,[x-.26,.624,z-.18],[x+.25,.624,z-.18],[x+.25,.624,z+.24],[x-.26,.624,z+.24],1.09);
       for(const [mesh,image] of batch(list))draw(mesh,image);
     };

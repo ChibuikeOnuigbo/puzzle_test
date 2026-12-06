@@ -41,7 +41,11 @@ const EttaWalk=(S=>{
     return [
       solid("metal",x-.32,.045,z-.31,x+.32,.48,z+.31),
       solid("brass",x-.359,.46,z-.347,x+.359,.61,z+.347),
-      solid("metal",x-.083,.61,z-.31,x+.083,1.15,z-.16)
+      solid("metal",x-.083,.61,z-.31,x+.083,1.15,z-.16),
+      solid("metal",x-.354,.60,z-.167,x-.320,.70,z-.137),
+      solid("brass",x-.39,.67,z-.18,x-.31,.88,z-.12),
+      solid("metal",x-.292,.60,z+.300,x-.251,.73,z+.335),
+      solid("brass",x-.34,.70,z+.30,x-.20,.91,z+.37)
     ];
   }
   function frameWalk(x,z,r=radius){
