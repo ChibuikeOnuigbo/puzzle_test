@@ -3056,3 +3056,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - A folded, torn bandage and broken drag trace sit just above the true floor. These surfaces are depth-tested in the same batch as the shelving so they no longer float or overlay the furniture. Quality tiers add increasingly fine droplets and loose threads.
 - Looking directly at the reachable prop after the rail can produce one short optional line of self-dialogue. The 2D room has a corresponding detail; the witness, keeper and room links are unchanged.
 - Added geometry and reachability checks, including the post-filing state. This does not add measured campaign time.
+
+### Stilled Reel: deep-bodied CRT cabinet
+
+- Built a separate rear tube housing with vents, curved optical gasket, and fitted switches. The oak table uses original worn material clipped to its top. The glass reflection and scanlines are constrained to the tube and do not intercept inputs.
+- High and Medium use tiny original enamel and oak WebPs; Low omits textures and glass glints. The feed image, selector order, shutter, pressure strips and receipt still come from the original puzzle state.
+- Browser regression covers three editions, wrong witness strip recovery, all door returns, and persistence. This is a visual pass, not a measured campaign-duration increase.

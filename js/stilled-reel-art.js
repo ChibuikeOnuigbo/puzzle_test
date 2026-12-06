@@ -43,17 +43,49 @@ const StilledReelArt=(()=>{
  const name=(i,slot)=>names[i]+" rack, weight at the "+slots[slot];
  const base=(room,quality)=>'<defs><radialGradient id="reel-wash"><stop stop-color="#53493f"/><stop offset="1" stop-color="#25282a"/></radialGradient>'+
    '<linearGradient id="reel-floor" x2="0" y2="1"><stop stop-color="#423b37"/><stop offset="1" stop-color="#242122"/></linearGradient>'+
-   '<pattern id="reel-plaster" width="288" height="288" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="288" height="288"/></pattern>'+
+   (quality==="low"?"":'<pattern id="reel-plaster" width="288" height="288" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="288" height="288"/></pattern>')+
    '<radialGradient id="reel-glass"><stop stop-color="#4b6256"/><stop offset=".7" stop-color="#354b42"/><stop offset="1" stop-color="#1b2825"/></radialGradient>'+
    '<linearGradient id="reel-enamel" x2=".16" y2="1"><stop stop-color="#706452"/><stop offset=".29" stop-color="#50493f"/><stop offset="1" stop-color="#2b2627"/></linearGradient>'+
-   (quality==="low"?"":'<pattern id="reel-metal" width="136" height="115" patternUnits="userSpaceOnUse"><image href="art/warm-workroom/rust-'+quality+'.webp" width="136" height="115"/></pattern>')+
+   (quality==="low"?"":'<pattern id="reel-metal" width="136" height="115" patternUnits="userSpaceOnUse"><image href="art/reel-cabinet/enamel-'+quality+'.webp" width="136" height="115"/></pattern>')+
    '<pattern id="reel-lines" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 4h7" stroke="#17201d" opacity=".41"/></pattern>'+
    '<radialGradient id="reel-practical" cx=".5" cy=".3" r=".65"><stop stop-color="#be9161" stop-opacity=".25"/><stop offset="1" stop-color="#d69252" stop-opacity="0"/></radialGradient></defs>'+
    '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#26262a"/><path d="M132 85h1016v410H132Z" fill="url(#reel-wash)"/>'+
-   '<path d="M132 85h1016v410H132Z" fill="url(#reel-plaster)" opacity=".48" style="mix-blend-mode:soft-light"/><path d="M132 496h1016l132 224H0Z" fill="url(#reel-floor)"/>'+
+   (quality==="low"?"":'<path d="M132 85h1016v410H132Z" fill="url(#reel-plaster)" opacity=".48" style="mix-blend-mode:soft-light"/>')+
+   '<path d="M132 496h1016l132 224H0Z" fill="url(#reel-floor)"/>'+
    '<path d="M132 497h1016m-1043 45h1069m-1117 79h1167M402 497 321 720m232-223-22 223m194-223 22 223m131-223 81 223" fill="none" stroke="#2c292b" stroke-width="5"/>'+
    '<path d="M135 475h1010v22H135Z" fill="#353230" stroke="#635449" stroke-width="3"/><path d="M155 177h971M151 181v270m979-273v274" stroke="#483b31" stroke-width="9" fill="none"/>'+
    '<path d="M'+(room==="reelbooth"? "442":"606")+' 84v41h76" stroke="#554839" stroke-width="6" fill="none"/></g>';
+ const tube="M383 207Q551 195 729 208Q749 211 750 228L747 362Q743 383 728 383Q557 397 384 386Q371 382 369 368L368 227Q368 212 383 207Z";
+ function cameraCabinet(s,e,q){
+   const polish=q!=="low",high=q==="high";
+   return `<g data-reel-cabinet>
+     <defs>
+       <linearGradient id="reel-vacuum-metal" x2="0%" y2="100%"><stop stop-color="#746b58"/><stop offset=".22" stop-color="#534b40"/><stop offset=".71" stop-color="#373635"/><stop offset="1" stop-color="#202321"/></linearGradient>
+       <radialGradient id="reel-phosphor" cx=".44" cy=".44" r=".76"><stop stop-color="#c3d3b6" stop-opacity=".09"/><stop offset=".65" stop-color="#131b17" stop-opacity=".05"/><stop offset="1" stop-color="#070d0b" stop-opacity=".67"/></radialGradient>
+       <linearGradient id="reel-glint" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#d6d8b3" stop-opacity=".37"/><stop offset=".42" stop-color="#a7b692" stop-opacity=".10"/><stop offset="1" stop-color="#67785e" stop-opacity="0"/></linearGradient>
+       <clipPath id="reel-vacuum-clip"><path d="${tube}"/></clipPath>
+       <clipPath id="reel-shell-clip"><path d="M348 189Q352 183 363 183H782Q798 185 803 197v231l-11 14H346V199Z"/></clipPath>
+     </defs>
+     <!-- Deep vacuum-tube case. The rear tapers and sits on its own risers. -->
+     <path data-reel-vacuum-shell d="M348 192l24-21 319-6 104 31 29 21v168l-22 43H346Z" fill="url(#reel-vacuum-metal)" stroke="#242522" stroke-width="5"/>
+     <path d="M795 199l27 18v166l-25 43Z" fill="#343932" stroke="#252923" stroke-width="3"/>
+     <path d="M803 219l13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7m-13 5 13 7" stroke="#141b18" fill="none" stroke-width="2.6" data-reel-vents/>
+     <path d="M348 189Q352 183 363 183H782Q798 185 803 197v231l-11 14H346V199Z" fill="url(#reel-enamel)" stroke="#2b2a26" stroke-width="4"/>
+     ${polish?'<path d="M347 185h453v259H347Z" fill="url(#reel-metal)" clip-path="url(#reel-shell-clip)" opacity=".55" style="mix-blend-mode:soft-light"/>':""}
+     <path d="M354 193q54-5 126-4h279q20 0 29 5m-436 12v216m5 14h432" stroke="#aea087" fill="none" opacity=".59" stroke-width="1.3"/>
+     <path d="M382 396q-24-2-26-29V222q0-23 20-24 177-12 358 0 26 1 27 23l-2 144q-5 28-27 29Z" fill="#18221d" stroke="#323830" stroke-width="5"/>
+     <path d="${tube}" fill="url(#reel-glass)" stroke="#738172" stroke-width="2.1" data-reel-glass-gasket/>
+     <g clip-path="url(#reel-vacuum-clip)" data-reel-optical-layer>
+       <g data-reel-screen-contents transform="translate(393 207) scale(1.15 .96)">${rack(s.feed,StilledReel.visible(s,e),true)}</g>
+       <path d="${tube}" fill="url(#reel-phosphor)" data-reel-phosphor-plane pointer-events="none"/>
+       ${polish?'<path d="M368 206h382v185H369Z" fill="url(#reel-lines)" opacity=".66" pointer-events="none"/><path data-reel-specular d="M373 228Q529 189 711 212L582 220Q466 218 377 240Z" fill="url(#reel-glint)" pointer-events="none"/>':""}
+       ${high?'<path d="M376 248q3-13 14-17m-10 58 5-14M731 369l5-13m-344 23h6" fill="none" stroke="#a4ac91" opacity=".37" stroke-width="1.4" pointer-events="none"/>':""}
+     </g>
+     ${bolts(347,186,452,258)}
+     <path d="M791 220v132m-12-99h7m-7 16h7m-7 18h7m-7 17h7m-7 18h7m-7 18h7" stroke="#948169" fill="none" opacity=".64"/>
+     <circle cx="779" cy="397" r="7.2" fill="#21271f" stroke="#79735b" stroke-width="1.3"/><circle cx="779" cy="397" r="3.3" fill="#a8bb88"/>
+   </g>`;
+ }
  function scene(room,s,e,hs,quality){
    let art="",buttons="";
    function add(id,x,y,w,h,label,markup){
@@ -67,28 +99,25 @@ const StilledReelArt=(()=>{
    if(room==="reelbooth"){
      door("home",168,214,143,283,"Return to the true sill");
      door("bay",966,202,150,295,"Step into the filmed relay bay");
-     art+='<ellipse cx="626" cy="615" rx="340" ry="28" fill="#211e20" opacity=".68"/>'+
-      '<path d="M342 478h573l26 52H327Z" fill="#5e5344" stroke="#383134" stroke-width="7"/>'+
+     art+='<defs><clipPath id="reel-oak-clip"><path d="M342 478h573l26 52H327Z"/></clipPath></defs><ellipse cx="626" cy="615" rx="340" ry="28" fill="#211e20" opacity=".68"/>'+
+      '<path d="M342 478h573l26 52H327Z" fill="#594b3c" stroke="#383134" stroke-width="7"/>'+
+      (quality==="low"?"":'<image data-reel-oak href="art/reel-cabinet/oak-'+quality+'.webp" x="329" y="474" width="616" height="61" clip-path="url(#reel-oak-clip)" preserveAspectRatio="none" opacity=".59" style="mix-blend-mode:soft-light" pointer-events="none"/>')+
       '<path d="M329 528h613v22H329Z" fill="#382e2c"/><path d="M345 545h26l-4 65h-24Zm535 0h27l8 65h-24Z" fill="#504239" stroke="#2d2727" stroke-width="6"/>'+
       '<path d="M337 497h583m-596 17h610M353 558v40m541-39 5 40" stroke="#877054" stroke-width="3" opacity=".52"/>'+
       '<ellipse cx="577" cy="499" rx="211" ry="13" fill="#262425" opacity=".48"/><ellipse cx="870" cy="508" rx="59" ry="9" fill="#262425" opacity=".53"/>';
      // A screw-mounted lead feeds the chassis, not the glass.
      art+='<path d="M761 284h124v-96q0-11 13-11h56m-200 225q89 61 98 78" fill="none" stroke="#2a2829" stroke-width="9"/>'+
       '<path d="M761 282h124v-94q0-10 13-10h56" stroke="#51463b" stroke-width="3" fill="none"/>'+
-      box(344,190,458,258,"#241f21")+box(347,185,453,259,"url(#reel-enamel)")+
-      (quality==="low"?"":'<rect x="352" y="189" width="441" height="249" rx="3" fill="url(#reel-metal)" opacity=".48" style="mix-blend-mode:soft-light"/>')+
-      '<path d="M352 192h439m-438 2v244m1 2h442" fill="none" stroke="#b39b74" opacity=".49" stroke-width="1.5"/>'+
-      '<path d="M377 393q-14-4-14-15V216q2-15 17-15h359q15 2 16 12v169q-2 16-18 16Z" fill="#202722" stroke="#2e342a" stroke-width="4"/>'+
-      '<path d="M382 389q-15-5-15-15V219q2-14 15-14h351q13 2 15 14v151q-3 19-18 19Z" fill="url(#reel-glass)" stroke="#636f5e" stroke-width="2"/>'+
-      bolts(347,186,452,258)+
-      '<g data-reel-screen-contents transform="translate(383 206) scale(1.17 1.02)">'+rack(s.feed,StilledReel.visible(s,e),true)+'</g>'+
-      (quality==="low"?"":'<path d="M377 212h359v174H377Z" fill="url(#reel-lines)" pointer-events="none"/><path d="M380 235q166-50 352-12m-325-8q39-13 112-10" stroke="#b7c3a7" opacity=".20" stroke-width="3" fill="none"/>')+
+      cameraCabinet(s,e,quality)+
       '<path d="M394 447h317l31 42H370Z" fill="#443832" stroke="#2b2525" stroke-width="6"/><path d="M381 485h349l8 10H369Z" fill="#302726" stroke="#5c4a3b" stroke-width="3"/>'+
       '<path d="M395 479h49m237 0h42" stroke="#a18d65" opacity=".45" stroke-width="3"/>';
      for(const i of choices){
        const x=397+i*114;
        add("feed-"+i,x-19,405,86,41,"Show "+names[i]+" camera"+(s.feed===i?", selected":""),
-        box(x-13,406,66,34,s.feed===i?"#75664d":"#48433a")+mark(i,x+20,423,.91,s.feed===i?"#f5d896":"#b29e7c"));
+        box(x-13,406,66,34,s.feed===i?"#75664d":"#48433a")+
+        '<path d="M'+(x-9)+' 409h58m-60 31h60" stroke="#9f8f72" stroke-width="1.3" opacity=".55"/>'+
+        '<circle cx="'+(x+20)+'" cy="423" r="12.6" fill="'+(s.feed===i?'#4d4e3b':'#2f342e')+'" stroke="#8f8061" stroke-width="1.2"/>'+
+        mark(i,x+20,423,.77,s.feed===i?"#f5d896":"#b29e7c"));
      }
      add("switch",749,228,51,151,s.late?"Show the earlier frame":"Show the later frame",
        box(770,244,17,113,"#282829","#716550")+'<path d="M778 261v78" stroke="#b0a078" stroke-width="3"/>'+

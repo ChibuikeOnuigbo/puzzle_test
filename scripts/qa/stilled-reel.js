@@ -2,9 +2,9 @@
 const {chromium}=require("playwright-core"),{mkdir}=require("node:fs/promises"),a=require("node:assert/strict");
 const {verify}=require("../../src/engine/DoorwayFit");
 const base=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_REEL_PROOF;
-async function run(b,mobile,edition){
+async function run(b,mobile,edition,quality=mobile?"low":"high"){
  const width=mobile?360:1280,page=await b.newPage({viewport:{width,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
- const error=[];page.on("pageerror",e=>error.push(e.message));page.on("console",e=>{if(e.type()==="error")error.push(e.text());});
+ const error=[];page.on("pageerror",e=>error.push(e.message));page.on("console",e=>{if(e.type()==="error")error.push(e.text());});page.on("response",r=>{if(r.status()>=400)error.push(r.status()+" "+r.url());});
  const click=l=>mobile?l.tap():l.press("Enter");
  const spot=id=>page.locator('#hotspots [data-hs="reel-'+id+'"]');
  const use=id=>click(spot(id));
@@ -14,18 +14,18 @@ async function run(b,mobile,edition){
  const pos=()=>page.locator("[data-reel-position]").getAttribute("data-reel-position");
  const shot=async label=>{if(out){
    await page.locator("#stage").focus();
-   await page.screenshot({path:out+"/"+label+"-"+width+".png",animations:"disabled"});
+   await page.screenshot({path:out+"/"+label+"-"+width+"-"+quality+".png",animations:"disabled"});
  }};
  try{
    await page.goto(base);await page.locator("#loader").waitFor({state:"hidden"});await click(page.locator("#btn-full-survey"));
    await page.waitForFunction(()=>!Rooms.transitioning()&&!document.querySelector("#fader.on"));
-   await page.evaluate(({n,mobile})=>{
-     for(const [k,v] of Object.entries({master:0,quality:mobile?"low":"high",reducedMotion:true,fog:false,tiredness:false}))Settings.set(k,v);
+   await page.evaluate(({n,quality})=>{
+     for(const [k,v] of Object.entries({master:0,quality,reducedMotion:true,fog:false,tiredness:false}))Settings.set(k,v);
      State.get().counts.code=String(n).padStart(4,"0");
      State.setFlag("entered");State.setFlag("mile-of-rain",{proof:true});
      State.setFlag("transom-watch",{opened:true,proof:false});
      State.setRoom("transomsill");Dialogue.clear();Rooms.render();Game.refreshHUD();
-   },{n:edition,mobile});
+   },{n:edition,quality});
    a.equal(await spot("enter").count(),0);
    await click(page.locator('#hotspots [data-hs="transom-proof"]'));
    await go("enter","reelbooth");
@@ -34,6 +34,17 @@ async function run(b,mobile,edition){
    for(const [x,y,w,h] of frames)a.deepEqual(verify({x,y,width:w,height:h},{left:132,top:85,right:1148,floor:497}),[]);
    a.equal(await page.locator('[id="reel-metal"]').count(),mobile?0:1);
    a.equal(await page.locator('[data-fixture="reel-lamp"]').count(),1);
+   a.equal(await page.locator("[data-reel-vacuum-shell]").count(),1);
+   a.equal(await page.locator("[data-reel-vents]").count(),1);
+   a.equal(await page.locator("[data-reel-optical-layer]").getAttribute("clip-path"),"url(#reel-vacuum-clip)");
+   a.equal(await page.locator("[data-reel-specular]").count(),mobile?0:1);
+   a.equal(await page.locator("[data-reel-oak]").count(),mobile?0:1);
+   if(!mobile)a.equal(await page.locator("[data-reel-oak]").evaluate(n=>n.getAttribute("href")),"art/reel-cabinet/oak-"+quality+".webp");
+   a.equal(await page.locator("[data-reel-specular]").count()?await page.locator("[data-reel-specular]").getAttribute("pointer-events"):"none","none");
+   a.ok(await page.locator("[data-reel-cabinet] [data-reel-position]").evaluate(n=>{
+     const r=n.getBoundingClientRect(),g=n.closest("[data-reel-optical-layer]").querySelector("[data-reel-phosphor-plane]").getBoundingClientRect();
+     return r.left>=g.left&&r.right<=g.right&&r.top>=g.top&&r.bottom<=g.bottom;
+   }));
    a.equal(await frame(),"early");await use("print");
    a.equal(await page.evaluate(()=>StilledReelRoom.done()),false);
    const previous=[],later=[];
@@ -69,7 +80,7 @@ async function run(b,mobile,edition){
  if(out)await mkdir(out,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
  try{
-  await Promise.all([run(b,false,6132),run(b,true,6371)]);
+  await Promise.all([run(b,false,6132),run(b,true,6371),run(b,false,6372,"medium")]);
   const p=await b.newPage();
   try{
    await p.goto(base);await p.locator("#btn-new").click();
