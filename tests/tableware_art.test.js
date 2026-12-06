@@ -32,10 +32,16 @@ test("Plate count and physical prop positions do not vary by quality",()=>{
 });
 test("Asset payload stays small and the high and medium packs are distinct",()=>{
  const files=fs.readdirSync("art/tableware").filter(f=>f.endsWith(".webp"));
- assert.equal(files.length,10);
- const size=t=>files.filter(f=>f.endsWith(`-${t}.webp`)).reduce((n,f)=>n+fs.statSync("art/tableware/"+f).size,0);
- assert.ok(size("high")+size("medium")<32000);
- assert.ok(size("medium")<size("high")/2);
+ const newNames=["scored-loaf","glazed-roast","garden-greens","iced-cake"];
+ const added=files.filter(f=>newNames.some(n=>f.startsWith(n+"-")));
+ const old=files.filter(f=>!added.includes(f));
+ assert.equal(old.length,10);
+ assert.equal(added.length,8);
+ const size=(pack,t)=>pack.filter(f=>f.endsWith(`-${t}.webp`)).reduce((n,f)=>n+fs.statSync("art/tableware/"+f).size,0);
+ for(const [pack,budget] of [[old,32000],[added,38500]]){
+   assert.ok(size(pack,"high")+size(pack,"medium")<budget);
+   assert.ok(size(pack,"medium")<size(pack,"high")/2);
+ }
 });
 test("Bread count and the supper service hold their silhouettes in all tiers",()=>{
  for(const tier of ["high","medium","low"]){
@@ -43,12 +49,15 @@ test("Bread count and the supper service hold their silhouettes in all tiers",()
    for(let n=1;n<=3;n++){
      const board=TablewareArt.breadBoard(n);
      assert.equal((board.match(/data-count-item="loaf"/g)||[]).length,n);
-     assert.equal(board.includes("loaf-crust"),qHasDetail(tier));
+     assert.equal((board.match(/data-tableware-sprite="scored-loaf"/g)||[]).length,tier==="low"?0:n);
    }
    assert.match(TablewareArt.roastDish(),/data-tableware="roast-dish"/);
    assert.match(TablewareArt.vegetableBowl(),/data-tableware="vegetable-bowl"/);
+   for(const [svg,id] of [[TablewareArt.roastDish(),"glazed-roast"],[TablewareArt.vegetableBowl(),"garden-greens"],[TablewareArt.cakeUnderGlass(true),"iced-cake"]]){
+     assert.equal(svg.includes(`data-tableware-sprite="${id}"`),tier!=="low");
+     if(tier!=="low")assert.ok(fs.existsSync(`art/tableware/${id}-${tier}.webp`));
+   }
  }
- function qHasDetail(q){return q!=="low";}
 });
 test("Milk container and covered cake maintain visual clue counts",()=>{
  for(const tier of ["high","medium","low"]){

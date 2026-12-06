@@ -11,7 +11,10 @@ async function run(b,viewport,mobile){
  async function show(room,q,count){
    await p.evaluate(({room,q,count})=>{
       Settings.set("quality",q);Settings.set("fog",false);
-      State.get().counts.apples=count;State.setRoom(room);Rooms.render();Dialogue.clear();
+      State.get().counts.apples=count;
+      State.get().counts.bread=Math.min(3,count-2);
+      State.setFlag("act2",room==="diningroom");
+      State.setRoom(room);Rooms.render();Dialogue.clear();
    },{room,q,count});
  }
  async function assetsSettled(){
@@ -35,11 +38,18 @@ async function run(b,viewport,mobile){
        const sprites=p.locator('#v_bowl [data-tableware-sprite]');
        a.equal(await sprites.count(),q==="low"?0:count);
        if(q!=="low")a.match(await sprites.first().getAttribute("href"),new RegExp("-"+q+"\\.webp$"));
+       const loaves=p.locator('#v_bread [data-count-item="loaf"]');
+       a.equal(await loaves.count(),Math.min(3,count-2));
+       a.equal(await loaves.locator('[data-tableware-sprite="scored-loaf"]').count(),q==="low"?0:Math.min(3,count-2));
+       const loafBounds=await loaves.evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect();return [b.left,b.right];}));
+       for(let i=1;i<loafBounds.length;i++)a.ok(loafBounds[i-1][1]<loafBounds[i][0],"each roll has an individually countable silhouette");
        await assetsSettled();
      }
      await show("diningroom",q,6);
      a.equal(await p.locator('[data-tableware="dinner-plate"]').count(),4);
      a.equal(await p.locator('[data-tableware="pastry-basket"] [data-tableware-sprite]').count(),q==="low"?0:3);
+     for(const id of ["glazed-roast","garden-greens","iced-cake"])a.equal(await p.locator('[data-tableware-sprite="'+id+'"]').count(),q==="low"?0:1);
+     a.equal(await p.locator('[data-cake-candle]').count(),17,"the glass and sprite keep the original candle clue");
      a.equal(await p.locator('#v_tin-stand').count(),1);
      await assetsSettled();
      if(!mobile&&dir&&q==="high")await p.screenshot({path:dir+"/02-dining-room-supper.png",animations:"disabled"});
@@ -49,6 +59,8 @@ async function run(b,viewport,mobile){
    if(!mobile&&dir)await p.screenshot({path:dir+"/01-kitchen-six-apples.png",animations:"disabled"});
    await activate(p.locator('#hotspots [data-hs="bowl"]'));
    a.equal(await p.evaluate(()=>State.flag("clue_apples")),true);
+   await activate(p.locator('#hotspots [data-hs="bread"]'));
+   a.equal(await p.evaluate(()=>State.flag("clue_bread")),true);
    a.ok(hits.some(([url,status])=>url.includes("apple-a-high")&&status<400));
    a.ok(hits.every(([,status])=>status<400));
    a.deepEqual(errors,[]);

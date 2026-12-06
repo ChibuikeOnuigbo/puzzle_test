@@ -25,6 +25,7 @@ const TablewareArt=(()=>{
     </g>`).join("")}
     <path d="M392 596q85 20 172 0q-15 32-86 32q-68 0-86-32Z" fill="${q==="low"?"#655548":"url(#fruit-glaze)"}" stroke="#493c32" stroke-width="1.2"/>
     <path d="M395 597q83 19 165 0" stroke="#a3967a" stroke-width="1.7" fill="none" opacity=".77"/>
+    ${q!=="low"?'<path d="M401 603q77 20 153-1m-143 12q66 18 132-1" stroke="#9f8a67" stroke-width=".9" fill="none" opacity=".59"/>':""}
     ${q==="high"?'<path d="M410 609q42 16 109 8m7-2 15-4m-83 10 23 .4" fill="none" stroke="#997f61" stroke-width="1.2" opacity=".46"/>':""}
     ${q!=="low"?'<defs><linearGradient id="fruit-glaze" x2=".3" y2="1"><stop stop-color="#85765f"/><stop offset=".43" stop-color="#695747"/><stop offset="1" stop-color="#40352d"/></linearGradient></defs>':""}
    </g>`;
@@ -35,14 +36,14 @@ const TablewareArt=(()=>{
     <ellipse cx="330" cy="435" rx="75" ry="8" fill="#251d16" opacity=".56"/>
     <path d="M262 422q67-10 136 0v11q-68 15-136 1Z" fill="#604d39" stroke="#352a20" stroke-width="1.3"/>
     <path d="M264 422q66-7 133 0-7 10-66 11-53 0-67-11Z" fill="#8b7050"/>
-    ${q!=="low"?'<path d="M278 427q48-6 104-4m-78 7q32-2 58-2" stroke="#ad8a62" opacity=".67" fill="none"/><defs><linearGradient id="loaf-crust" x2="5%" y2="100%"><stop stop-color="#d4a772"/><stop offset=".28" stop-color="#b7874e"/><stop offset=".65" stop-color="#9b5d33"/><stop offset="1" stop-color="#6c3921"/></linearGradient></defs>':""}
+    ${q!=="low"?'<path d="M278 427q48-6 104-4m-78 7q32-2 58-2" stroke="#ad8a62" opacity=".67" fill="none"/>':""}
     ${Array.from({length:n},(_,i)=>{
       const x=330+(i-(n-1)/2)*(hw*2+6), y=423-(i===1?1:0);
       const d=`M${x-hw} ${y}q2-${hw*.22} ${hw*.42}-${hw*.35}q${hw*.63}-${hw*.29} ${hw*1.01}-${hw*.04}q${hw*.45} ${hw*.1} ${hw*.57} ${hw*.39}q-4 8-${hw} 9q-${hw-3} 0-${hw}-9Z`;
       return `<g data-count-item="loaf"><ellipse cx="${x}" cy="${y+7}" rx="${hw*.95}" ry="3" fill="#372a20" opacity=".62"/>
-       <path d="${d}" fill="${q==="low"?"#b98d54":"url(#loaf-crust)"}" stroke="#5e3623" stroke-width="1"/>
-       ${[-.41,0,.43].map(k=>`<path d="M${x+k*hw-3} ${y-7}q2-4 5-5" stroke="#e2be8d" stroke-width="${q==="low"?1:1.65}" fill="none" opacity=".79"/>`).join("")}
-       ${q==="high"?Array.from({length:9},(_,j)=>`<circle cx="${x+(j-4)*hw*.16}" cy="${y-3-(j*37%5)}" r="${j%3? .55:.8}" fill="#ecd4af" opacity=".45"/>`).join(""):""}</g>`;
+       ${q==="low"?`<path d="${d}" fill="#b98d54" stroke="#5e3623" stroke-width="1"/>
+       ${[-.41,0,.43].map(k=>`<path d="M${x+k*hw-3} ${y-7}q2-4 5-5" stroke="#e2be8d" stroke-width="1" fill="none" opacity=".79"/>`).join("")}`:
+       sprite("scored-loaf",x,y+8,hw*2,hw*.79,q)}</g>`;
     }).join("")}
    </g>`;
  }
@@ -53,11 +54,9 @@ const TablewareArt=(()=>{
     <ellipse cx="500" cy="611" rx="48" ry="11.4" fill="#bfac8d"/>
     <ellipse cx="500" cy="609" rx="44" ry="9" fill="#e0cdb0"/>
     <ellipse cx="501" cy="610" rx="33" ry="6" fill="#655139" opacity=".74"/>
-    ${q==="low"?"":`<defs><linearGradient id="roasted-skin" x1="10%" y1="0%" x2="97%" y2="88%"><stop stop-color="#d39b57"/><stop offset=".3" stop-color="#b17741"/><stop offset=".58" stop-color="#9f5e34"/><stop offset="1" stop-color="#5d3526"/></linearGradient></defs>`}
-    <path d="M475 606q-8-9 4-16 8-7 23-5 20-5 31 11 5 10-5 14-27 8-53-4Z" fill="${q==="low"?"#995f3a":"url(#roasted-skin)"}" stroke="#633a25" stroke-width="1.1"/>
-    <path d="M475 601q-8-1-12-7l-2-3m2 3-4 1" stroke="#cbbca0" stroke-width="4" fill="none" stroke-linecap="round"/>
-    ${q==="low"?"":'<path d="M482 595q9-7 21-5m-8 14q5-7 26-8m-7 10 9-4" stroke="#db9b5a" fill="none" opacity=".67" stroke-width="1.65"/>'}
-    ${high?`<path d="M485 599l4-3m1 9 3-2m9-8 5-.6m6 10 7-2m3-5 5 1M491 611l12-.6m8 1 7-.4" fill="none" stroke="#5c3222" opacity=".6"/><path d="M491 582q4-7 1-12m17 12q4-7 0-13" stroke="#d8dbdc" fill="none" opacity=".27" stroke-width="1.1"/>`:""}
+    ${q==="low"?`<path d="M475 606q-8-9 4-16 8-7 23-5 20-5 31 11 5 10-5 14-27 8-53-4Z" fill="#995f3a" stroke="#633a25" stroke-width="1.1"/>
+    <path d="M475 601q-8-1-12-7l-2-3m2 3-4 1" stroke="#cbbca0" stroke-width="4" fill="none" stroke-linecap="round"/>`:sprite("glazed-roast",500,611,77,29,q)}
+    ${high?'<path d="M491 582q4-7 1-12m17 12q4-7 0-13" stroke="#d8dbdc" fill="none" opacity=".27" stroke-width="1.1"/>':""}
    </g>`;
  }
  function vegetableBowl(){
@@ -65,9 +64,9 @@ const TablewareArt=(()=>{
    return `<g data-tableware="vegetable-bowl" pointer-events="none">
     <ellipse cx="591" cy="626" rx="24" ry="5" fill="#241b14" opacity=".48"/>
     <ellipse cx="591" cy="615" rx="23" ry="8" fill="#606951" stroke="#9a9676" stroke-width="1.2"/>
-    <path d="M574 616q-4-7 2-10 5-6 9 2 5 0 7 5-4 8-18 3Z" fill="#637e47"/>
+    ${q==="low"?`<path d="M574 616q-4-7 2-10 5-6 9 2 5 0 7 5-4 8-18 3Z" fill="#637e47"/>
     <path d="M594 617q-5-6-1-9 3-4 9-3 6 1 8 6 6 8-4 9Z" fill="#556b37"/>
-    <path d="M585 611c4-5 9-4 10 1 3 3 0 7-5 8-4 .2-7-5-5-9Zm15 4q1-4 7-3 5 1 4 4-2 4-6 3-4 0-5-4Z" fill="#b97340"/>
+    <path d="M585 611c4-5 9-4 10 1 3 3 0 7-5 8-4 .2-7-5-5-9Zm15 4q1-4 7-3 5 1 4 4-2 4-6 3-4 0-5-4Z" fill="#b97340"/>`:sprite("garden-greens",591,620,46,22,q)}
     <path d="M568 615q22 11 46 0-3 13-23 15-21-2-23-15Z" fill="#4b5542" stroke="#34392c" stroke-width="1.15"/>
     <path d="M570 615q18 8 43 0" fill="none" stroke="#a09971" opacity=".72" stroke-width="1.3"/>
     ${q==="high"?'<path d="M579 609l3 4m9-1 1 3m12-5-2 3m-19 11 6 2m4 0 9-2" fill="none" stroke="#a3a678" opacity=".58" stroke-width="1.2"/>':""}
@@ -91,10 +90,9 @@ const TablewareArt=(()=>{
     <ellipse cx="640" cy="613" rx="55" ry="11.5" fill="#32251a" opacity=".66"/>
     <ellipse cx="640" cy="610" rx="54" ry="10" fill="#a68a60"/>
     <ellipse cx="640" cy="608" rx="50" ry="8.4" fill="#c2aa83"/>
-    <path d="M615 588q25-9 50 0v16q-25 9-50 0Z" fill="#a37450" stroke="#684a38" stroke-width="1.15"/>
+    ${q==="low"?`<path d="M615 588q25-9 50 0v16q-25 9-50 0Z" fill="#a37450" stroke="#684a38" stroke-width="1.15"/>
     <ellipse cx="640" cy="587.5" rx="26" ry="6.4" fill="#e0ccb0"/>
-    <path d="M616 588q3 8 7 2 4-4 8 3 4 3 7 0 4-7 8-3 5 5 9 0 5-2 9 0" fill="#dfc3a4" stroke="#c5a682" stroke-width="1.4"/>
-    ${q!=="low"?'<path d="M616 599q22 6 49 0m-44 5q13 4 25 3" stroke="#dfb883" fill="none" stroke-width="1.1" opacity=".71"/>':""}
+    <path d="M616 588q3 8 7 2 4-4 8 3 4 3 7 0 4-7 8-3 5 5 9 0 5-2 9 0" fill="#dfc3a4" stroke="#c5a682" stroke-width="1.4"/>`:sprite("iced-cake",640,608,55,29,q)}
     ${withCandles?Array.from({length:17},(_,i)=>`<path data-cake-candle="" d="M${615+i*3.2} 580v-6" stroke="#a5503c" stroke-width="1.6"/>`).join(""):""}
     <path d="M598 608q4-43 42-44 39 1 42 44-42 10-84 0Z" fill="#9cacaf" fill-opacity=".17" stroke="#a6bbbd" stroke-opacity=".57" stroke-width="1.8"/>
     <path d="M607 586q8-13 21-17m38 7q9 8 12 21" fill="none" stroke="#e4eeed" stroke-width="${q==="low"?1:2.1}" opacity=".51"/>

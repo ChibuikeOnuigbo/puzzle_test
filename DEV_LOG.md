@@ -2384,3 +2384,11 @@ ambient room lights never freeze the keeper.
   their original controls. Kept the left/right navigation and physical Study key.
 - Visual pass only; no uncoached timing measurement. Next: kitchen and dining
   food materials, then additional creature and illustrated doorway batches.
+
+## Follow-up: Kitchen and Dining sprite polish
+
+- Added original alpha-cutout artwork for one scored loaf, roast, greens and
+  iced cake in two quality tiers. Low uses the existing no-download silhouettes.
+- The Kitchen still draws one distinct loaf per answer, and the Dining
+  candle count, case clues, and interaction ids are unchanged.
+- This is a visual pass, not a timing sample.
