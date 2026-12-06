@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "coverage": "partial-acts-1-through-4",
+  "coverage": "partial-acts-1-through-5",
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
@@ -1906,6 +1906,407 @@
               ],
               "until": [
                 "watch-gallery/second-cross"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Nell's two ways out",
+      "timingMode": "structural-only",
+      "start": "quietward",
+      "exit": "lintelplate",
+      "rooms": [
+        {
+          "id": "quietward"
+        },
+        {
+          "id": "blindlanding"
+        },
+        {
+          "id": "blindrecessleft"
+        },
+        {
+          "id": "blindrecessright"
+        },
+        {
+          "id": "nellstair"
+        },
+        {
+          "id": "nellwork"
+        },
+        {
+          "id": "nellwest"
+        },
+        {
+          "id": "nelleast"
+        },
+        {
+          "id": "nellcover"
+        },
+        {
+          "id": "lintelthreshold"
+        },
+        {
+          "id": "lintelbay"
+        },
+        {
+          "id": "lintelrecess"
+        },
+        {
+          "id": "lintelhall"
+        },
+        {
+          "id": "lintelplate"
+        }
+      ],
+      "edges": [
+        {
+          "id": "blind-entry",
+          "from": "quietward",
+          "to": "blindlanding",
+          "requires": []
+        },
+        {
+          "id": "original-recess",
+          "from": "blindlanding",
+          "to": "blindrecessleft",
+          "requires": []
+        },
+        {
+          "id": "copy-recess",
+          "from": "blindlanding",
+          "to": "blindrecessright",
+          "requires": [],
+          "disabledSteps": [
+            "mended-tab/lower"
+          ]
+        },
+        {
+          "id": "ward-hatch",
+          "from": "blindlanding",
+          "to": "nellstair",
+          "requires": [
+            "mended-tab"
+          ]
+        },
+        {
+          "id": "ward-work",
+          "from": "nellstair",
+          "to": "nellwork",
+          "requires": []
+        },
+        {
+          "id": "ward-original",
+          "from": "nellstair",
+          "to": "nellwest",
+          "requires": []
+        },
+        {
+          "id": "ward-copy",
+          "from": "nellstair",
+          "to": "nelleast",
+          "requires": [],
+          "disabledSteps": [
+            "returned-hem/fold"
+          ]
+        },
+        {
+          "id": "ward-curtain",
+          "from": "nellstair",
+          "to": "nellcover",
+          "requires": []
+        },
+        {
+          "id": "far-face-stair",
+          "from": "blindlanding",
+          "to": "lintelthreshold",
+          "requires": [
+            "mended-tab"
+          ]
+        },
+        {
+          "id": "gauge-bay",
+          "from": "lintelthreshold",
+          "to": "lintelbay",
+          "requires": []
+        },
+        {
+          "id": "screened-recess",
+          "from": "lintelbay",
+          "to": "lintelrecess",
+          "requires": []
+        },
+        {
+          "id": "lifted-far-aisle",
+          "from": "lintelbay",
+          "to": "lintelhall",
+          "requires": [],
+          "requiresSteps": [
+            "far-face/seat"
+          ]
+        },
+        {
+          "id": "blackened-plate",
+          "from": "lintelhall",
+          "to": "lintelplate",
+          "requires": []
+        }
+      ],
+      "items": [],
+      "puzzles": [
+        {
+          "id": "mended-tab",
+          "title": "The Mended Tab",
+          "steps": [
+            {
+              "id": "shutter",
+              "room": "blindrecessleft",
+              "kind": "collect",
+              "clue": "Find the loose shutter on its peg before either recess is lost.",
+              "requires": []
+            },
+            {
+              "id": "bracket",
+              "room": "blindrecessright",
+              "kind": "observe",
+              "clue": "Read the intact tooth on the bracket in the other recess.",
+              "requires": []
+            },
+            {
+              "id": "line",
+              "room": "blindlanding",
+              "kind": "align",
+              "clue": "Fit the shutter and line its moving tooth up with the original bracket.",
+              "requires": [
+                "shutter",
+                "bracket"
+              ]
+            },
+            {
+              "id": "lower",
+              "room": "blindlanding",
+              "kind": "commit",
+              "clue": "Look down from both arches before lowering the correctly aligned shutter.",
+              "requires": [
+                "line"
+              ]
+            },
+            {
+              "id": "tells",
+              "room": "blindrecessleft",
+              "kind": "observe",
+              "clue": "The surviving jamb has a local shadow and the ribbon draws inwards.",
+              "requires": [
+                "lower"
+              ]
+            },
+            {
+              "id": "keep",
+              "room": "blindrecessleft",
+              "kind": "file",
+              "clue": "Take the mended coat tab that names Nell on the intact side.",
+              "requires": [
+                "tells"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "returned-hem",
+          "title": "The Returned Hem",
+          "requiresPuzzles": [
+            "mended-tab"
+          ],
+          "steps": [
+            {
+              "id": "ridges",
+              "room": "nellwest",
+              "kind": "observe",
+              "clue": "Read the worn contact ridges in the original sill.",
+              "requires": []
+            },
+            {
+              "id": "scars",
+              "room": "nelleast",
+              "kind": "observe",
+              "clue": "Read the opposite cuts in the other bay while it still exists.",
+              "requires": []
+            },
+            {
+              "id": "film",
+              "room": "nellwork",
+              "kind": "collect",
+              "clue": "Take the thin contact film beside the work holder.",
+              "requires": []
+            },
+            {
+              "id": "frame",
+              "room": "nellcover",
+              "kind": "collect",
+              "clue": "Take the open hinged frame without moving the curtain.",
+              "requires": []
+            },
+            {
+              "id": "mount",
+              "room": "nellwork",
+              "kind": "combine",
+              "clue": "Join the film to its frame and compare its stitched face with both sills.",
+              "requires": [
+                "ridges",
+                "scars",
+                "film",
+                "frame"
+              ]
+            },
+            {
+              "id": "fold",
+              "room": "nellstair",
+              "kind": "commit",
+              "clue": "Hook the false bay, look away, and lower the catch without moving the real sill.",
+              "requires": [
+                "mount"
+              ]
+            },
+            {
+              "id": "speak",
+              "room": "nellwest",
+              "kind": "listen",
+              "clue": "Let Nell tell how the ward vanished around what she wore.",
+              "requires": []
+            },
+            {
+              "id": "screen",
+              "room": "nellwest",
+              "kind": "apply",
+              "clue": "Wheel the privacy screen over the live walking line.",
+              "requires": [
+                "speak"
+              ]
+            },
+            {
+              "id": "escort",
+              "room": "nellwest",
+              "kind": "apply",
+              "clue": "Lead Nell along the screened route while the copy is interrupted.",
+              "requires": [
+                "fold",
+                "screen"
+              ]
+            },
+            {
+              "id": "keep",
+              "room": "nellwork",
+              "kind": "file",
+              "clue": "Take the torn hem from the fixed workbench where Nell left it.",
+              "requires": [
+                "escort"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "far-face",
+          "title": "The Far Face",
+          "requiresPuzzles": [
+            "mended-tab"
+          ],
+          "steps": [
+            {
+              "id": "bay",
+              "room": "lintelbay",
+              "kind": "observe",
+              "clue": "Take the cap and read the deepest wear on the stand.",
+              "requires": []
+            },
+            {
+              "id": "curtain",
+              "room": "lintelrecess",
+              "kind": "observe",
+              "clue": "Take the split collar from behind cover and read its eccentric cut.",
+              "requires": []
+            },
+            {
+              "id": "join",
+              "room": "lintelbay",
+              "kind": "combine",
+              "clue": "Seat the cap in the split collar to make the real sound path and linkage.",
+              "requires": [
+                "bay",
+                "curtain"
+              ]
+            },
+            {
+              "id": "lure",
+              "room": "lintelrecess",
+              "kind": "apply",
+              "clue": "Use the fitted pipe from behind the curtain and wait for the far grille to move.",
+              "requires": [
+                "join"
+              ]
+            },
+            {
+              "id": "seat",
+              "room": "lintelbay",
+              "kind": "commit",
+              "clue": "Return to catch the visible beam in the original worn notch.",
+              "requires": [
+                "lure"
+              ]
+            },
+            {
+              "id": "keep",
+              "room": "lintelplate",
+              "kind": "file",
+              "clue": "Read the rear plate where Nell had a sightline to the memorial.",
+              "requires": [
+                "seat"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": [
+        {
+          "id": "hem-hook",
+          "room": "nellstair",
+          "recoverRoom": "nellcover",
+          "strikeLimit": 3,
+          "blocks": [
+            "returned-hem/fold"
+          ],
+          "windows": [
+            {
+              "id": "ready",
+              "after": [
+                "returned-hem/mount"
+              ],
+              "until": [
+                "returned-hem/fold"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lintel-frame",
+          "room": "lintelbay",
+          "recoverRoom": "lintelrecess",
+          "strikeLimit": 3,
+          "blocks": [
+            "far-face/seat"
+          ],
+          "windows": [
+            {
+              "id": "ready",
+              "after": [
+                "far-face/lure"
+              ],
+              "until": [
+                "far-face/seat"
               ]
             }
           ]

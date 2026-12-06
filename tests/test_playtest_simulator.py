@@ -44,14 +44,53 @@ class ModelTests(unittest.TestCase):
         result = audit(raw, seeds=1, allow_incomplete=True)
         self.assertTrue(result["modelPassed"])
         self.assertFalse(result["releaseReady"])
-        self.assertEqual(result["missingActs"], [5, 6])
-        for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle"),(4,"punch-pins"),(4,"transfer-weight"),(4,"watched-crossing")):
+        self.assertEqual(result["missingActs"], [6])
+        for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle"),(4,"punch-pins"),(4,"transfer-weight"),(4,"watched-crossing"),(5,"hem-hook"),(5,"lintel-frame")):
             act = next(report for report in result["acts"] if report["act"] == act_id)
             self.assertEqual(act["timingMode"], "structural-only")
             self.assertEqual(act["trialModes"], [])
             graph = act["graphAudit"]
             self.assertEqual(graph["deadStates"], 0)
             self.assertGreater(graph["jammedStates"][jam], 0)
+
+    def test_act_five_keeps_branches_independent_and_recovers_both_jams(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(next(row for row in raw["acts"] if row["id"] == 5))
+        route = model.shortest(model.initial)
+        def move(state, kind, name):
+            return next(a.state for a in model.admissible_actions(state) if (a.kind, a.name) == (kind, name))
+        filed = next(a.state for a in route if a.name == "mended-tab/keep")
+        landing = move(filed, "travel", "blindlanding")
+        open_edges = {a.name for a in model.admissible_actions(landing) if a.kind == "travel"}
+        self.assertTrue({"quietward", "blindrecessleft", "nellstair", "lintelthreshold"} <= open_edges)
+        self.assertNotIn("blindrecessright", open_edges)
+        for step, target, shelter, jam, commit in (
+            ("returned-hem/mount", "nellstair", "nellcover", "hem-hook", "returned-hem/fold"),
+            ("far-face/lure", "lintelbay", "lintelrecess", "lintel-frame", "far-face/seat"),
+        ):
+            start = next(a.state for a in route if a.name == step)
+            trigger = move(start, "travel", target)
+            held = trigger
+            for i in range(3):
+                held = move(held, "wrong-commit", jam)
+                self.assertEqual(dict(held.faults)[jam], i + 1)
+            self.assertFalse(any(a.name == commit for a in model.admissible_actions(held)))
+            notes = held.done
+            retreated = move(held, "travel", shelter)
+            self.assertEqual(dict(retreated.faults)[jam], 3)
+            free = move(retreated, "recover", jam)
+            self.assertEqual(free.done, notes)
+            self.assertIsNotNone(model.shortest(free))
+
+    def test_act_five_detects_removing_the_real_sill_after_fold(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        act = next(row for row in raw["acts"] if row["id"] == 5)
+        bad = deepcopy(act)
+        for edge in bad["edges"]:
+            if edge["id"] == "ward-original":
+                edge["disabledSteps"] = ["returned-hem/fold"]
+        report = Act(bad).audit_reachable_states()
+        self.assertGreater(report["deadStates"], 0)
 
     def test_the_clouded_lens_survives_a_return_trip_without_losing_evidence(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))

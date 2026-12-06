@@ -2615,3 +2615,17 @@ exercise wrong cover, direct returns and save restoration.
 
 - Duration: seeded rules only, not a campaign completion or timing.
 - Next: continue practical prop and full-act recovery audits.
+
+## 2026-12-06: Connected Act V recovery model
+
+The canonical Blind Landing graph now joins the Returned Hem and Far
+Face without making one receipt a gate for the other route. The
+modeled copy closures and both recoverable three-strike jams preserve
+the ordinary stair and the way back to the paper. Exhaustive structural
+search verifies 13,076 recoverable states, including a negative test
+that detects a deliberately severed real sill.
+
+- Duration: structural-only; the live rules and guided browser checks
+  do not establish an uncoached campaign duration.
+- Next: cover the exact Act VI ending routes and continue original,
+  materially different playable chapters rather than padding.
