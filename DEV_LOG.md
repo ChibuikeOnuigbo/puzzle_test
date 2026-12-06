@@ -2987,3 +2987,19 @@ roles; that is not a count of exact Monster Forge copies.
 First-play duration is still unverified. Next: audit the three newly
 linked rooms with malformed saves and blind phone controls, and look
 for a distinct 3D branch farther along the campaign.
+
+## 2026-12-06: Close the 3D jamb and moving-iron contact gaps
+
+The initial studio used twelve angular samples around the player. They
+missed a small overlap at each inside doorway corner. The check now uses
+exact distance to the eight wall spans. Movement sweeps the player's
+radius along each leg, and the form mechanism checks the entire slide
+between stops before moving. Both faults had concrete reproductions:
+a player grazing the inside jamb and a legal body pose at each endpoint
+which the iron would cross between them. The ordinary portal still
+opens freely when the player is centered. No extra puzzle gate.
+
+A fresh 1,000-seed scoped audit used 128,000 movement frames, 20,000
+jamb presses, 2,000 swept form checks, and 3,000 save round trips;
+each seed recovered both new witnesses. This is collision/progression
+proof, not a certified whole-game duration or absence of unrelated bugs.

@@ -27,3 +27,28 @@ test("only a nearby visible physical fitting can take an action",()=>{
  a.equal(S.pick(g,aim(lamp.x,-3.20)),null);
  a.equal(S.pick(g,{...aim(lamp.x,-2.47),yaw:Math.PI}),null);
 });
+test("angularly offset contacts cannot slip into the inside jamb",()=>{
+ const g=M.session(0),P=S.portal,insideZ=P.z1+.087,insideX=P.x1-.135;
+ // Distance is 0.1606, inside the player's 0.163 contact circle.
+ a.equal(S.fits(g.s,insideX,insideZ),false);
+ a.equal(S.fits(g.s,-insideX,insideZ),false);
+ a.equal(S.fits(g.s,insideX-.028,insideZ),true);
+ a.equal(S.fits(g.s,-insideX+.028,insideZ),true);
+ for(const direction of [-1,1]){
+   const v={...S.fresh(),x:direction*.55,z:-2.94,yaw:Math.PI};
+   for(let i=0;i<90;i++){
+     S.move(g,v,{forward:1,strafe:direction*.055,turn:0,pitch:0},.068);
+     a.ok(Math.hypot(v.x-direction*P.x1,v.z-P.z1)>=S.radius);
+   }
+ }
+});
+test("an iron form cannot slide through a person on its way between two clear stops",()=>{
+ const g=M.session(0);g.s.a=1;
+ const [, ,z]=M.body(0,g.s),v={...S.fresh(),x:-.65,z:z+.379};
+ a.equal(S.fits(g.s,v.x,v.z),true);
+ a.equal(S.fits({...g.s,a:-1},v.x,v.z),true);
+ a.equal(S.use(g,"a",v),"blocked");
+ a.equal(g.s.a,1);
+ a.equal(S.use(g,"a",{...v,z:v.z+.10}),"moved");
+ a.equal(g.s.a,-1);
+});

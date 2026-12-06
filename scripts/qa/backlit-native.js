@@ -118,7 +118,21 @@ async function test(browser,mode){
    await advance("x",3.14);await advance("z",.90);
    await action("take");await wait(()=>window.__backlitNative.filed);
    await shot("actual-plate");
-   await advance("z",-2.35);await advance("x",0);
+   await advance("z",-2.35);
+   if(!touch){
+     await advance("x",.58);
+     const offset=await state();
+     await look(offset.x,-5,1.57);
+     await p.keyboard.down("KeyW");
+     try{await wait(()=>window.__backlitNative?.z<-3.00);await p.waitForTimeout(260);}
+     finally{await p.keyboard.up("KeyW");}
+     const stopped=await state();
+     a.equal(stopped.room,"studio");
+     a.ok(stopped.z>-3.24&&stopped.z<-3.00,"offset player must stop at the real jamb");
+     a.ok(Math.hypot(stopped.x-.65,stopped.z+3.25)>=S.radius);
+     await shot("real-jamb-contact");
+   }
+   await advance("x",0);
    const v=await state();await look(v.x,-5,1.57);
    await hold(()=>!document.querySelector(".bell-walk"));
    await where("reelbay");

@@ -18,10 +18,23 @@ const BacklitAlibiSpatial=(M=>{
      ...[0,1].map(i=>{const [x,y,z]=M.body(i,s);return {id:i===0?"form-a":"form-b",x0:x-.275,x1:x+.275,z0:z-.22,z1:z+.22,h:y+.28};})];
  }
  const rectDistance=(b,x,z)=>Math.hypot(x-Math.min(b.x1,Math.max(b.x0,x)),z-Math.min(b.z1,Math.max(b.z0,z)));
- const footprints=Array.from({length:12},(_,i)=>[Math.cos(i*TAU/12)*radius,Math.sin(i*TAU/12)*radius]);
- function fits(s,x,z){
+ const B=M.roomBounds,P=portal,seg=(x0,z0,x1,z1)=>Object.freeze({x0,z0,x1,z1});
+ const rim=Object.freeze([
+   seg(B.x0,B.z0,B.x0,B.z1),seg(B.x1,B.z0,B.x1,B.z1),seg(B.x0,B.z1,B.x1,B.z1),
+   seg(B.x0,B.z0,P.x0,B.z0),seg(P.x1,B.z0,B.x1,B.z0),
+   seg(P.x0,P.z0,P.x0,P.z1),seg(P.x1,P.z0,P.x1,P.z1),seg(P.x0,P.z0,P.x1,P.z0)
+ ]);
+ // A circle can miss every fixed angular sample and still overlap the
+ // inside corner of a jamb. Test distance to every actual room edge.
+ function fits(s,x,z,obstacles=blocks(s)){
    return Number.isFinite(x)&&Number.isFinite(z)&&!!floor(s,x,z)&&
-     footprints.every(([u,v])=>floor(s,x+u,z+v))&&blocks(s).every(b=>rectDistance(b,x,z)>=radius);
+     rim.every(b=>rectDistance(b,x,z)>=radius)&&obstacles.every(b=>rectDistance(b,x,z)>=radius);
+ }
+ const distance=(a,b)=>Math.hypot(
+   Math.max(0,a.x0-b.x1,b.x0-a.x1),Math.max(0,a.z0-b.z1,b.z0-a.z1));
+ function freeSlide(v,x,z,walls){
+   const span=seg(Math.min(v.x,x),Math.min(v.z,z),Math.max(v.x,x),Math.max(v.z,z));
+   return walls.every(b=>distance(span,b)>=radius);
  }
  function move(g,v,input,dt){
    if(!Number.isFinite(dt)||dt<=0)return v;
@@ -31,10 +44,11 @@ const BacklitAlibiSpatial=(M=>{
    const f=safe(input.forward),s=safe(input.strafe),l=Math.min(dt,.085)*1.82/Math.max(1,Math.hypot(f,s)),
      dx=l*(Math.sin(v.yaw)*f+Math.cos(v.yaw)*s),dz=l*(Math.cos(v.yaw)*f-Math.sin(v.yaw)*s);
    if(dx||dz){
-     const n=Math.ceil(Math.hypot(dx,dz)/.032);
+     const n=Math.ceil(Math.hypot(dx,dz)/.032),obstacles=blocks(g.s),walls=[...rim,...obstacles];
      for(let i=0;i<n;i++){
-       if(fits(g.s,v.x+dx/n,v.z))v.x+=dx/n;
-       if(fits(g.s,v.x,v.z+dz/n))v.z+=dz/n;
+       const x=v.x+dx/n,z=v.z+dz/n;
+       if(floor(g.s,x,v.z)&&freeSlide(v,x,v.z,walls))v.x=x;
+       if(floor(g.s,v.x,z)&&freeSlide(v,v.x,z,walls))v.z=z;
      }
      v.room=floor(g.s,v.x,v.z);
    }
@@ -72,7 +86,9 @@ const BacklitAlibiSpatial=(M=>{
  function use(g,id,v){
    if(id!=="a"&&id!=="b")return M.act(g,id);
    const s={...g.s};s[id]=s[id]===1?-1:s[id]+1;
-   if(!fits(s,v.x,v.z))return "blocked";
+   const one=blocks(g.s).find(b=>b.id==="form-"+id),two=blocks(s).find(b=>b.id==="form-"+id);
+   const swept=seg(Math.min(one.x0,two.x0),one.z0,Math.max(one.x1,two.x1),two.z1);
+   if(!fits(s,v.x,v.z)||rectDistance(swept,v.x,v.z)<radius)return "blocked";
    return M.act(g,id);
  }
  const crossed=v=>v.room===portal.room&&v.z<-3.84;
