@@ -60,3 +60,14 @@ test("kitchen sidelights fall toward the counter, not past the jamb or room dept
   const light=M.displayField(582,362,.078,[],box,[box,true]);
   a.ok(light[2]>light[1]&&light[1]>light[0]&&light[0]>dark[0]);
 });
+
+test("bounced moonlight reaches the sill and enamel, but no unrelated wall or corner",()=>{
+  const box=[525,125,755,295], b=(x,y,o)=>M.windowBounce(x,y,box,o);
+  a.equal(b(642,280),0);
+  a.equal(b(1050,453),0);
+  a.ok(b(580,308)>.6);
+  a.ok(b(578,437)>.22);
+  a.ok(b(578,437,true)>b(578,437,false));
+  a.ok(b(578,437)>b(578,589)*4);
+  a.ok(b(627,437)<b(578,437));
+});

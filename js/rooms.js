@@ -3755,9 +3755,9 @@ const Rooms = (() => {
     const clearWestExit = !front && !!State.flag("portraitSorted");
     const wallRight = wideWest ? 1270 : 1150;
     // Furniture feet land just ahead of the 486 wall/floor seam, not midway into the room.
-    const chest = { x: 919, y: 405, w: 118, h: 108, depth: 16 };
-    const bedside = { x: 853, y: 407, w: 174, h: 113 };
-    const folioX = chest.x + 37, folioY = chest.y - 30;
+    const chest = { x: 917, y: 367, w: 122, h: 132, depth: 17 };
+    const bedside = { x: 849, y: 379, w: 189, h: 126 };
+    const folioX = chest.x + 39, folioY = chest.y - 29;
     const drawerOpen = State.flag("bedside-drawer") === true;
     const floor = `<path d="M0 720L134 486H${wallRight}L1280 720Z" fill="#332923"/>
         <path d="M134 486H${wallRight}M104 539H${wideWest?1265:1175}M73 594H${wideWest?1270:1209}M42 647H${wideWest?1274:1241}M18 694H${wideWest?1278:1267}M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
@@ -3795,7 +3795,7 @@ const Rooms = (() => {
             <path d="M${x + 12} 233l9 7 13-17" fill="none" stroke="#3e5b51" stroke-width="3"/>`).join("")}
         </g>`}
         ${front ? `<g data-bedroom-cabinet="front">
-          <ellipse cx="${bedside.x+85}" cy="488" rx="90" ry="12" fill="#171619" opacity=".36" pointer-events="none"/>
+          <ellipse cx="${bedside.x+94}" cy="${bedside.y+bedside.h-2}" rx="101" ry="11" fill="#171619" opacity=".36" pointer-events="none"/>
           ${FurnitureArt.sideboard("bedside-front",bedside.x,bedside.y,bedside.w,bedside.h,{material:"walnut",drawer:propDrawer("bedside-drawer")})}
           ${HouseReactions.warning("drawer")}
           ${FixtureLight.desk("bedside-front-lamp",bedside.x+Math.round(bedside.w*.64),bedside.y-15,true,"#675740")}
@@ -3818,7 +3818,7 @@ const Rooms = (() => {
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
         ${hs(front ? "witnesses" : "register", front?347:531, 141, front?397:320, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
         ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)+NeighbourRoom.entrySpot(hs)}
-        ${!front && Survey.enabled() ? hs("surveyfolio", folioX - 6, folioY + 4, 84, 33, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
+        ${!front && Survey.enabled() ? hs("surveyfolio", folioX - 3, folioY + 4, 77, 33, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
         ${hs("bed", front ? 349 : 552, 318, front ? 474 : 393, 330, "Inspect the bed", "v_bed")}
         ${front ? hs("bedside-drawer", bedside.x + 7, bedside.y + (drawerOpen ? 38 : 24), 63, 29, drawerOpen ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}

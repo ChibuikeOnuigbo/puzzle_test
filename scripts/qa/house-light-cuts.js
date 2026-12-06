@@ -59,13 +59,28 @@ async function lab(browser,width,height,quality,touch,record=false){
     assert.ok(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>+n.style.opacity<.002));
     assert.ok(await page.locator("[data-fixture-beam=kitchen-pendant]").evaluate(n=>+n.style.opacity<.002));
     assert.equal(await page.locator("#btn-menu").isVisible(),true);
+    const bounce=page.locator("[data-house-window-bounce]");
+    assert.equal(await bounce.count(),1);
+    assert.equal(await bounce.getAttribute("opacity"),"1.000");
+    assert.equal(await bounce.getAttribute("pointer-events"),"none");
+    const composite=async()=>{const {data,info}=await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({resolveWithObject:true});
+      const surface=await page.locator("#scene-holder > svg").boundingBox();
+      const pixel=(x,y)=>{const i=(Math.round(surface.y+y*surface.height/720)*info.width+Math.round(surface.x+x*surface.width/1280))*info.channels;return [...data.subarray(i,i+3)];};
+      return {sill:pixel(586,305),enamel:pixel(583,444),corner:pixel(1198,602)};
+    };
+    const seen=await composite();
+    await bounce.evaluate(n=>n.style.visibility="hidden");
+    const old=await composite();await bounce.evaluate(n=>n.style.visibility="");
+    assert.ok(seen.sill[2]>=old.sill[2]+14 && seen.enamel[2]>=old.enamel[2]+5,JSON.stringify({seen,old}));
+    assert.ok(Math.abs(seen.corner[2]-old.corner[2])<=3);
     await screenshots("kitchen-cut");
     await restore();
     assert.equal(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>n.style.opacity),"");
+    assert.equal(await bounce.count(),0);
     if(record)await page.waitForTimeout(850);
     if(!touch){
       await page.evaluate(()=>{State.setFlag("falseKitchen");Rooms.render();});
-      await pose("cut");assert.equal((await sample())[0].inputs,0,"copied kitchen is not a source of outside sky");
+      await pose("cut");assert.equal(await bounce.count(),0);assert.equal((await sample())[0].inputs,0,"copied kitchen is not a source of outside sky");
       await page.evaluate(()=>{State.setFlag("falseKitchen",false);Rooms.render();});
       await restore();
     }

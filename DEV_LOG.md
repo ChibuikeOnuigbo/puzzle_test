@@ -3222,3 +3222,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Replaced three visible menus with an illustrated patch board. The lead seats in real source and output sockets, the mask slides across the address, and the tray shows the result of the proof.
 - Moving a contact clears the previous proof. Optional text controls update the same board, and the original evidence, save flags and completion requirements are unchanged.
 - Next: build a new required story beat where the evidence and the reaction to the player are different, rather than reusing a dial or a report form.
+
+### Scene finishing: reflected kitchen light, bedroom scale, and service-path sign
+
+- Kitchen outage retains the existing aperture and darkness map. A separate screened blue-grey bounce returns onto the actual sill and enamel, softens outward, and is absent in the copied kitchen. It never blocks the cursor or changes puzzle state.
+- Raised and grounded the West linen chest and Front nightstand; positioned the folio and drawer hit targets with their art. Moved the service-path sign inward, behind the foreground tree, with a chipped board and a foot shadow sunk into the path. Existing pot/key and service route are unchanged.
+- Run the browser light/porch/bedroom tests and wall-aperture scan on the same tree. Next cycle: distinct room-specific clutter and creature surfaces, with real interaction and no added fetch gates. These finish changes do not add playtime; the blind 210–240+ minute target remains unverified.

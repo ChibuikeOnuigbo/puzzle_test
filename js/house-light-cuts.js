@@ -3,7 +3,7 @@
 const HouseLightCuts=(()=>{
   const profiles={
     hallway:{lamp:"hall-table-lamp",base:.052,hold:true},
-    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen"),cast:true},
+    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen"),cast:true,bounce:true},
     diningroom:{lamp:"dining-pendant",base:.070,hold:true,window:["#v_dwin",200,244,258,219,.077]},
     study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.116]},
     basement:{lamp:"basement-pendant",base:.050,hold:true,screen:true},
@@ -49,6 +49,18 @@ const HouseLightCuts=(()=>{
     const mullion=smooth((Math.abs(x-centre)-1.5)/(9+7*depth));
     const through=x<centre&&open?1:.86;
     return aperture*(.55+.45*mullion)*through*smooth((y-b)/24)*(1-depth)**1.45;
+  }
+  // Diffuse return from the sill and enamel below the window. Unlike the
+  // darkness multiplier, this adds blue-grey light where a surface can reflect
+  // it. No contribution above the pane, off to the corners, or in the copy.
+  function windowBounce(x,y,[l,t,r,b],open){
+    const centre=(l+r)*.5;
+    const sill=smooth((x-l+14)/37)*smooth((r+14-x)/37)
+      *Math.exp(-((y-b-8)**2)/440)*smooth((y-b+3)/13);
+    const cast=windowCast(x,y,[l,t,r,b],open);
+    const enamel=Math.exp(-((y-438)**2)/2850)*smooth((y-312)/50);
+    const shade=smooth(1-Math.abs(x-centre)/218);
+    return clamp(.77*sill+cast*(.23+.78*enamel)+.045*shade*enamel);
   }
   function displayField(x,y,base,lamps,glass,projection){
     const channels=field(x,y,base,lamps);
@@ -101,7 +113,7 @@ const HouseLightCuts=(()=>{
     if(room==="kitchen"&&State.flag("stoveOn"))list.push(v(153,455,133,154,.078,[1.33,.79,.44]));
     return list;
   }
-  let holder=null,room="",svg=null,emitter=null,e=null,image=null,frame=0;
+  let holder=null,room="",svg=null,emitter=null,e=null,image=null,bounce=null,frame=0;
   let marks=[],budget=0,deadline=0,last=0,cooldown=0,holdFrom=0;
   const enabled=()=>Settings.get("houseLightCuts")&&!Settings.get("reducedMotion")
     &&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,7 +122,7 @@ const HouseLightCuts=(()=>{
   const valid=()=>enabled()&&!!emitter&&!blocked();
   const finished=()=>!e;
   function restore(){
-    image?.remove();image=null;
+    image?.remove();bounce?.remove();image=bounce=null;
     for(const [n,old] of marks){if(old)n.style.opacity=old;else n.style.removeProperty("opacity");}
     marks=[];
     if(holder){delete holder.dataset.houseLightCut;delete holder.dataset.houseLightLevel;}
@@ -149,6 +161,28 @@ const HouseLightCuts=(()=>{
     node.setAttribute("opacity","0");
     return node;
   }
+  function makeBounce(p){
+    if(!p.bounce||!p.windowCutout?.())return null;
+    const win=svg.querySelector(p.window[0]);
+    if(!win)return null;
+    const canvas=document.createElement("canvas");
+    canvas.width=128;canvas.height=72;
+    const ctx=canvas.getContext("2d"), grid=ctx.createImageData(canvas.width,canvas.height);
+    const open=win.dataset.propState==="open";
+    for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+      const strength=windowBounce((x+.5)*10,(y+.5)*10,p.glazing,open);
+      const i=(y*canvas.width+x)*4;
+      // Desaturated scatter, not a hard blue spotlight.
+      grid.data.set([62,99,140,Math.round(140*strength)],i);
+    }
+    ctx.putImageData(grid,0,0);
+    const node=document.createElementNS(svgNS,"image");
+    for(const [k,val] of Object.entries({x:0,y:0,width,height,preserveAspectRatio:"none",
+      "aria-hidden":"true","pointer-events":"none","data-house-window-bounce":"","opacity":"0",
+      href:canvas.toDataURL("image/png")}))node.setAttribute(k,val);
+    node.style.mixBlendMode="screen";
+    return node;
+  }
   function attach(event){
     const front=svg.querySelector("#layer-front");
     if(!front)return;
@@ -156,6 +190,8 @@ const HouseLightCuts=(()=>{
     image=makeField(profile());
     const torch=front.querySelector("[data-player-lamp]");
     front.insertBefore(image,torch||null);
+    bounce=makeBounce(profile());
+    if(bounce)front.insertBefore(bounce,torch||null);
     const name=profile().lamp;
     const primary=[...emitter.querySelectorAll(".fixture-glass,.fixture-bloom"),
       ...svg.querySelectorAll(`[data-house-primary="${name}"], [data-fixture-beam="${name}"]`)];
@@ -168,6 +204,7 @@ const HouseLightCuts=(()=>{
       const dt=now-e.start, a=amount(e,dt);
       if(dt>=e.down+e.hold+e.up){detach();return;}
       image.setAttribute("opacity",a.toFixed(3));
+      if(bounce)bounce.setAttribute("opacity",a.toFixed(3));
       for(const [node,old,loss] of marks)node.style.opacity=String((old?Number(old):1)*(1-loss*a));
       holder.dataset.houseLightLevel=(1-a).toFixed(3);
       frame=requestAnimationFrame(animate);
@@ -190,6 +227,6 @@ const HouseLightCuts=(()=>{
     const choice=roll(0,kind==="cut"?0:.99,.55,profile().hold);
     attach({...choice,start:performance.now()});return true;
   }
-  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field,displayField,windowCast}};
+  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field,displayField,windowCast,windowBounce}};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseLightCuts.model;

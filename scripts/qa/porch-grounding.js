@@ -52,7 +52,7 @@ async function run(browser,quality,touch) {
      const a=post.getBoundingClientRect(), h=hit.getBoundingClientRect();
      return {
        behind:!!(g.compareDocumentPosition(tree)&Node.DOCUMENT_POSITION_FOLLOWING),
-       grounded:post.getAttribute("transform")==="translate(1180 649)",
+       grounded:post.getAttribute("transform")==="translate(1166 640)",
        covered:a.left>=h.left&&a.top>=h.top&&a.right<=h.right&&a.bottom<=h.bottom
      };
    });

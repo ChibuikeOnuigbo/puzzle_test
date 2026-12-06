@@ -46,10 +46,10 @@ const WaitingRoom=(()=>{
  const journal=()=>read().met?`<section class="investigation-journal"><h3>The Waiting Signal</h3><p>The street bell was a warning between neighbours. The office logged it as a delivery signal after it cut their walkway from the record.</p></section>`:"";
  const rect=(x,y,width=140,height=274)=>({x,y,width,height});
  // This is a bend behind gate 18, not another door on the lawn.
- const pathBox={x:1136,y:556,w:85,h:108}, postX=1180, postY=649;
+ const pathBox={x:1118,y:544,w:99,h:112}, postX=1166, postY=640;
  const entryArt=()=>{
    if(!available())return"";
-   const q=Settings.get("quality"), surface="M1093 684C1111 665 1127 642 1150 628c42-17 95-45 130-62v54c-54 18-108 54-146 63Z";
+   const q=Settings.get("quality"), surface="M1094 684c21-18 29-39 51-53 38-25 75-45 135-60v36c-55 20-94 44-141 74Z";
    return `<g id="v_signal-entry" data-signal-path>
      <defs><clipPath id="signal-path-gravel"><path d="${surface}"/></clipPath><linearGradient id="signal-path-earth" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3f4844"/><stop offset=".69" stop-color="#253230"/><stop offset="1" stop-color="#182729"/></linearGradient></defs>
      <path d="${surface}" fill="url(#signal-path-earth)"/>
@@ -57,16 +57,19 @@ const WaitingRoom=(()=>{
      <path d="M1107 674q28-35 76-47t97-48m-144 90q26-13 53-19l54-24" fill="none" stroke="#738071" stroke-width="1.5" opacity=".54"/>
      <path d="M1121 663l7-17 6 5m28-17 16-13 5 2m-41 58 10-11 7 3m88-47 10-7 7 1" fill="none" stroke="#787967" stroke-width="2" opacity=".44"/>
      <g transform="translate(${postX} ${postY})" data-path-placard>
-       <ellipse rx="16" ry="4.5" fill="#18211f" opacity=".76"/>
+       <path d="M-19 1q9-6 21-6l33 7-18 4-37-2Z" fill="#141b1a" opacity=".81"/>
+       <path d="M-12 1l8-6 9 2 4 5-9 2Z" fill="#383d34"/>
+       <path d="M7-27l-1 23-3 3 1-44Z" fill="#1e2520"/>
        <path d="M-6 0v-87l8-2 5 4v85Z" fill="#414d42" stroke="#202924" stroke-width="2.6"/>
        <path d="M-3-2v-83L1-86v84Z" fill="#6c735b" opacity=".49"/>
        <path d="M-37-75l63-3 10 14-11 12-61 3Z" fill="#182623" stroke="#233330" stroke-width="1.3"/>
-       <path d="M-39-78l63-3 12 14-13 11-61 3Z" fill="#535e4d" stroke="#25332c" stroke-width="1.5"/>
+       <path d="M-39-78l32-1 4 2 27-4 12 14-13 11-37 1-4-2-20 4Z" fill="#535e4d" stroke="#25332c" stroke-width="1.5"/>
        <path d="M-36-76l59-3 10 12-11 9-57 3Z" fill="none" stroke="#899174" opacity=".47"/>
        ${q==="low"?"":'<path d="M-34-72l31-2m10 15 11-2m-53 4 17-1m13 42v-25M4-8v-17" stroke="#9d9c77" opacity=".4" stroke-width=".9"/>'}
        <path d="M-21-66l37-1m-8-5 8 5-8 5" fill="none" stroke="#262c25" stroke-width="4.1" stroke-linecap="round"/>
-       <path data-path-engraving d="M-21-66l37-1m-8-5 8 5-8 5" fill="none" stroke="#ccc39c" stroke-width="2.2" stroke-linecap="round"/>
+       <path data-path-engraving d="M-21-66l37-1m-8-5 8 5-8 5" fill="none" stroke="#c9bc91" stroke-width="2.5" stroke-linecap="round"/>
        ${q==="low"?"":'<path d="M-20-63l29-1m0 3 5-3m-22-10-9 2M0-9l-.4-23m-31-23l7 1 3-2" fill="none" stroke="#aaad8a" stroke-width=".95" opacity=".64"/><path d="M-7-20l-4 7v9m14-11 3 6 3 3" fill="none" stroke="#496559" stroke-width="1.5" opacity=".8"/>'}
+       ${q==="low"?"":'<path d="M-32-75l22 1 13-3m-34 13 10 2m40-9 5 2m-30 9-10 1m8 42 3-24" fill="none" stroke="#a7ad8c" stroke-width=".8" opacity=".54"/>'}
        <circle cx="-30" cy="-66" r="1.7" fill="#212924"/><circle cx="24" cy="-68" r="1.55" fill="#303527"/>
      </g>
    </g>`;
