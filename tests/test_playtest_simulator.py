@@ -39,13 +39,13 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result["acts"][0]["trialModes"][0]["passed"], 100)
         self.assertIn("model median", " ".join(result["releaseBlockers"]))
 
-    def test_modeled_acts_two_and_three_never_report_placeholder_times(self):
+    def test_structural_acts_never_report_placeholder_times(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
         result = audit(raw, seeds=1, allow_incomplete=True)
         self.assertTrue(result["modelPassed"])
         self.assertFalse(result["releaseReady"])
-        self.assertEqual(result["missingActs"], [4, 5, 6])
-        for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle")):
+        self.assertEqual(result["missingActs"], [5, 6])
+        for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle"),(4,"punch-pins"),(4,"transfer-weight"),(4,"watched-crossing")):
             act = next(report for report in result["acts"] if report["act"] == act_id)
             self.assertEqual(act["timingMode"], "structural-only")
             self.assertEqual(act["trialModes"], [])
@@ -99,6 +99,28 @@ class ModelTests(unittest.TestCase):
         broken = deepcopy(fragment)
         broken["jams"][0]["recoverRoom"] = "nowhere"
         with self.assertRaisesRegex(ModelError, "room and usable strike limit"):
+            Act(broken)
+
+    def test_act_four_watcher_hold_requires_cover_before_leaving(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        fragment = next(row for row in raw["acts"] if row["id"] == 4)
+        model = Act(fragment)
+        route = model.shortest(model.initial)
+        for trigger in ("felt", "turn"):
+            state = next(a.state for a in route if a.name == "watch-gallery/" + trigger)
+            for _ in range(3):
+                state = next(a.state for a in model.admissible_actions(state)
+                             if a.kind == "wrong-commit" and a.name == "watched-crossing")
+            self.assertFalse(any(a.kind == "travel" for a in model.admissible_actions(state)))
+            covered = next(a.state for a in model.admissible_actions(state)
+                           if a.kind == "recover" and a.name == "watched-crossing")
+            self.assertEqual(covered.room, "officegallery")
+            self.assertEqual(covered.done, state.done)
+            self.assertFalse(covered.faults)
+            self.assertIsNotNone(model.shortest(covered))
+        broken = deepcopy(fragment)
+        next(jam for jam in broken["jams"] if jam["id"] == "watched-crossing")["recoverRoom"] = "handoff"
+        with self.assertRaisesRegex(ModelError, "held room needs recovery"):
             Act(broken)
 
     def test_a_local_jam_cannot_block_other_rooms_or_have_no_trigger(self):

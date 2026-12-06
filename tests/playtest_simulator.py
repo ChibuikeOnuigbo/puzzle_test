@@ -121,6 +121,7 @@ class Jam:
     limit: int
     windows: tuple[tuple[frozenset[str], frozenset[str]], ...]
     blocks: frozenset[str]
+    holds_room: bool = False
 
 
 @dataclass(frozen=True)
@@ -306,7 +307,10 @@ class Act:
                      f"jam {key}/{name}: independent start and end needed")
                 windows.append((before, until))
             need(windows, f"jam {key}: no valid failure window")
-            self.jams[key] = Jam(key, loc, recovery, limit, tuple(windows), blocked)
+            holds = row.get("holdRoom", False)
+            need(type(holds) is bool and (not holds or recovery == loc),
+                 f"jam {key}: a held room needs recovery inside it")
+            self.jams[key] = Jam(key, loc, recovery, limit, tuple(windows), blocked, holds)
         self.initial = State(self.start, frozenset(),
                              tuple(sorted((key, item["room"]) for key, item in self.items.items())),
                              frozenset())
@@ -371,8 +375,11 @@ class Act:
         trap = self.traps.get(state.room)
         ground = dict(state.ground)
         carried = set(self.items) - set(ground) - state.consumed
+        faults = dict(state.faults)
+        held = any(jam.holds_room and jam.room == state.room and faults.get(key) == jam.limit
+                   for key, jam in self.jams.items())
         for dest, edge in graph[state.room]:
-            if trap and dest != trap.safe_exit:
+            if held or (trap and dest != trap.safe_exit):
                 continue
             if (not state.traversed.issuperset(edge.requires_traversed)
                     or not state.done.issuperset(edge.requires_steps) or not state.done.isdisjoint(edge.disabled_steps)
@@ -393,7 +400,6 @@ class Act:
                                                           cleared_traps=cleared, done=state.done.difference(edge.clear_steps),
                                                           traversed=used),
                                   edge.seconds + (trap.required if trap else 0)))
-        faults = dict(state.faults)
         blocked = set()
         for key, jam in self.jams.items():
             count = faults.get(key, 0)

@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Check the original night shift and Watch Gallery
+
+The [Act IV structural audit](docs/ACT_FOUR_REACHABILITY.md) models
+the mirrored roster, wax wrapper press, and attendance roller. A held
+watcher crossing won't allow travel until the player ducks back into
+cover. All 1,041 modeled states remain recoverable, including 42
+across the three local holds. This is not an Act IV time estimate.
+Acts V and VI remain unmodeled and uncoached duration is still open.
+
 ## 2026-12-06: Keep Listening Vault contact consistent
 
 The sight watcher stays dangerous when the beam leaves it, but can

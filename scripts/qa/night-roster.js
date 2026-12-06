@@ -43,7 +43,11 @@ async function check(browser,mode,n=0){
       State.setFlag("entered");State.setFlag("act2");State.addItem("studyKey");
       if(mode==="legacy") delete State.get().flags.nightRosterRequired;
       if(mode==="guide"){
-        delete State.get().flags.surveyHandoffRequired; // keep the previous save contract under test
+        // Exercise the original roster-to-desk contract, not today's
+        // later campaign requirements on top of an older checkpoint.
+        const retained=new Set(["nightRosterRequired","officeReportRequired","witnessDeskRequired"]);
+        for(const key of Object.keys(State.get().flags))
+          if(key.endsWith("Required")&&!retained.has(key))delete State.get().flags[key];
         State.get().investigation.encounter="restored";
         for(const f of ["basementPower","basementUnlocked","annexProof","signalReturnComplete","report-letter","report-impression","report-carbon","report-line"])State.setFlag(f);
       }

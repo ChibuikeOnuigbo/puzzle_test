@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "coverage": "partial-acts-1-through-3",
+  "coverage": "partial-acts-1-through-4",
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
@@ -11,7 +11,8 @@
     "Act II is structural only. It starts after the gate record, drain, hanging docket and three original reference cases are filed and assumes the normal study and basement keys have already been used. It ends at the restored West Bedroom; it is not a complete Act II campaign or a time estimate.",
     "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
     "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time.",
-    "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing."
+    "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing.",
+    "Act IV is structural only: Study to the Watch Gallery attendance roller after Mara’s report line is available. The roster and gallery local resets preserve tools and progress. The model abstracts individual clock punches and gallery steps; it is not a timing estimate or the entire Act."
   ],
   "acts": [
     {
@@ -1560,6 +1561,351 @@
               ],
               "until": [
                 "empty-hammocks/test"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "The original night shift and Watch Gallery",
+      "timingMode": "structural-only",
+      "start": "study",
+      "exit": "officegallery",
+      "rooms": [
+        {
+          "id": "study"
+        },
+        {
+          "id": "nightroster"
+        },
+        {
+          "id": "handoff"
+        },
+        {
+          "id": "officegallery"
+        },
+        {
+          "id": "basement"
+        }
+      ],
+      "edges": [
+        {
+          "id": "study-alcove",
+          "from": "study",
+          "to": "nightroster",
+          "requires": []
+        },
+        {
+          "id": "roster-transfer",
+          "from": "nightroster",
+          "to": "handoff",
+          "requires": [
+            "night-roster"
+          ]
+        },
+        {
+          "id": "transfer-gallery",
+          "from": "handoff",
+          "to": "officegallery",
+          "requires": [
+            "unsigned-handoff"
+          ]
+        },
+        {
+          "id": "unlatched-transfer-stair",
+          "from": "handoff",
+          "to": "basement",
+          "requires": [
+            "unsigned-handoff"
+          ]
+        }
+      ],
+      "items": [],
+      "puzzles": [
+        {
+          "id": "night-roster",
+          "title": "The Night Roster",
+          "steps": [
+            {
+              "id": "shoe",
+              "room": "study",
+              "kind": "observe",
+              "clue": "Find the brass pin shoe with a stop at each end.",
+              "requires": []
+            },
+            {
+              "id": "card",
+              "room": "nightroster",
+              "kind": "read",
+              "clue": "Read which split edge must remain clear of the clamp.",
+              "requires": []
+            },
+            {
+              "id": "mural",
+              "room": "nightroster",
+              "kind": "observe",
+              "clue": "Read the pointing hands and the labeled squares on the wall relief.",
+              "requires": []
+            },
+            {
+              "id": "fit",
+              "room": "nightroster",
+              "kind": "apply",
+              "clue": "Seat the time card in the shoe without pinching its split.",
+              "requires": [
+                "shoe",
+                "card"
+              ]
+            },
+            {
+              "id": "reflect",
+              "room": "nightroster",
+              "kind": "interpret",
+              "clue": "Find the mirror of the clock square on the mural. Reverse left and right but not up and down.",
+              "requires": [
+                "fit",
+                "mural"
+              ]
+            },
+            {
+              "id": "first-line",
+              "room": "nightroster",
+              "kind": "apply",
+              "clue": "Move the punch along the mirrored route without losing the impressions.",
+              "requires": [
+                "reflect"
+              ]
+            },
+            {
+              "id": "rest",
+              "room": "nightroster",
+              "kind": "file",
+              "clue": "Complete the remaining mirrored shifts and read the time of the original clock-out.",
+              "requires": [
+                "first-line"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unsigned-handoff",
+          "title": "The unsigned parcel",
+          "requiresPuzzles": [
+            "night-roster"
+          ],
+          "steps": [
+            {
+              "id": "rubbing",
+              "room": "handoff",
+              "kind": "observe",
+              "clue": "Read the crease and deep pin dent under the upright header.",
+              "requires": []
+            },
+            {
+              "id": "carrier",
+              "room": "handoff",
+              "kind": "observe",
+              "clue": "Take the physical carrier frame from the landing.",
+              "requires": []
+            },
+            {
+              "id": "tape",
+              "room": "handoff",
+              "kind": "read",
+              "clue": "Compare soft felt with the wax face that keeps a pressure mark.",
+              "requires": []
+            },
+            {
+              "id": "seat",
+              "room": "handoff",
+              "kind": "apply",
+              "clue": "Fit the wax face to the paper in the carrier.",
+              "requires": [
+                "carrier",
+                "tape"
+              ]
+            },
+            {
+              "id": "reversal",
+              "room": "handoff",
+              "kind": "interpret",
+              "clue": "Read the reverse of the wrapper with its header still upright, swapping left and right.",
+              "requires": [
+                "rubbing"
+              ]
+            },
+            {
+              "id": "impression",
+              "room": "handoff",
+              "kind": "apply",
+              "clue": "Match both marks to one back-face wrapper, then file the original.",
+              "requires": [
+                "reversal",
+                "seat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch-gallery",
+          "title": "The Watch Gallery attendance",
+          "requiresPuzzles": [
+            "unsigned-handoff"
+          ],
+          "steps": [
+            {
+              "id": "vane",
+              "room": "officegallery",
+              "kind": "observe",
+              "clue": "Find the black vane near the real lamp, not in the projected clerk’s film.",
+              "requires": []
+            },
+            {
+              "id": "shoe",
+              "room": "officegallery",
+              "kind": "observe",
+              "clue": "Find the spring shoe on the service-light bench.",
+              "requires": []
+            },
+            {
+              "id": "mount",
+              "room": "officegallery",
+              "kind": "apply",
+              "clue": "Fit the vane and shoe beneath the real light.",
+              "requires": [
+                "vane",
+                "shoe"
+              ]
+            },
+            {
+              "id": "felt",
+              "room": "officegallery",
+              "kind": "interpret",
+              "clue": "Check which socket has the dotted felt return.",
+              "requires": [
+                "mount"
+              ]
+            },
+            {
+              "id": "first-cross",
+              "room": "officegallery",
+              "kind": "apply",
+              "clue": "Bank the lamp, test the unlit tread, then cross it to the desk.",
+              "requires": [
+                "felt"
+              ]
+            },
+            {
+              "id": "turn",
+              "room": "officegallery",
+              "kind": "deduce",
+              "clue": "Read where the working beam points now that the first crossing has pivoted it.",
+              "requires": [
+                "first-cross"
+              ]
+            },
+            {
+              "id": "second-cross",
+              "room": "officegallery",
+              "kind": "apply",
+              "clue": "Test the angled lamp again, then cross its new shadow behind the watcher.",
+              "requires": [
+                "turn"
+              ]
+            },
+            {
+              "id": "attendance",
+              "room": "officegallery",
+              "kind": "file",
+              "clue": "Take the original attendance strip from the unmoved brass roller.",
+              "requires": [
+                "second-cross"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": [
+        {
+          "id": "punch-pins",
+          "room": "nightroster",
+          "strikeLimit": 3,
+          "blocks": [
+            "night-roster/first-line",
+            "night-roster/rest"
+          ],
+          "windows": [
+            {
+              "id": "first",
+              "after": [
+                "night-roster/fit",
+                "night-roster/mural"
+              ],
+              "until": [
+                "night-roster/first-line"
+              ]
+            },
+            {
+              "id": "later",
+              "after": [
+                "night-roster/first-line"
+              ],
+              "until": [
+                "night-roster/rest"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "transfer-weight",
+          "room": "handoff",
+          "strikeLimit": 3,
+          "blocks": [
+            "unsigned-handoff/impression"
+          ],
+          "windows": [
+            {
+              "id": "mounted",
+              "after": [
+                "unsigned-handoff/seat",
+                "unsigned-handoff/rubbing"
+              ],
+              "until": [
+                "unsigned-handoff/impression"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watched-crossing",
+          "room": "officegallery",
+          "holdRoom": true,
+          "strikeLimit": 3,
+          "blocks": [
+            "watch-gallery/first-cross",
+            "watch-gallery/second-cross"
+          ],
+          "windows": [
+            {
+              "id": "entry",
+              "after": [
+                "watch-gallery/felt"
+              ],
+              "until": [
+                "watch-gallery/first-cross"
+              ]
+            },
+            {
+              "id": "desk",
+              "after": [
+                "watch-gallery/turn"
+              ],
+              "until": [
+                "watch-gallery/second-cross"
               ]
             }
           ]

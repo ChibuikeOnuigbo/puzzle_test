@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-async function visitOfficeGallery(page, hit, shot = async () => {}) {
+async function visitOfficeGallery(page, hit, shot = async () => {}, {includeArchive=true}={}) {
   const room = name => page.waitForFunction(expected =>
     document.getElementById("stage").dataset.room === expected && !Rooms.transitioning() && !document.querySelector("#fader.on"), name);
   await hit(page, "office-gallery"); await room("officegallery");
@@ -22,7 +22,7 @@ async function visitOfficeGallery(page, hit, shot = async () => {}) {
   await hit(page,"gallery-roller");
   await page.locator('[data-gallery-filed="true"]').waitFor();
   await shot(page,"walk-office-attendance");
-  if(await page.evaluate(()=>PressureArchive.available())) await require("./pressure-archive").visitPressureArchive(page,hit,shot);
+  if(includeArchive&&await page.evaluate(()=>PressureArchive.available())) await require("./pressure-archive").visitPressureArchive(page,hit,shot);
   else {await hit(page,"gallery-back");await room("handoff");}
 }
 module.exports = { visitOfficeGallery };

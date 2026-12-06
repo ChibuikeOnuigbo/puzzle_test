@@ -37,7 +37,13 @@ async function run(browser,n,mode="fresh"){
       for(const [k,v] of Object.entries({reducedMotion:true,quality:touch?"low":"high",fog:false,tiredness:false,master:0}))Settings.set(k,v);
       State.get().counts.code=String(1020+n);
       State.get().investigation.encounter="restored";
-      if(mode==="legacy") delete State.get().flags.surveyHandoffRequired;
+      // Scope the seeded office-line checkpoint to the handoff-and-
+      // attendance era. Newer requirements are covered on the full route.
+      const retained=new Set(["nightRosterRequired","officeReportRequired","witnessDeskRequired"]);
+      if(mode!=="legacy")retained.add("surveyHandoffRequired");
+      if(mode==="fresh")retained.add("officeGalleryRequired");
+      for(const key of Object.keys(State.get().flags))
+        if(key.endsWith("Required")&&!retained.has(key))delete State.get().flags[key];
       for(const f of ["entered","act2","studyUnlocked","basementUnlocked","basementPower","annexProof","signalReturnComplete","report-letter","report-impression","report-carbon","report-line","roster-filed"])State.setFlag(f);
       if(n%2===1)State.setFlag("wing-pressure-foil");
       State.setRoom("basement");State.save();Rooms.render();Game.refreshHUD();
@@ -110,7 +116,9 @@ async function run(browser,n,mode="fresh"){
     assert.equal(await page.locator('#v_handoff-down [data-door-mounted]').count(),0,"The closed leaf’s plaque must not float over the open stair");
     await travel("handoff-down","basement");await hit(page,"office-line");await dialog("ATTENDANCE").waitFor();await close();
     await travel("handoff-lift-return","handoff");
-    await require("../walk/office-gallery").visitOfficeGallery(page,hit);
+    // This regression ends at attendance. The adjacent optional archive
+    // has its own independent browser trials.
+    await require("../walk/office-gallery").visitOfficeGallery(page,hit,undefined,{includeArchive:false});
     await travel("handoff-down","basement");await hit(page,"office-line");await dialog("THE WITNESS DESK").waitFor();await close();
     await page.reload();await input(page.locator("#btn-continue"));await ready("basement");
     await travel("handoff-lift-return","handoff");await travel("handoff-back","nightroster");
@@ -120,8 +128,13 @@ async function run(browser,n,mode="fresh"){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox"]});
   try{
-    for(let n=0;n<6;n++)await run(browser,n);
-    for(const m of ["guide","standard","legacy"])await run(browser,0,m);
+    if(process.argv.includes("--touch-only"))await run(browser,5);
+    else if(process.argv.includes("--migration-only"))
+      for(const m of ["guide","standard","legacy"])await run(browser,0,m);
+    else{
+      for(let n=0;n<6;n++)await run(browser,n);
+      for(const m of ["guide","standard","legacy"])await run(browser,0,m);
+    }
     console.log("Transfer Landing: six wrapper layouts, keyboard and native 360px touch, mandatory parts, reflection, optional foil, three-strike reload/recovery, physical gate mounting, two-way shortcut, Witness Desk, guide, Standard and legacy passed.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
