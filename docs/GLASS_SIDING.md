@@ -16,9 +16,9 @@ A capture returns the player to cover with cleaning and hinge position
 intact. Leaving and Continue put the player under cover and preserve
 the pin if it was recovered.
 
-This first-person **illustrated** room uses projected floor and wall
-geometry, not a native WebGL viewport. Mirror, figure, pin and moving
-viewpoint share the same coordinate space. The sprite is the virtual
+The original first-person **illustrated** view uses projected floor and wall
+geometry. It remains fully playable without WebGL. Mirror, figure, pin and
+moving viewpoint share the same coordinate space. The sprite is the virtual
 image, clipped to the projected mirror surface and depth-layered
 behind the nearer partition. Its observer needs a finite hit within
 the pane, two unobstructed real ray segments, the camera framing and
@@ -26,12 +26,27 @@ a lit flashlight cone with sufficient range. The keeper remains in
 its actual collision space and keeps its current gait frame when
 frozen. A false sightline cannot make it see through a partition.
 
+An optional **Walk in 3D** control under cover opens the same room as a
+native WebGL space. Move with WASD or the directional controls. Drag to
+aim, use the torch, and examine the cloth wiper or the hinge from cover.
+Keep looking into the glass as you sidestep into reach of the pin;
+examine reaches for it without swinging the beam away. The partition,
+fittings, shelf and mirror have physical collision. On room-view return
+or capture, the illustrated view resumes from cover with the same
+cleaning, hinge and pin record. Both views are the same encounter.
+
+The native mirror uses a finite aperture and the same real sight rays.
+Its stencil is marked only where the pane passes the scene depth test.
+The reflected sprite is then drawn within that aperture; the real body
+continues to use normal geometry depth. A device without the required
+stencil attachment returns to the illustrated view.
+
 The ordinary door preview omits the keeper and collectible. Low uses
 the same playable optics without downloading the high- and medium-
 detail wall surfaces. The original Standard Visit is unchanged.
 
 Sources for the construction: [OpenStax’s plane-mirror
-geometry](https://openstax.org/books/university-physics-volume-3/pages/2-1-images-formed-by-plane-mirrors).
+geometry](https://openstax.org/books/university-physics-volume-3/pages/2-1-images-formed-by-plane-mirrors) and the [WebGL stencil specification](https://registry.khronos.org/webgl/specs/latest/1.0/).
 The staging was informed by sampled frames from FM Studio’s official
 [The Library](https://www.youtube.com/watch?v=a72wm6Eh6PM) and
 [Love Beyond](https://www.forgotten-hill.com/videos/love-beyond/)
@@ -45,3 +60,6 @@ directions, masked sight, the pursuit and a true return after capture.
 Run `node scripts/qa/glass-siding.js` for keyboard, mouse and touch,
 no-WebGL play, footage and Continue. These are guided regression
 checks, not an uncoached duration claim.
+
+Run `node scripts/qa/glass-native.js` for desktop and portrait free
+movement, visible stencil clipping, the shared pin, and stencil fallback.

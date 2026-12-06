@@ -26,18 +26,19 @@ const GlassSiding=((O,AI)=>{
  }
  const session=(e,raw)=>({state:restore(raw,e),e,actor:keeper(e),reach:0,dest:0,torch:true,aim:0,latch:0,ticks:0,alert:false,frozen:false});
  const eased=t=>t*t*(3-2*t);
- const player=t=>plus(t.e.hide,scale(minus(t.e.shelf,t.e.hide),eased(t.reach)));
- const heading=t=>Math.atan2(-t.e.hide.x,1.50-t.e.hide.z)+t.aim*t.e.side;
- const camera=t=>O.camera(player(t),heading(t));
+ const player=t=>t.native?V(t.native.x,eye,t.native.z):plus(t.e.hide,scale(minus(t.e.shelf,t.e.hide),eased(t.reach)));
+ const heading=t=>t.native?t.native.yaw:Math.atan2(-t.e.hide.x,1.50-t.e.hide.z)+t.aim*t.e.side;
+ const camera=t=>O.camera(player(t),heading(t),t.native?.pitch||0,t.native?1.48*360:642);
  const ray=(a,b)=>!O.hitBox(a,b);
- const edge=t=>t.reach>.95;
+ const edge=t=>t.native?norm(minus(player(t),t.e.pin))<=.77:t.reach>.95;
  function bodyClear(p,t){
    return p.x>=-3.45&&p.x<=3.45&&p.z>=-2.84&&p.z<=ahead+.16&&
       !(p.x>blocked.x[0]-radius&&p.x<blocked.x[1]+radius&&p.z<blocked.z[1]+radius)&&
       (!t||t.reach>.025||p.x*t.e.side>.4);
  }
  const optics=(t,c=camera(t),body=t.actor.position)=>{
-   const r=O.projectedSight(c,pane(t.state.tilt),body,{flashlight:t.torch&&t.state.clean,clear:ray});
+   const r=O.projectedSight(c,pane(t.state.tilt),body,{flashlight:t.torch&&t.state.clean,clear:ray,
+     width:t.native?720*t.native.aspect:1280});
    return r;
  };
  function route(from,to){
@@ -67,9 +68,14 @@ const GlassSiding=((O,AI)=>{
    }
    return "";
  }
- function step(t,seconds){
+ function step(t,seconds,native=null){
    const dt=Number.isFinite(seconds)?Math.max(0,Math.min(.12,seconds)):0;
-   if(t.reach!==t.dest)t.reach=Math.max(0,Math.min(1,t.reach+Math.sign(t.dest-t.reach)*dt/.70));
+   t.native=native;
+   if(native){
+     t.torch=native.lamp!==false;
+     const cover=norm(minus(V(native.x,eye,native.z),t.e.hide))<=.34;
+     t.reach=cover?0:1;t.dest=t.reach;
+   }else if(t.reach!==t.dest)t.reach=Math.max(0,Math.min(1,t.reach+Math.sign(t.dest-t.reach)*dt/.70));
    t.ticks+=dt;
    const from=player(t),c=camera(t),a=t.actor,was=a.position;
    if(t.reach>.01&&!t.state.filed){
@@ -79,7 +85,7 @@ const GlassSiding=((O,AI)=>{
    if(t.reach===0&&t.dest===0){
      a.target=null;a.unseenSeconds=0;t.latch=0;
    }
-   const q=a.update(dt,{camera:{position:c.eye,forward:c.forward,aspect:16/9,fovY:1.03},
+   const q=a.update(dt,{camera:{position:c.eye,forward:c.forward,aspect:t.native?.aspect||16/9,fovY:t.native?2*Math.atan(1/1.48):1.03},
      flashlight:{enabled:t.torch,range:8.65,halfAngle:.38},player:{position:from,room:"siding"},
      hasLineOfSight:(x,y)=>t.reach>.01&&!t.state.filed&&ray(x,y),
      reflectsObservation:body=>optics(t,c,body).hold,
@@ -89,7 +95,7 @@ const GlassSiding=((O,AI)=>{
    t.alert=!!q.target&&!q.frozen&&t.reach>.012;
    t.frozen=q.frozen;
    if(!t.state.filed&&t.alert&&norm(minus(from,q.position))<.68&&ray(from,q.position)){
-     t.reach=0;t.dest=0;t.aim=0;t.torch=true;t.actor=keeper(t.e);t.alert=false;t.frozen=false;t.latch=0;
+     t.reach=0;t.dest=0;t.aim=0;t.torch=true;t.actor=keeper(t.e);t.alert=false;t.frozen=false;t.latch=0;t.native=null;
      return "caught";
    }
    t.returning=false;
@@ -102,7 +108,7 @@ const GlassSiding=((O,AI)=>{
    }
    return "";
  }
- return Object.freeze({home,room,owns,edition,fresh,restore,linked,keeper,session,player,heading,camera,edge,optics,action,step,bodyClear});
+ return Object.freeze({home,room,owns,edition,fresh,restore,linked,keeper,session,player,heading,camera,edge,optics,action,step,bodyClear,ray});
 })(typeof module!=="undefined"&&module.exports?require("./GlassOptics"):GlassOptics,
  typeof module!=="undefined"&&module.exports?require("./EntityAI"):EntityAI);
 if(typeof module!=="undefined"&&module.exports)module.exports=GlassSiding;

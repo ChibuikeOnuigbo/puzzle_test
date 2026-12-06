@@ -22,6 +22,18 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Walk the Glass Siding in native 3D
+
+Added a free-walking view of the same optional reflected pursuit,
+with a solid partition, cleanable pivot glass, local fittings and
+a direct sidestep to Nell’s pin. The aperture is depth-tested before
+it can show a reflection. Look direction, torch and viewport determine
+whether the keeper actually freezes. The illustrated view still
+works without WebGL or stencil and shares the same save state. One
+encounter, not two entries in the playtime estimate. Next: test
+obstructed routes, retreat and recoverability across both mirrored
+editions, then look for original ways to build out a less-used wing.
+
 ## 2026-12-06: Light three 3D scenes from their ceiling fixtures
 
 Etta’s rail, the Hand Signal Ward, and the Listening Vault drew

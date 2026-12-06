@@ -108,8 +108,9 @@ const BellWebGL=(()=>{
  }
  function open(canvas,world,moteMode=false){
    let gl;
-   try{gl=canvas.getContext("webgl",{antialias:false,alpha:false});}catch{return null;}
-   if(!gl)return null;
+   const mirrorMode=typeof world.reflection==="function";
+   try{gl=canvas.getContext("webgl",{antialias:false,alpha:false,...(mirrorMode?{stencil:true}:{})});}catch{return null;}
+   if(!gl||(mirrorMode&&!gl.getContextAttributes()?.stencil))return null;
    const programs=[],shaders=[],buffers=[];
    const geometry=world.buildMesh||mesh, getSprite=world.sprite||sprite;
    let tex=null;
@@ -166,7 +167,7 @@ const BellWebGL=(()=>{
        return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
      }`+actualLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
-   let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0;
+   let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
    const shadowVertices=world.contactShadow?new Float32Array(162):null;
    const shadowOffsets=world.contactShadow?new Float32Array(162):null;
@@ -205,6 +206,12 @@ const BellWebGL=(()=>{
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
      initBuffer(actorBuf,actorVertices.byteLength,gl.DYNAMIC_DRAW);
      initBuffer(uvBuf,new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0]),gl.STATIC_DRAW);
+     if(mirrorMode){
+       mirrorPosBuf=buffer();mirrorColorBuf=buffer();
+       initBuffer(mirrorPosBuf,new Float32Array(18),gl.DYNAMIC_DRAW);
+       initBuffer(mirrorColorBuf,new Float32Array(18),gl.STATIC_DRAW);
+       gl.clearStencil(0);
+     }
      if(world.contactShadow){
        shadowPosBuf=buffer();shadowColorBuf=buffer();
        const inks=new Float32Array(shadowVertices.length);
@@ -281,9 +288,22 @@ const BellWebGL=(()=>{
      if(lastWidth!==canvas.width||lastHeight!==canvas.height){
        lastWidth=canvas.width;lastHeight=canvas.height;gl.viewport(0,0,lastWidth,lastHeight);
      }
-     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);uniforms(shellSlots);
+     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|(mirrorMode?gl.STENCIL_BUFFER_BIT:0));uniforms(shellSlots);
      attr(shellSlots.point,worldBuf,3);attr(shellSlots.paint,colorBuf,3);
      gl.drawArrays(gl.TRIANGLES,0,data.pos.length/3);
+     function billboard(x,z,feet,angle){
+       const wx=cy*spriteHalfWidth,wz=sy*spriteHalfWidth,ax=x-wx,az=z+wz,bx=x+wx,bz=z-wz;
+       actorVertices[0]=actorVertices[9]=actorVertices[15]=ax;
+       actorVertices[1]=actorVertices[4]=actorVertices[10]=feet;
+       actorVertices[2]=actorVertices[11]=actorVertices[17]=az;
+       actorVertices[3]=actorVertices[6]=actorVertices[12]=bx;
+       actorVertices[5]=actorVertices[8]=actorVertices[14]=bz;
+       actorVertices[7]=actorVertices[13]=actorVertices[16]=feet+spriteHeightWorld;
+       uniforms(actorSlots);gl.bindTexture(gl.TEXTURE_2D,tex);
+       if(angle!==spriteAngle){spriteFrame(angle);spriteAngle=angle;}
+       attr(actorSlots.point,actorBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,actorVertices);
+       attr(actorSlots.paint,uvBuf,2);gl.drawArrays(gl.TRIANGLES,0,6);
+     }
      if(actor&&actor.room!==s.deleted){
        const {x,z}=actor.position;
        if(shadowVertices){
@@ -294,19 +314,23 @@ const BellWebGL=(()=>{
          attr(shellSlots.point,shadowPosBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,shadowVertices);
          attr(shellSlots.paint,shadowColorBuf,3);gl.drawArrays(gl.TRIANGLES,0,shadowVertices.length/3);
        }
-       const wx=cy*spriteHalfWidth,wz=sy*spriteHalfWidth,ax=x-wx,az=z+wz,bx=x+wx,bz=z-wz;
-       actorVertices[0]=actorVertices[9]=actorVertices[15]=ax;
-       const feet=Number.isFinite(actor.feet)?actor.feet:0;
-       actorVertices[1]=actorVertices[4]=actorVertices[10]=feet;
-       actorVertices[2]=actorVertices[11]=actorVertices[17]=az;
-       actorVertices[3]=actorVertices[6]=actorVertices[12]=bx;
-       actorVertices[5]=actorVertices[8]=actorVertices[14]=bz;
-       actorVertices[7]=actorVertices[13]=actorVertices[16]=feet+spriteHeightWorld;
-       uniforms(actorSlots);gl.bindTexture(gl.TEXTURE_2D,tex);
-       const angle=world.angle?world.angle(v,actor):0;
-       if(angle!==spriteAngle){spriteFrame(angle);spriteAngle=angle;}
-       attr(actorSlots.point,actorBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,actorVertices);
-       attr(actorSlots.paint,uvBuf,2);gl.drawArrays(gl.TRIANGLES,0,6);
+       const mirror=mirrorMode?world.reflection(s,v,actor):null;
+       if(mirror?.mask?.length===18){
+         // Keep the main scene depth. The mirror only claims stencil pixels
+         // in front of the wall, frame, furniture and partition, not all of
+         // the pixels covered by its projected rectangle.
+         gl.enable(gl.STENCIL_TEST);gl.stencilMask(0xff);
+         gl.stencilFunc(gl.ALWAYS,1,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
+         gl.colorMask(false,false,false,false);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);
+         uniforms(shellSlots);
+         attr(shellSlots.point,mirrorPosBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,mirror.mask);
+         attr(shellSlots.paint,mirrorColorBuf,3);gl.drawArrays(gl.TRIANGLES,0,6);
+         gl.colorMask(true,true,true,true);gl.depthFunc(gl.LESS);gl.disable(gl.DEPTH_TEST);gl.stencilMask(0);
+         gl.stencilFunc(gl.EQUAL,1,0xff);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP);
+         billboard(mirror.x,mirror.z,mirror.feet??0,mirror.angle??0);
+         gl.disable(gl.STENCIL_TEST);gl.stencilMask(0xff);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+       }
+       billboard(x,z,Number.isFinite(actor.feet)?actor.feet:0,world.angle?world.angle(v,actor):0);
      }
      if(moteSlots&&moteCount&&v.lamp){
        // Color is translucent; walls and sprites already own the depth buffer.

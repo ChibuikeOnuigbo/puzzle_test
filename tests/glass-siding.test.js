@@ -46,3 +46,31 @@ test("unlit pursuit reaches both rails, pauses safely on retreat and recovers fr
    a.equal(t.state.tilt,e.start);a.equal(t.state.filed,false);
  }
 });
+test("free-walk view follows the real camera, lamp and portrait aperture in both editions",()=>{
+ for(const edition of [4119,4120]){
+   const e=G.edition(edition),t=G.session(e,{tilt:2,clean:true});
+   const v={...e.hide,yaw:Math.atan2(-e.hide.x,1.5-e.hide.z),pitch:0,aspect:1.78,lamp:true};
+   a.equal(G.step(t,0,v),"");a.equal(G.optics(t).hold,true);a.equal(t.frozen,true);
+   v.yaw+=.48;G.step(t,0,v);a.equal(G.optics(t).hold,false);
+   v.yaw-=.48;v.lamp=false;G.step(t,0,v);a.equal(t.frozen,false);
+   v.lamp=true;v.aspect=.46;
+   G.step(t,0,v);a.equal(G.optics(t).hold,true,"the center can be framed on a portrait viewport");
+   v.aspect=1.78;
+   Object.assign(v,e.shelf);G.step(t,0,v);
+   a.equal(G.edge(t),true);a.equal(G.action(t,"take"),"filed");
+   a.equal(G.restore(t.state,e).filed,true);
+ }
+});
+test("native exposure and retreat do not move the player, spend the pin or reset the mirror",()=>{
+ for(const edition of [4119,4120]){
+   const e=G.edition(edition),t=G.session(e,{tilt:2,clean:true});
+   const v={...e.shelf,yaw:0,pitch:0,aspect:1.5,lamp:false};
+   G.step(t,.12,v);G.step(t,.12,v);a.equal(t.alert,true);
+   a.equal(G.action(t,"take"),"reach");
+   Object.assign(v,e.hide);G.step(t,.12,v);
+   a.equal(t.alert,false);
+   a.equal(G.edge(t),false);
+   a.deepEqual(t.state,{tilt:2,clean:true,filed:false});
+   a.deepEqual(G.player(t),e.hide);
+ }
+});

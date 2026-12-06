@@ -106,8 +106,8 @@ const GlassSidingArt=((G,O)=>{
      if(!passive)hits+=hs("gs-"+id,x,y,w,h,label,"v_gs-"+id);
    };
    const bezel=(x,y,w,h)=>path(`M${x} ${y}h${w}v${h}h-${w}Z`,"url(#gs-wood)","#2d2528",2);
-   if(!passive)f+=path("M83 616h1000l38 70H58Z","#4d3a37","#37272b",3)+
-     path("M61 684h1058M85 620h993","none","#856457",1.5,'opacity=".67"');
+   if(!passive)f+=path("M83 616h1113l37 70H58Z","#4d3a37","#37272b",3)+
+     path("M61 684h1169M85 620h1111","none","#856457",1.5,'opacity=".67"');
    const retrieve=G.edge(t)&&!t.state.filed;
    add("exit",71,617,115,64,"Return through the ordinary opening to the sorting niche",bezel(80,621,98,53)+
      path("M147 649h-36l13-11m-13 11 13 11","none","#d1b190",3.2));
@@ -134,6 +134,8 @@ const GlassSidingArt=((G,O)=>{
        hits+=hs("gs-take",Math.max(6,r(p[0]-75)),Math.max(60,r(p[1]-69)),150,123,"Take the wax witness pin from this shelf","v_gs-take");
      }
    }
+   add("world",1094,617,91,64,"Walk the Glass Siding in native 3D",bezel(1095,621,88,53)+
+     path("M1124 644l15-8 15 8v15l-15 8-15-8Zm0 0 15 9 15-9m-15 9v14","none","#cfad91",2.2),t.dest===0&&t.reach<.005);
    return {f,hits};
  }
  function scene(t,hs,q,passive=false){

@@ -13,7 +13,7 @@ const GlassSidingRoom=(()=>{
    "Take the pin at the end of the rail. The retreat and ordinary exit on the left always work."
  ];
  const journal=()=>done()?'<section class="investigation-journal"><h3>The Glass Siding</h3><p>Nell bent the witness pin so it would catch in the shelf even after the office shook the frame. The porter heard the keeper beyond the partition and filed the sound as an empty passage. The wax still bears Nell’s own impression.</p></section>':"";
- let t=null,root=null,raf=0,previous=0,lastPaint=0,fading=false;
+ let t=null,root=null,raf=0,previous=0,lastPaint=0,fading=false,native=false;
  const init=()=>t||(t=G.session(e(),State.flag(key)));
  const scene=hs=>A.scene(init(),hs,Settings.get("quality"));
  const preview=()=>A.scene(G.session(e()),()=>"",Settings.get("quality"),true);
@@ -40,7 +40,7 @@ const GlassSidingRoom=(()=>{
    raf=0;
    if(here()!==G.room||!root?.isConnected||!t||fading)return;
    const dt=previous?Math.min((now-previous)/1000,.12):0;previous=now;
-   if(!Popups.count()&&!Rooms.transitioning()&&!document.hidden){
+   if(!native&&!Popups.count()&&!Rooms.transitioning()&&!document.hidden){
      const edge=G.edge(t),old=t.reach,post=t.frozen,alert=t.alert;
      const out=G.step(t,dt);
      if(!alert&&t.alert)AudioM.woodCatch();
@@ -61,7 +61,7 @@ const GlassSidingRoom=(()=>{
  }
  function suspend(){
    if(raf)cancelAnimationFrame(raf);
-   raf=0;t=null;root=null;previous=0;lastPaint=0;fading=false;
+   raf=0;t=null;root=null;previous=0;lastPaint=0;fading=false;native=false;
  }
  function depart(){
    if(!linked(here(),G.home)||Rooms.transitioning()||Popups.count())return;
@@ -86,7 +86,21 @@ const GlassSidingRoom=(()=>{
    if(notes[out])RoomFeedback.show(notes[out]);
    else RoomFeedback.clear();
  }
- const actions={"gs-entry":arrive,"gs-exit":depart,
+ function openNative(){
+   if(here()!==G.room||Rooms.transitioning()||Popups.count()||fading||native)return;
+   const state=G.session(e(),State.flag(key));
+   const started=GlassSidingNative.open(state,(v,out)=>{
+     State.setFlag(key,v);
+     if(out==="filed")State.logEvent("survey","The Glass Siding gave up Nell’s wax witness");
+   },(exit,caught,lost)=>{
+     native=false;t=G.session(e(),State.flag(key));
+     if(exit){depart();return;}
+     rebind();Game.refreshHUD();
+     if(caught||lost)RoomFeedback.show(caught?"It found the rail. I’m back under cover.":"The illustrated glass is still open.");
+   });
+   if(started)native=true;
+ }
+ const actions={"gs-entry":arrive,"gs-exit":depart,"gs-world":openNative,
    ...Object.fromEntries(["left","right","clean","torch","aim","forward","cover","take"].map(id=>["gs-"+id,()=>act(id)]))};
  return {available,linked,listed,owns:G.owns,objective,hints,journal,actions,scene,preview,mount,suspend};
 })();
