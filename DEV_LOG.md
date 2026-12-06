@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Separate the threat roster from Monster Forge forms
+
+The [creature ledger](docs/CREATURE_ROSTER.md) now tracks 28 authored
+playable threat roles and separates chase mechanics from stationary
+sight, staged warnings, and harmless rats. The Glass and Hem keepers
+share imagery but not encounter logic; their alternate camera views
+do not add actors. Monster Forge remains 12 families / 25 source
+variants, not 25 shipped monsters. The Docket and Long Ward entries
+now correctly credit their original Ape and Giant adaptations. This
+is a count and source audit, not a new fight or a full playtest.
+
 ## 2026-12-06: Stop replacing the Glass Siding when it’s still
 
 The illustrated room redraws only when a visible pose, position,
