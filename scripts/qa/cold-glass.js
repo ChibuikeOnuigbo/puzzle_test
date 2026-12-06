@@ -9,7 +9,22 @@ async function test(b,mode,seed){
  const ready=id=>p.waitForFunction(room=>State.get().room===room&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),id);
  const target=id=>p.locator(`#scene-holder>svg>#hotspots [data-hs="${id}"]`);
  const press=async l=>touch?l.tap():mode==="keyboard"?l.press("Enter"):l.click();
- const hit=(_p,id)=>press(id==="coldglass-entry"?p.locator("#nav-right"):target(id));
+ let swipes=0;
+ const hit=async(_p,id)=>{
+  if(!id.startsWith("coldglass-wipe-")||mode==="keyboard"||mode==="legacy")return press(id==="coldglass-entry"?p.locator("#nav-right"):target(id));
+  const el=target(id),rect=await el.boundingBox();a.ok(rect);
+  const x=rect.x+rect.width*.52,y=rect.y+rect.height*.18,y2=rect.y+rect.height*.84;
+  if(touch){
+   const client=await p.context().newCDPSession(p);
+   await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+   for(let i=1;i<=5;i++) await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y+(y2-y)*i/5}]});
+   await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+   await client.detach();
+  }else{
+   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y2,{steps:6});await p.mouse.up();
+  }
+  await p.waitForTimeout(100);swipes++;
+ };
  try{
   await p.goto(url);await p.locator("#loader").waitFor({state:"hidden"});
   await press(p.locator(mode==="standard"?"#btn-new":"#btn-full-survey"));await ready("porch");
@@ -23,10 +38,21 @@ async function test(b,mode,seed){
    a.equal(await target("coldglass-entry").count(),0);a.equal(await p.evaluate(()=>ColdGlassRoom.pending()),false);
   }else{
    a.equal(await p.evaluate(()=>ColdGlassRoom.pending()),mode!=="legacy");
-   const shot=async(_,s)=>{if(out)await p.screenshot({path:out+"/"+s+"-"+mode+".png"});};
+   const shot=async(_,s)=>{
+    if(s==="walk-cold-glass-fog"){
+     const stage=p.locator("#scene-holder>svg");
+     a.equal(await stage.locator("[data-cold-flow]").count(),1);
+     const movement=await stage.locator("[data-cold-moving-drop]").count();
+     const spill=await stage.locator("[data-cold-feed-motion]").count();
+     if(touch){a.equal(movement,0);a.equal(spill,0);}
+     else {a.ok(movement>5);a.equal(spill,3);}
+    }
+    if(out)await p.screenshot({path:out+"/"+s+"-"+mode+".png"});
+   };
    const reload=async(room)=>{await p.reload();await p.locator("#loader").waitFor({state:"hidden"});await press(p.locator("#btn-continue"));await ready(room);};
    await coldGlass(p,hit,shot,{recovery:mode!=="legacy",mid:touch?()=>reload("coldglassbay"):null});
    a.equal(await p.evaluate(()=>ColdGlassRoom.pending()),false);
+   if(mode==="desktop"||touch)a.equal(swipes,3);
    if(touch){await reload("bathroom");a.ok(await p.evaluate(()=>ColdGlassRoom.receipt()));}
    a.equal(await target("btoilet").count(),1);
    a.equal(await target("bbathwater").count(),1);

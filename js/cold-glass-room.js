@@ -39,7 +39,7 @@ const ColdGlassRoom=((M,A)=>{
   if(["piece","slid","flipped","seated","fogged","cloth","side","marked","removed","filed"].includes(out)){
    State.setFlag(M.key,s);
    if(out==="filed"){State.setCheckpoint(lead);State.logEvent("survey","Preserved Mara’s two-sided print");AudioM.discover();}
-   else if(out==="cloth")AudioM.pickup();else AudioM.woodCatch();
+   else if(out==="cloth")AudioM.pickup();else if(out==="fogged")AudioM.dripPlink();else AudioM.woodCatch();
    Rooms.render();Game.refreshHUD();
    if(out==="side"&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
      // The pivot belongs to the basin. Only the pane moves; supports,
@@ -90,10 +90,84 @@ const ColdGlassRoom=((M,A)=>{
    spot("to-bay",114,157,155,341,"Return to the glass");
    if(!s.seated&&!s.filed)for(const [i,x,y] of A.shelf)spot("piece-"+i,x-50,y-31,100,76,"Take the copper spacer from this hook");
   }
-  return A.scene(kind,e,s,{door,hit,quality:Settings.get("quality"),preview});
+  const motion=!preview&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
+  return A.scene(kind,e,s,{door,hit,quality:Settings.get("quality"),motion,preview});
  };
+ const captureBound=new WeakSet(),touchOwners=new WeakMap();
+ let suppressUntil=0;
+ function mount(holder,id){
+  if(touchOwners.has(holder)){
+   const back=touchOwners.get(holder);
+   if(back)holder.style.touchAction=back;else holder.style.removeProperty("touch-action");
+   touchOwners.delete(holder);
+  }
+  if(id!==bay)return;
+  const s=data().s;
+  if(!s.cloth||s.wet===null||s.filed)return;
+  const svg=holder.querySelector(":scope>svg");
+  const plane=svg?.querySelector("[data-cold-faced]");
+  if(!svg||!plane)return;
+  // Mobile Chromium can still start a page pan from an SVG rect. Set
+  // the actual HTML gesture surface while the cloth is usable and return
+  // it to its normal setting when the player moves on.
+  touchOwners.set(holder,holder.style.touchAction);
+  holder.style.touchAction="none";
+  if(!captureBound.has(holder)){
+   captureBound.add(holder);
+   holder.addEventListener("click",e=>{
+    if(e.detail&&performance.now()<suppressUntil&&e.target.closest('[data-hs^="coldglass-wipe-"]')){
+     e.stopImmediatePropagation();e.preventDefault();
+    }
+   },true);
+  }
+  const coordinates=(ev,inverse)=>new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse);
+  const clips=svg.querySelector("#layer-front");
+  const guide=document.createElementNS("http://www.w3.org/2000/svg","path");
+  guide.setAttribute("stroke","#a7c2c0");guide.setAttribute("stroke-width","7");guide.setAttribute("stroke-linecap","round");
+  guide.setAttribute("stroke-opacity",".40");guide.setAttribute("clip-path","url(#cg-wipe-field)");
+  guide.setAttribute("pointer-events","none");guide.setAttribute("data-cold-wipe-trace","");
+  if(clips)clips.append(guide);
+  for(const target of svg.querySelectorAll('[data-hs^="coldglass-wipe-"]')){
+   const band=Number(target.dataset.hs.split("-").at(-1));
+   let drag=null;
+   target.style.touchAction="none";
+   target.addEventListener("pointerdown",ev=>{
+    if(!ev.isPrimary||ev.button!==0||Popups.count()||Rooms.transitioning())return;
+    // Finishing the hinge movement on contact gives the cloth a fixed
+    // screen-to-plane mapping. A vertical wipe cannot become a sideways
+    // swipe because the pane or the parallax transform changed meanwhile.
+    for(const n of plane.getAnimations())if(n.playState==="running")n.finish();
+    const matrix=svg.getScreenCTM();if(!matrix)return;
+    const inverse=matrix.inverse(),pt=coordinates(ev,inverse);
+    drag={id:ev.pointerId,start:pt,x:ev.clientX,y:ev.clientY,moved:false,inverse};
+    target.setPointerCapture?.(ev.pointerId);
+   });
+   target.addEventListener("pointermove",ev=>{
+    if(drag?.id!==ev.pointerId)return;
+    const pt=coordinates(ev,drag.inverse);
+    if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>12)drag.moved=true;
+    if(drag.moved)guide.setAttribute("d",`M${drag.start.x} ${drag.start.y}Q${drag.start.x} ${pt.y} ${pt.x} ${pt.y}`);
+   });
+   function end(ev,apply){
+    if(drag?.id!==ev.pointerId)return;
+    const d=drag;drag=null;guide.removeAttribute("d");
+    const pt=coordinates(ev,d.inverse);
+    if(!apply||!d.moved)return;
+    suppressUntil=performance.now()+430;
+    // A useful stroke follows its own band. Crossing into one next to it
+    // does not clear multiple bands or alter the captured side.
+    if(Math.abs(pt.y-d.start.y)<25||Math.abs(pt.x-d.start.x)>53)return;
+    requestAnimationFrame(()=>{
+     if(svg.isConnected&&live()===bay&&data().s.view===s.view)use("wipe",band);
+    });
+   }
+   target.addEventListener("pointerup",ev=>end(ev,true));
+   target.addEventListener("pointercancel",ev=>end(ev,false));
+   target.addEventListener("lostpointercapture",ev=>end(ev,false));
+  }
+ }
  const actions={"coldglass-entry":()=>go(bay),"coldglass-back":()=>go(home),"coldglass-to-prep":()=>go(prep),"coldglass-to-bay":()=>go(bay),"coldglass-native":walkNative,
    ...Object.fromEntries(["turn","cloth","flip","seat","remove","keep"].map(n=>["coldglass-"+n,()=>use(n)])),
    ...Object.fromEntries([["piece",4],["offset",4],["feed",2],["wipe",8]].flatMap(([name,n])=>Array.from({length:n},(_,i)=>["coldglass-"+name+"-"+i,()=>use(name,i)])))};
- return Object.freeze({owns,linked,listed:()=>enabled()?rooms:[],pending,objective,hints,receipt,journal,entry,scene,actions});
+ return Object.freeze({owns,linked,listed:()=>enabled()?rooms:[],pending,objective,hints,receipt,journal,entry,scene,mount,actions});
 })(ColdGlass,ColdGlassArt);

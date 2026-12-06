@@ -18,9 +18,11 @@ const ColdGlassArt=(M=>{
   ${q==="low"?"":`<pattern id="cg-wet" width="214" height="179" patternUnits="userSpaceOnUse"><image href="art/wet-fixtures/bath-glazed-${q}.webp" width="214" height="179" preserveAspectRatio="none"/></pattern>
   <pattern id="cg-plaster" width="448" height="282" patternUnits="userSpaceOnUse"><image href="art/service-interiors/plaster-${q}.webp" width="448" height="282" preserveAspectRatio="none"/></pattern>
   <pattern id="cg-oak" width="291" height="191" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wood-${q}.webp" width="291" height="191" preserveAspectRatio="none"/></pattern>`}
+  <linearGradient id="cg-drop-light" x1=".18" y1="0" x2=".26" y2="1"><stop stop-color="#d4c8a6" stop-opacity=".04"/><stop offset=".26" stop-color="#acbac1" stop-opacity=".78"/><stop offset=".83" stop-color="#638b98" stop-opacity=".55"/><stop offset="1" stop-color="#6190a0" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="cg-flow" x1=".1" y1="0" x2=".92" y2="1"><stop stop-color="#b1c0b9" stop-opacity=".79"/><stop offset=".48" stop-color="#528293" stop-opacity=".84"/><stop offset="1" stop-color="#334e5a" stop-opacity=".31"/></linearGradient>
   <radialGradient id="cg-contact"><stop stop-color="#131410" stop-opacity=".71"/><stop offset="1" stop-color="#131410" stop-opacity="0"/></radialGradient>
  </defs>`;
- function pane(e,s,q){
+ function pane(e,s,q,motion=false){
    const mirror=s.view===1,frame=band(mirror,-.038,1.038,-.058,1.057),glass=band(mirror,0,1);
    const [leftX,leftY]=point(mirror,0,.5);
    const pins=s.seated?M.shape(M.pieces[s.piece],s.offset,s.flip):[],state=M.fogMask(s);
@@ -30,10 +32,16 @@ const ColdGlassArt=(M=>{
     const v=M.ridge(s,i),part=state[v],x=i/8,r=(i+1)/8,cut=wiped&&preview&&v===dry;
     fog+=P(band(mirror,x,r),part==="wet"?"url(#cg-fog)":part==="protected"&&!cut?"#253033":"none","none",1,`data-cold-film="${part}"`);
     fog+=P(band(mirror,x,r,.34,.85),"none","none",1,`id="${id("wipe-"+i)}"`);
-    if(part==="wet"&&q!=="low")fog+=Array.from({length:q==="high"?9:4},(_,j)=>{
+    if(part==="wet"&&q!=="low")fog+=`<g clip-path="url(#cg-wet-band-${i})">`+
+     `<defs><clipPath id="cg-wet-band-${i}">${P(band(mirror,x+.009,r-.007),"#fff")}</clipPath></defs>`+
+     Array.from({length:q==="high"?11:5},(_,j)=>{
      const at=(i+(15+j*19)%91/100)/8,[x0,y0]=point(mirror,at,.23+(j*31)%61/100);
-     return P(`M${x0.toFixed(1)} ${y0.toFixed(1)}q1.6 2 .4 ${3+j%4*2}`,"none","#bac3bd",.85,`opacity=".${2+j%3}" data-cold-drip`);
-    }).join("");
+     const mark=P(`M${x0.toFixed(1)} ${y0.toFixed(1)}q1.7 2 .4 ${3+j%4*2}`,"none","url(#cg-drop-light)",.92,`opacity=".${3+j%4}" data-cold-drip`);
+     if(!motion||j%3===1)return mark;
+     const offset=(j*3+i)%7/10,seconds=2.6+(i+j)%7*.22;
+     return "<g>"+mark+`<animateTransform attributeName="transform" type="translate" values="0 -5;1 10;2 30" keyTimes="0;.54;1" dur="${seconds.toFixed(2)}s" begin="-${offset.toFixed(1)}s" repeatCount="indefinite" data-cold-moving-drop=""/>
+       <animate attributeName="opacity" values="0;1;.72;0" keyTimes="0;.21;.69;1" dur="${seconds.toFixed(2)}s" begin="-${offset.toFixed(1)}s" repeatCount="indefinite"/></g>`;
+    }).join("")+"</g>";
     if(cut){
       // The clear evidence is a few broken fingerprint ridges, not an
       // on-screen box telling the player which glass band they selected.
@@ -55,6 +63,7 @@ const ColdGlassArt=(M=>{
     +P("M611 549h52v47q-4 15 24 15h16v19h-29q-64-2-63-39Z","#4f4034","#25201d",4)
     +'<g data-cold-faced style="transform-box:view-box;transform-origin:355px 330px">'
     +P(frame,"url(#cg-copper)","#342520",5)
+    +`<defs><clipPath id="cg-wipe-field">${P(glass,"#fff")}</clipPath></defs>`
     +P(glass,"url(#cg-glass)","#423a2f",4)
     +(q!=="low"?P(glass,"url(#cg-wet)","none",1,'opacity=".32" style="mix-blend-mode:soft-light"'):"")
     +fog
@@ -76,7 +85,7 @@ const ColdGlassArt=(M=>{
    return P(`M${x} ${y}h${w}v11h-${w}Z`,selected?"#b89261":"url(#cg-copper)","#493327",2)
     +shape.map(j=>{const xx=x+9+(w-18)*j/7;return P(`M${xx-3} ${y+8}h8l-2 13h-6Z`,"#9d7959","#4a3728",1.5,`data-cold-tool-foot="${j}"`);}).join("");
  }
- function fitting(s,q){
+ function fitting(s,q,motion=false){
   const marked=s.seated;
   const feet=s.piece===null?[]:M.shape(M.pieces[s.piece],s.offset,s.flip);
   const rail=marked?"":P("M408 541h393l-14 49H418Z","url(#cg-copper)","#402f26",3)
@@ -99,6 +108,15 @@ const ColdGlassArt=(M=>{
     +P(`M${x-28} ${y}h33m-42 10 22-2`,"none",s.wet===i?"#91b0b9":"#817972",1.25)
     +P(`M${x-10} ${y-38}v31m-19-26h38`,"none","#4b392e",8)
     +P(`M${x-21} ${y-34}h26`,"none","#a48661",3.2)+"</g>";
+  function exposedFeed(i){
+   if(s.wet!==i)return "";
+   const x=i===0?476:522,y=516;
+   const film=P(`M${x} ${y-16}q14-7 22-2 3 10 14 22l40 9q25 7 48 10l-8 7-66-2q-30-4-48-8l-35-12Z`,"url(#cg-flow)","none",1,'data-cold-flow="" opacity=".80"');
+   if(!motion||q==="low")return film;
+   return film+[0,1,2].map(n=>`<g><path d="M${x+11+n*7} ${y+1+n*3}l${7+n*5} 3" stroke="#b5d4d7" stroke-width="1.2" stroke-linecap="round" opacity=".66"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;18 5;32 9" dur="${1.25+n*.16}s" repeatCount="indefinite" data-cold-feed-motion=""/>
+    <animate attributeName="opacity" values="0;.68;0" dur="${1.25+n*.16}s" repeatCount="indefinite"/></g>`).join("");
+  }
   const cloth=s.cloth?"":`<g id="${id("cloth")}">${P("M921 491q18-11 47 3l5 26-12 31-34-14-14-13Z","#9c9281","#56483b",3)}
     ${P("M933 501q9-7 19 3m-25 12 26 8m-25 1 19 7","none","#c0b19a",1.7)}</g>`;
   const turn=`<g id="${id("turn")}">${P("M860 331h57l18-26h22v13h-17l-18 28h-60Z","url(#cg-copper)","#3a2c20",3)}
@@ -106,7 +124,7 @@ const ColdGlassArt=(M=>{
   const proof=s.clear===3||s.filed?`<g id="${id("keep")}" data-cold-receipt="${s.filed?"filed":"ready"}">
    ${P("M500 615l101-20 61 10-64 46-101-8Z","#9c896e","#594331",3)}
    ${P("M521 622q21-9 48-3m-28 6 30-5m21 9 29-15m-42 27 28-10","none","#65594a",1.7)}</g>`:"";
-  return pipes+base+cradle+rail+actions+chute(0,252,525)+chute(1,353,537)+cloth+turn+proof;
+  return pipes+base+exposedFeed(0)+exposedFeed(1)+cradle+rail+actions+chute(0,252,525)+chute(1,353,537)+cloth+turn+proof;
  }
  function toolShelf(e,s,q){
    const plaque=P("M364 186h529l-9 196-514 1Z","#372b24","#34251f",5)+P("M389 207h478v144H389Z","url(#cg-copper)","#816d52",2)
@@ -129,7 +147,7 @@ const ColdGlassArt=(M=>{
     }).join("")+"</g>";
    return plaque+bench+vent;
  }
- function scene(kind,e,s,{door,hit,quality:q}){
+ function scene(kind,e,s,{door,hit,quality:q,motion=false}){
   const isBay=kind==="bay";
   const vignette=E(642,433,485,305,"url(#rsv-amber)");
   const layers=`<defs><linearGradient id="cg-wall" x2=".2" y2="1"><stop stop-color="#4c4940"/><stop offset="1" stop-color="#292e31"/></linearGradient>
@@ -147,7 +165,7 @@ const ColdGlassArt=(M=>{
     ${q!=="low"?Array.from({length:50},(_,i)=>{const x=86+i*79%1110,y=107+i*29%366;return P(`M${x} ${y}l${4+i%13} ${i%3-1}`,"none",i%3?"#5a5749":"#303232",1.1,'opacity=".42"');}).join(""):""}
     ${isBay?'<g id="v_coldglass-native"><path d="M111 638h81l13 32H99Z" fill="#3b3930" stroke="#2d2b23" stroke-width="4"/><path d="M118 644h69m-76 18h84m-50-12h14l5 4-6 3h-12" fill="none" stroke="#988066" stroke-width="1.75"/></g>':""}
     ${vignette}${FixtureLight.hang("cg-"+kind,626,130,{roof:41,wide:.71,enamel:"#555344",spill:[628,486,215]})}</g>
-    <g id="layer-mid">${door}${isBay?pane(e,s,q)+fitting(s,q):toolShelf(e,s,q)}</g><g id="layer-front"></g><g id="hotspots">${hit}</g></svg>`;
+    <g id="layer-mid">${door}${isBay?pane(e,s,q,motion)+fitting(s,q,motion):toolShelf(e,s,q)}</g><g id="layer-front"></g><g id="hotspots">${hit}</g></svg>`;
  }
  return Object.freeze({point,pane,stops,shelf,scene});
 })(ColdGlass);

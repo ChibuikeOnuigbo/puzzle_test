@@ -3719,3 +3719,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The optional first-person view has a real tool-room opening, walk-around basin, attached copper feet, and two glass surfaces. Use the same spacer, feed, cloth and print from either view.
 - The shallow wet channel stays at the faucet, the pane blocks actions across its face, and the ordinary bath route remains available. On Reduced Motion the channel is still.
+
+### The wash recess keeps its water inside the fixture
+
+- The live feed leaves a wet thread along the actual basin edge. Fine droplets move only inside their own glass strip, with different speeds and fading highlights.
+- Low and Reduced Motion keep the wet/dry evidence visible without running the film. A single soft plink marks the open feed. The source geometry, puzzle state and physical route do not change.
+- Wipe a strip by dragging the cloth along it. A horizontal sweep doesn't clear adjacent strips, and touch, tap and keyboard still use the same evidence.
