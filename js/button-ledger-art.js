@@ -19,34 +19,35 @@ const ButtonLedgerArt=(()=>{
     '<path d="M15 214h115" stroke="#77746b" stroke-width="7"/></g>';
  }
  const brassButton=(x,y,r=10)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#b49d72" stroke="#665738" stroke-width="3"/><path d="M'+(x-3)+' '+y+'h6" stroke="#564c39" stroke-width="3"/>';
- function coat(i,x,count,quality){
+ function coat(i,x,count,quality,passive){
    const fine=quality==="low"?"":'<path d="M-90 117l32 40m141-42-24 46m-104-57-9 189m100-192 6 187m-83-27h66" fill="none" stroke="#a2a196" opacity=".23" stroke-width="3"/>';
    let buttons="";
    for(let b=0;b<count;b++)buttons+=brassButton(0,124+b*42,12);
-   return '<g data-button-coat="'+i+'" role="img" aria-label="'+tagName[i]+' coat, '+count+' sewn '+(count===1?"button":"buttons")+'" transform="translate('+x+' 162) scale(.9 1)">'+
-    '<title>'+tagName[i]+' coat, '+count+' sewn '+(count===1?"button":"buttons")+'</title><path d="M0 1q-18 3-14 21 16 15-10 32m48 0L0 31l-24 23" fill="none" stroke="#b4a286" stroke-width="7"/>'+
+   const clue=tagName[i]+" coat, "+count+" sewn "+(count===1?"button":"buttons");
+   return '<g data-button-coat="'+i+'"'+(passive?"":' role="img" aria-label="'+clue+'"')+' transform="translate('+x+' 162) scale(.9 1)">'+
+    (passive?"":'<title>'+clue+'</title>')+'<path d="M0 1q-18 3-14 21 16 15-10 32m48 0L0 31l-24 23" fill="none" stroke="#b4a286" stroke-width="7"/>'+
     '<path d="'+drape[i]+'" fill="url(#button-coat-'+i+')" stroke="'+hemTone[i]+'" stroke-width="9"/>'+
     (quality==="low"?"":'<path d="'+drape[i]+'" fill="url(#button-weave)" opacity=".43" style="mix-blend-mode:multiply"/>')+
     '<path d="M-54 55l26 78L1 76l27 57 22-77m-53 35v201" fill="none" stroke="'+hemTone[i]+'" stroke-width="7"/>'+
-    '<path d="M-55 252h35m48 0h31m-101 38q39 17 82 0" fill="none" stroke="'+hemTone[i]+'" stroke-width="5"/>'+fine+buttons+
-    '<path d="M-41 23l-29 16" stroke="#a18b68" stroke-width="4"/><path d="M-91 31h47v54h-47Z" fill="#343736" stroke="#85735b" stroke-width="3"/>'+tag(i,-67,58,.90)+'</g>';
+    '<path d="M-55 252h35m48 0h31m-101 38q39 17 82 0" fill="none" stroke="'+hemTone[i]+'" stroke-width="5"/>'+fine+(passive?"":buttons+
+    '<path d="M-41 23l-29 16" stroke="#a18b68" stroke-width="4"/><path d="M-91 31h47v54h-47Z" fill="#343736" stroke="#85735b" stroke-width="3"/>'+tag(i,-67,58,.90))+'</g>';
  }
  function sleeve(e,x,y,w,h,frame=false){
    const label="Sleeve cutouts left to right: "+e.order.map(id=>tagName[id]).join(", ");
    return '<g data-button-sleeve-art="'+(frame?"seated":"loose")+'" role="img" aria-label="'+label+'"><title>'+label+'</title><path d="M'+x+' '+(y+15)+'l17-15h'+(w-17)+'v'+h+'h-'+w+'Z" fill="'+(frame?"#917c60":"#b09b78")+'" stroke="#604f43" stroke-width="5"/>'+
     e.order.map((tagId,i)=>tag(tagId,x+(i+.5)*w/3,y+h/2,frame?1.15:.82)).join("")+'</g>';
  }
- function scene(room,s,e,hs,quality){
+ function scene(room,s,e,hs,quality,passive=false){
    let a="",spots="";
    const hit=(name,x,y,w,h,label,v="")=>{const id="v_button-"+safeId(name);if(v)a+='<g id="'+id+'">'+v+'</g>';spots+=hs("button-"+name,x,y,w,h,label,v?id:"");};
    if(room==="buttonhooks"){
      hit("home",65,231,155,292,"Return to the washed record shed",door(72,236,146,286,"hook"));
      hit("desk",1074,225,156,298,"Walk into the porter’s register room",door(1079,232,146,291,"desk"));
      a+='<path d="M229 159h822" stroke="#2b2827" stroke-width="19"/><path d="M235 156h810" stroke="#8f7960" stroke-width="6"/>';
-     [372,643,915].forEach((x,i)=>{a+=coat(i,x,e.buttons[i],quality);});
+     [372,643,915].forEach((x,i)=>{a+=coat(i,x,e.buttons[i],quality,passive);});
      a+='<path d="M244 513h784l56 48-64 15H242l-43-17Z" fill="#615346" stroke="#302c2a" stroke-width="7"/><path d="M267 568v64m766-66v64" stroke="#322d2a" stroke-width="20"/>';
-     a+='<g transform="translate(490 623) skewX(-19) scale(1 .62)" opacity=".77">'+brassButton(0,0,11)+brassButton(31,10,10)+'</g>';
-     if(!s.sleeve)hit("lift",707,510,255,68,"Take the cut rain sleeve from the bench",sleeve(e,725,519,225,43));
+     if(!passive)a+='<g transform="translate(490 623) skewX(-19) scale(1 .62)" opacity=".77">'+brassButton(0,0,11)+brassButton(31,10,10)+'</g>';
+     if(!passive&&!s.sleeve)hit("lift",707,510,255,68,"Take the cut rain sleeve from the bench",sleeve(e,725,519,225,43));
    }else{
      a+=HemExchangeRoom.homeArt();spots+=HemExchangeRoom.homeSpot(hs);
      hit("hooks",66,232,169,290,"Return to the coat hooks",door(77,239,149,281,"hook"));

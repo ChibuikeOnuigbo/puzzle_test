@@ -132,5 +132,8 @@ const TransomRoom=(()=>{
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["transom-to-"+r,()=>go(r)])),
    ...Object.fromEntries(["cord","hood","join","profile","shade","cover","inspect","proof","letter"].map(r=>["transom-"+r,()=>act(r)])),
    ...Object.fromEntries(["aim","screen"].flatMap(r=>[0,1,2].map(v=>["transom-"+r+"-"+v,()=>act(r,v)])))};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend};
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend,crossingPreview:()=>{
+   const s=data("center");
+   return TransomArt.scene("center",s,S.beam(s,seed()),()=>"",{enabled:false,link:r=>M.linked(s,r),passive:true});
+ }};
 })();

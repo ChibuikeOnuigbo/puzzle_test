@@ -65,7 +65,7 @@ const WashReceiptArt=(()=>{
     if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1051,159,174,335,"Walk to the underpaint studio"));
     if(wet)spots.push(spot("paper",834,206,180,143,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
-    return scene("wash",hs,"#617473",`${ServiceRoomArt.shedDoor(id("pantry"),68,164,164,327)}${UnderpaintRoom.entryArt()}
+    return scene("wash",hs,"#617473",`${ServiceRoomArt.shedDoor(id("pantry"),"stockpantry",68,164,164,327)}${UnderpaintRoom.entryArt()}
       ${ServiceRoomArt.washBench(Settings.get("quality"))}
       <g id="${id("cradle")}"><path d="M416 190h274v107H416Z" fill="url(#srv-paper)" stroke="#63554d" stroke-width="4"/>
         <path d="M431 213h245m-231 62h210" stroke="#70604f" stroke-width="4"/>

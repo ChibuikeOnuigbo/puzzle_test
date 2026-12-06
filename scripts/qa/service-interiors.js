@@ -41,6 +41,8 @@ async function check(page,quality,touch,out){
     await page.screenshot({path:`${out}/${name}-${quality}.png`,animations:"disabled"});
   };
   await geometry(2);
+  assert.equal(await stage.locator('[data-doorway-projection="stockpantry"]').count(),1);
+  assert.equal(await stage.locator('[data-doorway-projection="stockpantry"] [id$="-v_stock-ledger"]').count(),0);
   assert.equal(await stage.locator("#v_stock-carrier [data-carrier-state]").count(),1);
   await shot("washhouse");
   await act(spot("stock-pantry"));await ready("stockpantry");
@@ -52,14 +54,46 @@ async function check(page,quality,touch,out){
   await geometry(1);
   assert.equal(await spot("button-entry").count(),0);
   assert.equal(await spot("transom-enter").count(),0);
+  const through=id=>stage.locator(`[data-doorway-projection="${id}"]`);
+  assert.equal(await through("rainbasin").count(),1);
+  assert.equal(await through("buttonhooks").count(),0);
+  assert.equal(await through("transomcross").count(),0);
   await act(spot("rain-proof"));
   await page.waitForFunction(()=>RainRoom.done());
   await geometry(3);
   assert.equal(await spot("rain-proof").count(),0);
   assert.equal(await stage.locator("[data-service-rain-mark]").count(),1);
+  const targets=["rainbasin","buttonhooks","transomcross"];
+  const geometryFor=async id=>stage.locator(`[data-shed-door="${id}"]`).evaluate(frame=>{
+    const aperture=frame.querySelector("[data-receiving-room]");
+    const projection=aperture.querySelector("[data-doorway-projection]");
+    const bead=frame.querySelector("[data-shed-inner-bead]");
+    const cut=frame.querySelector("clipPath").id;
+    return {focus:+projection.dataset.yaw,fit:aperture.getAttribute("clip-path")===`url(#${cut})`,
+      beadFront:!!(aperture.compareDocumentPosition(bead)&Node.DOCUMENT_POSITION_FOLLOWING),
+      clipsFog:[...aperture.querySelectorAll("[data-doorway-fog]")].every(f=>!!f.closest("[data-doorway-clipped]")?.getAttribute("clip-path")),
+      fog:aperture.querySelectorAll("[data-doorway-fog]").length};
+  });
+  assert.equal(await through("rainbasin").locator("[data-basin-seep]").count(),1);
+  assert.equal(await through("buttonhooks").locator("[data-button-coat]").count(),3);
+  assert.equal(await through("buttonhooks").locator("[data-button-tag], [data-button-sleeve-art], [role=img]").count(),0);
+  assert.equal(await through("transomcross").locator("[data-transom-lamp-pool]").count(),1);
+  assert.equal(await through("transomcross").locator("[data-transom-actor]").count(),0);
+  assert.equal(await stage.locator("[data-doorway-projection] [data-hs], [data-doorway-projection] #hotspots").count(),0);
+  await page.evaluate(()=>{Settings.set("fog",true);Rooms.render();});
+  const at=await Promise.all(targets.map(geometryFor));
+  assert.ok(at[0].focus<at[1].focus&&at[1].focus<0&&at[2].focus>0);
+  assert.ok(at.every(x=>x.fit&&x.beadFront&&x.clipsFog&&x.fog===(quality==="low"?0:1)));
+  assert.equal(await stage.locator("[data-doorway-outbound]").count(),0);
+  await shot("record-shed-mist");
+  await page.evaluate(()=>{Settings.set("fog",false);Rooms.render();});
+  assert.equal(await stage.locator("[data-doorway-fog]").count(),0);
+
   await page.evaluate(()=>Dialogue.clear());
   await shot("record-shed");
   await act(spot("button-entry"));await ready("buttonhooks");
+  assert.equal(await stage.locator("[data-button-coat][role=img]").count(),3);
+  assert.equal(await stage.locator("[data-button-coat] [data-button-tag]").count(),3);
   await act(spot("button-home"));await ready("rainarchive");
   await act(spot("transom-enter"));await ready("transomcross");
   await act(spot("transom-to-home"));await ready("rainarchive");

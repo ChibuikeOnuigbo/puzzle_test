@@ -8,14 +8,14 @@ const RainArt=(()=>{
  function shed(s,enabled,hs){
    const Q=Settings.get("quality"), A=ServiceRoomArt;
    let doors="", spots="";
-   const door=(name,id,x,label,active)=>{
+   const door=(name,id,target,x,label,active)=>{
      const y=245,w=160,h=293;
-     doors+=A.shedDoor(id,x,y,w,h);
+     doors+=A.shedDoor(id,target,x,y,w,h);
      if(active)spots+=hs(name,x-4,y-4,w+8,h+6,label,id);
    };
-   door("rain-basin","v-rain-basin",79,"Return to the basin",enabled);
-   if(ButtonLedgerRoom.enabled())door("button-entry","v_button-entry",311,"Walk into the old coat-check",true);
-   if(TransomRoom.enabled())door("transom-enter","v-transom-enter",1034,"Follow the open passage to the transom",true);
+   door("rain-basin","v-rain-basin","rainbasin",79,"Return to the basin",enabled);
+   if(ButtonLedgerRoom.enabled())door("button-entry","v_button-entry","buttonhooks",311,"Walk into the old coat-check",true);
+   if(TransomRoom.enabled())door("transom-enter","v-transom-enter","transomcross",1034,"Follow the open passage to the transom",true);
    if(enabled&&!s.proof)spots+=hs("rain-proof",578,396,253,83,"Keep the inward rain mark on the original record","v-rain-proof");
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-rain-room="archive" data-rain-gate="${s.gate}" data-rain-view="${s.view}" data-door-wall="${A.wall(false)}">
      <g id="layer-back">${A.backdrop(false,Q)}</g>
@@ -111,7 +111,17 @@ const RainArt=(()=>{
      if(exposed&&s.branch)hatch(s.branch,73,239,202,268,"Cross back to the supported approach");
      if(dry)hatch("workshop",318,266,194,221,"Take the dry intake to the workshop");
      hatch("archive",751,168,298,331,"Enter the washed record shed");
-     art+='<path d="M372 555l321-89 65 22-225 127Z" fill="#557875" stroke="#3c4b49" stroke-width="6"/>';
+     const water="M370 555l75-24 66-12 73-26 109-26q25 11 59 20l-73 47-56 27-77 47q-79-22-176-53Z";
+     const q=Settings.get("quality");
+     art+=`<g data-basin-seep><defs><clipPath id="basin-seep-cut"><path d="${water}"/></clipPath>
+       <linearGradient id="basin-water-tint" x2="33%" y2="100%"><stop stop-color="#4c6463"/><stop offset=".6" stop-color="#3f5453"/><stop offset="1" stop-color="#293d3e"/></linearGradient></defs>
+       <path d="${water}" fill="url(#basin-water-tint)" stroke="#354747" stroke-width="3"/>
+       <g clip-path="url(#basin-seep-cut)">
+         <path d="M369 570q112-7 185-61t196-29m-259 86q128-29 266-95m-263 129q125-52 266-111" fill="none" stroke="#819c8f" stroke-width="4" opacity=".38"/>
+         ${q==="low"?"":'<path d="M438 562l55-13m15-3 79-22m-87 62 64-24 23-8m53-30 31-13 51-23" stroke="#acc0a5" stroke-width="2" fill="none" opacity=".58"/>'}
+         ${q==="high"?`<path d="${water}" fill="url(#rain-stone)" opacity=".18" style="mix-blend-mode:soft-light"/>
+             <path d="M522 560q41-7 74-22m-104 39 38-11m79-19 23-10m-14-17 51-19" stroke="#c6c7ab" fill="none" stroke-width="1.3" opacity=".54"/>`:""}
+       </g></g>`;
    }
    if(["gallery","workshop","gutter","west","east","basin"].includes(room)&&s.view!=="bench"){
      tap("world",1116,604,104,75,"Walk through this part of the courtyard in first person",

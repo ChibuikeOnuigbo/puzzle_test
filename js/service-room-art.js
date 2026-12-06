@@ -66,18 +66,18 @@ const ServiceRoomArt=(()=>{
       </g>
     </g>`;
   }
-  function shedDoor(id,x,y=245,w=160,h=293){
-    const quality=Settings.get("quality"), depthTone=id==="v_button-entry"?"#8b7155":id==="v-transom-enter"?"#788275":"#65786e";
-    const a=Math.round(w*.17), b=w-2*a, k=Math.round(w*.32);
-    return `<g id="${id}" transform="translate(${x} ${y})" data-wall-frame="${[x,y,w,h].join(",")}">
-      <path d="M0 ${h}V30l${a}-30h${b}l${a} 30v${h-30}Z" fill="${paint("wood")}" stroke="#302d29" stroke-width="5"/>
-      <path d="M10 ${h-3}V35l${a-4}-26h${b-12}l${a-4} 26v${h-38}Z" fill="${paint("depth")}" stroke="#58594c" stroke-width="3"/>
-      <path d="M12 ${h-10}V38l11-17 24 39v${h-128}Z" fill="#686254" opacity=".46"/>
-      ${quality!=="low"?`<path d="M16 ${h-34}V39l13-15h${w-61}l15 16v${h-86}" fill="none" stroke="${depthTone}" stroke-width="4" opacity=".43"/>
-      <path d="M5 33l24-28h${w-58}l24 28" fill="none" stroke="#a9916e" stroke-width="1" opacity=".6"/>`:""}
-      <path d="M17 ${h-6}l${k}-73h${w-2*k-34}l${k} 73Z" fill="#5e5b4e"/>
-      <path d="M25 ${h-18}h${w-50}m-${w-66} -20h${w-82}m-${w-96} -18h${w-110}" stroke="#8b8068" opacity=".64" fill="none"/>
-      <path d="M3 ${h-3}h${w-6}M4 31l${a-2}-27h${b}" stroke="#776957" stroke-width="3" opacity=".69" fill="none"/>
+  function shedDoor(id,target,x,y=245,w=160,h=293){
+    const quality=Settings.get("quality"), arch=Math.round(w*.17), lintel=28;
+    const inner=`M${x+11} ${y+h-4}V${y+lintel+8}l${arch-8} -26h${w-2*arch-6}l${arch-8} 26V${y+h-4}Z`;
+    const aperture={x:x+11,y:y+10,width:w-22,height:h-14},cut=`srv-aperture-${target}`;
+    return `<g id="${id}" data-wall-frame="${[x,y,w,h].join(",")}" data-shed-door="${target}">
+      <defs><clipPath id="${cut}" clipPathUnits="userSpaceOnUse"><path d="${inner}"/></clipPath></defs>
+      <path d="M${x} ${y+h}V${y+lintel}l${arch} -${lintel}h${w-2*arch}l${arch} ${lintel}v${h-lintel}Z" fill="${paint("wood")}" stroke="#302b25" stroke-width="5"/>
+      <path d="${inner}" fill="${paint("depth")}"/>
+      ${DoorwayView.slot(target,aperture,{cut})}
+      <path d="${inner}" fill="none" stroke="#6c6253" stroke-width="3" data-shed-inner-bead/>
+      <path d="M${x+3} ${y+h-3}h${w-6}M${x+4} ${y+lintel+1}l${arch-2} -25h${w-2*arch-4}" stroke="#a58a65" stroke-width="3" opacity=".72" fill="none"/>
+      ${quality!=="low"?`<path d="M${x+5} ${y+75}v67m3-58v64m${w-15} 10v46m0 34v19" fill="none" stroke="#aa967a" opacity=".39" stroke-width="1.2"/>`:""}
     </g>`;
   }
   function washBench(quality){

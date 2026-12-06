@@ -18,8 +18,13 @@ The record shed has one back-wall plane. All three sills meet the floor and
 have side clearance. Only the basin exit exists before filing the original
 record; the two optional exits open on the same flags as before. The Washhouse
 keeps its carrier and drain-cradle state and its actual Underpaint view.
-These are point-and-click illustrations; the shed reveals a shaded view down
-each passage, not a composited render of the destination.
+These are point-and-click illustrations. The shed’s openings now show
+passive, off-axis views of the actual Basin, Coat Check and Lantern
+Crossing. The Washhouse sees the Cold Pantry through its stone opening.
+Door beads, thresholds and source masonry cover each projection. The
+canted arch clips the receiving mist, which follows graphics and fog
+settings. It does not spill over the floor. Buttons, tags, pantry
+records and live actors stay out of the passive compositions.
 
 Verify in a running game with `node scripts/qa/service-interiors.js`. The browser
 test crosses the doors, files the record, verifies that Low omits the material

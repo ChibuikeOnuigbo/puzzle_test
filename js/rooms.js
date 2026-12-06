@@ -3887,6 +3887,8 @@ const Rooms = (() => {
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     hemhall:TideCabinetArt.hemArrival,
+    rainbasin:RainRoom.basinPreview,buttonhooks:ButtonLedgerRoom.preview,transomcross:TransomRoom.crossingPreview,
+    stockpantry:()=>WashReceiptArt.pantry(()=>""),
     stockwash:()=>WashReceiptArt.wash(()=>""),
     underpaintstudio:()=>UnderpaintRoom.preview("underpaintstudio"),underpaintglass:()=>UnderpaintRoom.preview("underpaintglass"),
     turnedplace:()=>UnderpaintRoom.preview("turnedplace"),

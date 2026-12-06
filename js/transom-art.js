@@ -94,7 +94,7 @@ const TransomArt=(()=>{
       if(!s[id])tap(id,459,226,352,267,id==="proof"?"Keep the witness imprint below the sill":"Keep Nell’s folded letter",body);
       else art+=body;
    }
-   if(["center","screen-room","annex","hood-room"].includes(room)){
+   if(!opts.passive&&["center","screen-room","annex","hood-room"].includes(room)){
       tap("world",1117,590,101,69,"Walk in first person",
         '<path d="M1152 609l12 8 17-2 8 12-8 13-35-2-8-9Z" fill="#b59b78" stroke="#4d4036" stroke-width="5"/>');
    }
@@ -105,7 +105,7 @@ const TransomArt=(()=>{
      sill:'<path d="M432 212h424M435 185h416M446 169v318m402-318v319" stroke="#544b45" stroke-width="9"/><path d="M481 193h306" stroke="#a48e69" opacity=".49" stroke-width="4"/>',
      letter:'<path d="M439 227h391M437 480h391M492 188v299m304-299v299" fill="none" stroke="#563c32" stroke-width="15"/>'
    };
-   back='<ellipse cx="641" cy="394" rx="340" ry="241" fill="url(#transom-spill)"/>'+
+   back='<ellipse data-transom-lamp-pool cx="641" cy="394" rx="340" ry="241" fill="url(#transom-spill)"/>'+
        (roomPatina[room]||'');
    return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-transom-room="'+room+'" data-transom-shadow="'+Number(b.castsDecoyShadow)+'" data-transom-lit="'+Number(b.illuminatesSill)+'">'+
    '<defs><linearGradient id="transom-metal" x2=".1" y2="1"><stop stop-color="#9b8162"/><stop offset=".28" stop-color="#63574a"/><stop offset="1" stop-color="#393537"/></linearGradient>'+
@@ -114,9 +114,9 @@ const TransomArt=(()=>{
    '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#25252a"/><path d="M118 151h1038v355H118ZM80 575l149-91h825l165 91 61 145H0Z" fill="#4a4140"/>'+
    '<path d="M118 151h1038v355H118ZM80 575l149-91h825l165 91 61 145H0Z" fill="url(#transom-wear)" opacity=".23"/>'+
    '<path d="M0 135l118 15h1038l124-15M119 444h1036M56 589h1173M31 644h1229M199 720l170-209m719 209L927 511" fill="none" stroke="#2c282b" stroke-width="10"/>'+back+'</g>'+
-   '<g id="layer-mid">'+art+'</g><g id="layer-front"><g data-transom-actor visibility="hidden"><ellipse cx="0" cy="0" rx="68" ry="14" fill="#151316" opacity=".75"/>'+
+    '<g id="layer-mid">'+art+'</g><g id="layer-front">'+(opts.passive?"":'<g data-transom-actor visibility="hidden"><ellipse cx="0" cy="0" rx="68" ry="14" fill="#151316" opacity=".75"/>'+
    '<path d="M-48-5l16-83 6-55 24-61 25 49 17 79 23 71-37 5-15-78-26 79Z" fill="#29232b"/><path d="M-23-147l9-30 22-9 17 36-18 21Z" fill="#946f5b"/>'+
-   '<path d="M-15-154h9m7 0h9" stroke="#221d24" stroke-width="6"/><path d="M-29-119l-34 71m95-76 31 76" stroke="#3b2d35" stroke-width="13"/></g></g><g id="hotspots">'+spots+'</g></svg>';
+   '<path d="M-15-154h9m7 0h9" stroke="#221d24" stroke-width="6"/><path d="M-29-119l-34 71m95-76 31 76" stroke="#3b2d35" stroke-width="13"/></g>')+'</g><g id="hotspots">'+spots+'</g></svg>';
  }
  return {scene,homeDecor,position};
 })();

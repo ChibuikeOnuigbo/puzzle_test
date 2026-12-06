@@ -38,5 +38,6 @@ const ButtonLedgerRoom=(()=>{
     "button-lift":()=>use("lift"),"button-seat":()=>use("seat"),"button-pull":()=>use("pull"),
     ...Object.fromEntries([0,1,2].map(i=>["button-set-"+i,()=>use("set",i)]))};
  return {owns,listed,enabled,done,linked,entryArt,entrySpot,objective,hints,journal,actions,
+   preview:()=>ButtonLedgerArt.scene(hooks,state(),M.edition(seed()),()=>"",Settings.get("quality"),true),
    scene:hs=>ButtonLedgerArt.scene(State.get().room,state(),M.edition(seed()),hs,Settings.get("quality"))};
 })();

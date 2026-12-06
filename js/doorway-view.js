@@ -5,6 +5,10 @@ const DoorwayView=(()=>{
  const SVG="http://www.w3.org/2000/svg";
  let serial=0;
  const designs={
+   rainbasin:{eye:[621,415],span:549,dark:.17,mist:.23,props:["v-rain-workshop"]},
+   buttonhooks:{eye:[600,361],span:562,dark:.23,mist:.10,props:[]},
+   transomcross:{eye:[688,375],span:549,dark:.26,mist:.13,props:["v-transom-to-annex"]},
+   stockpantry:{eye:[505,383],span:561,dark:.20,mist:.09,props:[]},
    stockwash:{eye:[636,376],span:550,dark:.19,mist:.08,props:[]},
    underpaintstudio:{eye:[634,355],span:542,dark:.21,mist:.12,props:[]},
    underpaintglass:{eye:[631,367],span:552,dark:.20,mist:.12,props:[]},

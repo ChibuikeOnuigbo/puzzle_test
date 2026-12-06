@@ -103,5 +103,6 @@ const RainRoom=(()=>{
    ...Object.fromEntries(["scoop","float","fit","crest","drop","cover","drain","proof","watermark"].map(x=>["rain-"+x,()=>act(x)])),
    ...Object.fromEntries([1,2,3].map(n=>["rain-height-"+n,()=>act("height",n)])),
    "rain-pour-west":()=>act("route","west"),"rain-pour-east":()=>act("route","east")};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene};
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,
+   basinPreview:()=>RainArt.scene("basin",data("basin"),M.edition(seed()),false,()=>"")};
 })();

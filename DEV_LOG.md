@@ -2578,3 +2578,16 @@ or on the keeper’s ordinary route.
   player. The six QA fixtures aren't human completion samples.
 - Next: build the original portrayal of what the office could and
   couldn't record, or add another mechanically distinct scene.
+
+## 2026-12-06: Record Shed and Washhouse door sightlines
+
+Replaced the Shed’s three painted tunnels with real off-axis views of
+the Runoff Basin, Old Coat Check and Lantern Crossing. The Washhouse
+also sees its Cold Pantry. Source wood and sills cover each clipped
+view. Rain mist stays on the far side with fog enabled; Low omits it.
+The Basin’s diagonal runoff now follows the same textured water shape
+in the room and through its doorway. The coat buttons, puzzle tags,
+and pantry record do not leak into the passive views.
+
+- Duration: art/readability pass only.
+- Next: find a physical interaction that deserves a fuller story beat.
