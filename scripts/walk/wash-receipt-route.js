@@ -44,6 +44,9 @@ async function washReceiptRoute(page,shot=async()=>{}){
   await shot(page,"walk-washhouse-receipt");
   await page.locator("[data-stock-test]").click();
   await go("stock-pantry","stockpantry");
+  if(await page.evaluate(()=>ReturnedServingsRoom.pending())){
+    await require("./returned-servings").returnedServings(page,(_p,id)=>hit(id),shot);
+  }
   await go("stock-kitchen","kitchen");
 }
 module.exports={readCradle,getOrder,align,washReceiptRoute};

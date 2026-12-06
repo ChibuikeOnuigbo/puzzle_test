@@ -3938,7 +3938,8 @@ const Rooms = (() => {
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
     hemhall:TideCabinetArt.hemArrival,
     rainbasin:RainRoom.basinPreview,buttonhooks:ButtonLedgerRoom.preview,transomcross:TransomRoom.crossingPreview,
-    stockpantry:()=>WashReceiptArt.pantry(()=>""),
+    stockpantry:()=>WashReceiptArt.pantry(()=>"",true),
+    returnservingfront:ReturnedServingsRoom.scene("returnservingfront",true),returnservingrail:ReturnedServingsRoom.scene("returnservingrail",true),returnservingback:ReturnedServingsRoom.scene("returnservingback",true),
     stockwash:()=>WashReceiptArt.wash(()=>""),
     underpaintstudio:()=>UnderpaintRoom.preview("underpaintstudio"),underpaintglass:()=>UnderpaintRoom.preview("underpaintglass"),
     turnedplace:()=>UnderpaintRoom.preview("turnedplace"),
@@ -4397,6 +4398,8 @@ const Rooms = (() => {
       if(!KeeperBoltRoom.linked(from,room))return;
     }else if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
       if(!UnderpaintRoom.linked(from,room))return;
+    }else if(from!==room&&(ReturnedServingsRoom.owns(from)||ReturnedServingsRoom.owns(room))){
+      if(!ReturnedServingsRoom.linked(from,room))return;
     }else if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
 

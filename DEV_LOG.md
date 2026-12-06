@@ -3686,3 +3686,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Put separate dark seams and copper highlights on the scorpion's shell. One side braces lower over the deck, but all eight toes keep their physical contact points.
 - A short intermittent bead falls vertically to a fixed wet mark. Low keeps the simple mesh of shapes, and reduced motion shows the static mark. The outgoing culvert clue, grille and recoverable escape have the same rules.
+
+### Three Servings Returned
+
+- Added the near serving shelf, wagon passage and far place setting beyond the Cold Pantry. The handles of the three trays turn on their actual pivots. Grease impressions split across two shelves show their original directions; two angled rail guides make the wagon catch unless its handles clear.
+- The wagon retreats on the same rails. A wrong angle cannot consume a tray or close an ordinary door. Finding the untouched meal adds Mara's original tally to the report, without a keypad or duplicate puzzle screen. Earlier saves do not require the new record; Standard Visit is unchanged.
+- All 192 reversible tray/station layouts in each of 16 editions have a return path and a solution. Guided checks remain separate from uncoached playtime.

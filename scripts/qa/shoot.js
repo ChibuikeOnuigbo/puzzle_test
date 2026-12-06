@@ -578,6 +578,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           orchardRunoff: !!OrchardRunoffRoom.receipt(),
           cornerDeposition: !!CornerDepositionRoom.receipt(),
           witnessLining: !!WitnessLiningRoom.receipt(),
+          returnedServings: !!ReturnedServingsRoom.receipt(),
           dryStairWitness: !!DryStairWitnessRoom.receipt(),
           stoneHoist: HoistRoom.done(),
           breathRegister: BreathRoom.done(),

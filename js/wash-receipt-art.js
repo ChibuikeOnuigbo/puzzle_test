@@ -11,7 +11,7 @@ const WashReceiptArt=(()=>{
       ${[0,1,2].map(i=>`<path d="M${27+i*10} ${h-25-i*20}h${w-50-i*21}" stroke="#46392f" stroke-width="5"/>`).join("")}
       <path d="M2 2h${w-6}M4 5v${h-10}" stroke="#b49b76" stroke-width="4" opacity=".44"/></g>`;
   }
-  function scene(name,hs,wall,props,spots){
+  function scene(name,hs,wall,props,spots,extra=""){
     const quality=Settings.get("quality"), hi=quality==="high", isWash=name==="wash";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stock-room="${name}" data-door-wall="28,88,1252,491" data-stock-jam="${Number(!!WashReceipt.get("jam"))}">
     <defs>
@@ -34,16 +34,17 @@ const WashReceiptArt=(()=>{
       <path d="M648 0v95m-47 29 22-29h51l22 29Z" fill="#8a7059" stroke="#3d3332" stroke-width="7"/>
       <path d="M611 126h74" stroke="#f0c990" stroke-width="7"/>
     `} </g><g id="layer-mid">${props}</g><g id="layer-front">${isWash?ServiceTraces.art("wash",quality):""}</g>
-    <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}${isWash?ServiceTraces.spot("wash",hs):""}</g></svg>`;
+    <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}${isWash?ServiceTraces.spot("wash",hs):""}${extra}</g></svg>`;
   }
-  function pantry(hs){
+  function pantry(hs,preview=false){
+    const extra=ReturnedServingsRoom.entry(hs,preview),hasReturn=!!extra.art;
     const jam=!!WashReceipt.get("jam"), clip=!WashReceipt.get("clip");
     const spots=[spot("kitchen",63,159,174,335,"Return to the Kitchen"),spot("wash",1042,159,174,335,"Enter the Washhouse"),
       spot("ledger",410,171,262,140,"Read the stock ledger")];
     if(clip)spots.push(spot("clip",442,365,145,111,"Take the copper clip"));
     if(jam)spots.push(spot("muffler",721,255,238,260,"Close the pantry muffler"));
-    return scene("pantry",hs,"#777563",`${portal("kitchen",68,164,164,327)}${portal("wash",1047,164,164,327)}
-        ${FurnitureArt.shelfFrame("stock-rack",278,332,666,231,[357,466,549])}
+    return scene("pantry",hs,"#777563",`${portal("kitchen",68,164,164,327)}${portal("wash",1047,164,164,327)}${extra.art}
+        ${FurnitureArt.shelfFrame("stock-rack",278,332,hasReturn?532:666,231,[357,466,549])}
         <path d="M433 383v170" stroke="#796249" stroke-width="9"/>
         ${Array.from({length:7},(_,i)=>`<path d="M${302+i*17} 389h12l2 65h-17Z" fill="${["#82765e","#5f6c66","#6d4b46"][i%3]}" stroke="#483630" stroke-width="3"/>`).join("")}
         <g id="${id("ledger")}"><path d="M419 181h248v119H419Z" fill="#a89275" stroke="#57463c" stroke-width="7"/>
@@ -51,11 +52,11 @@ const WashReceiptArt=(()=>{
           <path d="M441 253h75m51-23 47 40" stroke="#896159" stroke-width="5"/></g>
         ${clip?`<g id="${id("clip")}"><path d="M456 406l52-26 65 18-16 35-70 16Z" fill="url(#stock-copper)" stroke="#4d3a37" stroke-width="6"/>
           <path d="m477 411 29-15 46 13-8 15-47 11Z" fill="#453a39"/><path d="m457 409 24 7" stroke="#e9bb88" stroke-width="4"/></g>`:""}
-        <g id="${id("muffler")}"><path d="M728 262h221v247H728Z" fill="#343237" stroke="#69564e" stroke-width="8"/>
+        <g id="${id("muffler")}" ${hasReturn?'transform="translate(207 111) scale(.60 .83)"':""}><path d="M728 262h221v247H728Z" fill="#343237" stroke="#69564e" stroke-width="8"/>
           <path d="M761 315q2-37 78-44 65 14 73 44l18 99-20 26H760l-17-25Z" fill="url(#stock-copper)" stroke="#4d3c3b" stroke-width="6"/>
           <path d="M761 424h147m-104 8 39 25 32-25" stroke="#d6a675" stroke-width="5" fill="none"/>
           <path d="M731 358l57-16 39 33v119h-96Z" fill="#66585b" stroke="#433c43" stroke-width="5"/>
-          ${jam?'<path d="M850 292q9-22 29-27m-14 40 27-20" stroke="#d8a179" stroke-width="7" fill="none"/><circle cx="921" cy="282" r="7" fill="#c77c65"/>':""}</g>`,spots);
+          ${jam?'<path d="M850 292q9-22 29-27m-14 40 27-20" stroke="#d8a179" stroke-width="7" fill="none"/><circle cx="921" cy="282" r="7" fill="#c77c65"/>':""}</g>`,spots,extra.hit);
   }
   function wash(hs){
     const jam=!!WashReceipt.get("jam"), wet=!WashReceipt.get("paper");
