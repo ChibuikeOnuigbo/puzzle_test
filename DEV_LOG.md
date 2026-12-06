@@ -25,6 +25,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Gauge the Archive brace with physical sliding probes
+
+The illustrated cutaway now has a near brace, two travellers, and a
+felt spacer that changes the equipment sled's real height. A tall
+probe visibly catches and can be adjusted; a short probe passes
+without recording the lowest contact. Close the ordinary bed section
+in the same way. Legacy filed evidence and subsequent Archive cases
+stay intact. The old two-number quick-entry was replaced, not added
+as another barrier.
+
 ## 2026-12-06: Cross the Orchard Runoff on two reusable boards
 
 The old gauge beyond the Listening Booth holds evidence about when

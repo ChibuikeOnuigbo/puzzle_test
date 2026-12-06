@@ -1,41 +1,5 @@
 /* The archive's clearance jig, reverses and foldout service route. */
 const SurveyArchive = (() => {
-  function clearance({ art, controls, respond, finish }) {
-    controls.innerHTML = `<div class="work-inputs two">
-      <label>Set height of the bare gauge <output name="rail">26 cm</output><input name="rail" type="range" min="24" max="54" value="26"></label>
-      <label>Set equipment height <output name="equipment">26 cm</output><input name="equipment" type="range" min="24" max="54" value="26"></label>
-      </div><button type="button" class="btn small primary" data-check-clearance>Slide both gauges under the brace</button>`;
-    const rail = controls.querySelector('input[name="rail"]'), equipment = controls.querySelector('input[name="equipment"]');
-    const ground = 173, y = cm => ground - cm * 1.92;
-    function draw() {
-      const a = Number(rail.value), b = Number(equipment.value);
-      controls.querySelector('output[name="rail"]').textContent = a + " cm";
-      controls.querySelector('output[name="equipment"]').textContent = b + " cm";
-      art.innerHTML = `<svg viewBox="0 0 660 217" role="img" aria-label="Bed section. The gauges measure ${a} and ${b} centimetres. The equipment gauge includes an extra five-centimetre hatched margin.">
-        <defs><pattern id="gauge-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(43)"><path d="M0 0v6" stroke="#b17d4c" stroke-width="2"/></pattern></defs>
-        <rect width="660" height="217" fill="#cbb793"/><path d="M25 29h610m-608 167h606" stroke="#977952" opacity=".6"/>
-        <text x="330" y="35" text-anchor="middle" fill="#513c2a" font-family="Georgia" font-size="17">Spare Bedroom · section under the footboard</text>
-        <path d="M88 56v117m441-103v103" stroke="#5b4537" stroke-width="12"/>
-        <path d="M94 ${y(54) - 12} 523 ${y(50) - 12}v12L94 ${y(54)}Z" fill="#846b50" stroke="#5c4d3b"/>
-        <path d="M238 ${y(52)}h207v${y(38) - y(52)}H238Z" fill="#826951" stroke="#514539" stroke-width="2"/>
-        <path d="M60 ${ground}h541" stroke="#63523f" stroke-width="2"/>
-        <text x="129" y="193" fill="#604a33" font-size="13">Far rail</text><text x="496" y="193" fill="#604a33" font-size="13">Near seam</text>
-        <path d="M260 ${y(a)}h45V${ground}h-45Z" fill="#667967" opacity=".8" stroke="#3b5148" stroke-width="2"/>
-        <text x="282" y="159" text-anchor="middle" fill="#f2e1b5" font-family="monospace" font-size="14">${a}</text>
-        <path d="M363 ${y(b)}h50V${ground}h-50Z" fill="#937858" stroke="#574737" stroke-width="2"/>
-        <path d="M363 ${y(b + 5)}h50V${y(b)}h-50Z" fill="url(#gauge-hatch)" stroke="#a37243"/>
-        <text x="388" y="159" text-anchor="middle" fill="#fff0c7" font-family="monospace" font-size="14">${b}</text>
-      </svg>`;
-    }
-    controls.addEventListener("input", draw);
-    controls.querySelector("button").addEventListener("click", () => {
-      if (Number(rail.value) !== 38) return respond("The bare gauge must just meet the bottom of the brace. Measure from the lower end of the rail.", true);
-      if (Number(equipment.value) !== 33) return respond("The equipment needs five centimetres of air between its top and the bottom of the brace.", true);
-      finish();
-    });
-    draw();
-  }
-
   function sort({ art, controls, respond, finish }) {
     const stock = [
       { id: "sea", title: "Sea", gross: 152, frame: 0, tone: "#657b78" },
@@ -148,5 +112,5 @@ const SurveyArchive = (() => {
     draw();
   }
 
-  return context => [clearance, sort, route][context.index](context);
+  return context => [ArchiveClearanceArt.setup, sort, route][context.index](context);
 })();

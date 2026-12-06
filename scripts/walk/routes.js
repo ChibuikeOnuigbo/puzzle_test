@@ -584,6 +584,12 @@ async function archive(page, hit, shot) {
   const work = bench(page, "archive");
   await setRange(work, "rail", 38);
   await setRange(work, "equipment", 33);
+  await work.locator("[data-fit-spacer]").click();
+  for(const i of [0,1]){
+    const probe=work.locator(`[data-slide-gauge="${i}"]`);
+    await probe.click();await probe.click();
+    assert.equal(await work.locator(`[data-clear-slide="${i}"]`).getAttribute("data-clear-contact"),"true");
+  }
   await shot(page, "walk-archive-clearance");
   await work.locator("[data-check-clearance]").click();
   await next(work, "[data-leaf]");

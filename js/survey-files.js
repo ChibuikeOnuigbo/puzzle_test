@@ -65,7 +65,7 @@ const SURVEY_FILES = [
       ["servicepassage", "board", "Continuous service route", "The Staff door opens from the archive to the Service Passage. It is the only entry on this side of the file route. The stair arrives at the Linen Room. The next landing has the linen hatch. The main upstairs corridor is beyond that landing."],
     ],
     cases: [
-      ["Below the brace", "Find the lowest physical clearance and the maximum equipment height with the safety margin.", "The near rail is 50 cm high. Subtract the 12 cm brace and then the 5 cm margin."],
+      ["Below the brace", "Slide both gauges under the low brace. Fit the felt spacer to the equipment sled.", "The near rail is 50 cm high. Subtract the 12 cm brace and then the 5 cm margin."],
       ["The unframed traces", "Take away the empty frames. Enter the lightest and heaviest loose tracing weights.", "Dawn is 130 g, rain is 185 g and sea is 152 g. The trays compare paper, never frames."],
       ["Return through the service stair", "Trace the intact route from the Staff door to the upstairs corridor. File the intermediate rooms in order.", "The passage reaches the stair. Above the linen hatch, the Back Landing joins the corridor."],
     ],

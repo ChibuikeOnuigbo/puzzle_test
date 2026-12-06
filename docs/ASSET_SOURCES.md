@@ -133,3 +133,11 @@ and the 1906 article [The Fitting and Furnishing of Wards and Operating Theatres
 The period reference informed the enameled rail and castor silhouette.
 All runtime geometry, fabric surfaces and shading are procedural in
 WardBedMesh; no photograph or model is redistributed.
+
+### Archive under-bed clearance bench
+
+The original drawn rack takes inspiration from a rigid and a moving
+contact arm in [Starrett's telescoping gauges](https://www.starrett.com/products/precision-measuring-tools/precision-hand-tools/hole-gages/telescoping-gages)
+and the [Science Museum Group's brass gauger's slide rule](https://collection.sciencemuseumgroup.org.uk/objects/co60696/gaugers-slide-rule).
+The bedside equipment uses a fictional felt safety margin and a
+purpose-built visual cutaway; no photo or commercial asset was copied.
