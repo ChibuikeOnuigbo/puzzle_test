@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Hinged receiver inspection glass
+
+The third required Reference Frames check now moves its actual inspection
+glass and mounted mark instead of taking two dropdown answers. Skim the
+surface with the lamp, mark the impression that moves, then file it.
+The underlying four marks, earlier cases and old receipts are preserved.
+See [receiver inspection](docs/RECEIVER_IMPRESSION.md).
+
 ## 2026-12-06: Bathroom furnishings and moving linen
 
 Rebuilt the washstand, seated porcelain pitcher, water basin, and folded

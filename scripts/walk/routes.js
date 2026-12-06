@@ -340,9 +340,11 @@ async function receiver(page, hit, shot, onPorch) {
   await work.locator("[data-file-return]").click();
   await next(work, "[data-glass]");
   await work.locator("[data-glass]").click();
+  await work.locator('.receiver-impression[data-rip-busy="false"]').waitFor();
   assert.match(await work.getByRole("img").getAttribute("aria-label"), /rises with the glass/);
-  await work.locator('[name="stamps"]').selectOption("4");
-  await work.locator('[name="surface"]').selectOption("Glass");
+  await work.locator('[data-rip-tool="rake"]').click();
+  const held = await work.locator('[data-rip-glass] [data-rip-stamp]').getAttribute("data-rip-stamp");
+  await work.locator(`[data-rip-tag="${held}"]`).click();
   await shot(page, "walk-lift-inspection-glass");
   await work.locator("[data-log-plate]").click();
   await next(work);

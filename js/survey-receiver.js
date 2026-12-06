@@ -89,51 +89,5 @@ const SurveyReceiver = (() => {
     draw();
   }
 
-  function glass({ art, controls, respond, finish }) {
-    let raised = false;
-    controls.innerHTML = `<button type="button" class="btn small" data-glass aria-pressed="false">Lift the inspection glass</button>
-      <div class="work-inputs two">
-      <label>Stamps remaining on the sheet<select name="stamps"><option value="">Count the stamps</option><option>3</option><option>4</option><option>5</option></select></label>
-      <label>Surface holding the extra mark<select name="surface"><option value="">Choose a surface</option><option>Glass</option><option>Ink pad</option><option>Paper</option></select></label>
-      </div><button type="button" class="btn small primary" data-log-plate>File the two impressions</button>`;
-    const glassButton = controls.querySelector("[data-glass]");
-    const stamp = (x, y, color, shape) => `<g transform="translate(${x} ${y})" fill="${color}" stroke="${color}">
-      <path d="M-18-12h36v23h-36z" fill="none"/><path d="${shape}" fill="none" stroke-width="1.7"/>
-      <path d="M-12 7h24" opacity=".45"/></g>`;
-    function draw() {
-      glassButton.setAttribute("aria-pressed", String(raised));
-      glassButton.textContent = raised ? "Lower the inspection glass" : "Lift the inspection glass";
-      art.innerHTML = `<svg viewBox="0 0 660 218" role="img" aria-label="${raised
-        ? "The paper holds four dark stamps. A fifth red stamp rises with the glass." : "Five marks are visible together beneath the edge of the inspection glass."}">
-        <defs><linearGradient id="plate-glass" x2=".5" y2="1"><stop stop-color="#a5c2b7" stop-opacity=".48"/><stop offset=".55" stop-color="#5c8681" stop-opacity=".18"/><stop offset="1" stop-color="#7c9b95" stop-opacity=".31"/></linearGradient></defs>
-        <rect width="660" height="218" fill="#32291e"/><path d="M8 48h636M13 169h617" stroke="#8e6b49" opacity=".35"/>
-        <path d="M144 93h385l47 95H92Z" fill="#201a12" stroke="#6d5337" stroke-width="5"/>
-        <path d="M163 108h344l43 65H118Z" fill="#d4c197" stroke="#7e6d4c"/>
-        <text x="321" y="134" fill="#5a4937" font-size="15" text-anchor="middle" font-family="Georgia">VACANCY REPORTS · 14 NOV</text>
-        <g opacity=".84">${stamp(220, 151, "#52614e", "M-9 2-1-7 8 2Z")}${stamp(276, 151, "#52614e", "M-6-6h12v9H-6Z")}
-        ${stamp(332, 151, "#52614e", "M-7-2 0-7 8-2 0 4Z")}${stamp(388, 151, "#52614e", "M-7 3v-9h14v9")}</g>
-        <g transform="translate(0 ${raised ? -73 : 0})">
-          <path d="M147 97h371l49 85H105Z" fill="url(#plate-glass)" stroke="#bdd1be" stroke-opacity=".64" stroke-width="2"/>
-          <path d="M157 101h205l-146 77H114Z" fill="#d8e5cc" opacity=".11"/>
-          ${stamp(452, 150, "#982e24", "M-9 3 9-7m-18 0L9 3")}
-        </g>
-      </svg>`;
-    }
-    glassButton.addEventListener("click", () => {
-      raised = !raised;
-      AudioM.woodCatch();
-      draw();
-      respond(raised ? "The red impression moves with the glass. The other four stay on the page." : "Both layers line up when the glass rests flat.");
-    });
-    controls.querySelector("[data-log-plate]").addEventListener("click", () => {
-      if (!raised) return respond("Separate the layers before you count the marks.", true);
-      if (controls.querySelector('[name="stamps"]').value !== "4" || controls.querySelector('[name="surface"]').value !== "Glass") {
-        return respond("Follow the red stamp as the cover moves, and count the stamps that stay on paper.", true);
-      }
-      finish();
-    });
-    draw();
-  }
-
-  return context => [intake, returned, glass][context.index](context);
+  return context => [intake, returned, ReceiverImpressionArt.setup][context.index](context);
 })();

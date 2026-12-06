@@ -39,7 +39,7 @@ const SURVEY_FILES = [
     cases: [
       ["Two receivers, one call", "Correct the Hallway and Kitchen intake minutes. File each actual minute after 8 PM.", "Subtract two minutes from the fast receiver and add three to the slow one."],
       ["The time on the return", "Correct the Study relay and calculate the Kitchen backup minute.", "The Study relay traces the same call. The Kitchen backup comes two actual minutes after intake."],
-      ["The stamp that never sank", "File the number of genuine marks and the surface holding the extra impression.", "A mark on removable glass belongs to the test rather than the page in the register."],
+      ["The stamp that never sank", "Find the print that never touched paper.", "A mark on removable glass belongs to the test rather than the page in the register."],
     ],
   },
   {
