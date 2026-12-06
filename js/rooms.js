@@ -3987,6 +3987,7 @@ const Rooms = (() => {
     LevelTableRoom.mount(holder,room);
     WetFixtureArt.mountWater(holder,room);
     ColdGlassRoom.mount(holder,room);
+    CreasedAddressRoom.mount(holder,room);
     EchoJointRoom.onView(room);
     StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);

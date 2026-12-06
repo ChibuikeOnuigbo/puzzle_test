@@ -9,7 +9,32 @@ async function test(b,mode,seed){
  const ready=id=>p.waitForFunction(room=>State.get().room===room&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),id);
  const target=id=>p.locator(`#scene-holder>svg>#hotspots [data-hs="${id}"]`);
  const press=async l=>touch?l.tap():mode==="keyboard"?l.press("Enter"):l.click();
+ let swipes=0;
+ async function swipe(axis,partial=false){
+  const track=await p.evaluate(({axis,partial})=>{
+   const s=State.flag(CreasedAddress.key),c=CreasedAddress.rails[axis==="x"?s.x:s.y],span=CreasedAddress.side-c;
+   const start=axis==="x"?[c+span*.81,3.2]:[3.1,c+span*.81];
+   const end=start.map((v,i)=>i===(axis==="x"?0:1)?v-span*(partial?.26:1.02):v);
+   const field=document.querySelector("#scene-holder>svg>#layer-front [data-ca-drag-field]");
+   const m=field.getScreenCTM();
+   return [start,end].map(q=>q&&new DOMPoint(...CreasedAddressArt.xy(...q)).matrixTransform(m).toJSON());
+  },{axis,partial});
+  const [a0,b0]=track;
+  if(touch){
+   const c=await p.context().newCDPSession(p);
+   await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:a0.x,y:a0.y,id:19}]});
+   for(let i=1;i<=8;i++)await c.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:a0.x+(b0.x-a0.x)*i/8,y:a0.y+(b0.y-a0.y)*i/8,id:19}]});
+   await c.send("Input.dispatchTouchEvent",{type:partial?"touchCancel":"touchEnd",touchPoints:[]});await c.detach();
+  }else{await p.mouse.move(a0.x,a0.y);await p.mouse.down();await p.mouse.move(b0.x,b0.y,{steps:8});await p.mouse.up();}
+  await p.waitForTimeout(135);
+ }
  const hit=async(_p,id)=>{
+  if(["desktop","touch"].includes(mode)&&["crease-foldX","crease-foldY"].includes(id)){
+   const axis=id.endsWith("X")?"x":"y",state=()=>p.evaluate(()=>State.flag(CreasedAddress.key)?.folds);
+   const before=await state();
+   if(swipes===0){await swipe(axis,true);a.equal(await state(),before,"partial motion never commits");}
+   await swipe(axis);a.equal(await state(),before^(axis==="x"?1:2));swipes++;return;
+  }
   await press(target(id));
   if(["crease-foldX","crease-foldY"].includes(id)&&!touch)await p.waitForTimeout(465);
  };
@@ -43,7 +68,9 @@ async function test(b,mode,seed){
    const reload=async(room)=>{await p.reload();await p.locator("#loader").waitFor({state:"hidden"});await press(p.locator("#btn-continue"));await ready(room);};
    await creasedAddress(p,hit,shot,{recovery:true,mid:touch?()=>reload("creasedpress"):null});
    a.equal(await p.evaluate(()=>CreasedAddressRoom.pending()),false);
+   a.equal(swipes,["desktop","touch"].includes(mode)?2:0);
    if(touch){await reload("tinesledger");a.ok(await p.evaluate(()=>CreasedAddressRoom.receipt()));}
+   a.equal(await p.locator("#scene-holder").getAttribute("data-ca-paper-touch"),null);
    await hit(p,"tines-close-ledger");await ready("tinesbay");
    await hit(p,"tines-back");await ready("conservatory");
    await press(target("cback"));await ready("gallery");

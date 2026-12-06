@@ -8,6 +8,10 @@ const CreasedAddressArt=(M=>{
  const box=(x,y,w,h,fill,stroke="none",sw=1,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
  const xy=(u,v,z=0)=>[420+29.6*u-4.7*v,309+19.1*v+1.06*u-29*z];
  const poly=points=>points.map(([x,y],i)=>(i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)).join("")+"Z";
+ const unxy=(x,y)=>{
+  const a=x-420,b=y-309,det=29.6*19.1+4.7*1.06;
+  return [(19.1*a+4.7*b)/det,(29.6*b-1.06*a)/det];
+ };
  const grade=q=>q==="high"?2:q==="medium"?1:0;
  const inks=["#735542","#8b7860","#655245"],paperTypes=["#c0a585","#aa957c","#9d8d70"],notch=[
   "M-27-19H27V18H-27v-14h7v-7h-7Z",
@@ -83,6 +87,7 @@ const CreasedAddressArt=(M=>{
    +railMarks+track(x,-.6,x,12.38)+track(0,y,12.20,y)
    +e.witness.map(([u,v],i)=>pin(u,v,i)).join("")
    +`<g data-ca-fold-layer="" data-ca-fold-bits="${s.folds}">${laminate(s,ax,ay)}</g>`
+   +(s.stock!==null&&!s.pressed&&!s.filed?P(poly(plate),"transparent","none",1,'data-ca-drag-field="" aria-hidden="true" pointer-events="all"'):"")
    +(s.pressed?e.witness.map(([u,v],i)=>pin(u,v,i)).join(""):"")
    +arm(x,12.80,!!(s.folds&1))+arm(-.78,y,!!(s.folds&2))
    +`<g transform="translate(${pos.press.join(" ")})" data-ca-press="">`
@@ -135,5 +140,5 @@ const CreasedAddressArt=(M=>{
     ${P("M-17 10l11-6H9l-12 6Zm9-9L2-5h15l-11 6Z","#c9ab79","none",1,'opacity=".82"')}</g></g>
    <g id="hotspots">${hot}</g></svg>`;
  }
- return Object.freeze({xy,notch,pos,scene,laminate});
+ return Object.freeze({xy,unxy,notch,pos,scene,laminate});
 })(CreasedAddress);

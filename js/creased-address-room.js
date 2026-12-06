@@ -39,7 +39,7 @@ const CreasedAddressRoom=((M,A)=>{
   node.innerHTML=A.laminate(s,...a);
   requestAnimationFrame(draw);
  }
- function use(id,n){
+ function use(id,n,animateFold=true){
   if(!good()||live()!==(id==="stock"?stock:press))return;
   const {e,s}=data(),before=s.folds;
   if(s.filed)return;
@@ -50,9 +50,68 @@ const CreasedAddressRoom=((M,A)=>{
    if(r==="filed"){State.setCheckpoint(lead);State.logEvent("survey","Recovered Mara’s original creased address");AudioM.discover();}
    else if(r==="stock")AudioM.pickup();else AudioM.woodCatch();
    Rooms.render();Game.refreshHUD();
-   if(r==="folded")animate(before,s);
+   if(r==="folded"&&animateFold)animate(before,s);
   }else if(r==="catch")AudioM.woodCatch();
   if(note[r])RoomFeedback.show(note[r]);
+ }
+ function mount(holder,id){
+  delete holder.dataset.caPaperTouch;
+  if(id!==press||!enabled())return;
+  const svg=holder.querySelector(":scope>svg"),field=svg?.querySelector("#layer-front [data-ca-drag-field]");
+  const paper=svg?.querySelector("#layer-front [data-ca-fold-layer]");
+  if(!field||!paper)return;
+  holder.dataset.caPaperTouch="active";field.style.touchAction="none";
+  let active=null;
+  const at=(ev,matrix)=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix);return A.unxy(q.x,q.y);};
+  function down(ev){
+   if(!good()||!ev.isPrimary||ev.button!==0)return;
+   const part=field.getScreenCTM?.();if(!part)return;
+   const m=part.inverse(),p=at(ev,m),{s}=data(),x=M.rails[s.x],y=M.rails[s.y];
+   if(p[0]<-.2||p[1]<-.2||p[0]>M.side+.2||p[1]>M.side+.2)return;
+   const options=[];
+   if(!(s.folds&2)){
+    const changed=!!(s.folds&1);
+    if(changed?p[0]<=x-.25&&p[0]>=2*x-M.side-.04:p[0]>=x+.25)
+     options.push({idx:0,sign:changed?1:-1,span:M.side-x});
+   }
+   if(s.folds&1){
+    const changed=!!(s.folds&2);
+    if(changed?p[1]<=y-.25&&p[1]>=2*y-M.side-.04:p[1]>=y+.25)
+     options.push({idx:1,sign:changed?1:-1,span:M.side-y});
+   }
+   if(!options.length)return;
+   active={id:ev.pointerId,p,m,s,options,picked:null,amount:0};
+   field.setPointerCapture?.(ev.pointerId);ev.preventDefault();
+  }
+  function move(ev){
+   if(active?.id!==ev.pointerId)return;
+   const a=active,d=at(ev,a.m).map((n,i)=>n-a.p[i]);
+   if(!a.picked){
+    a.picked=a.options.find(o=>d[o.idx]*o.sign>.40&&Math.abs(d[o.idx])>=Math.abs(d[1-o.idx])*.83);
+    if(!a.picked)return;
+   }
+   const p=a.picked;
+   a.amount=Math.max(0,Math.min(1,d[p.idx]*p.sign/(p.span*.85)));
+   if(Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+   const q=angles(a.s.folds),next=a.s.folds&(1<<p.idx)?0:Math.PI;
+   q[p.idx]+=a.amount*(next-q[p.idx]);
+   paper.innerHTML=A.laminate(a.s,...q);
+  }
+  function end(ev,commit){
+   if(active?.id!==ev.pointerId)return;
+   const a=active;active=null;
+   paper.innerHTML=A.laminate(a.s,...angles(a.s.folds));
+   if(commit&&a.picked&&a.amount>=.62&&good()&&live()===press){
+    const {s}=data();
+    if(s.folds===a.s.folds&&s.stock===a.s.stock&&s.x===a.s.x&&s.y===a.s.y&&s.reverse===a.s.reverse)
+     requestAnimationFrame(()=>{if(svg.isConnected)use(a.picked.idx===0?"foldX":"foldY",null,false);});
+   }
+  }
+  field.addEventListener("pointerdown",down);
+  field.addEventListener("pointermove",move);
+  field.addEventListener("pointerup",e=>end(e,true));
+  field.addEventListener("pointercancel",e=>end(e,false));
+  field.addEventListener("lostpointercapture",e=>end(e,false));
  }
  function walk(){
   const id=live();if(!good()||!owns(id))return;
@@ -107,5 +166,5 @@ const CreasedAddressRoom=((M,A)=>{
  const actions={"crease-native":walk,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
    ...Object.fromEntries(["x","y","turn","foldX","foldY","press","lift","take"].map(k=>["crease-"+k,()=>use(k)])),
    ...Object.fromEntries(M.stocks.map((_,i)=>["crease-stock-"+i,()=>use("stock",i)]))};
- return Object.freeze({press,stock,owns,linked,listed:()=>enabled()?areas:[],entry,scene,actions,pending,receipt,journal,objective,hints});
+ return Object.freeze({press,stock,owns,linked,listed:()=>enabled()?areas:[],entry,scene,mount,actions,pending,receipt,journal,objective,hints});
 })(CreasedAddress,CreasedAddressArt);
