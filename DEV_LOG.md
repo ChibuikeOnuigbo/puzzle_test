@@ -2519,3 +2519,14 @@ legacy notebook and ordinary Study key are unchanged.
 
 - Duration: readability pass only, no qualifying first-play sample.
 - Next: add a chapter with a materially different playable interaction.
+
+## 2026-12-06: First-person Service Court
+
+Added an optional walkable WebGL court, not a second quest. The screen
+throws the same geometric shadow as the illustrated path. The control
+posts and curb are solid, the flashlight and touch controls are real,
+and Continue restores the safe 3D position. Failure recovers under the
+lean-to. The illustrated route and the sash share one save.
+
+- Duration: the walk does not establish an uncoached first-play result.
+- Next: extend the early story rather than counting the alternate view twice.

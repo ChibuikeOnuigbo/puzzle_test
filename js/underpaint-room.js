@@ -179,7 +179,7 @@ const UnderpaintRoom=(()=>{
  }
  const actions={"stock-underpaint":()=>go(studio),"under-back":()=>go(here()===studio?base:studio),
    "under-table":()=>go(turned),"tp-back":()=>go(glass),"tp-tubes":()=>go(last),
-   "lr-yard":()=>go(court),"sc-return":()=>go(last),"sc-gate":()=>cross("gate"),"sc-retreat":()=>cross("back"),"sc-recover":()=>cross("recover"),
+   "lr-yard":()=>go(court),"sc-return":()=>go(last),"sc-walk":()=>ServiceCourtNative.open(),"sc-gate":()=>cross("gate"),"sc-retreat":()=>cross("back"),"sc-recover":()=>cross("recover"),
    ...Object.fromEntries(C.names.flatMap((_,i)=>[["sc-screen"+i,()=>cross("screen",i)],["sc-cross"+i,()=>cross("cross",i)]])),
    "lr-back":()=>go(turned),"lr-pad":()=>listen("pad"),"lr-hear":()=>listen("hear"),"lr-press":()=>listen("press"),"lr-take":()=>listen("take"),
    ...Object.fromEntries(L.names.map((_,i)=>["lr-line"+i,()=>listen("line",i)])),
@@ -187,7 +187,11 @@ const UnderpaintRoom=(()=>{
    ...Object.fromEntries(P.items.map((_,i)=>["tp-take"+i,()=>seat("take",i)])),
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
- return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,courtProof:()=>route().filed,porchCourt,porchSpot,porchArt,fromPorch,
+ return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,courtProof:()=>route().filed,
+   walkAllowed:()=>enabled()&&reply().filed&&here()===court,
+   walkState:()=>({...route(),edition:garden()}),walkPosition:()=>State.flag(courtKey)?.native,
+   walkSave(s,v){if(here()===court)State.setFlag(courtKey,{...C.restore(s,garden()),native:v});},
+   porchCourt,porchSpot,porchArt,fromPorch,
    entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
    scene:hs=>here()===court?ServiceCourtArt.courtyard(route(),garden(),hs,Settings.get("quality"),false,!ReturnDelivery.active()):here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
      A.scene(here(),state(),board(),hs,Settings.get("quality")!=="low",done()),

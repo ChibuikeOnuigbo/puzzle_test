@@ -161,6 +161,9 @@ const ServiceCourtArt=(()=>{
           p(`M${v-20} 469l42-13 9 19-8 10-13-6-20 9Z`,"#8e594a","#4c3a39",2)+p(`M${v-13} 474l30-9`,"none","#c28065",1.5));
      }
    }
+   if(!passive)mount("walk",303,365,131,98,"Walk the court in 3D",
+     p("M323 438v-51l86 4v47Z","url(#scOak)","#332928",3)+
+     p("M341 429v-24h14v24m-6-23-3-8m24 30v-27h14v27m-6-27-2-7","none","#c1a27a",1.75));
    const panelX=s.screen>=0&&!passive?px(e.locks[s.screen],S):348;
    art+=screen(panelX,railY,q);
    if(!passive){const next=KeeperBoltRoom.enterArt(hs);art+=next.art;hot+=next.hot;}
