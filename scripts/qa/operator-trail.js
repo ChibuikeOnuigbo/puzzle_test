@@ -14,7 +14,7 @@ const variants = [
 ];
 
 async function fixture(browser, { code, mobile = false, legacy = false }) {
-  const viewport = mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 };
+  const viewport = mobile ? { width: Number(process.env.HOUSE17_CARRIER_PHONE || 390), height: 844 } : { width: 1280, height: 800 };
   const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce" });
   await context.addInitScript(() => { window.__QA__ = true; });
   const page = await context.newPage();
@@ -72,6 +72,17 @@ async function testVariant(browser, { middle, width, opening, climb, tape, ...va
       const viewport = tab.viewportSize();
       assert.ok(panel && panel.x >= -1 && panel.x + panel.width <= viewport.width + 1);
       assert.ok(panel.y >= -1 && panel.y + panel.height <= viewport.height + 1);
+      if(name==="walk-transfer-carrier"){
+        const tiles=tab.locator('[data-carrier-opening]');
+        assert.equal(await tiles.count(),3);
+        assert.equal(await tiles.locator('input:checked').count(),1);
+        const colors=await tiles.locator("span").evaluateAll(items=>items.map(s=>getComputedStyle(s).color));
+        assert.deepEqual(colors,Array(3).fill("rgb(241, 217, 179)"));
+        for(const tile of await tiles.all()){
+          const box=await tile.boundingBox();
+          assert.ok(box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=tab.viewportSize().width);
+        }
+      }
       if (index < 2) await tab.screenshot({ path: `${output}/${index}-${name}.png` });
     };
     const outcome = await transferTrail(page, hit, shot, async room => {

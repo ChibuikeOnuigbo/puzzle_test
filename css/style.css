@@ -1397,3 +1397,22 @@ body.reduced .repair-apron-passed { animation:none; }
 }
 body.reduced .relief-steps { animation:none; }
 @media(prefers-reduced-motion:reduce){.relief-steps { animation:none; }}
+
+/* The carrier choices are the visible frames themselves. Native radios
+   keep the bench operable without a second menu or a pointer. */
+[data-operator-work="carrier"] .carrier-line { border:0; margin:0 0 .6rem; padding:0; min-width:0; }
+[data-operator-work="carrier"] .carrier-line legend { padding:0; margin:0 0 .25rem; color:#dac5a3; font-size:.86rem; }
+.carrier-rack { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.33rem; }
+[data-operator-work="carrier"] .carrier-piece { display:grid; grid-template-rows:auto auto; gap:0; place-items:center; position:relative;
+  min-height:65px; padding:.12rem .09rem .28rem; border:0; border-radius:.3rem; color:#f1d9b3; background:#30281f;
+  cursor:pointer; min-width:0; }
+[data-operator-work="carrier"] .carrier-piece input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:inherit; }
+.carrier-piece svg { display:block; width:min(100%,6.65rem); min-height:26px; pointer-events:none; }
+[data-operator-work="carrier"] .carrier-piece span { color:#f1d9b3; font-size:.82rem; font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
+[data-operator-work="carrier"] .carrier-piece:hover { background:#43372b; }
+[data-operator-work="carrier"] .carrier-piece:has(input:checked) { background:#58462f; box-shadow:inset 0 -3px #bca071; }
+.carrier-piece:has(input:focus-visible) { outline:2px solid #e7ce96; outline-offset:2px; }
+.carrier-readout { display:flex; align-items:end; justify-content:space-between; gap:.45rem; flex-wrap:wrap; }
+[data-operator-work="carrier"] .carrier-readout label { display:grid; gap:.22rem; min-width:min(100%,10rem); flex:1; border:0; padding:0; background:none; }
+[data-operator-work="carrier"] .carrier-readout input { width:100%; min-height:44px; }
+.carrier-readout .btn { min-height:44px; margin:0; }

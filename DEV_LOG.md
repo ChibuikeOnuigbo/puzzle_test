@@ -41,6 +41,16 @@ has only 10 required and one optional modeled puzzle; that is not
 a count of the playable campaign. Browser runs are recorded
 separately. No complete modeled or human timing is claimed.
 
+## 2026-12-06: Put the West Bedroom carrier on a visible bench
+
+The half-scale foldout, two felt pads, and three distinct carrier
+frames are now visible as soon as the folio opens. Choose the real
+frame rather than hunting through a menu. Keyboard radios and the
+native phone controls feed the same opening, while the width and
+minimum-clearance deduction are unchanged. Wrong width, tight fit,
+and excess clearance still produce separate recoverable results.
+No inventory or ordinary door condition changed.
+
 ## 2026-12-06: Preserve the new 3D chapter clocks
 
 Etta’s Service Rail and Hand Signal Ward previously fell into the

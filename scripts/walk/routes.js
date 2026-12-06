@@ -620,21 +620,26 @@ async function transferTrail(page, hit, shot, resume = async () => {}, afterWest
   await refugeRoute(page, id => hit(page,id), travel, close, shot);
   await hit(page, "surveyfolio");
   const fit = work("carrier");
-  const sketch = Number(await fit.locator("[data-board-sketch]").innerText().then(text => text.split(" ")[0]));
+  const sketch = Number(await fit.locator("[data-board-sketch]").getAttribute("data-board-sketch"));
   const full = sketch * 2;
-  const openings = (await fit.locator('select[name="carrier"] option').evaluateAll(options =>
-    options.filter(option => option.value).map(option => Number(option.value)))).sort((a, b) => a - b);
+  const openings = (await fit.locator("[data-carrier-opening]").evaluateAll(parts =>
+    parts.map(part => Number(part.dataset.carrierOpening)))).sort((a, b) => a - b);
+  const nativeTouch = await page.evaluate(()=>navigator.maxTouchPoints>0);
+  const choose=opening=>{
+    const part=fit.locator(`[data-carrier-opening="${opening}"]`);
+    return nativeTouch?part.tap():part.locator("input").press("Space");
+  };
   const [safe] = openings.filter(width => (width - full) / 2 >= 5);
   await fit.locator('[name="board"]').fill(String(sketch));
-  await fit.locator('[name="carrier"]').selectOption(String(safe));
+  await choose(safe);
   const seat = fit.getByRole("button", { name: "Seat the board" });
   await seat.click();
   assert.match(await fit.getByRole("status").innerText(), /half-scale/);
   await fit.locator('[name="board"]').fill(String(full));
-  await fit.locator('[name="carrier"]').selectOption(String(openings[0]));
+  await choose(openings[0]);
   await seat.click();
   assert.match(await fit.getByRole("status").innerText(), /too little clearance/);
-  await fit.locator('[name="carrier"]').selectOption(String(safe));
+  await choose(safe);
   await shot(page, "walk-transfer-carrier");
   await seat.click();
   await page.getByRole("heading", { name: "INSIDE THE CARRIER" }).waitFor();

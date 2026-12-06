@@ -120,29 +120,54 @@ const OperatorTrail = (() => {
     const board = sketch * 2;
     const widths = [board + 2, board + 12, board + 26];
     bookPanel("The carrier on the West folio", "carrier",
-      `The foldout is drawn at <b>1:2</b>. Its backing board measures <b data-board-sketch="${sketch}">${sketch} mm</b> in the sketch. The original needs at least <b>${clearance} mm</b> at each edge inside the carrier. Choose the narrowest carrier that fits.`,
+      `Find the narrowest carrier that leaves room for the two pads.`,
       ["Find the full width of the backing board first.", "The same clearance is needed on both sides. Add ten millimetres to find the minimum opening.",
         "Discard any carrier narrower than that minimum. Choose the smallest among the remaining widths."],
       ({ art, form, fail, close }) => {
         const listed = [widths[2], widths[0], widths[1]];
-        form.innerHTML = `<div class="work-inputs two">
+        const slot=(width,i)=>{
+          const span=width*.38,x=66-span/2;
+          return `<label class="carrier-piece" data-carrier-opening="${width}">
+            <input type="radio" name="carrier" value="${width}" ${i===0?"required":""} aria-label="${width} mm carrier">
+            <svg viewBox="0 0 132 62" aria-hidden="true" focusable="false">
+              <path d="M${x-8} 10h${span+16}l7 41H${x-15}Z" fill="#382d22"/>
+              <path d="M${x-7} 12v34m${span+14}-34v34" stroke="#9f835c" stroke-width="9"/>
+              <path d="M${x} 43h${span}" stroke="#645747" stroke-width="6"/>
+              <path d="M${x} 29h${span}" stroke="#b0aa83" stroke-width="1.3" stroke-dasharray="2 3"/>
+              <path d="M${x} 24v10m${span}-10v10" stroke="#c4b996" stroke-width="1.2"/>
+              <circle cx="${x-7}" cy="19" r="1.9" fill="#e1b378"/><circle cx="${x+span+7}" cy="19" r="1.9" fill="#e1b378"/>
+            </svg><span>${width} mm</span>
+          </label>`;
+        };
+        form.innerHTML = `<fieldset class="carrier-line">
+          <legend>Carrier on the bench</legend><div class="carrier-rack">${listed.map(slot).join("")}</div>
+          </fieldset><div class="carrier-readout">
           <label>Full board width (mm)<input type="number" required min="1" max="240" name="board" step="1" inputmode="numeric"></label>
-          <label>Carrier opening<select name="carrier" required><option value="">Choose an opening</option>
-            ${listed.map(width => `<option value="${width}">${width} mm</option>`).join("")}</select></label>
-          </div><button class="btn small primary" type="submit">Seat the board</button>`;
+          <button class="btn small primary" type="submit">Seat the board</button></div>`;
         function draw() {
           const entered = Number(form.elements.board.value);
           const fitted = Number(form.elements.carrier.value);
           const inset = mm => 330 - mm;
-          const edges = mm => `${inset(mm) - 7} 71v77m${mm * 2 + 14} -77v77`;
+          const edges = mm => `${inset(mm) - 7} 93v61m${mm * 2 + 14} -61v61`;
+          const usable=entered>0&&entered<=240,side=(fitted-entered)/2;
+          const pad=clearance*2,left=fitted?inset(fitted):129,right=fitted?330+fitted:531;
+          const limit=fitted&&usable&&side<clearance,outline=limit?"#9a542e":"#655339";
           art.innerHTML = SurveyDelivery.paper(`<g fill="#493723" text-anchor="middle" font-family="Georgia">
-            <text x="330" y="44" font-size="23">Transfer sleeve · bench fit</text>
-            <path d="M104 151h452v14H104Z" fill="#766551" stroke="#524637"/>
-            ${fitted ? `<path d="M${edges(fitted)}" stroke="#654731" stroke-width="14"/>` : '<path d="M128 71v77m404-77v77" stroke="#917c60" stroke-dasharray="4 5" stroke-width="2"/>'}
-            ${entered > 0 && entered <= 240 ? `<rect x="${inset(entered)}" y="92" width="${entered * 2}" height="51" fill="#b1aa85" stroke="#655339" stroke-width="2"/>
-              <path d="M${inset(entered) + 12} 102h${Math.max(0, entered * 2 - 25)}" stroke="#efe0ba"/>` : ""}
-            <text x="330" y="194" font-size="17">${fitted && entered ? `${(fitted - entered) / 2} mm at each edge` : "Liners share any spare width equally"}</text>
-          </g>`, fitted && entered ? `Carrier opening ${fitted} millimetres, board ${entered} millimetres.` : "An empty transfer sleeve jig.");
+            <path d="M${330-sketch} 42h${2*sketch}v24H${330-sketch}Z" fill="#b1a37e" stroke="#6c5b42" stroke-width="2"/>
+            <path d="M${330-sketch} 35v-7m${2*sketch} 7v-7M${330-sketch} 31h${2*sketch}" stroke="#7a6145" stroke-width="1.5"/>
+            <text data-board-sketch="${sketch}" x="330" y="22" font-size="16">1:2 · ${sketch} mm</text>
+            <path d="M104 153h452v14H104Z" fill="#766551" stroke="#524637"/>
+            ${fitted ? `<path d="M${edges(fitted)}" stroke="#654731" stroke-width="14"/>` : '<path d="M128 93v61m404-61v61" stroke="#917c60" stroke-dasharray="4 5" stroke-width="2"/>'}
+            ${usable ? `<rect x="${inset(entered)}" y="105" width="${entered * 2}" height="43" fill="#b1aa85" stroke="${outline}" stroke-width="2"/>
+              <path d="M${inset(entered) + 12} 114h${Math.max(0, entered * 2 - 25)}" stroke="#efe0ba"/>` : ""}
+            <rect x="${left}" y="109" width="${pad}" height="36" rx="2" fill="#947657" stroke="#5c4933"/>
+            <rect x="${right-pad}" y="109" width="${pad}" height="36" rx="2" fill="#947657" stroke="#5c4933"/>
+            <rect x="106" y="185" width="${pad}" height="9" rx="1" fill="#8e7550" stroke="#5c4933"/>
+            <rect x="542" y="185" width="${pad}" height="9" rx="1" fill="#8e7550" stroke="#5c4933"/>
+            <text x="172" y="194" font-size="15">${clearance} mm pad</text><text x="488" y="194" font-size="15">${clearance} mm pad</text>
+            ${fitted && usable ? `<text x="330" y="194" font-size="15">${side < 0 ? "Board overlaps the frame" : side + " mm each side"}</text>` : ""}
+          </g>`, `The half-scale drawing is ${sketch} millimetres. There is a ${clearance} millimetre pad on each side.`+
+            (fitted&&usable?` Carrier opening ${fitted} millimetres, board ${entered} millimetres.`:""));
         }
         form.addEventListener("input", draw);
         form.addEventListener("submit", event => {
