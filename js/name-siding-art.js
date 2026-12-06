@@ -100,6 +100,9 @@ const NameSidingArt=((M)=>{
         ${paper(474,476,310,46)}
         ${txt(624,504,"WALL  →  AISLE  →  WINDOW",16,"#513e2f")}</g>`);
     }
+    if(!preview)mount("world",1003,558,172,99,"Walk the Carrier Works in first person",`<g data-name-native-stair>
+      ${P("M1050 558h93l32 61h-153Z","url(#names-iron)","#2d3029",3)}${P("M1051 573h97m-109 13h117m-126 14h136","none","#988766",2.3)}
+      ${P("M1025 617h148v8h-148Z","#332b25")}</g>`);
     const doors=preview?"":opening("ns-back",hole,back)+(toward?opening("ns-next",next,toward):"");
     const handles=preview?"":RoomArt.doorHit(hs,"ns-back",hole,back==="nightroster"?"Return to the Night Roster":"Go back")+
        (toward?RoomArt.doorHit(hs,"ns-next",next,toward==="nameoffice"?"Walk through to the press":"Walk through to the siding table"):"");

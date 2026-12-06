@@ -3296,3 +3296,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - A legal transfer now travels from its old position through the common points and into the receiving rail. The carriage order, game state, save point and clues still update immediately and independently of the drawing.
 - The two short sidings visibly end at a solid buffer instead of showing an empty third place. Reduced motion moves the shoes directly; keyboard and touch use the same selections and decisions.
+
+### The Carrier Works: walk, read and shunt in true 3D
+
+- The three rooms share actual jambs and solid furniture, with tiered industrial lamps, walls, steel details and fixed floor wear. Name cards are attached to their stools; the brass plates have individual emblems. The physical rail tray animates the same transfers already available in the illustrated room.
+- First-person sight and collision use the same published layout. Swept movement was sampled 42,000 times. The browser test walks the complete chain from the cards through the press, checks saved evidence and visits the original exit. Touch and no-WebGL tests cover the corresponding fallback entry.
+- This is a new way to play the same puzzle; do not add its time again to a campaign time claim.

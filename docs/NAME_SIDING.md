@@ -30,3 +30,19 @@ rack. Old Full Survey saves and Standard Visit are not gated.
 The Python Act IV graph remains a smaller structural slice, not a claim
 that it covers this chapter. The rail solver and browser exercise it
 separately.
+
+## Walking the Carrier Works
+
+The optional first-person route is the same world and save, not a second
+solution. Stool cards, bronze emblems, pull points, and the filing press
+are placed in real room coordinates. Start by visiting the notice ledge;
+walk between bays to get the names and reach the table. Only the shoe at
+the open end, or an allowed pair, offers a coupling point. Turn the camera
+toward the next set of points to push it through. A solid nearby fixture
+can obstruct a sightline but not invent an input gate.
+
+The walkable layout and the raycast use the same walls and fixtures.
+The narrow jambs and table legs match the mesh. The clue and filing
+state remains identical in the illustrated view, including Continue.
+Reduced motion leaves the exact state transitions but skips transfers'
+short visible movement. Room view remains the fallback without WebGL.

@@ -133,7 +133,26 @@ const NameSidingRoom=((M,A)=>{
    if(s.filed)Puzzles.paperPopup("THREE NAMES",receipt());
    else RoomFeedback.show("A strip fits this bed. It hasn’t been lifted from the siding table.");
  }
- const actions={"ns-entry":()=>go("namegallery"),"ns-back":()=>go(ids[ids.indexOf(here())-1]),
+ function walk(){
+   const room=here();
+   if(!owns(room)||!enabled()||Popups.count()||Rooms.transitioning())return;
+   const zone={namegallery:"hall",namedepot:"depot",nameoffice:"office"},keyOf={hall:"namegallery",depot:"namedepot",office:"nameoffice"};
+   return NameSidingNative.open({e:ed(),s:read()},State.flag("name-siding-native-pose"),zone[room],(s,event)=>{
+     store(s);
+     if(event==="filed"){
+       AudioM.discover();State.setCheckpoint("The real carrier brings back the three workers’ names.");
+       State.logEvent("survey","Filed the carrier naming the three returning workers");
+     }else if(event==="lifted")AudioM.pickup();
+   },(pose,last,stairs,lost)=>{
+     if(lost){Rooms.render();Game.refreshHUD();RoomFeedback.show("3D closed. The original carrier is safe.");return;}
+     State.setFlag("name-siding-native-pose",stairs?null:pose);
+     const target=stairs?"nightroster":keyOf[last];
+     if(target===room){Rooms.render();Game.refreshHUD();return;}
+     if(!link(room,target))State.setRoom(stairs?"namegallery":"namedepot");
+     Rooms.goto(target);
+   });
+ }
+ const actions={"ns-world":walk,"ns-entry":()=>go("namegallery"),"ns-back":()=>go(ids[ids.indexOf(here())-1]),
    "ns-next":()=>go(ids[ids.indexOf(here())+1]),"ns-bench":board,"ns-send":send,"ns-guide":()=>see("wall",3),
    ...Object.fromEntries(Array.from({length:3},(_,i)=>["ns-seat"+i,()=>see("wall",i)])),
    ...Object.fromEntries(Array.from({length:6},(_,i)=>["ns-shoe"+i,()=>see("brass",i)]))};
