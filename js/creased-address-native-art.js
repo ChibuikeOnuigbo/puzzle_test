@@ -25,7 +25,7 @@ const CreasedAddressNativeArt=((S,M)=>{
    quad(color,m(x,y),m(u,y),m(u,v),m(x,v));
   }
  }
- function build(e,s,q,angles,paperInMesh){
+ function build(e,s,q,angles,paperInMesh,dress={}){
   const p=[],c=[],hi=q==="high",mid=q!=="low",H=2.80,L=-2.43,R=2.43;
   const tri=(ink,a,b,k)=>{for(const v of [a,b,k]){p.push(...v);c.push(...ink);}};
   const quad=(c,a,b,k,f)=>{tri(c,a,b,k);tri(c,a,k,f);};
@@ -168,6 +168,19 @@ const CreasedAddressNativeArt=((S,M)=>{
   box(shade(brass,.58),n-.137,1.304,z-.015,n+.139,1.653,z-.008);
   box(iron,n-.11,1.392,z-.024,n+.115,1.585,z-.017);
   for(let i=0;i<mark+1;i++)box(paper,n-.093,1.409+i*.052,z-.027,n-.044,1.434+i*.052,z-.024);
+  for(const [id,b] of Object.entries(S.trays)){
+   const dirty=dress[id]==="loose",clean=dress[id]==="clean",x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5;
+   for(const u of [b.x0+.035,b.x1-.076])for(const v of [b.z0+.042,b.z1-.079])
+    box(shade(wood,.75),u,0,v,u+.039,.421,v+.043);
+   box(wood,b.x0,.404,b.z0,b.x1,.435,b.z1);
+   box(shade(iron,.74),b.x0+.035,.436,b.z0+.048,b.x1-.029,.452,b.z1-.032);
+   const scraps=dirty?(hi?24:mid?12:6):clean?1:mid?7:3;
+   for(let j=0;j<scraps;j++){
+    const u=dirty?-1*(j*37%51)*.014:(j*41)%22*.009-.093,v=dirty?(j*53%47)*.013-.31:(j*19)%29*.007-.09;
+    const Y=dirty?.028:.454,spin=j*2.367,ix=Math.cos(spin)*(.039+j%5*.007),iz=Math.sin(spin)*(.034+j%4*.011);
+    tri(shade(paper,.55+j%6*.104),[x+u,Y,z+v],[x+u+ix,Y+.004,z+v+iz],[x+u+ix*.15-.029,Y+.002,z+v+iz*.24+.036]);
+   }
+  }
   return {pos:new Float32Array(p),color:new Float32Array(c)};
  }
  return Object.freeze({build,sheet,lights});

@@ -6,7 +6,8 @@ const CreasedAddressSpace=(()=>{
  const rooms=Object.freeze({[press]:box(-2.43,2.43,-2.91,2.93),[stock]:box(-2.43,2.43,3.25,6.83)});
  const door=box(.76,1.96,2.93,3.25),bench=box(-1.18,1.17,.44,1.65);
  const supply=box(-1.88,1.19,6.20,6.71),pallet=box(-2.28,-1.66,1.61,2.58),cabinet=box(-2.43,-1.94,-1.824,-.85);
- const bound=[bench,supply,pallet,cabinet];
+ const trays=Object.freeze({[press]:box(1.80,2.20,-1.53,-1.17),[stock]:box(1.81,2.18,5.58,5.91)});
+ const bound=[bench,supply,pallet,cabinet,...Object.values(trays)];
  const contain=(o,x,z,p=0)=>x>=o.x0-p&&x<=o.x1+p&&z>=o.z0-p&&z<=o.z1+p;
  const roomAt=(x,z)=>contain(rooms[press],x,z)?press:contain(rooms[stock],x,z)?stock:null;
  const solid=(x,z)=>!!roomAt(x,z)||contain(door,x,z);
@@ -36,8 +37,9 @@ const CreasedAddressSpace=(()=>{
  const lift=spot("lift",null,.866,1.297,.603,"Lift the press",.097);
  const take=spot("take",null,.673,1.183,.458,"Take the creased address",.086);
  const slit=spot("look",0,-.406,1.546,6.508,"Look at the raised stock witness",.11);
+ const bin=Object.freeze({[press]:spot("scatter",null,2.01,.465,-1.34,"Tip the paper offcuts tray",.104),[stock]:spot("scatter",null,1.99,.465,5.76,"Tip the paper offcuts tray",.104)});
  const guard=Object.freeze([
-   [bench,1.071],[supply,1.027],[pallet,1.08],[cabinet,2.03],
+   [bench,1.071],[supply,1.027],[pallet,1.08],[cabinet,2.03],...Object.values(trays).map(o=>[o,.433]),
  ]);
  function clear(v,p){
   const x=p.x-v.x,y=p.y-v.eyeY,z=p.z-v.z,steps=Math.ceil(Math.hypot(x,y,z)/.026);
@@ -48,10 +50,11 @@ const CreasedAddressSpace=(()=>{
   return true;
  }
  function spots(s,v){
-  if(v.room===stock)return s.filed||s.pressed?[slit]:[slit,...pieces];
-  if(v.room!==press||s.filed||v.z>=bench.z0+.18)return [];
-  if(s.pressed)return [lift,take];
-  return s.stock===null?[clamp]:[xRail,yRail,turn,foldX,foldY,clamp];
+  if(v.room===stock)return s.filed||s.pressed?[slit,bin[stock]]:[slit,...pieces,bin[stock]];
+  if(v.room!==press)return [];
+  if(s.filed||v.z>=bench.z0+.18)return [bin[press]];
+  if(s.pressed)return [lift,take,bin[press]];
+  return s.stock===null?[clamp,bin[press]]:[xRail,yRail,turn,foldX,foldY,clamp,bin[press]];
  }
  function pick(v,s){
   const f=[Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),Math.cos(v.yaw)*Math.cos(v.pitch)];
@@ -61,6 +64,6 @@ const CreasedAddressSpace=(()=>{
    return d>=.14&&d<=1.60&&distance<=o.ap+d*.013&&clear(v,o)?[{o,score:distance/d+d*.003}]:[];
   }).sort((a,b)=>a.score-b.score)[0]?.o??null;
  }
- return Object.freeze({press,stock,rooms,door,bench,supply,pallet,cabinet,project,start,roomAt,stand,move,clear,spots,pick,pieces,xRail,yRail,turn,foldX,foldY,clamp,lift,take,slit});
+ return Object.freeze({press,stock,rooms,door,bench,supply,pallet,cabinet,trays,bin,project,start,roomAt,stand,move,clear,spots,pick,pieces,xRail,yRail,turn,foldX,foldY,clamp,lift,take,slit});
 })();
 if(typeof module==="object"&&module.exports)module.exports=CreasedAddressSpace;

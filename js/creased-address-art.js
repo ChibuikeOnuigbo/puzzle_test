@@ -116,7 +116,21 @@ const CreasedAddressArt=(M=>{
   }).join("");
   return out;
  }
- function scene(kind,e,s,{door="",side="",hot="",q="high"}={}){
+ function trimmings(x,y,dress,q){
+  const near=grade(q),f=dress==="loose",orphan=dress==="clean";
+  const bits=orphan?1:f?(near===2?23:11):near?6:3;
+  const paper=Array.from({length:bits},(_,i)=>{
+   const dx=f?(i*43%139)-46:(i*21%57)-33,dy=f?i*19%31-3:10+i*7%12;
+   const ink=["#a89471","#785f49","#9c8161","#655851"][i%4];
+   return P(`M${dx} ${dy}l${5+i%11} -${3+i%5} ${5-i%3} ${5+i%4}-${7+i%7} ${5-i%4}Z`,ink,"#433934",.8);
+  }).join("");
+  return `<g id="v_ca-trimmings" transform="translate(${x} ${y})" data-ca-cleanliness="${dress}" pointer-events="none">
+   ${E(13,22,73,16,"url(#ca-contact)")}
+   ${P(f?"M-42 21l16-21 80 12 2 13Z":"M-44 5h81l23 18H-49Z","url(#ca-walnut)","#463426",2.8)}
+   ${P(f?"M-31 18l10-14 63 11 6 8Z":"M-33 9h68l16 11H-40Z","#4e3e34","#947452",1.2)}
+   <g data-ca-trimmings="">${paper}</g></g>`;
+ }
+ function scene(kind,e,s,{door="",side="",hot="",q="high",dress="tray"}={}){
   const g=grade(q),drawer=kind==="stock",lightX=drawer?683:631;
   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
    ${definitions(q)}
@@ -134,7 +148,7 @@ const CreasedAddressArt=(M=>{
     ${E(lightX,140,25,6,"#ad8c5b","#3c3027",2.2)+E(lightX,140,17,4.4,"#e5bd82")}
     ${P("M0 0H1280V720H0Z","url(#ca-light)")}
     ${door}${side}</g>
-   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g>
+   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g>${trimmings(drawer?970:1021,643,dress,q)}
     <g transform="translate(${drawer?1075:171} 610)" pointer-events="none">
     ${P("M-43 20l12-42h62l15 42Z","#41382e","#6d5b4a",2.1)}
     ${P("M-17 10l11-6H9l-12 6Zm9-9L2-5h15l-11 6Z","#c9ab79","none",1,'opacity=".82"')}</g></g>

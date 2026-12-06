@@ -405,7 +405,7 @@ const State = (() => {
     setObjective(o) { st.objective = o; save(); EVENTS.emit("objective", o); },
     setRoom(r) {
       const chair=st.flags["furniture-gallery-chair"];
-      if(chair||HouseCleanup.rooms.includes(st.room)||HouseCleanup.rooms.includes(r)){
+      if(chair||HouseCleanup.activeRooms.includes(st.room)||HouseCleanup.activeRooms.includes(r)){
         tick();
         if(chair)FurnitureWear.move(st,r);
         HouseCleanup.travel(st,r);

@@ -39,6 +39,31 @@ const CreasedAddressRoom=((M,A)=>{
   node.innerHTML=A.laminate(s,...a);
   requestAnimationFrame(draw);
  }
+ const dress=(id,flags=State.get().flags)=>HouseCleanup.clean(id,flags)?"clean":HouseCleanup.disturbed(id,flags)?"loose":"tray";
+ function tip(id){
+  const flags=State.get().flags,was=HouseCleanup.clean(id,flags);
+  if(HouseCleanup.disturbed(id,flags))return "I’ve scattered enough paper.";
+  const next=HouseCleanup.disturb(id,flags);
+  if(!next)return "";
+  State.setFlag(HouseCleanup.key,next);
+  return was?"Someone already swept this.":"That sounded louder than paper.";
+ }
+ function scatter(){
+  const id=live();
+  if(!good()||!owns(id))return;
+  const message=tip(id);
+  if(!message)return;
+  AudioM.woodCatch();Rooms.render();Game.refreshHUD();RoomFeedback.show(message);
+  if(!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+   document.querySelector("#scene-holder>svg>#layer-front [data-ca-trimmings]")?.animate(
+    [{transform:"translate(5px,-9px)",opacity:.64},{transform:"translate(0,0)",opacity:1}],{duration:310,easing:"ease-out"});
+  }
+ }
+ function cleanupAcross(from,to){
+  State.logTime();
+  const {playMs,flags}=State.get(),st={room:from,playMs,flags:{...flags}};
+  if(HouseCleanup.travel(st,to))State.setFlag(HouseCleanup.key,st.flags[HouseCleanup.key]);
+ }
  function use(id,n,animateFold=true){
   if(!good()||live()!==(id==="stock"?stock:press))return;
   const {e,s}=data(),before=s.folds;
@@ -116,7 +141,7 @@ const CreasedAddressRoom=((M,A)=>{
  function walk(){
   const id=live();if(!good()||!owns(id))return;
   const {e,s}=data();
-  const ok=CreasedAddressNative.open(id,e,s,{save(next,r){State.setFlag(M.key,next);
+  const ok=CreasedAddressNative.open(id,e,s,{dress:()=>({[press]:dress(press),[stock]:dress(stock)}),scatter:tip,travel:cleanupAcross,save(next,r){State.setFlag(M.key,next);
     if(r==="filed"){State.setCheckpoint(lead);State.logEvent("survey","Recovered Mara’s original creased address");}},
     leave(room,lost){
       if(lost)RoomFeedback.show("The press still works in this view.");
@@ -144,6 +169,8 @@ const CreasedAddressRoom=((M,A)=>{
    const door=atStock?d(west,"to-press",press,"Return to the envelope press"):d(west,"back",home,"Return to the calibration shelf");
    h("native",atStock?1012:111,587,126,67,atStock?"Walk around the envelope stock":"Walk around the envelope press");
    const side=atStock?"":d(wide,"to-stock",stock,"Enter the envelope stock room");
+   h("scatter",atStock?926:981,626,95,61,"Tip the offcuts tray","v_ca-trimmings");
+   const dressing=dress(id);
    if(atStock){
     if(!s.pressed&&!s.filed)A.pos.paperShelf.forEach((x,i)=>h("stock-"+i,x-59,416,118,62,"Take the stock with a "+M.stocks[i].edge));
    }else if(!s.filed){
@@ -160,10 +187,10 @@ const CreasedAddressRoom=((M,A)=>{
      h("take",439,592,129,53,"Lift the marked address");
     }
    }
-   return A.scene(atStock?"stock":"press",e,s,{door,side,hot,q:Settings.get("quality")});
+   return A.scene(atStock?"stock":"press",e,s,{door,side,hot,q:Settings.get("quality"),dress:dressing});
   };
  }
- const actions={"crease-native":walk,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
+ const actions={"crease-native":walk,"crease-scatter":scatter,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
    ...Object.fromEntries(["x","y","turn","foldX","foldY","press","lift","take"].map(k=>["crease-"+k,()=>use(k)])),
    ...Object.fromEntries(M.stocks.map((_,i)=>["crease-stock-"+i,()=>use("stock",i)]))};
  return Object.freeze({press,stock,owns,linked,listed:()=>enabled()?areas:[],entry,scene,mount,actions,pending,receipt,journal,objective,hints});
