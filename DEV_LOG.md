@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Adversarial recovery check on the two relay rooms
+
+The [two-room recovery audit](docs/BORROWED_ROOMS_RECOVERY.md) exercised
+1,000 seeded sequences, 224,000 attempted inputs, 4,000 save-state
+restores and 39,000 native collision samples. Both witnesses remained
+recoverable in every trial; the known path needed at most two porter
+casts from the disturbed state. The audit found the early retreat
+cancellation fixed in the Empty Shift release. It is not whole-game
+coverage or a time estimate.
+
 ## 2026-12-06: Lure the relief porter in The Empty Shift
 
 Added a second playable chamber beyond Etta’s footprint witness. The

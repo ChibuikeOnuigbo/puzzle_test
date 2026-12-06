@@ -17,7 +17,8 @@
     "puzzles:check": "node scripts/gen/logic-database.js --check",
     "qa:audit": "node scripts/qa/repository-audit.js",
     "qa:playtime": "node scripts/qa/playtime-qualification.js",
-    "qa:dresser-recovery": "node scripts/qa/dresser-recovery.js"
+    "qa:dresser-recovery": "node scripts/qa/dresser-recovery.js",
+    "qa:borrowed-recovery": "node scripts/qa/borrowed-rooms-recovery.js"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
