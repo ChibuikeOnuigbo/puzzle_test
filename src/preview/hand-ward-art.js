@@ -26,10 +26,10 @@ const HandWardArt=(()=>{
     for(const [id,s] of Object.entries(W.fixtures))if(id!=="cardHousing")solid(base,s);
     for(const s of W.partitions)solid(base,s);
     W.shutters.forEach((w,i)=>solid(closure[i],w,metal));
-    for(const x of [2.20,8.60,12.36]){
-      box(base,metal,x-.19,2.59,-.22,x+.19,3.00,.20);
-      box(base,brass,x-.24,2.48,-.28,x+.24,2.59,.26);
-      box(base,amber,x-.19,2.46,-.22,x+.19,2.49,.20);
+    for(const {x,y,z} of PreviewPractical.sets.ward){
+      box(base,metal,x-.19,y+.133,z-.21,x+.19,h,z+.21);
+      box(base,brass,x-.24,y+.023,z-.27,x+.24,y+.133,z+.27);
+      box(base,amber,x-.19,y+.003,z-.21,x+.19,y+.033,z+.21);
     }
     for(const x of [4.03,8.57])floorFace(brass,x,-2.66,x+.055,2.66,.02,.75,2);
     const palm=(list,c,axis,deg,ink,scale=1)=>{

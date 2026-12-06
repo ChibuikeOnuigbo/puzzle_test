@@ -18,7 +18,9 @@
   const profiles={low:[320,180,0],medium:[416,234,18],high:[480,270,48]};
   const quality=Object.hasOwn(profiles,trapTime.get("quality"))?trapTime.get("quality"):"high";
   const [frameMaxWidth,frameMaxHeight,maxDust]=profiles[quality];
-  const alcoveEmitter=Object.freeze(ward?[2.20,2.62,-1.06]:dream?[1.14,2.58,-1.27]:listening?[3.25,2.10,.06]:[-2.53,1.465,-3.145]);
+  const lampScene=ward?"ward":dream?"etta":listening?"listening":"annex";
+  const installedLamps=PreviewPractical.pack(lampScene);
+  const testLampOff=trapTime.has("qa")&&trapTime.has("practicalOff");
   const embedded=window.parent!==window&&trapTime.has("hunt")&&/^[a-f0-9]{24}$/.test(token||"")&&location.origin!=="null";
   const reportToCampaign=(kind,detail={})=>{
     if(embedded)window.parent.postMessage({channel:"house17-wing",token,kind,...detail},location.origin);
@@ -71,7 +73,10 @@
     uniform vec3 uFlashOrigin;
     uniform float uLayer;
     uniform float uAlcove;
-    uniform vec3 uAlcoveOrigin;
+    uniform vec4 uPractical[4];
+    uniform vec4 uPracticalLeft;
+    uniform vec4 uPracticalRight;
+    uniform float uOldAlcove;
     uniform mediump vec3 uEye;
     uniform mediump vec3 uForward;
     uniform mediump vec3 uRight;
@@ -110,16 +115,31 @@
       }
       vec3 direct = uFlashOrigin.z>.1 ? vec3(.68,.57,.39) : vec3(.32);
       vec3 worldPoint=vPoint+uEye;
-      vec3 fromAlcove=worldPoint-uAlcoveOrigin;
-      float pool=(1.-smoothstep(.16,1.84,length(fromAlcove))) *
-        (1.-smoothstep(-2.48,-2.19,worldPoint.z))*uAlcove;
-      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct + pool*vec3(.62,.32,.13));
+      float pool=0.;
+      for(int i=0;i<4;i++) {
+        vec4 lamp=uPractical[i];
+        if(lamp.w<=0.)continue;
+        vec3 delta=worldPoint-lamp.xyz;
+        float falloff=1.-smoothstep(.16,lamp.w,length(delta));
+        if(uOldAlcove>.5) {
+          pool=falloff*(1.-smoothstep(-2.48,-2.19,worldPoint.z));
+        }else{
+          float left=uPracticalLeft[i],right=uPracticalRight[i];
+          if(worldPoint.x<left||worldPoint.x>right)continue;
+          // The hood projects down. Keep a touch of fill at the rim; the
+          // authored bay stops each pool at its stone partition.
+          float down=smoothstep(-.04,.34,-delta.y);
+          float boundary=smoothstep(0.,.19,min(worldPoint.x-left,right-worldPoint.x));
+          pool+=falloff*(.09+.91*down)*boundary;
+        }
+      }
+      vec3 lit = pixel.rgb * (vec3(light*.86) + beam*direct + min(1.,pool)*uAlcove*vec3(.62,.32,.13));
       gl_FragColor = vec4(mix(lit, vec3(.08,.08,.087), clamp(vDepth*.028,0.,.34)), 1.);
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
-  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove","AlcoveOrigin"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
+  const uniforms = Object.fromEntries(["Eye","Right","Up","Forward","Focal","Texture","Flash","FlashOrigin","Layer","Alcove","Practical[0]","PracticalLeft","PracticalRight","OldAlcove"].map(n => [n, gl.getUniformLocation(program,"u"+n)]));
   const attribs = Object.fromEntries(["Position","UV","Shade"].map(n => [n, gl.getAttribLocation(program,"a"+n)]));
   const buffer=gl.createBuffer(),format=[["Position",3,0],["UV",2,12],["Shade",1,20]];
   let bound=null;
@@ -136,7 +156,10 @@
   gl.depthFunc(gl.LEQUAL);
   gl.clearColor(.04,.04,.047,1);
   gl.uniform1i(uniforms.Texture,0);
-  gl.uniform3fv(uniforms.AlcoveOrigin,alcoveEmitter);
+  gl.uniform4fv(uniforms["Practical[0]"],installedLamps.rig);
+  gl.uniform4fv(uniforms.PracticalLeft,installedLamps.left);
+  gl.uniform4fv(uniforms.PracticalRight,installedLamps.right);
+  gl.uniform1f(uniforms.OldAlcove,lampScene==="annex"?1:0);
 
   const texture = (size, pixel, repeat = true) => {
     const bytes = new Uint8Array(size*size*4);
@@ -540,9 +563,9 @@
     }
     const tex={wall:stone,metal,brass,floor};
     for(const w of g.walls)box(hall,tex[w.material],w.x0,w.y0,w.z0,w.x1,w.y1,w.z1);
-    for(const x of [2.5,11.3]){
-      box(hall,metal,x-.20,2.61,-.21,x+.20,3.20,.21);
-      box(hall,amber,x-.29,2.51,-.28,x+.29,2.62,.28);
+    for(const {x,y,z} of PreviewPractical.sets.listening){
+      box(hall,metal,x-.20,y+.103,z-.21,x+.20,ceiling,z+.21);
+      box(hall,amber,x-.29,y+.003,z-.28,x+.29,y+.113,z+.28);
     }
     const {echo,latch}=g;
     // Wire to the remote pipe bell; both pieces are mounted in the room.
@@ -634,11 +657,11 @@
         quad(aisle,metal,q(p,-.34,.008),q(p,.34,.008),q(m,.34,.008),q(m,-.34,.008),.7);
       }
     }
-    for(const [x,z] of [[1.15,-1.22],[5.56,2.27],[9.26,-1.48],[12.14,.69]]){
-      box(aisle,metal,x-.17,2.64,z-.16,x+.17,3.10,z+.16);
-      box(aisle,brass,x-.235,2.54,z-.215,x+.235,2.66,z+.215);
-      const lamp=texture(4,(u,v)=>rgb(231+noise(u,v),157+noise(u,v),91+noise(u,v)));
-      box(aisle,lamp,x-.195,2.515,z-.18,x+.195,2.541,z+.18);
+    const lamp=texture(4,(u,v)=>rgb(231+noise(u,v),157+noise(u,v),91+noise(u,v)));
+    for(const {x,y,z} of PreviewPractical.sets.etta){
+      box(aisle,metal,x-.17,y+.126,z-.16,x+.17,h,z+.16);
+      box(aisle,brass,x-.235,y+.026,z-.215,x+.235,y+.146,z+.215);
+      box(aisle,lamp,x-.195,y+.001,z-.18,x+.195,y+.027,z+.18);
     }
     drawPart(gate,E.seal);drawPart(aisle,E.recess);
     const {x,y,z}=E.record;
@@ -1143,7 +1166,7 @@
     gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
     if (hunt&&!still()&&quality!=="low"&&!stagedAnnex) lampTime+=dt;
     const practical=.94+.029*Math.sin(lampTime*2.7)+.013*Math.sin(lampTime*5.1);
-    gl.uniform1f(uniforms.Alcove,hunt?practical:0);
+    gl.uniform1f(uniforms.Alcove,hunt&&!testLampOff?practical:0);
     gl.uniform3fv(uniforms.FlashOrigin,hunt?[AnnexLight.origin[0]+shift,AnnexLight.origin[1],AnnexLight.origin[2]]:[.14,-.10,0]);
     gl.uniform3f(uniforms.Eye,player.x,player.y,player.z);
     gl.uniform3fv(uniforms.Right,right);gl.uniform3fv(uniforms.Up,up);gl.uniform3fv(uniforms.Forward,forward);

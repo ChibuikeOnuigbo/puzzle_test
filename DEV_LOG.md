@@ -22,6 +22,18 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Light three 3D scenes from their ceiling fixtures
+
+Etta’s rail, the Hand Signal Ward, and the Listening Vault drew
+ceiling shades but applied the old Annex screen cutoff to their
+pools. The nine light sources now share the mounted meshes'
+world coordinates and fade within the appropriate bays. The
+shades point downward; Reduced Motion and Low keep the pools
+steady. The original Annex alcove keeps its own screen behavior.
+The light does not change collision or the watcher’s flashlight
+signal. Four native on/off comparisons isolate the ceiling lights
+with the player’s flashlight switched off.
+
 ## 2026-12-06: Check the original night shift and Watch Gallery
 
 The [Act IV structural audit](docs/ACT_FOUR_REACHABILITY.md) models
