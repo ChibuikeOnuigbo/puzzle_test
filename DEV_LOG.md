@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Keep Listening Vault contact consistent
+
+The sight watcher stays dangerous when the beam leaves it, but can
+no longer catch the player while it is frozen in the light. Both
+figures have physical contact around their feet. The sound-only
+listener still responds to steps and can catch someone who keeps
+the other figure lit. The grated run and the carpet route still
+work and give the same evidence.
+
 ## 2026-12-06: Complete a guided campaign through the Hand Signal Ward
 
 The [unaltered signed-source recording](docs/benchmarks/guided-8dffe3c-hand-signal-ward.json)

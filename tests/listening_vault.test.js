@@ -1,5 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"),test=require("node:test"),V=require("../src/preview/listening-room"),S=require("../src/preview/spatial");
+const Ash=require("../src/preview/ash-return");
 const AI=require("../src/engine/EntityAI");
 const look=(on=true)=>({on,right:[0,0,-1],up:[0,1,0],forward:[1,0,0],focal:[1,1.5],origin:[.14,-.12,.1]});
 const point=(x,z)=>({x,z,y:1.54});
@@ -59,4 +60,23 @@ test("a lit carpet walk and a deliberate rattle run each reach the far refuge in
    }
    a.ok(v.p.x>=10.89,"movement crosses without skipping wall collision");
  }
+});
+
+test("the watched statue has a body but does not capture while frozen",()=>{
+ const v=new V.Vault(),r=S.actorRadius+S.watcherRadius;
+ // A close beam at the statue's chest stays horizontal and on-screen.
+ const close={...look(),origin:[0,0,.1]};
+ Object.assign(v.p,point(v.enemy.x-.40,v.enemy.z),{y:v.enemy.y});
+ a.ok(Ash.observed(v.p,v.enemy,close,V.visible),"the statue is lit at contact range");
+ v.step(.016,close);
+ a.equal(v.caught,0,"a frozen actor cannot attack");
+ a.equal(v.frozen,true);
+ for(let i=0;i<15;i++)S.slide(v.p,.09,0,(x,z)=>v.walkable(x,z));
+ a.ok(v.enemy.x-v.p.x>=r-1e-6,"the body prevents walking through the sprite");
+ a.equal(v.walkable(v.ear.x,v.ear.z),false,"the sound-only actor has contact too");
+ // The bell-driven listener can still catch a player who is watching
+ // the statue; it is not given the statue's light weakness.
+ Object.assign(v.listener.position,{x:v.p.x,z:v.p.z+.36,y:v.p.y});
+ v.step(.017,close);
+ a.equal(v.caught,1);
 });

@@ -27,6 +27,7 @@ const ListeningRoom=((S,A,Actor)=>{
  const facsimile=mark("flat",1.13,"Compare the flat training copy");
  const back=Object.freeze({id:"study",x:.23,y:1.42,z:0,r:.65,label:"Return to the Study"});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const actorClearance=S.actorRadius+S.watcherRadius;
  const sameFloor=(a)=>a.x>=3.54&&a.x<=10.48;
  const carpet=(x,z)=>x>3.41&&x<10.61&&z<-.80;
  const conductive=(x,z)=>x>3.42&&x<10.61&&z>.82;
@@ -62,7 +63,9 @@ const ListeningRoom=((S,A,Actor)=>{
    get remaining(){return 0;}
    room(){return "vault";}
    newListener(){return new Actor({position:ear,room:"vault",perception:"sound-only",speed:1.24,memorySeconds:6});}
-   walkable(x,z){return walkable(x,z);}
+   walkable(x,z){
+     return walkable(x,z)&&[this.enemy,this.ear].every(a=>Math.hypot(x-a.x,z-a.z)>=actorClearance);
+   }
    visible(a,b){return visible(a,b);}
    targets(){
      if(this.won)return [];
@@ -124,7 +127,7 @@ const ListeningRoom=((S,A,Actor)=>{
          S.slide(e,(target.x-e.x)*scale,(target.z-e.z)*scale,(x,z)=>walkable(x,z,S.watcherRadius,true));
        }
      }else e.mode="frozen";
-     if(sameFloor(p)&&this.clock>=this.grace&&[e,this.ear].some(a=>dist(a,p)<.44&&visible(a,p))){
+     if(sameFloor(p)&&this.clock>=this.grace&&(this.frozen?[this.ear]:[e,this.ear]).some(a=>dist(a,p)<.44&&visible(a,p))){
        ++this.caught;this.grace=this.clock+1.45;this.ring=0;this.impact=0;this.stride=0;this.unseen=0;this.frozen=false;this.lastSeen=null;
        Object.assign(p,spawn);Object.assign(e,eye);Object.assign(this.ear,ear);
        this.listener=this.newListener();
