@@ -120,7 +120,7 @@ const DryStairWitnessArt=(M=>{
    ${E(isShutter?673:601,isShutter?375:382,435,330,"url(#ds-light)")}
    ${isShutter?"":P("M609 82v83m-26 13 20-23h17l22 23Z","url(#ds-iron)","#35302a",2)+E(610,178,29,5,"#c3a56c")}
    ${c.doors}
-   ${isHub?hub():isShutter?shutter(e,s,q):rail(e,s,wood,q)}
+   ${isHub?hub()+lever("native",630,635,"#c2a581","M-14-8h28v16h-28Zm8 5 6 4-6 4"):isShutter?shutter(e,s,q):rail(e,s,wood,q)}
    <g id="hotspots">${c.hit}</g>
   </svg>`;
  }

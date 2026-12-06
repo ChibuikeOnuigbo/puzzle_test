@@ -3675,3 +3675,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The tub has a separate shallow water hit area. A pointer touch starts local damped rings under the enamel lip; the keyboard uses the middle of the surface. Tiers draw one to three rings and the reduced-motion setting leaves the surface still.
 - The player remarks briefly on the warmth or ripple. No item, awareness or puzzle state changes, and the old bath description is still available on the tub body.
+
+### Walk the Dry Stair
+
+- Full Survey offers an optional first-person view off the Dry Stair hub. Walk through the real openings, work both pins beside the worn rail, or compare the shutter from its near and far stops. The first witness stays first after returning to the illustrated rooms.
+- The steps and furnishings obstruct movement. The shutter's sightlines, window light, and rail hardware remain in world space; keyboard, mouse and touch use the same puzzle state. Standard Visit and the ordinary route are unchanged.
+- The assisted run checks progression, not first-play duration. Keep the new view out of the human playtime total until there is a qualifying uncoached run.

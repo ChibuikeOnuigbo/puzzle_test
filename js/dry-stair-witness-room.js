@@ -42,6 +42,20 @@ const DryStairWitnessRoom=((M,A)=>{
   if(notes[out])RoomFeedback.show(out==="filed"&&loc===shutter?"I can see where she waited.":notes[out]);
   else if(out==="seen")RoomFeedback.show(n===1?"The far mark sits below the new paint.":"The near edge still has its mark.");
  }
+ function openNative(){
+  if(live()!==hub||!enabled()||Rooms.transitioning()||Popups.count())return;
+  const {e,s}=data(),beforeRail=s.rail,beforeShutter=s.shutter;
+  const opened=DryStairNative.open(e,s,{save(next){
+    State.setFlag(M.key,next);
+  },leave(next,lost){
+    if(!beforeRail&&s.rail)State.logEvent("survey","Dated the original dry-stair rail");
+    if(!beforeShutter&&s.shutter)State.logEvent("survey","Confirmed Mara’s sightline at the dry stair");
+    if(s.first)State.setCheckpoint(evidence[s.first]);
+    if(lost)RoomFeedback.show("The room view still holds the stair.");
+    if(next!==hub)requestAnimationFrame(()=>go(next));else{Rooms.render();Game.refreshHUD();}
+  }});
+  if(!opened)RoomFeedback.show("The room view still holds the stair.");
+ }
  const talk=()=>{
   if(!enabled()||Rooms.transitioning()||Popups.count())return;
   RoomFeedback.show(live()===rail?"“It dragged on those pins long before they painted the tread.”":"“I saw her from the far step, and again from the near one.”");
@@ -56,6 +70,7 @@ const DryStairWitnessRoom=((M,A)=>{
    portal(id===hub?home:hub,124,id===hub?"Return to the coat alcove":"Return to the dry stair");
    if(id===hub){
     portal(rail,848,"Visit the porter’s bench",151);portal(shutter,1021,"Visit the half-open shutter",151);
+    hit+=b("native",580,611,101,52,"Walk beside the dry stair");
    }
    if(id===rail){
     hit+=b("speak",954,307,67,97,"Listen to the porter");
@@ -79,7 +94,7 @@ const DryStairWitnessRoom=((M,A)=>{
   return A.scene(kind,e,s,{quality:Settings.get("quality"),doors,hit,assetRoot:"art"});
  };
  const verb=["flip","seat","read-rail","lift","read-shutter"];
- const actions={"drystair-entry":()=>go(hub),"drystair-speak":talk,"drystair-observe":()=>use("observe",data().s.side),
+ const actions={"drystair-entry":()=>go(hub),"drystair-native":openNative,"drystair-speak":talk,"drystair-observe":()=>use("observe",data().s.side),
   ...Object.fromEntries([home,...rooms].map(id=>["drystair-to-"+id,()=>go(id)])),
   ...Object.fromEntries(verb.map(n=>["drystair-"+n,()=>use(n)])),
   ...Object.fromEntries(M.stops.map((_,i)=>["drystair-stop-"+i,()=>use("stop",i)])),
