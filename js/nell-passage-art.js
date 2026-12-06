@@ -34,16 +34,55 @@ const NellArt=(()=>{
       '<path d="M-5-210V-9m220-203 9 204M-13-207h232M-7-10h30m182 1h36" stroke="#a59a82" stroke-width="7" stroke-linecap="round"/><circle cy="0" r="8" fill="#352d2c"/><circle cx="227" cy="0" r="8" fill="#352d2c"/>'+
       '<path d="M68-79l24-5 11 35-18 9" fill="none" stroke="#b6a891" opacity=".66" stroke-width="2"/></g>';
   }
-  function resident(x,y,silhouette=false,stage=0){
-    const ext=silhouette?4+stage*7:0,face=silhouette?"#352d31":"#aa8c79";
-    return '<g data-nell-resident="'+(silhouette?"copy":"witness")+'" transform="translate('+x+' '+y+') scale('+(silhouette?0.92+stage*.13:1)+')">'+
-      '<ellipse cy="0" rx="35" ry="8" fill="#211d20" opacity=".7"/>'+
-      '<path d="M-20-48l-3 39-11 9h27l6-46m17-5 7 42 12 9H9L1-44" fill="#2a2527" stroke="#64514b" stroke-width="2"/>'+
-      '<path d="M-19-119q16-13 37 0l8 59-4 16-46 1-7-17Z" fill="'+(silhouette?"#2c272d":"#5f6260")+'" stroke="#262326" stroke-width="4"/>'+
-      '<path d="M-17-109l-'+(7+ext)+' 31 8 10m27-42 '+(11+ext)+' 27-4 9" fill="none" stroke="'+(silhouette?"#392f35":"#6e7974")+'" stroke-width="8" stroke-linecap="round"/>'+
-      '<path d="M-12-128q-9-11-1-28 12-10 27 0l6 15-8 13-13 6Z" fill="'+face+'" stroke="#31292d" stroke-width="4"/>'+
-      (silhouette?'<path d="M-9-143h21m-14 13h12" stroke="#6b5554" stroke-width="2"/>':
-      '<path d="M-13-146q-6-17 13-21 21 1 20 15l-20-3-8 16Z" fill="#433830"/><path d="M2-143l4 3m-12 8 12 1m-16 27 9 12 7-11M0-88v38" fill="none" stroke="#b29176" stroke-width="2.5"/><path d="M-23-50l10-7 7 8m18-5 10 2" stroke="#795b4f" stroke-width="4"/>')+'</g>';
+  function resident(x,y,copy=false,stage=0){
+    const q=Settings.get("quality"),fine=q==="high",detail=q!=="low",id=copy?"np-recorded":"np-live";
+    const tilt=copy?(stage%2?-3.8:2.4)+stage*.73:-3.7,spread=copy?Math.min(17,stage*5):0;
+    const tail=copy?154+stage*1.8:164;
+    const shell="M-24-114q11-12 24-12 13 2 24 12l6 40 9 24-17 10-10-4-15 4-31-7 6-19Z";
+    const coat=copy?["#332c2e","#50433e","#2b2527"]:["#434844","#718078","#333f3b"];
+    const head=copy?["#715f56","#4f3e3c","#36292e"]:["#a38b74","#847061","#5c4d42"];
+    const finish=(c,a)=>`<stop offset="${a}" stop-color="${c}"/>`;
+    const grain=Array.from({length:fine?44:17},(_,i)=>{
+       const gx=-31+(i*37)%62,gy=-117+i*23%73;
+       return `<path d="M${gx} ${gy}l${i%4-2} ${2+i%5}" fill="none" stroke="${i%5?"#1d2021":"#cab694"}" stroke-width="${.52+i%4*.13}" opacity="${i%5?.39:.46}"/>`;
+    }).join("");
+    const grease=copy?`<g data-nell-residue>
+      <path d="M14-103q8 8 7 16l6 10-4 8-15-1 2-10 5-7 1-11Z" fill="#482729"/>
+      <path d="M17-96q4 4 3 8l5 10-6 5-8-1 5-6 2-6Z" fill="#733e35" opacity=".78"/>
+      <path d="M0-58q18-6 23 3l5 5-8 6-12-3-7 4-12-7Z" fill="#573234" opacity=".84"/>
+      ${fine?'<path d="M18-92l3 8m-3 11 4-2M10-50l8 1" stroke="#a26553" stroke-width="1.17" fill="none" opacity=".77"/>':""}</g>`:"";
+    return `<g data-nell-resident="${copy?"copy":"witness"}" data-nell-copy-pose="${copy?stage:"witness"}" transform="translate(${x} ${y}) scale(${copy?.94+stage*.12:1})">
+      <defs>
+        <linearGradient id="${id}-coat" x2="38%" y2="100%">${finish(coat[1],0)+finish(coat[0],.49)+finish(coat[2],1)}</linearGradient>
+        <linearGradient id="${id}-head" x2="38%" y2="91%">${finish(head[0],0)+finish(head[1],.53)+finish(head[2],1)}</linearGradient>
+        <clipPath id="${id}-silhouette"><path d="${shell}"/></clipPath>
+      </defs>
+      <ellipse cx="-3" cy="1" rx="41" ry="8.4" fill="#231d20" opacity=".74" data-nell-floor-contact/>
+      <ellipse cx="-19" cy="1.2" rx="15" ry="3.3" fill="#221e1f" opacity=".76"/>
+      <ellipse cx="18" cy=".6" rx="15" ry="3.4" fill="#221e1f" opacity=".78"/>
+      <path d="M-18-53l-7 40-1 6-12 4 2 4h27l6-53Zm24 3 7 38-5 10h26l3-3-13-7-3-39Z" fill="#302a29" stroke="#242124" stroke-width="2.8"/>
+      <path d="M-29-6q9 2 17-2l3 7h-25m49-4q9 2 17-2" stroke="#70645a" stroke-width="1.05" fill="none" opacity=".74"/>
+      <path d="${shell}" fill="url(#${id}-coat)" stroke="#282326" stroke-width="3.2"/>
+      ${detail?`<g clip-path="url(#${id}-silhouette)" data-nell-woven-detail>${grain}</g>`:""}
+      <path d="M-22-109l13 17-9 18m38-37-10 21 11 17m-34-31q4 20 12 26v28" fill="none" stroke="${copy?"#927a6a":"#c5b49a"}" stroke-width="1.4" opacity=".69"/>
+      <path d="M-18-72l-6 16 13-5m9-4-3 12m9-16 4 18m-29 3 11-6 5 6 8-4 14 6" stroke="#2a2529" stroke-width="2.2" fill="none"/>
+      ${grease}
+      <g transform="translate(-23 -111)" data-nell-wrist="left"><path d="M0 0q-5 13 ${-7-spread} 22l${2-spread*.14} 18 11 1 4-16 5-22Z" fill="url(#${id}-coat)" stroke="#2d2728" stroke-width="2.3"/><path d="M${-5-spread} 33l6 2 1 9-3 5-3-2-1-9Z" fill="${head[1]}" stroke="#402f2a" stroke-width="1.05"/></g>
+      <g transform="translate(23 -109)" data-nell-wrist="right"><path d="M0 0q13 7 ${9+spread} 27l-6 14-9-3 5-15-5-20Z" fill="url(#${id}-coat)" stroke="#2d2728" stroke-width="2.4"/>
+      <path d="M${3+spread} 34l6 4-1 7-4 6-2-3 1-6-3 2Z" fill="${head[1]}" stroke="#402f2a" stroke-width="1.05"/></g>
+      <path d="M-8-132h17l3 17-10 7-12-7Z" fill="${head[2]}" stroke="#42332f" stroke-width="2"/>
+      <g data-nell-head-borne transform="rotate(${tilt} 1 -129)">
+       <path d="M-17-${tail-9}l5-7 10-4 11 2 11 8 1 17-5 14-12 9-13-3-10-11-3-17Z" fill="url(#${id}-head)" stroke="#302828" stroke-width="3.1"/>
+       <path d="M-17-149q-4-12 9-16 13-8 29 10l-1 11-6-12-10 2-11-2-7 14Z" fill="${copy?"#272426":"#453a31"}"/>
+       <path d="M-12-143q4-3 7-.6m11 0q3-2 7 1m-10 2 2 6-4 1" fill="none" stroke="#352a28" stroke-width="1.37"/>
+       ${copy?`<path d="M14-154l-3 7 3 4-5 8 7 4-4 5" stroke="#473032" stroke-width="2.3" fill="none"/>
+         <g data-nell-jaw-seep><path d="M0-131q4-2 10-2l2 2-3 6 1 4-5 4-3-3 1-7Z" fill="#713b34" stroke="#412628" stroke-width="1.1"/>
+         ${detail?'<path d="M6-131l1 3-1 7" fill="none" stroke="#aa6758" stroke-width=".9" opacity=".76"/>':""}</g>`:
+       '<path d="M-4-132l5-1 4 1" stroke="#756052" fill="none" stroke-width="1.1"/>'}
+      </g>
+      <path d="M-18-109l11 8 7-5 7 14 11-16" stroke="${copy?"#ae8768":"#c09c7a"}" stroke-width="1.25" fill="none"/>
+      ${[0,1,2].map(i=>`<circle cx="${4-i*.77}" cy="${-87+i*9}" r="1.75" fill="#80684b"/>`).join("")}
+    </g>`;
   }
   function radiator(x,y,high,scale=1){
     return '<g data-nell-landmark="cracked-radiator" transform="translate('+x+' '+y+') scale('+scale+')"><ellipse cx="78" cy="111" rx="100" ry="13" fill="#2e292a" opacity=".55"/>'+
@@ -87,7 +126,7 @@ const NellArt=(()=>{
       mid+=radiator(664,424,high,.52);
       if(!look&&s.alarm&&!s.missing){
         const [x,,w]=boxes[r][e.copy];
-        mid+=resident(x+w/2+(1-s.shade.x)*10,486,true,s.shade.pose);
+        mid+=resident(x+w/2+(1-s.shade.x)*10,498,true,s.shade.pose);
       }
       if(!look){
         add("board",603,525,172,91,"Face the floor controls",'<path d="M605 583l35-40h106l31 40-7 12H613Z" fill="#252326" opacity=".64"/><path d="M611 576l32-36h100l30 36-8 8H617Z" fill="#615340" stroke="#8c7a5f" stroke-width="3"/><path d="M642 568h98m-79-13h61" stroke="#39352d" stroke-width="4"/><circle cx="633" cy="568" r="3" fill="#ab9a79"/><circle cx="754" cy="567" r="3" fill="#ab9a79"/>');
@@ -171,11 +210,13 @@ const NellArt=(()=>{
       const original=r===e.real, lengths=original?e.trace:e.wrong;
       const boardX=original?448:641;
       mid+=clue("sill","Floor cuts: "+describe(lengths),floorCuts(boardX,513,lengths,high));
-      if(!original)mid+=resident(715-s.shade.x*113,492,true,s.shade.pose);
+      if(!original){const x=715-s.shade.x*113;
+        add("copy",x-54,312,111,166,"Look at the empty coat",resident(x,501,true,s.shade.pose));
+      }
       if(original&&s.nell<3){
-        if(s.nell===0)add("speak",593,316,129,148,"Talk to Nell",resident(649,471));
+        if(s.nell===0)add("speak",593,316,129,148,"Talk to Nell",resident(649,502));
         else if(s.nell===1){mid+=resident(372,498);add("screen",678,233,197,226,"Wheel the privacy screen across the track",screen(681,489,.91));}
-        else {add("escort",692,300,170,144,"Lead Nell behind the privacy screen",resident(767,449));mid+=screen(660,493,.89,true);}
+        else {add("escort",692,300,170,144,"Lead Nell behind the privacy screen",resident(767,501));mid+=screen(660,493,.89,true);}
       }
       if(original&&s.nell===3)mid+=screen(658,493,.89,true);
     }

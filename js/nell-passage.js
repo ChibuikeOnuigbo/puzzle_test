@@ -43,6 +43,13 @@ const NellRoom=(()=>{
   }
   function step(id){
     if(!owns(current())||!enabled()||Rooms.transitioning())return;
+    if(id==="copy"){
+      const e=M.edition(code()),s=state();
+      if(current()!==e.copy||s.missing===current())return;
+      Dialogue.say(s.alarm?"The coat leans before its feet move. There’s no breath behind the face."
+        :"It wears Nell’s coat. Something dark has set in the seam under its mouth.");
+      return;
+    }
     if(id==="rag"){
       if(current()===M.work)Dialogue.say(state().nell===3?"Nell brought the torn hem back. This old rag was already here."
         :"Oil on one corner, a dark stain on the other. Somebody wiped the grip in a hurry.");
@@ -62,6 +69,11 @@ const NellRoom=(()=>{
     Rooms.render();
     if(focus)(document.querySelector('#hotspots [data-hs="'+focus+'"]')||document.getElementById("stage")).focus({preventScroll:true});
     if(!Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      if(result==="caught"){
+        document.querySelector('[data-nell-resident="copy"] [data-nell-jaw-seep]')?.animate?.([
+          {translate:"0 0"},{translate:"1px 2px",offset:.31},{translate:"-.7px .9px",offset:.55},{translate:"0 0"}
+        ],{duration:340,easing:"cubic-bezier(.18,.55,.35,1)"});
+      }
       if(result==="turned")document.querySelector("[data-nell-turn-leaf]")?.animate?.([
         {transform:"scaleY(.10)",transformOrigin:"697px 337px",opacity:.64},
         {transform:"scaleY(1)",transformOrigin:"697px 337px",opacity:1}
@@ -112,7 +124,7 @@ const NellRoom=(()=>{
   }
   const scene=hs=>NellArt.scene(hs,current(),state(),M.edition(code()),linked);
   const actions={...Object.fromEntries(Object.keys(M.plan).map(r=>["np-go-"+r,()=>go(r)])),
-    ...Object.fromEntries(["rag","film","frame","mount","turn","board","restore","cover","fold","speak","screen","escort","file",
+    ...Object.fromEntries(["copy","rag","film","frame","mount","turn","board","restore","cover","fold","speak","screen","escort","file",
       ...M.bays.map(b=>"select-"+b)].map(id=>["np-"+id,()=>step(id)]))};
   return {owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,scene,mount,actions,enter:()=>go(M.hub)};
 })();

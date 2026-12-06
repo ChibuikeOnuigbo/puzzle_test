@@ -81,6 +81,20 @@ async function run(b,width,height,mobile,edition,adversarial){
     }
     const witness=Object.keys(records).find(r=>records[r]===trace), copy=Object.keys(records).find(r=>r!==witness);
     assert.ok(witness&&copy);assert.notEqual(records[copy],trace);
+    await go(copy);
+    const coat=p.locator('[data-nell-resident="copy"]');
+    assert.equal(await coat.count(),1);assert.equal(await coat.locator("[data-nell-floor-contact]").count(),1);
+    assert.equal(await coat.locator("[data-nell-jaw-seep]").count(),1);
+    assert.equal(await coat.locator("[data-nell-woven-detail]").count(),adversarial?1:0);
+    assert.equal(await coat.locator("[data-nell-wrist]").count(),2);
+    const stateBefore=await p.evaluate(saved);
+    await tap("copy");
+    await p.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("seam under its mouth"));
+    assert.deepEqual(await p.evaluate(saved),stateBefore);
+    await p.evaluate(()=>{Dialogue.clear();document.activeElement?.blur();});
+    await snap("05-the-copy-coat");
+    await go("nellstair");
+
     await go(witness);await tap("speak");await snap("03-nell");
     await tap("screen");
     assert.equal(await p.locator("[data-nell-screen=across]").count(),1);

@@ -3302,3 +3302,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The three rooms share actual jambs and solid furniture, with tiered industrial lamps, walls, steel details and fixed floor wear. Name cards are attached to their stools; the brass plates have individual emblems. The physical rail tray animates the same transfers already available in the illustrated room.
 - First-person sight and collision use the same published layout. Swept movement was sampled 42,000 times. The browser test walks the complete chain from the cards through the press, checks saved evidence and visits the original exit. Touch and no-WebGL tests cover the corresponding fallback entry.
 - This is a new way to play the same puzzle; do not add its time again to a campaign time claim.
+
+### Returned Hem: a proper witness and a wrong-looking copy
+
+- The witness and the copy now stand on the room floor with separate foot contact, shaped coats and painted faces. The copy has two distinct wrists, a damaged jaw and a different stance; only High and Medium render woven detail.
+- Looking at the apparent empty coat is optional. Its short self-dialogue grants no evidence, and its small jaw twitch fires only when caught, respecting reduced motion. The room deletion, hiding, both restoration routes and existing save state are unchanged.
