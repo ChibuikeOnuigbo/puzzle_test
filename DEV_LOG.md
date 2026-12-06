@@ -3180,3 +3180,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Chipped the keeper's porcelain, added torn cuff wear, and attached the mouth and collar drips to the rendered gait frames. The keeper and every drop still freeze together when held in the flashlight.
 - Actual play captures backpedaling with the keeper held, turning and sprinting away. Native touch and keyboard, map fallback, legacy and Standard Visit continue to work. These are control and art checks, not a new campaign duration.
+
+### The Blind Interval: two playable Full Survey rooms
+
+- After the Night Tally, work a physical five-stop press, choose a steel brace that matches the worn socket, and rewind the deck into place without losing the raised shutter. The narrow strip and door now tell the same story in motion. No number entry or extra lock on the existing return.
+- Added the workers' shelter, with handprints, a touchable blanket and a quiet journal discovery. All 18 distinct layouts are recoverable and preserve the ordinary exit. Desktop, keyboard, 360 px touch, Continue and Standard mode have separate checks.
+- Campaign duration remains unverified by first-time players. Next: build a native first-person passage or distinct new core chapter, and keep independent evidence for the first-time campaign audit.

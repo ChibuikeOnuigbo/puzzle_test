@@ -14,7 +14,7 @@ const FixedLandingRoom=((F,A)=>{
   ];
   let t,root,raf=0,last=0;
   const init=()=>t??=restore();
-  const make=(hs,proof)=>A.scene(init(),hs,Settings.get("quality"),proof);
+  const make=(hs,proof)=>A.scene(init(),hs,Settings.get("quality"),proof,false,proof?BlindIntervalRoom.entry(hs):null);
   const scene=hs=>make(hs,false),witness=hs=>make(hs,true);
   const preview=proof=>()=>A.scene(restore(),()=>"",Settings.get("quality"),proof,true);
   function entry(h){
@@ -93,7 +93,7 @@ const FixedLandingRoom=((F,A)=>{
       Rooms.render();AudioM.creakDoor();Game.refreshHUD();RoomFeedback.show("The stair isn’t moving this time.");return;
     }
     redraw();
-    if(result==="record"){State.logEvent("survey","Recovered the names counted on Mara’s landing");AudioM.discover();Game.refreshHUD();RoomFeedback.show("She counted everyone.");}
+    if(result==="record"){Rooms.render();State.logEvent("survey","Recovered the names counted on Mara’s landing");AudioM.discover();Game.refreshHUD();RoomFeedback.show("She counted everyone.");}
     if(result==="scrape")RoomFeedback.show("The cloth tore against the tread.");
   }
   const go=r=>{if(linked(current(),r)&&!Popups.count()&&!Rooms.transitioning())Rooms.goto(r);};

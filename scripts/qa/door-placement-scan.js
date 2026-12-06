@@ -20,6 +20,10 @@ const scope=process.argv.includes("--scope");
      State.setFlag("button-ledger",{sleeve:true,placed:true,dials:e.order.map(q=>e.buttons[q]),filed:true});
      State.setFlag("hem-exchange",{guide:true,strip:true,filed:true,at:"entry"});
      State.setFlag("tide-cabinet",{cup:true,bead:true,seated:true,tilt:t,misses:0,filed:true});
+     const landing=FixedLanding.session(seed);
+     const correct=FixedLanding.taps.flatMap(l=>FixedLanding.taps.flatMap(r=>[false,true].map(b=>[l,r,b])))
+       .find(setting=>FixedLanding.levels(...setting).every((v,i)=>Math.abs(v-landing.e.witness[i])<.0001));
+     State.setFlag("fixed-landing",{left:correct[0],right:correct[1],bridge:correct[2],open:true,filed:true});
      const result={rooms:0,missing:[],measured:0,wallFrames:[],ratios:[],projection:0};
      const list=scope?rooms:Object.keys(ROOM_CONFIG);
      for(const r of list){

@@ -56,7 +56,7 @@ const FixedLandingArt=(F=>{
       P("M331 245h-14v235h24m540-238h29v251h-25","none","#776b54",3);
     return art+FixtureLight.hang("fl-lamp",archive?710:610,166,{wide:.95,roof:67,enamel:"#615a47",spill:[archive?710:610,423,231]});
   }
-  function scene(t,hs,q,archive=false,passive=false){
+  function scene(t,hs,q,archive=false,passive=false,entry=null){
     const defs=`<defs>
       <linearGradient id="fl-stone" x2="38%" y2="100%"><stop stop-color="#4e504b"/><stop offset="1" stop-color="#373937"/></linearGradient>
       <linearGradient id="fl-iron" x2="65%" y2="100%"><stop stop-color="#737464"/><stop offset=".47" stop-color="#514f43"/><stop offset="1" stop-color="#3e3b36"/></linearGradient>
@@ -75,8 +75,9 @@ const FixedLandingArt=(F=>{
         material(q,"M486 415h371l39 83H457Z","steel",".76")+
         P("M484 525h32l-13 92h-27Zm339 0h29l13 92h-29Z",metal,"#2d2e29",4)+
         P("M505 583h330m-419 36h497","none","#423c33",5)+
-        P("M901 218h201v215H901Z",clay,"#302e29",4)+P("M922 237h159v171H922Z","#2b3a3d","#625943",2)+
-        P("M922 374q61-61 91-34t69 5v63H922Z","#465851")+P("M920 383q35-17 65-9t93-20","none","#6b8780",1.5);
+        (entry?.art?"":P("M901 218h201v215H901Z",clay,"#302e29",4)+P("M922 237h159v171H922Z","#2b3a3d","#625943",2)+
+        P("M922 374q61-61 91-34t69 5v63H922Z","#465851")+P("M920 383q35-17 65-9t93-20","none","#6b8780",1.5));
+      if(entry?.art){a+=entry.art;hot+=entry.hot;}
       if(!t.s.filed)a+=G("record",P("M589 440l144-18 50 42-154 20Z","#c2b392","#63513e",2)+
         P("M615 446l75-10m-64 25 88-13m-79 22 84-13m-31 13 45-8","none","#785c45",2)+
         E(758,448,7,4,"#735044"))+E(574,485,25,7,"#5b473e");
@@ -115,7 +116,7 @@ const FixedLandingArt=(F=>{
 
     }
     if(!passive){
-      const x=archive?1039:1038,y=archive?460:563;
+      const x=archive?1042:1038,y=archive?(entry?.art?575:460):563;
       a+=G("world",P(`M${x-66} ${y-13}h122l12 13-12 21h-137Z`,bronze,"#342e26",2)+
         P(`M${x-37} ${y+6}h69m-8-8 8 8-8 8`,"none","#ccb58e",2.8));
       hot+=h("world",x-82,y-25,157,58,"Walk the fixed landing in first person");

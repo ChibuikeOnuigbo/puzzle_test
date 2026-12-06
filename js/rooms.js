@@ -3863,6 +3863,7 @@ const Rooms = (() => {
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
+    blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
@@ -3940,6 +3941,7 @@ const Rooms = (() => {
     SurveyUnderprintRoom.mount(holder,room);
     ErasedFootwayRoom.mount(holder,room);
     FixedLandingRoom.mount(holder,room);
+    BlindIntervalRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4269,6 +4271,7 @@ const Rooms = (() => {
     SurveyUnderprintRoom.stop();
     ErasedFootwayRoom.stop();
     FixedLandingRoom.stop();
+    BlindIntervalRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
     TensionShelfRoom.stop();
@@ -4344,7 +4347,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(FixedLandingRoom.owns(from)||FixedLandingRoom.owns(room)){
+      if(BlindIntervalRoom.owns(from)||BlindIntervalRoom.owns(room)){
+        if(!BlindIntervalRoom.linked(from,room))return;
+      }else if(FixedLandingRoom.owns(from)||FixedLandingRoom.owns(room)){
         if(!FixedLandingRoom.linked(from,room))return;
       }else if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
         if (!PrintmakerRoom.linked(from,room)) return;
