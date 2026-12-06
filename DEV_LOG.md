@@ -3412,3 +3412,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The Study and front bedroom keep visible glass and soft local sill light. Their window casts drift in different directions over their own nearby surfaces instead of applying a single blue wash.
 - The bedroom keeps only its short partial dip. The copied kitchen behavior, movement/flashlight, save flags and reduced-motion opt-outs do not change.
+
+### Walk beside the Level Table
+
+- Added a first-person view of the same workshop, with solid partitions, an actual rear opening, a copper float moving along the existing board model, and handles mounted on its near edge.
+- Both views write the same Level Table record. Falling back from WebGL or walking out retains the original float and evidence.

@@ -42,20 +42,60 @@ const LevelTableRoom=((L,A)=>{
    const handle=holder?.querySelector(`[data-level-handle="${d}"]`);
    handle?.animate?.([{opacity:1},{opacity:.68},{opacity:1}],{duration:190,easing:"ease-out"});
  }
+ function persist(s,kind){
+   State.setFlag(key,s);
+   if(kind==="file"){
+     State.setCheckpoint(receiptText);
+     State.logEvent("survey","Recovered the mark from the Level Table");
+   }
+ }
+ function walk(){
+   if(!enabled()||id()!==L.bench||Rooms.transitioning()||Popups.count())return;
+   const e=edition(),s=L.read(e,State.flag(key));
+   LevelTableNative.open(e,s,State.flag("level-native-view"),persist,(v,request,lost)=>{
+     if(id()!==L.bench)return;
+     State.setFlag("level-native-view",request?.walked||lost?null:
+       {x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,lamp:v.lamp});
+     Rooms.render();Game.refreshHUD();
+     if(lost)RoomFeedback.show("Back at the same table. The float is at its last stop.");
+   });
+ }
  function run(verb,d){
    if(!enabled()||id()!==L.bench||Rooms.transitioning()||Popups.count())return;
    const e=edition(),s=L.read(e,State.flag(key)),event=L.act(e,s,L.bench,verb,d);
    if(!event)return;
    if(event.kind==="halt"){AudioM.woodCatch();return;}
-   State.setFlag(key,s);
-   if(event.kind==="file"){State.setCheckpoint(receiptText);State.logEvent("survey","Recovered the mark from the Level Table");AudioM.discover();}
-   else if(event.kind==="caught")AudioM.discover();else if(event.kind!=="roll")AudioM.woodCatch();
+   persist(s,event.kind);
+   if(event.kind==="file"||event.kind==="caught")AudioM.discover();
+   else if(event.kind!=="roll")AudioM.woodCatch();
    Rooms.render();Game.refreshHUD();animate(event,d);
    if(cue[event.kind])RoomFeedback.show(cue[event.kind]);
  }
  function mount(holder,r){
-   if(r!==L.bench||!enabled()||read().caught)return;
+   if(r!==L.bench||!enabled())return;
    const tray=holder.querySelector("#hotspots"),board=tray?.querySelector("[data-level-gesture]");
+   // A real short touch can follow a board swipe before Chromium delivers
+   // another synthetic click. Keep touch controls live without double-use.
+   for(const hotspot of tray?.querySelectorAll('[data-hs^="lt-"]')||[]){
+     let tap=null,lastTouch=-Infinity;
+     hotspot.addEventListener("pointerdown",ev=>{
+       if(ev.isPrimary&&ev.pointerType==="touch")tap={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+     });
+     hotspot.addEventListener("pointercancel",ev=>{if(tap?.id===ev.pointerId)tap=null;});
+     hotspot.addEventListener("pointerup",ev=>{
+       if(tap?.id!==ev.pointerId)return;
+       const origin=tap;tap=null;
+       const b=hotspot.getBoundingClientRect();
+       if(Math.hypot(ev.clientX-origin.x,ev.clientY-origin.y)>12||ev.clientX<b.left||ev.clientX>b.right||
+           ev.clientY<b.top||ev.clientY>b.bottom)return;
+       lastTouch=performance.now();
+       hotspot.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+     });
+     hotspot.addEventListener("click",ev=>{
+       if(performance.now()-lastTouch>=450||!(ev.pointerType==="touch"||ev.sourceCapabilities?.firesTouchEvents||ev.detail>0))return;
+       ev.preventDefault();ev.stopImmediatePropagation();
+     },true);
+   }
    let gesture=null;
    board?.addEventListener("pointerdown",ev=>{
      if(!ev.isPrimary||ev.button!==0||Rooms.transitioning()||Popups.count())return;
@@ -82,7 +122,7 @@ const LevelTableRoom=((L,A)=>{
    }
  }
  const actions={"lt-open":()=>go(L.vest),"lt-entry":()=>go(L.vest),"lt-wash":()=>run("wash"),
-   "lt-keep":()=>run("keep"),
+   "lt-keep":()=>run("keep"),"lt-walk":walk,
    ...Object.fromEntries([L.home,...L.rooms].map(r=>["lt-to-"+r,()=>go(r)])),
    ...Object.fromEntries([0,1,2,3].map(i=>["lt-dir-"+i,()=>run("roll",i)]))};
  return {owns,enabled,linked,listed,receipt,journal,objective,hints,scene,preview,enter,onTravel,actions,mount};

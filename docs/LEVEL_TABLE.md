@@ -28,3 +28,13 @@ image or footage is shipped.
 The model covers 216 editions. Browser QA recovers the float from a wrong
 catch and checks mouse, keyboard, phone swipe and Continue. These are
 guided verification routes, not measured first-time player times.
+
+## First-person table
+
+An optional floor grating opens the same table and puzzle record in the
+first-person renderer. The instrument, wooden blocks, ball, wax and
+basins share the authored world coordinates. Walk up to the near side to
+use the brass controls. The rear doorway returns the player to the
+illustrated board at the exact same current stop; it is not another
+chapter or another counted solution. If WebGL is unavailable the
+illustrated table remains usable.
