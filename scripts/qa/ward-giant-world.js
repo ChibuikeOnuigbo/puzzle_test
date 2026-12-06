@@ -31,6 +31,9 @@ async function scene(b,width,motion){
   await tap(p.locator('#scene-holder .hotspot[data-hs="lw-world"]'));
   const cv=p.locator(".bell-walk canvas");await cv.waitFor();
   await p.waitForFunction(()=>window.wardFrameTrace.length>0);
+  const marks=await p.evaluate(()=>window.__wardGiantPose?.traces);
+  a.equal(marks,motion==="reduce"?16:104,"floor stains and plaster follow native quality");
+
   const first=await p.evaluate(()=>window.wardFrameTrace.slice());
   a.ok(first.every(i=>i>=0&&i<104));
   a.ok(first.every(i=>motion==="reduce"?i<8:i>=8));

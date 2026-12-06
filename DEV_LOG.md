@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Dress the real Long Ward floor with local traces
+
+Stained plaster trails now lie on the 3D Ward floor instead of on a
+screen overlay. Smaller chips cast from darker side planes. The second
+patch stays behind the partition until the old route actually opens.
+Near-wall placement avoids the cot lane and hiding position. Contrast
+and chip count fall with quality; collision, controls and the giant
+use their original logic.
+
 ## 2026-12-06: Give the Washed Record Shed a grounded sorting bench
 
 The swollen desk has load-bearing front and rear legs, a visible

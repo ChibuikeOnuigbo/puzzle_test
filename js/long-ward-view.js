@@ -26,6 +26,8 @@ const LongWardView=(()=>{
        })||null;
      }
    };
+   let drawnTraces=0;
+   const quality=Settings.get("quality");
    function geometry(st){
      const pos=[],color=[];
      function q(c,...verts){for(const j of [0,1,2,0,2,3]){pos.push(...verts[j]);color.push(...c);}}
@@ -41,6 +43,7 @@ const LongWardView=(()=>{
        q(wall,v(a,0),v(b,0),v(b,2.93),v(a,2.93));
      }
      for(let z=-1.4;z<3.3;z+=.54)q(shade,[-2.74,.009,z],[2.74,.009,z],[2.74,.009,z+.029],[-2.74,.009,z+.029]);
+     drawnTraces=WardFloorArt.draw(q,quality,st.crossed);
      for(const x of [-2.75,2.71])box(oak,x,.06,-1.64,x+.04,.39,3.64);
      if(!st.crossed)box(iron,-2.74,.0,2.86,2.74,2.93,2.94);
      else box(iron,-2.74,2.22,2.86,2.74,2.93,2.94);
@@ -89,7 +92,7 @@ const LongWardView=(()=>{
         return v.duck;
      }},
      shelter:(v,st)=>G.shelter(st,v),shift:moveRail,
-     trace:window.__QA__?(v)=>{window.__wardGiantPose={x:v.x,z:v.z,eye:v.eyeY,yaw:v.yaw,pitch:v.pitch,
+     trace:window.__QA__?(v)=>{window.__wardGiantPose={x:v.x,z:v.z,eye:v.eyeY,yaw:v.yaw,pitch:v.pitch,traces:drawnTraces,
        actor:actor?{...actor.position,facing:actor.facing}:null};}:null,use(item,v){
        if(item.name==="rail")return moveRail(item,v,(s.bed===2?-1:1)*(Math.cos(v.yaw)>=0?1:-1));
        return false;
