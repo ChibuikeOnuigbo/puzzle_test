@@ -62,6 +62,19 @@
 and measurement milestone. Pause only on Chibuike's explicit instruction.
 This log is a coverage and evidence record, not a release certificate.
 
+## 2026-12-06: The Creased Address
+- Added two connected rooms after the calibration shelf and a required new
+  Full Survey evidence trace. None of the existing normal doors gained a lock.
+- Real folding geometry moves the three punched holes onto the three old
+  pressure marks. Taking stock, turning it over, changing its grooves or
+  lifting the press are all reversible until the address is filed.
+- Verified 54 unique mechanical fits in the authored case model. A guided
+  browser route is regression evidence only; there are still zero comparable
+  qualifying uncoached first-play receipts for the 210–240+ minute target.
+- Next: preserve the same folded geometry in a native walk-around and audit
+  the physical interface on narrow touch and low graphics.
+
+
 ## 2026-12-06: The Countervoice glasshouse
 
 - Added a separate optional passage after the Two Tines, with two acoustic

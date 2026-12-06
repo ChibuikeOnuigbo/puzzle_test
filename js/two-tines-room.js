@@ -68,7 +68,7 @@ const TwoTinesRoom=((M,A)=>{
  function scene(id,preview=false){return (hs=()=>{})=>{
   const {e,s}=data(),inBay=id===bay,quality=Settings.get("quality"),medium=quality!=="low";
   let hit="";
-  const side=inBay?CountervoiceRoom.portal(hs):{art:"",hit:""};
+  const side=inBay?CountervoiceRoom.portal(hs):CreasedAddressRoom.entry(hs,preview);
   const h=(name,x,y,w,b,label)=>{if(!preview)hit+=hs("tines-"+name,x,y,w,b,label);};
   const exit=inBay?{x:1014,y:184,width:150,height:347}:{x:124,y:184,width:150,height:347};
   const door=RoomArt.threshold(inBay?"tines-archive":"tines-return",exit,
@@ -145,7 +145,7 @@ const TwoTinesRoom=((M,A)=>{
    ${inBay?"":`<path d="M823 440q8 14 3 33t1 27m-32-56q4 11-2 20m22-15v43m-66-45q10 8 10 19" stroke="#552e26" stroke-width="3" stroke-linecap="round" fill="none" opacity=".56"/>`}
    </g></g><g id="hotspots">${hit}${preview?"":side.hit}</g></svg>`;
  };}
- const actions={"countervoice-entry":()=>CountervoiceRoom.actions["countervoice-entry"](),"tines-walk":walk,"tines-entry":()=>go(bay),"tines-back":()=>go(home),"tines-open-ledger":()=>go(ledger),"tines-close-ledger":()=>go(bay),
+ const actions={"crease-entry":()=>CreasedAddressRoom.actions["crease-entry"](),"countervoice-entry":()=>CountervoiceRoom.actions["countervoice-entry"](),"tines-walk":walk,"tines-entry":()=>go(bay),"tines-back":()=>go(home),"tines-open-ledger":()=>go(ledger),"tines-close-ledger":()=>go(bay),
   "tines-witness":()=>use("observe",1),"tines-shelf":()=>use("observe",0),
   "tines-strike":()=>use("strike"),"tines-turn":()=>use("turn",1),"tines-take":()=>use("take"),
   ...Object.fromEntries([["material",3],["slide",8]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>["tines-"+n+"-"+i,()=>use(n,i)])))};
