@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from playtest_simulator import Act, DEFAULT_DATA, ModelError, audit, main
+from playtest_simulator import Act, DEFAULT_DATA, ModelError, audit, main, read_live_rules
 
 
 def fixture():
@@ -122,6 +122,13 @@ class ModelTests(unittest.TestCase):
         next(jam for jam in broken["jams"] if jam["id"] == "watched-crossing")["recoverRoom"] = "handoff"
         with self.assertRaisesRegex(ModelError, "held room needs recovery"):
             Act(broken)
+
+    def test_act_five_rules_check_a_shifted_seed_interval_and_both_returns(self):
+        expected = [f"src/engine/{name}.js" for name in ("BlindLanding", "NellPassage", "LintelSurvey")]
+        rows, failed = read_live_rules("scripts/qa/live-act-five-seeds.js", expected, 16, 2032)
+        self.assertFalse(failed)
+        self.assertEqual([r["passed"] for r in rows], [16, 16, 16])
+        self.assertEqual(rows[1]["tallies"], {"timedReturns": 8, "leverReturns": 8})
 
     def test_a_local_jam_cannot_block_other_rooms_or_have_no_trigger(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))

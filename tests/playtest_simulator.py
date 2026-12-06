@@ -710,6 +710,8 @@ def main(argv=None):
                         help="also exercise five live room rule modules, separately from the campaign model")
     parser.add_argument("--with-live-dream-rules", action="store_true",
                         help="also exercise Etta and Ward contact/progression models, not a browser playthrough")
+    parser.add_argument("--with-live-act-five-rules", action="store_true",
+                        help="also exercise Blind Landing, Returned Hem and Far Face rules; not a campaign run")
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.data.read_text(encoding="utf-8"))
@@ -731,6 +733,16 @@ def main(argv=None):
             if failed:
                 report["modelPassed"] = False
                 report["releaseBlockers"].append("A live dream-rule check failed")
+        if args.with_live_act_five_rules:
+            live, failed = read_live_rules(
+                "scripts/qa/live-act-five-seeds.js",
+                [f"src/engine/{name}.js" for name in ("BlindLanding", "NellPassage", "LintelSurvey")],
+                args.seeds, args.seed_start,
+            )
+            report["liveActFiveModules"] = live
+            if failed:
+                report["modelPassed"] = False
+                report["releaseBlockers"].append("A live Act V rule check failed")
     except (ModelError, OSError, ValueError, TypeError, RecursionError, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"modelPassed": False, "releaseReady": False, "error": str(exc)}, indent=2))
         return 2

@@ -2006,3 +2006,13 @@ check exercises both playable investigation orders: the Returned Hem may
 come before or after the Far Face. No ordinary door rule changed. First-time
 campaign duration remains unmeasured. Next: extend the live-rule audit
 through both Act V paths and the final return.
+
+## December 6: Act V recovery trial
+
+The [Act V rule report](docs/ACT_FIVE_RECOVERY.md) covers Blind Landing,
+the Returned Hem, and the Far Face. All 3,000 live-module trials passed:
+1,000 per module, including covered returns, blocked deletions,
+saved jams, and preserving parts after the Attendant catches the player.
+This is additional rule testing, not first-time campaign duration or full
+Act V coverage. Next: expand the playable dream spaces with physical clues
+and a protected alternate approach.
