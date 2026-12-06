@@ -12,7 +12,18 @@ const TwoTinesNativeArt=((S,M)=>{
   DreamPracticalLight.config({x:1.33,y:1.92,z:6.98,zone:[-2.22,2.22,3.61,6.82],level:.80,phase:0,axis:[-.21,-.29,-.91],tint:[.47,.67,.93],steady:true})
  ]);
  const dim=(c,m)=>c.map(v=>v*m),left=-2.22,right=2.22,ceiling=2.79;
- function build(e,s,q,t=0,cloth=false){
+ function rods(s,t,quad){
+  const tremor=t>0&&t<.65?Math.sin(t*113)*.004*Math.exp(-4*t):0;
+  for(const [i,y] of [1.303,1.239].entries()){
+   const c=i===0?dim(iron,1.39):s.material===null?dim(iron,.93):metals[s.material];
+   const x=-.855,X=.382,z=.565,Z=.628,n=y+(i===0?-tremor:tremor),h=n+.027;
+   quad(c,[x,h,z],[X,h,z],[X,h,Z],[x,h,Z]);
+   for(const [a,b,d,f] of [[x,z,X,z],[X,z,X,Z],[X,Z,x,Z],[x,Z,x,z]])
+    quad(dim(c,a===d?.70:.76),[a,n,b],[d,n,f],[d,h,f],[a,h,b]);
+   quad(dim(c,1.26),[x+.022,h+.003,z+.007],[X-.005,h+.003,z+.007],[X-.005,h+.003,z+.026],[x+.022,h+.003,z+.026]);
+  }
+ }
+ function build(e,s,q,cloth=false,staticForks=true){
   const pos=[],color=[],hi=q==="high",mid=q!=="low";
   const tri=(c,a,b,d)=>{for(const p of [a,b,d]){pos.push(...p);color.push(...c);}};
   const quad=(c,a,b,d,f)=>{tri(c,a,b,d);tri(c,a,d,f);};
@@ -110,14 +121,8 @@ const TwoTinesNativeArt=((S,M)=>{
   const cx=S.rail[s.slot];
   box(brass,cx-.057,1.143,.494,cx+.054,1.384,.711);
   box(dim(brass,.77),cx-.076,1.372,.545,cx+.077,1.417,.632);
-  const wave=s.checked&&s.material!==null?M.measure(e,s,t):null;
-  const buzz=mid&&t>0&&t<.65?Math.sin(t*113)*.004*Math.exp(-4*t):0;
-  for(const [i,y] of [1.303,1.239].entries()){
-   const c= i===0?dim(iron,1.39):s.material===null?dim(iron,.93):metals[s.material];
-   const n=i===0?-buzz:buzz;
-   box(c,-.855,y+n,.565,.382,y+.027+n,.628);
-   box(dim(c,1.26),-.833,y+.027+n,.572,.377,y+.030+n,.591);
-  }
+  const wave=s.checked&&s.material!==null?M.measure(e,s):null;
+  if(staticForks)rods(s,0,quad);
   const strike=S.strike;box(iron,strike.x-.083,1.092,.525,strike.x+.065,1.368,.723);
   disc(strike.x,1.338,.528,.061,dim(brass,.88),brass,mid?16:9);
   // Three actual stock tongues. Space beneath a heel draws the matching shape.
@@ -197,5 +202,5 @@ const TwoTinesNativeArt=((S,M)=>{
   }
   return {pos:new Float32Array(pos),color:new Float32Array(color)};
  }
- return Object.freeze({build,lights});
+ return Object.freeze({build,lights,rods});
 })(TwoTinesSpace,TwoTines);

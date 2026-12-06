@@ -9,15 +9,16 @@ const TwoTinesNative=((S,M,A)=>{
  function open(id,e,s,{save=()=>{},leave=()=>{},cloth=()=>false,putCloth=()=>{}}={}){
   const quality=Settings.get("quality"),motion=quality!=="low"&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
   const runtime={s};
-  let anim=0,revealed=cloth(),rustled=false,paneHeard=false;
+  let anim=0,vibrationFrames=0,revealed=cloth(),rustled=false,paneHeard=false;
   const witness=room=>{
    if(room!==S.bay&&room!==S.ledger)return;
    const n=room===S.bay?1:0;
    if(!(s.seen&(1<<n))){M.act(e,s,"observe",n);save(s);}
   };
   const mesh={practicals:A.lights,sky:[.048,.056,.058],
-   signature:()=>[s.seen,s.material,s.slot,s.phase,s.checked,s.filed,revealed,motion?Math.floor(anim*32):0].join("|"),
-   buildMesh:()=>A.build(e,s,quality,anim,revealed)};
+   signature:()=>[s.seen,s.material,s.slot,s.phase,s.checked,s.filed,revealed].join("|"),
+   buildMesh:()=>A.build(e,s,quality,revealed,!motion),
+   dynamicQuads:12,dynamic:motion?(_state,quad)=>{A.rods(s,anim,quad);if(anim>0)vibrationFrames++;}:null};
   const space={fresh:()=>S.start(id),move(_,v,key,dt){const before=v.room;S.move(v,key,dt);if(v.room!==before)witness(v.room);},
    pick(_,v){return S.pick(v,s);}};
   function use(p,v){
@@ -54,7 +55,7 @@ const TwoTinesNative=((S,M,A)=>{
    trace:window.__QA__?v=>{
     const p=S.pick(v,s);
     window.__twoTinesNative={x:v.x,z:v.z,eyeY:v.eyeY,yaw:v.yaw,pitch:v.pitch,room:v.room,
-      focus:p?{id:p.id,n:p.n}:null,cloth:revealed,s:{...s}};
+      focus:p?{id:p.id,n:p.n}:null,cloth:revealed,vibrationFrames,s:{...s}};
    }:null,use
   });
   if(ok)witness(id);

@@ -3,8 +3,8 @@ const a=require("node:assert/strict"),fs=require("node:fs/promises"),{chromium}=
  {firstPerson}=require("./first-person-driver"),S=require("../../src/engine/TwoTinesSpace"),M=require("../../src/engine/TwoTines");
 const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_TINES_NATIVE_PROOF,fallback=process.argv.includes("--fallback");
 async function visit(b,touch){
- const width=touch?360:1000,seed=touch?3070:3030,quality=touch?"low":"high";
- const p=await b.newPage({viewport:{width,height:touch?790:708},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+ const live=!touch&&process.argv.includes("--motion"),width=touch?360:1000,seed=touch?3070:3030,quality=touch?"low":live?"medium":"high";
+ const p=await b.newPage({viewport:{width,height:touch?790:708},isMobile:touch,hasTouch:touch,reducedMotion:live?"no-preference":"reduce"});
  const box=p.locator(".bell-walk"),d=firstPerson(p,box,"__twoTinesNative",{touch,eye:1.59,pitchLimits:[-1.29,.99],touchSteps:3,directTap:true});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",e=>{if(e.type()==="error")errors.push(e.text());});
  const saved=()=>p.evaluate(()=>State.flag(TwoTines.key));
@@ -31,11 +31,11 @@ async function visit(b,touch){
   },fallback);
   await p.goto(url);await p.locator("#loader").waitFor({state:"hidden"});
   await d.use(p.locator("#btn-full-survey"));await shell("porch");
-  await p.evaluate(({seed,quality})=>{
-   Settings.set("quality",quality);Settings.set("master",0);Settings.set("reducedMotion",true);
+  await p.evaluate(({seed,quality,live})=>{
+   Settings.set("quality",quality);Settings.set("master",0);Settings.set("reducedMotion",!live);
    State.get().counts.code=String(seed);State.setFlags({entered:true});
    State.setRoom("conservatory");Dialogue.clear();Rooms.render();
-  },{seed,quality});
+  },{seed,quality,live});
   await d.use(p.locator("#nav-right"));await shell(S.bay);
   await hit("walk");
   if(fallback){
@@ -61,6 +61,7 @@ async function visit(b,touch){
   await go("x",-.54);
   await use(S.material[e.material]);a.equal((await saved()).material,e.material);
   await use(S.slide[(e.slot+1)%8]);await use(S.strike);
+  if(live)await d.wait(()=>window.__twoTinesNative.vibrationFrames>2);
   a.equal((await saved()).joined,false);
   await use(S.slide[e.slot]);
   await go("x",.10);
@@ -70,7 +71,7 @@ async function visit(b,touch){
   await use(S.take);a.equal((await saved()).filed,true);
   await d.use(p.getByRole("button",{name:"Room view",exact:true}));await box.waitFor({state:"hidden"});
   a.ok(await p.evaluate(()=>TwoTinesRoom.receipt()&&State.get().room==="tinesbay"&&!TwoTinesRoom.pending()));
-  a.deepEqual(errors,[]);console.log("PASS Two Tines native",width,"physical door, depth, evidence, both discordant and corrected tones, and same 2D receipt");
+  a.deepEqual(errors,[]);console.log("PASS Two Tines native",live?"with vibrating geometry":"stable geometry",width,"physical door, depth, evidence, both discordant and corrected tones, and same 2D receipt");
  }catch(e){console.error(JSON.stringify({pose:await d.state().catch(()=>null),save:await saved().catch(()=>null),errors}));throw e;}
  finally{await p.close();}
 }
