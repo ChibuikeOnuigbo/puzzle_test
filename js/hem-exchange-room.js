@@ -97,7 +97,7 @@ const HemExchangeRoom=(()=>{
  }
  function firstPerson(){
    if(!allowed()||Popups.count())return;
-   sync();let snapshot={room:"hall",position:{...actor.position}},caught=false;
+   sync();let snapshot={room:"hall",position:{...actor.position},facing:actor.facing||0,stride:actor.stride||0},caught=false;
    BellView.open({
      position:()=>point(at),state:()=>s,actor:()=>snapshot,
      advance(v,dt){
@@ -121,7 +121,7 @@ const HemExchangeRoom=(()=>{
        const r=action(v,pick.name);return messages[r]||true;
      },
      trace:window.__QA__?(v,q)=>{window.__hemView={x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,room:v.room,
-       ...H.restore(s),keeper:q?.position,frozen:q?.frozen,pace:q?.pace};}:null
+       ...H.restore(s),keeper:q?.position,frozen:q?.frozen,pace:q?.pace,frame:q?HemKeeperFrames.index(v,q):null};}:null
    });
  }
  const actions={"hem-entry":enter,"hem-world":firstPerson,

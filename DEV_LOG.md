@@ -2759,3 +2759,11 @@ wrong feeds. A negative test cuts the exit and wrenches save evidence
 to verify the audit spots both. The native entry regression also
 walks back out through the original Tide exit. This is branch QA,
 not an uncoached timing or a full release certificate.
+
+## 2026-12-06: Hold the Hem keeper’s exact pose in the beam
+
+Rebuilt the keeper’s Medium/High pixel rig for eight viewing directions,
+four gait poses, a chipped mouth and a distance-driven drop. Low keeps
+smaller frames. Freezing the entity no longer moves the sprite into an
+idle stance; the pose and drop stop at the frame that was playing.
+The real chase, wall separation, cover and return stay the same.

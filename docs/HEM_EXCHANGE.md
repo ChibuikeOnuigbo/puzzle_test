@@ -25,3 +25,19 @@ The keeper’s lank, stitched silhouette is original pixel artwork
 inspired by the wraith archetype in the owner-supplied Monster Forge
 study; no uploaded file, source code, or sprite has been redistributed.
 The displayed wall layout and torn edges are procedural House 17 art.
+
+### Keeper frames
+
+The native keeper uses eight view angles with four distance-driven
+poses. The pose does not reset when the beam freezes it. The selected
+foot, sleeve, and blood bead hold until the creature actually moves;
+only the viewpoint can change its angle. The Medium and High pixel
+rig adds old stitch marks, damaged wax, opposing limbs and moving
+fabric. Low retains the smaller sprite and a simple mouth stain.
+The room’s collision, capture range, hearing and recovery are unchanged.
+No raw Monster Forge material ships.
+
+`node scripts/qa/hem-keeper-art.js` draws all angles and phases from
+the live game and checks the frame and tier boundaries. The native
+Hem Exchange replay also verifies the still pose and return after
+the player looks away.

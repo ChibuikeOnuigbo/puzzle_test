@@ -5,17 +5,15 @@ const HemExchangeArt=(()=>{
  const ash=[.20,.23,.25], edge=[.43,.51,.48], brass=[.61,.48,.31],
    dry=[.69,.61,.43], wet=[.72,.57,.48], ink=[.27,.21,.19];
  const plinth=Object.freeze({x:10.90,lo:1.20,hi:1.70});
- const sightAngle=(v,e)=>{
-   const a=Math.atan2(v.x-e.position.x,v.z-e.position.z)-(e.facing||0);
-   return ((Math.round(a/(Math.PI/4))%8+8)%8)*4+
-     (e.frozen?0:Math.floor((e.stride||0)*5)%4);
- };
+ const sightAngle=HemKeeperFrames.index;
  function sprite(id){
+   const quality=Settings.get("quality");
+   if(quality!=="low")return HemKeeperPixel.render(id,quality);
    // Original pixel interpretation of the supplied Forge's gaunt wraith;
    // no source HTML, generator code, or other uploaded assets are used.
    const c=document.createElement("canvas");c.width=48;c.height=96;
    const ctx=c.getContext("2d"),yaw=Math.floor(id/4)*Math.PI/4,skew=Math.round(Math.sin(yaw)*5),
-     stride=[-3,0,3,0][id%4],front=Math.cos(yaw)>.02;
+     stride=[0,-3,0,3][id%4],front=Math.cos(yaw)>.02;
    function poly(color,p){ctx.fillStyle=color;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
    const fabric=ctx.createLinearGradient(8,0,43,0);
    fabric.addColorStop(0,"#40444e");fabric.addColorStop(.37,"#64666b");fabric.addColorStop(1,"#303440");
@@ -23,7 +21,8 @@ const HemExchangeArt=(()=>{
    poly(fabric,[[17,25],[31,25],[37,37],[42,73],[34,78],[30,57],[29,78],[17,78],[16,58],[10,74],[5,69],[10,38]]);
    poly("#393e46",[[13+skew,11],[18+skew,4],[31+skew,7],[36+skew,21],[29+skew,34],[17+skew,31]]);
    poly(front?"#a39a89":"#535961",[[16+skew,14],[23+skew,9],[32+skew,13],[31+skew,22],[26+skew,31],[19+skew,27]]);
-   if(front){ctx.fillStyle="#252430";ctx.fillRect(18+skew,18,5,3);ctx.fillRect(26+skew,17,5,3);ctx.fillRect(24+skew,24,3,5);}
+   if(front){ctx.fillStyle="#252430";ctx.fillRect(18+skew,18,5,3);ctx.fillRect(26+skew,17,5,3);ctx.fillRect(24+skew,24,3,5);
+     ctx.fillStyle="#743932";ctx.fillRect(26+skew,27,2,5);ctx.fillRect(27+skew,33+[0,1,0,2][id%4],1,2);}
    ctx.fillStyle="#968b78";for(let i=0;i<8;i++)ctx.fillRect(15+(i%4)*4,43+i*4,2,1);
    ctx.globalAlpha=.19;for(let j=0;j<84;j++){ctx.fillStyle=j%2?"#15121a":"#aba292";ctx.fillRect(13+(j*37%23),37+(j*17%38),1,1);}
    ctx.globalAlpha=1;

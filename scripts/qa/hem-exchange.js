@@ -123,6 +123,10 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
     await march([9.35,-1.70]);
     const k=(await read()).keeper;
     await face(k.x,k.z,k.y);await wait(()=>window.__hemView.frozen);
+    const frozenPose=await read();await p.waitForTimeout(250);
+    const poseLater=await read();
+    a.equal(poseLater.frozen,true);a.deepEqual(poseLater.keeper,frozenPose.keeper);
+    a.equal(poseLater.frame%4,frozenPose.frame%4,"the game must not reset or advance the gait while lit");
     await shot("keeper");
     if(mobile){
       a.equal(await box.locator('[data-bell-move="left"]').getAttribute("aria-label"),"Sidestep left");
