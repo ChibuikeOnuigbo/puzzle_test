@@ -116,7 +116,7 @@ const AshReturn=(()=>{
      if(enemy)return x>refuge.maxX&&this.base.passageWalkable(x,z,true)
        &&!gallery.trim.some(b=>S.overlaps(b,x,z,S.watcherRadius));
      const r=S.actorRadius;
-     if(x<=grid.hubX||z>=grid.dadoInner+S.actorRadius)return this.base.walkable(x,z);
+     if(x<=grid.hubX||z>=grid.dadoInner+S.actorRadius)return this.base.floorWalkable(x,z);
      if(!S.dreamPassage(x,z,r,true,true,false,gallery))return false;
      return !gallery.fixed.some(b=>b.y0<1.84&&S.overlaps(b,x,z,r))
        &&(this.censusOpen||!S.overlaps(gallery.shutter,x,z,r));

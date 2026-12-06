@@ -22,8 +22,8 @@ for(let trial=0;trial<1000;trial++){
     expected=accepted?selected:before;
     assert.equal(w.deleted,expected);
     assert.ok(w.layout.reachable(roomForX(w.p.x)).has("exit"));
-    assert.equal(w.walkable(5,0),expected!=="east");
-    assert.equal(w.walkable(-5,0),expected!=="west");
+    assert.equal(w.floorWalkable(5,0),expected!=="east");
+    assert.equal(w.floorWalkable(-5,0),expected!=="west");
     checks++;
   }
   w.p.x=0;w.p.z=-3;w.shift("");
@@ -34,7 +34,7 @@ for(let trial=0;trial<1000;trial++){
   assert.equal(w.fit(3),true);
   assert.equal(w.shift("west"),true);
   assert.equal(w.suspended,"");assert.equal(w.enemy.mode,"search");
-  assert.ok(w.walkable(5,0));
+  assert.ok(w.floorWalkable(5,0));
   w.shifted=true;
   w.enemyGrace=w.clock+30;
   for(let i=0;i<=480;i++)w.step(.05);

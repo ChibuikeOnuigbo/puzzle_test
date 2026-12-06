@@ -2171,3 +2171,12 @@ each other's bodies, independently of the capture and sight rules.
 The drawn pillar and trim use the same bounds as movement and rays.
 Flush brass inlays mark both ways around the pillar; the player still
 has to turn away to take either refuge and recover the seal.
+
+## 2026-12-06: Keep the visible Deleted Wing keeper solid
+
+A still keeper could previously be crossed at a measured 0.016-unit
+gap. Both bodies now stop before overlapping and can back away. The
+keeper has no invisible contact while its room is deleted; restored
+masonry, reappearance grace, the lure, and evidence recovery are
+unchanged. The structural test now checks the underlying room floor
+separately from the position of a moving creature.

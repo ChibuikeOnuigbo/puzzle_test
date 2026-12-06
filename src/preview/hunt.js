@@ -67,7 +67,7 @@ class DeletedWing {
     return DeletedWingSpace.dreamPassage(x,z,radius,this.layout.rooms.has("west"),this.layout.rooms.has("east"),!enemy&&this.calibrated);
   }
 
-  walkable(x,z,enemy=false) {
+  floorWalkable(x,z,enemy=false) {
     if(!this.passageWalkable(x,z,enemy))return false;
     const radius=enemy?DeletedWingSpace.watcherRadius:DeletedWingSpace.actorRadius;
     return !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.overlaps(b,x,z,radius))
@@ -75,10 +75,20 @@ class DeletedWing {
           !DeletedWingSpace.westBoxes.some(b=>DeletedWingSpace.overlaps(b,x,z,radius)));
   }
 
+  walkable(x,z,enemy=false) {
+    if(!this.floorWalkable(x,z,enemy))return false;
+    // A deleted figure has no collider. A visible, inactive one still does.
+    if(this.suspended)return true;
+    const actor=enemy?this.enemy:this.p,other=enemy?this.p:this.enemy;
+    const gap=Math.hypot(x-other.x,z-other.z);
+    return gap>=DeletedWingSpace.actorRadius+DeletedWingSpace.watcherRadius
+      ||gap>Math.hypot(actor.x-other.x,actor.z-other.z)+1e-7;
+  }
+
   clear(from,to,enemy=false) {
     const n=Math.ceil(Math.hypot(from.x-to.x,from.z-to.z)/.19);
     for(let i=1;i<n;i++) {
-      if(!this.walkable(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n,enemy))return false;
+      if(!this.floorWalkable(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n,enemy))return false;
     }
     return true;
   }
