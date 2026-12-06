@@ -15,7 +15,7 @@ const BlindIntervalRoom=((F,A)=>{
     "Seat the matching brace while the shutter is raised. Then wind backward until the deck meets the brass sill."
   ];
   const scene=hs=>A.scene(init(),hs,Settings.get("quality"));
-  const witness=hs=>A.scene(init(),hs,Settings.get("quality"),true);
+  const witness=hs=>A.scene(init(),hs,Settings.get("quality"),true,false,ThirdFootfallRoom.entry(hs));
   const preview=shelter=>()=>A.scene(restore(),()=>"",Settings.get("quality"),shelter,true);
   const entry=hs=>enabled()?A.entry(hs):{art:"",hot:""};
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;t=null;root=null;}

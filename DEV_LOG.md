@@ -3198,3 +3198,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The three Study prints now carry the correct clock hands and stamped shapes inside their own frames. The stair photograph's mounting slip gives two images of the same instant so the player must work out the clock error before ordering symbols.
 - An optional Read the print line gives the same clues in text. The iron key, old saves, timing calibration and Standard behavior are unchanged; Low uses drawn prints rather than photo files.
 - Next: a new connected core chapter with a playable consequence for following Mara's testimony, not another dial or a puzzle slapped onto an ordinary door. Uncoached full-campaign duration still needs independent evidence.
+
+### The Third Footfall: follow a trail the House cannot erase
+
+- Two new Full Survey rooms beyond the workers' shelter. Lift a drain rubbing, turn its two asymmetric registration marks onto the press, and compare the printed sole and step spacing with the three floor trails.
+- Off-camera cleaning changes the wet stains after 17 seconds away. Raking the wall lamp exposes durable grooves; no evidence or ordinary return is removed. The peg ward preserves a short account of the workers' escape.
+- No campaign duration is claimed from this slice. Next: test the same room at player eye level and select a required campaign expansion point so the newest story doesn't stay optional forever.

@@ -3864,6 +3864,7 @@ const Rooms = (() => {
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
+    thirdfootfall:ThirdFootfallRoom.preview(false),footfallward:ThirdFootfallRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
@@ -3942,6 +3943,7 @@ const Rooms = (() => {
     ErasedFootwayRoom.mount(holder,room);
     FixedLandingRoom.mount(holder,room);
     BlindIntervalRoom.mount(holder,room);
+    ThirdFootfallRoom.mount(holder,room,previousRoom);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4347,7 +4349,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(BlindIntervalRoom.owns(from)||BlindIntervalRoom.owns(room)){
+      if(ThirdFootfallRoom.owns(from)||ThirdFootfallRoom.owns(room)){
+        if(!ThirdFootfallRoom.linked(from,room))return;
+      }else if(BlindIntervalRoom.owns(from)||BlindIntervalRoom.owns(room)){
         if(!BlindIntervalRoom.linked(from,room))return;
       }else if(FixedLandingRoom.owns(from)||FixedLandingRoom.owns(room)){
         if(!FixedLandingRoom.linked(from,room))return;

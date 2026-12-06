@@ -24,6 +24,10 @@ const scope=process.argv.includes("--scope");
      const correct=FixedLanding.taps.flatMap(l=>FixedLanding.taps.flatMap(r=>[false,true].map(b=>[l,r,b])))
        .find(setting=>FixedLanding.levels(...setting).every((v,i)=>Math.abs(v-landing.e.witness[i])<.0001));
      State.setFlag("fixed-landing",{left:correct[0],right:correct[1],bridge:correct[2],open:true,filed:true});
+     const interval=BlindInterval.edition(seed);
+     State.setFlag("blind-interval",{phase:interval.deck,hold:true,heldAt:interval.gate,pin:interval.pin,crossed:true,filed:true});
+     const footfall=ThirdFootfall.edition(seed);
+     State.setFlag("third-footfall",{rubbing:true,angle:footfall.turn,printed:true,crossed:true,trail:ThirdFootfall.steps[footfall.route]});
      const result={rooms:0,missing:[],measured:0,wallFrames:[],ratios:[],projection:0};
      const list=scope?rooms:Object.keys(ROOM_CONFIG);
      for(const r of list){

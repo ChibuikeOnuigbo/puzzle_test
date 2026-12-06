@@ -117,7 +117,7 @@ const BlindIntervalArt=(F=>{
         P("M673 486l47-4m-40 11 52-4m-37 10 44-6","none","#6d5944",1.4)))+
       G("sit",P("M495 486l17-8m15 12 41-9m281 1 20-1","none","#aaa081",1.4));
   }
-  function scene(t,hs,q,shelter=false,passive=false){
+  function scene(t,hs,q,shelter=false,passive=false,extension=null){
     const tex=q==="low"?"":`<pattern id="bi-texture" width="378" height="252" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wet-stone-${q}.webp" width="378" height="252" preserveAspectRatio="none"/></pattern>`;
     const defs=`<defs>${tex}
       <linearGradient id="bi-wall" x2="20%" y2="100%"><stop stop-color="#4a4d45"/><stop offset="1" stop-color="#373c36"/></linearGradient>
@@ -141,9 +141,10 @@ const BlindIntervalArt=(F=>{
     }
     const walk=passive?"":G("walk",P("M148 581h100l10 11-10 24H138Z",iron,"#302d26",2)+
       P("M165 602h61m-8-7 8 7-8 7", "none","#d0b98e",2.6));
+    if(extension?.hot)hot+=extension.hot;
     if(!passive)hot+=h("walk",128,565,139,57,"Walk this room in first person");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-blind-interval="${shelter?"shelter":"press"}" data-door-wall="${wall}">${defs}
-      <g id="layer-back">${shell(shelter,q)+doorway("return",back,shelter?F.main:F.home,passive)}</g>
+      <g id="layer-back">${shell(shelter,q)+doorway("return",back,shelter?F.main:F.home,passive)+(extension?.art||"")}</g>
       <g id="layer-mid"><g id="bi-props">${(shelter?refuge(t,q):press(t,q)+crossing(t,q,passive))+walk}</g></g>
       <g id="layer-front"></g><g id="hotspots">${passive?"":hot}</g></svg>`;
   }

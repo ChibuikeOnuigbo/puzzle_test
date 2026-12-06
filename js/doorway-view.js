@@ -60,6 +60,8 @@ const DoorwayView=(()=>{
    pmarchive:{eye:[713,357],span:633,dark:.24,mist:.047,props:[]},
    fixedlanding:{eye:[614,362],span:681,dark:.22,mist:.051,props:[]},
    blindinterval:{eye:[683,395],span:736,dark:.16,mist:.035,props:["bi-props"]},
+   thirdfootfall:{eye:[610,390],span:715,dark:.19,mist:.04,props:["tf-props"]},
+   footfallward:{eye:[840,386],span:708,dark:.23,mist:.025,props:["tf-props"]},
    intervalshelter:{eye:[686,377],span:717,dark:.2,mist:.025,props:["bi-props"]},
    landingwitness:{eye:[676,400],span:715,dark:.22,mist:.055,props:[]},
    erasedfootway:{eye:[617,351],span:688,dark:.26,mist:.026,props:[]},
