@@ -253,15 +253,16 @@
   const shaftTexture=texture(2,(x,y)=>rgb(21+noise(x,y),20+noise(x,y),27+noise(x,y)));
   const deadLight=texture(2,()=>rgb(30,24,20));
   const quad=(list,image,a,b,c,d,k,s,t)=>list.push([vertices(a,b,c,d,k,s,t),image]);
-  const box=(list,image,x0,y0,z0,x1,y1,z1)=>{
-    quad(list,image,[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0],.85);
-    quad(list,image,[x1,y1,z1],[x0,y1,z1],[x0,y0,z1],[x1,y0,z1],.91);
-    quad(list,image,[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],.67);
-    quad(list,image,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],.72);
-    quad(list,image,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],1);
+  const box=(list,image,x0,y0,z0,x1,y1,z1,meters=0)=>{
+    const tile=(u,v)=>meters?[Math.abs(u)/meters,Math.abs(v)/meters]:[];
+    quad(list,image,[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0],.85,...tile(x1-x0,y1-y0));
+    quad(list,image,[x1,y1,z1],[x0,y1,z1],[x0,y0,z1],[x1,y0,z1],.91,...tile(x1-x0,y1-y0));
+    quad(list,image,[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],.67,...tile(z1-z0,y1-y0));
+    quad(list,image,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],.72,...tile(z1-z0,y1-y0));
+    quad(list,image,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],1,...tile(x1-x0,z1-z0));
     // A suspended lintel or shelf still has volume when seen from below.
     // Grounded boxes share the floor instead of drawing a coplanar base.
-    if(y0>0)quad(list,image,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],.63);
+    if(y0>0)quad(list,image,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],.63,...tile(x1-x0,z1-z0));
   };
   const drawSolids=(list,parts)=>{
     const textures={floor,metal,brass};
@@ -563,11 +564,34 @@
   function ettaGeometry(){
     const E=EttaWalk,{left:l,right:r,near:n,far:f,ceiling:h}=E.bounds;
     const aisle=[],gate=[],open=[],cloth=[];
-    const mat=texture(64,(x,y)=>{
+    const maps={brick:false,plaster:false,slate:false};
+    const size={low:0,medium:64,high:128}[quality];
+    function material(name,placeholder){
+      if(!size)return placeholder;
+      const image=new Image();
+      image.onload=()=>{
+        if(image.naturalWidth!==size||image.naturalHeight!==size||gl.isContextLost())return;
+        gl.bindTexture(gl.TEXTURE_2D,placeholder);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+        maps[name]=true;
+      };
+      image.src=`../../art/etta-masonry/${name}-${size}.webp`;
+      return placeholder;
+    }
+
+    const brick=material("brick",texture(64,(x,y)=>{
       const v=noise(x,y),brick=y%11===0||(x+((y/11)|0)*23)%32===0;
       const seep=Math.max(0,Math.sin(x*.11+y*.04)*Math.sin(y*.12))*32;
       return brick?rgb(44+v,39+v,37+v):rgb(112+v-seep,87+v-seep,69+v-seep*.75);
-    });
+    }));
+    const plaster=size?material("plaster",texture(32,(x,y)=>{
+      const n=noise(x,y),seep=Math.sin(x*.35+y*.22)*11;
+      return rgb(101+n-seep,87+n-seep,74+n-seep);
+    })):brick;
+    const slate=size?material("slate",texture(32,(x,y)=>{
+      const n=noise(x,y),joint=y%16===0||x%16===0;
+      return joint?rgb(29+n,27+n,25+n):rgb(88+n,76+n,73+n);
+    })):floor;
     const textile=texture(32,(x,y)=>{
       const folded=(x>22&&y<11+x-22)||(x<4&&y>10),fibers=noise(x,y)+(x^y)%4*5;
       const rust=Math.abs(x-18+(y-18)*.46)<1.5&&y>11&&y<27;
@@ -578,11 +602,11 @@
       const v=noise(x,y),edge=Math.abs(x-24)+Math.abs(y-24),smudge=(x-24)*(x-24)+(y-24)*(y-24);
       return edge>43?rgb(81,55,43):smudge<125||x%9===0?rgb(128+v,93+v,70+v):rgb(200+v,165+v,115+v);
     },false);
-    const tex={wall:mat,metal,brass,floor};
-    const drawPart=(list,part)=>box(list,tex[part.material],part.x0,part.y0,part.z0,part.x1,part.y1,part.z1);
+    const tex={wall:plaster,metal,brass,floor};
+    const drawPart=(list,part)=>box(list,tex[part.material],part.x0,part.y0,part.z0,part.x1,part.y1,part.z1,part.material==="wall"&&size?1.9:0);
     const horiz=(t,x0,z0,x1,z1,y,shade=1)=>quad(aisle,t,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],shade,5,4);
-    horiz(floor,l,n,r,f,0,.72);horiz(mat,l,n,r,f,h,.62);
-    const wall=(x,z,X,Z,y0=0,y1=h,shade=.85)=>quad(aisle,mat,[x,y1,z],[X,y1,Z],[X,y0,Z],[x,y0,z],shade,Math.hypot(X-x,Z-z)/1.5,2);
+    horiz(slate,l,n,r,f,0,size?.80:.72);horiz(plaster,l,n,r,f,h,size?.54:.62);
+    const wall=(x,z,X,Z,y0=0,y1=h,shade=.85)=>quad(aisle,brick,[x,y1,z],[X,y1,Z],[X,y0,Z],[x,y0,z],shade,Math.hypot(X-x,Z-z)/(size?1.8:1.5),size?(y1-y0)/1.8:2);
     wall(l,n,r,n);wall(l,f,r,f);wall(r,n,r,f);
     wall(l,n,l,-.64);wall(l,.64,l,f);wall(l,-.64,l,.64,2.10);
     for(const z of [-.66,.66])box(aisle,brass,l,0,z-.05,l+.12,2.12,z+.05);
@@ -637,7 +661,7 @@
       if(visit.loaded)quad(list,textile,[x-.26,.624,z-.18],[x+.25,.624,z-.18],[x+.25,.624,z+.24],[x-.26,.624,z+.24],1.09);
       for(const [mesh,image] of batch(list))draw(mesh,image);
     };
-    return {aisle:batch(aisle),gate:batch(gate),open:batch(open),cloth:batch(cloth),moving};
+    return {size,maps,aisle:batch(aisle),gate:batch(gate),open:batch(open),cloth:batch(cloth),moving};
   }
   const doll={ x:-2.48, z:2.70, lastHeading:0 };
   const player={ x:0,y:1.54,z:-2.4,yaw:0,pitch:0,opened:false };
@@ -1167,7 +1191,7 @@
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,y:player.y,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
-        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression}:null,solved:hunt.solution,
+        suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression,materialSize:world.size,maps:{...world.maps}}:null,solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,listening,listeningProof:hunt.listeningProof,ear:hunt.ear?{...hunt.ear}:null,ring:hunt.ring,impact:hunt.impact,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       if(!dream)window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{
         stagedAnnex={hide,points};

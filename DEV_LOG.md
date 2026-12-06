@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give Etta’s passage textured stone
+
+[CC0 brick, plaster, and slate sources](art/etta-masonry/SOURCES.md)
+replace only the surface imagery on Medium and High. The 64px set is
+3,604 bytes and the 128px set is 12,910 bytes, each loaded for this
+scene only. Low makes no material requests and preserves the previous
+central image in the fixed browser comparison. A failed map falls back
+to a local procedural tile. Shadow direction, reader and furniture
+positions, nearest-neighbor rendering, and collision are unchanged.
+
 ## 2026-12-06: Give the Ash Annex a real stair
 
 The safe arch now opens onto five physical treads and a high landing

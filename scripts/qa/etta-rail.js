@@ -24,12 +24,12 @@ async function run(browser,paper){
     await page.locator("#loader").waitFor({state:"hidden"});
     await press(page.locator("#btn-full-survey"));
     await page.waitForFunction(()=>!Rooms.transitioning());
-    await page.evaluate(()=>{
-      Settings.set("quality","low");Settings.set("reducedMotion",true);Settings.set("master",0);Settings.set("fog",false);
+    await page.evaluate(quality=>{
+      Settings.set("quality",quality);Settings.set("reducedMotion",true);Settings.set("master",0);Settings.set("fog",false);
       State.setFlag("annexProof");State.setFlag("signalRunComplete");
       State.setFlag(WarmCopy.key,{intake:"slat"});
       State.setRoom(WarmCopy.niche);Rooms.render();Game.refreshHUD();
-    });
+    },process.env.HOUSE17_ETTA_QUALITY||"low");
     const opening=page.locator('.hotspot[data-hs="warm-etta-rail"]');
     await page.waitForFunction(()=>!Rooms.transitioning()&&!Popups.count());
     a.equal(await opening.count(),0,"the doorway only takes shape after the two names are read");
