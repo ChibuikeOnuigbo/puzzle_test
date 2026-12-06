@@ -3894,6 +3894,7 @@ const Rooms = (() => {
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
     wireHotspots(holder, room);
+    StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);
     NellRoom.mount(holder,room);
     LintelRoom.mount(holder,room);
@@ -4273,6 +4274,8 @@ const Rooms = (() => {
         if (!LongWardRoom.linked(from,room)) return;
       } else if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
         if (!TetherRoom.linked(from,room)) return;
+      } else if (StilledReelRoom.owns(from) || StilledReelRoom.owns(room)) {
+        if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
       } else if (RainRoom.owns(from) || RainRoom.owns(room)) {

@@ -365,6 +365,7 @@ const Game = (() => {
         ${CampaignWing.cinderJournal()}
         ${RainRoom.journal()}
         ${TransomRoom.journal()}
+        ${StilledReelRoom.journal()}
         ${TetherRoom.journal()}
         ${ClaimRoom.journal()}
         ${LongWardRoom.journal()}

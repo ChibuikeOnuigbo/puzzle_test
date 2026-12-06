@@ -2067,3 +2067,24 @@ The route check runs 1,000 seeds across the authored layouts; a keyboard and a 3
 touch run each use a different missing archive, reload inside the rainy
 courtyard, and file its rain proof before reopening the original doorway.
 No new timing claim. Next: continue with Act VI and the final return.
+
+## December 6: The Stilled Reel
+
+Follow the recorder passage from the True Sill after filing the Transom
+imprint. Two rooms share one physical arrangement: a reel booth where a
+lever reveals earlier and later frames, and a relay bay with three mounted
+racks. One camera has replayed an old image. Compare it to the real bay and
+run the witness printer with the right weight's pressure strip. The return
+stays open, a wrong strip is replaceable, and the print can be rewatched
+after a save. Standard Visit does not expose this optional route.
+
+The [Kritsana developer's demo page](https://debuz.itch.io/kritsana) and
+[Notovia's Observation Duty description](https://store.steampowered.com/app/1046820/)
+were references for comparing camera anomalies, not asset sources. Neither
+uses this mission's distinction between the replay and the visitable set.
+No source footage, material, art, or audio was copied for the new branch.
+A known-solution keyboard and 360px touch run both check the wrong strip,
+Continue and the durable print. The named chapter clock saves active time,
+but this is not a measurement of first-time play. Next: vet the edges of
+the new passage and continue widening the late story one playable area at
+a time.
