@@ -4,6 +4,7 @@
 const AudioM = (() => {
   let ctx = null, master = null, sfxBus = null, ambBus = null;
   let ambientNodes = [];
+  let replyBus = null;
   let settings = { master: 0.8, sfx: 0.9, ambient: 0.6 };
   let started = false;
 
@@ -43,7 +44,7 @@ const AudioM = (() => {
     o.connect(g); g.connect(bus || sfxBus);
     o.start(t0); o.stop(t0 + dur + 0.05);
   }
-  function noiseBurst(dur, peak, filterFreq, when = 0, q = 1) {
+  function noiseBurst(dur, peak, filterFreq, when = 0, q = 1, bus = null) {
     if (!ensure()) return;
     const t0 = ctx.currentTime + when;
     const len = Math.ceil(ctx.sampleRate * dur);
@@ -53,7 +54,7 @@ const AudioM = (() => {
     const src = ctx.createBufferSource(); src.buffer = buf;
     const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = filterFreq; f.Q.value = q;
     const g = ctx.createGain(); env(g, t0, 0.003, peak, dur);
-    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.connect(f); f.connect(g); g.connect(bus || sfxBus);
     src.start(t0);
   }
 
@@ -219,6 +220,21 @@ const AudioM = (() => {
       }
     },
     distantKnock() { noiseBurst(0.08, 0.07, 180, 0, 1.5); tone(80, "sine", 0.12, 0.05); noiseBurst(0.08, 0.06, 180, 0.5, 1.5); tone(78, "sine", 0.12, 0.045, 0.5); },
+    stopReply() {
+      if(replyBus){replyBus.disconnect();replyBus=null;}
+    },
+    replyTap(beats) {
+      api.stopReply();
+      if(!beats.length||!ensure()) return;
+      replyBus=ctx.createGain();replyBus.connect(sfxBus);
+      let at=.06;
+      for(const n of beats){
+        const length=n===2?.18:.069;
+        noiseBurst(length,.037,500,at,.7,replyBus);
+        tone(n===2?115:172,"sine",length,.022,at,replyBus,86);
+        at+=length+.115;
+      }
+    },
     whisperTone() { tone(2400, "sine", 0.5, 0.008, 0, null, 1800); tone(2900, "sine", 0.6, 0.006, 0.15, null, 2200); },
     tick() { tone(1900, "sine", 0.02, 0.02); },
   };

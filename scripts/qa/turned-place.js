@@ -1,6 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_TURNED_PROOF;
+const newReply=process.argv.includes("--reply");
 async function run(b,kind){
  const mobile=kind==="touch",standard=kind==="standard",seed=mobile?659:kind==="keyboard"?384:381;
  const page=await b.newPage({viewport:mobile?{width:360,height:790}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
@@ -48,6 +49,7 @@ async function run(b,kind){
    a.equal(await page.getByRole("dialog").count(),0);
    a.equal(await loc("tp-fit").count(),0);
    a.equal(await loc("tp-record").count(),0);
+   a.equal(await loc("tp-tubes").count(),0);
    a.equal(await page.locator('[data-doorway-projection="underpaintglass"]').count(),1);
    const seating=orient(await text(page.locator('#scene-holder > svg > #layer-mid > g[role="img"]')));
    const options=await Promise.all([0,1,2].map(async i=>orient(await text(loc("tp-take"+i)))));
@@ -74,13 +76,56 @@ async function run(b,kind){
    a.equal(await page.evaluate(()=>JSON.stringify(State.get().inventory)),items);
    a.match(await page.evaluate(()=>UnderpaintRoom.journal()),/Mara Hale, present at supper/);
    a.ok(await page.evaluate(()=>State.get().chapterMs["The Turned Place"]>0));
+   if(newReply){
+     const arrow=page.locator('#nav-right[data-hs="tp-tubes"]:not([hidden])');
+     await act(arrow);await wait("lastreply");
+     const latest=()=>page.evaluate(()=>State.flag("last-reply"));
+     const evidence=()=>page.locator('#scene-holder > svg > #layer-mid > [role="img"]')
+       .evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")));
+     a.deepEqual(await evidence(),[]);
+     a.equal(await page.locator('[data-doorway-projection="turnedplace"]').count(),1);
+     a.equal(await page.locator('[data-doorway-projection="turnedplace"] [data-hs]').count(),0);
+     await hit("lr-press");a.equal((await latest()).press,false);
+     await page.evaluate(()=>{
+       window.replyBeats=[];const audio=AudioM.replyTap.bind(AudioM);
+       AudioM.replyTap=beats=>{window.replyBeats.push([...beats]);return audio(beats);};
+     });
+     for(let i=0;i<3;i++){await hit("lr-line"+i);await hit("lr-hear");}
+     const unmuted=await evidence();
+     a.equal(unmuted.length,3);a.ok(unmuted.every(s=>s.startsWith("Without felt: ")));
+     a.equal(new Set(unmuted).size,2);
+     const sounds=await page.evaluate(()=>window.replyBeats.map(beats=>beats.map(k=>k===1?"short":"long").join(", ")));
+     a.deepEqual(unmuted,sounds.map(s=>"Without felt: "+s));
+     await hit("lr-pad");
+     for(let i=0;i<3;i++){await hit("lr-line"+i);await hit("lr-hear");}
+     const masked=(await evidence()).filter(s=>s.startsWith("With felt: "));
+     const quiet=masked.findIndex(s=>s==="With felt: silence");
+     a.ok(quiet>=0);
+     a.deepEqual(masked.map((s,i)=>i===quiet?unmuted[i]:s.replace("With","Without")),unmuted);
+     const wrong=(quiet+1)%3;
+     await hit("lr-line"+wrong);await hit("lr-pad");await hit("lr-press");
+     a.equal((await latest()).press,false);
+     await hit("lr-line"+quiet);await hit("lr-pad");await hit("lr-press");
+     a.equal((await latest()).press,false);
+     await continues("lastreply");
+     a.equal((await latest()).capped,true);a.equal((await latest()).heard,63);
+     await shot("listening");
+     await hit("lr-pad");await hit("lr-press");a.equal((await latest()).press,true);
+     await continues("lastreply");
+     await hit("lr-take");a.equal((await latest()).filed,true);
+     a.match(await page.evaluate(()=>UnderpaintRoom.journal()),/The Last Reply/);
+     a.match(await page.locator('#scene-holder > svg').textContent(),/Mara\? Go by the yard/);
+     a.ok(await page.evaluate(()=>State.get().chapterMs["The Last Reply"]>0));
+     await shot("wax");
+     await go("lr-back","turnedplace");
+   }
    await go("tp-back","underpaintglass");
    await go("under-back","underpaintstudio");
    await go("under-back","stockwash");await go("stock-pantry","stockpantry");await go("stock-kitchen","kitchen");
    await hit("lockbox");a.equal(await page.evaluate(()=>State.hasItem("studyKey")),true);
    await go("goback","hallway");await go("goup","landing");await go("gostudy","study");
    a.deepEqual(errors,[]);
-   console.log("PASS "+kind+" rendered two-row deduction, recoverable misfit, both save checkpoints, carbon, and first-use Study key");
+   console.log("PASS "+kind+" rendered two-row deduction, recoverable misfit, both save checkpoints, carbon, and first-use Study key"+(newReply?"; live/copy sounds match traces, wax persists":""));
  }finally{await page.close();}
 }
 (async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});

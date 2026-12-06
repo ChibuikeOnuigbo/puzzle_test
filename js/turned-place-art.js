@@ -98,6 +98,12 @@ const TurnedPlaceArt=(()=>{
      if(s.placed&&!s.filed)mount("record",348,346,130,108,"Take the carbon slip from the released spring tray",
        '<g transform="translate(-229 -10) scale(.87 1)">'+p("M679 381l137-16 36 47-151 16Z","#514137","#b18b67",3)+p(paper,"#bba184","#654935",2)+p(paperBack,"#c8ad8e")+
        p("M715 386l86-10m-80 19 74-8m-68 16 55-7","none","#6b4b3c",1.6)+"</g>");
+     if(s.filed){
+       const x=1163,y=259;
+       mount("tubes",1146,209,109,208,"Follow the speaking pipes",
+         p(`M${x} ${y+134}v-109q0-22 23-22h64m-73 139v-111q0-17 14-17h57`,"none","#886b4d",5)+
+         p(`M${x-4} ${y+62}h20M${x-4} ${y+102}h20`,"none","#4b4037",8));
+     }
      if(s.filed)art+='<g transform="translate(-229 -10) scale(.87 1)">'+p("M679 381l137-16 36 47-151 16Z","#514137","#83654f",3)+"</g>";
    }
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-turned-place="" data-door-wall="88,72,1192,512">`+

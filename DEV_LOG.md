@@ -2432,3 +2432,16 @@ tests and encounter timing are unchanged.
 - Duration: unchanged; no qualifying uncoached first-time sample.
 - Next: a new playable investigation with consequential information,
   not a repeat of the seating puzzle, followed by targeted asset audit.
+
+## 2026-12-06: The Last Reply
+
+Added a playable Act I listening annex beyond the filed Turned Place.
+Separate a real reply from its copy by changing a physical felt cuff:
+the same beat appears on paper as well as in sound. Save partial traces,
+press the uncapped result into wax, and get the caretaker’s warning to
+Mara. No lock, countdown or change to the Study key. See
+[The Last Reply](docs/LAST_REPLY.md).
+
+- Duration: uncoached first-time completion not yet measured.
+- Next: related room-art and pacing audit, then another investigation
+  using a different kind of inference.

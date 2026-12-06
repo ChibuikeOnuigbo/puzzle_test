@@ -2,7 +2,7 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),B=require("../../src/engine/ButtonLedger"),
  T=require("../../src/engine/TideCabinet"),F=require("../../src/engine/DoorwayFit");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",seed=4120;
-const rooms=["buttonhooks","buttondesk","underpaintstudio","underpaintglass","turnedplace","stockwash","stockpantry","tidecabinet","tidegallery"];
+const rooms=["buttonhooks","buttondesk","underpaintstudio","underpaintglass","turnedplace","lastreply","stockwash","stockpantry","tidecabinet","tidegallery"];
 const scope=process.argv.includes("--scope");
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
