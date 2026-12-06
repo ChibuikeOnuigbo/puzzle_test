@@ -114,6 +114,7 @@ const LevelTableArt=(L=>{
    }else{
      portal(L.vest,132,228,151,"Return to the catch tray");
      if(close){
+       if(s.filed&&!passive){const workshop=PinPocketRoom.entry(hs);art+=workshop.art;spots+=workshop.hit;}
        const doors=art;art="";const body=bench(s,e,q,add,passive);art=doors+body+art;
        if(!passive)add("walk",145,563,154,80,"Walk around the table in first person",
         FloorHatchArt.draw({id:"level-native-stair",x:164,y:582,w:117,h:31,kind:"grate"}));

@@ -74,6 +74,7 @@ async function visitLevelTable(p,hit,shot=async()=>{},cfg={}){
  await shotAt("locked-stamp");await tap("keep");
  await p.locator("#room-feedback").filter({hasText:"Mara’s mark"}).waitFor();
  assert.ok(await p.evaluate(()=>LevelTableRoom.receipt()));
+ if(cfg.pocket)await require("./pin-pocket").visitPinPocket(p,hit,shot,cfg.pocket);
  await go("levelvest");await go("shadowbench");
 }
 module.exports={visitLevelTable,solve,rollTo,unpack};

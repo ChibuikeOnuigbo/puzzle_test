@@ -3903,6 +3903,7 @@ const Rooms = (() => {
     shuntworks:ReturnShuntRoom.preview("shuntworks"),shuntcover:ReturnShuntRoom.preview("shuntcover"),
     shunteast:ReturnShuntRoom.preview("shunteast"),shuntwest:ReturnShuntRoom.preview("shuntwest"),
     nightroster:()=>NightRoster.scene(()=>""),
+    pinvest:PinPocketRoom.preview("pinvest"),pinwall:PinPocketRoom.preview("pinwall"),pindesk:PinPocketRoom.preview("pindesk"),
     levelvest:LevelTableRoom.preview("levelvest"),levelmarks:LevelTableRoom.preview("levelmarks"),levelbench:LevelTableRoom.preview("levelbench"),
     shadowlanding:SecondShadowRoom.preview("shadowlanding"),shadowoblique:SecondShadowRoom.preview("shadowoblique"),shadowbench:SecondShadowRoom.preview("shadowbench"),
     namegallery:NameSidingRoom.preview("namegallery"),namedepot:NameSidingRoom.preview("namedepot"),nameoffice:NameSidingRoom.preview("nameoffice"),
@@ -4401,7 +4402,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(LevelTableRoom.owns(from)||LevelTableRoom.owns(room)){
+      if(PinPocketRoom.owns(from)||PinPocketRoom.owns(room)){
+        if(!PinPocketRoom.linked(from,room))return;
+      }else if(LevelTableRoom.owns(from)||LevelTableRoom.owns(room)){
         if(!LevelTableRoom.linked(from,room))return;
       }else if(SecondShadowRoom.owns(from)||SecondShadowRoom.owns(room)){
         if(!SecondShadowRoom.linked(from,room))return;
@@ -4487,6 +4490,7 @@ const Rooms = (() => {
       ReturnShuntRoom.onTravel(from,room);
       SecondShadowRoom.onTravel(from,room);
       LevelTableRoom.onTravel(from,room);
+      PinPocketRoom.travel(from,room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       Bedrooms.onTravel(from, room);
       RoomArt.clearMotion();

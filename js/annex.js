@@ -203,7 +203,8 @@ const Annex = (() => {
     nightroster: {...NightRoster.actions,...PressureArchive.leads.nightroster,"ns-entry":NameSidingRoom.actions["ns-entry"]},
     namegallery:NameSidingRoom.actions,namedepot:NameSidingRoom.actions,nameoffice:{...NameSidingRoom.actions,"ss-entry":SecondShadowRoom.actions["ss-entry"]},
     shadowlanding:SecondShadowRoom.actions,shadowoblique:SecondShadowRoom.actions,shadowbench:{...SecondShadowRoom.actions,"lt-entry":LevelTableRoom.actions["lt-entry"]},
-    levelvest:LevelTableRoom.actions,levelmarks:LevelTableRoom.actions,levelbench:LevelTableRoom.actions,
+    levelvest:LevelTableRoom.actions,levelmarks:LevelTableRoom.actions,levelbench:{...LevelTableRoom.actions,"pp-entry":PinPocketRoom.actions["pp-entry"]},
+    pinvest:PinPocketRoom.actions,pinwall:PinPocketRoom.actions,pindesk:PinPocketRoom.actions,
     stockpantry: WashReceipt.pantryActions,
     stockwash: {...WashReceipt.washActions,"stock-underpaint":UnderpaintRoom.actions["stock-underpaint"]},
     underpaintstudio: UnderpaintRoom.actions,
@@ -598,6 +599,7 @@ const Annex = (() => {
     tramsteps: LanternCutArt.tramSteps,
     nightroster: NightRoster.scene,
     namegallery:NameSidingRoom.scene("namegallery"),namedepot:NameSidingRoom.scene("namedepot"),nameoffice:NameSidingRoom.scene("nameoffice"),
+    pinvest:PinPocketRoom.scene("pinvest"),pinwall:PinPocketRoom.scene("pinwall"),pindesk:PinPocketRoom.scene("pindesk"),
     levelvest:LevelTableRoom.scene("levelvest"),levelmarks:LevelTableRoom.scene("levelmarks"),levelbench:LevelTableRoom.scene("levelbench"),
     shadowlanding:SecondShadowRoom.scene("shadowlanding"),shadowoblique:SecondShadowRoom.scene("shadowoblique"),shadowbench:SecondShadowRoom.scene("shadowbench"),
     stockpantry: WashReceiptArt.pantry,
@@ -939,7 +941,7 @@ const Annex = (() => {
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
-    floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed(),...SecondShadowRoom.listed(),...LevelTableRoom.listed(),...ReturnShuntRoom.listed());
+    floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed(),...SecondShadowRoom.listed(),...LevelTableRoom.listed(),...PinPocketRoom.listed(),...ReturnShuntRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
@@ -1014,6 +1016,7 @@ const Annex = (() => {
           if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);
           if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
           if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);
+          if (PinPocketRoom.owns(room)||PinPocketRoom.owns(exit)) return PinPocketRoom.linked(room,exit);
           if (LevelTableRoom.owns(room)||LevelTableRoom.owns(exit)) return LevelTableRoom.linked(room,exit);
           if (SecondShadowRoom.owns(room)||SecondShadowRoom.owns(exit)) return SecondShadowRoom.linked(room,exit);
           if (NameSidingRoom.owns(room)||NameSidingRoom.owns(exit)) return NameSidingRoom.link(room,exit);

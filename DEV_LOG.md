@@ -3417,3 +3417,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Added a first-person view of the same workshop, with solid partitions, an actual rear opening, a copper float moving along the existing board model, and handles mounted on its near edge.
 - Both views write the same Level Table record. Falling back from WebGL or walking out retains the original float and evidence.
+
+### The Punched Pocket
+
+- Added three small, walkable illustrated rooms beyond the Level Table. The open holes in the sheet are real geometric intersections: fold both leaves and turn the pocket until it actually clears the visible brass pins.
+- A bad fit preserves the sheet and keeps the ordinary return open. The original witness packet goes into the report. Standard Visit stays unchanged; guided tests do not count as first-time campaign minutes.
