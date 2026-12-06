@@ -34,7 +34,7 @@ const PrintmakerArt=(()=>{
    +'<path d="M553 361h194l-9 29H563Z" fill="#c2ae87"/><path d="M582 327h126" stroke="#ab8e6c" stroke-width="14"/><path d="M607 302v-75h75v77" stroke="#886b55" stroke-width="9" fill="none"/>';
  const homeArt=()=>'<g id="v-pm-enter"><path d="M867 495l24-134h266l20 134Z" fill="#393134" stroke="#5c4734" stroke-width="8"/><path d="M902 477l20-91h208l20 91Z" fill="#211a20"/><path d="M895 494h269" stroke="#b28e60" stroke-width="6"/></g>';
  function scene(r,s,hs,o){
-  let a="",h="";
+  let a=o.entry?.art||"",h=o.entry?.hot||"";
   const tap=(id,x,y,w,q,label,form)=>{
     a+='<g id="v-pm-'+id+'">'+form+'</g>';
     if(o.enabled)h+=hs("pm-"+id,x,y,w,q,label,"v-pm-"+id);
@@ -68,7 +68,7 @@ const PrintmakerArt=(()=>{
    tap("imprint",421,264,414,236,"Lift the proof this crossing left",frame(455,301,373,162)+'<path d="M469 324l334-4 11 121-333 9Z" fill="#a49a7d"/>'+ink(stops.indexOf(r),647,386,1.7));
   if(r==="archive"&&!s.sealed)tap(s.items.record==="inventory"?"seal":"record",454,279,357,219,
     s.items.record==="inventory"?"File both sides of the print":"Take the uncropped plan",frame(479,304,318,173)+'<path d="M495 321l281-13 9 131-283 21Z" fill="#a29675"/><path d="M534 360l174-27m-162 49 213-25m-181 60 160-30" stroke="#675641" stroke-width="5"/>');
-  return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-pm-room="'+r+'"><defs>'+
+  return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-pm-room="'+r+'"'+(r==="archive"?' data-door-wall="0,127,1280,511"':'')+'><defs>'+
    '<pattern id="pm-plaster" width="480" height="480" patternUnits="userSpaceOnUse"><image href="'+source+'" width="480" height="480" style="image-rendering:pixelated"/></pattern>'+
    '<linearGradient id="pm-oak" x2=".23" y2="1"><stop stop-color="#856d54"/><stop offset=".13" stop-color="#937b5e"/><stop offset=".78" stop-color="#524036"/><stop offset="1" stop-color="#322b31"/></linearGradient>'+
    '<linearGradient id="pm-shadow" x2=".31" y2="1"><stop stop-color="#19171e"/><stop offset="1" stop-color="#453939"/></linearGradient>'+

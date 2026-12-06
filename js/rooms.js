@@ -3882,6 +3882,7 @@ const Rooms = (() => {
   const doorwayBuilders = { porch:()=>svgPorch(), kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
+    pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
@@ -3958,6 +3959,7 @@ const Rooms = (() => {
     FalseMeridianRoom.mount(holder,room);
     SurveyUnderprintRoom.mount(holder,room);
     ErasedFootwayRoom.mount(holder,room);
+    FixedLandingRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4286,6 +4288,7 @@ const Rooms = (() => {
     FalseMeridianRoom.stop();
     SurveyUnderprintRoom.stop();
     ErasedFootwayRoom.stop();
+    FixedLandingRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
     TensionShelfRoom.stop();
@@ -4361,7 +4364,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
+      if(FixedLandingRoom.owns(from)||FixedLandingRoom.owns(room)){
+        if(!FixedLandingRoom.linked(from,room))return;
+      }else if (PrintmakerRoom.owns(from) || PrintmakerRoom.owns(room)) {
         if (!PrintmakerRoom.linked(from,room)) return;
       } else if (CallerRoom.owns(from) || CallerRoom.owns(room)) {
         if (!CallerRoom.linked(from,room)) return;

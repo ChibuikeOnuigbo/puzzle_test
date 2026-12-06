@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Mara’s Fixed Landing
+
+Built the physical landing left off the Printmaker's plans. Two live
+sight glasses and a shared bypass determine whether the shutter moves.
+The second room preserves Mara’s count of the people who crossed.
+Eight editions each have one alignable solution and both ordinary returns
+stay open. See [mechanic and material provenance](docs/FIXED_LANDING.md).
+This branch adds playable story but no measured first-play duration.
+
 ## 2026-12-06: Ash Annex mask and collar
 
 Fixed the visible air gap below the Ash creature's face. Its neck and torn

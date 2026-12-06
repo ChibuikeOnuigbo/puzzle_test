@@ -83,10 +83,11 @@ const PrintmakerRoom=(()=>{
    const handle=modal(title,b);
  }
  function scene(hs){
-   return A.scene(here(),state(),hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r])});
+   return A.scene(here(),state(),hs,{enabled:enabled(),link:r=>linked(State.get().room,r==="home"?home:ids[r]),entry:here()==="archive"?FixedLandingRoom.entry(hs):null});
  }
  const actions={"pm-enter":()=>go("stair"),"pm-pin":()=>read("pin"),"pm-drain":()=>read("drain"),"pm-bench":bench,
    ...Object.fromEntries(["home",...Object.keys(ids)].map(r=>["pm-to-"+r,()=>go(r)])),
    ...Object.fromEntries(["roller","linen","join","imprint","record","seal","unjam"].map(n=>["pm-"+n,()=>act(n)]))};
- return {enabled,owns,linked,listed,done,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene};
+ const archivePreview=()=>A.scene("archive",state("archive"),()=>"",{enabled:false,link:r=>r==="plate"});
+ return {enabled,owns,linked,listed,done,archivePreview,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene};
 })();
