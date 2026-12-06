@@ -4,10 +4,11 @@ const H=require("../../src/engine/HemExchange"),B=require("../../src/engine/Butt
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_HEM_PROOF;
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}={}){
- const take=mobile&&!paper?process.env.HOUSE17_HEM_RECORD:null;
+ const retreat=!mobile&&!standard&&!!process.env.HOUSE17_HEM_DESKTOP_RECORD;
+ const take=retreat?process.env.HOUSE17_HEM_DESKTOP_RECORD:mobile&&!paper?process.env.HOUSE17_HEM_RECORD:null;
  const started=Date.now();
  const p=await browser.newPage({viewport:mobile?{width:360,height:790}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce",
-   ...(take?{recordVideo:{dir:take,size:{width:360,height:790}}}:{})});
+   ...(take?{recordVideo:{dir:take,size:mobile?{width:360,height:790}:{width:1280,height:800}}}:{})});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(paper=>{window.__QA__=true;if(paper){const get=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(t,...opts){return t==="webgl"?null:get.call(this,t,...opts);};}},paper);
@@ -128,6 +129,30 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
     a.equal(poseLater.frozen,true);a.deepEqual(poseLater.keeper,frozenPose.keeper);
     a.equal(poseLater.frame%4,frozenPose.frame%4,"the game must not reset or advance the gait while lit");
     await shot("keeper");
+    if(retreat){
+      await wait(()=>window.__hemView.frozen);
+      const before=await read();
+      console.log("RETREAT_BEGIN",Date.now()-started);
+      await p.waitForTimeout(450);
+      await hold(()=>wait(({x,z})=>Math.hypot(window.__hemView.x-x,window.__hemView.z-z)>.26,{x:before.x,z:before.z}),"down");
+      const after=await read();
+      a.equal(after.frozen,true);a.deepEqual(after.keeper,before.keeper);
+      a.ok(Math.abs(wrap(after.yaw-before.yaw))<.012);
+      await shot("backward-facing-keeper");
+      await p.waitForTimeout(450);
+      await face(after.x-2,after.z);
+      const turned=await read();
+      console.log("SPRINT_BEGIN",Date.now()-started);
+      await p.keyboard.down("Shift");
+      try{
+        await hold(()=>wait(x=>window.__hemView.x<x-.67,turned.x));
+      }finally{await p.keyboard.up("Shift");}
+      a.ok((await read()).x<turned.x-.67);
+      await shot("sprint-away");
+      await p.waitForTimeout(500);
+      console.log("RETREAT_END",Date.now()-started);
+      await march([9.35,-1.70]);
+    }
     if(mobile){
       a.equal(await box.locator('[data-bell-move="left"]').getAttribute("aria-label"),"Sidestep left");
       const before=await read();

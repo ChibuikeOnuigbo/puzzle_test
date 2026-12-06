@@ -31,3 +31,13 @@ silhouette, thin angular ridges on overlapping shell, and cool chitin
 highlights. The playable creature is constructed in JavaScript/SVG,
 not a plate pasted over the room. These are fictional poses, not a live
 scorpion research or gameplay species conversion.
+
+## Hem Exchange close-up
+
+An original generated material reference was used to place chipped
+porcelain along the mask rim, tie the work coat to a cleaner silhouette,
+and use restrained dark glaze on a torn cuff and mouth. The actual
+runtime art remains original JavaScript pixels. The stains and beads
+are instanced within each existing gait frame, so the light holds them
+as exactly still as the body. Nothing is projected onto the player's
+camera and no raw reference image ships.

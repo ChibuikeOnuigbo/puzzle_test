@@ -3091,3 +3091,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Raised and widened the front bedside cabinet and enlarged the West chest without invading the doorway or bringing the feet off the wall line. The drawer moves with its handle; the West folio is still seated on the lid.
 - On High only, a subtle optical filter softens the furthest garden layer. Near branches, rain, birds, glass and every clue remain sharp. The window light and layered parallax remain independent.
 - Verified all three West doors and both drawer positions at desktop and 360px. This visual pass does not add measured playtime.
+
+### Hem Exchange: close-up and retreat footage
+
+- Chipped the keeper's porcelain, added torn cuff wear, and attached the mouth and collar drips to the rendered gait frames. The keeper and every drop still freeze together when held in the flashlight.
+- Actual play captures backpedaling with the keeper held, turning and sprinting away. Native touch and keyboard, map fallback, legacy and Standard Visit continue to work. These are control and art checks, not a new campaign duration.

@@ -31,7 +31,12 @@ const HemKeeperPixel=(()=>{
      line("#282530",elbow,hand,8);line(tone,elbow,hand,5);
      ink(far?"#514541":"#756454",[[hand[0]-3,hand[1]-2],[hand[0]+3,hand[1]-1],
          [hand[0]+2,hand[1]+9],[hand[0]-2,hand[1]+11],[hand[0]-4,hand[1]+6]]);
-     if(!far&&!back){px("#5e322c",hand[0]-2,hand[1]+2,3,3);px("#915f4a",hand[0]-1,hand[1]+7,1,2);}
+     if(!far&&!back){
+       px("#5e322c",hand[0]-2,hand[1]+2,3,3);px("#915f4a",hand[0]-1,hand[1]+7,1,2);
+       const cuff=[hand[0]-sign*1.3,hand[1]-5];
+       line(high?"#99816b":"#695c51",[cuff[0]-2,cuff[1]+2],[cuff[0]+2,cuff[1]-1],1);
+       if(high){px("#552f36",hand[0]+1,hand[1]+3,1,4);px("#a46c5b",hand[0]-1,hand[1]+1);}
+     }
    };
    function boot(sign,far){
      const stride=sign*step,foot=cx+sign*(5+narrow*2)+round(side*stride*5),
@@ -76,6 +81,18 @@ const HemKeeperPixel=(()=>{
        [[head-8,15+y],[head-3,11+y],[head+6,12+y],[head+9,15+y],[head+8,24+y],
         [head+3,32+y],[head-4,31+y],[head-7,26+y]];
      ink(chalk,face);
+     p.save();trace(face);p.clip();
+     // Uneven porcelain chipped away around the rim and not across the eyes.
+     ink("#49413d",[[head-11,18+y],[head-7,13+y],[head-5,14+y],[head-8,19+y],[head-8,23+y]]);
+     ink("#d6bca0",[[head+1,12+y],[head+5,12+y],[head+6,16+y],[head+4,15+y],[head+2,17+y]]);
+     line("#6e554a",[head+6,16+y],[head+5,23+y],1.2);
+     if(high){
+       for(let i=0;i<20;i++)px(i%4?"#79625277":"#e4c9a577",head-7+(i*13)%16,14+y+(i*23)%16);
+       line("#593a3b",[head-7,21+y],[head-4,26+y],1);
+       line("#684841",[head-4,26+y],[head-5,30+y],1);
+       px("#e4c6a4",head-4,24+y,1,2);
+     }
+     p.restore();
      if(front){
        line("#3a3031",[head-7,18+y],[head-1,20+y],2.5);
        line("#342a2e",[head+2,20+y],[head+7,18+y],2.4);
@@ -89,6 +106,12 @@ const HemKeeperPixel=(()=>{
      // still with the face when the player's beam arrests the keeper.
      const dropY=my+11+[1,3,0,4][phase],dropX=mouth+3+round(side*2);
      px("#793532",dropX,dropY,2,2);
+     line("#663238",[mouth-2,my+3],[mouth-2+round(side),my+9],1.6);
+     px("#966454",mouth-2+round(side),my+7);
+     // The secondary bead lands on the coat, not in front of the silhouette.
+     const tailX=Math.max(seam-5,Math.min(seam+5,dropX-1)),tailY=my+15+[0,2,1,3][phase];
+     px("#683235",tailX,tailY,2,3);
+     if(high){px("#a16a57",tailX,tailY,1,1);px("#573039",tailX-2,tailY+4,1,1);}
      if(high){
        line("#634940",[head-4,12+y],[head-5,19+y],1);
        line("#684644",[head+5,24+y],[mouth+3,my+9],1);
