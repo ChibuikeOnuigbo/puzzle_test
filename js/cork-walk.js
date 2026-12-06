@@ -45,7 +45,8 @@ const CorkRoom=(function CorkRoomFactory(){
   }
   function apply(id,value,render=true){
     if(!active())return "ignored";
-    const s=state(), result=M.use(s,room(),id,value,seed());
+    const s=state(),root=document.querySelector("#scene-holder [data-cork-hound]");
+    const before=HoundArt.current(root)||HoundGait.roomPose(s),result=M.use(s,room(),id,value,seed());
     if(["ignored","covered"].includes(result))return result;
     if(result!=="unready")State.setFlag(key,s);
     if(["noise","held","checking"].includes(result))AudioM.footsteps(result==="held"?3:2);
@@ -55,7 +56,15 @@ const CorkRoom=(function CorkRoomFactory(){
       State.setCheckpoint("Mara’s quiet route · the House never heard the other crossing.");
       State.logEvent("survey","The quiet route ledger was kept");
     }
-    if(render)paint(status[result]);
+    if(render){
+      paint(status[result]);
+      if(room()===M.RUN&&["noise","held","passed","out"].includes(result)&&
+        !Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        const next=document.querySelector("#scene-holder [data-cork-hound]");
+        HoundArt.settle(next,before,HoundGait.roomPose(s),
+          ()=>room()===M.RUN&&!document.hidden&&!Rooms.transitioning()&&!Popups.count());
+      }
+    }
     return result;
   }
   function go(to){if(linked(room(),to))Rooms.goto(to);}
@@ -90,10 +99,7 @@ const CorkRoom=(function CorkRoomFactory(){
     const s=state(), run=room()===M.RUN, option=evidence()[s.stage];
     const noise=Array.from({length:54},(_,i)=>`<path d="M${105+i*143%1055} ${90+i*71%412}l${4+i%14} ${i%5-2}"/>`).join("");
     const backId=run?"cork-back":"cork-home";
-    const dog=run&&!s.filed&&s.stage<2?(s.cover==="passed"?HoundArt.figure(777,380,.63,"passed",Number(seed())%2):
-      s.alert===3?HoundArt.figure(816,286,1.21,"grate",Number(seed())%2):
-      s.alert?s.alert===1?HoundArt.figure(833,367,.69,"arch",Number(seed())%2):HoundArt.figure(855,337,.89,"arch",Number(seed())%2):
-        HoundArt.figure(898,356,.64,"far",Number(seed())%2)):"";
+    const quality=Settings.get("quality"),dog=run?HoundArt.figure(HoundGait.roomPose(s),Number(seed())%2,quality):"";
     const tracks=option?.routes.map((m,i)=>{
       const x=373+i*180;
       return `<g id="v_cork-tread-${i}" transform="translate(${x} 511)" data-cork-studs="${m}">
@@ -109,9 +115,13 @@ const CorkRoom=(function CorkRoomFactory(){
       ${s.stage<2?`<path d="M499 477h108v25H499Z" fill="#463538" stroke="#7d6459" stroke-width="2"/><path d="M${s.stage===0?554:548} 483v14${s.stage===1?"m13-14v14":""}" stroke="#d1ad84" stroke-width="4"/>`:""}
       ${!s.filed&&s.stage===2?`<g id="v_cork-proof"><path d="M751 336h200v143H751Z" fill="#574239" stroke="#251e24" stroke-width="8"/><path d="M808 374h83v48h-83Z" fill="#be9c74"/><path d="M818 385h59m-59 10h45m-45 9h54" stroke="#73604d" stroke-width="2"/></g>`:""}
       ${!(s.parts&2)?`<g id="v_cork-lining"><ellipse cx="336" cy="449" rx="49" ry="19" fill="#957459" stroke="#382b2e" stroke-width="6"/><path d="M302 447h66m-49 9h31" stroke="#b3906b" stroke-width="4"/></g>`:""}
-      <path d="M706 296h246v167H706Z" fill="none" stroke="#70584c" stroke-width="6"/>
-      ${dog}
-      ${s.stage<2?[0,1,2,3,4].map(i=>`<path d="M${716+i*55} 302v158" stroke="#53443f" stroke-width="7"/>`).join(""):`<path d="M715 304h233v23H715Z" fill="#51413f"/><path d="M724 312v14m51-14v14m51-14v14m51-14v14m51-14v14" stroke="#7f6459" stroke-width="5"/>`}
+      <path d="M706 296h246v167H706Z" fill="#241d22" stroke="#70584c" stroke-width="8"/>
+      <g clip-path="url(#cork-grate-view)" data-cork-live-grate>
+        <path d="M706 463l51-53h145l50 53Z" fill="#322923"/>
+        <path d="M713 454h230m-215-12h200m-184-12h168m-144 32 29-49m110 49-31-49" fill="none" stroke="#59473e" stroke-width="2" opacity=".72"/>
+        ${dog}
+      </g>
+      ${s.stage<2?'<g data-cork-front-bars>'+[0,1,2,3,4].map(i=>`<path d="M${716+i*55} 299v165" stroke="#2b2928" stroke-width="8"/><path d="M${714+i*55} 304v155" stroke="#756558" stroke-width="2.4"/>`).join("")+'</g>':`<path d="M715 304h233v23H715Z" fill="#51413f"/><path d="M724 312v14m51-14v14m51-14v14m51-14v14m51-14v14" stroke="#7f6459" stroke-width="5"/>`}
       ${s.alert?`<path d="${Array.from({length:s.alert},(_,i)=>`M${986+i*14} 444l-8 27`).join("")}" stroke="#dc9e76" stroke-width="3"/>`:""}
       ${s.cover?`<path d="M956 275q119 9 291 74v371H880l56-387Z" fill="#32282d" opacity=".86"/><path d="M944 416l251 8m-281 48 280 9m-301 62 306 22" stroke="#7b5e4d" stroke-width="6" opacity=".61"/>`:""}`:
       `${arch("cork-run",873,213,210,276)}
@@ -132,7 +142,7 @@ const CorkRoom=(function CorkRoomFactory(){
       (s.fit?hs("cork-guide",407,188,291,128,"Press or inspect the damp guides","v_cork-guide"):
       hs("cork-fit",417,342,351,204,"Fit the cork lining into the shoe","v_cork-fit")));
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-cork-room="${room()}" data-cork-stage="${s.stage}" data-cork-cover="${s.cover}">
-      <defs>${HoundArt.material}<linearGradient id="cork-wall" x2="0%" y2="100%"><stop stop-color="#29252d"/><stop offset=".55" stop-color="#675242"/><stop offset="1" stop-color="#403338"/></linearGradient>
+      <defs>${run?HoundArt.paint(quality):""}<clipPath id="cork-grate-view"><rect x="707" y="298" width="244" height="165"/></clipPath><linearGradient id="cork-wall" x2="0%" y2="100%"><stop stop-color="#29252d"/><stop offset=".55" stop-color="#675242"/><stop offset="1" stop-color="#403338"/></linearGradient>
       <radialGradient id="cork-lamp"><stop stop-color="#dfa875" stop-opacity=".27"/><stop offset="1" stop-color="#a17858" stop-opacity="0"/></radialGradient></defs>
       <g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#342a31"/>
       <path d="M95 53h1084v423H95Z" fill="url(#cork-wall)" stroke="#3c3235" stroke-width="12"/>

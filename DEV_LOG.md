@@ -3392,3 +3392,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Three rooms connect to the recovered Shadow plate. Match the old wax impression and catch rim, then tilt the actual board to roll a copper float into the correct stamp and onward to the matching tray.
 - Every practical stop is part of the movement model, not a number or a hidden answer click. The wrong basin sends the float safely back; mouth, paint, current stop and optional receipt survive Continue. Standard remains unchanged. Guided browser and model checks do not verify first-time play length.
+
+### The Cork Walk Hound
+
+- The Hound now approaches on a planted diagonal gait, with a separate shoulder beat, low patched leather coat and a moving drip under its jaw. The iron bars and near sill cover the whole creature instead of part of it appearing in front.
+- This changes presentation, not the three wrong-footfall checks or the protected crate recovery. Reduced Motion keeps the planted destination pose; Low omits the coat texture and drip.

@@ -76,3 +76,18 @@ opaque scene geometry.
 The supplied Forge's alternating limb timing informed the separate diagonal gait and shoulder movement, rather than animating the entire character vertically. An original built-in image generation study used this prompt: “Original creature design reference for House 17, a side-profile wet drain rat seen at a very slight downward angle, head to the right and full tail left. A single living fictional horror creature, no frame, no text, no scenery. It crouches close to the floor, alert, hunched shoulders, trailing thin bare articulated tail, visible forepaw with curled toe, hindpaw tucked, a broken ear edge and deep brown matted fur. Damp reddish smudge and one small dark bead on the jaw, not exaggerated; no human elements. Semi-realistic hand-painted dark horror point-and-click game material study, deliberate large shapes so silhouette is distinct at 100px, neutral overhead key and cool wet edge light, authentic anatomy, transparent background no floor or shadows, full head, paws and tail in frame.”
 
 Only the JS reconstruction is used at runtime. The gait phase advances from real route displacement; visual changes do not change the nursery simulation.
+
+## Cork Walk Hound rebuild
+
+The supplied Hound uses speed 1.5, stride 1.35, body bob 0.75 and 0.85
+quadruped hunch, with no jitter. The far front and near rear paws share
+a phase; the near front and far rear use the opposite phase. House 17
+keeps those relationships and multiplies limb phase by visual travel, not
+by time spent on a still frame. This is an adaptation, not a use of the
+Forge canvas or a pixel-identical copy of the supplied animations.
+
+Original built-in image study: “Original fictional horror hound concept reference for House 17, a soot-brown lanky quadruped assembled like an aged nineteenth-century papier-mache hunting dog, no human elements. True side profile right-facing, four feet readable and grounded, one large bent ear with torn rim, long blunt canine muzzle, ragged patched leather coat across shoulders, side stitch marks, ash-matted sparse fur, brass collar eyelet, short bent tail. Small dark dried stain under the jaw and one hanging bead; restrained, no excessive gore. Quiet and menacing, not cute. Aged hand-painted prop textures, contrast readable behind iron bars at 200 pixels. One entire animal isolated on genuinely transparent alpha, no scene, no text, no contact shadow in the image, separate legs not tangled, diffuse cool rim and warm overhead key.”
+
+The concept picture is not shipped. JavaScript draws each paw, contact shade,
+coat, jaw and dark drip on separate layers, behind the grate and within its
+hard clip. The original Cork Walk rules, hearing and hiding recovery remain.

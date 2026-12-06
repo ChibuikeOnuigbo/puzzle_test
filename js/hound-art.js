@@ -1,35 +1,108 @@
-const HoundArt=(function HoundArtFactory(){
-  const material=`<linearGradient id="cork-coat" x2="7%" y2="100%"><stop stop-color="#90735b"/><stop offset=".36" stop-color="#685043"/><stop offset=".71" stop-color="#382e30"/><stop offset="1" stop-color="#231e22"/></linearGradient>
-    <linearGradient id="cork-patch" x2="12%" y2="100%"><stop stop-color="#aaa08b"/><stop offset=".45" stop-color="#7c665b"/><stop offset="1" stop-color="#3f3435"/></linearGradient>`;
-  const scuffs=Array.from({length:35},(_,i)=>{
-    const x=-57+i*29%123,y=43+i*19%53;
-    return `<path d="M${x} ${y}l${3+i%8} ${2-i%5}" stroke="${i%3===0?"#d8b38a":"#281f21"}" opacity=".56" stroke-width="${i%3+1}"/>`;
-  }).join("");
-  function figure(x,y,scale,pose,variant) {
-    const pounce=pose==="grate", away=pose==="passed", mid=pose==="arch";
-    const bend=pounce?-7:mid?-3:0, step=mid?17:pounce?27:0;
-    const shadow=`<ellipse cx="0" cy="159" rx="91" ry="13" fill="#1a161a" opacity=".74"/>`;
-    const legs=`<g stroke-linejoin="round" stroke-linecap="round" fill="none">
-      <path d="M-49 84 -59 111 -46 145l-10 13m96-69 1 32 9 29-10 6" stroke="#221c20" stroke-width="15"/>
-      <path d="M-24 93 -39 123 ${-25-step} 154h-11M59 82l-3 34 ${69+step} 155h-12" stroke="#33262a" stroke-width="16"/>
-      <path d="M-26 98 -39 123 ${-25-step} 151M59 84l-3 31 ${69+step} 154" stroke="#8f7057" opacity=".55" stroke-width="4"/>
+/* Original weathered Hound art; stitches and accents are not baked into the pose. */
+"use strict";
+const HoundArt=(G=>{
+ const visible=new WeakMap();
+ const core="M-77-81q18-19 45-18l23 2 19-5q23-13 47-9l19 18-2 37-19 15-27-2-14-18q-20 11-41 8l-29 6-22-12Z";
+ const lining="M-67-90q22-15 43-10l19 6 31-12 25-4 17 12-5 42-17 8-16-14-18 1-13-13-16 5-13-13-20 8Z";
+ const paint=(q="high")=>`
+  <linearGradient id="cork-coat" x1="28%" y1="0" x2="55%" y2="100%"><stop stop-color="#a0927a"/><stop offset=".33" stop-color="#6c6052"/><stop offset=".71" stop-color="#4a3c36"/><stop offset="1" stop-color="#2a2729"/></linearGradient>
+  <linearGradient id="cork-patch" x2="14%" y2="100%"><stop stop-color="#8d725e"/><stop offset=".37" stop-color="#614940"/><stop offset="1" stop-color="#403235"/></linearGradient>
+  <linearGradient id="cork-palm" x2="20%" y2="100%"><stop stop-color="#746155"/><stop offset=".63" stop-color="#5a463e"/><stop offset="1" stop-color="#382e2e"/></linearGradient>
+  <linearGradient id="cork-hound-jaw" x2="65%" y2="95%"><stop stop-color="#80736a"/><stop offset=".44" stop-color="#624d42"/><stop offset="1" stop-color="#392e2f"/></linearGradient>
+  <clipPath id="cork-coat-clip"><path d="${core}"/></clipPath>
+  ${q==="low"?"":`<pattern id="cork-hide-texture" width="133" height="56" patternUnits="userSpaceOnUse"><image href="art/nell-lift/frame-${q}.webp" width="133" height="56" preserveAspectRatio="none"/></pattern>`}`;
+ const tr=p=>`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(${p.dir*p.scale} ${p.scale})`;
+ const path=(d,f,s="none",sw=1,o=1)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${sw}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const ellipse=(x,y,a,b,f,o=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" opacity="${o}"/>`;
+ function limb(p) {
+    const {name,x,y,side,bob,footX:F,footY:Y,kneeX:K,kneeY:B}=p,
+       toe=side?7:10,shade=side?"#423735":"url(#cork-palm)";
+    return `<g data-cork-paw="${name}" data-cork-foot-y="${Y.toFixed(2)}">
+     ${path(`M${x-7} ${y-bob}Q${K-12} ${B-15} ${K-7} ${B}L${F-8} ${Y-6}Q${F+3} ${Y-9} ${F+toe} ${Y-2}L${F+toe-2} ${Y}H${F-9}L${F-15} ${Y-5} ${K-15} ${B+7}Q${x-14} ${y+8} ${x-7} ${y-bob}Z`,shade,"#2d2428",2.5)}
+     ${path(`M${x-6} ${y+5-bob}q${K-x} 24 -2 25l${F-x-7} ${Y-B-11}`,"none",side?"#6b5649":"#9f7c63",1.65,side?.39:.59)}
+     ${path(`M${F+3} ${Y-1}l3-3m-10 3 3-3`,"none","#9c8468",1,.72)}
     </g>`;
-    return `<g transform="translate(${x} ${y}) scale(${away?-scale:scale} ${scale})" data-cork-hound="${pose}" data-hound-coat="${variant?"patched":"soot"}">
-      ${shadow}
-      <path d="M-57 61q-36 10-42 37t-18 31" fill="none" stroke="#433237" stroke-width="8" stroke-linecap="round"/>
-      ${legs}
-      <path d="M-67 67Q-66 46-44 37q32-13 54-2 29-4 52 11l24 31-13 29-19 9-29-15q-23-6-45 0l-33-4Z"
-        fill="${variant?"url(#cork-patch)":"url(#cork-coat)"}" stroke="#251d21" stroke-width="5"/>
-      <path d="M-52 45q16-13 31-9m-20 13 27-7M2 45l26 2m-61 30q30-22 58-6m7 18 23 16" fill="none" stroke="#b38b69" stroke-width="3" opacity=".65"/>
-      ${scuffs}
-      <g transform="translate(${pounce?17:0} ${bend})">
-         <path d="M63 50 74 23l23 27 25 4 20 17-10 15-22-1-15 14-23-7-19-20Z" fill="url(#cork-coat)" stroke="#211c22" stroke-width="5"/>
-         <path d="M92 64 99 59l10 4-8 4Z" fill="#efd19a"/>
-         <path d="M117 77l24-3-10 8-18 1" stroke="#a09b89" stroke-width="2.5" fill="#251d21"/>
-         ${pounce?'<path d="M107 87 140 80l-17 14-16 2Z" fill="#6c3938"/><path d="M119 87l3 4 5-6m-18 6 3 3 5-5" stroke="#ead0aa" stroke-width="2" fill="none"/>':""}
-         <path d="M61 61 82 76m-26-4 24 13" stroke="#c69c61" stroke-width="3"/>
-      </g>
-    </g>`;
-  }
-  return {material,figure};
-})();
+ }
+ function head(kind,q,g){
+    const tight=kind==="grate",jaw=tight?4.9:kind==="passed"?-.9:0,
+         drop=q!=="low"?`<g data-cork-seep transform="translate(115 -85)">
+           ${path("M-4-4q3 3 7 1l-2 8 2 5-5 1-2-4 1-5Z","#653634","#3a2426",1.2)}
+           ${path("M0 2l-1 5 1 2","none","#b46b5a",.95,.71)}
+           <circle data-cork-drop cx="0" cy="15" r="1.85" fill="#6d3533" opacity="${q==="high"?.88:.68}"/>
+          </g>`:"";
+    return `<g data-cork-head transform="rotate(${g.tilt} 52 -90)">
+      ${path("M51-95l14-32q15-14 32-4 13 8 19 24l27 15-2 9-11 7-29-7-16 6-23-3Z","url(#cork-hound-jaw)","#2b2527",3.8)}
+      ${path("M75-132q10-8 23-1l7 20-11 24-7-7-1-7-6 2-6-16Z","url(#cork-patch)","#3a3031",2.5)}
+      ${path("M78-128q13-5 19 8l-3 9m-9 8 3-10","none","#ab8669",1.45,.55)}
+      ${path("M101-111q13-3 18 10l-14 1Z","#3a2e2b")}${ellipse(110,-105,2.9,1.9,"#d2ad78",.94)}
+      ${path("M133-92l11-1 2 4-4 5-8-3Z","#27252a","#5f5047",1.05)}
+      <g data-cork-jaw transform="rotate(${jaw+g.jaw} 102 -91)">${path("M102-89q19 6 39 2l-4 8-10 3-23-4Z","#453436","#2f2729",1.45)}
+      ${tight?path("M109-83q9 3 17 1","none","#b18e75",1.4,.68):""}${drop}</g>
+      ${path("M105-94l9 1m5 4 8 2m-18 2 21 1","none","#b19077",1.07,.6)}
+     </g>`;
+ }
+ function surface(p,patch,q,g){
+   const grit=q==="low"?"":Array.from({length:q==="high"?48:19},(_,i)=>{
+      const x=-76+i*31%150,y=-112+i*13%63;
+      return path(`M${x} ${y}l${i%5+3} ${i%7-3}`,"none",i%3?"#2e282b":"#c8a678",i%3?.85:1.45,.53);
+   }).join("");
+   const seam=q==="low"?"":[-59,-48,-37,-25,-14,-3].map((x,i)=>
+      path(`M${x} ${-72+i*.96}l-2 8 4 2`,"none","#c49b72",1.35,.87)).join("");
+   return `<g data-cork-shoulder transform="translate(0 ${-g.bob})">
+    ${path(`M-70-82q-26-1-34 19t-17 ${14+g.tilt}`,"none","#56453f",6)}
+    ${path(core,"url(#cork-coat)","#2b2428",4.2)}
+    ${q==="low"?"":`<g data-cork-material clip-path="url(#cork-coat-clip)">
+        <path d="${core}" fill="url(#cork-hide-texture)" opacity=".36" style="mix-blend-mode:soft-light"/>
+        ${grit}</g>`}
+    ${path(lining,patch?"url(#cork-patch)":"#4e4039","#3b3030",2.3)}
+    ${path("M-67-91q22-15 45-6l18 6 24-11 34-6","none",patch?"#ae8669":"#8a765e",2.1,.7)}
+    ${path("M-61-69q36-7 50 6","none","#2f2729",2.1)}${seam}
+    ${patch?path("M26-87l23-7 5 25-22 7Z","#806144","#4c3729",1.65)+path("M27-86l21-6 4 22-18 6-6-22","none","#b79a6c",1.1,.68):""}
+    ${path("M52-108l10-6 18 29-12 12Z","#4a3734","#2a2427",2.1)}
+    ${ellipse(69,-92,6,5,"#ac8552")}${ellipse(69,-92,3.5,2.9,"#342b2b")}
+    ${head(p.label,q,g)}
+   </g>`;
+ }
+ function shape(p,patch,q,g){
+   const shadows=g.feet.map(x=>'<g data-cork-paw-shadow="'+x.name+'">'+ellipse(x.footX,1.0,x.side?9:13,2.2,"#1b1820",Math.max(.13,.77+x.footY*.057))+'</g>').join("");
+   return ellipse(0,1.5,99,10,"#1b1720",.57)+shadows+
+      g.feet.filter(p=>p.side).map(limb).join("")+surface(p,patch,q,g)+
+      g.feet.filter(p=>!p.side).map(limb).join("");
+ }
+ function figure(p,variant,q){
+   if(!p)return "";
+   return `<g transform="${tr(p)}" data-cork-hound="${p.label}" data-hound-coat="${variant?"patched":"soot"}">
+     ${shape(p,variant,q,G.feet())}</g>`;
+ }
+ function settle(root,from,to,active){
+   if(!root||!from||!to||from===to||!active())return;
+   const dist=G.distance(from,to),duration=Math.max(420,Math.min(725,dist*11.5));
+   if(!dist)return;
+   let last=performance.now(),elapsed=0;
+   const tick=now=>{
+     if(!root.isConnected)return;
+     if(!active()){last=now;setTimeout(()=>requestAnimationFrame(tick),100);return;}
+     elapsed+=Math.min(56,now-last);last=now;
+     const t=Math.min(1,elapsed/duration),pose=G.mix(from,to,t),g=G.feet(t*dist,t<1);
+     visible.set(root,pose);
+     root.setAttribute("transform",tr(pose));root.dataset.corkTravel=(t*dist).toFixed(2);
+     const tail=root.querySelector("[data-cork-shoulder]");
+     tail?.setAttribute("transform",`translate(0 ${-g.bob})`);
+     root.querySelector("[data-cork-head]")?.setAttribute("transform",`rotate(${g.tilt} 52 -90)`);
+     const jaw=pose.label==="grate"?4.9:pose.label==="passed"?-.9:0;
+     root.querySelector("[data-cork-jaw]")?.setAttribute("transform",`rotate(${jaw+g.jaw} 102 -91)`);
+     const drop=root.querySelector("[data-cork-drop]");
+     if(drop)drop.setAttribute("cy",String(15+(t<1?4.2*Math.sin(Math.PI*t)**2:0)));
+     for(const foot of g.feet){
+       const node=root.querySelector(`[data-cork-paw="${foot.name}"]`);
+       if(node)node.outerHTML=limb(foot);
+       const shadow=root.querySelector(`[data-cork-paw-shadow="${foot.name}"] ellipse`);
+       shadow?.setAttribute("cx",foot.footX);shadow?.setAttribute("opacity",Math.max(.13,.77+foot.footY*.057));
+     }
+     if(t<1)requestAnimationFrame(tick);
+   };
+   root.setAttribute("transform",tr(G.mix(from,to,0)));
+   requestAnimationFrame(tick);
+ }
+ return {paint,figure,settle,current:root=>root&&visible.get(root)};
+})(HoundGait);

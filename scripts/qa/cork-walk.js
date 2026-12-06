@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict");
 const {chromium}=require("playwright-core");
-const {mkdirSync}=require("node:fs");
+const {mkdirSync,writeFileSync}=require("node:fs");
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 const shots=process.env.HOUSE17_CORK_SHOTS;
 async function run(b,seed,width,old=""){
@@ -21,7 +21,7 @@ async function run(b,seed,width,old=""){
     await p.goto(url);await p.locator("#loader").waitFor({state:"detached"});
     await action(p.locator(old==="standard"?"#btn-new":"#btn-full-survey"));
     await p.evaluate(({seed,old,width})=>{
-      Settings.set("reducedMotion",true);Settings.set("master",0);Settings.set("fog",false);
+      Settings.set("reducedMotion",true);Settings.set("quality",width?"low":"high");Settings.set("master",0);Settings.set("fog",false);
       State.get().counts.code=String(seed);
       for(const k of ["entered","report-letter","report-impression","report-carbon","report-line","annexProof","signalReturnComplete","studyUnlocked"])State.setFlag(k);
       State.get().investigation.encounter="restored";
@@ -49,14 +49,50 @@ async function run(b,seed,width,old=""){
     await go("cork-run","corkwalk");
     const coat=await p.locator("[data-hound-coat]").getAttribute("data-hound-coat");
     a.equal(coat,seed%2===0?"soot":"patched");
+    const hound=p.locator("[data-cork-hound]");
+    a.equal(await hound.locator("[data-cork-paw]").count(),4);
+    a.equal(await hound.locator("[data-cork-material]").count(),touch?0:1);
+    a.equal(await hound.locator("[data-cork-seep]").count(),touch?0:1);
+    const order=await hound.evaluate(h=>{
+      const behind=h.closest("[data-cork-live-grate]"),front=h.ownerSVGElement.querySelector("[data-cork-front-bars]");
+      return behind.getAttribute("clip-path")==="url(#cork-grate-view)"&&!!(behind.compareDocumentPosition(front)&Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    a.ok(order,"each claw and all mouth details must be behind the same foreground grate");
+    if(seed===6056)await p.emulateMedia({reducedMotion:"no-preference"});
+    if(seed===6056)await p.evaluate(()=>Settings.set("reducedMotion",false));
+    let record=null;const frames=[];
+    if(seed===6056&&shots&&process.env.HOUSE17_CORK_CLIP){
+      record=await p.context().newCDPSession(p);
+      record.on("Page.screencastFrame",({data,metadata,sessionId})=>{
+        record?.send("Page.screencastFrameAck",{sessionId}).catch(()=>{});
+        frames.push({data,at:metadata.timestamp||Date.now()/1000});
+      });
+      await record.send("Page.startScreencast",{format:"jpeg",quality:83,maxWidth:1000,maxHeight:625});
+      await p.waitForTimeout(270);
+    }
     const wrong=initial.findIndex(x=>x&readings[0]);
-    for(let i=1;i<=3;i++){await hit("cork-tread-"+wrong);a.equal((await state()).alert,i);}
+    for(let i=1;i<=3;i++){
+      await hit("cork-tread-"+wrong);a.equal((await state()).alert,i);
+      if(seed===6056){
+        await p.waitForFunction(()=>Number(document.querySelector("[data-cork-hound]")?.dataset.corkTravel)>=3);
+        a.ok(await hound.locator('[data-cork-paw][data-cork-foot-y="0.00"]').count()>=2);
+        if(record)await p.waitForTimeout(430);
+      }else a.equal(await hound.getAttribute("data-cork-travel"),null);
+    }
+    if(seed===6056)await p.waitForFunction(()=>[...document.querySelectorAll("[data-cork-paw]")].every(p=>p.dataset.corkFootY==="0.00"));
     a.equal(await hs("cork-tread-0").count(),0);
     await shot("search");
     if(seed===6055)await reload("corkwalk");
     a.equal((await state()).alert,3);
     await hit("cork-hide");a.equal((await state()).cover,"checking");
     await hit("cork-yield");a.equal((await state()).cover,"passed");
+    if(record){
+      await p.waitForTimeout(520);await record.send("Page.stopScreencast");await record.detach();record=null;
+      a.ok(frames.length>=10);const dir=shots+"/hound-frames";mkdirSync(dir,{recursive:true});
+      const times=frames.map(({data,at},i)=>{const file="frame-"+String(i).padStart(3,"0")+".jpg";
+       writeFileSync(dir+"/"+file,Buffer.from(data,"base64"));return {file,at};});
+      writeFileSync(dir+"/times.json",JSON.stringify(times));
+    }
     await hit("cork-stand");a.equal((await state()).alert,0);
     for(const [i,r] of readings.entries()){
       const good=(await readTreads()).findIndex(m=>(m&r)===0);
