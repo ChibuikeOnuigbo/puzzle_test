@@ -4,6 +4,18 @@
 const PreviewSpatial=(()=>{
   const actorRadius=.14, watcherRadius=.18;
   const solid=(material,x0,y0,z0,x1,y1,z1)=>Object.freeze({material,x0,y0,z0,x1,y1,z1});
+  // The safety screen has open air between its upper bars. Draw the
+  // same rail, lower panel and bars that the body and sight rays test.
+  const screenCover=Object.freeze({minX:-2.53,maxX:-1.23,minZ:-2.49,maxZ:-2.22});
+  const {minX:cx0,maxX:cx1,minZ:cz0,maxZ:cz1}=screenCover;
+  const screenBoxes=Object.freeze([
+    solid("metal",cx0,.72,cz0,cx1,.95,cz1-.07),
+    solid("floor",-2.54,2.27,-3.85,-1.18,2.51,-2.29),
+    solid("lumber",cx0,.029,cz0+.02,cx1,.73,cz1-.06),
+    solid("lumber",cx0,.42,cz0-.01,cx1,.50,cz0+.034),
+    solid("lumber",cx0,.048,cz1-.09,cx1,.16,cz1-.035),
+    ...Array.from({length:5},(_,i)=>solid("metal",cx0+.04+i*.21,.95,cz1-.09,cx0+.09+i*.21,2.31,cz1))
+  ]);
   const hub=Object.freeze({
     viewerBase:solid("floor",-.54,0,2.10,.54,1.04,2.43),
     viewerFace:solid("brass",-.52,.98,2.04,.53,1.74,2.19),
@@ -210,6 +222,6 @@ const PreviewSpatial=(()=>{
     }
     return startX!==p.x||startZ!==p.z;
   }
-  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,rehearsalVault,stair,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
+  return {hub,west,vault,screenCover,screenBoxes,hubBoxes,westBoxes,vaultBoxes,rehearsalVault,stair,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PreviewSpatial;

@@ -474,9 +474,6 @@
       [h.x1-.08,h.y0+.09,pz],[h.x0+.08,h.y0+.09,pz],1.22);
     drawSolids(hub,PreviewSpatial.hubBoxes);
     drawSolids(west,PreviewSpatial.westBoxes);
-    const screen=DeletedWing.cover;
-    box(hub,metal,screen.minX,.72,screen.minZ,screen.maxX,.95,screen.maxZ-.07);
-    box(hub,floor,-2.54,2.27,-3.85,-1.18,2.51,-2.29);
     // Original old-wood pattern. The slat gaps remain open, with no flat
     // overlay obscuring sprites; the lower guard lives inside the same hull.
     const lumber=texture(64,(x,y)=>{
@@ -484,9 +481,8 @@
       const n=noise(x,y)+ripple*8;
       return x%16===0?rgb(38+n,24+n,19+n):rgb(94+n,62+n*.76,43+n*.50);
     });
-    box(hub,lumber,screen.minX,.029,screen.minZ+.02,screen.maxX,.73,screen.maxZ-.06);
-    box(hub,lumber,screen.minX,.42,screen.minZ-.01,screen.maxX,.50,screen.minZ+.034);
-    box(hub,lumber,screen.minX,.048,screen.maxZ-.09,screen.maxX,.16,screen.maxZ-.035);
+    const screenMats={lumber,metal,floor};
+    for(const b of PreviewSpatial.screenBoxes)box(hub,screenMats[b.material],b.x0,b.y0,b.z0,b.x1,b.y1,b.z1);
     // A single practical lamp occupies the end post and throws warm light
     // only into the recess. Outside the screen the colder tones survive.
     const glass=texture(8,(x,y)=>rgb(244+noise(x,y),176+noise(x,y),92+noise(x,y)),false);
@@ -508,8 +504,6 @@
     box(tag,brass,mark.x-.10,mark.y-.11,mark.z,mark.x+.10,mark.y+.10,mark.z+.035);
     quad(tag,imprint,[mark.x-.095,mark.y+.098,mark.z-.003],[mark.x+.095,mark.y+.098,mark.z-.003],
       [mark.x+.095,mark.y-.108,mark.z-.003],[mark.x-.095,mark.y-.108,mark.z-.003],1.35);
-    // The screen is slatted. Hidden players see silhouettes pass the gaps.
-    for(let i=0;i<5;i++) box(hub,metal,screen.minX+.04+i*.21,.95,screen.maxZ-.09,screen.minX+.09+i*.21,2.31,screen.maxZ);
     for(const [surface,whole] of [[openPicture,false],[wholePicture,true]]) {
       const illustration=texture(32,(x,y)=>{
         const n=noise(x,y), joint=x<15&&x>3&&y>=19&&y<=27;

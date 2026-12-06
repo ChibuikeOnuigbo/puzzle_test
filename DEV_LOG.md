@@ -2265,3 +2265,11 @@ keeper. Desktop arrows still turn; A and D still strafe. The desktop
 walk canvas keeps its center aim marker without stacking a second
 large cursor ring over it. Keyboard, map and other rooms keep their
 own controls. This is a movement change, not additional playtime.
+
+## 2026-12-06: Make the slatted Ash screen physically match its silhouette
+
+The screen's lower boards, upper bars and hood now come from one set
+of solid dimensions. From the hiding recess, a clear gap transmits the
+line of sight while the next bar interrupts it. The solid lower boards
+still stop a player or keeper from walking straight through. The
+existing entry around the side and the hide/reveal behavior remain.

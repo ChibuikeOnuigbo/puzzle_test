@@ -142,3 +142,17 @@ test("rendered Ash treads carry the eye up and down without opening a route for 
  for(let i=0;i<50;i++)w.step(.018);
  assert.equal(w.p.y,eye,"descending restores the old eye level");
 });
+
+test("Ash screen stops the body while its rendered upper gaps still transmit a sight ray",()=>{
+ const wing=make(),x=-2.155,slat=-2.255;
+ assert.ok(wing.visible(at(x,-2.93,1.54),at(x,-1.81,1.54)),"empty space between bars");
+ assert.ok(!wing.visible(at(slat,-2.93,1.54),at(slat,-1.81,1.54)),"next ray meets the metal slat");
+ assert.ok(!wing.visible(at(x,-2.93,.52),at(x,-1.81,.52)),"the lower wooden guard is opaque");
+ assert.ok(!wing.visible(at(x,-3.12,2.65),at(x,-3.12,2.11)),"the rendered canopy also blocks light");
+ const p=at(x,-1.81);
+ for(let i=0;i<32;i++)space.slide(p,0,-.13,(nx,nz)=>wing.walkable(nx,nz));
+ assert.ok(p.z>=-2.31+space.actorRadius-1e-6,"the feet cannot go through the rail");
+ assert.ok(wing.walkable(-.92,-2.35),"open side remains a full-body route");
+ assert.ok(wing.walkable(x,-2.06),"approach fits the player");
+ assert.ok(!wing.walkable(slat,-2.06,true),"wider keeper touches the slat first");
+});

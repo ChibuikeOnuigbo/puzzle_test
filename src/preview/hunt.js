@@ -3,14 +3,13 @@
 const DeletedWingSpace=typeof module!=="undefined"&&module.exports?require("./spatial.js"):PreviewSpatial;
 
 class DeletedWing {
-  static cover = Object.freeze({ minX:-2.53,maxX:-1.23,minZ:-2.49,maxZ:-2.22 });
+  static cover = DeletedWingSpace.screenCover;
   // The approach is on the south side, not through or in front of the rail.
   static pocket = Object.freeze({x:-1.84,z:-3.25,y:1.03,r:1.32});
   static probe = Object.freeze({x:-1.86,z:-1.61});
   static mark = Object.freeze({x:-1.42,z:-2.92,y:.123});
-  static screenBlocks(x,z) {
-    const w=DeletedWing.cover, margin=.13;
-    return x>w.minX-margin&&x<w.maxX+margin&&z>w.minZ-margin&&z<w.maxZ+margin;
+  static screenBlocks(x,z,r=DeletedWingSpace.actorRadius) {
+    return DeletedWingSpace.screenBoxes.some(b=>b.y0<1.71&&DeletedWingSpace.overlaps(b,x,z,r));
   }
 
   constructor({cue, paint, campaign=false}) {
@@ -61,9 +60,9 @@ class DeletedWing {
   }
 
   passageWalkable(x,z,enemy=false) {
-    if(DeletedWing.screenBlocks(x,z))return false;
-    if(enemy&&x< -1.1&&z< -2.54)return false;
     const radius=enemy?DeletedWingSpace.watcherRadius:DeletedWingSpace.actorRadius;
+    if(DeletedWing.screenBlocks(x,z,radius))return false;
+    if(enemy&&x< -1.1&&z< -2.54)return false;
     return DeletedWingSpace.dreamPassage(x,z,radius,this.layout.rooms.has("west"),this.layout.rooms.has("east"),!enemy&&this.calibrated);
   }
 
@@ -95,11 +94,8 @@ class DeletedWing {
 
   visible(from,to) {
     if(!DeletedWingSpace.dreamVisible(from,to,this.layout.rooms.has("west"),this.layout.rooms.has("east"),this.calibrated))return false;
-    const n=Math.ceil(Math.hypot(from.x-to.x,from.z-to.z)/.09);
-    for(let i=1;i<n;i++){
-      if(DeletedWing.screenBlocks(from.x+(to.x-from.x)*i/n,from.z+(to.z-from.z)*i/n))return false;
-    }
-    return !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to))
+    return !DeletedWingSpace.screenBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to))
+      && !DeletedWingSpace.hubBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to))
       && (!this.layout.rooms.has("west") || !DeletedWingSpace.westBoxes.some(b=>DeletedWingSpace.rayHits(b,from,to)));
   }
 
