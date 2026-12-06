@@ -16,6 +16,7 @@ async function run(b,touch){
   await p.locator("#btn-full-survey")[touch?"tap":"click"]();
   await p.waitForFunction(()=>State.get().room==="porch"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"));
   for(const q of [
+   {room:"diningroom",kind:"cut",lamp:"dining-pendant",glass:[207,170],sill:[218,310],beam:[272,440],outside:[590,440],warm:true},
    {room:"study",kind:"cut",lamp:"study-table-lamp",glass:[1100,184],sill:[1032,374],beam:[987,443],outside:[1190,443]},
    {room:"frontbedroom",kind:"blink",lamp:"bedside-front-lamp",glass:[1041,193],sill:[990,342],beam:[1084,403],outside:[904,403]},
   ]){
@@ -28,8 +29,8 @@ async function run(b,touch){
     assert.equal(await p.evaluate(kind=>HouseLightCuts.proof(kind),q.kind),true);
     await field.waitFor();await bounce.waitFor();
     const s=await pixels(field),d=await pixels(bounce);
-    const g=s(...q.glass),rim=d(...q.sill),cast=d(...q.beam),outside=d(...q.outside),far=d(420,q.beam[1]);
-    assert.ok(g[2]>=189&&g[2]>g[0]+30,JSON.stringify({room:q.room,g}));
+    const g=s(...q.glass),rim=d(...q.sill),cast=d(...q.beam),outside=d(...q.outside),far=d(q.warm?900:420,q.beam[1]);
+    assert.ok(q.warm?g[2]>=177&&g[2]-g[0]<34:g[2]>=189&&g[2]>g[0]+30,JSON.stringify({room:q.room,g}));
     assert.ok(rim[3]>45&&rim[2]>rim[0],JSON.stringify({room:q.room,rim}));
     assert.ok(cast[3]>5&&cast[3]>outside[3]+3,JSON.stringify({room:q.room,cast,outside}));
     assert.equal(far[3],0);

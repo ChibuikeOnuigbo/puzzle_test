@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Preserve dawn light at the dining-room window
+
+The hanging lamp can still go dark. The glazed dawn pane and its sill
+stay readable, and the faint cast now slants across the near table edge
+instead of washing over the room. It uses its own muted tint rather than
+copying the kitchen moon. The existing scene, portrait and table clues
+are unchanged.
+
 ## 2026-12-06: Walk right up to the Shadow Rail
 
 The coat, real light slits, cable and affidavit drawer can now be

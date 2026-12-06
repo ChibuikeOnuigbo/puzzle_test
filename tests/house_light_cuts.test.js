@@ -82,3 +82,13 @@ test("study and bedroom window paths land on opposite sides of the visible sill"
   a.equal(M.windowBounce(440,420,box,false,model),0);
  }
 });
+
+test("dawn after a dining-room cut travels inward across the left side of the table",()=>{
+ const box=[116,83,324,301],o={shift:158,depthEnd:641,softness:20,power:.77,reflectY:457,reflectWidth:63,reflectGain:.52,sky:[.64,.67,.72]};
+ const direct=M.displayField(211,164,.064,[],box,[box,false,o]);
+ a.ok(direct[2]-direct[0]<.10&&direct[2]>.70);
+ a.ok(M.windowBounce(210,311,box,false,o)>.48);
+ a.ok(M.windowBounce(279,452,box,false,o)>.14);
+ a.equal(M.windowBounce(905,452,box,false,o),0);
+ a.ok(M.windowCast(320,485,box,false,o)>M.windowCast(188,485,box,false,o)*3);
+});

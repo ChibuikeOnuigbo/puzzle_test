@@ -4,7 +4,11 @@ const HouseLightCuts=(()=>{
   const profiles={
     hallway:{lamp:"hall-table-lamp",base:.052,hold:true},
     kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen"),cast:true,bounce:true},
-    diningroom:{lamp:"dining-pendant",base:.070,hold:true,window:["#v_dwin",200,244,258,219,.077]},
+    // This window faces dawn, not the full moon over the kitchen. Its
+    // wall group sits 43 stage units above the untransformed glazing.
+    diningroom:{lamp:"dining-pendant",base:.064,hold:true,window:["#v_dwin",220,191,236,229,.095],
+      glazing:[116,83,324,301],cast:true,bounce:true,spill:{shift:158,depthEnd:641,softness:20,power:.77,
+        reflectY:457,reflectWidth:63,reflectGain:.52,rgb:[92,102,116],alpha:121,sky:[.64,.67,.72]}},
     study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.104],
       glazing:[968,118,1172,363],cast:true,bounce:true,spill:{shift:-124,depthEnd:668,softness:17,power:.74,
         reflectY:483,reflectWidth:72,reflectGain:.37,rgb:[67,93,134],alpha:111,sky:[.55,.66,.79]}},
