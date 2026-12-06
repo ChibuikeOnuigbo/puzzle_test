@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Chalk Yard near-bank shortcut
+
+The sheltered step's opening now shows the actual receiving bank.
+Cross in either direction immediately once the physical passage is open;
+the tally is not a lock. The new stairs are on solid ground short of
+the channel. They do not carry the player past the board puzzle or alter
+its state. Restoring a save on either side retains existing exits.
+
 ## 2026-12-06: The Erased Footway
 
 The Underprint now leads to a real boarded passage and playable yard step.

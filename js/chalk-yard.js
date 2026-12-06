@@ -113,7 +113,8 @@ const ChalkYard=(()=>{
       <rect width="1280" height="720" fill="url(#chalk-vig)" pointer-events="none"/></g>
       <g id="hotspots">${spots}</g></svg>`;
   }
-  function yardScene(hs){
+  function yardScene(hs,passive=false){
+    const shortcut=passive?{art:"",hot:""}:ErasedFootwayRoom.fromChalk(hs);
     const s=read(),banks=deck(),selected=banks[s.board];
     const pp=selected?(s.tilted?{top:!selected.farOK?363:326,bottom:!selected.nearOK?548:520}:{top:328,bottom:524}):null;
     const animate=!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -147,12 +148,13 @@ const ChalkYard=(()=>{
         ${!s.carry&&!selected?'<path d="M438 607h404l21 24H421Z" fill="url(#chalk-wood)" stroke="#392e23" stroke-width="3"/><path d="M451 613h367m-376 7h400" stroke="#b29e70" opacity=".58" stroke-width="1.6"/>':""}
       </g>
       ${s.carry?'<g id="v_chalk-carry"><path d="M422 671h442l24 39H392Z" fill="url(#chalk-wood)" stroke="#32291e" stroke-width="4"/><path d="M435 677h411m-421 12h437" stroke="#b49b6b" opacity=".64" stroke-width="2"/></g>':""}
+      ${shortcut.art}
       <g id="v_chalk-description">
         <rect x="1010" y="138" width="107" height="88" fill="#73654d" stroke="#2f2d24" stroke-width="4"/>
         <path d="M1030 160v14h29v-14m14 1v9l13 6 12-11" stroke="#383c30" fill="none" stroke-width="4"/>
         <path d="M1030 190h67m-67 14h45" stroke="#3f3b30" stroke-width="2" opacity=".62"/>
       </g>`,
-      spots:hs("chalk-home",24,551,182,139,"Walk back to the Rain Bench","v_chalk-home")
+      spots:shortcut.hot+hs("chalk-home",24,551,182,139,"Walk back to the Rain Bench","v_chalk-home")
         +hs("chalk-description",1005,130,119,102,"Describe the near and far channel supports","v_chalk-description")
         +(!s.carry?hs("chalk-lift",selected?selected.near-63:414,selected?494:602,selected?126:450,selected?47:67,selected?"Lift the weathered board again":"Lift the weathered crossing board",selected?"v_chalk-cross":"v_chalk-rack"):"")
         +(s.carry?banks.map((b,i)=>hs("chalk-place-"+i,b.near-62,459,124,75,"Lay the board in the "+names[i]+" crossing","v_chalk-seat-"+i)).join(""):"")

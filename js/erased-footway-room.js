@@ -3,7 +3,7 @@ const ErasedFootwayRoom=((F,A)=>{
   const owns=id=>id===F.room||id===F.yard,seed=()=>State.get().counts.code;
   const saved=()=>F.session(seed(),State.flag(F.key));
   const gate=()=>State.flag("entered")===true&&State.flag("fullSurvey")===true&&
-    !State.get().finalOpen&&!State.get().ending&&SurveyUnderprintRoom.filed();
+    !State.flag("finalOpen")&&!State.get().ending&&SurveyUnderprintRoom.filed();
   const open=()=>saved().s.open;
   const linked=(a,b)=>F.linked(a,b,gate(),open());
   const listed=()=>gate()?[F.room,...(open()?[F.yard]:[])]:[];
@@ -94,7 +94,8 @@ const ErasedFootwayRoom=((F,A)=>{
     }
   }
   const go=r=>{if(linked(State.get().room,r)&&!Popups.count()&&!Rooms.transitioning())Rooms.goto(r);};
-  const actions={"ef-entry":()=>go(F.room),"ef-in":()=>go(F.yard),"ef-out":()=>go(F.home),"ef-back":()=>go(F.room),
+  const fromChalk=hs=>linked(F.chalk,F.yard)?A.bank(hs,Settings.get("quality")):{art:"",hot:""};
+  const actions={"ef-to-chalk":()=>go(F.chalk),"ef-to-step":()=>go(F.yard),"ef-entry":()=>go(F.room),"ef-in":()=>go(F.yard),"ef-out":()=>go(F.home),"ef-back":()=>go(F.room),
     ...Object.fromEntries(["left","right","file","knock0","knock1","knock2","pull0","pull1","pull2"].map(x=>["ef-"+x,()=>run(x)]))};
-  return {owns,linked,listed,objective,journal,hints,scene,yardScene,preview,fromPress,mount,stop,actions};
+  return {owns,linked,listed,objective,journal,hints,scene,yardScene,preview,fromPress,fromChalk,mount,stop,actions};
 })(ErasedFootway,ErasedFootwayArt);

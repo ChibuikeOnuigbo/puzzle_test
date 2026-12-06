@@ -36,3 +36,11 @@ test("premature, corrupted and abandoned turns never remove the genuine return",
   a.equal(F.linked(F.room,F.home,false,false),true);
   for(let j=0;j<80;j++)F.tick(t,.05);a.equal(t.pulse,null);
 });
+test("the near-bank shortcut opens with the passage, not with the tally or other yard gates",()=>{
+  a.equal(F.linked(F.yard,F.chalk,true,false),false);
+  a.equal(F.linked(F.chalk,F.yard,true,false),false);
+  a.equal(F.linked(F.yard,F.chalk,false,true),true,"already across retains a safe exit");
+  a.equal(F.linked(F.chalk,F.yard,false,true),false,"Standard and ended games cannot enter");
+  a.equal(F.linked(F.chalk,F.yard,true,true),true);
+  a.equal(F.linked(F.chalk,F.room,true,true),false,"no bypass between non-adjacent rooms");
+});

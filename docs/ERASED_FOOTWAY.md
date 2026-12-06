@@ -21,6 +21,20 @@ threshold remain playable and the old route back to the printing room works
 before, during and after the puzzle. The alternate yards and Standard do not
 gain a shortcut into it. No first-time duration is inferred from the tests.
 
+## Chalk Yard shortcut
+
+Once the passage has opened, the sheltered step connects directly to the
+near bank of the existing Chalk Yard. The tally remains optional and is
+never a credential. Both directions are available on the first use of
+their actual openings. This doesn't bridge the drainage channel, spend a
+board, clear a field, or open the Dry Store. It also isn't available from
+Chalk Yard in Standard, before opening the passage, or after the ending.
+An already visiting player retains the return.
+
+Both openings render the real receiving scene, with the hatch lighting
+contained to the aperture and restrained directional spill on the stone.
+The old yard stairs down to the Rain Bench still work.
+
 ## Visual references and license
 
 An original generated material study supplied the timber shoring, high lamp,

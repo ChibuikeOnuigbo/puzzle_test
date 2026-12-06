@@ -65,6 +65,7 @@ const DoorwayView=(()=>{
    unplayednote:{eye:[649,352],span:600,dark:.24,mist:.07,props:[]},
    dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},
    sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},
+   chalkyard:{eye:[643,479],span:591,dark:.12,mist:.11,props:null},
    chalkstore:{eye:[824,387],span:550,dark:.24,mist:.12,props:["v_chalk-locker","v_chalk-bunk"]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
  };

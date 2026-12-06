@@ -195,7 +195,7 @@ const Annex = (() => {
     dryingdrop: {...DryingPassageRoom.actions,"un-enter":UnplayedNoteRoom.actions["un-enter"]},
     unplayednote: {...UnplayedNoteRoom.actions,"dg-in":DutyGearRoom.actions["dg-in"]},
     dutygear: DutyGearRoom.actions,
-    chalkyard: ChalkYard.actions,
+    chalkyard: {...ChalkYard.actions,"ef-to-step":ErasedFootwayRoom.actions["ef-to-step"]},
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
     waitingroom: LanternCut.waitingActions,

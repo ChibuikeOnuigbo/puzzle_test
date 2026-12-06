@@ -14,6 +14,7 @@ flowchart LR
   FalseMeridian <-->|corrected bearing filed| SurveyUnderprint[Survey Underprint]
   SurveyUnderprint <-->|original sheet recovered| ErasedFootway[The Erased Footway]
   ErasedFootway <-->|yard chain established| UnderprintStep[The Erased Step]
+  UnderprintStep <-->|safe near-bank shortcut; no tally needed| ChalkYard
   SillWitness <--> DryingGallery[The Drying Gallery]
   DryingGallery <--> ServiceTurn[The Service Turn]
   DryingGallery <-->|continuous screen cover; return via entry route| BlanketDrop[The Blanket Drop]

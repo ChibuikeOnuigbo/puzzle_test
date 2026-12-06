@@ -4,7 +4,7 @@ const ErasedFootwayArt=(F=>{
   const P=(d,f,s="none",sw=1,m="")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${m}/>`;
   const E=(x,y,a,b,f,s="none",w=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
   const T=(n,art)=>`<g id="v-ef-${n}">${art}</g>`;
-  const entrance=[138,199,139,311],arch=[404,158,430,352],opening=[510,164,213,346],c=[483,617,751],slotY=[301,319,290],px=105;
+  const entrance=[138,199,139,311],arch=[404,158,430,352],opening=[510,164,213,346],yardDoor=[505,165,214,345],c=[483,617,751],slotY=[301,319,290],px=105;
   const shade="url(#ef-wood)",light="url(#ef-blu)",bolt=(x,y)=>E(x,y,4.1,4,"#393029","#9d8261",.7)+P(`M${x-2} ${y+1}l4-2`,"none","#aaa081",1);
   const cut=(id,x,y,w,h)=>`<clipPath id="${id}">${R(x,y,w,h,"white")}</clipPath>`;
   const wallleft=91,walltop=71,wallright=1189,floor=510;
@@ -14,6 +14,8 @@ const ErasedFootwayArt=(F=>{
     <linearGradient id="ef-wood" x2="26%" y2="100%"><stop stop-color="#886c4e"/><stop offset=".28" stop-color="#68523d"/><stop offset=".8" stop-color="#493e32"/><stop offset="1" stop-color="#342d28"/></linearGradient>
     <linearGradient id="ef-blu" x2="20%" y2="100%"><stop stop-color="#566a73"/><stop offset="1" stop-color="#283435"/></linearGradient>
     <linearGradient id="ef-iron" x2="5%" y2="100%"><stop stop-color="#8a7860"/><stop offset="1" stop-color="#46443a"/></linearGradient>
+    ${q==="low"?"":`<filter id="ef-yard-edge" x="-10%" y="-15%" width="120%" height="130%"><feGaussianBlur stdDeviation="${q==="high"?3.8:2.2}"/></filter>`}
+    <linearGradient id="ef-yard-spill" x2="13%" y2="100%"><stop stop-color="#9ab7ce" stop-opacity=".23"/><stop offset=".56" stop-color="#829aaf" stop-opacity=".12"/><stop offset="1" stop-color="#60788d" stop-opacity="0"/></linearGradient>
     <radialGradient id="ef-contact"><stop stop-color="#0b1011" stop-opacity=".84"/><stop offset="1" stop-color="#151918" stop-opacity="0"/></radialGradient>
     ${q==="low"?"":`<pattern id="ef-grain" width="308" height="308" patternUnits="userSpaceOnUse"><image href="art/erased-footway/planks-${q}.webp" width="308" height="308" preserveAspectRatio="none"/></pattern><pattern id="ef-stone" width="367" height="256" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wet-stone-${q}.webp" width="367" height="256" preserveAspectRatio="none"/></pattern>`}
     </defs>`;
@@ -96,26 +98,24 @@ const ErasedFootwayArt=(F=>{
   }
   function scene(t,h,q,step=false,passive=false){
     const hs=(id,x,y,w,z,a)=>h("ef-"+id,x,y,w,z,a,"v-ef-"+id);
-    let front="",hot="";
-    const ordinary=step?portal("back",entrance,F.room,passive):portal("out",entrance,F.home,passive);
+    let front="",hot="",spill="";
+    const ordinary=step?portal("back",entrance,F.room,passive)+portal("to-chalk",yardDoor,F.chalk,passive):portal("out",entrance,F.home,passive);
     if(step){
-      const wet=P("M537 461q32-17 67-6l48-17 117 14-80 25-180 9Z","#4d4944","#33332b",2)+
-        E(631,521,176,17,"url(#ef-contact)")+
-        P("M528 490h231l15 31H511Zm22-23h184l12 23H537Z",shade,"#332921",3)+
-        matte(q,"M528 490h231l15 31H511Zm22-23h184l12 23H537Z","grain",".7");
-      front=
-        P("M472 151h300l22 14v273H452V171Z",shade,"#30332d",4)+R(467,165,310,268,"#171f27","#776952",3)+
-        P("M469 369l92-74 72 39 78-48 62 47v98H469Z","#26363c")+
-        P("M470 415l67-52 61 24 107-31 69 38v37H470Z","#242e2d")+
-        E(682,252,16,16,"#83959b")+E(687,249,15,15,"#182127")+
-        P("M486 432q13-86-5-139m11 69 22-55m-17 80 39-31m220 76q4-93 19-125m-17 66-28-44m33 23 11-23m-49 92q12-58-26-79","none","#182324",3.6)+
-        P("M463 403q25 22 64 12t58 7l107-3q45-20 86-3v18H467Z","#353d36")+
-        P("M455 431h339l11 9H447Z","#736952","#413b32",1.7)+wet+
-        T("file",P("M653 425l66-13 19 39-67 10Z",t.s.filed?"#524e42":"#b3a183","#4e4237",2)+
-          P("M670 429l31-6m-28 12 39-8m-33 17 32-6","none","#75604e",1.5))+
-        P("M831 421q58-19 88-38t17-40m-34 52q35 9 54-9m-79 42q13 12 29 10","none","#635845",3.2);
+      const wet=E(878,551,115,24,"url(#ef-contact)")+
+        P("M810 480h138l19 14H795Z",shade,"#332921",3)+
+        matte(q,"M810 480h138l19 14H795Z","grain",".73")+
+        P("M795 494h172v26H795Zm16 26h23l-5 25h-17Zm108 0h20l7 25h-18Z",shade,"#392d25",2)+
+        P("M820 489h123m-132 18h141","none","#a28868",1.2);
+      spill=P("M519 489h192l172 169-365 29-86-64Z","url(#ef-yard-spill)","none",1,
+        `opacity="${q==="high"?".98":q==="medium"?".78":".48"}" data-ef-yard-spill ${q==="low"?"":'filter="url(#ef-yard-edge)"'}`);
+      front=wet+
+        T("file",t.s.filed?"":
+          P("M836 477l64-13 36 18-68 12Z","#b3a183","#4e4237",2)+
+          P("M853 477l38-8m-24 15 39-9m-28 12 36-6","none","#75604e",1.5))+
+        P("M990 421q58-19 88-38t17-40m-34 52q35 9 54-9m-79 42q13 12 29 10","none","#635845",3.2);
       if(!passive)hot=hs("back",...entrance,"Step back inside the passage")+
-        (t.s.filed?"":hs("file",643,404,107,70,"Take the chalk-rubbed tally from the sill"));
+        (t.s.open?hs("to-chalk",...yardDoor,"Step directly onto the near bank of the Chalk Yard"):"")+
+        (t.s.filed?"":hs("file",824,454,121,54,"Take the chalk-rubbed tally from the bench"));
     }else{
       front=plaque()+
         board(t,q)+(t.s.open?portal("in",opening,F.yard,passive):"")+'<g data-ef-rings>'+rings(t)+'</g>';
@@ -137,8 +137,28 @@ const ErasedFootwayArt=(F=>{
       }
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-erased-footway="${step?"step":"boards"}" data-door-wall="${wallleft},${walltop},${wallright},${floor}">${defs(q)}
-      <g id="layer-back">${shell(q,step)}</g><g id="layer-mid">${ordinary}<g id="ef-props">${front}</g></g>
+      <g id="layer-back">${shell(q,step)}</g><g id="layer-mid">${spill+ordinary}<g id="ef-props">${front}</g></g>
       <g id="layer-front"></g><g id="hotspots">${hot}</g></svg>`;
   }
-  return {scene,rings};
+  function bank(h,q){
+    // These rails, lips and descendable treads belong to the near bank, in front
+    // of its drainage trench. A weak view through the hatch sits behind all of them.
+    const id="ef-bank-cut",x=1042,y=555,w=146,height=91;
+    const shape="M1067 567h92l47 84h-181Z";
+    const art=`<g id="v-ef-to-step" data-ef-near-bank><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>`+
+      E(1113,657,104,15,"#222722")+P("M1063 555h100l56 107H1013Z","#584c3d","#222724",4)+
+      P(shape,"#202623","#76674d",2.3)+
+      DoorwayView.slot(F.yard,{x,y,width:w,height},{cut:id,stageX:1113})+
+      P("M1071 571h84l40 73h-163Z","#2b302c","none",1,'opacity=".48"')+
+      [0,1,2,3].map(i=>{
+        const j=i*19,l=1068-i*9,r=1159+i*10;
+        return P(`M${l} ${577+j}h${r-l}l8 8h-${r-l+16}Z`,i%2?"#67594a":"#756552","#3b3730",1.4);
+      }).join("")+
+      P("M1031 648l38-84m124 84-39-84m-125 62 34-78m135 78-34-78","none","#8d8064",3.4)+
+      P("M1028 645v-18m168 18v-18m-133-63v-14m101 14v-14","none","#3c352a",5)+
+      (q==="low"?"":P("M1044 638h149m-142-18h122m-116-16h103","none","#a5916d",1.2,'opacity=".54"'))+
+      P("M1013 662h206","none","#958061",2.1)+'</g>';
+    return {art,hot:h("ef-to-step",1007,545,219,126,"Descend the near-bank steps to the sheltered footway","v-ef-to-step")};
+  }
+  return {scene,rings,bank};
 })(ErasedFootway);

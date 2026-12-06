@@ -1,7 +1,7 @@
 /* Finite rays through the near slits to independent far panels. */
 "use strict";
 const ErasedFootway=(()=>{
-  const room="erasedfootway",yard="underprintstep",home="surveyunderprint",key="erased-footway";
+  const room="erasedfootway",yard="underprintstep",home="surveyunderprint",chalk="chalkyard",key="erased-footway";
   const eye=Object.freeze([-0.77,0.77]),eyeZ=-2.45,farZ=1.8,slit=.38;
   // Half-widths and positions at the far panel, in metres, relative to each aperture.
   function edition(seed){
@@ -53,10 +53,12 @@ const ErasedFootway=(()=>{
     if(t.pulse.time>1.55)t.pulse=null;
   }
   function linked(a,b,unlock,opened){
+    if(a===yard&&b===chalk)return opened===true;
+    if(a===chalk&&b===yard)return opened===true&&unlock===true;
     if(a===yard&&b===room||a===room&&b===home)return true;
     if(a===home&&b===room)return unlock===true;
     return a===room&&b===yard&&opened===true;
   }
-  return {room,yard,home,key,eye,eyeZ,farZ,slit,edition,offset,interval,clear,session,act,tick,linked,eligible};
+  return {room,yard,home,chalk,key,eye,eyeZ,farZ,slit,edition,offset,interval,clear,session,act,tick,linked,eligible};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=ErasedFootway;
