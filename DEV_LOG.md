@@ -3382,3 +3382,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - After one active 17-second interval away from a service scene, the House can replace the optional debris with brush marks and a missed glass fragment. Coming back early leaves it untouched; repeating the transition or reloading does not reset a swept floor.
 - Logic is separated from puzzle, door, actor and Pardon state. The scene changes only on return, and the reaction is spoken only if the player inspects the change.
+
+### Nell's bench tray
+
+- Replaced the flat rag mark with an original weathered tray, two weights, a bent buckle and stained linen seated on the same bench. The opposite side continues to hold the original reversible film lift.
+- Inspection moves only the linen tip and gives a short observation, not an extra puzzle action. Reduced Motion and Low rendering preserve the same clue geometry and ordinary exits.

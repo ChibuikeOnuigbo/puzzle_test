@@ -155,12 +155,18 @@ const NellArt=(()=>{
         '<path d="M384 529l16-4 11 3-7 11-26 8-10-2Z" fill="#372c28" opacity=".84"/>'+
         '<path d="M381 528l16-4 8 1-4 5-17 8-10 0Z" fill="#756655" stroke="#3a3028" stroke-width="1.3"/>'+
         (quality==="low"?'':'<path d="M846 436q23-4 37-4m18-11 11-1m-528 116 12-6" fill="none" stroke="#bba079" stroke-width="1.1" opacity=".67"/>')+'</g>';
-      add("rag",391,410,70,41,"Look at the rag on the bench",
-        '<g data-nell-bench-rag><path d="M404 431q24-11 48-4l11 10-32 8-25-6Z" fill="#28211d" opacity=".68"/>'+
-        '<path d="M398 421l21-6 15 3 17 11-11 9-12-3-16 7-13-7 1-7Z" fill="#887861" stroke="#514437" stroke-width="1.6"/>'+
-        '<path d="M404 429l19-9 5 1 8 11-11-1-18 7" fill="none" stroke="#b6a788" stroke-width="1.4" opacity=".79"/>'+
-        '<path d="M429 430l7-2 9 3-7 5-8-2Z" fill="#622b2a" opacity=".83"/>'+
-        (quality==="low"?"":'<path d="M413 441l-2 2m6-4 2 2m3-5 2 2m9-3 4 3m-24-17 6-1" fill="none" stroke="#b8a181" opacity=".61" stroke-width="1.1"/>')+'</g>');
+      const tray=quality==="low"?
+        '<path d="M393 434l8-24h49l13 24-8 10h-57Z" fill="#514039" stroke="#2c2822" stroke-width="2.5"/>'+
+        '<path d="M397 433h63l-5 9h-54Z" fill="#6c4f3d"/>'+
+        '<path d="M406 424v-8l4-3v-3h5v3l3 3v8Zm12 2v-5l4-3h3l3 3v5Z" fill="#917747"/>'+
+        '<path d="M425 427q8-11 19-11l1 5-15 7Z" fill="none" stroke="#322923" stroke-width="2.5"/>'+
+        '<path d="M441 429q6-5 12-2l6 14-12 4-6-9Z" fill="#827360"/>'+
+        '<path d="M449 434l4 1-3 2Z" fill="#6f3938"/>':
+        '<image data-nell-tray-material href="art/nell-work/strap-tray-'+quality+'.webp" x="389" y="406" width="79" height="41" preserveAspectRatio="none"/>';
+      add("rag",389,400,79,49,"Look at the rag draped over the tool tray",
+        '<g data-nell-bench-rag><ellipse cx="428" cy="443" rx="38" ry="5" opacity=".54" fill="#201c1b"/>'+tray+
+        '<path data-nell-rag-tip d="M449 436q4 2 9 1l3 7-8 2Z" stroke="#675649" stroke-width=".8" fill="#827363" opacity=".46"/>'+
+        '<path d="M450 439l5 2" stroke="#593332" stroke-width="1.15" opacity=".66"/></g>');
       if(!s.film)add("film",471,385,135,68,"Take the lift film",'<path d="M476 414l105-20 17 29-108 21Z" fill="#bdab80" stroke="#554535" stroke-width="4"/><path d="M488 419l88-17" stroke="#dcc494" stroke-width="3"/>');
       if(s.film&&s.frame&&!s.mounted)add("mount",584,360,240,100,"Clip the lift film into the frame",'<path d="M608 370h192l-11 63H594Z" fill="#6d634f" stroke="#b59c74" stroke-width="6"/><path d="M610 416h177" stroke="#d2b588" stroke-width="5"/>');
       if(s.mounted){
@@ -200,6 +206,7 @@ const NellArt=(()=>{
           '<path d="M831 373l10-16 10 4-10 18Z" fill="#644b38" stroke="#2a211b" stroke-width="2"/>'+
           '<path d="M834 372l8-13 4 1m-9 15-2-1" stroke="#b08d61" opacity=".71" fill="none" stroke-width="1.3"/>');
       }
+      if(quality!=="low")mid+='<g data-nell-apron-scars pointer-events="none"><path d="M418 459l22 2 10-3m119 1 56-1m117 0 9 2 11-2m85 1 35-1" stroke="#221e18" stroke-width="1.2" opacity=".65"/><path d="M504 458l11-1m213 2 28-2m114 1 15-1" stroke="#b78c63" stroke-width="1" opacity=".57"/></g>';
       if(quality!=="low")mid+='<g data-nell-bench-wear pointer-events="none"><path d="M374 425l40-2m425 6h44m-453 11 14-2m264 13 59-1m90-36 43 3" stroke="#4a3729" stroke-width="1.6" opacity=".78"/><path d="M372 440l63-3m300 8h52m103-26 34-1" stroke="#b3986d" opacity=".52" stroke-width="1.5"/><ellipse cx="408" cy="434" rx="14" ry="5" fill="none" stroke="#756043" opacity=".7" stroke-width="1.4"/></g>';
       if(s.nell===3&&!s.filed)add("file",397,474,172,71,"Keep the returned coat hem",'<path d="M416 489l128-7-1 34-122 13Z" fill="#8d7160" stroke="#4f3a34" stroke-width="4"/><path d="M427 510l105-11" stroke="#d4b198" stroke-width="4" stroke-dasharray="4 7"/>');
     }else if(hide){

@@ -30,6 +30,8 @@ async function run(b,width,height,mobile,edition,adversarial){
     await go("nellcover");await tap("frame");await go("nellstair");
     await go("nellwork");
     assert.equal(await p.locator("[data-nell-bench-hardware]").getAttribute("pointer-events"),"none");
+    assert.equal(await p.locator("[data-nell-tray-material]").count(),adversarial?1:0);
+    assert.equal(await p.locator("[data-nell-rag-tip]").count(),1);
     const beforeRag=await p.evaluate(saved);
     await tap("rag");
     await p.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("Oil on one corner"));

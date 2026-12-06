@@ -51,8 +51,15 @@ const NellRoom=(()=>{
       return;
     }
     if(id==="rag"){
-      if(current()===M.work)Dialogue.say(state().nell===3?"Nell brought the torn hem back. This old rag was already here."
-        :"Oil on one corner, a dark stain on the other. Somebody wiped the grip in a hurry.");
+      if(current()!==M.work||Popups.count())return;
+      const rag=document.querySelector("#scene-holder [data-nell-rag-tip]");
+      if(rag&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+        rag.getAnimations().forEach(a=>a.cancel());
+        rag.animate([{translate:"0 0"},{translate:"0 -3px",offset:.34},{translate:"0 0"}],{duration:235,easing:"ease-out"});
+      }
+      Dialogue.say(Dialogue.pick("nell-workbench-rag",state().nell===3?
+        ["Nell brought the torn hem back. This old rag was already here.","The buckle in the tray is too small for her coat."]:
+        ["Oil on one corner, a dark stain on the other. Somebody wiped the grip in a hurry.","The brass is worn smooth. Nobody reaches for the lighter one."]));
       return;
     }
     const s=state(), result=M.act(s,current(),id,code());

@@ -1,0 +1,5 @@
+# Nell's bench tray
+
+An original game prop made with the built-in image generator, then cut to the illuminated left edge of the bench. Medium and High use separately downsampled alpha WebPs. Low draws the feet, wood, weights and linen in SVG with no asset fetch. The cloth tip is a separate JS shape; neither the tray nor the tabletop moves on inspection.
+
+Prompt: “One transparent isolated game prop in a semi-realistic hand-painted material study for an old photographic basement, three-quarter slightly top-down near-orthographic view, no scene behind. A shallow dark red-brown wooden tool tray, with two aged brass weights, a torn belt and stained linen hanging over its right lip. Worn dark shellac case, corner pin joinery, grime and oxide, raised and scraped corners, one dried reddish stain on the corner only. Vintage photographic workshop tools, not modern, no lettering, no brand, no extraneous backdrop, no text, no shadow outside the object. Design compact and wide, height only 38 percent of width. Clean clear silhouette, diffused light from top-center. Little bright gold and darkened old wood. Horror point-and-click game quality, not vector outlines.”
