@@ -29,3 +29,9 @@ Lighting study: low water fog and a distinct figure silhouette were
 observed in chronological samples of the user-supplied FM Studio
 Into the Woods walkthrough. The reference did not provide any art,
 code, puzzle solution, or audio shipped in this project.
+
+The watcher has an uneven approach built from bent legs, separate boots
+and wet coat folds. The two renderers use the same distance-sampled pose.
+High adds the thin highlight and length variation to one mask drip; Low
+leaves the silhouette and freeze behavior unchanged. The visual audit checks
+the illustrated watcher control, all eight viewpoints and reduced motion.

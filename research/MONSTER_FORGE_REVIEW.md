@@ -91,3 +91,19 @@ Original built-in image study: “Original fictional horror hound concept refere
 The concept picture is not shipped. JavaScript draws each paw, contact shade,
 coat, jaw and dark drip on separate layers, behind the grate and within its
 hard clip. The original Cork Walk rules, hearing and hiding recovery remain.
+
+## Orchard watcher
+
+The supplied canvas generator separates silhouette, body angle, stride,
+bob and jitter. This watcher uses two asymmetric stance intervals and
+opposed swing phases rather than shifting the whole image. Its soles move
+back at the same rate as world travel during stance. The angle, stance,
+coat, and attached mask drip share one procedural model in SVG and the
+perspective billboard. The angle changes with viewpoint even when a beam
+holds the actor; its stride and wet drip do not advance without distance.
+
+An original generated concept showed a rain-weighted hem, lower left
+shoulder, patched paper-clay mask and slick orchard boots. Those details
+were reconstructed with original parts; neither the generated image nor
+Monster Forge pixels are bundled. Reduced Motion holds a quiet planted
+pose while keeping the threat position, reaction rules and path intact.

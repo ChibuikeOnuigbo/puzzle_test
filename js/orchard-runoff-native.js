@@ -2,30 +2,13 @@
  * positions as the illustrated route. */
 "use strict";
 const OrchardRunoffNative=((M,S)=>{
- const shapes=new Map(),quality=()=>Settings.get("quality");
+ const quality=()=>Settings.get("quality"),quiet=matchMedia("(prefers-reduced-motion: reduce)");
  const wood=[.51,.39,.25],end=[.65,.55,.34],water=[.16,.24,.21],rock=[.31,.34,.28],iron=[.31,.28,.22],grass=[.29,.37,.27];
  const response={set:"It sits on both saddles.",split:"That saddle has split.",length:"It won’t reach both ends.",lifted:"Free at this end.",
    reeled:"The line brought the boards back.",ashore:"The line pulled you ashore.",filed:"The original flood tab.",far:"I need to reach its end."};
- function sprite(i){
-   i=(i||0)&7;
-   if(shapes.has(i))return shapes.get(i);
-   const c=document.createElement("canvas");c.width=64;c.height=96;
-   const ctx=c.getContext("2d"),shift=Math.round(Math.sin(i/4*Math.PI)*8),rear=i===4;
-   const poly=(parts,ink)=>{
-     ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(...parts[0]);for(const p of parts.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fill();
-   };
-   poly([[9,94],[12,78],[19,57],[17+shift,41],[29+shift,22],[43+shift,30],[49,57],[57,93]],"#192621");
-   poly([[18,91],[16,78],[24,55],[26+shift,41],[43+shift,38],[46,73],[50,94]],"#465649");
-   poly([[23+shift,35],[20+shift,22],[21+shift,10],[30+shift,3],[39+shift,5],[44+shift,16],[42+shift,26],[36+shift,39]],rear?"#3a4b40":"#878c79");
-   if(!rear){ctx.fillStyle="#33382f";ctx.fillRect(24+shift,19,6,3);ctx.fillRect(35+shift,18,4,3);
-     ctx.fillRect(32+shift,23,2,4);ctx.fillRect(27+shift,31,9,2);}
-   poly([[11,86],[17,49],[23,43],[19,73],[14,88]],"#44483c");
-   ctx.fillStyle="#566756";ctx.fillRect(21,61,3,11);ctx.fillRect(43,56,3,8);
-   shapes.set(i,c);return c;
- }
  function watcher(t){
    const n=Math.min(1,t.heat/3.5);
-   return {room:"stream",position:{x:5.85-n*2.30,z:2.60-n*.91},facing:Math.PI*1.73};
+   return {room:"stream",position:{x:5.85-n*2.30,z:2.60-n*.91},facing:Math.atan2(-2.30,-.91),feet:-.031,distance:n*Math.hypot(2.30,.91)};
  }
  function geometry(t){
    const pos=[],color=[],{e,s}=t,qualityNow=quality(),high=qualityNow==="high",low=qualityNow==="low";
@@ -135,9 +118,11 @@ const OrchardRunoffNative=((M,S)=>{
          label:p.action==="lay"?"Fit the "+M.boards[chosen]+" board":p.action==="remove"?"Lift this end":p.action==="keep"?"Take the flood tab":"Use the guide line"}))[0]||null;
      }
    };
-   const world={buildMesh:geometry,signature:t=>[...t.s.on,t.s.filed].join("|"),sprite,angle:(v,_,actor)=>{
-     const p=actor?.position??watcher(t).position;return Math.round((Math.atan2(v.x-p.x,v.z-p.z)+Math.PI)/(Math.PI/4))%8;
-   },spriteSize:[.71,1.95],contactShadow:true};
+   const world={buildMesh:geometry,signature:t=>[...t.s.on,t.s.filed].join("|"),
+     sprite:index=>OrchardWatcherArt.bitmap(index,quality()),angle:(v,actor)=>{
+       const {position:p,facing,distance}=actor||watcher(t);
+       return OrchardWatcherArt.frame(Math.atan2(v.x-p.x,v.z-p.z)-facing,distance,Settings.get("reducedMotion")||quiet.matches);
+     },spriteSize:[.71,1.95],contactShadow:true,shadowSize:[.54,.31]};
    return BellView.open({
      position:()=>pose(t.s.n),state:()=>t,actor:()=>watcher(t),
      advance(v,dt){

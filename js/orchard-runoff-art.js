@@ -2,6 +2,7 @@
  * the length of each bare saddle, and the actual position underfoot. */
 "use strict";
 const OrchardRunoffArt=(M=>{
+ const quiet=matchMedia("(prefers-reduced-motion: reduce)");
  const W=1280,H=720,bed="#31362e";
  const f=v=>Number(v.toFixed(2));
  const mark=([x,z])=>[f(230+x*173+z*65),f(568-x*61+z*101)];
@@ -54,10 +55,10 @@ const OrchardRunoffArt=(M=>{
      return `<g data-runoff-plank="${j}">${timber(x,y+6,a,b+6,8,"#252821",false)+timber(x,y,a,b,8,j?"#8c6b4d":"#8b7b5a",!low)}</g>`;
    }).join("");
    const watcher=t.s.n===0?0:Math.min(1,t.heat/3.5),x=1040-watcher*171,y=303+watcher*112+Math.sin(watcher*2.6)*21,a=.3+watcher*.64;
+   const frame=watcherFrame(watcher);
    const ghost=far?"":`<g transform="translate(${x} ${y}) scale(${.58+watcher*.33})" opacity="${a}" data-runoff-watcher>
-      ${E(2,69,45,8,"#121e1c",.51)+P("M-37 67l11-54 8-36 11-12h17l19 18 8 92-34-6-35 5Z","#333a32","#25312d",2)+
-        P("M-15-33q-12-25 2-41 19-15 33 6l-5 22-11 13-11 8Z","#8d9080","#49534a",2)+
-        P("M-13-54l9 1m9-4 8-4m-13 13 3 7-5 5","none","#31382f",3)}
+      ${E(2,70,40,7,"#121e1c",.53)}
+      <g transform="translate(-52 -75)" data-runoff-gait="${frame}">${OrchardWatcherArt.svg(frame,q)}</g>
    </g>`;
    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" data-runoff-stage>
       <defs><linearGradient id="runoff-water" x2="5%" y2="100%"><stop stop-color="#182a27"/><stop offset="1" stop-color="#283c35"/></linearGradient>
@@ -111,5 +112,8 @@ const OrchardRunoffArt=(M=>{
        ${E(0,18,30,9,"#252821",.75)+P("M-22 14v-72h43v72Z","#6b715a","#303a2e",3)+P("M-13-37h25l3 16-21 10Z","#a9a487","#483f32",1.5)}
        </g>`:"");
  }
- return Object.freeze({mark,art,props});
+ function watcherFrame(v){
+  return OrchardWatcherArt.frame(Math.PI/4,v*Math.hypot(2.30,.91),Settings.get("reducedMotion")||quiet.matches);
+ }
+ return Object.freeze({mark,art,props,watcherFrame});
 })(OrchardRunoff);

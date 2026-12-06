@@ -1,5 +1,15 @@
 # House 17 development log
 
+### The rain-soaked Orchard watcher
+
+- Replaced the rigid sliding silhouette with wet wool, an irregular
+  repaired mask, saturated cuffs and a restrained attached drip.
+- Native and illustrated frames use the same distance-sampled motion.
+  At least one ground foot stays planted; the flashlight stops the
+  whole pose, and reduced motion retains position without gait.
+- The planks, capture recovery, hearing cues and report are untouched.
+
+
 ### The Witness Lining
 
 - Two rooms beyond the drying shelf retain a real coat and fixed sewing hoop.

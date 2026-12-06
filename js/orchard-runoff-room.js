@@ -110,7 +110,11 @@ const OrchardRunoffRoom=((M,A)=>{
        closing=result==="closing";
      }
      const v=Math.min(1,o.heat/3.5),w=stage.querySelector("[data-runoff-watcher]");
-     if(w){w.setAttribute("transform",`translate(${1040-v*171} ${303+v*112+Math.sin(v*2.6)*21}) scale(${.58+v*.33})`);w.setAttribute("opacity",String(.3+v*.64));}
+     if(w){
+       w.setAttribute("transform",`translate(${1040-v*171} ${303+v*112+Math.sin(v*2.6)*21}) scale(${.58+v*.33})`);w.setAttribute("opacity",String(.3+v*.64));
+       const gait=w.querySelector("[data-runoff-gait]"),frame=A.watcherFrame(v);
+       if(gait&&gait.dataset.runoffGait!==String(frame)){gait.innerHTML=OrchardWatcherArt.svg(frame,Settings.get("quality"));gait.dataset.runoffGait=String(frame);}
+     }
      raf=requestAnimationFrame(tick);
    };
    raf=requestAnimationFrame(tick);
