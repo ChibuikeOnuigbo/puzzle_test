@@ -3876,7 +3876,8 @@ const Rooms = (() => {
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
     refugeloft:()=>RefugeArt.loft(()=>""),
     neighbourlanding:()=>NeighbourRoom.landing(()=>""),
-    neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""),
+    neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""), windapron:()=>ShutWindRoom.preview("windapron"),
+    windintake:()=>ShutWindRoom.preview("windintake"),windreturn:()=>ShutWindRoom.preview("windreturn"),
     offsetprint:()=>OffsetRoom.bay(()=>""),
     offsetwindow:()=>OffsetRoom.view(()=>""),
     signalstreet:()=>WaitingRoom.street(()=>""),
@@ -4262,7 +4263,8 @@ const Rooms = (() => {
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
     if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
     if(from!==room&&(WarmRoom.owns(from)||WarmRoom.owns(room))&&!WarmRoom.linked(from,room))return;
-    if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
+    if(from!==room&&(ShutWindRoom.owns(from)||ShutWindRoom.owns(room))){if(!ShutWindRoom.linked(from,room))return;}
+    else if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
     else if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}
@@ -4373,5 +4375,7 @@ const Rooms = (() => {
     });
   }
 
-  return { render, goto, suspend, cameraFrame, transitioning: () => moving, _moonState: () => ({ ...moonState }), _moonJump: () => { moonT0 = typeof performance !== "undefined" ? performance.now() : 0; } };
+  return { render, goto, suspend, cameraFrame,
+    weatherWindow:(id,x,y,w,h)=>guestWindow(id,x,y,w,h,{reverse:true}),
+    transitioning: () => moving, _moonState: () => ({ ...moonState }), _moonJump: () => { moonT0 = typeof performance !== "undefined" ? performance.now() : 0; } };
 })();

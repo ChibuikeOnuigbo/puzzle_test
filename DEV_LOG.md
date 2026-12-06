@@ -2655,3 +2655,17 @@ check still requires both end pins to line up.
 
 - Duration: interface polish only.
 - Next: add substantial story play, then verify genuine first visits.
+
+## 2026-12-06: The Shut Wind
+
+Added an Act II investigation behind the Neighbour’s Shelter. The
+two visible stamps belong to different rooms, and the quarter-turn
+wing connects a real inlet to a dry outlet. Its bracket and fixed
+pointer travel around a physically planted spindle. The witness
+pocket is reached outside the sweep and shows outward, still, or
+inward cloth before a native wax strip can be recovered. The ordinary
+return never needs a puzzle receipt.
+
+- Duration: new playable branch, not timed by an uncoached player.
+- Next: broaden substantial new play without padding and verify
+  first-time times separately from known-answer test routes.

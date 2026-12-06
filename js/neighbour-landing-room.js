@@ -151,7 +151,7 @@ const NeighbourRoom=(()=>{
   function refugeScene(hs){
     const s=read(),receive=settled();
     return skin("The Neighbour’s Shelter",`
-      ${door("neighbour-landing",129,"LANDING")}
+      ${door("neighbour-landing",129,"LANDING")}${ShutWindRoom.entryArt()}
       <path d="M749 181h268v245H749Z" fill="#322f27" stroke="#6e6250" stroke-width="8"/>
       <path d="M765 198h234v222H765Z" fill="#24251f" stroke="#3d392d" stroke-width="6"/>
       <path d="M789 397l42-36h100l48 38Z" fill="#514a3d"/>
@@ -178,7 +178,7 @@ const NeighbourRoom=(()=>{
       <path d="M350 359q46 7 81-2" fill="none" stroke="#302d26" stroke-width="2" stroke-dasharray="4 3"/>
       <path d="M365 241v30m178-30v30" stroke="#3f372a" stroke-width="6"/>
       <path d="M391 248q-7 19 1 29m54-30q-3 10-1 21m58-22v31" fill="none" stroke="#6e644e" stroke-width="4"/>`,
-      doorSpot(hs,"neighbour-landing",129,"Return to the Neighbour’s Landing")+
+      doorSpot(hs,"neighbour-landing",129,"Return to the Neighbour’s Landing")+ShutWindRoom.entrySpot(hs)+
       (!receive?hs("neighbour-latch",855,330,149,67,s.latch?"Re-seat the receiving bolt":"Withdraw the receiving bolt from the shutter","v_neighbour-latch"):"")+
       (receive&&!s.met?hs("neighbour-meet",644,334,87,185,"Talk to the resident beside the bench","v_neighbour-meet"):""));
   }

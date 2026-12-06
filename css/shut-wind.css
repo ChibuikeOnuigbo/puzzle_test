@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduced) .sw-air-thrum {
+    animation: sw-air 1.7s ease-in-out infinite;
+    transform-origin: 0 0;
+  }
+}
+@keyframes sw-air {
+  0%,100% { transform: rotate(0); }
+  48% { transform: rotate(4deg); }
+  65% { transform: rotate(-1deg); }
+}

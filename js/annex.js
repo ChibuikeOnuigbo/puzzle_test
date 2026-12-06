@@ -183,7 +183,8 @@ const Annex = (() => {
     sillalcove: GreenSillRoom.actions,
     sillwitness: {...GreenSillRoom.actions,"drying-entry":DryingPassageRoom.actions["drying-entry"]},
     neighbourlanding: NeighbourRoom.actions,
-    neighbourrefuge: NeighbourRoom.actions,
+    neighbourrefuge: {...NeighbourRoom.actions,"sw-entry":ShutWindRoom.actions["sw-entry"]},
+    windapron:ShutWindRoom.actions, windintake:ShutWindRoom.actions, windreturn:ShutWindRoom.actions, windpocket:ShutWindRoom.actions,
     dryinggallery: DryingPassageRoom.actions,
     dryingservice: DryingPassageRoom.actions,
     dryingdrop: DryingPassageRoom.actions,
@@ -557,6 +558,7 @@ const Annex = (() => {
     sillwitness: GreenSillRoom.witnessScene,
     neighbourlanding: NeighbourRoom.landing,
     neighbourrefuge: NeighbourRoom.refugeScene,
+    windapron:ShutWindRoom.scene, windintake:ShutWindRoom.scene, windreturn:ShutWindRoom.scene, windpocket:ShutWindRoom.scene,
     dryinggallery: DryingPassageRoom.gallery,
     dryingservice: DryingPassageRoom.annex,
     dryingdrop: DryingPassageRoom.drop,
@@ -893,7 +895,7 @@ const Annex = (() => {
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
-    floors.Upstairs.push(...NeighbourRoom.listed());
+    floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
     floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed());
@@ -936,6 +938,7 @@ const Annex = (() => {
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
+          if (ShutWindRoom.owns(room)||ShutWindRoom.owns(exit)) return ShutWindRoom.linked(room,exit);
           if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
