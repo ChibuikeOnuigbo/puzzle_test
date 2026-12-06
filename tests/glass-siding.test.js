@@ -74,3 +74,35 @@ test("native exposure and retreat do not move the player, spend the pin or reset
    a.deepEqual(G.player(t),e.hide);
  }
 });
+test("the cloth preserves an independent optional bit across both views and resets",()=>{
+ for(const e of [G.edition(1),G.edition(2)]){
+   const t=G.session(e);
+   a.equal(G.action(t,"trace"),"trace");
+   a.equal(G.action(t,"trace"),"");
+   a.equal(t.state.clean,false);a.equal(t.state.filed,false);a.equal(t.state.tilt,e.start);
+   const w=G.session(e,t.state);a.equal(w.state.trace,true);
+   G.action(w,"clean");for(let i=0;i<2;i++)G.action(w,e.side>0?"right":"left");
+   G.action(w,"forward");tick(w);a.equal(G.action(w,"take"),"filed");
+   a.equal(G.restore(w.state,e).trace,true);
+   a.equal(G.restore({trace:"false"},e).trace,undefined);
+ }
+});
+test("drag evidence shares a world plane and High adds bounded geometry without moving the interactive cloth",()=>{
+ const vm=require("node:vm"),fs=require("node:fs");
+ const T=vm.runInNewContext(fs.readFileSync(require.resolve("../js/glass-siding-traces"),"utf8")+"\nGlassSidingTraces",{GlassOptics:O});
+ for(const e of [G.edition(1),G.edition(2)]){
+   const anchor=T.mark(e);
+   const low=[],high=[],lift=[];
+   for(const [tier,up,drawn] of [["low",false,low],["high",false,high],["high",true,lift]])
+     T.build(e,tier,up,(rgb,...p)=>drawn.push(p));
+   a.deepEqual(T.mark(e),anchor);
+   a.ok(high.length>low.length*2);a.notDeepEqual(high,lift);
+   for(const p of high.flat()){
+     a.ok(p.every(Number.isFinite));a.ok(p[0]*e.side<-.14&&p[0]*e.side>-.75);
+     a.ok(p[1]>=0&&p[1]<1.3);a.ok(p[2]>=-.08&&p[2]<.55);
+   }
+   const t=G.session(e),c=G.camera(t),p=O.screen(c,anchor);
+   a.ok(p[0]>25&&p[0]<1255&&p[1]>65&&p[1]<597);
+   a.ok(G.ray(c.eye,anchor));a.equal(G.ray(e.perch,anchor),false);
+ }
+});

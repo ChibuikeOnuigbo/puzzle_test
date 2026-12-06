@@ -1,6 +1,6 @@
 /* Native room geometry and finite mirror mask: both pass through scene depth. */
 "use strict";
-const GlassNativeArt=((O,G)=>{
+const GlassNativeArt=((O,G,T)=>{
  const palette={ground:[.33,.30,.31],wall:[.47,.41,.40],ash:[.24,.23,.28],trim:[.29,.27,.28],copper:[.53,.39,.32]};
  const frame=[.65,.49,.36],dark=[.23,.18,.19],steel=[.36,.43,.43],wax=[.78,.65,.42];
  const layout=Object.freeze([{room:"siding",x0:-3.56,x1:3.56,z0:-2.95,z1:2.12}]);
@@ -36,6 +36,7 @@ const GlassNativeArt=((O,G)=>{
      const v=.28+((i*21+j*17)%17)*.006;
      ground([v,v*.91,v*.88],x,z,Math.min(3.53,x+.59),Math.min(2.10,z+.39));
    }
+   T.build(E,k,s.state.trace,quad);
    const w=m.width/2,h=m.height/2;
    quad([.28,.40,.45],...corners(m,w,h,0));
    quad([.35,.46,.48],...corners(m,w*.977,h*.974,.002));
@@ -84,9 +85,9 @@ const GlassNativeArt=((O,G)=>{
      feet:actor.feet||0,angle:angle(eye,actor)};
  }
  const mesh=Object.freeze({layout,floor,palette,sky:[.033,.031,.038],noBellFixtures:true,panels:{},
-   signature:s=>[s.state.tilt,s.state.clean,s.state.filed,s.e.side].join("/"),decorate,reflection,angle,
+   signature:s=>[s.state.tilt,s.state.clean,s.state.filed,!!s.state.trace,s.e.side].join("/"),decorate,reflection,angle,
    contactShadow:true,sprite:HemExchangeArt.mesh.sprite,spriteSize:[.51,2.06],
    practicals:[-1.12,1.19].map(x=>DreamPracticalLight.config({x,y:2.46,z:1.79,zone:[-3.56,3.56,-2.95,2.12],level:.55,phase:x}))
  });
  return {layout,floor,mesh,fittings};
-})(GlassOptics,GlassSiding);
+})(GlassOptics,GlassSiding,GlassSidingTraces);

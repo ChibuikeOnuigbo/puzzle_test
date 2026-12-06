@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give the Glass Siding a disturbed rail
+
+Torn coat cloth sits on a bolted bracket above a vertical trail and a
+pool dragged across the floor joints. Its interaction uncovers the snag
+and changes a short player observation depending on whether Nell’s pin
+was already recovered. The mark is fixed in the same world coordinates
+in the illustrated and native views. Low retains the usable object
+without small fragments or any extra art download; neither the marked
+cloth nor the pin changes a door. Optional dressing, not added duration.
+
 ## 2026-12-06: Walk the Glass Siding in native 3D
 
 Added a free-walking view of the same optional reflected pursuit,

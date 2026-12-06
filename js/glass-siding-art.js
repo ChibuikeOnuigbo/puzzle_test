@@ -1,6 +1,6 @@
 /* First-person SVG of an actual bounded reflection, not a native viewport. */
 "use strict";
-const GlassSidingArt=((G,O)=>{
+const GlassSidingArt=((G,O,T)=>{
  const r=n=>+(+n).toFixed(2);
  const defs=q=>`<defs>
   <linearGradient id="gs-back" x2=".16" y2="1"><stop stop-color="#474546"/><stop offset="1" stop-color="#2e2529"/></linearGradient>
@@ -86,6 +86,13 @@ const GlassSidingArt=((G,O)=>{
    a+=W(block,"#433a3b","#2b252c",4);
    if(q!=="low")a+=W(block,"url(#gs-wall-grain)","none",1,'opacity=".51" style="mix-blend-mode:soft-light"');
    a+=W([[-.14,0,.68],[.14,0,.68],[.14,2.77,.68],[-.14,2.77,.68]],"#6a5148","#372c31",3);
+   if(!passive){
+     let marks="";
+     T.build(t.e,q,t.state.trace,(rgb,...points)=>{
+       marks+=W(points,"rgb("+rgb.map(v=>Math.round(v*255)).join(" ")+")");
+     });
+     a+='<g id="v_gs-trace" data-gs-trace="'+!!t.state.trace+'">'+marks+'</g>';
+   }
    const edge=p(cut,.44,.67);
    if(edge)a+=ell(edge[0],edge[1],48,21,"#231b21",'opacity=".38"');
    if(t.alert&&!passive){
@@ -134,6 +141,11 @@ const GlassSidingArt=((G,O)=>{
        hits+=hs("gs-take",Math.max(6,r(p[0]-75)),Math.max(60,r(p[1]-69)),150,123,"Take the wax witness pin from this shelf","v_gs-take");
      }
    }
+   if(!passive&&!t.state.trace&&Math.abs(t.reach-t.dest)<.001){
+     const c=G.camera(t),mark=T.mark(t.e),p=O.screen(c,mark);
+     if(p&&p[0]>25&&p[0]<1255&&p[1]>65&&p[1]<597&&G.ray(c.eye,mark))
+       hits+=hs("gs-trace",r(p[0]-26),r(p[1]-25),52,50,T.label,"v_gs-trace");
+   }
    add("world",1094,617,91,64,"Walk the Glass Siding in native 3D",bezel(1095,621,88,53)+
      path("M1124 644l15-8 15 8v15l-15 8-15-8Zm0 0 15 9 15-9m-15 9v14","none","#cfad91",2.2),t.dest===0&&t.reach<.005);
    return {f,hits};
@@ -145,4 +157,4 @@ const GlassSidingArt=((G,O)=>{
     <g id="hotspots">${c.hits}</g></svg>`;
  }
  return {scene,view,controls};
-})(GlassSiding,GlassOptics);
+})(GlassSiding,GlassOptics,GlassSidingTraces);

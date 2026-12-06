@@ -36,6 +36,16 @@ async function play(b,{q,seed,touch=false,keyboard=false,standard=false,video=fa
    await go("entry","glasssiding");
    a.equal(await svg.getAttribute("data-glass-siding"),"illustrated");
    a.equal(await p.locator("[data-gs-dust]").count(),1);
+   a.equal(await svg.locator("[data-gs-trace=false]").count(),1);
+   a.equal(await p.locator("[data-doorway-projection=glasssiding] [data-gs-trace]").count(),0);
+   const shapes=await svg.locator("[data-gs-trace=false] path").count();
+   a.ok(q==="low"?shapes<150:shapes>150,"floors and mark use restrained quality tiers: "+shapes);
+   if(!touch&&!keyboard)await capture("cloth-down");
+   await act(spot("trace"));a.equal((await file()).trace,true);
+   a.match(await p.locator("#room-feedback").textContent(),/Someone held on/);
+   a.equal(await svg.locator("[data-gs-trace=true]").count(),1);
+   a.equal(await spot("trace").count(),0);
+   if(!touch&&!keyboard)await capture("cloth-lifted");
    await act(spot("clean"));a.equal((await file()).clean,true);
    if(!touch){
      await act(spot("torch"));await act(spot("forward"));
@@ -72,6 +82,7 @@ async function play(b,{q,seed,touch=false,keyboard=false,standard=false,video=fa
    if(video)await p.waitForTimeout(700);
    await p.reload();await p.locator("#loader").waitFor({state:"hidden"});await act(p.locator("#btn-continue"));await ready("glasssiding");
    await equal("data-gs-filed","true");await equal("data-gs-at","cover");
+   a.equal(await svg.locator("[data-gs-trace=true]").count(),1);
    a.ok(await p.evaluate(ms=>State.get().chapterMs["The Glass Siding"]>=ms,before));
    await go("exit","dressersorting");await go("entry","glasssiding");await equal("data-gs-filed","true");
    await go("exit","dressersorting");a.equal(await p.locator('#hotspots [data-hs="dd-back"]').count(),1);

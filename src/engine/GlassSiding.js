@@ -16,6 +16,7 @@ const GlassSiding=((O,AI)=>{
    const s=fresh(e);
    if(Number.isInteger(raw?.tilt)&&raw.tilt>=0&&raw.tilt<O.angles.length)s.tilt=raw.tilt;
    s.clean=raw?.clean===true;s.filed=s.clean&&raw?.filed===true;
+   if(raw?.trace===true)s.trace=true;
    return s;
  }
  const linked=(a,b,ready)=>a===room&&b===home||ready===true&&a===home&&b===room;
@@ -49,6 +50,7 @@ const GlassSiding=((O,AI)=>{
    return V(Math.sign(to.x||-side)*.64,from.y,ahead);
  }
  function action(t,id){
+   if(id==="trace"&&!t.state.trace){t.state.trace=true;return "trace";}
    if(id==="torch"){t.torch=!t.torch;return "torch";}
    if(id==="aim"){t.aim=t.aim===0?.48:0;return "aim";}
    if(id==="cover"){t.dest=0;return "cover";}

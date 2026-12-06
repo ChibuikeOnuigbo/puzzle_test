@@ -79,11 +79,12 @@ const GlassSidingRoom=(()=>{
    const state=init(),focused=root?.contains(document.activeElement)?document.activeElement?.dataset?.hs:null,out=G.action(state,id);
    if(!out)return;
    if(out==="filed"){AudioM.discover();State.logEvent("survey","The Glass Siding gave up Nell’s wax witness");}
-   if(["clean","turn","filed"].includes(out))State.setFlag(key,state.state);
+   if(["clean","turn","filed","trace"].includes(out))State.setFlag(key,state.state);
    if(out==="turn"||out==="clean"||out==="forward")AudioM.woodCatch();
    rebind();Game.refreshHUD();
    if(focused)root?.querySelector('#hotspots [data-hs="'+(out==="filed"?"gs-exit":focused)+'"]')?.focus({preventScroll:true});
-   if(notes[out])RoomFeedback.show(notes[out]);
+   if(out==="trace")RoomFeedback.show(GlassSidingTraces.note(state.state.filed));
+   else if(notes[out])RoomFeedback.show(notes[out]);
    else RoomFeedback.clear();
  }
  function openNative(){
@@ -101,6 +102,6 @@ const GlassSidingRoom=(()=>{
    if(started)native=true;
  }
  const actions={"gs-entry":arrive,"gs-exit":depart,"gs-world":openNative,
-   ...Object.fromEntries(["left","right","clean","torch","aim","forward","cover","take"].map(id=>["gs-"+id,()=>act(id)]))};
+   ...Object.fromEntries(["left","right","clean","torch","aim","forward","cover","take","trace"].map(id=>["gs-"+id,()=>act(id)]))};
  return {available,linked,listed,owns:G.owns,objective,hints,journal,actions,scene,preview,mount,suspend};
 })();

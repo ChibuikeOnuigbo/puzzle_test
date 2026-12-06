@@ -41,6 +41,15 @@ The reflected sprite is then drawn within that aperture; the real body
 continues to use normal geometry depth. A device without the required
 stencil attachment returns to the illustrated view.
 
+The torn cloth is caught on a fixed iron bracket at the old drag
+mark. Lift it to see the snag and hear a short observation. The same
+state persists between drawn and native views, but it neither gates
+the pin nor stops the keeper. Fresh drips follow the wall down to old
+residue pushed across the seams. Medium and High add frays, flakes
+and wet edges; Low keeps sparse geometry. The marked room uses no
+extra texture request. An original generated material study informed
+the placement; the shipped art is procedural world geometry.
+
 The ordinary door preview omits the keeper and collectible. Low uses
 the same playable optics without downloading the high- and medium-
 detail wall surfaces. The original Standard Visit is unchanged.

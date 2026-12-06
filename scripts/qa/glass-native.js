@@ -127,10 +127,22 @@ async function run(b,mode){
      a.ok(Math.abs(wall.x-atWall.x)<.15);
      a.ok(wall.z<.68);
      await shot("partition-collision");
+     const mark=await p.evaluate(()=>GlassSidingTraces.mark(GlassSiding.edition(State.get().counts.code)));
+     await look(wall.x,.85,1.57);
+     await p.keyboard.down("KeyW");try{await wait(()=>window.__glassNative.z>-.02);}
+     finally{await p.keyboard.up("KeyW");}
+     await p.keyboard.down("KeyA");try{await wait(()=>window.__glassNative.x<-1.13);}
+     finally{await p.keyboard.up("KeyA");}
+     await look(mark.x,mark.z,mark.y);
+     await shot("wet-trail");
+     await use("Lift the torn cloth");await wait(()=>State.flag("glass-siding")?.trace===true);
+     await wait(()=>document.querySelector("[data-bell-view-cue]").textContent.includes("Someone was holding on."));
+     await shot("cloth-lifted");
    }
    await act(p.locator(".bell-walk-popup").getByRole("button",{name:"Room view",exact:true}));
    await box.waitFor({state:"hidden"});
    a.equal(await p.locator("#scene-holder > svg").getAttribute("data-gs-filed"),"true");
+   if(!touch)a.equal(await p.locator("[data-gs-trace=true]").count(),1);
    await act(spot("exit"));await stage("dressersorting");
    a.deepEqual(errors,[]);
    console.log("PASS",mode,"native stencil, real movement, exact keeper position, shared proof and exit");

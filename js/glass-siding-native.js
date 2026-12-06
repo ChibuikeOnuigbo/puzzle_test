@@ -1,6 +1,6 @@
 /* Free walking in the same chase, with the same pin and physical reflector. */
 "use strict";
-const GlassSidingNative=((G,O,A)=>{
+const GlassSidingNative=((G,O,A,T)=>{
  const radius=.164,TAU=Math.PI*2,eye=1.57;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const ready=(s,v)=>dist(s.e.hide,v)<=.34;
@@ -43,6 +43,11 @@ const GlassSidingNative=((G,O,A)=>{
  function pick(s,v){
    const c=O.camera(O.V(v.x,eye,v.z),v.yaw,v.pitch),hits=[];
    if(!s.state.filed&&decide(s,v))hits.push({name:"take",label:"Reach to the shelf for Nell’s wax pin",d:2});
+   if(!s.state.trace){
+     const mark=T.mark(s.e),vec=O.minus(mark,c.eye),d=O.dot(vec,c.forward);
+     if(d>.03&&d<1.44&&O.norm(vec)**2-d*d<.14**2&&G.ray(c.eye,mark))
+       hits.push({name:"trace",label:T.label,d});
+   }
    for(const f of A.fittings(s.e)){
      if(f.name!=="exit"&&(!ready(s,v)||(s.state.clean&&f.name==="clean")))continue;
      const rel=O.minus(f,c.eye),d=O.dot(rel,c.forward),r=f.name==="exit"?.26:.118;
@@ -76,7 +81,8 @@ const GlassSidingNative=((G,O,A)=>{
        if(p.name==="take"&&!decide(state,v))return "Keep the beam on the glass.";
        const result=G.action(state,p.name);
        if(!result)return true;
-       if(["clean","turn","filed"].includes(result))save(state.state,result);
+       if(["clean","turn","filed","trace"].includes(result))save(state.state,result);
+       if(result==="trace"){AudioM.woodCatch();return T.note(state.state.filed);}
        if(result==="filed"){AudioM.discover();return "Nell’s wax pin is in hand.";}
        if(result==="turn"||result==="clean")AudioM.woodCatch();
        return result==="clean"?"The wiper clears the dust.":result==="turn"?"The glass turns.":"Keep the beam on the glass.";
@@ -87,4 +93,4 @@ const GlassSidingNative=((G,O,A)=>{
    });
  }
  return {open,pick,move,fits,start};
-})(GlassSiding,GlassOptics,GlassNativeArt);
+})(GlassSiding,GlassOptics,GlassNativeArt,GlassSidingTraces);
