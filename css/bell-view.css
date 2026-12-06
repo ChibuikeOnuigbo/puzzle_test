@@ -33,3 +33,22 @@
    not cover a small clue or compete with the centre view reticle. */
 body:has(.bell-walk-stage canvas:hover) #cursor-ring,
 body:has(.bell-walk-stage canvas:hover) #cursor-label{visibility:hidden}
+
+/* Expanded views use the actual viewport. The renderer matches its drawing
+   buffer aspect to this view, so the picture and centre ray are never stretched. */
+.bell-walk-popup .popup-foot{justify-content:space-between;align-items:center}
+.bell-walk-popup .bell-expand-control{display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none}
+.bell-walk-popup .bell-expand-control[aria-pressed=true]{background:#5d4733}
+.bell-walk-popup [data-bell-view-cue]{width:max-content;max-width:calc(100% - 22px);line-height:1.35;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.popup-panel.bell-walk-expanded{
+  width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;
+}
+.popup-panel.bell-walk-expanded .popup-body{padding:0;display:flex;flex:1;min-height:0;overflow:hidden}
+.popup-panel.bell-walk-expanded .bell-walk{flex:1;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.popup-panel.bell-walk-expanded .bell-walk-stage{min-height:0;border-radius:0}
+.popup-panel.bell-walk-expanded .bell-walk-stage canvas,
+.popup-panel.bell-walk-expanded [data-walk-portrait=true] .bell-walk-stage canvas{
+  width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:fill;margin:0;
+}
+.popup-panel.bell-walk-expanded .bell-walk-tools{margin:6px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+.popup-panel.bell-walk-expanded .popup-foot{flex:none;padding:6px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}

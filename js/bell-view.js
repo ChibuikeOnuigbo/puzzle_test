@@ -4,6 +4,8 @@ const BellView=(()=>{
  const S=BellExchangeSpatial;
  const names={"spool":"Workbench","lookout":"Spindle","wash-folio":"Wet Archive shelf","dry-folio":"Dry Archive shelf","return":"Protected stair","rain-culvert":"Enter the rain culvert"};
  const glyph={up:"M5 13l7-7 7 7",down:"M5 10l7 7 7-7",left:"M14 4l-7 8 7 8",right:"M10 4l7 8-7 8",lamp:"M7 3h10l3 8H4zm5 8v9m-4 0h8",duck:"M7 5h10M12 6v11m-6-5 6 6 6-6",hand:"M5 13l4 2V5l2-2 2 2v6l2-2 5 3-3 8H9z",run:"M14 4h.01M10 22l4-6-3-3 2-5m3 14-2-6m-7-3 3-4 3-1 4 3h4M3 18h5"};
+ Object.assign(glyph,{expand:"M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5",
+   contract:"M4 9h5V4m11 5h-5V4m5 11h-5v5M4 15h5v5"});
  const icon=id=>'<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph[id]+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
  function open(api,mode={}){
    const space=mode.space||S;
@@ -25,7 +27,7 @@ const BellView=(()=>{
       '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
      '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button>'+
      (mode.sprint?'<button class="btn small" type="button" data-bell-sprint aria-pressed="false" aria-label="Run when moving forward">'+icon("run")+'</button>':"")+'</div>';
-   const canvas=scene.querySelector("canvas");
+   const canvas=scene.querySelector("canvas"),picture=scene.querySelector(".bell-walk-stage");
    const movement=scene.querySelector(".bell-walk-move"),moveButtons=movement.querySelectorAll("[data-bell-move]");
    function adoptPointer(ev){
      if(!touchSidesteps||!ev.pointerType)return;
@@ -35,10 +37,20 @@ const BellView=(()=>{
      movement.setAttribute("aria-label",coarse?"Walk or sidestep":"Walk or turn");
      for(const button of moveButtons)button.setAttribute("aria-label",moveLabel(button.dataset.bellMove));
    }
+   let expanded=false,observer=null;
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
-     const next=vertical?{w:384,h:480}:{w:640,h:360};
-     if(next.w!==canvas.width){canvas.width=next.w;canvas.height=next.h;}
+     let next=vertical?{w:384,h:480}:{w:640,h:360};
+     if(expanded){
+       const rect=picture.getBoundingClientRect(),q=Settings.get("quality");
+       if(rect.width>1&&rect.height>1){
+         const cap=q==="low"?596:q==="medium"?752:936,
+           k=Math.min(1,cap/Math.max(rect.width,rect.height));
+         next={w:Math.max(1,Math.round(rect.width*k)),h:Math.max(1,Math.round(rect.height*k))};
+       }
+     }
+     if(next.w!==canvas.width)canvas.width=next.w;
+     if(next.h!==canvas.height)canvas.height=next.h;
      scene.dataset.walkPortrait=String(!!vertical);
    };
    layout();
@@ -70,13 +82,30 @@ const BellView=(()=>{
    const light=()=>lampBtn.setAttribute("aria-pressed",String(control.toggle(view)));
    const ops=new Map([["KeyW","up"],["ArrowUp","up"],["KeyS","down"],["ArrowDown","down"],["ArrowLeft","left"],["ArrowRight","right"],["KeyA","strafeL"],["KeyD","strafeR"]]);
    handle=Popups.open({title:mode.title||"Bell Tower",className:"bell-walk-popup"+(mode.portrait?" transom-walk-popup":""),noHead:true,bodyEl:scene,buttons:[{label:"Room view"}],onClose(){
-     controller.abort();if(raf)cancelAnimationFrame(raf);gpu.close();
+     controller.abort();observer?.disconnect();if(raf)cancelAnimationFrame(raf);gpu.close();
      api.leave(view,requested,lost);
    }});
    // After a canvas drag, mobile Chromium can suppress the synthetic click
    // that would normally follow the next touch. Use a real short tap for
    // the exit as well; Popups.close is safe if a click follows it.
-   const exit=handle.panel.querySelector(".popup-foot button");
+   const exit=handle.panel.querySelector(".popup-foot button"),expand=document.createElement("button");
+   expand.type="button";expand.className="btn small bell-expand-control";expand.dataset.bellExpand="";
+   expand.setAttribute("aria-label","Expand first-person view");
+   expand.setAttribute("aria-pressed","false");expand.title="Expand the view";expand.innerHTML=icon("expand");
+   exit.before(expand);
+   const updateAspect=()=>{layout();view.aspect=canvas.width/canvas.height;};
+   function toggleView(){
+     expanded=!expanded;
+     handle.panel.classList.toggle("bell-walk-expanded",expanded);
+     expand.setAttribute("aria-pressed",String(expanded));expand.title=expanded?"Restore the smaller view":"Expand the view";
+     expand.innerHTML=icon(expanded?"contract":"expand");
+     keep.clear();buttonKeys.clear();fastKeys.clear();held.clear();drag=null;
+     updateAspect();
+   }
+   if(typeof ResizeObserver==="function"){
+     observer=new ResizeObserver(()=>{if(expanded)updateAspect();});
+     observer.observe(picture);
+   }
    let exitTap=null;
    exit.addEventListener("pointerdown",ev=>{
      if(ev.pointerType==="touch"&&ev.isPrimary)exitTap={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
@@ -125,6 +154,7 @@ const BellView=(()=>{
    }
    activate(useBtn,()=>select());
    activate(lampBtn,light);
+   activate(expand,toggleView);
    if(sprintBtn)activate(sprintBtn,()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));});
    scene.addEventListener("keydown",ev=>{
      if(mode.sprint&&(ev.code==="ShiftLeft"||ev.code==="ShiftRight"))fastKeys.add(ev.code);
@@ -136,7 +166,7 @@ const BellView=(()=>{
    },sig);
    scene.addEventListener("keyup",ev=>{keep.delete(ev.code);fastKeys.delete(ev.code);},sig);
    window.addEventListener("blur",()=>{keep.clear();buttonKeys.clear();fastKeys.clear();held.clear();drag=null;},sig);
-   if(mode.portrait)window.addEventListener("resize",()=>{layout();view.aspect=canvas.width/canvas.height;},sig);
+   window.addEventListener("resize",updateAspect,sig);
    canvas.addEventListener("pointerdown",ev=>{
      adoptPointer(ev);canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
      const r=canvas.getBoundingClientRect();

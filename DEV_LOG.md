@@ -3079,3 +3079,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added a new optional room after the Green Sill witness. Sliding two real bar magnets and reversing one pole changes the summed field at three compasses. Each needle must match its own engraved notch before the witness can be pressed and recovered.
 - Eight authored magnetic settings each have one solution. No code entry, no expendable items, and no disappearing exit. A wrong press never locks anything. Motion may be skipped; bearings have text alternatives.
 - Desktop, keyboard and phone verify the actual SVG marks, motion, retry, receipt, Continue and ordinary exits. New playable chapter; the total uncoached 3.5–4-hour target is still unverified.
+
+### First-person view: optional full-window mode
+
+- Added one accessible expand icon alongside Room View. The canvas uses the live screen aspect ratio instead of stretching, and looking around, using physical controls and pose retention all work in either size.
+- Rotating a phone from portrait to short landscape and back preserves position and leaves all controls on screen. High, Medium and Low still have independent pixel budgets. Normal size and the 2D fallback remain available.
+- No puzzle gates, timed sequences, save schema or campaign length changed.
