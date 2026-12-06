@@ -105,3 +105,15 @@ The derivative is 320×320 grayscale at 5,390 bytes, with softened contrast.
 The room uses it only behind the fittings to keep evidence crisp; low
 quality uses no raster plaster and reduced motion keeps the lamp steady.
 Scrapes, waste paper and the metal task lamp are original paths.
+
+### House 17’s exterior siding
+
+`art/porch-grounds/siding-{high,medium}.webp` are compact derivatives of
+[Weathered Peeling Timber](https://polyhaven.com/a/weathered_peeling_timber)
+from Poly Haven under [CC0](https://polyhaven.com/license). The published
+1K diffuse from the [asset manifest](https://api.polyhaven.com/files/weathered_peeling_timber)
+was rotated into the direction of the clapboards, converted to muted
+grayscale, and encoded at 500×224 and 260×116. The source SHA-256 was
+`d646fa8f29c01282b2af61d757659b9f159f337de213c1a234816233973466d0`.
+The grain only colors the existing wall behind the lantern, casing
+and windows. It adds no collision, required item, or texture on Low.

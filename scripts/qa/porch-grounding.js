@@ -22,7 +22,14 @@ async function run(browser,quality,touch) {
    assert.equal(await page.locator("#scene-holder [data-porch-gate]").count(),2);
    assert.equal(await page.locator("#scene-holder [data-gate-plaque]").count(),0);
    assert.equal(await page.locator("#scene-holder [data-pot-ground]").count(),3);
-   assert.equal(await page.locator('#scene-holder image[href*="art/porch-grounds/"]').count(),quality==="low"?0:7);
+   assert.equal(await page.locator('#scene-holder image[href*="art/porch-grounds/"]').count(),quality==="low"?0:8);
+   const siding=page.locator("[data-porch-siding]");
+   assert.equal(await siding.count(),quality==="low"?0:1);
+   if(quality!=="low"){
+     assert.equal(await siding.getAttribute("pointer-events"),"none");
+     assert.equal(await page.locator("#weathered-siding-grain image").getAttribute("href"),"art/porch-grounds/siding-"+quality+".webp");
+     assert.equal(await siding.getAttribute("width"),"920");
+   }
    assert.equal(await spot("signal-entry").count(),0);
    assert.equal(await page.locator("#scene-holder #v_pot2 [data-porch-planter] [transform=\"rotate(-13 0 -3)\"]").count(),0);
    await use(spot("pot2"));assert.ok(await page.evaluate(()=>State.hasItem("houseKey")));

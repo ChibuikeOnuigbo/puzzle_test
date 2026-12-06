@@ -1710,6 +1710,7 @@ const Rooms = (() => {
      PORCH
   ===================================================================== */
   function svgPorch(capture) {
+    const sidingQuality = quality();
     const hasKey = !capture && State.hasItem("houseKey");
     const returnView = capture ? capture.reading === "second-delivery" : ReturnDelivery.active();
     const carrier = !capture && StreetCarrier.active();
@@ -1718,6 +1719,9 @@ const Rooms = (() => {
     ${DEFS}
     <defs>
       <filter id="blurf"><feGaussianBlur stdDeviation="3"/></filter>
+      ${sidingQuality==="low"?"":`<pattern id="weathered-siding-grain" x="181" y="119" width="500" height="224" patternUnits="userSpaceOnUse">
+        <image href="art/porch-grounds/siding-${sidingQuality}.webp" width="500" height="224" preserveAspectRatio="none"/>
+      </pattern>`}
       <linearGradient id="eaveshadow" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#05070b" stop-opacity="0.84"/>
         <stop offset="0.75" stop-color="#05070b" stop-opacity="0.74"/>
@@ -1812,6 +1816,7 @@ const Rooms = (() => {
       <!-- house facade: weathered timber clapboard — staggered board seams,
            per-board tone variation and a soft vertical vignette, not flat -->
       <rect x="180" y="120" width="920" height="430" fill="url(#wallg)"/>
+      ${sidingQuality==="low"?"":`<rect data-porch-siding x="180" y="120" width="920" height="430" fill="url(#weathered-siding-grain)" opacity="${sidingQuality==="high"?.64:.38}" style="mix-blend-mode:soft-light" pointer-events="none"/>`}
       <rect x="180" y="120" width="920" height="430" fill="#000" opacity="0.12"/>
       ${[...Array(15)].map((_, i) => {
         const y = 148 + i * 28;

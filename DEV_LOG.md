@@ -22,6 +22,13 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Add weathered grain to the porch siding
+
+Added a compact licensed wood surface behind the original clapboard
+seams, lantern, window frames and hinged entry. Medium uses a smaller
+texture; Low still renders without it. The render change preserves
+the planted pots, sign occlusion, and first-use ordinary house key.
+
 ## 2026-12-06: Adversarial recovery check on the two relay rooms
 
 The [two-room recovery audit](docs/BORROWED_ROOMS_RECOVERY.md) exercised
