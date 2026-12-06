@@ -211,6 +211,13 @@ const AudioM = (() => {
       o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfxBus);
       o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.1); o2.stop(t0 + dur + 0.1);
     },
+    barrelReed(note) {
+      if (!Number.isInteger(note) || note < 0 || note > 2 || !ensure()) return;
+      const f = [147, 220, 330][note];
+      tone(f, "triangle", .23, .067);
+      tone(f * 2.02, "sine", .14, .029, .014);
+      noiseBurst(.027, .020, 850, 0, 1.1);
+    },
     footsteps(n = 4) {
       if (!ensure()) return;
       for (let i = 0; i < n; i++) {

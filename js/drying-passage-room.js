@@ -66,7 +66,7 @@ const DryingPassageRoom=(()=>{
 
   const light=x=>FixtureLight.hang("drying-light",x,170,{wide:.84,roof:60,enamel:"#72604b"});
   function base(name,wall,props,spots){
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"><title>${name}</title>
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"${name==="The Blanket Drop"?' data-door-wall="96,68,1184,418"':""}><title>${name}</title>
     <defs>
       <linearGradient id="dry-wall" x2="0" y2="100%"><stop stop-color="#202720"/><stop offset=".56" stop-color="#53543f"/><stop offset="1" stop-color="#38372f"/></linearGradient>
       <linearGradient id="dry-floor" x2="0" y2="100%"><stop stop-color="#4b4d3c"/><stop offset="1" stop-color="#242922"/></linearGradient>
@@ -147,9 +147,9 @@ const DryingPassageRoom=(()=>{
       hs("drying-quiet",760,147,171,279,"Try the quiet corridor","v_drying-quiet"));
   }
   function drop(hs){
-    const s=read();
+    const s=read(),note=UnplayedNoteRoom.entrance(hs);
     return base("The Blanket Drop",light(725),`
-      ${door("drying-return",159,s.route==="quiet"?"SERVICE":"GALLERY")}
+      ${door("drying-return",159,s.route==="quiet"?"SERVICE":"GALLERY")}${note.art}
       <g id="v_drying-bin"><ellipse cx="617" cy="533" rx="141" ry="26" fill="#1a231a" opacity=".75"/>
        <path d="M476 307h282l-33 201H507Z" fill="#5b4d3b" stroke="#302f25" stroke-width="7"/>
        <path d="M486 320h261m-246 69h230m-222 62h208" stroke="#917457" stroke-width="5"/>
@@ -164,7 +164,7 @@ const DryingPassageRoom=(()=>{
        ${s.passed?'<path d="M891 380q76-13 150 0l15 18H878Z" fill="#7a7258" stroke="#555144" stroke-width="4"/>':
          '<path d="M1006 368q-22-5-31-18l-5-12q-5-11-9-2l1 7-9-10q-8-5-5 5l8 13-11-8q-7-3-4 5l13 17q16 13 43 23Z" fill="#9b8a6c" stroke="#554b3c" stroke-width="2"/>'}
       </g>`,
-      hs("drying-return",146,145,155,278,"Return by the way you entered","v_drying-return")+
+      hs("drying-return",146,145,155,278,"Return by the way you entered","v_drying-return")+note.hot+
       (!s.passed?hs("drying-send",844,242,235,189,"Pass the folded blanket to the waiting hand","v_drying-chute"):""));
   }
   return {owns,linked,listed,objective,hints,journal,gallery,annex,drop,entryArt,entrySpot,actions};

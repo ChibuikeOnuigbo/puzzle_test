@@ -1,0 +1,3 @@
+[data-unplayed-note="room"] .hotspot[aria-disabled="true"] { pointer-events: none; }
+[data-unplayed-note="room"] [data-un-strike],
+[data-unplayed-note="room"] #un-last { pointer-events: none; }

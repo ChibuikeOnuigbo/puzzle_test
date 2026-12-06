@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Recover the deliberate rest in The Unplayed Note
+
+A new side room off the Blanket Drop contains an original pinned
+barrel. The worn strip from the handover shows five beats, one
+intentionally silent. The player sets the starting pin, reverses the
+physical disc if needed, moves one felt catch and hears and sees the
+actual pass. A matching pass lifts Etta’s paper tray. Interrupted
+and incorrect turns keep the ordinary return available, and Standard
+has no extra gate. This adds playable story without an uncoached
+duration estimate.
+
 ## 2026-12-06: Add weathered grain to the porch siding
 
 Added a compact licensed wood surface behind the original clapboard

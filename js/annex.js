@@ -187,7 +187,8 @@ const Annex = (() => {
     windapron:ShutWindRoom.actions, windintake:ShutWindRoom.actions, windreturn:ShutWindRoom.actions, windpocket:ShutWindRoom.actions,
     dryinggallery: DryingPassageRoom.actions,
     dryingservice: DryingPassageRoom.actions,
-    dryingdrop: DryingPassageRoom.actions,
+    dryingdrop: {...DryingPassageRoom.actions,"un-enter":UnplayedNoteRoom.actions["un-enter"]},
+    unplayednote: UnplayedNoteRoom.actions,
     chalkyard: ChalkYard.actions,
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
@@ -566,6 +567,7 @@ const Annex = (() => {
     dryinggallery: DryingPassageRoom.gallery,
     dryingservice: DryingPassageRoom.annex,
     dryingdrop: DryingPassageRoom.drop,
+    unplayednote: UnplayedNoteRoom.scene,
     chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
     waitingroom: LanternCutArt.waitingRoom,
@@ -890,7 +892,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -950,6 +952,7 @@ const Annex = (() => {
           if (DressersDoubleRoom.owns(room)||DressersDoubleRoom.owns(exit)) return DressersDoubleRoom.linked(room,exit);
           if (ShutWindRoom.owns(room)||ShutWindRoom.owns(exit)) return ShutWindRoom.linked(room,exit);
           if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
+          if (UnplayedNoteRoom.owns(room)||UnplayedNoteRoom.owns(exit)) return UnplayedNoteRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
           if (ChalkYard.owns(room)||ChalkYard.owns(exit)) return ChalkYard.linked(room,exit);
