@@ -23,7 +23,7 @@ const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Duty Gear", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
-  "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
+  "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Siding of Names", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
 
 /* Per-room presentation config: ripple accent + ambient tint */
 const ROOM_CONFIG = {
@@ -236,6 +236,9 @@ const ROOM_CONFIG = {
   corkwalk: { ripple: "#9c765f", name: "The Cork Walk" },
   returnpump: { ripple: "#8faba0", name: "The Return Pump" },
   weightledger: { ripple: "#8e9895", name: "The Ledger Recess" },
+  namegallery: { ripple:"#858271",name:"The Break Hall"},
+  namedepot: { ripple:"#7b7862",name:"The Siding of Names"},
+  nameoffice: { ripple:"#8c7b61",name:"The Carrier Press"},
   nightroster: { ripple: "#b79668", name: "The Night Roster" },
   study:    { ripple: "#c98f6a", name: "The Study" },
   quietthroat: {ripple:"#8a8069",name:"The Service Throat"},
@@ -492,7 +495,10 @@ const HOUSE_GRAPH = {
   study:     ["landing", "nightroster", "projection", "corkbench"],
   corkbench: ["study", "corkwalk"],
   corkwalk: ["corkbench"],
-  nightroster: ["study", "handoff"],
+  nightroster: ["study", "handoff", "namegallery"],
+  namegallery: ["nightroster","namedepot"],
+  namedepot: ["namegallery","nameoffice"],
+  nameoffice: ["namedepot"],
   handoff:   ["nightroster", "basement", "streetindex", "officegallery", "stonehoist"],
   officegallery: ["handoff","impressionarchive"],
   impressionarchive: ["officegallery","stillworkshop"],

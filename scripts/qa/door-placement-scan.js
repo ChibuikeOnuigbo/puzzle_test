@@ -32,6 +32,7 @@ const scope=process.argv.includes("--scope");
      State.setFlags({quietCircuitRequired:true,"report-witness":true,"quiet-circuit":{saw:true,heard:true,pin:quiet.side,balanced:true}});
      const rookery=FalseRookery.edition(seed);
      State.setFlags({falseRookeryRequired:true,"report-impression":true,"false-rookery":{call:true,orientation:true,notch:rookery.flip,viewed:true,trail:rookery.branch,opened:true}});
+     State.setFlags({nameSidingRequired:true,"roster-filed":true});
      const result={rooms:0,missing:[],measured:0,wallFrames:[],ratios:[],projection:0};
      const list=scope?rooms:Object.keys(ROOM_CONFIG);
      for(const r of list){

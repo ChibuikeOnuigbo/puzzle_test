@@ -826,6 +826,7 @@ async function nightRoster(page, hit, shot = async () => {}) {
     await button("move-"+["up","left","down","right"].indexOf(hand));
   }
   await page.getByRole("dialog",{name:"THE RELIEF ROSTER"}).waitFor(); await close(page);
+  if(await page.evaluate(()=>NameSidingRoom.pending()))await require("./name-siding").visitNameSiding(page,hit,shot);
   await hit(page,"roster-back"); await room(page,"study");
 }
 

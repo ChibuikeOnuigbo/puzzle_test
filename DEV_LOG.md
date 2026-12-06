@@ -3269,3 +3269,10 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The optional reading gives the two labeled times at the same instant, from the same values that drive the clock hands. It does not reveal the difference or say which clock is ahead. The separate hint still explains how to apply a correction.
 - Keyboard coverage now derives all three answer orders from only the optional reading. Touch, wrong guesses, hidden-by-default text, saved clues and older saves remain covered. No playtime adjustment.
+
+
+### The Siding of Names: a required physical carrier trail
+
+- Three rooms follow the filed Night Roster for new Full Survey saves. Read the named stools and their route, match them to brass shoes, shunt the physical carrier through a capacity-limited fan, and file the original strip in the press.
+- The independent walkthrough solves the board from visible plaques and current rail positions, not a stored answer. The engine verifies 1,000 seeded layouts, pair reversals, the single-shoe bend, recovery, and 10–12 legal transfers before filing. Standard Visit and older saves retain their existing sequence.
+- These are modeled transfer counts, not a measured human duration. Keep the active 210–240-minute target separate from known-solution receipts.

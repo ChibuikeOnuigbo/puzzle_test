@@ -534,6 +534,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     assert.match(await page.locator("#ending").innerText(), /Report checks filed · 5 of 5/);
     assert.ok(await page.evaluate(()=>!!QuietCircuitRoom.receipt()),"New Full Survey must file the actual keeper witness tag");
     assert.ok(await page.evaluate(()=>!!FalseRookeryRoom.receipt()),"New Full Survey must file the original rookery seam ruling");
+    assert.ok(await page.evaluate(()=>!!NameSidingRoom.receipt()),"New Full Survey must file the actual three-name strip");
     const closingChecks = erase ? 0 : sealed ? 5 : 3;
     if(erase){
       assert.match(await page.locator("[data-dispatch-receipt]").innerText(),/dispatch stays in its slot/);
@@ -567,6 +568,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           brassReader: State.flag("brass-reader")?.proved===true,
           quietCircuit: !!QuietCircuitRoom.receipt(),
           falseRookery: !!FalseRookeryRoom.receipt(),
+          nameSiding: !!NameSidingRoom.receipt(),
           stoneHoist: HoistRoom.done(),
           breathRegister: BreathRoom.done(),
           blindLanding: BlindRoom.done(),

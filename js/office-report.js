@@ -31,6 +31,7 @@ const OfficeReport = (() => {
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
+    if (NameSidingRoom.pending()) return "Follow the carrier-works grate off the filed Night Roster";
     if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
@@ -352,6 +353,9 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("THE LINE NEEDS A WITNESS", "<p>The recording names the Training feed but cannot prove a clerk actually approved it. Pull the original relief roster from the punch clock in the open alcove off the Study.</p>");
       return;
     }
+    if (NameSidingRoom.pending()) {
+      Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
+    }
     if (SurveyHandoff.pending()) {
       Puzzles.paperPopup("THE UNSIGNED PARCEL", "<p>The roster proves the clerk had left, but the office still credits her with the filing. Her original wrapper is at the Transfer Landing beyond the open Night Roster alcove. Check it before trusting the filing line.</p>");
       return;
@@ -525,6 +529,9 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
+    if (NameSidingRoom.pending()) {
+      Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
+    }
     if (QuietCircuitRoom.gate()) {
       Puzzles.paperPopup("THE KEEPER’S QUIET CIRCUIT", "<p>The original brass tag is still down the floor hatch. Bring it back before filing.</p>");
       return;
@@ -598,7 +605,8 @@ const OfficeReport = (() => {
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}
       ${KeeperBoltRoom.receipt()}
       ${QuietCircuitRoom.receipt()}
-      ${FalseRookeryRoom.receipt()}`);
+      ${FalseRookeryRoom.receipt()}
+      ${NameSidingRoom.receipt()}`);
   }
 
   function deck() {

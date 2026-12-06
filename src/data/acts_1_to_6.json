@@ -14,7 +14,8 @@
     "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing.",
     "Act IV is structural only: Study to the Watch Gallery attendance roller after Mara’s report line is available. The roster and gallery local resets preserve tools and progress. The model abstracts individual clock punches and gallery steps; it is not a timing estimate or the entire Act.",
     "Act VI structurally starts after the Witness Desk, includes the new Quiet Circuit needed by fresh Full Survey, then abstracts the already-open report/reel route into the Second Delivery. The separate live model tests keeper contact, light, lure and recovery; this is not human playtime.",
-    "The Act IV structural slice includes the required False Rookery seam proof after the original witness impression. It covers ordinary conservatory returns and two independent clue sources, not animation or human duration."
+    "The Act IV structural slice includes the required False Rookery seam proof after the original witness impression. It covers ordinary conservatory returns and two independent clue sources, not animation or human duration.",
+    "The Siding of Names is verified separately by an exact JavaScript rail-state model and the browser route. This scoped Act IV graph does not model the three carrier-works rooms or their time."
   ],
   "acts": [
     {
