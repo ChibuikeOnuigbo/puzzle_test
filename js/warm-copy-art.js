@@ -53,16 +53,26 @@ const WarmCopyArt=(()=>{
       <g id="hotspots">${spots}</g></svg>`;
   }
   const doorHit=(hs,id,b,title)=>RoomArt.doorHit(hs,id,b,title);
-  function vestibule(hs){
+  function vestibule(hs,ward=false){
     const b=pieces.warmvestibule;
+    const hatch=ward?`<g id="v_warm-ward">
+      <path d="M650 524h171l56 77H597Z" fill="#262722" stroke="#6b6250" stroke-width="8"/>
+      <path d="M660 534h149l43 57H622Z" fill="#473d31" stroke="#24231c" stroke-width="3"/>
+      <path d="M658 543h161M643 559h186M638 578h203" stroke="#5b4e38" stroke-width="2"/>
+      <path d="m653 535-28 53m183-53 39 53" stroke="#aa8c61" stroke-width="4"/>
+      <path d="M700 544h58l11 13h-75Z" fill="#231f19" stroke="#9a805a" stroke-width="3"/>
+      <path d="m731 579 2-11m4 11 2-14m3 14 3-12m2 12 3-8" stroke="#a9916a" stroke-width="1.8"/>
+      </g>`:"";
+
     return layers("The Warm Vestibule","warmvestibule",
       `${FixtureLight.hang("warm-entry-lamp",673,180,{wide:1,roof:90,enamel:"#776c54"})}
       <path d="M270 154h685m-288 0v131h174v97m-259-228v155" fill="none" stroke="#2b2420" stroke-width="20"/>`,
       `${port("warm-to-vault",b.home,"VAULT")}${port("warm-to-yard",b.yard,"YARD")}${port("warm-to-room",b.room,"WORKROOM")}
       <path d="M626 494v-99h221v99" fill="none" stroke="#2a3026" stroke-width="7"/>${ribs(677,266,139,78)}
       <path d="M686 345h118l-10 46-93-8Z" fill="#b7ae83" opacity=".73"/><path d="M704 350l10 32m17-32 11 35m19-35 10 36m16-36 9 27" stroke="#817959" stroke-width="1"/>`,
-      "",doorHit(hs,"warm-to-vault",b.home,"Return to the Negative Vault")+doorHit(hs,"warm-to-yard",b.yard,"Go to the service yard")
-          +doorHit(hs,"warm-to-room",b.room,"Enter the warming workroom"));
+      hatch,doorHit(hs,"warm-to-vault",b.home,"Return to the Negative Vault")+doorHit(hs,"warm-to-yard",b.yard,"Go to the service yard")
+          +doorHit(hs,"warm-to-room",b.room,"Enter the warming workroom")
+          +(ward?hs("warm-ward",596,518,281,91,"Lift the floor hatch to the hand signal ward","v_warm-ward"):""));
   }
   function yard(hs,s,d,reduce){
     const b=pieces.warmyard;

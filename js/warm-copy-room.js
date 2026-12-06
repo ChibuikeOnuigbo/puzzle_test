@@ -44,6 +44,7 @@ const WarmRoom=(()=>{
     "warm-screen":()=>update("screen"),
     "warm-relief":()=>update("relief"),
     "warm-witness":()=>update("witness"),
+    "warm-ward":()=>{if(ready()&&here()===M.hall&&CampaignWing.canWard())CampaignWing.openWard();},
     "warm-etta-rail":()=>{if(ready()&&here()===M.niche&&state().witness)CampaignWing.openDream();},
   };
   const journal=()=>state().witness?'<section class="investigation-journal"><h3>The Warm Copy</h3><p>Etta and Mara shared a rail for their cloths. The survey kept the rail and the warmth, but left their belongings out of the frame.</p></section>':"";
@@ -54,6 +55,6 @@ const WarmRoom=(()=>{
     "When soot withdraws from the low square opening, cross into the warming recess.",
   ];
   return {available,owns:M.owns,linked,listed,entries,entry,actions,journal,objective,hints,
-    vestibule:A.vestibule,yard:hs=>A.yard(hs,state(),flow(),reduce()),workroom:hs=>A.workroom(hs,state(),flow(),M.arrangement(seed()),reduce()),
+    vestibule:hs=>A.vestibule(hs,CampaignWing.canWard()),yard:hs=>A.yard(hs,state(),flow(),reduce()),workroom:hs=>A.workroom(hs,state(),flow(),M.arrangement(seed()),reduce()),
     recess:hs=>A.recess(hs,state())};
 })();

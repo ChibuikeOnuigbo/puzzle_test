@@ -14,7 +14,9 @@ const CampaignWing = (() => {
   const isOpen=()=>!!active;
   const dreamRead=()=>State.flag("etta-rail-impression")===true;
   const canDream=()=>State.flag("fullSurvey")===true&&!State.get().ending&&WarmCopy.normalize(State.flag(WarmCopy.key)).witness;
-  const chapter=()=>active?.dream?"Etta’s Service Rail":active?.listening?"The Listening Vault":"The Ash Annex";
+  const canWard=()=>canDream()&&dreamRead();
+  const wardRead=()=>State.flag("hand-ward-card")===true;
+  const chapter=()=>active?.ward?"The Hand Signal Ward":active?.dream?"Etta’s Service Rail":active?.listening?"The Listening Vault":"The Ash Annex";
   const room=()=>State.get().room;
   const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,"0")).join("");
 
@@ -52,15 +54,17 @@ const CampaignWing = (() => {
   function openReturn(){launch(true);}
   function openListening(){if(canListen())launch(true,true);}
   function openDream(){if(canDream())launch(true,false,true);}
+  function openWard(){if(canWard())launch(true,false,false,true);}
+  function wardJournal(){return wardRead()?'<section class="investigation-journal"><h3>The Hand Signal Ward</h3><p>The staff made a language of hands. When the House remembered how to answer, they stopped knocking.</p></section>':"";}
   function dreamJournal(){
     return dreamRead()?'<section class="investigation-journal"><h3>Etta’s Service Rail</h3><p>When the walls wandered, Etta followed what could carry weight. Her pressing cloth left a real impression. The pictures kept the rail, not the people who used it.</p></section>':"";
   }
-  function launch(returning,listening=false,dream=false){
-    const anchor=dream?WarmCopy.niche:returning?"study":"projection";
-    if(room()!==anchor||active||(dream?!canDream():!available()||returning&&!complete()))return;
+  function launch(returning,listening=false,dream=false,ward=false){
+    const anchor=ward?WarmCopy.hall:dream?WarmCopy.niche:returning?"study":"projection";
+    if(room()!==anchor||active||(ward?!canWard():dream?!canDream():!available()||returning&&!complete()))return;
     if(!returning&&complete()){Rooms.goto("study","The released Ash Annex stair still reaches the Study.");return;}
-    const backRoom=dream?"Recess":returning?"Study":"Booth";
-    const name=dream?"Etta’s Service Rail":listening?"The Listening Vault":returning?"The Ash Return":"The Ash Annex";
+    const backRoom=ward?"Vestibule":dream?"Recess":returning?"Study":"Booth";
+    const name=ward?"The Hand Signal Ward":dream?"Etta’s Service Rail":listening?"The Listening Vault":returning?"The Ash Return":"The Ash Annex";
     if(location.origin==="null"){
       Puzzles.paperPopup("THE ASH ANNEX","<p>This optional 3D room needs the campaign’s local web server. The ordinary exits still work.</p>");
       return;
@@ -70,14 +74,15 @@ const CampaignWing = (() => {
     shell.innerHTML=`<header><strong>${name}</strong><button class="btn small" type="button" data-wing-back>Back to ${backRoom}</button></header><p data-wing-load role="status">Opening the 3D passage…</p>`;
     const back=shell.querySelector("[data-wing-back]"), status=shell.querySelector("[data-wing-load]");
     const frame=document.createElement("iframe");
-    frame.title=dream?"Etta’s rail: move the pressing cloth through the service passage":listening?"The Listening Vault: light, sound and two paths":returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
+    frame.title=ward?"The Hand Signal Ward: castings, airflow and two solid passages":dream?"Etta’s rail: move the pressing cloth through the service passage":listening?"The Listening Vault: light, sound and two paths":returning?"The Ash Return: 3D pursuit and break in sight":"The Ash Annex: 3D hide-and-seek and room exchange";
     frame.setAttribute("allow","fullscreen; autoplay");
     frame.setAttribute("sandbox","allow-scripts allow-same-origin");
     frame.tabIndex=0;
     const src=new URL("src/preview/",location.href);
     src.searchParams.set("hunt","1");src.searchParams.set("campaign",token);
     if(dream)src.searchParams.set("etta","1");
-    if(listening||dream){
+    if(ward){src.searchParams.set("ward","1");src.searchParams.set("edition",String(State.get().counts.code));}
+    if(listening||dream||ward){
       if(listening)src.searchParams.set("listening","1");
       src.searchParams.set("sfx",String(Settings.get("master")*Settings.get("sfx")));
     }
@@ -85,7 +90,7 @@ const CampaignWing = (() => {
     src.searchParams.set("quality",Settings.get("quality")||"high");
     if(Settings.get("reducedMotion"))src.searchParams.set("still","1");
     if(new URLSearchParams(location.search).has("wingQA"))src.searchParams.set("qa","1");
-    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening,dream};
+    const visit={phase:"loading",paused:false,frame,token,handle:null,alarm:null,listening,dream,ward};
     State.logTime();
     active=visit;
     const failed=(message)=>{
@@ -110,6 +115,11 @@ const CampaignWing = (() => {
         State.logTime();visit.paused=data.paused;
       }else if(data.kind==="leave"&&visit.phase==="ready"){
         Popups.close(visit.handle);
+      }else if(data.kind==="ward-note"&&ward&&visit.phase==="ready"&&room()===anchor&&canWard()&&!wardRead()){
+        State.setFlag("hand-ward-card");
+        State.logEvent("survey","Recovered the hand-off card from the Signal Ward");
+      }else if(data.kind==="ward-finish"&&ward&&visit.phase==="ready"&&room()===anchor){
+        State.logTime();visit.phase="finished";Popups.close(visit.handle);Rooms.render();Game.refreshHUD();
       }else if(data.kind==="etta-impression"&&dream&&visit.phase==="ready"&&room()===anchor&&canDream()&&!dreamRead()){
         State.setFlag("etta-rail-impression");
         State.logEvent("survey","Recovered the impression made by Etta’s pressing cloth");
@@ -160,5 +170,5 @@ const CampaignWing = (() => {
     State.logTime();
   }
 
-  return {open,openReturn,openListening,openDream,dreamJournal,available,complete,witnessTag,returnSeal,census,listened,shortcut,clockPaused,isOpen,chapter,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
+  return {open,openReturn,openListening,openDream,dreamJournal,openWard,wardJournal,canWard,available,complete,witnessTag,returnSeal,census,listened,shortcut,clockPaused,isOpen,chapter,boothArt,boothSpots,studyArt,studyHotspot,returnToBooth,journal};
 })();

@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Open the Hand Signal Ward
+
+[The Hand Signal Ward](docs/HAND_SIGNAL_WARD.md) adds three linked 3D
+spaces after Etta’s branch. Read two in-world brass hand castings from
+opposite sides, seat a carrier, then check each air ribbon. One route
+has a flashlight-held watcher; the alternate remains physically open.
+A later shutter waits for the player to look away, protects bodies and
+the last lane, and returns after 17 active seconds. The card is saved.
+A no-WebGL overhead view uses the same movement, contact and evidence.
+First-time play length is not yet measured.
+
 ## 2026-12-06: Give Etta’s passage textured stone
 
 [CC0 brick, plaster, and slate sources](art/etta-masonry/SOURCES.md)
