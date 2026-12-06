@@ -104,3 +104,6 @@ body:not(.reduced) [data-sluice-beast] .sluice-drip { animation: sluice-drip 2.6
   71% { transform:scaleX(.85); }
   74% { transform:scaleX(1); }
 }
+
+/* The bead stays on its animated tail joint; only the released drop moves. */
+body:not(.reduced) [data-sluice-beast] .sluice-stinger-drop { animation-delay: .73s; }

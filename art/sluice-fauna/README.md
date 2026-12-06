@@ -9,3 +9,9 @@ authored SVG, not a generated sprite. The creature only does a brief tail curl
 and staggered grip correction in its guard pose, inspired by the supplied
 Monster Forge's separate bob/jitter channels. The feet, puzzle state, contact
 positions and hit regions are stable.
+
+The optional splintered crate uses small high and medium wood-grain samples from
+an original generated contact sheet dated December 6, 2026. It was made for
+this scene, not taken from another game. The shadow, shape, splinters, screws,
+dry pool and fresh drag marks are separate hand-drawn SVG paths in
+`js/sluice-traces-art.js`. Low uses no crate texture.

@@ -98,9 +98,15 @@ async function attempt(browser, mode, variant=0) {
     await fit.waitFor({state:"hidden"});
     await to("sluice-bend","bend");
     assert.equal(await page.locator('[data-sluice-pose="guard"]').count(),1);
+    const stain=page.locator("[data-sluice-residue]");
+    assert.equal(await stain.getAttribute("data-sluice-residue"),"dry");
+    assert.equal(await stain.locator("[data-sluice-broken-wood]").count(),1);
+    assert.equal(await stain.locator("[data-sluice-oak-grain]").count(),animate?1:0);
+    assert.equal(await stain.locator("[data-sluice-drag-path]").count(),0);
     const guard=page.locator('[data-sluice-pose="guard"]');
     assert.equal(await guard.locator('[data-sluice-contact]').count(),1);
     assert.equal(await guard.locator('[data-sluice-resin]').count(),1);
+    assert.equal(await guard.locator(".sluice-tail-beat [data-sluice-stinger-seep]").count(),animate?1:0);
     assert.equal(await guard.locator('[data-sluice-grain]').count(),animate?1:0);
     assert.equal(await guard.locator(".sluice-tail-beat").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-tail-beat":"none");
     const stance=await guard.evaluate(root=>{
@@ -183,6 +189,12 @@ async function attempt(browser, mode, variant=0) {
     // No open diagram or description: solve using the mark in the room.
     await hit(page,"sluice-line"); await pull(physical);
     assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
+    assert.equal(await stain.getAttribute("data-sluice-residue"),"fresh");
+    assert.ok(await page.locator('[data-sluice-pose="away"] [data-sluice-contact]').evaluate(n=>{
+      const svg=n.ownerSVGElement,m=svg.getCTM().inverse().multiply(n.getCTM());
+      return new DOMPoint(+n.getAttribute("cx"),+n.getAttribute("cy")).matrixTransform(m).y>=520;
+    }),"the retreat sprite stands on the floor, not the wall");
+    assert.equal(await stain.locator("[data-sluice-drag-path]").count(),1);
     assert.equal(await page.locator('[data-sluice-pose="away"] .sluice-mouthparts').count(),0,"the retreat exposes the rear, not another face");
     assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),2);
     const liveRat=page.locator('[data-rat-echo="false"]');
@@ -195,6 +207,8 @@ async function attempt(browser, mode, variant=0) {
       await page.mouse.move(1278,797);
       await page.screenshot({path:process.env.HOUSE17_RAT_CAPTURE});
     }
+    await hit(page,"sluice-smear");
+    await page.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("fresh smear goes downhill"));
     await to("sluice-cross","grille");
     const pincer=page.locator('[data-sluice-pose="strike"]');
     assert.equal(await pincer.count(),1);

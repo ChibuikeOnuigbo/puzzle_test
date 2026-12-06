@@ -29,6 +29,12 @@ const SluiceFauna=(()=>{
     }).join("");
     const joint=danger?[[-1,122],[-25,96],[-32,65],[-13,39],[16,33],[39,45],[45,62]]
       :[[2,121],[22,96],[48,78],[57,50],[46,28],[23,19],[6,29]];
+    const [tx,ty]=joint.at(-1);
+    const stinger=detail&&!away?`<g data-sluice-stinger-seep transform="translate(${tx-7} ${ty+15})">
+      <path d="M-.7 -6q4 8 1.1 15-.8 3-2.2 1.3-1.4-2.3 .5-6.6Z" fill="#682b28" stroke="#3a2220" stroke-width=".85"/>
+      ${high?'<path d="M-.1 0q1.1 4-.6 8" stroke="#c37661" stroke-width=".7" fill="none"/>':""}
+      <path d="M0 13q-3 5-2.4 7 2.7 2 4.2-1.5Z" fill="#722e2c" class="sluice-drip sluice-stinger-drop"/>
+    </g>`:"";
     const segments=joint.slice(1).map((part,i)=>{
       const [u,v]=joint[i], [mx,my]=part;
       const r=12-i*.95;
@@ -62,7 +68,7 @@ const SluiceFauna=(()=>{
       <g class="sluice-tail-beat">
       <g stroke-linejoin="round" stroke-linecap="round" fill="none">${segments}</g>
       <path d="M${joint.at(-1).join(" ")}q3 9-8 19l-1-14Z" stroke="#1d1a19" stroke-width="2" fill="#9c7050"/>
-      ${quality!=="low"&&!away?`<path d="M${joint.at(-1)[0]-6} ${joint.at(-1)[1]+15}q3 10 0 19" fill="none" stroke="#7a453b" stroke-width="1.3" opacity=".61"/>`:""}</g>
+      ${stinger}</g>
       <g stroke-linecap="round" stroke-linejoin="round" fill="none">${legs}</g>
       <g ${away?'transform="translate(-3 0) scale(.87 1)"':""}>
         <path d="M-48 141q-1-26 21-45 31-19 60 4 18 13 18 35l-12 31q-38 25-71 2Z" fill="url(#sluice-carapace)" stroke="#1f1b19" stroke-width="4"/>

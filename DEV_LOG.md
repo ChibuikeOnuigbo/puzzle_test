@@ -3038,3 +3038,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The original colour field now gives way to a projected blue cast under the real kitchen sash. The centre stile cuts a soft line through the nearest counter, the open leaf transmits more on its side, and a falloff leaves the corners dim. No artificial light is added to the copy.
 - High/Medium/Low generate a 160/128/96-pixel-wide light field once per outage; the pulse, recovery controls and underlying puzzle flags are unchanged.
 - Added model and browser pixel assertions. This visual pass does not change campaign length; uncoached first-play duration remains unverified.
+
+### Street Below: readable traces, not background splatter
+
+- In the Bend a splintered crate sits against the wet floor. Nearby dried blood stays in place; the scorpion leaves a fresh drag path only after the decoy draws it away. An optional inspection gives different short first-person reactions before and after. None are required to solve the culvert puzzle.
+- Replaced the cut-out lamp silhouette with a mounted enamel practical and local throw. The retreating creature now plants its feet beyond the wall baseline, and a wet bead stays attached to the moving stinger.
+- Authored floor and creature shapes in SVG; for High and Medium only, used a small wood sample from an original generated scene study. Low has no crate image. No route or playtime claims changed.

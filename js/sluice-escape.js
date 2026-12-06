@@ -178,7 +178,9 @@ const SluiceEscape = (() => {
       if (inside() && stage() === "grille" && done()) Rooms.goto("basement");
     },
     "sluice-smear"() {
-      if(inside()&&stage()==="bend")Dialogue.say(flag("lured")?"That slick trail wasn't here before. Whatever moved off the bridge left part of itself behind.":"The damp has a skin on it. I draw my hand back before I find out how warm it is.");
+      if(!inside()||stage()!=="bend")return;
+      Dialogue.say(flag("lured")?"The fresh smear goes downhill with the noise. I think it dragged its tail over the same plank."
+        : "The damp has a skin on it. Under the broken crate, the red is almost dry. I leave it alone.");
     },
     "sluice-recover"() {
       if (inside() && stage() === "caught") passage("bend","I crawl below the rail. The follower waits on the other side. The coil is back on its return hook.");
@@ -215,9 +217,7 @@ const SluiceEscape = (() => {
       clicks += hit("sluice-out",93,190,246,336,"Back to the basement") + hit("sluice-bend",943,190,248,336,done() ? "Take the route to the porch grate" : "Move into the bend");
     } else if (bend) {
       objects = fitted("sluice-back",89,217,187,303) + fitted("sluice-cross",879,198,187,322)
-        + `<g id="v_sluice-smear" data-sluice-smear><path d="M131 579q26-19 67-16l31-3q23 5-10 17l-27 6q56 5 31 14l-41 3-36-7Z" fill="#37262a" opacity=".78"/>
-          <path d="M151 581q23-7 56-8m-21 17 31 3m34-27 19-6" stroke="#a17769" stroke-width="2" opacity=".42" fill="none"/>
-        </g>`
+        + SluiceTracesArt.bend(quality,!!flag("lured"))
         + prop("sluice-plan",333,194,168,96,'<path d="M22 23h94l20 10h19M22 50h94l18 9-18 9H55" fill="none" stroke="#bb9f73" stroke-width="5"/>')
         + prop("sluice-line",510,392,176,96,SluiceFauna.marks.map((mark,i)=>`<g transform="translate(${38+i*50} 48)">
           <circle r="21" fill="#393429" stroke="#827151" stroke-width="3"/>
@@ -225,8 +225,8 @@ const SluiceEscape = (() => {
         </g>`).join(""))
         + SluiceFauna.culverts(outlet())
         + '<path d="M769 618l162-120h80l159 120Z" fill="#4c4e3e" stroke="#777258" stroke-width="7"/><path d="M802 600h337m-307-21h281m-259-18h235m-211-18h188" stroke="#292e26" stroke-width="7"/>'
-        + (flag("lured") ? SluiceFauna.scorpion(740,373,.61,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(968,402,.97,"guard"));
-      clicks = hit("sluice-back",81,207,203,323,"Back to the intake") + hit("sluice-smear",125,551,126,60,"Look at the dark residue") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
+        + (flag("lured") ? SluiceFauna.scorpion(797,419,.61,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(968,402,.97,"guard"));
+      clicks = hit("sluice-back",81,207,203,323,"Back to the intake") + hit("sluice-smear",...Object.values(SluiceTracesArt.bounds),"Look beneath the splintered crate") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
         + (flag("lured") ? "" : hit("sluice-line",506,384,200,111,"Thread the coil to a spur"))
         + hit("sluice-cross",869,188,209,345,flag("lured") ? "Cross the bridge while the watcher faces the gutter" : "Cross the exposed bridge while the watcher faces it");
     } else if (view === "grille") {
@@ -262,7 +262,7 @@ const SluiceEscape = (() => {
         <path d="M0 119h1280M0 177h1280M0 240h1280M0 309h1280M0 389h1280M0 483h1280M56 576h1168M23 658h1234" stroke="#30392e" stroke-width="6"/>
         ${mortar}${seep}<g stroke="#242820" stroke-width="4">${marks}</g><ellipse cx="579" cy="310" rx="562" ry="385" fill="url(#sluice-light)"/>
         <path d="M0 118q330 15 471 0h809" fill="none" stroke="#373e34" stroke-width="25"/><path d="M0 114q330 15 471 0h809" fill="none" stroke="#566053" stroke-width="7"/>
-        <path d="M573 115v43m-25 15 10-17h30l10 17Z" fill="#8c704d" stroke="#423a2a" stroke-width="5"/><path d="M552 172h42" stroke="#d4a972" stroke-width="6"/>
+        ${FixtureLight.hang("sluice-practical",573,172,{roof:121,wide:.72,enamel:"#565b49",spill:[592,557,216]})}
         <path d="M136 563l124-24 179 5 53 17-144 12-115-9-37 19 215 21-134 19-203-34Zm526 40 160-18 167 29 207 0 84 35-194-10-89 12-136-32-96 20-121-8Z"
           fill="#445951" opacity=".24"/>
         <path d="M149 566h94m20-17h74m-137 34h98m435 28h101m60 14h173m-314-4h74m133 28h60"
