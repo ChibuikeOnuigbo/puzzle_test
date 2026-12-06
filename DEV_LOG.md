@@ -98,6 +98,19 @@ This log is a coverage and evidence record, not a release certificate.
   changes a route, and later openings are quiet. Revisit restores the drawer.
 - Next: keep moving fixture artwork attached across transitional poses.
 
+### Guided coverage, separate from first play
+- [Pinned Receiving sealed replay](docs/benchmarks/guided-receiving-sealed.json)
+  on tree `947832324ec7e4ed21ac8cbb23c4c4a0e8841872`: 791.379 seconds active / 792.146 elapsed,
+  21/21 survey cases, five closing checks, 505 signed runtime
+  responses, no browser errors, and the new Receiving note to REMEMBER.
+- [Pinned predecessor](docs/benchmarks/guided-73e4d3b-sealed.json) had
+  804.078 seconds active / 804.756 elapsed and 499
+  signed responses. That run did not contain the Receiving Turntable.
+- Both are solved replays; they are not how long a first-time player takes.
+  There are still no comparable uncoached receipts for 210–240+ minutes.
+  The 1,000-seed model runs remain scoped to authored slices and cannot
+  certify the full game or the 400-puzzle target.
+
 ## 2026-12-06: The Creased Address
 - Added two connected rooms after the calibration shelf and a required new
   Full Survey evidence trace. None of the existing normal doors gained a lock.
