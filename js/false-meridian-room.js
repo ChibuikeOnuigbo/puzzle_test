@@ -68,7 +68,7 @@ const FalseMeridianRoom=((F,A)=>{
      view();if(!raf)raf=requestAnimationFrame(frame);
    }else if(result==="latch"||result==="filed"){
      State.setFlag(F.key,t.s);redraw();
-     if(result==="filed"){State.logEvent("survey","Recovered the original meridian correction");AudioM.discover();Game.refreshHUD();}
+     if(result==="filed"){Rooms.render();State.logEvent("survey","Recovered the original meridian correction");AudioM.discover();Game.refreshHUD();}
      else AudioM.woodCatch();
    }
    if(feedback[result])RoomFeedback.show(feedback[result]);

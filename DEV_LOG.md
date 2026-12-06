@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Survey Underprint
+
+An optional printing room beyond the filed False Meridian connects the
+night beds to an erased route on a real blueprint. Follow engraved channels
+through three physical cylinders using a posted shape strip, run the tracer,
+and recover the original sheet. Wrong traces stop at the affected seam;
+the original return never closes, and Standard remains unchanged. See
+[Survey Underprint](docs/SURVEY_UNDERPRINT.md) for controls and scoped tests.
+No qualifying first-play duration is added.
+
 ## 2026-12-06: Recover the deliberate rest in The Unplayed Note
 
 A new side room off the Blanket Drop contains an original pinned

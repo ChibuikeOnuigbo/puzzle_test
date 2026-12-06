@@ -83,9 +83,10 @@ const FalseMeridianArt=(F=>{
      G("take",R(968,450,86,56,"url(#fm-cast)","#38312d",3)+R(976,465,68,23,"#302d28","#8c785a",1.6)+
        (s.latch&&!s.filed?P("M977 472l64-5 10 28-71 5Z","#cfb58c","#5f493a",2)+P("M989 482h39m-37 7h28","none","#8c7057",1.4):""));
    const h=(id,x,y,w,v,label)=>hs("fm-"+id,x,y,w,v,label,"v_fm-"+id);
+   const underprint=passive?{art:"",hot:""}:SurveyUnderprintRoom.fromMeridian(hs);
    let hot="";
    if(!passive){
-     hot=h("out",...exit,"Return to the Night Room");
+     hot=h("out",...exit,"Return to the Night Room")+underprint.hot;
      if(!s.latch)hot+=h("left",345,239,104,277,"Slide the left bar magnet, notch "+(s.left+2))+
        h("right",849,239,88,277,"Slide the right bar magnet, notch "+(s.right+2))+
        h("pole",961,266,100,72,"Reverse the right bar magnet")+
@@ -93,7 +94,7 @@ const FalseMeridianArt=(F=>{
      else if(!s.filed)hot+=h("take",954,443,112,73,"Take the corrected survey bearing");
    }
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-false-meridian="'+(passive?"preview":"room")+'" data-door-wall="105,77,1174,505">'+defs+
-     '<g id="layer-back">'+shell+'</g><g id="layer-mid"><g id="fm-board">'+board+'</g></g><g id="layer-front"><rect x="445" y="321" width="382" height="151" fill="none" role="img" data-fm-reading aria-label="Three survey compass needles"/></g><g id="hotspots">'+hot+'</g></svg>';
+     '<g id="layer-back">'+shell+'</g><g id="layer-mid"><g id="fm-board">'+board+underprint.art+'</g></g><g id="layer-front"><rect x="445" y="321" width="382" height="151" fill="none" role="img" data-fm-reading aria-label="Three survey compass needles"/></g><g id="hotspots">'+hot+'</g></svg>';
  }
  return {entry,scene,project,deg};
 })(FalseMeridian);
