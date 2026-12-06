@@ -2643,3 +2643,15 @@ endings are represented in the model.
   play or an end-to-end release certificate.
 - Next: build substantial new play beyond the opening branches, and
   keep real first-play duration evidence separate from the rule audit.
+
+## 2026-12-06: Engraved street carrier controls
+
+Put the film length, outer post span and zero offset on the live
+carrier, with the same words available to assistive technology. The
+extra guide click is gone. West and east use drawn arrows instead of
+font-dependent characters. Scale, shift, saved settings and the
+enlarged working view remain available, and the physical filing
+check still requires both end pins to line up.
+
+- Duration: interface polish only.
+- Next: add substantial story play, then verify genuine first visits.

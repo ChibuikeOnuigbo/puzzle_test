@@ -1067,9 +1067,7 @@ async function secondDelivery(page, hit, shot, destination = "register", afterPo
   if (destination === "register") {
     const carrier = page.locator("#v_street-carrier");
     await carrier.waitFor();
-    await hit(page, "carrier-guide");
-    assert.match(await page.locator(".popup-body").last().innerText(), /98 mm/);
-    await close(page);
+    assert.match(await carrier.locator("[data-carrier-stamped-reference]").getAttribute("aria-label"), /98 mm.*1,470 cm.*30 cm east/);
     await hit(page, "carrier-pin");
     assert.equal(await page.evaluate(() => ReturnDelivery.progress()), 2);
     await hit(page, "carrier-scale");

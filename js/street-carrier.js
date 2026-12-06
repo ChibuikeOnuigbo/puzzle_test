@@ -66,17 +66,26 @@ const StreetCarrier = (() => {
   function art() {
     if (!active()) return "";
     const carriage = settings();
-    const captions = { scale: `1:${carriage.scale}`, west: "◀ WEST", east: "EAST ▶", pin: "SEAT PINS" };
-    return `<g id="v_street-carrier" transform="translate(${location.x} ${location.y})" role="img" aria-label="Street carrier, scale 1 to ${carriage.scale}. Shift ${direction(carriage.shift)}."
+    const captions = { scale: `1:${carriage.scale}`, west: "WEST", east: "EAST", pin: "SEAT PINS" };
+    const q=Settings.get("quality"),clue="98 mm film · 1,470 cm frontage · 30 cm east at zero";
+    return `<g id="v_street-carrier" transform="translate(${location.x} ${location.y})" role="img" aria-label="Street carrier, scale 1 to ${carriage.scale}. Shift ${direction(carriage.shift)}. ${clue}."
       data-scale="${carriage.scale}" data-shift="${carriage.shift}">
       <ellipse cx="228" cy="113" rx="217" ry="8" fill="#10110e" opacity=".65"/>
       <path d="M17 2h421l15 71v35H0V73Z" fill="#514738" stroke="#262920" stroke-width="3"/>
-      <path d="M12 76H441" stroke="#7d7254" stroke-width="1.5"/>
-      <g id="v_carrier-guide"><path d="M20 7H434l3 15H17Z" fill="#ad9a6d" stroke="#76664e"/>
-      <text x="227" y="18" text-anchor="middle" font-family="monospace" font-size="11" fill="#282920">98 MM STRIP · POST SPAN 1,470 CM · CARRIER PLATE</text></g>
+      <path d="M12 76H441m-438 29h447" stroke="#7d7254" stroke-width="1.5"/>
+      ${q==="low"?"":'<path d="M9 80h435v24H9Z" fill="#352f27" opacity=".5"/><path d="M5 103h437m-427-30v28m422-25v27" stroke="#957c5e" opacity=".46" fill="none"/>'}
+      <g id="v_carrier-guide" data-carrier-stamped-reference role="img" aria-label="${clue}">
+        <path d="M20 5H434l3 19H17Z" fill="#ad9a6d" stroke="#76664e"/>
+        <path d="M142 8v13m155-13v13M24 22h406" stroke="#68543a" opacity=".72"/>
+        ${["98 MM FILM","1,470 CM POSTS","30 CM E AT ZERO"].map((v,i)=>`<text x="${[80,220,365][i]}" y="19"
+          text-anchor="middle" font-family="monospace" font-size="12" fill="#282920">${v}</text>`).join("")}
+      </g>
       ${instrument(carriage, "scene")}
       ${keys.map(({ id, x, width }) => `<g id="v_carrier-${id}"><rect x="${x}" y="82" width="${width}" height="20" rx="3" fill="${id === "pin" && aligned() ? "#495842" : "#45463b"}" stroke="#a79a75"/>
-        <text x="${x + width / 2}" y="96" text-anchor="middle" font-family="monospace" font-size="11" fill="#f5e4b9">${captions[id]}</text></g>`).join("")}
+        <text x="${x + width / 2 + (id==="west"?7:id==="east"?-7:0)}" y="96" text-anchor="middle" font-family="monospace" font-size="11" fill="#f5e4b9">${captions[id]}</text>
+        ${id==="west"||id==="east"?`<path data-carrier-arrow="${id}" d="M2 5h12m-12 0 4-4M2 5l4 4"
+          transform="translate(${id==="west"?x+7:x+width-7} 87) scale(${id==="west"?1:-1} 1)"
+          fill="none" stroke="#e8d2a8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>`:""}</g>`).join("")}
     </g>`;
   }
 
@@ -85,16 +94,11 @@ const StreetCarrier = (() => {
     const carriage = settings();
     const labels = { scale: `Turn the scale drum. Scale 1 to ${carriage.scale}`, west: `Shift ten centimetres west. Current shift ${direction(carriage.shift)}`,
       east: `Shift ten centimetres east. Current shift ${direction(carriage.shift)}`, pin: "Seat the street carrier pins" };
-    return hs("carrier-guide", location.x + 15, location.y + 4, 424, 29, "Read the street carrier plate", "v_carrier-guide") +
-      keys.map(({ id, x, width }) => hs(`carrier-${id}`, location.x + x - 2, location.y + 73, width + 4, 34, labels[id], `v_carrier-${id}`)).join("");
+    return keys.map(({ id, x, width }) => hs(`carrier-${id}`, location.x + x - 2, location.y + 73, width + 4, 34, labels[id], `v_carrier-${id}`)).join("");
   }
 
   const instructions = () => `Fit the ${film} mm strip over the full ${length.toLocaleString("en-US")} cm street line. The carrier sits ${offset} cm east of the west post at zero. Set the scale drum and bring both end marks onto the posts.`;
   const hints = ["Put the measured street span and the strip in the same unit.", "1,470 cm is 14,700 mm. The film is 98 mm long.", "Choose 1:150 and move the carrier 30 cm west."];
-
-  function inspect() {
-    if (active()) Puzzles.paperPopup("THE STREET CARRIER", `<p>${instructions()}</p><p>The scale drum steps through the three available enlargements. The west and east keys move the rail by ten centimetres.</p>`);
-  }
 
   function cycle() {
     if (!active()) return;
@@ -138,6 +142,6 @@ const StreetCarrier = (() => {
     draw();
   }
 
-  return { active, aligned, art, hotspots, instructions, hints, inspect, cycle, west: () => shiftBy(-limits.step),
+  return { active, aligned, art, hotspots, instructions, hints, cycle, west: () => shiftBy(-limits.step),
     east: () => shiftBy(limits.step), pin, closeUp };
 })();

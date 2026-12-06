@@ -810,7 +810,6 @@ const RoomActions = {
     "post-send"() { Undelivered.act("send"); },
     returngate16() { ReturnDelivery.inspectGate(16); },
     returngate18() { ReturnDelivery.inspectGate(18); },
-    "carrier-guide"() { StreetCarrier.inspect(); },
     "carrier-scale"() { StreetCarrier.cycle(); },
     "carrier-west"() { StreetCarrier.west(); },
     "carrier-east"() { StreetCarrier.east(); },

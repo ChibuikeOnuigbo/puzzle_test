@@ -46,9 +46,12 @@ async function fixture(browser, { mobile = false, legacyProof = false } = {}) {
 async function desktop(browser) {
   const { context, page, hit, hotspot, art, scale, shift, status, close, resume, errors } = await fixture(browser);
   try {
-    await hit("carrier-guide");
-    assert.match(await page.locator(".popup-body").innerText(), /98 mm.*1,470 cm.*30 cm east/);
-    await close();
+    const stamp=art.locator("[data-carrier-stamped-reference]");
+    assert.match(await stamp.getAttribute("aria-label"), /98 mm.*1,470 cm.*30 cm east/);
+    assert.equal(await hotspot("carrier-guide").count(),0);
+    assert.equal(await page.getByRole("dialog").count(),0);
+    assert.equal(await art.locator("path[data-carrier-arrow]").count(),2);
+    assert.doesNotMatch(await art.textContent(),/[◀▶]/u);
     const frame = await page.evaluate(() => Rooms.cameraFrame("porch", "second-delivery").outerHTML);
     assert.doesNotMatch(frame, /street-carrier/);
     assert.equal(await scale(), "120");
@@ -75,6 +78,8 @@ async function desktop(browser) {
     await hit("carrier-west");
     assert.equal(await shift(), "-30");
     assert.match(await art.getAttribute("aria-label"), /1 to 150.*30 cm west/);
+    await page.evaluate(()=>{Dialogue.clear();RoomFeedback.clear();document.activeElement?.blur();});
+    await page.mouse.move(1269,745);
     await page.screenshot({ path: `${output}/desktop-aligned.png` });
     await hit("carrier-pin");
     const file = page.getByRole("button", { name: "File the public receipt" });
@@ -83,7 +88,7 @@ async function desktop(browser) {
     await file.click();
     assert.equal(await page.locator("#ending").getAttribute("data-ending"), "remember");
     assert.deepEqual(errors, []);
-    console.log("PASS: physical guide, wrong settings, keyboard and mouse operation with the satchel, reload, enlarged inspection sync, and public receipt.");
+    console.log("PASS: direct engraved guide, SVG arrows, wrong settings, keyboard and mouse operation with the satchel, reload, enlarged inspection sync, and public receipt.");
   } finally {
     await context.close();
   }
