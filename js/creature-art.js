@@ -1,12 +1,15 @@
 
 /* Original silhouettes for the printing faults. Origin is the ground contact. */
+"use strict";
 const CreatureArt = (() => {
+  const finish=()=>typeof Settings==="undefined"?"high":Settings.get("quality");
+  const clot="#4d2c2c", rust="#79453e", damp="#8d5749", oldInk="#272020";
   const metrics = {
     crawler: { radius: .40, height: .66 },
     wraith: { radius: .31, height: 1.04 },
   };
 
-  function crawler(shape, phase, lunge, strike) {
+  function crawler(shape, phase, lunge, strike, detail) {
     const bob = Math.abs(Math.sin(phase)) * 4;
     for (const [side, spread, index] of [[-1, 27, 0], [1, 27, 1], [-1, 51, 2], [1, 51, 3]]) {
       const stride = Math.sin(phase + index * 2.4);
@@ -28,6 +31,16 @@ const CreatureArt = (() => {
       const top = -65 + Math.abs(i) * 4 - bob;
       shape("#78715d", [[x-5,top+4],[x+1,top],[x+5,top+4],[x+2,top+12],[x-2,top+14]]);
     }
+    if(detail!=="low"){
+      // Each seam follows its plate. Shades stay cooler and darker than the warning.
+      for(let i=-2;i<=2;i++){
+        const x=i*9,y=-65+Math.abs(i)*4-bob;
+        shape("#302c28",[[x-3,y+5],[x+2,y+2],[x+1,y+10],[x-1,y+13]]);
+        if(detail==="high")shape("#9d8b70",[[x-4,y+4],[x,y+1],[x+2,y+2],[x-3,y+6]]);
+      }
+      shape(clot,[[-28,-53-bob],[-22,-56-bob],[-16,-51-bob],[-20,-42-bob],[-25,-47-bob]]);
+      shape(rust,[[-25,-53-bob],[-22,-54-bob],[-19,-50-bob],[-23,-48-bob]]);
+    }
     const jaw = 18 + lunge * 11;
     shape("#363831", [[-15,-46],[-12,-21],[0,-17],[14,-23],[17,-45],[9,-52],[-7,-53]]);
     if (strike) {
@@ -36,12 +49,22 @@ const CreatureArt = (() => {
     }
     shape("#101515", [[-12,-29],[-6,-27],[3,-23],[14,-29],[11,-16-jaw*.16],[0,-18-jaw*.21],[-11,-16-jaw*.16]]);
     shape("#9a8c78", [[-9,-27],[-4,-25],[-5,-20],[0,-23],[2,-18],[6,-24],[10,-25],[8,-21],[14,-28]]);
+    if(detail!=="low"){
+      const drop=2+Math.abs(Math.sin(phase*.87))*5+lunge*2;
+      shape(clot,[[11,-28],[17,-26],[15,-20],[10,-15],[5,-15],[9,-21]]);
+      shape(rust,[[13,-25],[16,-24],[13,-20],[10,-18]]);
+      if(detail==="high"){
+        shape(clot,[[12,-18],[14,-18],[14,-13+drop],[13,-9+drop],[11,-13+drop]]);
+        shape(damp,[[13,-16],[14,-15],[13,-11+drop],[12,-12+drop]]);
+        shape("#706359",[[-13,-46],[-9,-49],[-4,-48],[-9,-46]]);
+      }
+    }
     const eyes = strike ? "#ffcba7" : "#ecc095";
     shape(eyes, [[-13,-38],[-7,-40],[-5,-35],[-11,-34]]);
     shape(eyes, [[8,-40],[14,-38],[11,-34],[6,-35]]);
   }
 
-  function wraith(shape, phase, lunge, strike) {
+  function wraith(shape, phase, lunge, strike, detail) {
     // Two out-of-phase folds keep the ill-fitting coat from moving like one flat sheet.
     const drift = Math.sin(phase) * 5;
     const lag = Math.sin(phase - 1.1) * 4;
@@ -70,17 +93,42 @@ const CreatureArt = (() => {
       [7+lag,-27],[8,-41],[1,-56]]);
     shape("#796754", [[-6,-62],[4,-60],[10,-53],[3,-55],[-3,-49],[-1,-56]]);
 
+    if(detail!=="low"){
+      shape(oldInk,[[-20+lag,-40],[-15+drift,-35],[-14+drift,-20],[-21+drift,-28],[-23+drift,-22],[-21+lag,-38]]);
+      shape(clot,[[6,-63],[12,-58],[13+lag,-43],[7+lag,-41],[6+lag,-47],[3,-54]]);
+      shape(rust,[[8,-60],[11,-57],[11+lag,-48],[9+lag,-51]]);
+      if(detail==="high"){
+        for(let i=0;i<5;i++){
+          const y=-68+i*3,x=-18+i*.4+lag*.09;
+          shape("#a49175",[[x-2,y],[x-1,y-1],[x+2,y+1],[x+1,y+2]]);
+        }
+        shape("#879288",[[17,-76],[32+reach,-68],[36+reach,-63],[22+reach*.3,-68]]);
+        shape("#799084",[[6+lag,-39],[12+lag,-32],[9+lag,-28],[7+lag,-33]]);
+      }
+    }
+
     // A broken, leaning hood rather than a round mask. Its single split reads
     // at distance without taking the warm attack cue's color or width.
     head("#506361", [[-22,-101],[-13,-115],[-2,-122],[3,-116],[14,-114],
       [26,-98],[19,-86],[11,-87],[3,-76],[-5,-85],[-17,-82],[-15,-92]]);
     head("#151f22", [[-15,-101],[-7,-111],[4,-108],[18,-101],[14,-95],[15,-88],
       [6,-92],[4,-83],[-6,-90],[-11,-85],[-9,-96]]);
+    if(detail!=="low"){
+      head("#7b8677",[[-19,-102],[-11,-111],[-6,-115],[-10,-107],[-16,-101]]);
+      head(clot,[[2,-91],[9,-91],[10,-87],[8,-79],[5,-76],[2,-80]]);
+      head(rust,[[7,-89],[9,-88],[7,-83],[5,-83]]);
+      if(detail==="high"){
+        const wet=1+Math.abs(Math.cos(phase*.77))*5;
+        head(clot,[[7,-82],[9,-81],[8,-76+wet],[6,-72+wet],[5,-76+wet]]);
+        head(damp,[[7,-81],[8,-80],[7,-75+wet],[6,-75+wet]]);
+        head("#4b5f55",[[18,-101],[23,-98],[19,-92],[17,-95]]);
+      }
+    }
     head(strike ? "#ffcba7" : "#b4bfac", [[10,-104],[5,-98],[8,-96],[1,-92],[2,-88],
       [-4,-84],[-2,-91],[3,-95],[0,-98],[5,-104]]);
   }
 
-  function parts(kind, { phase = 0, hit = 0, down = 0, lunge = 0, strike = false } = {}) {
+  function parts(kind, { phase = 0, hit = 0, down = 0, lunge = 0, strike = false, detail = finish() } = {}) {
     const result = [];
     const shape = (color, points) => result.push({
       color: hit > .65 && result.length % 3 === 0 ? "#857969" : color,
@@ -89,7 +137,7 @@ const CreatureArt = (() => {
         y * (1 - down * .83) - lunge * 4,
       ]),
     });
-    (kind === "crawler" ? crawler : wraith)(shape, phase, lunge, strike);
+    (kind === "crawler" ? crawler : wraith)(shape, phase, lunge, strike, detail);
     return result;
   }
 
@@ -120,11 +168,13 @@ const CreatureArt = (() => {
   }
 
   function svg(kind, view) {
-    return `<g data-creature="${kind}">
+    return `<g data-creature="${kind}" data-creature-quality="${view.detail||finish()}">
       <ellipse rx="${kind === "crawler" ? 56 : 32}" ry="8" fill="#0c0c10" opacity=".72"/>
       ${parts(kind, view).map(({ color, points }) => `<polygon points="${points.map(p => p.join(",")).join(" ")}" fill="${color}"/>`).join("")}
     </g>`;
   }
 
-  return { metrics, canvas, svg };
+  return { metrics, parts, canvas, svg };
 })();
+
+if(typeof module!=="undefined"&&module.exports)module.exports=CreatureArt;

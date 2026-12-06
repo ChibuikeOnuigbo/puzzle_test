@@ -2418,3 +2418,17 @@ traverses the original basement hatch on first use.
 - Duration: no change. No qualifying uncoached first-time play sample.
 - Next: audit the remaining early-room apertures and continue new
   original campaign investigations rather than repeating locks.
+
+## 2026-12-06: Printing faults
+
+The crawler's plates now have scored seams and old staining around
+the jaw; the wraith has split seams and a damp tear under the hood.
+High adds restrained phase-driven drops and finer cloth/plate detail;
+Medium keeps the larger wear, and Low keeps the original lightweight
+polygons. Both SVG rooms and the projection raycaster use the same
+source art. Warning colors, sprite dimensions, wall clipping, pulse hit
+tests and encounter timing are unchanged.
+
+- Duration: unchanged; no qualifying uncoached first-time sample.
+- Next: a new playable investigation with consequential information,
+  not a repeat of the seating puzzle, followed by targeted asset audit.

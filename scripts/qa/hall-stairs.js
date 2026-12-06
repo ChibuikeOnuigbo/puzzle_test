@@ -1,8 +1,8 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),Fit=require("../../src/engine/DoorwayFit");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_HALL_PROOF;
-async function run(b,tier){
- const touch=tier==="low",p=await b.newPage({viewport:touch?{width:360,height:790}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+async function run(b,tier,touch){
+ const p=await b.newPage({viewport:touch?{width:360,height:790}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
  const hit=n=>p.locator('#hotspots [data-hs="'+n+'"]');
  const activate=l=>touch?l.tap():tier==="medium"?l.press("Enter"):l.click();
@@ -40,7 +40,7 @@ async function run(b,tier){
      a.ok(Math.abs(riser[2]-riser[0])>Math.abs(nextRiser[2]-nextRiser[0]),"treads contract with distance");
    }
    a.equal(await p.locator('#v_stairs [data-hall-step] polygon').evaluateAll(xs=>xs.every(x=>{const r=x.getBBox();return r.x>0&&r.x+r.width<1280;})),true);
-   if(out)await p.screenshot({path:out+"/"+tier+"-hall.png",animations:"disabled"});
+   if(out)await p.screenshot({path:out+"/"+tier+"-"+(touch?"phone":"desktop")+"-hall.png",animations:"disabled"});
    await go("gokitchen","kitchen");await go("goback","hallway");
    await go("goup","landing");
    await go("godown","hallway");
@@ -48,9 +48,9 @@ async function run(b,tier){
    await go("udoor","basement");
    a.equal(await p.evaluate(()=>State.flag("basementUnlocked")),true);
    a.deepEqual(errors,[]);
-   console.log("PASS "+tier+" fitted kitchen frame, 12 real tread/riser seams, landing return and immediate iron key");
+   console.log("PASS "+tier+(touch?" phone":" desktop")+" fitted kitchen frame, 12 real tread/riser seams, landing return and immediate iron key");
  }finally{await p.close();}
 }
 (async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
- try{for(const t of ["high","medium","low"])await run(b,t);}finally{await b.close();}
+ try{for(const t of ["high","medium","low"])for(const touch of [false,true])await run(b,t,touch);}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
