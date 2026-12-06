@@ -2200,3 +2200,12 @@ porter's separate aisle stays dark iron. The tracing now rests on a
 fixed backing rather than floating at the last desk. The layout still
 requires reading and matching the original relief, and no exit,
 capture consequence, save or required step was changed.
+
+## 2026-12-06: Match the Listening Vault’s floor to what it sounds like
+
+The rendering began the metal at z .86 while steps already rang on
+stone beyond .82. Cloth and iron now use one definition for both
+rendering and sounds. Flush hems show each boundary, and two small
+material plates on the first divider identify the routes before
+the player commits. The bell lure, carpet run, and both actors use
+their existing rules; no new key or cue is required.

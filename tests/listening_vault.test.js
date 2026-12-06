@@ -112,3 +112,20 @@ test("a returning statue can slide beside the listener but not through it",()=>{
  for(let i=0;i<60;i++)v.step(dt,look(false));
  a.ok(v.enemy.z>-1.56,"temporary contact does not permanently stall the statue");
 });
+
+test("floor sound switches exactly at the authored rug or grille bounds",()=>{
+ const {surface}=V;
+ for(const [name,{x0,x1,z0,z1}] of Object.entries(surface)){
+   const mid=(z0+z1)/2,x=(x0+x1)/2,inset=.007;
+   for(const [u,v] of [[x0+inset,mid],[x1-inset,mid],[x,z0+inset],[x,z1-inset]])a.equal(V.floorMaterial(u,v),name);
+   for(const [u,v] of [[x0-inset,mid],[x1+inset,mid],[x,z0-inset],[x,z1+inset]])a.equal(V.floorMaterial(u,v),"stone");
+ }
+ const {x0,z0}=surface.grille;
+ const v=new V.Vault();
+ Object.assign(v.p,point(x0+.01,z0-.009));
+ for(let i=0;i<8;i++)v.move(.05,2.35);
+ a.equal(v.impact,0,"stone next to a grate never produces a metallic cue");
+ v.p.z=z0+.009;
+ for(let i=0;i<8;i++)v.move(.05,2.35);
+ a.ok(v.impact>0,"the first visible grate panel conducts");
+});

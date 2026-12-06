@@ -556,8 +556,16 @@
     const horizontal=(t,x0,z0,x1,z1,y,k=.8,s=4)=>quad(hall,t,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],k,s,2);
     horizontal(floor,left,near,right,far,0,.9,7);
     horizontal(stone,left,near,right,far,ceiling,.62,7);
-    horizontal(cloth,3.30,-3.32,10.66,-.87,.008,.94,4);
-    horizontal(grate,3.30,.86,10.66,3.29,.009,.88,4);
+    for(const [id,t] of [["rug",cloth],["grille",grate]]){
+      const {x0,x1,z0,z1}=g.surface[id],k=.037;
+      horizontal(t,x0,z0,x1,z1,.008,id==="rug"?.98:.92,4);
+      // A flush finished edge follows the footstep boundary rather than a
+      // second, separately painted lane. No step height or fake rail.
+      const edge=id==="rug"?brass:metal;
+      for(const x of [x0,x1-k])horizontal(edge,x,z0,x+k,z1,.010,.63,1);
+      const seam=id==="rug"?z1-k:z0;
+      horizontal(edge,x0,seam,x1,seam+k,.010,.62,6);
+    }
     horizontal(floor,10.71,-3.31,14.45,3.31,.009,1.03,2);
     for(let i=0;i<12;i++){
       const x=3.45+i*.59;
@@ -578,6 +586,15 @@
     for(const {x,y,z} of PreviewPractical.sets.listening){
       box(hall,metal,x-.20,y+.103,z-.21,x+.20,ceiling,z+.21);
       box(hall,amber,x-.29,y+.003,z-.28,x+.29,y+.113,z+.28);
+    }
+    // Crossed yarn and parallel slots are material plates on the
+    // central divider, not HUD arrows. Both can be seen on arrival.
+    const plateTextures=[cloth,grate];
+    for(const [i,b] of g.finishPlates.entries()){
+      const x=b.x0-.005,yl=b.y0+.047,yh=b.y1-.047,zl=b.z0+.040,zh=b.z1-.040;
+      quad(hall,plateTextures[i],[x,yh,zl],[x,yh,zh],[x,yl,zh],[x,yl,zl],1.07,1,1);
+      for(const y of [b.y0+.024,b.y1-.025])for(const z of [b.z0+.025,b.z1-.026])
+        quad(hall,amber,[x,y+.011,z-.010],[x,y+.011,z+.010],[x,y-.011,z+.010],[x,y-.011,z-.010],.69,1,1);
     }
     const {echo,latch}=g;
     // Wire to the remote pipe bell; both pieces are mounted in the room.

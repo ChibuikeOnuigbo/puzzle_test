@@ -5,8 +5,20 @@ const ListeningRoom=((S,A,Actor)=>{
  const bounds=Object.freeze({left:.1,right:14.65,near:-3.45,far:3.45,ceiling:3.20});
  const colors={stone:"wall",lintel:"metal",rail:"brass",relief:"metal"};
  const col=(x0,z0,x1,z1,y=3.2,material=colors.stone)=>solid(material,x0,0,z0,x1,y,z1);
+ // The mesh and step logic read the same footprint. No audible seam
+ // can extend beyond what appears to be cloth or iron.
+ const surface=Object.freeze({
+   rug:Object.freeze({x0:3.41,x1:10.61,z0:bounds.near,z1:-.80}),
+   grille:Object.freeze({x0:3.42,x1:10.61,z0:.82,z1:bounds.far}),
+ });
+ const contains=(q,x,z)=>x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1;
+ const floorMaterial=(x,z)=>contains(surface.rug,x,z)?"rug":contains(surface.grille,x,z)?"grille":"stone";
+ const finishPlates=Object.freeze([
+   solid("brass",4.516,1.25,-.46,4.55,1.60,-.17),
+   solid("metal",4.516,1.25,.17,4.55,1.60,.46)
+ ]);
  const walls=Object.freeze([
-   col(4.55,-.77,9.65,.80),
+   col(4.55,-.77,9.65,.80),...finishPlates,
    col(5.91,-3.45,6.33,-2.95,2.64),
    col(8.50,2.76,8.91,3.45,2.6),
    ...[3.42,10.61].map(x=>solid("brass",x-.062,1.88,bounds.near,x+.062,2.16,bounds.far)),
@@ -35,8 +47,8 @@ const ListeningRoom=((S,A,Actor)=>{
    return after>=clearance||after>dist(from,body)+1e-7;
  }
  const sameFloor=(a)=>a.x>=3.54&&a.x<=10.48;
- const carpet=(x,z)=>x>3.41&&x<10.61&&z<-.80;
- const conductive=(x,z)=>x>3.42&&x<10.61&&z>.82;
+ const carpet=(x,z)=>floorMaterial(x,z)==="rug";
+ const conductive=(x,z)=>floorMaterial(x,z)==="grille";
  function walkable(x,z,r=S.actorRadius,actor=false){
    return Number.isFinite(x)&&Number.isFinite(z)&&x>bounds.left+r&&x<bounds.right-r&&z>bounds.near+r&&z<bounds.far-r
     &&(!actor||x>=3.42+.062+r&&x<=10.61-.062-r)
@@ -147,7 +159,7 @@ const ListeningRoom=((S,A,Actor)=>{
      }
    }
  }
- return {Vault,bounds,walls,carpet,conductive,echo,latch,original,facsimile,back,spawn,walkable,visible};
+ return {Vault,bounds,walls,surface,floorMaterial,finishPlates,carpet,conductive,echo,latch,original,facsimile,back,spawn,walkable,visible};
 })(typeof module!=="undefined"&&module.exports?require("./spatial"):PreviewSpatial,
    typeof module!=="undefined"&&module.exports?require("./ash-return"):AshReturn,
    typeof module!=="undefined"&&module.exports?require("../engine/EntityAI"):EntityAI);
