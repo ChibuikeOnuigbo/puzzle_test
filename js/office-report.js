@@ -38,6 +38,7 @@ const OfficeReport = (() => {
     if (ShiftDummyRoom.pending()) return "Check the rehearsal bay below the Cold Range";
     if (OrchardRunoffRoom.pending()) return "Follow the drain walk from the Listening Booth to the old flood gauge";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
+    if (DryStairWitnessRoom.pending()) return "Follow either witness from the coat alcove to the dry stair";
     if (WitnessLiningRoom.pending()) return "Check the witness coat past the drying shelf";
     if (CornerDepositionRoom.pending()) return "Find the raised corner in the printer’s room off Watch Gallery";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
@@ -385,6 +386,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
       return;
     }
+    if (DryStairWitnessRoom.pending()) {
+      Puzzles.paperPopup("THE DRY STAIR","<p>The porter and the shutter witness both saw the crossing. Ask either of them.</p>");
+      return;
+    }
     if (WitnessLiningRoom.pending()) {
       Puzzles.paperPopup("THE WITNESS LINING","<p>The coat waits past the drying shelf. Follow the thread on both sides.</p>");
       return;
@@ -558,7 +563,7 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
-    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()||CornerDepositionRoom.pending()||WitnessLiningRoom.pending()){afterLine();return;}
+    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()||CornerDepositionRoom.pending()||WitnessLiningRoom.pending()||DryStairWitnessRoom.pending()){afterLine();return;}
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
@@ -647,6 +652,7 @@ const OfficeReport = (() => {
       ${OrchardRunoffRoom.receipt()}
       ${CornerDepositionRoom.receipt()}
       ${WitnessLiningRoom.receipt()}
+      ${DryStairWitnessRoom.receipt()}
       ${LevelTableRoom.receipt()}
       ${SecondShadowRoom.receipt()}`);
   }

@@ -1,5 +1,17 @@
 # House 17 development log
 
+### Two Witnesses, One Dry Stair
+
+- Three new playable rooms give two ways to record the last crossing.
+  Compare the fixed rub marks to a bent gauge at the porter’s bench, or
+  inspect the original plate from two viewpoints at the shutter.
+- Either evidence path works in a new Full Survey. The other can still
+  corroborate the first. Older saves and Standard have no new gate.
+- The window uses art built from attached shutter leaves, local blue
+  light, and real casing layers. The ordinary return is always open.
+  Guided runs do not measure uncoached duration.
+
+
 ### The rain-soaked Orchard watcher
 
 - Replaced the rigid sliding silhouette with wet wool, an irregular

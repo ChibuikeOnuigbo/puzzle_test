@@ -1,6 +1,7 @@
 "use strict";
 const a=require("node:assert/strict");
-async function visitWitnessLining(p,hit,shot=async()=>{}){
+const {visitDryStairWitnesses}=require("./dry-stair-witnesses");
+async function visitWitnessLining(p,hit,shot=async()=>{},{dryStair=false}={}){
  const tap=id=>hit(p,"lining-"+id);
  const wait=r=>p.waitForFunction(id=>State.get().room===id&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const go=async (id,to=id)=>{await tap(id);await wait(to);};
@@ -26,6 +27,9 @@ async function visitWitnessLining(p,hit,shot=async()=>{}){
  }
  await tap("tension");await p.locator("#hotspots [data-hs=lining-take]").waitFor();await shot(p,"walk-witness-lining-fitted");
  await tap("take");a.ok(await p.evaluate(()=>WitnessLiningRoom.receipt()&&State.get().chapterMs["The Witness Lining"]>0));
+ if(dryStair&&await p.evaluate(()=>DryStairWitnessRoom.pending())){
+   await go("to-liningsample","liningsample");await visitDryStairWitnesses(p,hit,shot);await go("to-lininghoop","lininghoop");
+ }
  await go("to-cornerstock","cornerstock");
 }
 module.exports={visitWitnessLining};

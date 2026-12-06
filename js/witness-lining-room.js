@@ -52,6 +52,7 @@ const WitnessLiningRoom=((M,A)=>{
     if(s.pressed)hit+=b("take",869,291,105,101,"Take the original name from the lining");
    }
   }
+  if(witness){const next=DryStairWitnessRoom.entry(hs,preview);doors+=next.art;hit+=next.hit;}
   return A.scene(s,e,{witness,q:Settings.get("quality"),doors,hit});
  };
  const verbs=["turn-hoop","turn-witness","slacken","tension","take"];

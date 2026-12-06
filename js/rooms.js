@@ -3905,6 +3905,7 @@ const Rooms = (() => {
     shunteast:ReturnShuntRoom.preview("shunteast"),shuntwest:ReturnShuntRoom.preview("shuntwest"),
     nightroster:()=>NightRoster.scene(()=>""),
     handoff:()=>SurveyHandoff.scene(()=>""),
+    drystairjunction:DryStairWitnessRoom.scene("drystairjunction",true),drystairrail:DryStairWitnessRoom.scene("drystairrail",true),drystairshutter:DryStairWitnessRoom.scene("drystairshutter",true),
     lininghoop:WitnessLiningRoom.scene("lininghoop",true),liningsample:WitnessLiningRoom.scene("liningsample",true),
     cornerstudio:CornerDepositionRoom.scene("cornerstudio",true),cornerproof:CornerDepositionRoom.scene("cornerproof",true),cornerstock:CornerDepositionRoom.scene("cornerstock",true),
     orchardrunoff:OrchardRunoffRoom.preview,shiftbay:ShiftDummyRoom.preview("shiftbay"),shiftclock:ShiftDummyRoom.preview("shiftclock"),shiftlistener:ShiftDummyRoom.preview("shiftlistener"),
@@ -4411,7 +4412,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(WitnessLiningRoom.owns(from)||WitnessLiningRoom.owns(room)){
+      if(DryStairWitnessRoom.owns(from)||DryStairWitnessRoom.owns(room)){
+        if(!DryStairWitnessRoom.linked(from,room))return;
+      }else if(WitnessLiningRoom.owns(from)||WitnessLiningRoom.owns(room)){
         if(!WitnessLiningRoom.linked(from,room))return;
       }else if(CornerDepositionRoom.owns(from)||CornerDepositionRoom.owns(room)){
         if(!CornerDepositionRoom.linked(from,room))return;

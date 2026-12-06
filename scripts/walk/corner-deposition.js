@@ -13,7 +13,7 @@ function solve(initial,goal){
  }
  throw Error("The witnessed corner cannot be made with this stamp");
 }
-async function visitCornerDeposition(p,hit,shot=async()=>{}){
+async function visitCornerDeposition(p,hit,shot=async()=>{},{dryStair=false}={}){
  const tap=id=>hit(p,"corner-"+id);
  const wait=r=>p.waitForFunction(id=>State.get().room===id&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const go=async r=>{await tap("to-"+r);await wait(r);};
@@ -36,7 +36,7 @@ async function visitCornerDeposition(p,hit,shot=async()=>{}){
  await tap("keep");
  assert.ok(await p.evaluate(()=>CornerDepositionRoom.receipt()&&State.get().chapterMs["The Corner That Stayed Dry"]>0));
  if(await p.evaluate(()=>WitnessLiningRoom.pending())){
-   await go("cornerstock");await visitWitnessLining(p,hit,shot);await go("cornerstudio");
+   await go("cornerstock");await visitWitnessLining(p,hit,shot,{dryStair});await go("cornerstudio");
  }
  await go("officegallery");
 }

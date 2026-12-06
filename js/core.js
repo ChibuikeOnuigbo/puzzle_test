@@ -117,6 +117,7 @@ const State = (() => {
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";
     if (typeof DocketRoom !== "undefined" && DocketRoom.owns(st.room)) return "The Hanging Docket";
     if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
+    if(typeof DryStairWitnessRoom!=="undefined"&&DryStairWitnessRoom.owns(st.room))return "Two Witnesses, One Dry Stair";
     if(typeof WitnessLiningRoom!=="undefined"&&WitnessLiningRoom.owns(st.room))return "The Witness Lining";
     if(typeof CornerDepositionRoom!=="undefined"&&CornerDepositionRoom.owns(st.room))return "The Corner That Stayed Dry";
     if(typeof OrchardRunoffRoom!=="undefined"&&OrchardRunoffRoom.owns(st.room))return "The Orchard Runoff";

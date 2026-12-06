@@ -366,7 +366,8 @@ const Annex = (() => {
     blindrecessright: BlindRoom.actions,
     officegallery: {...OfficeGallery.actions,...PressureArchive.leads.officegallery,...StillLifeWorkshop.leads.officegallery,"corner-entry":CornerDepositionRoom.actions["corner-entry"]},
     cornerstudio:CornerDepositionRoom.actions,cornerproof:CornerDepositionRoom.actions,cornerstock:{...CornerDepositionRoom.actions,...WitnessLiningRoom.actions},
-    lininghoop:WitnessLiningRoom.actions,liningsample:WitnessLiningRoom.actions,
+    lininghoop:WitnessLiningRoom.actions,liningsample:{...WitnessLiningRoom.actions,...DryStairWitnessRoom.actions},
+    drystairjunction:DryStairWitnessRoom.actions,drystairrail:DryStairWitnessRoom.actions,drystairshutter:DryStairWitnessRoom.actions,
     impressionarchive: {...PressureArchive.actions,...StillLifeWorkshop.leads.impressionarchive},
     stillworkshop: StillLifeWorkshop.actions,
     weightjunction: WeightRoom.hubActions,
@@ -765,6 +766,7 @@ const Annex = (() => {
     blindrecessleft: BlindRoom.scene,
     blindrecessright: BlindRoom.scene,
     officegallery: OfficeGallery.scene,
+    drystairjunction:DryStairWitnessRoom.scene("drystairjunction"),drystairrail:DryStairWitnessRoom.scene("drystairrail"),drystairshutter:DryStairWitnessRoom.scene("drystairshutter"),
     lininghoop:WitnessLiningRoom.scene("lininghoop"),liningsample:WitnessLiningRoom.scene("liningsample"),
     cornerstudio:CornerDepositionRoom.scene("cornerstudio"),cornerproof:CornerDepositionRoom.scene("cornerproof"),cornerstock:CornerDepositionRoom.scene("cornerstock"),
     impressionarchive: PressureArchive.scene,
@@ -949,7 +951,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed(),...OrchardRunoffRoom.listed());
-    if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed());
+    if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed(),...DryStairWitnessRoom.listed());
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
@@ -1017,6 +1019,7 @@ const Annex = (() => {
           if (RainBench.owns(room)||RainBench.owns(exit)) return RainBench.linked(room,exit);
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
           if (exit === "tramsteps") return canMapTramSteps;
+          if (DryStairWitnessRoom.owns(room)||DryStairWitnessRoom.owns(exit))return DryStairWitnessRoom.linked(room,exit);
           if (WitnessLiningRoom.owns(room)||WitnessLiningRoom.owns(exit)) return WitnessLiningRoom.linked(room,exit);
           if (CornerDepositionRoom.owns(room)||CornerDepositionRoom.owns(exit)) return CornerDepositionRoom.linked(room,exit);
           if (OrchardRunoffRoom.owns(room)||OrchardRunoffRoom.owns(exit)) return OrchardRunoffRoom.linked(room,exit);

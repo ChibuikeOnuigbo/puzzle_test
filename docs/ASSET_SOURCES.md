@@ -160,3 +160,11 @@ of layered practical cloth and an original generated reference, no source
 pixels included. The linen material is reused from the Witness Quarters.
 [Met needle-lace overview](https://www.metmuseum.org/it/essays/textile-production-in-europe-lace-1600-1800)
 informed the idea of one thread being worked continuously.
+
+## Two Witnesses, One Dry Stair
+
+New authored room geometry and original silhouettes. The lower-light
+placement and fixed-jamb approach were informed by visual study of the
+supplied Forgotten Hill: Fall walkthrough. The wood/plaster patterns are
+reused from the project's service interiors. No walkthrough image, prop
+design, clue, or puzzle sequence ships with these rooms.
