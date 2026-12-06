@@ -1,8 +1,8 @@
 /* Perspective depth mesh from the exact floor rectangles used for collision. */
 "use strict";
 const BellWebGL=(()=>{
- const ground=[.35,.26,.24], wall=[.45,.34,.30], ash=[.21,.18,.20], trim=[.28,.21,.19], copper=[.51,.37,.24];
  function mesh(state,world){
+   const {ground=[.35,.26,.24],wall=[.45,.34,.30],ash=[.21,.18,.20],trim=[.28,.21,.19],copper=[.51,.37,.24]}=world.palette||{};
    const xs=[...new Set(world.layout.flatMap(b=>[b.x0,b.x1]))].sort((a,b)=>a-b);
    const zs=[...new Set(world.layout.flatMap(b=>[b.z0,b.z1]))].sort((a,b)=>a-b);
    const quads=[], height=2.9;
@@ -10,19 +10,21 @@ const BellWebGL=(()=>{
    const floor=(x,z)=>world.floor(state,x,z);
    function face(a,b){
      const v=(r,y)=>[r[0],y,r[1]];
-     quad(wall,v(a,0),v(b,0),v(b,height),v(a,height));
      const x=(a[0]+b[0])/2, z=(a[1]+b[1])/2, dl=.013;
      const dx=a[0]===b[0]?(floor(x+dl,z)?dl:-dl):0;
      const dz=a[1]===b[1]?(floor(x,z+dl)?dl:-dl):0;
-     const q=(r,y)=>[r[0]+dx,y,r[1]+dz];
+     const h=world.wallHeight?.(state,floor(x+dx,z+dz),x,z)??height;
+     quad(wall,v(a,0),v(b,0),v(b,h),v(a,h));
+     const q=(r,y)=>[r[0]+dx,y,r[1]+dz], rail=Math.min(1.17,h-.085);
      quad(trim,q(a,.07),q(b,.07),q(b,.37),q(a,.37));
-     quad(copper,q(a,1.17),q(b,1.17),q(b,1.20),q(a,1.20));
+     quad(copper,q(a,rail),q(b,rail),q(b,rail+.03),q(a,rail+.03));
+     if(h<height)quad(trim,v(a,h-.025),v(b,h-.025),v(b,h),v(a,h));
    }
    for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
      const x=xs[i],z=zs[j],u=xs[i+1],v=zs[j+1],cx=(x+u)/2,cz=(z+v)/2;
      if(!floor(cx,cz))continue;
      quad(ground,[x,0,z],[u,0,z],[u,0,v],[x,0,v]);
-     quad(ash,[x,height,z],[u,height,z],[u,height,v],[x,height,v]);
+     if(!world.ceiling||world.ceiling(floor(cx,cz)))quad(ash,[x,height,z],[u,height,z],[u,height,v],[x,height,v]);
      if(!floor(x-.01,cz))face([x,z],[x,v]);
      if(!floor(u+.01,cz))face([u,z],[u,v]);
      if(!floor(cx,z-.01))face([x,z],[u,z]);
@@ -30,7 +32,7 @@ const BellWebGL=(()=>{
    }
    // Metal jambs sit outside the walkable opening. A missing arch retains
    // only a shallow outline against the solid wall, not a collision decal.
-   for(const room of ["wash-archive","dry-archive"]){
+   for(const room of world.noBellFixtures?[]:["wash-archive","dry-archive"]){
      const xAxis=room==="wash-archive", gone=state.deleted===room;
      const v=(across,y,plane=1.224)=>xAxis?[plane,y,across]:[across,y,plane];
      const band=(a,b,lo,hi,m)=>quad(m,v(a,lo),v(b,lo),v(b,hi),v(a,hi));
@@ -57,7 +59,7 @@ const BellWebGL=(()=>{
      for(const y of bands)quad([.25,.34,.36],[back-.005,y,z],[back-.005,y,Z],[back-.005,y+.022,Z],[back-.005,y+.022,z]);
    }
    // A workbench pipe ends in the vent and must not occlude the walkable aisle.
-   quad(trim,[-2.77,1.97,-1.40],[-3.74,1.97,-1.40],[-3.74,2.07,-1.40],[-2.77,2.07,-1.40]);
+   if(!world.noBellFixtures)quad(trim,[-2.77,1.97,-1.40],[-3.74,1.97,-1.40],[-3.74,2.07,-1.40],[-2.77,2.07,-1.40]);
    for(const p of Object.values(world.panels)){
      if(p.air||(world.present?!world.present(state,p):p.room===state.deleted))continue;
      const v=(offset,y)=>p.axis==="x"?[p.location,y,offset]:[offset,y,p.location];
@@ -65,6 +67,7 @@ const BellWebGL=(()=>{
      const fix=(a,y)=>p.axis==="x"?[p.location-.02,y,a]:[a,y,p.location-.02];
      quad(trim,fix(p.min+.055,.8),fix(p.max-.055,.8),fix(p.max-.055,1.58),fix(p.min+.055,1.58));
    }
+   world.decorate?.(state,quad);
    const pos=[],color=[];
    for(const q of quads)for(const i of [0,1,2,0,2,3]){pos.push(...q.pts[i]);color.push(...q.color);}
    return {pos:new Float32Array(pos),color:new Float32Array(color)};
@@ -219,7 +222,7 @@ const BellWebGL=(()=>{
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
      spriteFrame(0);
      gl.enable(gl.DEPTH_TEST);
-     gl.clearColor(.047,.035,.045,1);
+     gl.clearColor(...(world.sky||[.047,.035,.045]),1);
      if(gl.getError()!==gl.NO_ERROR)throw Error("Could not initialize the scene renderer.");
    }catch(err){if(window.__QA__)console.warn("Bell perspective fallback:",err.message);close();return null;}
    let data=null,prior,spriteAngle=0,lastWidth=0,lastHeight=0,frames=0;

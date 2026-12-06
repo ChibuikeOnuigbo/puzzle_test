@@ -2120,3 +2120,19 @@ touch: open passage, arrival and Continue in Rain, return, restore the
 archive, then a physically blocked walk. The illustrated fallback still
 uses the same room graph. No duration claim. Next: continue auditing the
 first-person dream rooms and expand their original story paths.
+
+## December 6: Cross the Mile of Rain in first person
+
+The illustrated courtyard and free-walk view use the same solved sluice
+and route. A correct pour supports exactly one wet walk over the canal.
+The other approach ends at solid masonry. A drained court instead has
+the dry workshop intake. The water under the railing isn't a floor.
+Physically crossing the supported side unlocks the record shed, and the
+witness proof persists on Continue. The original illustrated path stays
+fully playable without WebGL.
+
+Tested seeded world geometry, closed-edge sprinting, and both sides with
+desktop keys and 360px touch after making actual pours. The walk is
+recorded as active time in the existing Mile of Rain chapter, but the
+first-time campaign target is still unmeasured. Next: keep developing
+new connected horror chapters and testing their entrances and returns.

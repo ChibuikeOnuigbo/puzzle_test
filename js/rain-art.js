@@ -102,6 +102,10 @@ const RainArt=(()=>{
      if(!s.proof)tap("proof",477,227,426,283,"Keep the inward rain mark on the original record",record);
      else art+=record;
    }
+   if(["gallery","workshop","gutter","west","east","basin"].includes(room)&&s.view!=="bench"){
+     tap("world",1116,604,104,75,"Walk through this part of the courtyard in first person",
+       panel(1132,620,72,45)+'<path d="M1150 635l16-8 17 8v15l-17 8-16-8Zm0 0 16 8 17-8m-17 8v15" fill="none" stroke="#bfa685" stroke-width="3"/>');
+   }
    const shade=flood&&room==="gallery"?'<path data-rain-silhouette="true" d="M1067 246l29-38 24 15 13 40 50 50-36 15-42-33-27 16-24-18Z" fill="#22252e" opacity=".78"/>':"";
    const runoff=exposed&&room==="gallery"?
      '<path d="M'+(s.branch==="west"?'523 383q-11 159-251 254v83h163q96-137 127-330Z':'871 386q0 116 214 269v65h-184q-89-123-69-331Z')+'" fill="url(#rain-glass)" stroke="#637c76" stroke-width="6" opacity=".69"/>'+

@@ -59,8 +59,31 @@ const RainRoom=(()=>{
   Rooms.render();Game.refreshHUD();
   if(messages[out])RoomFeedback.show(messages[out]);
  }
+ function walk(){
+  if(!enabled()||!MileOfRainSpatial.spawn[current()]||Rooms.transitioning()||Popups.count())return;
+  const S=MileOfRainSpatial,s=data(),initial=s.room;
+  const start={...S.spawn[initial],room:initial,pitch:0};
+  let last={...start};
+  BellView.open({
+    position:()=>start,state:()=>s,actor:()=>null,
+    advance(v){
+      if(v.room!==s.room&&M.action(s,"move",v.room,seed())!=="arrived"){Object.assign(v,last);return {};}
+      last={...v};
+      return {caught:false};
+    },
+    leave(v,pick,lost){
+      if(window.__QA__)delete window.__rainWalk;
+      State.setFlag(key,s);State.setRoom(ids[s.room]);Annex.visit(ids[s.room]);Rooms.render();Game.refreshHUD();
+      if(lost){RoomFeedback.show("3D view ended. The current crossing is unchanged.");return;}
+      if(pick?.name==="rain-record"&&s.room==="basin")go("archive");
+      if(pick?.name==="back-to-bells"&&s.room==="gallery")go("home");
+    }
+  },{space:S,mesh:RainSpatialArt.world,title:"Walk the Mile of Rain",sprint:true,
+     fallback:"3D is unavailable. All crossings still work in the illustrated view.",
+     trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,crossed:s.crossed};}:null});
+ }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
- const actions={"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
+ const actions={"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
    "rain-look":()=>act("look",data().view==="bench"?"court":"bench"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["rain-"+r,()=>go(r)])),
    ...Object.fromEntries(["scoop","float","fit","crest","drop","cover","drain","proof","watermark"].map(x=>["rain-"+x,()=>act(x)])),
