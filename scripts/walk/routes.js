@@ -335,9 +335,9 @@ async function receiver(page, hit, shot, onPorch) {
   await next(work, '[name="study"]');
   await setRange(work, "study", 1);
   await setRange(work, "backup", 19);
-  await work.locator("select").selectOption("Case sleeve");
+  await work.locator("[data-take-return]").click();
   await shot(page, "walk-return-print");
-  await work.locator("[data-file-return]").click();
+  await work.locator('[data-file-return="sleeve"]').click();
   await next(work, "[data-glass]");
   await work.locator("[data-glass]").click();
   await work.locator('.receiver-impression[data-rip-busy="false"]').waitFor();

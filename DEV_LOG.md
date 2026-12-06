@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Handle the copied print rather than a filing dropdown
+
+Align the Study reading and backup time, lift the paper from the
+receiver and put it into one of three physical slots. The note still
+explains why a copy belongs in the sleeve. A wrong pocket keeps the
+paper in hand; adjusting the clock returns it to the machine. The
+intake, subsequent inspection, rewards and save progression are the same.
+Mouse, keyboard and 360 px touch exercise the same controls.
+
 ## 2026-12-06: Give the native Shadow Rail a handheld lantern
 
 The warm spot now comes from the wick of a carried lantern, below and
