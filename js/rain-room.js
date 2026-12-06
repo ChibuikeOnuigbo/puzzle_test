@@ -96,13 +96,31 @@ const RainRoom=(()=>{
      fallback:"3D is unavailable. All crossings still work in the illustrated view.",
      trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,pitch:v.pitch,crossed:s.crossed,scoop:s.scoop,float:s.float,fitted:s.fitted,crest:s.crest,drop:s.drop,height:s.height,gate:s.gate,covered:s.covered};}:null});
  }
+ let motionUntil=0,motionFrom=0;
+ function drawer(){
+   return {open:State.flag("rain-shed-drawer")===true,previous:motionFrom,
+      swing:liveDrawer()&&motionUntil>performance.now()&&Settings.get("quality")!=="low"&&
+      !Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches};
+ }
+ const liveDrawer=()=>current()==="archive";
+ function pullDrawer(){
+   if(!enabled()||!liveDrawer()||Rooms.transitioning()||Popups.count())return;
+   const opens=!drawer().open,first=opens&&!State.flag("rain-shed-drawer-seen");
+   const face=document.querySelector("#scene-holder>svg>#layer-mid [data-shed-drawer-face]");
+   const offset=face?.transform?.animVal?.numberOfItems?face.transform.animVal.getItem(0).matrix.f:opens?0:48;
+   motionFrom=Number.isFinite(offset)?Math.max(0,Math.min(48,offset)):opens?0:48;
+   motionUntil=performance.now()+80;State.setFlag("rain-shed-drawer",opens);
+   if(first)State.setFlag("rain-shed-drawer-seen");
+   AudioM.woodCatch();Rooms.render();Game.refreshHUD();
+   if(first)RoomFeedback.show("The nib is dry. Someone closed this before the rain got in.");
+ }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
- const actions={"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
+ const actions={"rain-drawer":pullDrawer,"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
    "rain-look":()=>act("look",data().view==="bench"?"court":"bench"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["rain-"+r,()=>go(r)])),
    ...Object.fromEntries(["scoop","float","fit","crest","drop","cover","drain","proof","watermark"].map(x=>["rain-"+x,()=>act(x)])),
    ...Object.fromEntries([1,2,3].map(n=>["rain-height-"+n,()=>act("height",n)])),
    "rain-pour-west":()=>act("route","west"),"rain-pour-east":()=>act("route","east")};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,drawer,
    basinPreview:()=>RainArt.scene("basin",data("basin"),M.edition(seed()),false,()=>"")};
 })();

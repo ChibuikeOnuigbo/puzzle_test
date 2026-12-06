@@ -140,7 +140,17 @@ const ServiceRoomArt=(()=>{
       ${quality!=="low"?'<path d="M298 461l29 4 10 15m17 22-11-14m626-21 15-9m-638 52h42m532 1h27" fill="none" stroke="#aa977a" opacity=".56" stroke-width="2"/><path d="M371 527q-3 20-7 30m560-35q7 16 6 30" stroke="#1c2725" opacity=".54" fill="none" stroke-width="3"/>':""}
     </g>`;
   }
-  function shedDesk(quality){
+  function shedDesk(quality,{open=false,swing=false,previous=0}={}){
+    const wave=dist=>Math.max(0,Math.min(1,dist/48));
+    const clip=distance=>{
+      const t=wave(distance),f=v=>Number(v.toFixed(3));
+      return `M${f(615-3*t)} ${f(493+t)}l${f(251+5*t)} 2 ${f(3*t)} ${f(2+56*t)} ${f(-251-16*t)} ${f(-2-t)}Z`;
+    };
+    const endpoint=open?48:0,extend="0 "+endpoint,from="0 "+previous,outer=clip(endpoint);
+    const drive=swing?`<animateTransform attributeName="transform" type="translate" from="${from}" to="${extend}" dur=".29s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .75 .27 1"/>`:"";
+    const flex=swing?`<animate attributeName="d" from="${clip(previous)}" to="${outer}" dur=".29s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .75 .27 1"/>`:"";
+    const cloth="M655 512q19-6 43-1l18 10-10 6-47 7-17-12Z";
+
     const top="M558 412h350l64 65H508Z", paper="M592 423l182-16 45 43-196 18-39-18Z";
     const detailed=quality!=="low", high=quality==="high";
     // Rear feet stop earlier on the floor plane; the front ones carry the
@@ -175,13 +185,27 @@ const ServiceRoomArt=(()=>{
       <path d="M529 477h424v50l-28 4-30-2-19 2H562l-33-3Z" fill="${paint("wood")}" stroke="#302722" stroke-width="4"/>
       ${detailed?`<path d="M529 477h424v50l-28 4-30-2-19 2H562l-33-3Z" fill="${paint("grit")}" opacity="${high?.69:.4}" style="mix-blend-mode:soft-light"/>`:""}
       <path d="M537 486h408m-399 32h37m309 1h41" stroke="#ae9470" opacity=".38" fill="none"/>
-      <g data-shed-drawer>
+      <g id="v-rain-drawer" data-shed-drawer="" data-shed-drawer-open="${Number(open)}">
+       <defs><clipPath id="shed-drawer-box-cut"><path d="${outer}">${flex}</path></clipPath></defs>
+       <g clip-path="url(#shed-drawer-box-cut)" data-shed-drawer-cavity="">
+        <path d="M606 486l265 3 6 74-287-4Z" fill="#25201c" stroke="#1e1c19" stroke-width="4"/>
+        <path d="M619 500h231l10 54-241-3Z" fill="#575046" stroke="#28211d" stroke-width="2"/>
+        <path d="M606 495l-14 60 24-4 12-49m233-7 15 62-21-5-12-48" fill="${paint("wood")}" stroke="#322923" stroke-width="2.55"/>
+        <path d="M610 505l-11 41m270-40 7 43" fill="none" stroke="#a48563" opacity=".77" stroke-width="2.4"/>
+        <path d="${cloth}" fill="#aaa49a" stroke="#534d43" stroke-width="1.75"/>
+        <path d="M661 517q17-3 23 4m-27 2 29 3m-10-11 27 5" fill="none" stroke="#706a62" opacity=".64" stroke-width="1.3"/>
+        <path d="M768 531l61-18 3 4-61 19Zm61-18 9-7 2 5-8 6Z" fill="#876e49" stroke="#392b22" stroke-width="1.6"/>
+        <path d="M779 529l34-11" fill="none" stroke="#c2a879" stroke-width=".8"/>
+        ${quality==="low"?"":'<path d="M633 542l23 3m168-35 12-4m-11 40 16-5" fill="none" stroke="#786a57" opacity=".63"/>'}
+       </g>
+       <g data-shed-drawer-face="" transform="translate(${extend})">${drive}
        <path d="M610 487l260 2-2 36-222 2-36-3Z" fill="#3a2920" stroke="#27201c" stroke-width="2"/>
        <path d="M615 491l251 2-3 27-230 3-17-3Z" fill="#6b5340" stroke="#4a372b" stroke-width="1.7"/>
        <path d="M620 493l243 2m-237 24 231-2" fill="none" stroke="#bea079" opacity=".45"/>
        <path d="M724 514q3-13 17-13 14 0 18 11l-18 4Z" fill="#413626" stroke="#342a1f" stroke-width="2"/>
        <path d="M729 508q13-10 25-1m-18 6 13-1" fill="none" stroke="#bd9e64" opacity=".74"/>
        ${detailed?'<path d="M628 508q15-5 40-3l32-4m73 14q45-11 70-7m-209 9 40-3" fill="none" stroke="#31231d" stroke-width="1.3" opacity=".56"/><circle cx="724" cy="513" r="2" fill="#a08958"/><circle cx="759" cy="512" r="2" fill="#a08958"/>':""}
+       </g>
       </g>
       <path d="${top}" fill="#746049" stroke="#342b24" stroke-width="4"/>
       ${quality!=="low"?`<path d="${top}" fill="${paint("grit")}" opacity=".43" style="mix-blend-mode:soft-light"/>`:""}

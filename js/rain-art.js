@@ -16,10 +16,13 @@ const RainArt=(()=>{
    door("rain-basin","v-rain-basin","rainbasin",79,"Return to the basin",enabled);
    if(ButtonLedgerRoom.enabled())door("button-entry","v_button-entry","buttonhooks",311,"Walk into the old coat-check",true);
    if(TransomRoom.enabled())door("transom-enter","v-transom-enter","transomcross",1034,"Follow the open passage to the transom",true);
+   const drawer=RainRoom.drawer();
+   if(enabled)spots+=hs("rain-drawer",609,drawer.open?532:482,262,47,
+     drawer.open?"Shut the sorting drawer":"Pull the sorting drawer","v-rain-drawer");
    if(enabled&&!s.proof)spots+=hs("rain-proof",578,396,253,83,"Keep the inward rain mark on the original record","v-rain-proof");
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-rain-room="archive" data-rain-gate="${s.gate}" data-rain-view="${s.view}" data-door-wall="${A.wall(false)}">
      <g id="layer-back">${A.backdrop(false,Q)}</g>
-     <g id="layer-mid">${doors}<g id="v-rain-proof">${A.shedDesk(Q)}</g></g>
+     <g id="layer-mid">${doors}<g id="v-rain-proof">${A.shedDesk(Q,drawer)}</g></g>
      <g id="layer-front">${ServiceTraces.art("shed",Q)}</g><g id="hotspots">${spots}</g></svg>`;
  }
  function scene(room,s,e,enabled,hs){

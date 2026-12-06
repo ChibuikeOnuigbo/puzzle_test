@@ -76,6 +76,14 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-06: The Washed Record Shed drawer
+- The sorting drawer now opens and closes on centered runners. The original
+  handle moves with the front; a clipping plane retains the cloth and pen
+  inside the actual drawer. Low and Reduced Motion preserve both endpoints.
+- One optional observation on the first opening. It neither files a clue nor
+  changes a route, and later openings are quiet. Revisit restores the drawer.
+- Next: keep moving fixture artwork attached across transitional poses.
+
 ## 2026-12-06: The Creased Address
 - Added two connected rooms after the calibration shelf and a required new
   Full Survey evidence trace. None of the existing normal doors gained a lock.
