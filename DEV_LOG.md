@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Back away without losing the Ward’s watcher
+
+The overhead Ward previously interpreted the touch movement arrows as
+world directions and turned the flashlight to follow the walk. They
+now use the same view-relative directions as the 3D room: walking
+backward keeps the beam forward and strafing keeps it aimed. Tapping
+the floor still turns and walks toward that spot. Held inputs are
+cleared on blur and after closing Help. This does not alter collision,
+the capture rule, or the clue order.
+
 ## 2026-12-06: Checking West Bedroom through the original dispatch
 
 The [Act III structural audit](docs/ACT_THREE_REACHABILITY.md) covers

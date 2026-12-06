@@ -32,9 +32,9 @@ const WardPaper=(()=>{
     by("vault-help").hidden=true;by("hunt-link").hidden=embedded;by("hunt-link").href="?vault=1";
     by("flash").hidden=false;by("flash").setAttribute("aria-pressed","true");
     by("help-title").textContent="Reading the ward plan";
-    by("help").querySelector("p").textContent="Move with WASD or tap the floor. Arrow keys turn the beam without walking. E or a tap uses a nearby fitting.";
+    by("help").querySelector("p").textContent="Tap the floor to turn and walk. WASD or the four move buttons keep the beam aimed as you walk. E or a tap uses a nearby fitting.";
     by("help").querySelectorAll("p")[1].textContent="The beam holds the watcher. Keep to the opposite lane if you need time to compare the two signs.";
-    canvas.setAttribute("aria-label","The Hand Signal Ward floor plan. Tap or use WASD to walk. Arrow keys turn the beam. E uses the closest fitting.");
+    canvas.setAttribute("aria-label","The Hand Signal Ward floor plan. Tap the floor to turn and walk. WASD moves without turning. Arrow keys turn the beam. E uses the closest fitting.");
     by("open-help").addEventListener("click",()=>help.showModal());
     by("close-help").addEventListener("click",()=>{help.close();canvas.focus();});
     by("use").addEventListener("click",()=>{apply();canvas.focus({preventScroll:true});});
@@ -52,7 +52,10 @@ const WardPaper=(()=>{
       else if(!ev.repeat&&key==="f"){ev.preventDefault();flash();}
     });
     document.addEventListener("keyup",ev=>held.delete(ev.key.toLowerCase()));
-    window.addEventListener("blur",()=>held.clear());
+    const stop=()=>{held.clear();goal=null;};
+    window.addEventListener("blur",stop);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+    help.addEventListener("close",stop);
     for(const b of document.querySelectorAll("#touch [data-key]")){
       b.addEventListener("pointerdown",ev=>{b.setPointerCapture(ev.pointerId);held.add(b.dataset.key);goal=null;});
       for(const end of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(end,()=>held.delete(b.dataset.key));
@@ -80,14 +83,17 @@ const WardPaper=(()=>{
       const dt=help.open||document.hidden?0:Math.min(.05,Math.max(0,(now-then)/1000));then=now;
       if(paused!==help.open){paused=help.open;report("pause",{paused});}
       if(dt&&!p.won){
-        let x=Number(held.has("d"))-Number(held.has("a")),z=Number(held.has("s"))-Number(held.has("w"));
-        if(goal){x=goal.x-p.p.x;z=goal.z-p.p.z;if(Math.hypot(x,z)<.10){goal=null;x=z=0;}}
         p.p.yaw+=(Number(held.has("arrowright"))-Number(held.has("arrowleft")))*dt*1.8;
+        const forward=Number(held.has("w"))-Number(held.has("s"));
+        const strafe=Number(held.has("d"))-Number(held.has("a"));
+        const aimX=Math.sin(p.p.yaw),aimZ=Math.cos(p.p.yaw);
+        // Same body axes as WebGL: the beam does not swivel when backing away.
+        let x=aimX*forward+aimZ*strafe,z=aimZ*forward-aimX*strafe;
+        if(goal){x=goal.x-p.p.x;z=goal.z-p.p.z;if(Math.hypot(x,z)<.10){goal=null;x=z=0;}}
         const length=Math.hypot(x,z);
         if(length){
           const m=Math.min(dt*2.3,goal?length:Infinity)/length;
           const moved=S.slide(p.p,x*m,z*m,(a,b)=>p.walkable(a,b));
-          if(!goal)p.p.yaw=Math.atan2(x,z);
           if(!moved)goal=null;
         }
         const prior=p.caught;p.step(dt,look());if(p.caught!==prior)goal=null;
@@ -126,7 +132,7 @@ const WardPaper=(()=>{
       if(status.textContent!==label)status.textContent=label;
       frame++;requestAnimationFrame(paint);
     }
-    if(qa)window.getDeletedWingState=()=>({x:p.p.x,y:p.p.y,z:p.p.z,yaw:p.p.yaw,frame,error:0,paper:true,caught:p.caught,
+    if(qa)window.getDeletedWingState=()=>({x:p.p.x,y:p.p.y,z:p.p.z,yaw:p.p.yaw,frame,error:0,paper:true,caught:p.caught,frozen:p.frozen,enemy:{x:p.enemy.x,z:p.enemy.z},
       ward:{nearHand:p.nearHand,farHand:p.farHand,assembled:p.assembled,left:p.left,right:p.right,note:p.note,fold:p.fold,pressure:p.pressure}});
     report("ready");canvas.focus({preventScroll:true});requestAnimationFrame(paint);
     return true;
