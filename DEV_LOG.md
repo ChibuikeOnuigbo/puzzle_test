@@ -3276,3 +3276,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Three rooms follow the filed Night Roster for new Full Survey saves. Read the named stools and their route, match them to brass shoes, shunt the physical carrier through a capacity-limited fan, and file the original strip in the press.
 - The independent walkthrough solves the board from visible plaques and current rail positions, not a stored answer. The engine verifies 1,000 seeded layouts, pair reversals, the single-shoe bend, recovery, and 10–12 legal transfers before filing. Standard Visit and older saves retain their existing sequence.
 - These are modeled transfer counts, not a measured human duration. Keep the active 210–240-minute target separate from known-solution receipts.
+
+### Vault trap rehearsal: a grounded porcelain mannequin
+
+- Replaced the previously hovering flat rehearsal sprite with eight facing angles, a short lopsided gait, chipped porcelain, and a jaw-bound red trace. The contact shadow stays at floor level. Medium and Low use smaller sprite textures; all keep the same silhouette and grounding.
+- Movement advances the pose; light and cover still use the existing simulation, and a frozen pose cannot continue animating. Tested actual movement, stopping, timeout and both touch and keyboard routes. This is the optional practice trap, not a new campaign chapter.

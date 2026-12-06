@@ -234,6 +234,11 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     };
     await desktopStart();
     await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);
+    const pinned=(await state(trap)).rehearsal.art;
+    assert.equal(pinned.floor,-.026);assert.ok(pinned.count<=48);
+    await trap.waitForFunction(f=>getVaultPreviewState().frame>f+5,(await state(trap)).frame);
+    const stillArt=(await state(trap)).rehearsal.art;
+    assert.equal(stillArt.frame,pinned.frame);assert.equal(stillArt.distance,pinned.distance);
     await trap.getByRole("button",{name:"Controls and options"}).click();
     const frozenClock=(await state(trap)).rehearsal.remaining;
     // Wait for a few rendered frames, not a fixed real-time delay.
@@ -245,6 +250,7 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     const initialDoll=(await state(trap)).rehearsal.doll.position;
     await trap.keyboard.press("f");
     await trap.waitForFunction(z=>getVaultPreviewState().rehearsal?.doll.position.z<z-.08,initialDoll.z);
+    assert.ok((await state(trap)).rehearsal.art.distance>.052);
     await trap.keyboard.press("f");
     assert.equal((await state(trap)).rehearsal.flashlight,true);
     await trap.waitForFunction(()=>getVaultPreviewState().rehearsal?.doll.frozen);

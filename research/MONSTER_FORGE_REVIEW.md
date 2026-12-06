@@ -56,3 +56,17 @@ at the existing listener point. Both feet and contact patches use the
 same authored pairs. Reduced motion goes straight to the planted pose;
 Continue does not rerun the emergence. The existing trolley visibility
 and ankle-height approach still decide whether the player can cross.
+
+## Vault rehearsal mannequin
+
+The slow archetype in the supplied generator keeps an uneven stride:
+its dragging side takes less lift and less travel before the next footfall.
+The rehearsal doll now uses that asymmetry, a tilted ceramic head and
+subdued cloth from an original visual study, rebuilt as code-driven pixel
+art. The reference image is not part of the release.
+
+Its animation is driven by actual movement, not by a timer under a
+walking sprite. When the existing sightline and flashlight stop the doll,
+the accumulated distance and exact pose stop too. Boots meet the floor
+and share a local contact shadow; the sprite remains behind any nearer
+opaque scene geometry.

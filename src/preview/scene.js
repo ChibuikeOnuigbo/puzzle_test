@@ -198,30 +198,21 @@
   });
   const brass=texture(16,(x,y)=>rgb(154+noise(x,y)*3,115+noise(x,y)*2,58+noise(x,y)));
   const paper=texture(16,(x,y)=>y%4===2&&x>2&&x<13 ? rgb(72,54,37) : rgb(201+noise(x,y),161+noise(x,y),105+noise(x,y)));
-  const dollFace=Array.from({length:8},(_,heading)=>texture(32,(x,y)=>{
-    const angled=heading*Math.PI/4, left=Math.sin(angled), facing=Math.cos(angled);
-    const center=15.5+Math.round(2*left), headWidth=5.5+1.5*Math.abs(facing);
-    const head=Math.hypot((x-center)/headWidth,(y-8.8)/7), torso=Math.abs(x-center);
-    const skin=rgb(222+noise(x,y),199+noise(x,y),174+noise(x,y));
-    const hair=rgb(94+noise(x,y),73+noise(x,y),53+noise(x,y));
-    if(head<=1) {
-      if(y<=4 || facing<-.28 || left*x < left*center-3.6 && y<12) return hair;
-      const eyeA=Math.round(center-2.1*Math.max(.4,facing)+left);
-      const eyeB=Math.round(center+2.5*Math.max(.4,facing)+left);
-      if(y===9 && (Math.abs(left)<.95 ? x===eyeA || x===eyeB : x===(left>0?eyeB:eyeA))) return rgb(48,32,33);
-      if(y===13 && Math.abs(x-center-left)<2) return rgb(99,56,53);
-      if(x===Math.round(center+left+3)-(y%3) && y>=6 && y<10) return rgb(109,87,72);
-      return skin;
-    }
-    if(y>=15&&y<=17&&torso<2) return skin;
-    if(y>=17&&y<=27&&torso<3+Math.abs(facing)+(y-16)*.46) {
-      if(x===Math.round(center+(facing<0?-left:left))+1 && y%2===0) return rgb(123,114,89);
-      return rgb(66+noise(x,y),85+noise(x,y),98+noise(x,y));
-    }
-    if(y>=18&&y<=23&&torso<8&&torso>4&&left*(x-center)<4) return rgb(188,163,142);
-    if(y>=28&&y<=31&&torso>=2&&torso<5) return rgb(65,46,39);
-    return rgb(0,0,0,0);
-  },false));
+  const dollFrames=new Map();
+  let dollPose=VaultDollArt.first();
+  function dollFrame(heading,pose){
+    const key=heading*6+pose;
+    if(dollFrames.has(key))return dollFrames.get(key);
+    const canvas=VaultDollArt.render(heading,pose,quality),image=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,image);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    dollFrames.set(key,image);
+    return image;
+  }
 
   const vertices = (a,b,c,d,shade,s=1,t=1) => {
     const point=(p,u,v)=>[...p,u,v,shade];
@@ -886,6 +877,7 @@
     try {audio ||= new (window.AudioContext || window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}
     rehearsal=new VaultRehearsal({initialPardon:zero?0:100,onCue:cue});
     rehearsal.begin(player);
+    dollPose=VaultDollArt.first();
     note.hidden=true;
     trapUI();
     ids["yes-one"].focus();
@@ -1196,6 +1188,8 @@
     if(rehearsal){
       if (!help.open) rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
         hasLineOfSight:lineClear,entityCanStand});
+      const sample=rehearsal.lastDoll;
+      VaultDollArt.pose(dollPose,sample?.position,{moving:dt>0&&!sample?.frozen&&(rehearsal.phase==="escape"||rehearsal.phase==="retreat"),reduced:still()});
       trapUI();
     }
     gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
@@ -1247,19 +1241,20 @@
     }
     const seen=hunt&&!dream?hunt.enemy:(rehearsal?.lastDoll?.position??doll);
     const theta=Math.atan2(player.x-seen.x,seen.z-player.z);
-    const view=hunt?Math.atan2(player.x-seen.x,player.z-seen.z)-creature.yaw:theta;
-    const heading=((Math.round(view/(Math.PI/4))%8)+8)%8;
+    const view=Math.atan2(player.x-seen.x,player.z-seen.z)-creature.yaw;
+    const heading=hunt?((Math.round(view/(Math.PI/4))%8)+8)%8:VaultDollArt.heading(player,seen,dollPose);
     doll.lastHeading=heading;
-    const half=hunt?.82:.42;
+    const half=hunt?.82:.49;
     const hx=Math.cos(theta)*half,hz=Math.sin(theta)*half;
     if(!hunt || (!dream&&!stagedAnnex?.hide&&!hunt.suspended&&!hunt.won&&hunt.layout.rooms.has(hunt.room(seen.x,seen.z)))) {
-      const top=hunt ? 2.04 : 1.77, bottom=hunt ? -.055 : .427;
+      const top=hunt ? 2.04 : 1.70, bottom=hunt ? -.055 : -.026;
       const {x,z}=seen;
       if(hunt)draw(vertices([x-.35,.008,z-.20],[x+.35,.008,z-.20],[x+.35,.008,z+.20],[x-.35,.008,z+.20],.75),contact);
+      else draw(vertices([x-.22,.008,z-.13],[x+.22,.008,z-.13],[x+.22,.008,z+.13],[x-.22,.008,z+.13],.74),contact);
       // Alpha-tested pixel sprites and opaque walls/slats share the depth
       // buffer. No CSS stacking or global frontmost creature overlay.
       draw(vertices([x-hx,top,z-hz],[x+hx,top,z+hz],
-        [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFace[heading]);
+        [x+hx,bottom,z+hz],[x-hx,bottom,z-hz],hunt?1.12:.98),hunt?annexSprite(heading,creature.motion,creature.frame):dollFrame(heading,still()?0:dollPose.frame));
     }
     if(cinder){
       gl.uniform1f(uniforms.Layer,5);
@@ -1278,7 +1273,7 @@
       creature: hunt ? { heading:doll.lastHeading,motion:creature.motion,frame:creature.frame } : null,
       light: hunt ? {on:huntLight,dustTime,motes:lastMoteCount,lampTime,quality,maxDust} : null,
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
-        remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
+        remaining:rehearsal.trap.remaining,art:{frame:still()?0:dollPose.frame,distance:dollPose.distance,count:dollFrames.size,floor:-.026},value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
       window.getDeletedWingState=()=>({x:player.x,y:player.y,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],cinder:cinder?{aim:hunt.aim,mask:hunt.mask,stamp:hunt.stamp,lit:hunt.lit.clear,open:hunt.open,note:hunt.note}:null,ward:ward?{nearHand:hunt.nearHand,farHand:hunt.farHand,assembled:hunt.assembled,left:hunt.left,right:hunt.right,note:hunt.note,fold:hunt.fold,pressure:hunt.pressure}:null,etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression,materialSize:world.size,maps:{...world.maps}}:null,solved:hunt.solution,
