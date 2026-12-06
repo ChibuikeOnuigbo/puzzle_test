@@ -165,6 +165,8 @@ const UnfiredPlateArt=(M=>{
         +E(959,238,5,3,"#9a7c59",.63)+E(983,238,6,3,"#94684f",.63);
      }
    }
+   const shift=room===M.press&&!preview&&typeof ShiftDummyRoom!=="undefined"?
+     ShiftDummyRoom.entry(hs,preview):{art:"",hit:""};
    const objects=dressing(room,hs,q,dressed,preview);
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-unfired-room="${room}" data-door-wall="${bounds}">
     <defs>
@@ -185,7 +187,7 @@ const UnfiredPlateArt=(M=>{
       ${E(628,323,584,401,"url(#up-warm)")}
       ${P("M83 112h1106m-1101 384h1122","none","#51463d",8,.73)}
       ${FixtureLight.hang("unfired-practical",room===M.rack?742:648,148,{roof:74,wide:.76,enamel:"#545046",spill:[645,518,304]})}
-    </g><g id="layer-mid">${doors}${objects.art}${art}</g><g id="layer-front" pointer-events="none">${front}</g><g id="hotspots">${hit}${objects.hit}</g></svg>`;
+    </g><g id="layer-mid">${doors}${shift.art}${objects.art}${art}</g><g id="layer-front" pointer-events="none">${front}</g><g id="hotspots">${hit}${objects.hit}${shift.hit}</g></svg>`;
  }
  return {render,floorEntry};
 })(UnfiredPlate);

@@ -42,6 +42,7 @@ async function visitUnfiredPlate(p,hit,shot=async()=>{},options={}){
  await tap("press");await shot(p,"walk-unfired-print");await tap("take-print");
  a.ok(await p.evaluate(()=>UnfiredPlateRoom.receipt()));
  a.ok(await p.evaluate(()=>State.get().chapterMs["The Unfired Plate"]>0));
+ if(options.shift)await require("./shift-dummy").visitShiftDummy(p,hit,shot,options);
  await go("sootbay");await go("handoff");
 }
 module.exports={visitUnfiredPlate};

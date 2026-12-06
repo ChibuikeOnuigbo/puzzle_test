@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Investigate the forged second arrival
+
+After recovering the cold service impression, a newly opened hatch
+leads to a rehearsal bay, the original clock and a room where the
+pipes move the chock. Trace the two worn body contacts, change the
+coupled ropes, and time the shutter for a mechanical rehearsal. Only
+a successful pass with the card in the punch adds evidence to the
+report. A mistaken pass recoils without taking the card or closing the
+return. Old saves have optional access; Standard has no new hurdle.
+This is additional authored gameplay, not evidence of total playtime.
+
 ## 2026-12-06: Hinge the Sluice scorpion’s pincer teeth
 
 Each of the guard’s pincers now has a fixed tooth and a separate

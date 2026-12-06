@@ -860,7 +860,7 @@ async function surveyHandoff(page, hit, shot = async () => {}, afterHandoff) {
   assert.ok(found,"one face-down parcel matches the reflected rubbing");
   await page.getByRole("dialog",{name:"THE UNSIGNED HANDOFF"}).waitFor(); await close(page);
   await afterHandoff?.(page,hit,shot);
-  if (await page.evaluate(() => UnfiredPlateRoom.pending())) await require("./unfired-plate").visitUnfiredPlate(page,hit,shot);
+  if (await page.evaluate(() => UnfiredPlateRoom.pending())) await require("./unfired-plate").visitUnfiredPlate(page,hit,shot,{shift:await page.evaluate(()=>ShiftDummyRoom.pending() || State.flag("shiftDummyRequired")===true)});
   if (await page.evaluate(() => OfficeGallery.pending())) await require("./office-gallery").visitOfficeGallery(page, hit, shot);
   if (await page.evaluate(() => HoistRoom.pending())) await require("./stone-hoist").visitStoneHoist(page, hit, shot);
   if (await page.evaluate(() => BreathRoom.pending())) await require("./breath-register").visitBreathRegister(page, hit, shot);
