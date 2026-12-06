@@ -3228,3 +3228,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Kitchen outage retains the existing aperture and darkness map. A separate screened blue-grey bounce returns onto the actual sill and enamel, softens outward, and is absent in the copied kitchen. It never blocks the cursor or changes puzzle state.
 - Raised and grounded the West linen chest and Front nightstand; positioned the folio and drawer hit targets with their art. Moved the service-path sign inward, behind the foreground tree, with a chipped board and a foot shadow sunk into the path. Existing pot/key and service route are unchanged.
 - Run the browser light/porch/bedroom tests and wall-aperture scan on the same tree. Next cycle: distinct room-specific clutter and creature surfaces, with real interaction and no added fetch gates. These finish changes do not add playtime; the blind 210–240+ minute target remains unverified.
+
+### Scene finishing: the Sluice bend and Tension Shelf
+
+- Built a fallen service lantern, glazed shards, broken strap, and floor-level residue in the Sluice as original renderable geometry. Righting it exposes the ruined wick and a short player observation. No new steps, rewards, Pardon change or nav gates. Its pose persists through Continue in four seeded route editions. The original coil, low-budget graphics and return shortcuts remain.
+- In first person, added irregular floor drip edges and a folded strap beside the existing optional bandage. Blood threads are attached to the visible actor jaw in the eight directional sprite frames; reduced motion stops movement, not the material. The low setting draws fewer world faces.
+- Working queue: return to the Reel Booth, Nell's lift bench and Warming Workroom to replace flat surface blocks with readable physical materials. Duration target is unchanged; this is an atmosphere and art cycle, not new playtime.

@@ -36,5 +36,39 @@ const SluiceTracesArt = (() => {
       </g>
     </g>`;
   }
-  return {bounds,bend};
+  const lanternBounds=Object.freeze({x:1116,y:502,w:112,h:102});
+  function serviceDebris(quality,right){
+    const detailed=quality!=="low";
+    const pieces=[[364,575,1,.42],[398,591,.78,-.25],[466,628,1.19,-.36],[684,624,1.25,.7],[734,639,.58,-.12],[1093,563,.8,.6],[1186,660,1.2,.65]];
+    return `<g pointer-events="none" data-sluice-service-debris>
+      <defs>
+        <linearGradient id="sluice-glazed-chip" x2="23%" y2="100%"><stop stop-color="#a79b75"/><stop offset=".25" stop-color="#777963"/><stop offset=".57" stop-color="#41483e"/><stop offset="1" stop-color="#242c26"/></linearGradient>
+        <linearGradient id="sluice-leather" x2="20%" y2="100%"><stop stop-color="#7a5643"/><stop offset=".4" stop-color="#43332a"/><stop offset="1" stop-color="#261d1b"/></linearGradient>
+      </defs>
+      <path d="M1134 600q25-11 47-10l28-4 23 8-11 8-36 3-23-1-37 6Z" fill="#191714" opacity=".69"/>
+      <path d="M1162 598q22-8 39-9l22 3-7 4-14 2-13 3-12-1-20 3Z" fill="#60312b" opacity=".6"/>
+      ${pieces.slice(0,detailed?7:4).map(([x,y,k,t],i)=>`<g transform="matrix(${k} ${t*.16} ${t*.41} ${k*.81} ${x} ${y})">
+        <path d="M-18 3 13-7 24 0 16 10-16 10Z" fill="#151917" opacity=".8"/>
+        <path d="M-16 2-9-7 3-10 14-6 19-1 12 5 6 4-3 8-12 6Z" fill="url(#sluice-glazed-chip)" stroke="#262a22" stroke-width="1.5"/>
+        ${detailed?'<path d="M-13 1l5-6 11-3 9 4m-7 8-8 3" fill="none" stroke="#c6b890" opacity=".44"/>':""}
+      </g>`).join("")}
+      <g id="v_sluice-lantern" data-sluice-lantern="${right?"upright":"fallen"}">
+        <ellipse cx="1185" cy="592" rx="36" ry="8" fill="#111310" opacity=".83"/>
+        <g transform="translate(1185 588) rotate(${right?-4:-63})">
+          <path d="M-17-55q-8-13 4-18 9-4 18 1 9 6 2 17" stroke="#746348" fill="none" stroke-width="3.6"/>
+          <path d="M-15-55h26l12 10-10 4h-34l-7-3Z" fill="#746348" stroke="#281f17" stroke-width="2.4"/>
+          <path d="M-18-42h34l4 33h-40Z" fill="#293229" stroke="#171d19" stroke-width="2.8"/>
+          <path d="M-15-39l14 1-4 11-5 5 2 6-8 5M12-36l-8 12 6 7-2 5 10 1" fill="#5d6d60" opacity=".62" stroke="#99a38a" stroke-width="1"/>
+          <path d="M-18-40-21-9m37-31 4 30m-21-31-2 33" stroke="#695944" stroke-width="2.3"/>
+          <path d="M-22-10h43l4 7-6 5h-40l-5-5Z" fill="url(#sluice-glazed-chip)" stroke="#25241b" stroke-width="2"/>
+          <path d="M-8-14q7-6 9-1 4 2 7-4l-2 9h-15Z" fill="#462824"/>
+          ${detailed?'<path d="M-17-46h25m-22 12 3-3m25 7 1 8m-35 19h15m17 0h5" stroke="#b8a57a" fill="none" opacity=".62" stroke-width="1.1"/>':""}
+        </g>
+      </g>
+      <path d="M1090 580q31 8 51 38-24 18-49 12l-42 12-12-19 20-12-8-6Z" fill="#161a16" opacity=".66"/>
+      <path d="M1092 580q16 5 28 23l-11 13-29-1-25 13-8-9 23-13-8-8Z" fill="url(#sluice-leather)" stroke="#382721" stroke-width="2"/>
+      ${detailed?'<path d="M1081 588l21 3 13 11-8 8-29 1-22 11m9-26 13 2 15-6" fill="none" stroke="#a07857" opacity=".56" stroke-width="1.2" stroke-dasharray="2 2"/>':""}
+    </g>`;
+  }
+  return {bounds,bend,lanternBounds,serviceDebris};
 })();

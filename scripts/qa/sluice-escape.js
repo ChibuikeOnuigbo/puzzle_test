@@ -16,6 +16,7 @@ async function attempt(browser, mode, variant=0) {
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror",error=>errors.push(error.message));
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
   const act = el => mobile ? el.tap() : el.press("Enter");
   const hotspot = id => page.locator(`#scene-holder [data-hs="${id}"]`);
   const hit = async (_, id) => {
@@ -135,6 +136,26 @@ async function attempt(browser, mode, variant=0) {
       await page.mouse.move(1273,793);
       await page.screenshot({path:join(process.env.HOUSE17_SLUICE_ART,"Sluice - keeper on the bridge.png"),animations:"disabled"});
     }
+    const lantern=page.locator("[data-sluice-lantern]");
+    assert.equal(await lantern.getAttribute("data-sluice-lantern"),"fallen");
+    const prior=await page.evaluate(()=>[State.flag("sluice-assembled"),State.flag("sluice-lured"),State.flag("sluice-stage")]);
+    await hit(page,"sluice-lantern");
+    assert.equal(await lantern.getAttribute("data-sluice-lantern"),"upright");
+    assert.ok(await lantern.evaluate(el=>{
+      const a=el.getBoundingClientRect(), b=el.ownerSVGElement.querySelector('[data-hs="sluice-lantern"]').getBoundingClientRect();
+      const exit=el.ownerSVGElement.querySelector('#v_sluice-cross').getBoundingClientRect();
+      return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom&&a.left>exit.right;
+    }));
+    await page.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("crushed inwards"));
+    if(animate&&process.env.HOUSE17_SLUICE_ART){
+      await page.mouse.move(1268,793);await page.evaluate(()=>{Dialogue.clear();document.activeElement?.blur();});
+      await page.screenshot({path:join(process.env.HOUSE17_SLUICE_ART,"Sluice - lantern and wet stone.png"),animations:"disabled"});
+    }
+    assert.deepEqual(await page.evaluate(()=>[State.flag("sluice-assembled"),State.flag("sluice-lured"),State.flag("sluice-stage")]),prior);
+    await reload("sluice","bend");
+    assert.equal(await lantern.getAttribute("data-sluice-lantern"),"upright");
+    await hit(page,"sluice-lantern");
+    assert.equal(await lantern.getAttribute("data-sluice-lantern"),"fallen");
     await hit(page,"sluice-smear");
     await page.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("damp has a skin"));
     assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),0);

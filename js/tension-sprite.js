@@ -61,7 +61,21 @@ const TensionSprite=(()=>{
      if(quality==="high"){line([[hx+.6,hy-6.2],[hx-1,hy-3.1],[hx+.55,hy-.6]],"#79553c",.8);
        dot([hx-1,hy+2.6],"#622d23");dot([hx+3,hy+4],"#732f24");}
    }else oval([hx,hy],6.6,5.8,"#77503a");
-   if(a.drop){oval(a.drop,1.25,2.15,"#612b24");dot([a.drop[0]-.4,a.drop[1]-.8],"#aa5030");}
+   if(front>0){
+     // The residue belongs to the actor's jaw, not a translucent camera overlay.
+     // Keep the short trailing thread, even when the actor freezes or motion is reduced.
+     const [mx,my]=a.mouth;
+     line([[mx-2*front,my-2],[mx-.5,my+1],[mx+1.2,my+4.2]],"#4b2020",2.45);
+     line([[mx-1.5*front,my-1],[mx-.5,my+1],[mx+.2,my+2.6]],"#a45342",quality==="low"?1:1.3);
+     if(quality==="high"){
+       oval([mx+.9,my+4.6],.85,1.75,"#833629");
+       dot([mx+.2,my+3.6],"#b66449",1);
+     }
+     if(a.drop){
+       oval(a.drop,drip===1?1.3:1.05,drip===1?2.55:1.7,"#6f2925");
+       if(quality!=="low")dot([a.drop[0]-.4,a.drop[1]-1],"#ad5445");
+     }
+   }
    cache.set(code,canvas);return canvas;
  }
  function index(view,a,reduced=false){
