@@ -23,7 +23,8 @@ const BellWebGL=(()=>{
    for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
      const x=xs[i],z=zs[j],u=xs[i+1],v=zs[j+1],cx=(x+u)/2,cz=(z+v)/2;
      if(!floor(cx,cz))continue;
-     quad(ground,[x,0,z],[u,0,z],[u,0,v],[x,0,v]);
+     const y=world.floorHeight?.(state,floor(cx,cz))??0;
+     quad(ground,[x,y,z],[u,y,z],[u,y,v],[x,y,v]);
      if(!world.ceiling||world.ceiling(floor(cx,cz)))quad(ash,[x,height,z],[u,height,z],[u,height,v],[x,height,v]);
      if(!floor(x-.01,cz))face([x,z],[x,v]);
      if(!floor(u+.01,cz))face([u,z],[u,v]);
@@ -177,7 +178,9 @@ const BellWebGL=(()=>{
      }`+actualLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let animatedPos,animatedColor;
-   const anim=world.dynamic?{p:new Float32Array(288),c:new Float32Array(288)}:null;
+   const requestedQuads=world.dynamicQuads;
+   const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(128,requestedQuads)):16;
+   const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18)}:null;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
    const shadowVertices=world.contactShadow?new Float32Array(162):null;

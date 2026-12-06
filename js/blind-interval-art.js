@@ -139,9 +139,12 @@ const BlindIntervalArt=(F=>{
       }
       hot+=h("cross",...cross,"Cross to the workers’ shelter");
     }
+    const walk=passive?"":G("walk",P("M148 581h100l10 11-10 24H138Z",iron,"#302d26",2)+
+      P("M165 602h61m-8-7 8 7-8 7", "none","#d0b98e",2.6));
+    if(!passive)hot+=h("walk",128,565,139,57,"Walk this room in first person");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-blind-interval="${shelter?"shelter":"press"}" data-door-wall="${wall}">${defs}
       <g id="layer-back">${shell(shelter,q)+doorway("return",back,shelter?F.main:F.home,passive)}</g>
-      <g id="layer-mid"><g id="bi-props">${shelter?refuge(t,q):press(t,q)+crossing(t,q,passive)}</g></g>
+      <g id="layer-mid"><g id="bi-props">${(shelter?refuge(t,q):press(t,q)+crossing(t,q,passive))+walk}</g></g>
       <g id="layer-front"></g><g id="hotspots">${passive?"":hot}</g></svg>`;
   }
   return {scene,entry};

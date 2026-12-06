@@ -32,3 +32,18 @@ QA: `node --test tests/blind-interval.test.js` explores every reachable state of
 all 18 distinct editions. `node scripts/qa/blind-interval.js` uses actual
 browser interactions and a fixture at the existing tally. It is not a new
 first-time campaign timing or a claim about human difficulty.
+
+## Walkable version
+
+The room-view plate opens a first-person perspective on the same saved puzzle.
+A pit is actually lower than the floor on both banks. A moving deck is drawn
+over it, not painted on the regular floor. At a wrong stop the shutter and
+deck can be seen but cannot be crossed. A facing ray is required to operate a
+press or brace. The note can be read at the bench; camera collision uses the
+same footprint as the furniture. The two practical ceiling fixtures supply
+warm and cooler localized light independently of the flashlight.
+
+`tests/blind-interval-walk.test.js` checks all editions, 37,000 seeded body
+moves, interaction occlusion and the moving mesh budget. The native browser
+test starts from an existing valid tally fixture, then walks and uses real
+controls. Both views save the same puzzle stop, brace and shelter note.

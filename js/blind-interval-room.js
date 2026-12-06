@@ -89,7 +89,31 @@ const BlindIntervalRoom=((F,A)=>{
     if(result==="file")say("They kept a place for the next shift.");
     if(result==="braced")say("It caught.");
   }
-  const actions={"bi-entry":()=>go(F.main),"bi-return":()=>go(current()===F.witness?F.main:F.home),
+  function walk(){
+    const here=current();
+    if(!owns(here)||Popups.count()||Rooms.transitioning()||t?.motion)return;
+    return BlindIntervalNative.open(restore(),State.flag("blind-interval-walk-pose"),here===F.witness?"shelter":"press",
+      (state,id)=>{
+        State.setFlag(F.key,state);
+        if(id==="pin")AudioM.woodCatch();
+        if(id==="braced")AudioM.creakDoor();
+        if(id==="file"){
+          State.logEvent("survey","Read the workers’ note beyond the interval chamber");
+          AudioM.discover();
+        }
+      },
+      (pose,type,toTally,lost)=>{
+        stop();
+        if(lost){Rooms.render();Game.refreshHUD();RoomFeedback.show("3D closed. The reel keeps its settled stop.");return;}
+        State.setFlag("blind-interval-walk-pose",toTally?null:pose);
+        if(toTally&&here===F.witness&&linked(here,F.main)){
+          State.setRoom(F.main);Rooms.render();
+        }
+        const target=toTally?F.home:type==="shelter"?F.witness:F.main;
+        if(target!==current())go(target);else{Rooms.render();Game.refreshHUD();}
+      });
+  }
+  const actions={"bi-walk":walk,"bi-entry":()=>go(F.main),"bi-return":()=>go(current()===F.witness?F.main:F.home),
     ...Object.fromEntries([...F.pins.map(v=>v.id),"rewind","feed","cross","brace","file","sit"].map(id=>["bi-"+id,()=>run(id)]))};
   return {owns,linked,listed,objective,journal,hints,scene,witness,preview,entry,mount,stop,actions};
 })(BlindInterval,BlindIntervalArt);
