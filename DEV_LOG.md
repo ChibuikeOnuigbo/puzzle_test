@@ -3377,3 +3377,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Entering the chalk alcove or marked duct now registers the evidence that is already in front of the player. Optional descriptions remain available; repeating them is no longer a requirement.
 - The filed return dock carries a physical two-trace panel. Three muted-compatible marks show the same rhythm returning late, and touching it plays the quieter reflected pattern. It doesn't set another flag, start a timer, or affect the supported joint.
+
+### The House sweeps while you are gone
+
+- After one active 17-second interval away from a service scene, the House can replace the optional debris with brush marks and a missed glass fragment. Coming back early leaves it untouched; repeating the transition or reloading does not reset a swept floor.
+- Logic is separated from puzzle, door, actor and Pardon state. The scene changes only on return, and the reaction is spoken only if the player inspects the change.

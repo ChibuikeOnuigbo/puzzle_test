@@ -21,11 +21,17 @@ const SurfaceTraces=(()=>{
    const l=layouts[room];if(!l||!svg)return;
    const mid=svg.querySelector("#layer-mid"),hot=svg.querySelector("#hotspots");
    if(!mid||!hot)return;
-   const {x,y,w,h,a,tone,lines}=l,q=Settings.get("quality");
+   const {x,y,w,h,a,tone}=l,q=Settings.get("quality"),tidied=HouseCleanup.clean(room,State.get().flags);
    const node=document.createElementNS(ns,"g");
    node.id="v-surface-trace";node.setAttribute("data-surface-trace",room);node.setAttribute("pointer-events","none");
    node.setAttribute("transform",`translate(${x} ${y}) rotate(${a} ${w/2} ${h/2})`);
-   node.innerHTML=`<ellipse cx="${w*.47}" cy="${h*.77}" rx="${w*.43}" ry="${h*.16}" fill="#100e10" opacity=".28"/><g data-surface-lift>`+
+   if(tidied)node.setAttribute("data-surface-cleaned","true");
+   const swept=`<g transform="scale(${w/133} ${h/71})" opacity=".55">
+      <path d="M16 29q26 8 86 2l-4 12q-32 7-61-3z" fill="#3c3531"/>
+      <path d="M32 36q30 7 64 0m-44 7q22 3 38-1" stroke="#8a5e4d" stroke-width="1.2" fill="none"/>
+      <path d="M106 35l6-2 5 7-7 1z" fill="#617064"/>
+    </g>`;
+   node.innerHTML=tidied?swept:`<ellipse cx="${w*.47}" cy="${h*.77}" rx="${w*.43}" ry="${h*.16}" fill="#100e10" opacity=".28"/><g data-surface-lift>`+
     (q==="low"?`<g transform="scale(${w/133} ${h/71})">${fallback(tone)}</g>`:
     `<image href="art/surface-traces/recovery-${q==="high"?"high":"medium"}.webp" width="${w}" height="${h}" preserveAspectRatio="none" opacity=".84"/>`)+"</g>";
    mid.append(node);
@@ -36,11 +42,13 @@ const SurfaceTraces=(()=>{
      return b.width>0&&b.height>0&&own.x<b.x+b.width&&b.x<own.x+own.w&&own.y<b.y+b.height&&b.y<own.y+own.h;
    });
    if(clash)return;
-   hot.insertAdjacentHTML("beforeend",registerHotspot("surface-trace",own.x,own.y,own.w,own.h,"Look closer at the stained debris",node.id));
+   hot.insertAdjacentHTML("beforeend",registerHotspot("surface-trace",own.x,own.y,own.w,own.h,tidied?"Look at the sweep marks":"Look closer at the stained debris",node.id));
  }
  function inspect(room){
    const l=layouts[room];if(!l||Investigation.trapped())return;
-   Dialogue.say(Dialogue.pick("surface-trace-"+room,l.lines));
+   const tidied=HouseCleanup.clean(room,State.get().flags);
+   const swept=["It swept the floor. Missed one bit of glass.","It could have waited until I was farther away."];
+   Dialogue.say(Dialogue.pick("surface-trace-"+room+(tidied?"-clean":""),tidied?swept:l.lines));
    AudioM.woodCatch();
    if(!Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
      const debris=document.querySelector("#v-surface-trace [data-surface-lift]");

@@ -390,9 +390,11 @@ const State = (() => {
     hasItem: ownsItem,
     setObjective(o) { st.objective = o; save(); EVENTS.emit("objective", o); },
     setRoom(r) {
-      if (st.flags["furniture-gallery-chair"]) {
+      const chair=st.flags["furniture-gallery-chair"];
+      if(chair||HouseCleanup.rooms.includes(st.room)||HouseCleanup.rooms.includes(r)){
         tick();
-        FurnitureWear.move(st,r);
+        if(chair)FurnitureWear.move(st,r);
+        HouseCleanup.travel(st,r);
       }
       st.room = r;
       save();
