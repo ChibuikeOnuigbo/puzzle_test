@@ -215,6 +215,9 @@ const ShutWindArt=((G,K)=>{
         mark("pocket",814,527,134,90,"Take the fixed side step to the witness pocket",
            path("M823 559l34-38h86l-30 38-94 37h-5Z",paint("steel"),"#252725",2.5)+
            path("M831 559h70m-58-14h71m-61-12h75","none","#b5a184",1.7));
+        mark("native",1038,623,116,58,"Walk the turning vestibule in first person",
+           path("M1053 633h86v35h-86Z",paint("steel"),"#262a25",2.3)+
+           path("M1084 640l13-6 13 6v15l-13 7-13-7Zm0 0 13 7 13-7m-13 7v15","none","#c2ab82",1.6));
       }
     }else{
       door("back",K.hub,"Return to the turning partition");

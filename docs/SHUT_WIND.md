@@ -38,3 +38,19 @@ locally, `node scripts/qa/shut-wind.js`. The controlled browser plays
 all eight editions across keyboard, mouse, 320/360 touch, and checks the
 ordinary exits and both saved draft states. These runs are not evidence
 of uncoached campaign duration.
+
+### Field view
+
+The Wind hub also has an optional first-person view. Its stone room,
+plinth and shelf share the bounds used for movement and picking. The
+fixed handwheels will not turn the wing while a player stands within
+its swept area. A side aisle lets the player reach the cloth and strip
+without crossing that area; a turn never teleports the player. Both
+views use the same settings, clues and witness strip. Continue
+preserves the camera only when it is clear of the current geometry.
+If WebGL cannot initialize, the illustrated route still plays.
+
+Test collision, depth picking and resume with
+`node --test tests/shut-wind-spatial.test.js`; the live desktop,
+360px touch and WebGL-unavailable cases are in
+`node scripts/qa/shut-wind-native.js`.

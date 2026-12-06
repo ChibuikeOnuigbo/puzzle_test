@@ -2681,3 +2681,14 @@ route nor older save conditions changed.
 
 - Duration: no extra gameplay minutes credited for presentation.
 - Next: continue building original play, not added inspection steps.
+
+## 2026-12-06: Walk the Shut Wind field in first person
+
+The Act II Wind vestibule has an optional native view of the same
+quarter-turn machine. Its stops and walls are solid, the controls
+cannot be operated across an obstruction, and the moving wing cannot
+swing through the player. Its side aisle leads to the same physical
+wax strip, not an extra clue or test. The illustrated route remains
+available with no WebGL. Browser QA covered desktop WebGL, a 360px
+touch viewport, Continue with a saved pose, and software fallback.
+This alternative view is not additional campaign playtime.

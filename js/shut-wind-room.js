@@ -8,6 +8,10 @@ const ShutWindRoom=(()=>{
   const listed=()=>available()||K.owns(here())?K.rooms:[];
   const edition=()=>K.edition(State.get().counts.code);
   const state=()=>K.restore(State.flag(key),edition());
+  const walkAllowed=()=>here()===K.hub&&(available()||K.owns(here()));
+  const walkPosition=()=>State.flag("shut-wind-native-pose");
+  const walkSave=(s,p)=>State.setFlags({[key]:K.restore(s,edition()),"shut-wind-native-pose":p});
+  const walkFiled=()=>{State.logEvent("survey","Kept Mara’s witness strip from the turning vestibule");AudioM.discover();};
   const entry={x:1031,y:158,width:104,height:269};
   const entryArt=()=>available()?'<g data-wall-frame="1021,148,124,279">'+
     RoomArt.threshold("sw-entry",entry,{leaf:false,arch:false,stone:"#6a6050",receiving:K.hub})+"</g>":"";
@@ -43,7 +47,7 @@ const ShutWindRoom=(()=>{
     const d=edition(),was=state(),s={...was},out=K.act(s,d,here(),action);
     if(out==="ignore")return;
     State.setFlag(key,s);
-    if(out==="filed"){State.logEvent("survey","Kept Mara’s witness strip from the turning vestibule");AudioM.discover();}
+    if(out==="filed")walkFiled();
     else AudioM.woodCatch();
     Rooms.render();Game.refreshHUD();
     if(out==="turned"){
@@ -54,8 +58,10 @@ const ShutWindRoom=(()=>{
   }
   const actions={"sw-entry":()=>go(K.hub),"sw-out":()=>go(K.home),"sw-back":()=>go(K.hub),
     "sw-wet":()=>go(K.wet),"sw-dry":()=>go(K.dry),"sw-pocket":()=>go(K.pocket),
-    "sw-turn-left":()=>act("turn-left"),"sw-turn-right":()=>act("turn-right"),"sw-lip":()=>act("lip"),"sw-file":()=>act("file")};
-  return {available,linked,owns:K.owns,listed,objective,hints,journal,entryArt,entrySpot,actions,
+    "sw-turn-left":()=>act("turn-left"),"sw-turn-right":()=>act("turn-right"),"sw-lip":()=>act("lip"),"sw-file":()=>act("file"),
+    "sw-native":()=>ShutWindNative.open()};
+  return {available,linked,owns:K.owns,listed,objective,hints,journal,entryArt,entrySpot,actions,walkAllowed,walkPosition,walkSave,walkFiled,
+    walkEdition:edition,walkState:state,walkTo:go,
     scene:hs=>A.scene(here(),state(),edition(),hs,Settings.get("quality")),
     preview:room=>A.scene(room,K.fresh(),edition(),()=>"",Settings.get("quality"),true)};
 })();
