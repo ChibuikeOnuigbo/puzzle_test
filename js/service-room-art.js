@@ -142,26 +142,52 @@ const ServiceRoomArt=(()=>{
   }
   function shedDesk(quality){
     const top="M558 412h350l64 65H508Z", paper="M592 423l182-16 45 43-196 18-39-18Z";
+    const detailed=quality!=="low", high=quality==="high";
+    // Rear feet stop earlier on the floor plane; the front ones carry the
+    // drawer rail to the ground. Do not rotate the rain mark with the joinery.
+    const legs=[["back-left",587,517,29,552,3],["back-right",861,517,30,552,0],
+      ["front-left",530,497,38,603,3],["front-right",919,497,36,603,4]];
+    const foot=(part,x,y,w,ground,lean)=>{
+      const d=`M${x} ${y}h${w}l${lean} ${ground-y-2}l${-w-2} 3Z`;
+      return `<g data-shed-leg="${part}" data-floor-y="${ground}">
+        <ellipse cx="${x+w/2+lean}" cy="${ground}" rx="${w*.71}" ry="${part.startsWith("back")?5:7}" fill="#1a1614" opacity=".8"/>
+        <path d="${d}" fill="${paint("wood")}" stroke="#2b221d" stroke-width="3"/>
+        <path d="M${x+w-9} ${y+5}l${lean} ${ground-y-8}h9l${-lean} ${-(ground-y-7)}Z" fill="#302723" opacity=".89"/>
+        <path d="M${x+4} ${y+9}l${lean-1} ${ground-y-14}" fill="none" stroke="#a08a72" stroke-width="1.5" opacity=".45"/>
+        ${detailed?`<path d="${d}" fill="${paint("grit")}" style="mix-blend-mode:soft-light" opacity="${high?.62:.33}"/>`:""}
+        ${high?`<path d="M${x+10} ${y+17}l1 27-2 15 5 13m3-47-1 26" fill="none" stroke="#a98f72" opacity=".3"/>`:""}
+      </g>`;
+    };
     const files=Array.from({length:14},(_,i)=>{
       const x=565+25*i,y=231+(i*19)%29,h=307-y, pitch=(i*7)%13-6;
       return `<g transform="translate(${x} ${y})"><path d="M${pitch} 0l16-2 7 5 ${-pitch-1} ${h-3}H0Z" fill="${["#6c5943","#51443a","#877459","#71684f","#615747"][i%5]}" stroke="#42362c" stroke-width="1.5"/><path d="M${pitch+3} 8h12v10h-12Z" fill="#b7a482" opacity=".63"/>
       ${quality!=="low"?`<path d="M${pitch} 2 2 ${h-4}m${pitch+15} ${6-h} l${-pitch-1} ${h-7}" fill="none" stroke="#b3a184" opacity=".45"/>`:""}</g>`;
     }).join("");
     return `<g pointer-events="none" data-service-desk>
-      <ellipse cx="744" cy="569" rx="242" ry="40" fill="#1a1a19" opacity=".73"/>
+      <ellipse cx="744" cy="583" rx="242" ry="38" fill="#1a1a19" opacity=".70"/>
       <path d="M540 211h402v126H540Z" fill="#2a2621" stroke="#39312a" stroke-width="5"/>
       <path d="M554 219h376v97H554Z" fill="${paint("wood")}"/>${files}
       <path d="M540 308h402l9 11-10 13H535Z" fill="${paint("wood")}" stroke="#2e2822" stroke-width="3"/>
       <path d="M540 309h401" stroke="#9e835c" opacity=".39" stroke-width="2"/>
-      <path d="M529 477h424v63H529Z" fill="${paint("wood")}" stroke="#302722" stroke-width="4"/>
-      <path d="M535 534h45v40h-39Zm364 0h48l-5 40h-39Z" fill="#393026" stroke="#261f1b" stroke-width="3"/>
-      ${quality!=="low"?`<path d="M529 477h424v63H529Z" fill="${paint("grit")}" opacity=".69" style="mix-blend-mode:soft-light"/>`:""}
-      <path d="M545 542h22m345 0h23M552 573v-16m369 16v-14" stroke="#95784d" opacity=".4"/>
-      <path d="M611 497h257v30H611Z" fill="#685440" stroke="#3c3028" stroke-width="3"/>
-      <path d="M732 506q12 18 24 0" fill="none" stroke="#b09465" stroke-width="4"/>
+      ${legs.slice(0,2).map(a=>foot(...a)).join("")}
+      <path data-shed-stretcher d="M555 562l39-20h286l55 20v13l-53-19H596l-41 21Z" fill="#40352a" stroke="#2e2620" stroke-width="3"/>
+      ${legs.slice(2).map(a=>foot(...a)).join("")}
+      <path d="M529 477h424v50l-28 4-30-2-19 2H562l-33-3Z" fill="${paint("wood")}" stroke="#302722" stroke-width="4"/>
+      ${detailed?`<path d="M529 477h424v50l-28 4-30-2-19 2H562l-33-3Z" fill="${paint("grit")}" opacity="${high?.69:.4}" style="mix-blend-mode:soft-light"/>`:""}
+      <path d="M537 486h408m-399 32h37m309 1h41" stroke="#ae9470" opacity=".38" fill="none"/>
+      <g data-shed-drawer>
+       <path d="M610 487l260 2-2 36-222 2-36-3Z" fill="#3a2920" stroke="#27201c" stroke-width="2"/>
+       <path d="M615 491l251 2-3 27-230 3-17-3Z" fill="#6b5340" stroke="#4a372b" stroke-width="1.7"/>
+       <path d="M620 493l243 2m-237 24 231-2" fill="none" stroke="#bea079" opacity=".45"/>
+       <path d="M724 514q3-13 17-13 14 0 18 11l-18 4Z" fill="#413626" stroke="#342a1f" stroke-width="2"/>
+       <path d="M729 508q13-10 25-1m-18 6 13-1" fill="none" stroke="#bd9e64" opacity=".74"/>
+       ${detailed?'<path d="M628 508q15-5 40-3l32-4m73 14q45-11 70-7m-209 9 40-3" fill="none" stroke="#31231d" stroke-width="1.3" opacity=".56"/><circle cx="724" cy="513" r="2" fill="#a08958"/><circle cx="759" cy="512" r="2" fill="#a08958"/>':""}
+      </g>
       <path d="${top}" fill="#746049" stroke="#342b24" stroke-width="4"/>
       ${quality!=="low"?`<path d="${top}" fill="${paint("grit")}" opacity=".43" style="mix-blend-mode:soft-light"/>`:""}
       <path d="M510 475h458M556 416h351" stroke="#af9067" opacity=".56" fill="none"/>
+      ${detailed?'<path d="M528 466l71 1m233-9 53 3 52 1m-401 10 49 1m59-3 43 1" fill="none" stroke="#a1bac0" opacity=".38" stroke-width="1.5"/>':""}
+      ${high?'<path d="M523 474l4 6 6-3 12 3 11-5m310 1 6 4 15-5 7 3 9-3" fill="none" stroke="#626f69" opacity=".65" stroke-width="2"/>':""}
       <path d="${paper}" fill="#201c18" transform="translate(2 3)"/>
       <path d="${paper}" fill="${paint("paper")}" stroke="#79664e" stroke-width="2"/>
       <path d="M616 437l138-12m-130 17 73-7m-64 16q24 7 60-7t84-3" stroke="#575d51" fill="none" opacity=".91" stroke-width="2"/>

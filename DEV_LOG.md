@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give the Washed Record Shed a grounded sorting bench
+
+The swollen desk has load-bearing front and rear legs, a visible
+stretcher, a worn brass drawer pull and cold reflections across the
+leading edge. An original generated prop sheet guided the wood and
+hardware, not the geometry or the clue art: the runtime draws them in
+SVG, and the source concept is not shipped. The rain-mark record,
+existing three passages and separate torn backing retain their hit areas.
+
 ## 2026-12-06: Remove browser focus boxes from room clicks
 
 SVG hotspots no longer leave a large browser-drawn box after an ordinary

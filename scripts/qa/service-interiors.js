@@ -121,6 +121,14 @@ async function check(page,quality,touch,out){
   await geometry(3);
   assert.equal(await spot("rain-proof").count(),0);
   assert.equal(await stage.locator("[data-service-rain-mark]").count(),1);
+  const shedTable=stage.locator("[data-service-desk]");
+  assert.equal(await shedTable.locator("[data-shed-drawer]").count(),1);
+  assert.equal(await shedTable.locator("[data-shed-stretcher]").count(),1);
+  const feet=await shedTable.locator("[data-shed-leg]").evaluateAll(legs=>legs.map(g=>({id:g.dataset.shedLeg,y:+g.dataset.floorY,shadow:+g.querySelector("ellipse").getAttribute("cy")})));
+  assert.equal(new Set(feet.map(x=>x.id)).size,4);
+  assert.ok(feet.every(f=>f.y===f.shadow),"all four feet sit on their own floor contact");
+  assert.ok(Math.min(...feet.filter(f=>f.id.startsWith("front")).map(f=>f.y))>Math.max(...feet.filter(f=>f.id.startsWith("back")).map(f=>f.y)));
+
   const targets=["rainbasin","buttonhooks","transomcross"];
   const geometryFor=async id=>stage.locator(`[data-shed-door="${id}"]`).evaluate(frame=>{
     const aperture=frame.querySelector("[data-receiving-room]");
