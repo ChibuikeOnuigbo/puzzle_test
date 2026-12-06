@@ -89,7 +89,7 @@ const TensionShelfArt=(T=>{
    let hot="";
    if(!passive){
      const h=(id,x,y,w,v,name)=>hs("ts-"+id,x,y,w,v,name,"v_ts-"+id);
-     hot=h("out",...back,"Return through the ordinary doorway");
+     hot=h("out",...back,"Return through the ordinary doorway")+h("world",1030,623,157,67,"Walk into the ceiling gallery in first person");
      if(!s.filed){
        if(!s.rod)hot+=h("rod",282,443,128,53,"Pick up the weighted iron hook");
        if(s.rod&&!s.latched)for(const i of T.slots){
@@ -107,7 +107,9 @@ const TensionShelfArt=(T=>{
      floorSigns+
      '<ellipse data-ts-ground-shadow cx="640" cy="584" rx="51" ry="15" fill="url(#ts-eye)" opacity=".68"/>'+
      '<ellipse data-ts-player cx="291" cy="590" rx="55" ry="17" fill="#ceb181" opacity=".22"/>'+cover+
-     P("M317 636h476m-58-8h75m183-4h55","none","#5a4d3c",2)+'</g></g><g id="hotspots">'+hot+'</g></svg>';
+     P("M317 636h476m-58-8h75m183-4h55","none","#5a4d3c",2)+
+     (!passive?G("world",P("M1086 646h82l19 29h-126Z","#51463b","#332b2b",3)+
+       P("M1096 662h64m-52-6 9 6-9 4m28-10 10 6-10 4","none","#b09870",2)):"")+'</g></g><g id="hotspots">'+hot+'</g></svg>';
  }
  return {turn,enter,scene,legPath,leg};
 })(TensionShelf);

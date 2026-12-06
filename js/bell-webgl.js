@@ -176,6 +176,8 @@ const BellWebGL=(()=>{
        return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
      }`+actualLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
+   let animatedPos,animatedColor;
+   const anim=world.dynamic?{p:new Float32Array(288),c:new Float32Array(288)}:null;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
    const shadowVertices=world.contactShadow?new Float32Array(162):null;
@@ -213,6 +215,8 @@ const BellWebGL=(()=>{
        void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76),1.);}`);
      shellSlots=attrSlots(shell,"paint");actorSlots=attrSlots(entity,"coords");
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
+     if(anim){animatedPos=buffer();animatedColor=buffer();
+       initBuffer(animatedPos,anim.p.byteLength,gl.DYNAMIC_DRAW);initBuffer(animatedColor,anim.c.byteLength,gl.DYNAMIC_DRAW);}
      initBuffer(actorBuf,actorVertices.byteLength,gl.DYNAMIC_DRAW);
      initBuffer(uvBuf,new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0]),gl.STATIC_DRAW);
      if(mirrorMode){
@@ -225,8 +229,8 @@ const BellWebGL=(()=>{
        shadowPosBuf=buffer();shadowColorBuf=buffer();
        const inks=new Float32Array(shadowVertices.length);
        for(let i=0;i<18;i++){
-         const a=i*Math.PI/9,b=(i+1)*Math.PI/9;
-         shadowOffsets.set([0,.011,0,.44*Math.cos(a),.011,.24*Math.sin(a),.44*Math.cos(b),.011,.24*Math.sin(b)],i*9);
+         const a=i*Math.PI/9,b=(i+1)*Math.PI/9,[rx,rz]=world.shadowSize||[.44,.24];
+         shadowOffsets.set([0,.011,0,rx*Math.cos(a),.011,rz*Math.sin(a),rx*Math.cos(b),.011,rz*Math.sin(b)],i*9);
          inks.set([.079,.062,.083,.157,.127,.119,.157,.127,.119],i*9);
        }
        initBuffer(shadowPosBuf,shadowVertices.byteLength,gl.DYNAMIC_DRAW);
@@ -304,6 +308,19 @@ const BellWebGL=(()=>{
      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|(mirrorMode?gl.STENCIL_BUFFER_BIT:0));uniforms(shellSlots);
      attr(shellSlots.point,worldBuf,3);attr(shellSlots.paint,colorBuf,3);
      gl.drawArrays(gl.TRIANGLES,0,data.pos.length/3);
+     // A small moving rig should not rebuild the static wall/fixture mesh.
+     if(anim){
+       let floats=0;
+       world.dynamic(s,(ink,a,b,c,d)=>{
+         if(floats+18>anim.p.length)return;
+         for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
+       });
+       if(floats){
+         attr(shellSlots.point,animatedPos,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.p.subarray(0,floats));
+         attr(shellSlots.paint,animatedColor,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.c.subarray(0,floats));
+         gl.drawArrays(gl.TRIANGLES,0,floats/3);
+       }
+     }
      function billboard(x,z,feet,angle){
        const wx=cy*spriteHalfWidth,wz=sy*spriteHalfWidth,ax=x-wx,az=z+wz,bx=x+wx,bz=z-wz;
        actorVertices[0]=actorVertices[9]=actorVertices[15]=ax;

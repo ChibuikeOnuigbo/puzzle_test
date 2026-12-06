@@ -3012,3 +3012,13 @@ The suspended weight visibly stretches and tugs its own strand at the
 ceiling guide. The keeper’s shadow travels on the floor and tightens as
 it drops. Reduced Motion keeps the change and evidence without the
 short tug shake. The physical route, retry and witness are unchanged.
+
+## 2026-12-06: Make the Tension Shelf walkable in first person
+
+Added solid cloth cover, a physically clear opening in the low rail,
+and the ordinary portal back to the Alibi. The player can face the
+ceiling keeper while backing up, sprint forward, or release the loaded
+thread from its real console. An early crossing sends them back under
+cover. The keeper's directional pixel rig and mounted hanger change in
+world space. Both views share the hook, evidence, and chapter timer.
+No extra first-play duration was counted for this camera.

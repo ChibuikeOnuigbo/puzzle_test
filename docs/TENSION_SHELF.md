@@ -27,3 +27,22 @@ For visual feedback, the room keeps the ceiling anchors fixed as the
 loaded line and its ring move, grounds the two foot controls on worn
 iron plates, and places the keeper's moving shadow on the floor.
 Contrast stays on the bent hardware rather than adding another hint HUD.
+
+## First-person walk
+
+The iron tread at the side of the illustration opens the same Tension
+Shelf as a continuous 3D room. The opaque cloth physically blocks the
+view and the player's body. The low rail has one actual gap. Sprinting
+or backing up never moves through the solid rail or doorway cheeks.
+Stepping into the exposed gap too early makes the keeper descend;
+recovery puts the player back on a safe covered tile without removing
+the hook. After loading the correct line, walk through the gap and up
+to the witness shelf to retrieve the same paper. The opposite physical
+opening walks back to the Backlit Alibi. One case, one chapter clock.
+
+The new original procedural sprite has eight facing angles, four poses
+and iron-leg ground/ceiling scale. The hanger and tension cable render
+as a small animated depth batch while other walls stay static. Low
+skips extra wear and Reduced Motion keeps facing without cosmetic gait
+or drip. If WebGL is unavailable, the illustrated route remains fully
+playable.

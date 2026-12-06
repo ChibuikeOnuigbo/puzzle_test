@@ -98,7 +98,22 @@ const TensionShelfRoom=((T,A)=>{
      AudioM.woodCatch();last=0;paint();if(!clock)clock=requestAnimationFrame(frame);
    }
  }
- const actions={"ts-in":()=>go(T.room),"ts-out":()=>go(T.home),
+ function openNative(){
+   if(!owns(here())||Rooms.transitioning()||Popups.count()||init().motion)return;
+   const g=init();
+   return TensionNative.open(g,State.flag("tension-walk-pose"),(state,event)=>{
+     State.setFlag(T.key,state);
+     if(event==="filed"){State.logEvent("survey","Filed Nell’s read-through from the Tension Shelf");AudioM.discover();}
+     else if(event!=="loose")AudioM.woodCatch();
+   },(pose,crossed,lost)=>{
+     if(g.motion)t=T.session(seed(),g.state);
+     if(crossed){State.setFlag("tension-walk-pose",null);go(T.home);return;}
+     if(!lost)State.setFlag("tension-walk-pose",pose);
+     Rooms.render();Game.refreshHUD();
+     if(lost)RoomFeedback.show("3D closed. The hook and the witness keep their settings.");
+   },cues);
+ }
+ const actions={"ts-in":()=>go(T.room),"ts-out":()=>go(T.home),"ts-world":openNative,
    ...Object.fromEntries(["rod","line-0","line-1","line-2","release","cross","reach","take","back"].map(id=>["ts-"+id,()=>run(id)]))};
  return {owns,linked,listed,journal,objective,hints,scene,preview,fromStudio,mount,stop,actions};
 })(TensionShelf,TensionShelfArt);
