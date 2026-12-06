@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Put a real hospital bed in the native Long Ward
+
+The box-shaped bed is now a bevelled mattress, pleated cover, hooked
+rails, and a castor carriage. The legs, mattress underside, renderer,
+and crouch/slide geometry use the same footprint. The moving contact
+shadow stays on the slate, not on the player's screen. Low simplifies
+the folds and castors instead of changing the clearance.
+
 ## 2026-12-06: Investigate the forged second arrival
 
 After recovering the cold service impression, a newly opened hatch

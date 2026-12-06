@@ -2,7 +2,7 @@
 "use strict";
 const LongWardView=(()=>{
  const dark=[.21,.18,.22],floor=[.39,.32,.29],wall=[.35,.35,.32],oak=[.43,.30,.22],
-   cloth=[.65,.60,.49],iron=[.24,.21,.205],warm=[.81,.58,.28],shade=[.12,.108,.13];
+   iron=[.24,.21,.205],warm=[.81,.58,.28],shade=[.12,.108,.13];
  function open(api){
    const {G,M,s,seed}=api;
    const prop={room:"press",name:"seat",x:.04,y:1.13,z:-1.59,label:"Set the cradle’s bearing"};
@@ -26,7 +26,7 @@ const LongWardView=(()=>{
        })||null;
      }
    };
-   let drawnTraces=0;
+   let drawnTraces=0,bedFaces=0;
    const quality=Settings.get("quality");
    function geometry(st){
      const pos=[],color=[];
@@ -47,15 +47,7 @@ const LongWardView=(()=>{
      for(const x of [-2.75,2.71])box(oak,x,.06,-1.64,x+.04,.39,3.64);
      if(!st.crossed)box(iron,-2.74,.0,2.86,2.74,2.93,2.94);
      else box(iron,-2.74,2.22,2.86,2.74,2.93,2.94);
-     const b=G.bed(st.bed),sides=b.parts;
-     for(const p of sides)box(p.kind==="leg"?oak:cloth,p.x0,p.y0,p.z0,p.x1,p.y1,p.z1);
-     for(const x of [-.51,.51])box(iron,b.x+x-.035,.64,b.z-b.l/2-.05,b.x+x+.035,.73,b.z-b.l/2+.026);
-     const m=sides[0];
-     for(const dz of [m.z0+.08,m.z1-.08]){
-       q([.72,.67,.54],[m.x0+.022,m.y1+.001,dz],[m.x1-.022,m.y1+.001,dz],
-         [m.x1-.022,m.y1+.001,dz+.015],[m.x0+.022,m.y1+.001,dz+.015]);
-     }
-     box([.77,.70,.57],m.x0+.14,m.y1,m.z1-.43,m.x1-.14,m.y1+.092,m.z1-.14);
+     bedFaces=WardBedMesh.draw(q,G.bed(st.bed),quality);
      box(oak,-.33,.76,-1.64,.33,1.33,-1.55);box(st.attached?warm:iron,-.17,.997,-1.552,.13,1.15,-1.49);
      if(st.crossed){
        for(const x of [-1.42,1.39])box(oak,x,.03,2.97,x+.11,.10,3.63);
@@ -92,7 +84,7 @@ const LongWardView=(()=>{
         return v.duck;
      }},
      shelter:(v,st)=>G.shelter(st,v),shift:moveRail,
-     trace:window.__QA__?(v)=>{window.__wardGiantPose={x:v.x,z:v.z,eye:v.eyeY,yaw:v.yaw,pitch:v.pitch,traces:drawnTraces,
+     trace:window.__QA__?(v)=>{window.__wardGiantPose={x:v.x,z:v.z,eye:v.eyeY,yaw:v.yaw,pitch:v.pitch,traces:drawnTraces,bedFaces,bedStop:s.bed,
        actor:actor?{...actor.position,facing:actor.facing}:null};}:null,use(item,v){
        if(item.name==="rail")return moveRail(item,v,(s.bed===2?-1:1)*(Math.cos(v.yaw)>=0?1:-1));
        return false;

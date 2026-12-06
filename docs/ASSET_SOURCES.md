@@ -125,3 +125,11 @@ CC0. Reference photographs and the official material manifest were consulted
 for the brass cage, glass highlights and relative size of the lamp body.
 The shipped mesh, materials, flame and shadow approximation are original
 JavaScript/WebGL; no reference files are bundled.
+
+### Native Long Ward bed
+
+Shape references: [Science Museum Group, cast iron hospital bed](https://collection.sciencemuseumgroup.org.uk/objects/co121643/cast-iron-hospital-bed)
+and the 1906 article [The Fitting and Furnishing of Wards and Operating Theatres](https://pmc.ncbi.nlm.nih.gov/articles/PMC5194438/).
+The period reference informed the enameled rail and castor silhouette.
+All runtime geometry, fabric surfaces and shading are procedural in
+WardBedMesh; no photograph or model is redistributed.
