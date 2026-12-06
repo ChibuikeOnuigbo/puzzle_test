@@ -2374,3 +2374,13 @@ ambient room lights never freeze the keeper.
   new armor wear and a stop-motion-like resin drip do not telegraph a new rule.
 - No uncoached timing sample. Next inspect Nell's lift station, the older monitor
   puzzle wall and native 3D set dressing; carry the same graphics-tier rules.
+
+## Follow-up: upstairs landing wall fit
+
+- The Back Landing arch, Spare Bedroom, Front Bedroom and Study now occupy one
+  measured wall. Their frames reach the floor, and the Gallery opening shows
+  the projected room. The absent Spare door still leaves its playable wall trace.
+- Moved the daylight anomaly, skirting scratch, attic cord and closet with
+  their original controls. Kept the left/right navigation and physical Study key.
+- Visual pass only; no uncoached timing measurement. Next: kitchen and dining
+  food materials, then additional creature and illustrated doorway batches.
