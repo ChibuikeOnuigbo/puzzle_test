@@ -66,7 +66,7 @@ const DryingPassageRoom=(()=>{
 
   const light=x=>FixtureLight.hang("drying-light",x,170,{wide:.84,roof:60,enamel:"#72604b"});
   function base(name,wall,props,spots){
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"${name==="The Blanket Drop"?' data-door-wall="96,68,1184,418"':""}><title>${name}</title>
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"${(name==="The Blanket Drop"||name==="The Service Turn")?' data-door-wall="96,68,1184,418"':""}><title>${name}</title>
     <defs>
       <linearGradient id="dry-wall" x2="0" y2="100%"><stop stop-color="#202720"/><stop offset=".56" stop-color="#53543f"/><stop offset="1" stop-color="#38372f"/></linearGradient>
       <linearGradient id="dry-floor" x2="0" y2="100%"><stop stop-color="#4b4d3c"/><stop offset="1" stop-color="#242922"/></linearGradient>
@@ -126,9 +126,9 @@ const DryingPassageRoom=(()=>{
       hs("drying-shade",573,611,134,81,"Try the exposed chalk crossing","v_drying-shade"));
   }
   function annex(hs){
-    const {mat}=read();
+    const {mat}=read(),cistern=LowerCisternRoom.entrance(hs);
     return base("The Service Turn",light(759),`
-      ${door("drying-back",147,"GALLERY")}
+      ${door("drying-back",147,"GALLERY")}${cistern.art}
       <path d="M424 419V124h101v295Z" fill="#353a30" stroke="#77715b" stroke-width="6"/>
       <path d="M470 419V111q0-33 37-33h374v30H507v311Z" fill="#555549" stroke="#292f27" stroke-width="4"/>
       <path d="M466 351h54m-54 48h54M572 79v40m167-40v40" stroke="#323a30" stroke-width="9"/>
@@ -141,7 +141,7 @@ const DryingPassageRoom=(()=>{
       </g>
       ${RoomArt.threshold("drying-quiet",{x:772,y:156,width:145,height:262},{arch:true,leaf:false,stone:"#696550",receiving:end})}
       <path id="v_drying-describe" d="M527 239h64v72h-64Z" fill="#736e59" stroke="#31382d" stroke-width="4"/><path d="M538 252h41m-41 9h33m-33 9h41" stroke="#494b3c" stroke-width="2"/>`,
-      hs("drying-back",140,146,144,278,"Retreat into the gallery","v_drying-back")+
+      hs("drying-back",140,146,144,278,"Retreat into the gallery","v_drying-back")+cistern.hot+
       hs("drying-describe",519,226,77,92,"Describe the felt, grate and pipe","v_drying-describe")+
       hs("drying-felt",mat?523:325,mat?488:540,mat?475:196,mat?131:83,mat?"Roll the felt back":"Unroll the felt over the iron grate","v_drying-felt")+
       hs("drying-quiet",760,147,171,279,"Try the quiet corridor","v_drying-quiet"));

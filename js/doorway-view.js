@@ -52,6 +52,7 @@ const DoorwayView=(()=>{
    windreturn:{eye:[668,371],span:542,dark:.28,mist:.08,props:[]},
    neighbourlanding:{eye:[650,355],span:580,dark:.25,mist:.12,props:["v_neighbour-pull"]},
    dryingservice:{eye:[720,360],span:570,dark:.26,mist:.11,props:["v_drying-felt"]},
+   lowercistern:{eye:[656,369],span:574,dark:.25,mist:.06,props:[]},
    unplayednote:{eye:[649,352],span:600,dark:.24,mist:.07,props:[]},
    dryingdrop:{eye:[830,338],span:538,dark:.18,mist:.13,props:["v_drying-chute","v_drying-bin"]},
    sillwitness:{eye:[640,345],span:546,dark:.13,mist:.1,props:["v_sill-greenlight","v_sill-names","v_sill-slate"]},

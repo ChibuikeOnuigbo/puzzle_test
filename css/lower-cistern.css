@@ -1,0 +1,9 @@
+[data-lower-cistern="room"] .hotspot[aria-disabled="true"] { pointer-events: none; }
+[data-lower-cistern="room"] [data-lc-paper] { visibility: hidden; }
+[data-lc-ready="true"] [data-lc-paper] { visibility: visible; }
+[data-lc-ready="true"] [data-lc-shutter] {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scaleY(.11);
+}
+[data-lc-filed="true"] [data-lc-paper] { visibility: hidden; }

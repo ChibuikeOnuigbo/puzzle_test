@@ -2890,3 +2890,18 @@ the player to cover without erasing the clean glass or hinge setting.
 The earlier exits and Standard Visit stay unchanged. The first-person
 SVG path works without WebGL. No qualifying uncoached campaign duration
 has been measured.
+
+## 2026-12-06: The Unplayed Note and the Lower Cistern
+
+Beyond the Blanket Drop, The Unplayed Note adds a working barrel-organ
+with a visible cross-room score and a deliberate rest. At the Service
+Turn, two sight glasses and six working valves reveal Etta's dry roster.
+Five capacity sets (each mirrored) need at least seven legal operations;
+the ordinary return stays open. No change to Standard Visit. Mid-flow
+departure restores the previous settled levels, and Continue preserves
+the filed roster and chapter clock.
+
+Estimated full playtime: still unmeasured by a qualifying, uncoached
+first play (0/3). These checks establish legal paths and save behavior,
+not human duration. Next: vet both branches on the PR head and add a
+playable 3D horror encounter with a different kind of spatial decision.
