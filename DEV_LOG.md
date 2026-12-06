@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Remove browser focus boxes from room clicks
+
+SVG hotspots no longer leave a large browser-drawn box after an ordinary
+click or tap. Keyboard users retain the existing amber focus stroke,
+its caption and Enter/Space activation. Applying this to the common
+hotspot rule keeps it consistent across the rooms without changing hit
+areas, the journal, dialog buttons, or screen-reader names.
+
 ## 2026-12-06: Ground both Sluice scorpion poses on a wet deck
 
 Replaced the flat ladder-like bridge with eleven weathered planks laid

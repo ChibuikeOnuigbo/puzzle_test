@@ -80,7 +80,10 @@ body.custom-cursor, body.custom-cursor *{cursor:none !important}
 }
 
 /* ---------- hotspots ---------- */
-.hotspot{fill:transparent;stroke:none;pointer-events:all}
+/* SVG tabindex triggers a browser-drawn box even after a pointer press.
+ * Keep our authored keyboard-visible stroke below, not a rectangle around
+ * the clicked water, painting, door or other room object. */
+.hotspot{fill:transparent;stroke:none;pointer-events:all;outline:none}
 .lit{filter:brightness(1.22) drop-shadow(0 0 6px rgba(127,168,154,.45));transition:filter .12s ease}
 g[data-vis]{transition:filter .15s ease}
 
