@@ -97,7 +97,25 @@ const FixedLandingRoom=((F,A)=>{
     if(result==="scrape")RoomFeedback.show("The cloth tore against the tread.");
   }
   const go=r=>{if(linked(current(),r)&&!Popups.count()&&!Rooms.transitioning())Rooms.goto(r);};
-  const actions={"fl-entry":()=>go(F.room),"fl-back":()=>go(F.room),"fl-in":()=>go(F.proof),"fl-out":()=>go(F.home),
+  function openNative(){
+    const currentRoom=current();
+    if(!owns(currentRoom)||Popups.count()||Rooms.transitioning()||t?.flow)return;
+    return FixedLandingNative.open(restore(),State.flag("fixed-landing-walk-pose"),currentRoom===F.proof?"tally":"glass",
+      (state,id)=>{
+        State.setFlag(F.key,state);
+        if(id==="open")AudioM.creakDoor();
+        if(id==="record"){State.logEvent("survey","Recovered the names counted on Mara’s landing");AudioM.discover();}
+      },
+      (pose,type,crossed,lost)=>{
+        stop();
+        if(lost){Rooms.render();Game.refreshHUD();RoomFeedback.show("3D closed. The valves keep their settings.");return;}
+        State.setFlag("fixed-landing-walk-pose",crossed?null:pose);
+        const target=crossed&&currentRoom===F.room?F.home:type==="tally"?F.proof:F.room;
+        if(currentRoom!==target)go(target);
+        else{Rooms.render();Game.refreshHUD();}
+      });
+  }
+  const actions={"fl-world":openNative,"fl-entry":()=>go(F.room),"fl-back":()=>go(F.room),"fl-in":()=>go(F.proof),"fl-out":()=>go(F.home),
     ...Object.fromEntries([...F.settings,"release","scrape","record"].map(id=>["fl-"+id,()=>run(id)]))};
   return {owns,linked,listed,objective,journal,hints,scene,witness,preview,entry,mount,stop,actions};
 })(FixedLanding,FixedLandingArt);

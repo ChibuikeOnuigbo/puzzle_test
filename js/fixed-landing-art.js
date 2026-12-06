@@ -114,6 +114,12 @@ const FixedLandingArt=(F=>{
       }
 
     }
+    if(!passive){
+      const x=archive?1039:1038,y=archive?460:563;
+      a+=G("world",P(`M${x-66} ${y-13}h122l12 13-12 21h-137Z`,bronze,"#342e26",2)+
+        P(`M${x-37} ${y+6}h69m-8-8 8 8-8 8`,"none","#ccb58e",2.8));
+      hot+=h("world",x-82,y-25,157,58,"Walk the fixed landing in first person");
+    }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-fixed-landing="${archive?"witness":"valves"}" data-door-wall="${wall.join(",")}">${defs}
       <g id="layer-back">${base(t.s,q,archive)+back}</g>
       <g id="layer-mid"><g id="fl-props">${a}</g>${door}</g><g id="layer-front"></g><g id="hotspots">${passive?"":hot}</g></svg>`;

@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Walk the Fixed Landing in native 3D
+
+The same valves and tally can now be used directly in first person.
+Moving water uses separate world-space faces and the frame never rebuilds
+the room during a settle. Actual shutter and cabinet collisions use
+the walking footprint, with a real opening on both sides once aligned.
+The illustrated route and saved evidence still work without WebGL.
+
 ## 2026-12-06: Mara’s Fixed Landing
 
 Built the physical landing left off the Printmaker's plans. Two live

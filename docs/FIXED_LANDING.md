@@ -27,3 +27,16 @@ Rob Tuytel, CC0. The 1K diffuse JPEG matched its published MD5
 `531b7e067dc537e0b3c7962175e04ffd`. High and Medium use WebPs at 576 and
 288 square. Low uses only original painted faces and geometry.
 No first-play duration was measured.
+
+## Native passage
+
+From either room, the floor sign opens a first-person walk using the same
+saved valve settings. The gauges use small depth-tested moving surfaces;
+changing water levels does not rebuild the room geometry. The cabinet,
+shutter, piers and table use the same rectilinear bounds for collision and
+drawing. The connector is not walkable until the latch settles. Its
+jamb checks sweep the player radius rather than allowing point sampling
+over a corner. Returning to room view restores the built-in fallback and
+keeps the safe position on the relevant side on Continue. Low, Medium and
+High use the same collision geometry. Standard and older optional returns
+are unchanged.
