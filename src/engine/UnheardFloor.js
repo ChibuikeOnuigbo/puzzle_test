@@ -3,7 +3,9 @@
 const UnheardFloor=((Keeper,Director)=>{
  const room=(id,x,X,z,Z)=>Object.freeze({room:id,x0:x,x1:X,z0:z,z1:Z});
  const passage=Object.freeze({x:.05,end:-1.39,commit:-.72,z:-1.10,Z:.26,center:-.42});
- const layout=Object.freeze([room("entry",.05,3.57,-3,3),room("entry",passage.end,.08,passage.z,passage.Z),room("north",3.53,11.06,-2.78,-1.00),
+ const serviceExit=Object.freeze({x:.05,end:-1.32,commit:-.65,z:1.02,Z:2.38,center:1.70});
+ const serviceBay=room("entry",serviceExit.end,.08,serviceExit.z,serviceExit.Z);
+ const layout=Object.freeze([room("entry",.05,3.57,-3,3),serviceBay,room("entry",passage.end,.08,passage.z,passage.Z),room("north",3.53,11.06,-2.78,-1.00),
      room("south",3.53,11.06,1.00,2.78),room("far",11.02,15.74,-3,3)]);
  const block=(material,x,y,z,X,Y,Z)=>Object.freeze({material,x0:x,y0:y,z0:z,x1:X,y1:Y,z1:Z});
  const posts=Object.freeze([
@@ -44,12 +46,21 @@ const UnheardFloor=((Keeper,Director)=>{
    pad0:["fork","pad1"],pad1:["pad0","pad2"],pad2:["pad1","turn"],turn:["pad2","fork","southEnd"],
    southEnd:["turn","southDoor"],southDoor:["southEnd","entry","press"]
  });
- const roomAt=(s,x,z)=>layout.find(p=>x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)?.room??null;
+ const roomAt=(s,x,z)=>layout.find(p=>(p!==serviceBay||s?.filed===true)&&x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1)?.room??null;
  const square=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
  const extent=({x,z},r,b)=>Math.hypot(x-Math.max(b.x0,Math.min(x,b.x1)),z-Math.max(b.z0,Math.min(z,b.z1)))<r;
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const point=id=>({x:nodes[id][0],z:nodes[id][1]});
- const visibleVolumes=s=>s.closed?[...fixed,...gates[s.closed]]:fixed;
+ const bayTrim=Object.freeze([
+   block("stone",-.181,2.24,serviceExit.z,.146,2.90,serviceExit.Z),
+   ...[serviceExit.z,serviceExit.Z].map(z=>block("wood",-.20,0,z-.042,.15,2.27,z+.042))
+ ]);
+ const solidOptions=new Map();
+ const visibleVolumes=s=>{
+   const k=(s.closed||"clear")+":"+(s.filed===true);
+   if(!solidOptions.has(k))solidOptions.set(k,Object.freeze([...fixed,...(s.closed?gates[s.closed]:[]),...(s.filed===true?bayTrim:[])]));
+   return solidOptions.get(k);
+ };
  const fit=(s,p,r=radius,h=1.72)=>{
    if(!square(p)||!roomAt(s,p.x,p.z))return false;
    for(let i=0;i<12;i++){const a=i*Math.PI/6;if(!roomAt(s,p.x+Math.cos(a)*r,p.z+Math.sin(a)*r))return false;}
@@ -193,7 +204,8 @@ const UnheardFloor=((Keeper,Director)=>{
    return {actor,sample,caught:!actor.frozen&&gap(v,e.position)<.505&&ray(s,position,e.position)};
  }
  const crossing=v=>v.x<=passage.commit&&v.z>passage.z+radius&&v.z<passage.Z-radius;
- return Object.freeze({layout,passage,crossing,roomAt,fit,ray,clear,slide,move:contact,visibleVolumes,gates,nodes,links,point,start,
+ const toDresser=(s,v)=>s.filed===true&&v.x<=serviceExit.commit&&v.z>serviceExit.z+radius&&v.z<serviceExit.Z-radius;
+ return Object.freeze({layout,passage,serviceExit,crossing,toDresser,roomAt,fit,ray,clear,slide,move:contact,visibleVolumes,gates,nodes,links,point,start,
    pads,names,fittings,edition,fresh,restore,pick,act,shift,watch,advance,shelter,perch});
 })(typeof module!=="undefined"&&module.exports?require("./EntityAI"):EntityAI,
    typeof module!=="undefined"&&module.exports?require("./HouseDirector"):HouseDirector);

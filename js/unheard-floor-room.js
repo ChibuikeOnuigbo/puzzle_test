@@ -124,6 +124,7 @@ const UnheardFloorRoom=(()=>{
      advance(v,dt){
        age+=dt;
        if(H.crossing(v))return {passage:"out"};
+       if(H.toDresser(s,v))return {passage:"dresser"};
        const r=H.advance(s,actor,v,dt);drawn=r.actor;
        if(r.caught){caught=true;reset();return r;}
        if(r.sample!==null||age>1.18){
@@ -134,6 +135,10 @@ const UnheardFloorRoom=(()=>{
      leave(v,k,lost){
        if(window.__QA__)delete window.__unheardView;
        if(caught){repaint("Back at the landing. The readings stayed.");return;}
+       if(k?.name==="dresser"&&!lost&&DressersDoubleRoom.available()){
+         at="entry";last=null;persist(null);
+         DressersDoubleRoom.openFromNative();return;
+       }
        if(k?.name==="out"&&!lost){
          at="entry";last=null;persist(null);
          if(k.walked){

@@ -113,3 +113,10 @@ The optional Ash Annex opens off the Projection Booth after the Return Circuit i
 Standard Visit exposes 19 locations on its initial floor plan. Across modes and route phases, the room audit checks 191 registered scenes; the Full Survey floor plan shows only locations enabled by the current investigation, and inactive or deleted routes remain hidden. Its field files open at the porch door, Study lock, Spare Bedroom plans, return seam, sealed door and master reel. Mission Notes points to the corresponding tools. The archive intake ledger is available while the Dining Room is filed. The West Bedroom register, vault proof and both Projection Booth exposures are required to finish the route. [Video walkthrough and status](../game_walk/PROGRESS.md)
 
 Before the bedroom changes on a new Full Survey, follow the Conservatory demonstration sleeve to the Study rack. The gramophone speed, needle, leader rack, capstan and tape run switch work from the room view.
+
+## The Dresser’s Double
+
+Full Survey: The Unheard Floor landing ↔ The Dresser’s Bench
+↔ The Pressure Shoe / The Sorting Niche. The open passage appears
+after the tread receipt. Neighboring views and retry states do not
+change those connections. See [The Dresser’s Double](DRESSERS_DOUBLE.md).

@@ -89,6 +89,13 @@ const UnheardFloorArt=(H=>{
    }
    surfaceWear(s,quad,Settings.get("quality"));
    for(const b of H.visibleVolumes(s))box(b,colors[b.material]);
+   if(s.filed){
+     const E=H.serviceExit;
+     for(let i=0;i<5;i++)floor(wood,-1.18+i*.25,E.z+.07,-1.105+i*.25,E.Z-.07,.018);
+     solid(-1.28,0,E.z+.14,-1.17,.13,E.Z-.15,iron);
+     solid(-1.21,1.78,E.z+.17,-1.14,1.97,E.z+.39,metal);
+     solid(-1.13,1.81,E.z+.20,-1.10,1.94,E.z+.36,wax);
+   }
    for(const side of ["north","south"])for(const g of H.gates[side]){
      if(side===s.closed)for(let y=.20;y<2.87;y+=.28){
        const c=Math.round(y*100)%2?metal:iron;
@@ -230,6 +237,7 @@ const UnheardFloorArt=(H=>{
      hits+=hs("unheard-"+id,x,y,w,h,label,"v_unheard_"+id);
    };
    for(const b of H.layout){
+     if(!H.roomAt(s,(b.x0+b.x1)*.5,(b.z0+b.z1)*.5))continue;
      const [x,y]=q(b.x0,b.z0),[X,Y]=q(b.x1,b.z1);
      out+='<rect x="'+x+'" y="'+y+'" width="'+(X-x)+'" height="'+(Y-y)+'" fill="'+(b.room==="north"?"#5b514a":"#676052")+'" stroke="#857363" stroke-width="4"/>';
    }
@@ -267,6 +275,15 @@ const UnheardFloorArt=(H=>{
    const lever=(x,on)=>'<rect x="'+x+'" y="555" width="86" height="50" fill="#373034" stroke="#94735b" stroke-width="4"/><path d="M'+(x+38)+' 579l19-14m-19 14h-17" stroke="'+(on?"#c27d67":"#c8aa73")+'" stroke-width="5"/>';
    if(at==="northDoor")add("north",710,552,86,58,"Pull the north shutter chain",lever(710,s.closed==="north"));
    if(at==="press")add("south",710,552,86,58,"Pull the south shutter chain",lever(710,s.closed==="south"));
+   if(s.filed&&at==="entry"&&DressersDoubleRoom.available()){
+     // This is the upstream map, so the opening is plotted at the real
+     // west end of the short passage rather than drawn over the rail.
+     const [bx,by]=q(-.47,H.serviceExit.center);
+     out+=`<g id="v_dd-entry"><path d="M${bx-15} ${by-21}h31v42h-31Z" fill="#514234" stroke="#bb986a" stroke-width="2.5"/>
+         <path d="M${bx-9} ${by-14}h20v28h-20Z" fill="#211e1b"/>
+         <path d="M${bx+10} ${by}h14" stroke="#967b55" stroke-width="2"/></g>`;
+     hits+=hs("dd-entry",bx-18,by-26,52,52,"Follow the open side passage to the dresser","v_dd-entry");
+   }
    add("world",1140,594,101,70,"Walk the Unheard Floor in first person",nativeButton);
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-unheard-map="'+at+'"><defs><radialGradient id="unheardWall"><stop stop-color="#4c3e3b"/><stop offset="1" stop-color="#272226"/></radialGradient></defs>'+
      '<g id="layer-back"><rect width="1280" height="720" fill="url(#unheardWall)"/><path d="M65 159h1146v354H65Z" fill="#241f22" stroke="#675a50" stroke-width="4"/></g><g id="layer-mid">'+out+'</g><g id="layer-front"></g><g id="hotspots">'+hits+'</g></svg>';

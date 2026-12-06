@@ -67,3 +67,14 @@ test("the keeper freezes when lit, quickens after two seconds and cannot phase t
    if(r.caught)break;
  }
 });
+test("the unlatched dresser passage is a separate physical opening after the original record",()=>{
+ const s=model(4120),center=U.serviceExit.center,p={x:.72,z:center},o={x:-.9,z:center};
+ assert.ok(U.fit(s,p)); assert.ok(!U.fit(s,o)); assert.equal(U.toDresser(s,o),false);
+ s.samples=7;s.filed=true;
+ assert.ok(U.clear(s,p,o));
+ assert.equal(U.toDresser(s,o),true);
+ assert.equal(U.crossing(o),false);
+ assert.equal(U.toDresser(s,{x:-.9,z:U.serviceExit.Z-.06}),false);
+ assert.ok(U.crossing({x:-.91,z:U.passage.center}));
+ assert.equal(U.toDresser(s,{x:-.91,z:U.passage.center}),false);
+});

@@ -2727,3 +2727,15 @@ Standard Visit and return doors are unchanged.
 The coat-check continuation also exposed invalid SVG path coordinates
 on adjacent Record Shed folders. The scratched edge paths now use
 separate signed coordinates rather than double minus signs.
+
+## 2026-12-06: The Dresser’s Double enters Full Survey
+
+Added the working bench, pressure-shoe chamber and sorting niche
+off the Unheard landing. A real walk-through threshold is separate
+from the return to Tide. Two room-object traces determine an indexed
+upper and lower cam, and the lower rivet controls the reversible
+catch. The mechanism carries the paper and returns a visibly spoiled
+attempt instead of locking an entrance; the correct pass yields
+Nell’s original record. Both observation orders work. Full Survey
+timing remains unverified: this is additional playable content, but
+no qualifying uncoached first-play session has been recorded.
