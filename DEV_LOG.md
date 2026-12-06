@@ -2551,3 +2551,15 @@ the bench, and a partial old save all leave the main report unchanged.
 
 - Duration: no extra gameplay minutes credited for this story payoff.
 - Next: add substantial original play before measuring a fresh run.
+
+## 2026-12-06: Sluice scorpion
+
+Replaced the mirrored pincers with a blunt crusher and chipped narrow
+cutter. Each of its eight segmented legs ends in its own contact
+shadow. Wet plate highlights, fixed claw damage on High, and a short
+mouthpart twitch make the guard legible without sliding the feet. The
+retreat exposes the rear, and reduced motion keeps the joints still.
+Door, lure, grate occlusion, recovery and rat logic are unchanged.
+
+- Duration: art and motion only, no extra minutes counted.
+- Next: prototype a distinct low creature route with honest occlusion.

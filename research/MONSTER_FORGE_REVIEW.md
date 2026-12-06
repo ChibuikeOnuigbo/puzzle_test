@@ -21,3 +21,13 @@ changes actual sightlines and traversal. It should have a distinct
 behaviour and a readable floor contact, not merely reuse the tall
 watcher with different coloring. Test its collision and slat occlusion
 separately from its artwork, including low graphics and touch play.
+
+## Sluice scorpion rebuild
+
+The [Australian Museum scorpion guide](https://australian.museum/learn/species-identification/ask-an-expert/what-do-scorpions-look-like/)
+was the reference for eight walking legs separate from the pincers. An
+original generated concept study then informed the split crusher/cutter
+silhouette, thin angular ridges on overlapping shell, and cool chitin
+highlights. The playable creature is constructed in JavaScript/SVG,
+not a plate pasted over the room. These are fictional poses, not a live
+scorpion research or gameplay species conversion.

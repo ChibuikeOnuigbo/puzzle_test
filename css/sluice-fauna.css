@@ -91,3 +91,16 @@ body:not(.reduced) [data-sluice-beast] .sluice-drip { animation: sluice-drip 2.6
   0%,33%,73%,100% { transform:rotate(0); }
   45%,62% { transform:rotate(2deg) scale(1,.97); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) [data-sluice-pose="guard"] .sluice-mouthparts {
+    transform-origin: 0 162px;
+    animation: sluice-mouthparts 3.8s ease-out infinite;
+  }
+}
+@keyframes sluice-mouthparts {
+  0%, 60%, 100% { transform:scaleX(1); }
+  65% { transform:scaleX(1.16); }
+  71% { transform:scaleX(.85); }
+  74% { transform:scaleX(1); }
+}

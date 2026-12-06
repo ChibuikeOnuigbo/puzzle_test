@@ -103,6 +103,24 @@ async function attempt(browser, mode, variant=0) {
     assert.equal(await guard.locator('[data-sluice-resin]').count(),1);
     assert.equal(await guard.locator('[data-sluice-grain]').count(),animate?1:0);
     assert.equal(await guard.locator(".sluice-tail-beat").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-tail-beat":"none");
+    const stance=await guard.evaluate(root=>{
+      const legs=[...root.querySelectorAll("[data-sluice-leg]")];
+      return legs.map(leg=>{
+        const contact=root.querySelector(`[data-sluice-foot-shadow="${leg.dataset.sluiceLeg}"]`);
+        return {pair:leg.dataset.sluiceLeg,matched:!!contact&&
+          leg.dataset.footX===contact.getAttribute("cx")&&leg.dataset.footY===contact.getAttribute("cy"),
+          static:getComputedStyle(leg).animationName==="none"};
+      });
+    });
+    assert.equal(new Set(stance.map(p=>p.pair)).size,8);
+    assert.ok(stance.every(p=>p.matched&&p.static),"all eight toes stay on their own contact patches");
+    const claws=await guard.locator("[data-sluice-claw-shell]").evaluateAll(parts=>parts.map(p=>p.getAttribute("d")));
+    assert.equal(new Set(claws).size,2,"the crusher and cutter are different silhouettes");
+    assert.equal(await guard.locator(".sluice-mouthparts").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-mouthparts":"none");
+    assert.equal(await guard.locator("[data-sluice-lesion]").count(),animate?2:0);
+    assert.equal(await guard.locator("[data-sluice-ridge]").count(),animate?1:0);
+    assert.ok(await guard.locator("[data-sluice-pedipalp]").evaluateAll(limbs=>limbs.length===2&&limbs.every(el=>getComputedStyle(el).animationName==="none")),
+      "animate the jaws around the wrist, not the shoulder");
     const fits=await page.locator("#scene-holder svg[data-sluice-view=bend] [data-wall-frame]").evaluateAll(nodes=>nodes.map(e=>e.dataset.wallFrame.split(",").map(Number)));
     assert.equal(fits.length,2);
     for(const [x,y,width,height] of fits)assert.deepEqual(verify({x,y,width,height},{left:30,top:135,right:1250,floor:520}),[]);
@@ -165,6 +183,7 @@ async function attempt(browser, mode, variant=0) {
     // No open diagram or description: solve using the mark in the room.
     await hit(page,"sluice-line"); await pull(physical);
     assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
+    assert.equal(await page.locator('[data-sluice-pose="away"] .sluice-mouthparts').count(),0,"the retreat exposes the rear, not another face");
     assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),2);
     const liveRat=page.locator('[data-rat-echo="false"]');
     const copiedRat=page.locator('[data-rat-echo="true"]');
