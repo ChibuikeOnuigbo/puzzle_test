@@ -3888,7 +3888,7 @@ const Rooms = (() => {
     signalstreet:()=>WaitingRoom.street(()=>""),
     warmvestibule:()=>WarmRoom.vestibule(()=>""),
     warmrecess:()=>WarmRoom.recess(()=>""),
-    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,
+    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
@@ -3947,6 +3947,7 @@ const Rooms = (() => {
     EmptyShiftRoom.mount(holder,room);
     UnplayedNoteRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
+    SiltNurseryRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4269,6 +4270,7 @@ const Rooms = (() => {
     EmptyShiftRoom.stop();
     UnplayedNoteRoom.stop();
     LowerCisternRoom.stop();
+    SiltNurseryRoom.stop();
     HouseLightCuts.reset();
     BorrowedWall.leave();
     LintelRoom.suspend();
@@ -4301,7 +4303,8 @@ const Rooms = (() => {
     if(from!==room&&(WarmRoom.owns(from)||WarmRoom.owns(room))&&!WarmRoom.linked(from,room))return;
     if(from!==room&&(ShutWindRoom.owns(from)||ShutWindRoom.owns(room))){if(!ShutWindRoom.linked(from,room))return;}
     else if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
-    if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
+    if(from!==room&&(SiltNurseryRoom.owns(from)||SiltNurseryRoom.owns(room))){if(!SiltNurseryRoom.linked(from,room))return;}
+    else if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
     else if(from!==room&&(UnplayedNoteRoom.owns(from)||UnplayedNoteRoom.owns(room))){if(!UnplayedNoteRoom.linked(from,room))return;}
     else if(from!==room&&(DryingPassageRoom.owns(from)||DryingPassageRoom.owns(room))){if(!DryingPassageRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}

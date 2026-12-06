@@ -86,6 +86,7 @@ const LowerCisternArt=(C=>{
  function scene(t,hs,q,passive=false){
    const e=t.e,[xa,xb]=X(e),[left,right]=xa<xb?[xa,xb]:[xb,xa],
      direction=xa<xb?["pour-ab","pour-ba"]:["pour-ba","pour-ab"];
+   const nursery=SiltNurseryRoom.entrance(hs,passive);
    let pipe=P("M"+left+" 194v-16q0-13 13-13h"+(right-left-26)+"q13 0 13 13v16","none","#3d3b3b",16)+
      P("M"+left+" 196v-18q0-13 13-13h"+(right-left-26)+"q13 0 13 13v18","none","#8a8b72",7)+
      P("M"+left+" 550v30h"+(right-left)+"v-30","none","#3c3d41",14)+P("M"+left+" 550v30h"+(right-left)+"v-30","none","#6a6860",4)+
@@ -98,14 +99,14 @@ const LowerCisternArt=(C=>{
      P("M591 284h110m-112 8 97-3m-97 14 54-3","none","#887458",1.5)+'</g>'+
      '<g data-lc-shutter>'+R(574,261,159,64,"url(#lc-steel)","#695a4e",2)+
      P("M585 274h138m-129 38h118","none","#9d8d70",1.8)+'</g>';
-   let hot="";
+   let hot=nursery.hot;
    if(!passive){
      front+=valve(588,388,direction[0],"right")+valve(711,388,direction[1],"left");
      const nozzle=which=>'<g data-lc-stream="'+which+'" opacity="0">'+
        P("M"+X(e)[which==="a"?0:1]+" 235v32","none","#9db9b5",4)+'</g>';
      front+=nozzle("a")+nozzle("b");
      const h=(id,x,y,w,hh,label)=>hs("lc-"+id,x,y,w,hh,label,"v_lc-"+id);
-     hot=hs("lc-exit",136,193,143,309,"Return through the ordinary doorway","lc-return-door");
+     hot+=hs("lc-exit",136,193,143,309,"Return through the ordinary doorway","lc-return-door");
      if(!t.state.filed)hot+=h("take",562,251,185,96,"Take the care roster from the lifted case")+
        h("fill-a",xa-35,185,70,59,"Fill the narrow vessel")+
        h("fill-b",xb-35,185,70,59,"Fill the wide vessel")+
@@ -115,7 +116,7 @@ const LowerCisternArt=(C=>{
        h(direction[1],674,359,75,57,xa<xb?"Pour wide to narrow":"Pour narrow to wide");
    }
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-lower-cistern="'+(passive?"preview":"room")+'" data-door-wall="105,68,1175,502">'+defs(q)+
-     '<g id="layer-back">'+place(q,passive)+'</g><g id="layer-mid"><g id="lc-bench">'+pipe+gauge(t,"a",q,passive)+gauge(t,"b",q,passive)+front+'</g></g>'+
+     '<g id="layer-back">'+place(q,passive)+nursery.art+'</g><g id="layer-mid"><g id="lc-bench">'+pipe+gauge(t,"a",q,passive)+gauge(t,"b",q,passive)+front+'</g></g>'+
      '<g id="layer-front"></g><g id="hotspots">'+hot+'</g></svg>';
  }
  return {entry,scene,top,bottom,height,X};

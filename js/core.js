@@ -134,6 +134,7 @@ const State = (() => {
     if (typeof OffsetRoom !== "undefined" && OffsetRoom.owns(st.room)) return "The Offset Print";
     if (typeof ShutWindRoom !== "undefined" && ShutWindRoom.owns(st.room)) return "The Shut Wind";
     if (typeof NeighbourRoom !== "undefined" && NeighbourRoom.owns(st.room)) return "The Neighbour’s Landing";
+    if (st.room==="siltnursery") return "The Silt Nursery";
     if (st.room==="lowercistern") return "The Lower Cistern";
     if (st.room==="unplayednote") return "The Unplayed Note";
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";

@@ -2936,3 +2936,17 @@ For spot direction and falloff, see
 The standalone Annex assertion now waits for the rendered dust count as
 well as the key handler: the old same-frame check failed on the prior
 branch too. No first-play time is inferred from this renderer pass.
+
+## 2026-12-06: Give the Silt Nursery a live rat and a dry route
+
+An ordinary side door off the Lower Cistern leads to two physical gutter
+plates and three cages. Match the paw prints, the dry channel and the brass
+spindle visible behind its cage; hang felt over the actual hole, then lift
+the grate. The rat traces the selected bends, retreats from water or an
+empty cage, and tips the spindle into reach on the one working route. There
+are twelve variants with both plates required. A bad routing attempt never
+seals the door, injures the rat, or consumes a clue. Leaving before the rat
+settles resets its run, not the positions you set.
+
+This is another playable room, not a first-time duration statistic.
+Next: vet all newly connected routes and gather uncoached completion evidence.
