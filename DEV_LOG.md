@@ -2950,3 +2950,15 @@ settles resets its run, not the positions you set.
 
 This is another playable room, not a first-time duration statistic.
 Next: vet all newly connected routes and gather uncoached completion evidence.
+
+## 2026-12-06: Reconstruct a second witness in the Backlit Alibi
+
+Beyond the completed Stilled Reel, the real trolley lamp and separate
+iron shapes throw two finite rays-based casts onto the same plaster.
+Align them with distinct witness traces, expose the plate and recover
+the omitted silhouette. The Relay Bay uses its existing navigation
+style to turn into the studio; its ordinary exit is untouched. The
+studio never locks the return. Eight editions, complete retry, saved
+setting and plate. Current campaign length remains unverified.
+Next: introduce free walking in this same studio without duplicating
+the puzzle, clock, witness or duration.

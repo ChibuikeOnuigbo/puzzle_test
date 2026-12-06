@@ -3888,7 +3888,8 @@ const Rooms = (() => {
     signalstreet:()=>WaitingRoom.street(()=>""),
     warmvestibule:()=>WarmRoom.vestibule(()=>""),
     warmrecess:()=>WarmRoom.recess(()=>""),
-    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,
+    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,backlitalibi:BacklitAlibiRoom.preview,
+     reelbay:()=>StilledReelArt.scene("reelbay",StilledReel.normalize(State.flag("stilled-reel"),State.get().counts.code),StilledReel.edition(State.get().counts.code),()=>"",Settings.get("quality")),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
@@ -4355,6 +4356,8 @@ const Rooms = (() => {
         if (!LongWardRoom.linked(from,room)) return;
       } else if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
         if (!TetherRoom.linked(from,room)) return;
+      } else if (BacklitAlibiRoom.owns(from) || BacklitAlibiRoom.owns(room)) {
+        if (!BacklitAlibiRoom.linked(from,room)) return;
       } else if (StilledReelRoom.owns(from) || StilledReelRoom.owns(room)) {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {

@@ -127,6 +127,7 @@ const State = (() => {
     if(st.room==="claimroom") return "The Claim Room";
     if (typeof TetherRoom !== "undefined" && TetherRoom.owns(st.room)) return "Tether Court";
     if (typeof TransomRoom !== "undefined" && TransomRoom.owns(st.room)) return "Transom Watch";
+    if (st.room==="backlitalibi") return "The Backlit Alibi";
     if (typeof StilledReelRoom !== "undefined" && StilledReelRoom.owns(st.room)) return "The Stilled Reel";
     if (st.room === "rainbench") return "The Rain Bench";
     if (typeof WaitingRoom !== "undefined" && WaitingRoom.owns(st.room)) return "The Waiting Signal";

@@ -103,6 +103,7 @@ const StilledReelArt=(()=>{
         s.sample?mark(s.sample.feed,870,430,.98,p[s.sample.feed]):'<path d="M853 427h34" stroke="#6c6054" stroke-width="4"/>'));
    }else{
      door("booth",168,215,143,282,"Return to the reel booth");
+     const alibi=BacklitAlibiRoom.fromBay(hs);art+=alibi.art;buttons+=alibi.hot;
      art+='<path d="M342 240h813v270H342Z" fill="url(#reel-practical)"/><path d="M309 527h861l22 32H291Z" fill="#6b5846" stroke="#3c2f2a" stroke-width="7"/>'+
        '<path d="M304 563h874v20H304Zm41 11h23v47h-23Zm775 0h22v47h-22Z" fill="#4b3c34"/>';
      for(const i of choices){
