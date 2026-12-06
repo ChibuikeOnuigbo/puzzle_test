@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give the Ward watcher real contact
+
+In both Ward views the player's feet can no longer pass through the
+watcher's center. A watcher on a suspended route has no invisible
+collision. The 17-second shutter waits past its usual time only if
+restoring the watcher would put it too close to the player. The other
+lane remains open and moving away lets it return. Pursuit and recovery
+after a catch are unchanged.
+
 ## 2026-12-06: Back away without losing the Ward’s watcher
 
 The overhead Ward previously interpreted the touch movement arrows as

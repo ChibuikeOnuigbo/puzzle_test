@@ -46,6 +46,8 @@ const HandWard=((S,A)=>{
       &&!folds(fold).some(q=>S.overlaps(q,x,z,rad));
   }
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const contactRange=.46;
+  const returnClearance=contactRange+.04;
   const sideFor=(z)=>z<0?0:1;
   const inside=(p,side)=>p.x>4.75&&p.x<8.45&&(side===0?p.z< -1.10:p.z>1.10);
   const eyeAt=side=>({x:side?6.94:7.18,z:side?1.87:-1.82,y:1.23,mode:"still"});
@@ -65,7 +67,9 @@ const HandWard=((S,A)=>{
       this.layout={rooms:new Set(["ward"])};this.parts=new Set();
     }
     room(){return "ward";}
-    walkable(x,z){return available(x,z,this.fold);}
+    walkable(x,z){
+      return available(x,z,this.fold)&&(this.suspended||Math.hypot(x-this.enemy.x,z-this.enemy.z)>=r+w);
+    }
     visible(a,b){return !folds(this.fold).some(q=>S.rayHits(q,a,b));}
     get remaining(){return this.fold>=0?Math.max(0,this.restoreAt-this.clock):0;}
     get pressure(){
@@ -116,7 +120,7 @@ const HandWard=((S,A)=>{
           this.cue("The near shutter has gone quiet. The other passage is still open.");
         }
       }
-      if(this.fold>=0&&this.clock>=this.restoreAt){
+      if(this.fold>=0&&this.clock>=this.restoreAt&&(!this.suspended||dist(this.p,this.enemy)>=returnClearance)){
         this.fold=-1;this.suspended=false;this.cue("The wood settles back into its frame.");
       }
       if(this.suspended)return;
@@ -125,7 +129,7 @@ const HandWard=((S,A)=>{
       if(this.frozen){this.unseen=0;e.mode="frozen";return;}
       const track=inside(p,this.side)&&this.visible(e,p)&&this.clock>=(this.grace||0);
       this.unseen=track?this.unseen+dt:0;
-      if(track&&dist(p,e)<.46){
+      if(track&&dist(p,e)<contactRange){
         ++this.caught;Object.assign(p,spawn);Object.assign(e,eyeAt(this.side));this.grace=this.clock+1.5;
         this.cue("Back below the first sign. Nothing you carried was lost.");return;
       }

@@ -78,10 +78,17 @@ function ward(seed){
   a.equal(p.fold,f);
   a.ok(p.suspended);
   const held={...p.enemy};
+  a.ok(p.walkable(held.x,held.z),"the suspended body still obstructed the floor");
   for(let j=0;j<340;j++)p.step(.049,facing(1));
   a.deepEqual(p.enemy,held,"enemy moved while its lane was suspended");
+  Object.assign(p.p,eye(held.x-.25-next()*.23,held.z));
   for(let j=0;j<15;j++)p.step(.049,facing(1));
+  a.ok(p.suspended,"the watcher returned inside its contact range");
+  a.deepEqual(p.enemy,held);
+  a.equal(p.caught,0,"restoration caught the player");
+  Object.assign(p.p,eye(11.86,.08));p.step(.049,facing(1));
   a.equal(p.fold,-1);a.equal(p.suspended,false);a.ok(p.note);
+  a.equal(p.walkable(held.x,held.z),false,"restored body permitted overlap");
   Object.assign(p.p,eye(1.00,0));a.ok(p.act("back"));
 }
 

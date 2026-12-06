@@ -78,3 +78,27 @@ test("lit eyes stand still, a dark straight-line path uses a slow start, and res
  for(let i=0;i<20;i++)S.slide(mover,.18,0,(x,z)=>p.walkable(x,z));
  a.ok(mover.x<4.27-S.actorRadius+.013);
 });
+
+test("a standing watcher is solid, while a return waits for a player's body to clear",()=>{
+  for(const seed of [0,1]){
+    const p=new W.Passage({seed}),{x,z}=p.enemy,min=S.actorRadius+S.watcherRadius;
+    Object.assign(p.p,eye(x-.78,z));
+    p.frozen=true;
+    for(let i=0;i<30;i++)S.slide(p.p,.05,0,(a,b)=>p.walkable(a,b));
+    a.ok(p.p.x<=x-min+1e-6,"holding the beam cannot let the player walk through the body");
+    a.equal(p.caught,0);
+    p.fold=p.side;p.suspended=true;p.restoreAt=p.clock+.08;
+    a.ok(p.walkable(x,z),"a missing watcher has no invisible collision");
+    Object.assign(p.p,eye(x-.21,z));
+    for(let i=0;i<24;i++)p.step(.017,view(Math.PI/2,false));
+    a.ok(p.suspended,"an expired fold must not restore the body into the player");
+    a.equal(p.caught,0,"restoration cannot cause a one-frame capture");
+    Object.assign(p.p,eye(x-.48,z));
+    p.step(.017,view(Math.PI/2,false));
+    a.ok(p.suspended,"return clearance leaves a small margin beyond capture range");
+    Object.assign(p.p,eye(x-.84,z));
+    p.step(.017,view(Math.PI/2));
+    a.equal(p.fold,-1);a.equal(p.suspended,false);
+    a.equal(p.caught,0);a.equal(p.walkable(x,z),false);
+  }
+});
