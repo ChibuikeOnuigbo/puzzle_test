@@ -283,6 +283,61 @@ async function earlierReportSave(browser) {
   } finally { await context.close(); }
 }
 
+async function keeperReceipt(browser, mobile = false) {
+  const { context, page, hit, resume, errors } = await fixture(browser, { code: "3124", mobile, narrow: true });
+  try {
+    await page.evaluate(() => State.setFlag("report-filed"));
+    const receipt = page.locator("[data-keeper-receipt]");
+    const claim = page.getByText("Etta saw it slide", { exact: false });
+    await hit(page, "office-line");
+    assert.match(await page.locator(".popup-body").innerText(), /File relay carried that proof/);
+    assert.equal(await receipt.count(), 0);
+    await page.locator(".popup-close").click();
+    await page.evaluate(() => State.setFlag("keeper-bolt", { filed: true, released: true }));
+    await hit(page, "office-line");
+    assert.equal(await receipt.count(), 0, "an incomplete old flag cannot create a witness");
+    await page.locator(".popup-close").click();
+    await page.evaluate(() => {
+      const K = KeeperBolt;
+      const e = K.edition(State.get().counts.code), state = K.fresh();
+      K.act(state, e, K.rear, "see");
+      K.act(state, e, K.bench, "rail", e.rail);
+      if (e.lip) K.act(state, e, K.bench, "reverse");
+      K.act(state, e, K.bench, "draw");
+      State.setFlag("keeper-bolt", state);
+    });
+    await hit(page, "office-line");
+    assert.equal(await receipt.count(), 0, "releasing the bolt does not file the loose slip");
+    await page.locator(".popup-close").click();
+    await page.evaluate(() => {
+      const K = KeeperBolt;
+      const e = K.edition(State.get().counts.code), state = K.restore(State.flag("keeper-bolt"), e);
+      K.act(state, e, K.bench, "take");
+      State.setFlag("keeper-bolt", state);
+      State.save();
+    });
+    await resume("basement");
+    await hit(page, "office-line");
+    const summary = receipt.locator("summary");
+    await summary.waitFor();
+    assert.equal(await receipt.getAttribute("open"), null);
+    assert.equal(await claim.isVisible(), false);
+    if (mobile) await summary.tap();
+    else { await summary.focus(); await page.keyboard.press("Enter"); }
+    assert.equal(await claim.isVisible(), true);
+    assert.equal(await receipt.getAttribute("open"), "");
+    await page.screenshot({ path: `${output}/etta-witness-${mobile ? "touch" : "desktop"}.png` });
+    if (mobile) await summary.tap();
+    else await page.keyboard.press("Enter");
+    assert.equal(await claim.isVisible(), false);
+    await page.locator(".popup-close").click();
+    await hit(page, "office-line");
+    assert.equal(await receipt.getAttribute("open"), null, "the dispatch stays collapsed on each visit");
+    assert.deepEqual(errors, []);
+    console.log(`PASS: optional Etta slip requires genuine filing and survives Continue (${mobile ? "touch" : "keyboard"})`);
+  } finally { await context.close(); }
+}
+
 async function standard(browser) {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   try {
@@ -298,6 +353,9 @@ async function main() {
   mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.HOUSE17_CHROMIUM });
   try {
+    await keeperReceipt(browser);
+    await keeperReceipt(browser, true);
+    if (process.env.HOUSE17_ETTA_ONLY) return;
     await witness(browser);
     await witness(browser, true);
     await earlierReportSave(browser);

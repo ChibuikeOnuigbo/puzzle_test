@@ -598,7 +598,8 @@ const OfficeReport = (() => {
       ${CampaignWing.complete() ? "<p>The Ash Annex pressure foil backs up Mara’s account: the machine also erased a real stair after the witness escaped up it.</p>" : ""}
       ${CampaignWing.witnessTag() ? "<p>The inside of the screen kept the witness’s marked brass tag. They had waited out a search before Mara sent them down the stair.</p>" : ""}
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
-      ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}`);
+      ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}
+      ${KeeperBoltRoom.receipt()}`);
   }
 
   function deck() {

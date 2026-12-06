@@ -2541,3 +2541,13 @@ walking phases, freeze behavior and pursuit timing stay intact.
 
 - Duration: an art pass only; first-time play remains unmeasured.
 - Next: develop another substantial playable chapter with real story.
+
+## 2026-12-06: Etta’s witness in the office report
+
+The late office receipt can now retain Etta’s optional early witness
+slip. It stays folded until opened and doesn't add a lock, objective
+or prerequisite. Opening the jig without collecting the slip, skipping
+the bench, and a partial old save all leave the main report unchanged.
+
+- Duration: no extra gameplay minutes credited for this story payoff.
+- Next: add substantial original play before measuring a fresh run.

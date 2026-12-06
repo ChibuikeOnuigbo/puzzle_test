@@ -15,6 +15,9 @@ const KeeperBoltRoom=(()=>{
    "At the back, the brass crescent held the tapered end. Walking back around reverses your left and right.",
    "Seat the bar on the worn rail. Turn its tapered end to the side that meets the crescent, then draw the bar."
  ];
+ const receipt=()=>Survey.enabled()&&state().filed
+   ? '<details class="work-records" data-keeper-receipt><summary>Etta’s witness slip</summary><p>The office copy kept the bolt shut. Etta saw it slide and led Mara through while the glass still showed an empty doorway.</p></details>'
+   : "";
  const journal=()=>state().filed?'<section class="investigation-journal"><h3>The Keeper’s Bolt</h3><p>Etta let the recording see a bar crossing an empty frame, not the person beside it. The slip records her taking Mara past the keeper while the copy still held the room shut.</p></section>':"";
  function go(room){
    if(!linked(here(),room)||Rooms.transitioning()||Popups.count())return;
@@ -43,7 +46,7 @@ const KeeperBoltRoom=(()=>{
    return {art:'<g id="v_kb-entry"><path d="M799 520l112-37 22 11-115 41Z" fill="#554741" stroke="#2b2930" stroke-width="2"/><path d="M817 524l82-29" stroke="#b3916d" opacity=".6" fill="none"/><path d="M901 489l-6-16m8 14 16 3" stroke="#8d6958" stroke-width="2" fill="none"/></g>',
      hot:hs("kb-enter",796,460,135,81,"Follow the service mark to the keeper’s bench","v_kb-entry")};
  }
- return {owns,linked,listed,available,objective,hints,journal,actions,enterArt,
+ return {owns,linked,listed,available,objective,hints,journal,receipt,actions,enterArt,
    scene:hs=>A.scene(here(),state(),edition(),hs,Settings.get("quality")),
    preview:r=>A.scene(r,K.fresh(),edition(),()=>"",Settings.get("quality"),true)};
 })();

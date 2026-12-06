@@ -27,3 +27,7 @@ The fictional jig and art are original; these reference objects are
 not scanned into the game. Tests: seeded model checks plus the real
 keyboard, desktop and touch path in `scripts/qa/turned-place.js --bolt`.
 No qualifying uncoached first-time measurements were produced here.
+
+If the player actually files Etta’s slip, Mara’s reconstructed office
+report later includes it as a folded attachment. Opening or skipping
+that attachment never changes what the player can open next.
