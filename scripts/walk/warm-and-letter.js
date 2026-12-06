@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 
-async function visitWarm(page,hit,shot,afterWitness){
+async function visitWarm(page,hit,shot,afterWitness,afterHall){
   const go=async(id,dest)=>{
     await hit(page,id);
     await page.waitForFunction(x=>State.get().room===x&&!Rooms.transitioning(),dest);
@@ -23,6 +23,7 @@ async function visitWarm(page,hit,shot,afterWitness){
   await afterWitness?.(page,hit,shot);
   await go("warm-to-room","warmroom");
   await go("warm-to-hall","warmvestibule");
+  await afterHall?.(page,hit,shot);
   await go("warm-to-vault","vault");
   await go("projection","projection");
 }

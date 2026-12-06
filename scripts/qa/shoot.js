@@ -17,7 +17,8 @@ const ashReturn = benchmark && process.argv.includes("--ash-return");
 const ash = benchmark && (ashReturn||process.argv.includes("--ash-annex"));
 const erase = benchmark && process.argv.includes("--erase-reel");
 const relief = benchmark && process.argv.includes("--relief-clerk");
-const etta = benchmark && process.argv.includes("--etta-rail");
+const ward = benchmark && process.argv.includes("--hand-ward");
+const etta = benchmark && (ward||process.argv.includes("--etta-rail"));
 const warm = benchmark && (etta||process.argv.includes("--warm-copy"));
 const letter = benchmark && process.argv.includes("--undelivered");
 const waiting = benchmark && process.argv.includes("--waiting-signal");
@@ -470,7 +471,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
     capture.mark(6);
     const afterFold = ash||warm ? async (...args)=>{
       if(ash)await require("../walk/ash-annex").visitAshAnnex(...args,ashReturn);
-      if(warm)await require("../walk/warm-and-letter").visitWarm(...args,etta?require("../walk/etta-rail").visitEtta:undefined);
+      if(warm)await require("../walk/warm-and-letter").visitWarm(...args,etta?require("../walk/etta-rail").visitEtta:undefined,ward?require("../walk/hand-ward").visitWard:undefined);
     } : undefined;
     await routes.cutFrames(page, clickHotspot, shot, afterFold,
       offset ? require("../walk/offset-print-route").visitOffset : undefined);
@@ -597,6 +598,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           optionalBlanketDrop: DryingPassage.state(State.flag("drying-passage")).passed,
           optionalNeighbourLanding: NeighbourLanding.state(State.flag(NeighbourLanding.key)).met,
           optionalOffsetPrint: OffsetPrint.state(State.flag(OffsetPrint.key)).met,
+          optionalHandWard: State.flag("hand-ward-card")===true,
           optionalEttaRail: State.flag("etta-rail-impression")===true,
           optionalWarmCopy: WarmCopy.normalize(State.flag(WarmCopy.key)).witness!==null,
           optionalUndelivered: Undelivered.normalize(State.flag("undeliveredLetter")).paper==="read",
@@ -628,6 +630,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       if(neighbour)assert.ok(result.chapterMs["The Neighbour’s Landing"]>0);
       assert.equal(result.optionalOffsetPrint,offset);
       if(offset)assert.ok(result.chapterMs["The Offset Print"]>0);
+      assert.equal(result.optionalHandWard,ward);
+      if(ward)assert.ok(result.chapterMs["The Hand Signal Ward"]>0);
       assert.equal(result.optionalEttaRail,etta);
       if(etta)assert.ok(result.chapterMs["Etta’s Service Rail"]>0);
       assert.equal(result.optionalWarmCopy,warm);
@@ -645,13 +649,13 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         elapsedMs: Math.round(finished - started),
         viewport: page.viewportSize(),
         graphics: "high; fog and tiredness disabled",
-        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}${drying?", plus the Blanket Drop via the felt-covered service turn":""}${neighbour?", plus the Neighbour’s Landing resident rescue":""}${offset?", plus the Offset Print and the recalled stair":""}${waiting&&!erase?", plus the Waiting Signal street branch":""}${ashReturn?", plus the Ash Return sight-break route":""}${warm?", plus The Warm Copy":""}${etta?", plus Etta’s physical service rail":""}${letter&&!erase?", plus The Undelivered":""}`,
-        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(neighbour ? [] : ["The Neighbour’s Landing"]), ...(offset ? [] : ["The Offset Print"]), ...(waiting&&!erase ? [] : ["The Waiting Signal"]), ...(warm ? [] : ["The Warm Copy"]), ...(etta ? [] : ["Etta’s Service Rail"]), ...(letter&&!erase ? [] : ["The Undelivered"]), ...(drying ? ["Blanket Drop watched approach"] : ["The Blanket Drop"]), ...(ash ? [] : ["Ash Annex"]), ...(ashReturn ? [] : ["The Ash Return"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
+        path: `Fresh Full Survey to ${erase ? "ERASE" : sealed ? "sealed-custody REMEMBER" : "public REMEMBER"}; includes the walkable Service Chime, the optional Margin of Error, the Hanging Docket, the physical Brass Reader, the optional CAM 03 physical strip, the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, optional Impression Archive and Still Life Workshop, Stone Hoist, Breath Register, Blind Landing, The Returned Hem, Lintel Survey, Last Procession, Second Bell Exchange, The Mile of Rain, Transom Watch, Tether Court, optional Claim Room, The Long Ward, Witness Quarters, The Second Crossing, The Echo Joint, Aperture Ward, optional Absent Caller and Printmaker investigations, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier${erase ? ", without sending the original" : " and Second Delivery"}${lamp ? ", plus optional Beyond the Last Lamp" : index ? ", plus optional Street Index" : ash ? ", plus optional Ash Annex" : ""}${chalk?", plus the Rain Bench and Chalk Yard":""}${green?", plus the Green Sill and the recovered night slate":""}${drying?", plus the Blanket Drop via the felt-covered service turn":""}${neighbour?", plus the Neighbour’s Landing resident rescue":""}${offset?", plus the Offset Print and the recalled stair":""}${waiting&&!erase?", plus the Waiting Signal street branch":""}${ashReturn?", plus the Ash Return sight-break route":""}${warm?", plus The Warm Copy":""}${etta?", plus Etta’s physical service rail":""}${ward?", plus The Hand Signal Ward":""}${letter&&!erase?", plus The Undelivered":""}`,
+        excluded: [...(chalk ? [] : ["Rain Bench", "Chalk Yard"]), ...(green ? [] : ["The Green Sill"]), ...(neighbour ? [] : ["The Neighbour’s Landing"]), ...(offset ? [] : ["The Offset Print"]), ...(waiting&&!erase ? [] : ["The Waiting Signal"]), ...(warm ? [] : ["The Warm Copy"]), ...(etta ? [] : ["Etta’s Service Rail"]), ...(ward ? [] : ["The Hand Signal Ward"]), ...(letter&&!erase ? [] : ["The Undelivered"]), ...(drying ? ["Blanket Drop watched approach"] : ["The Blanket Drop"]), ...(ash ? [] : ["Ash Annex"]), ...(ashReturn ? [] : ["The Ash Return"]), ...(index ? [] : ["Street Index"]), ...(relief ? [] : ["Lantern Semaphore", "The Repair Room", "The Relief Clerk"]), ...(lamp ? [] : ["Beyond the Last Lamp"]), ...(erase ? ["public-register ending", "sealed-custody alternate ending", "Second Delivery"] : [sealed ? "public-register ending" : "sealed-custody alternate ending"]), "menu setup", "recording delays"],
         includedHarnessWork: "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair uses its QA trigger" + (ash ? "; Ash Annex uses the QA aiming aid, real movement and a physical foil pickup" : ""),
         checks: { surveyCasesFiled: 21, surveyCasesTotal: 21, closingChecks, browserErrors: errors, chapterCheckpoints: marks },
         ...result,
       };
-      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ashReturn ? "guided-ash-return.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : etta ? "guided-etta-service-rail.json" : warm||letter ? "guided-warm-and-letter.json" : waiting ? "guided-waiting-signal.json" : offset ? "guided-offset-print.json" : neighbour ? "guided-neighbour-landing.json" : drying ? "guided-blanket-drop.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
+      const file = process.env.HOUSE17_BENCHMARK_OUTPUT || path.join(OUT, sealed ? "guided-sealed-benchmark.json" : lamp ? "guided-last-lamp.json" : index ? "guided-street-index.json" : ashReturn ? "guided-ash-return.json" : ash ? "guided-ash-annex.json" : erase ? "guided-erase.json" : relief ? "guided-relief-clerk.json" : ward ? "guided-hand-signal-ward.json" : etta ? "guided-etta-service-rail.json" : warm||letter ? "guided-warm-and-letter.json" : waiting ? "guided-waiting-signal.json" : offset ? "guided-offset-print.json" : neighbour ? "guided-neighbour-landing.json" : drying ? "guided-blanket-drop.json" : green ? "guided-green-sill.json" : chalk ? "guided-chalk-yard.json" : "guided-benchmark.json");
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
       console.log("GUIDED COMPLETE:", JSON.stringify(data));

@@ -3,6 +3,7 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core");
 const {visitWarm,visitUndelivered}=require("../walk/warm-and-letter");
 const {visitEtta}=require("../walk/etta-rail");
+const {visitWard}=require("../walk/hand-ward");
 const {visitAshAnnex}=require("../walk/ash-annex");
 const url=new URL(process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000");
 url.searchParams.set("wingQA","1");
@@ -37,7 +38,7 @@ async function main(){
       await here("projection");
       a.ok(await page.evaluate(()=>CampaignWing.complete()&&CampaignWing.returnSeal()));
     }
-    await visitWarm(page,hit,shot,visitEtta);
+    await visitWarm(page,hit,shot,visitEtta,process.argv.includes("--ward")?visitWard:undefined);
     await here("projection");
     a.ok(await page.evaluate(()=>State.flag("etta-rail-impression")&&State.get().chapterMs["Etta’s Service Rail"]>0));
     for(let edition=0;edition<4;edition++){
@@ -53,10 +54,11 @@ async function main(){
       await here("porch");
       a.equal(await page.evaluate(()=>Undelivered.normalize(State.flag("undeliveredLetter")).paper),"read");
     }
+    if(process.argv.includes("--ward"))a.ok(marks.includes("walk-ward-record"));
     a.equal(marks.filter(n=>n==="walk-undelivered-letter").length,4);
     a.ok(marks.includes("walk-warm-copy-witness")&&marks.includes("walk-etta-impression"));
     a.deepEqual(errors,[]);
-    console.log("PASS: joined Warm Copy and Etta in order; all four porch letter editions; normal player inputs, seeded ingress, not a campaign run.");
+    console.log("PASS: joined Warm Copy and Etta"+(process.argv.includes("--ward")?" and the Hand Signal Ward":"")+"; all four porch letter editions; normal player inputs, seeded ingress, not a campaign run.");
   }finally{await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
