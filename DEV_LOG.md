@@ -3367,3 +3367,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Rebuilt the nursery rat after an original generated study of the torn ear, wet fur and dark-stained jaw. There is no full generated cutout in the game: the engine draws and repositions each limb, tail, torso and shadow.
 - The paws alternate based on distance along the real drain route. Reduced Motion uses the same readable body and a stationary stance. The three gutters and existing outcomes are unchanged.
+
+### The Second Shadow: native first-person route
+
+- The same shadow evidence and two exposures can be found in a first-person version of the three rooms. Walk to the fixed and angled optics, fit the glass, align the actual stops and carry the plate out the hatch.
+- Walls block both the body and the interaction ray. Graphics tiers use the same room layout, clue placement and saved puzzle. Illustrated controls remain available without WebGL. This is a second perspective, not another counted chapter.

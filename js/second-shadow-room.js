@@ -98,7 +98,25 @@ const SecondShadowRoom=((M,A)=>{
      el.addEventListener("pointercancel",e=>reset(e,false));
    }
  }
- const actions={"ss-entry":()=>go(M.front),
+ function walk(){
+   if(!owns(room())||!enabled()||Popups.count()||Rooms.transitioning())return;
+   const initial=room(),s=read();
+   if(M.visit(s,initial))store(s);
+   return SecondShadowWalk.open(s,ed(),initial,State.flag("second-shadow-pose"),(s,event)=>{
+     store(s);
+     if(event==="filed"){
+       State.setCheckpoint(proof);
+       State.logEvent("survey","Filed both projections on one plate");
+     }
+   },(v,at,passage,lost)=>{
+     if(passage===M.home){State.setRoom(M.front);Rooms.goto(M.home);return;}
+     if(owns(at)&&at!==room()){State.setRoom(at);Annex.visit(at);}
+     if(!lost)State.setFlag("second-shadow-pose",v);
+     Rooms.render();Game.refreshHUD();
+     if(lost)RoomFeedback.show("Back in room view. The plate is safe.");
+   });
+ }
+ const actions={"ss-entry":()=>go(M.front),"ss-walk":walk,
   ...Object.fromEntries([M.home,...M.rooms].map(to=>["ss-go-"+to,()=>go(to)])),
   ...Object.fromEntries(["take","fit","axis","expose","dark","lift"].map(id=>["ss-"+id,()=>run(id)])),
   ...Object.fromEntries(M.lengths.map((_,row)=>["ss-row-"+row,()=>run("slide",row)]))};

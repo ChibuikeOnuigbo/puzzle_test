@@ -93,6 +93,8 @@ const SecondShadowArt=(M=>{
          face("M508 568l33-21 199 29-38 31-208-23Z","#ccb382","#70583e",3));
      }
    }
+   if(!preview)hit("walk",73,565,158,75,"Walk the shadow rooms in first person",
+     FloorHatchArt.draw({id:"ss-native",x:92,y:579,w:110,h:36,kind:"grate"}));
    const plaster=low?"":`<pattern id="ss-plaster" width="415" height="356" patternUnits="userSpaceOnUse"><image href="art/service-interiors/plaster-${q}.webp" width="415" height="356" preserveAspectRatio="none"/></pattern>`;
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-shadow-room="${room}" data-shadow-mode="${s.mode}" data-shadow-jammed="${s.jammed}" data-door-wall="83,87,1205,508">
       <defs>${plaster}<linearGradient id="ss-back" x2="38%" y2="100%"><stop stop-color="${side?"#3c4a43":"#514c3f"}"/><stop offset=".64" stop-color="#433e34"/><stop offset="1" stop-color="#302b27"/></linearGradient>
