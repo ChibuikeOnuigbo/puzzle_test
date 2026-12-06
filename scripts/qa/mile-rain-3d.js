@@ -58,9 +58,12 @@ async function run(b,mobile,edition,direction){
         ((x-p.x)*dx+(z-p.z)*dz)/l<=0&&Math.abs((p.x-sx)*dz-(p.z-sz)*dx)/l<.16;
    },{x,z,sx:v.x,sz:v.z}));
  }
- async function fitting(name,y,changed){
+ async function lookAt(name,y){
    const p0=Space.fittings[name],mid=(p0.min+p0.max)/2;
    await face(p0.axis==="x"?p0.location:mid,p0.axis==="z"?p0.location:mid,y);
+ }
+ async function fitting(name,y,changed){
+   await lookAt(name,y);
    const hand=box.getByRole("button",{name:"Examine",exact:true});
    await wait(()=>document.querySelector("[data-bell-use]")?.getAttribute("aria-disabled")==="false");
    if(mobile)await hand.tap();else await p.keyboard.press("KeyE");
@@ -74,14 +77,14 @@ async function run(b,mobile,edition,direction){
    await approach(0,0);
    await approach(0,2.24);
    await fitting("crest",1.13,()=>window.__rainWalk.float);
-   await fitting("crest",1.68,()=>window.__rainWalk.crest);
+   await lookAt("crest",1.68);await wait(()=>window.__rainWalk.crest);
    await shot("spray-clue");
    await approach(0,0);
    await approach(0,-3.36);
    await fitting("bench",1.69,()=>window.__rainWalk.fitted);
    await approach(0,0);
    await approach(direction*2.84,0);
-   await fitting(bank,1.42,()=>window.__rainWalk.drop);
+   await lookAt(bank,1.42);await wait(()=>window.__rainWalk.drop);
    await approach(0,0);
    await approach(-.77,.40);
    for(let i=0;i<e.height;i++){

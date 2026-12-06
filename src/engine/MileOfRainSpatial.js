@@ -127,8 +127,21 @@ const MileOfRainSpatial=(()=>{
    }
    return null;
  }
+ // Visible evidence logs itself after a short steady look. Holding a
+ // movement key, looking away or opening Help cannot supply evidence.
+ function observe(s,v,focus,seconds){
+   const open=v.room==="gutter"&&!s.crest||
+      (v.room==="west"||v.room==="east")&&!s.drop;
+   const hit=open&&v.room===s.room&&Number.isFinite(seconds)&&seconds>0?pick(s,v):null;
+   const name=hit?.name;
+   if(name!=="crest"&&name!=="drop"){focus.name=null;focus.seconds=0;return null;}
+   if(focus.name!==name){focus.name=name;focus.seconds=0;}
+   focus.seconds+=Math.min(seconds,.085);
+   if(focus.seconds<.23)return null;
+   focus.name=null;focus.seconds=0;return name;
+ }
  function signature(s){return [branch(s),Number(s.crossed===true),Number(s.gate==="surged"),s.height,
     ...["scoop","float","fitted","covered"].map(k=>Number(s[k]===true)),s.edition?.mound,s.edition?.cross,s.edition?.high].join(":");}
- return {layout,panels,fittings,actions,fixtureBounds,spawn,fresh,present,floor,safe,move,pick,signature,branch};
+ return {layout,panels,fittings,actions,fixtureBounds,spawn,fresh,present,floor,safe,move,pick,observe,signature,branch};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=MileOfRainSpatial;

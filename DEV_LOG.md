@@ -2232,3 +2232,12 @@ correct entry files a clothing allowance that places Nell's coat
 ahead of her return. Incorrect rows can be corrected, with information
 and settings held through Continue. The passage is optional. It does
 not gate the Transom, change existing saves, or prove first-play duration.
+
+## 2026-12-06: Let a visible rain clue count without Inspect
+
+Hold the first-person view on the spray trace or tread for a short
+moment and the actual clue is recorded. A room transition, movement,
+or a look away interrupts the check. The assembly and pour still
+require matching physical actions. The illustrated puzzle and normal
+controls remain available. The standalone Rain regression now passes
+complete hotspot names to its Transom and Tether follow-on stages.

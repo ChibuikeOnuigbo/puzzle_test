@@ -64,11 +64,15 @@ const RainRoom=(()=>{
   const S=MileOfRainSpatial,s=data(),initial=s.room,e=M.edition(seed());
   const start={...S.spawn[initial],room:initial,pitch:0};
   let last={...start};
+  const focus={name:null,seconds:0};
   BellView.open({
     position:()=>start,state:()=>({...s,edition:e}),actor:()=>null,
-    advance(v){
+    advance(v,dt){
       if(v.room!==s.room&&M.action(s,"move",v.room,seed())!=="arrived"){Object.assign(v,last);return {};}
       if(last.room!==v.room)State.setFlag(key,s);
+      const still=Math.hypot(v.x-last.x,v.z-last.z)<=.15*dt;
+      const evidence=S.observe(s,v,focus,still?dt:0);
+      if(evidence&&M.action(s,evidence,null,seed())==="marked")State.setFlag(key,s);
       last={...v};
       return {caught:false};
     },

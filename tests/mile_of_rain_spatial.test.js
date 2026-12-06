@@ -89,3 +89,17 @@ test("fitting shells stop shoulders without blocking the lane",()=>{
  }
  for(const [x,z] of [[0,-3.25],[0,-1.55],[0,0],[0,2.35],[3.16,0],[-3.16,0]])a.ok(S.safe(s,x,z));
 });
+
+test("a visible water trace needs a steady actual view, not an Inspect press",()=>{
+ const s={...M.fresh(),room:"gutter",float:true};
+ const p={room:"gutter",x:0,z:2.14,yaw:0,pitch:.21},f={};
+ a.equal(S.observe(s,{...p,yaw:Math.PI},f,1),null);
+ a.equal(S.observe(s,p,f,10),null,"a large time jump cannot inspect instantly");
+ a.equal(S.observe(s,p,f,.05),null);
+ a.equal(S.observe(s,{...p,yaw:Math.PI},f,.05),null,"looking away clears the held sightline");
+ for(let i=0;i<4;i++)a.equal(S.observe(s,p,f,.05),null);
+ a.equal(S.observe(s,p,f,.05),"crest");
+ M.action(s,"crest",null,0);
+ a.equal(S.observe(s,p,f,.4),null,"an observed clue does not fire again");
+ a.equal(S.observe({...s,crest:false},{...p,room:"gallery"},f,.4),null,"cannot mark it from the wrong room");
+});

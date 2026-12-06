@@ -42,7 +42,9 @@ async function run(b,w,code,mode="full"){
   await go("gallery","raingallery");await hit("look");await hit("height-"+(n%3+1));await hit("pour-"+correct);
   a.equal((await snap()).gate,"surged");
   await go("workshop","rainworkshop");await hit("cover");await hit("drain");await go("gallery","raingallery");await go("home",room);
-  await visitRain(p,(_p,id)=>hit(id.slice(5)),async()=>{
+  // The guided Rain route continues through Transom and Tether when
+  // their gates are active. Keep complete IDs for those child scenes.
+  await visitRain(p,(_p,id)=>act(p.locator('#scene-holder .hotspot[data-hs="'+id+'"]')),async()=>{
     if(process.env.HOUSE17_RAIN_SHOTS){
      await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector("#fader")).opacity)<.02);
      await p.screenshot({path:process.env.HOUSE17_RAIN_SHOTS+"/rain-gallery-"+w+".png"});
