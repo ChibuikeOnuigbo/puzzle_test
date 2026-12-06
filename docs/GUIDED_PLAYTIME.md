@@ -2,6 +2,24 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+## The Cold Glass sealed replay, 2026-12-06
+
+The [unaltered browser receipt](benchmarks/guided-cold-glass-sealed.json)
+matches public commit `9b36e720b7815614d244e538687d889937cbd163`
+by its exact served tree `f473e0927f1d7c26069b49381a950964a3d96471`.
+A fresh guided Full Survey reached REMEMBER in **12:46.081 active /
+12:46.907 wall**, with **479 served sources checked**, all **21 survey
+cases**, five closing checks and no browser errors. It used the ordinary
+bath exit, fitted the original spacer, used the correct feed and kept
+the two-sided print. The serving wagon and Dry Stair evidence were
+also filed in the same run.
+
+To reproduce, serve the pinned checkout and run
+`node scripts/qa/shoot.js --benchmark --sealed`. The separate
+first-person and direct-wipe upgrades were validated on their own trees.
+This is a known-answer regression of one route, not a measure of
+first-time play or an all-game release certificate.
+
 ## Three Servings Returned sealed replay, 2026-12-06
 
 The [unaltered browser receipt](benchmarks/guided-three-servings-sealed.json)
