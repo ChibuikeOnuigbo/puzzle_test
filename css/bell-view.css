@@ -24,8 +24,8 @@
   .transom-walk-popup .bell-walk-tools button{width:100%}
 }
 @media(max-width:520px){
- .transom-walk-popup [data-walk-sprint=true] .bell-walk-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
- .transom-walk-popup [data-walk-sprint=true] .bell-walk-move{grid-column:1/-1}
+  .transom-walk-popup :is([data-walk-sprint=true],[data-walk-extra=true]) .bell-walk-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .transom-walk-popup :is([data-walk-sprint=true],[data-walk-extra=true]) .bell-walk-move{grid-column:1/-1}
 }
 
 

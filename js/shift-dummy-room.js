@@ -82,6 +82,10 @@ const ShiftDummyRoom=((M,A)=>{
          layers.hit+=hsFor(hs,"sample-"+c,431,259+i*82,449,51,"Sound the "+c+" pipe");
        }
      }
+     if(r===M.quiet&&!preview&&typeof OrchardRunoffRoom!=="undefined"){
+       const bank=OrchardRunoffRoom.entry(hs,preview);
+       layers.props+=bank.art;layers.hit+=bank.hit;
+     }
      return A.side(r,t,q,layers,r===M.quiet?sample:null);
    };
  }

@@ -39,6 +39,11 @@ async function visitShiftDummy(p,hit,shot=async()=>{},options={}){
  await shot(p,"walk-shift-tag");
  await tap("keep");
  a.ok(await p.evaluate(()=>ShiftDummyRoom.receipt()&&!ShiftDummyRoom.pending()&&State.get().chapterMs["The Second Shift Dummy"]>0));
+ if(options.orchard&&await p.evaluate(()=>OrchardRunoffRoom.pending())){
+   await go("to-shiftlistener","shiftlistener");
+   await require("./orchard-runoff").visitOrchard(p,hit,shot);
+   await go("to-shiftbay","shiftbay");
+ }
  await go("to-coldrange","coldrange");
 }
 module.exports={visitShiftDummy};

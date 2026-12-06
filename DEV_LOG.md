@@ -1,5 +1,8 @@
 # House 17 development log
 
+- Orchard native: a board cannot be lifted while it is still supporting the player’s feet. Step onto the stone first; this prevents movement from freezing after a legitimate lift.
+
+
 **Status:** active development. Continue testing and improving after each PR
 and measurement milestone. Pause only on Chibuike's explicit instruction.
 This log is a coverage and evidence record, not a release certificate.
@@ -9,7 +12,7 @@ This log is a coverage and evidence record, not a release certificate.
 | Measure | Latest evidence |
 | --- | --- |
 | First-time active campaign length | **Not measured.** No uncoached sample. No reliable duration estimate yet. Target: **210–240+ minutes**, aiming for at least five fresh comparable first plays. |
-| Exact guided main-route benchmark | [Punched Pocket public replay](docs/benchmarks/guided-punched-pocket-public.json): 723.716 s active / 724.630 s wall. Fresh public REMEMBER, Level Table and Punched Pocket filed, 21/21 required cases, three closing checks, no browser errors. Exact tree `ab2bca2e44cf8776172db82257ce9be0f22eb75e`. Known-answer run, not first-play duration. Prior [Physical Sluice replay](docs/benchmarks/guided-sluice-public.json) remains archived. |
+| Exact guided main-route benchmark | [Second Shift public replay](docs/benchmarks/guided-second-shift-public.json): 690.921 s active / 691.377 s wall. Fresh Full Survey recovered the punch card and completed REMEMBER: 21/21 cases, three closing checks, no browser errors on tree `9d6db537c0455bdca7fd8b427a7b8649b456d317`. A known-answer regression, not an estimate of first-play length. |
 | Exact guided sealed alternate | [Post-dream sealed route](docs/benchmarks/guided-604a046-sealed-after-dream.json): **9:45.284 active / 9:45.959 wall**, 21/21 cases, five closing checks, both receipts, masked address, 240 served source responses, zero browser errors. Pinned `604a046`; illustrated sluice, Waiting Signal and The Undelivered. [Earlier Offset Print seal](docs/benchmarks/guided-offset-sealed.json). Not first-play timing. |
 | Model and content evidence | 1,176 catalog clue entries; not 1,176 individually playable scenes. Seeded unit runs check specified graphs and puzzle rules, not the length or quality of a first play. |
 | Consecutive qualified automated duration passes | **0 of 3**. Known-answer routes are not first-play evidence. The optional Ash variant and prior sealed route are recorded separately. ERASE and other alternates need their own current receipts. |
@@ -21,6 +24,18 @@ stage splits, tested endings, manual interventions and error scan.
 Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
+
+## 2026-12-06: Cross the Orchard Runoff on two reusable boards
+
+The old gauge beyond the Listening Booth holds evidence about when
+the orchard flooded. Cross the fork with two boards of different
+lengths and lift the rear one from the end you can still reach.
+Saddle damage and the shelter at the fork are visible in either
+render mode. The native watcher freezes only in the unobstructed
+flashlight, and advances faster after two uninterrupted unseen
+seconds. The bank's rope can recover both boards without a reload. The new
+story proof is required on new Full Survey runs only. Existing
+ordinary exits don't acquire another puzzle.
 
 ## 2026-12-06: Put the quiet serving on the actual tabletop
 

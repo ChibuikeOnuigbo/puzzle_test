@@ -12,13 +12,15 @@ const BellView=(()=>{
    const scene=document.createElement("div");
    scene.className="bell-walk";
    const control=mode.control??{label:mode.lanternLabel?"Lantern":"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
+   const extra=mode.extraControl??null;
+   if(extra)scene.dataset.walkExtra="true";
    const sideMotion={left:"strafeL",right:"strafeR"};
    const touchSidesteps=mode.touchStrafe===true;
    const prefersTouch=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
    let coarse=touchSidesteps&&prefersTouch;
    const moveLabel=dir=>({left:coarse?"Sidestep left":"Turn left",up:"Walk forward",down:"Walk backward",right:coarse?"Sidestep right":"Turn right"})[dir];
    const virtualMove=(dir,pointer)=>touchSidesteps&&sideMotion[dir]&&(coarse||pointer==="touch"||pointer==="pen")?sideMotion[dir]:dir;
-   const keys=(mode.control?" Press C to crouch.":" Press F for the lamp.")+(mode.sprint?" Hold Shift while moving forward to run.":"")+
+   const keys=(mode.control?(mode.control.keysHelp||" Press C to crouch."):" Press F for the lamp.")+(extra?.keysHelp||"")+(mode.sprint?" Hold Shift while moving forward to run.":"")+
        (coarse?" On touch, drag to look and hold a side control to sidestep.":"");
    if(mode.sprint)scene.dataset.walkSprint="true";
    scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine.'+keys+'"></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
@@ -26,6 +28,7 @@ const BellView=(()=>{
      ["left","up","down","right"].map(d=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+moveLabel(d)+'">'+icon(d)+'</button>').join("")+
       '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
      '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button>'+
+     (extra?'<button class="btn small" type="button" data-bell-extra aria-pressed="'+String(extra.pressed)+'" aria-label="'+extra.label+'">'+icon(extra.icon)+'</button>':'')+
      (mode.sprint?'<button class="btn small" type="button" data-bell-sprint aria-pressed="false" aria-label="Run when moving forward">'+icon("run")+'</button>':"")+'</div>';
    const canvas=scene.querySelector("canvas"),picture=scene.querySelector(".bell-walk-stage");
    const movement=scene.querySelector(".bell-walk-move"),moveButtons=movement.querySelectorAll("[data-bell-move]");
@@ -66,7 +69,7 @@ const BellView=(()=>{
    const keep=new Map(),buttonKeys=new Map(),fastKeys=new Set(),held=new Map(),cue=scene.querySelector("[data-bell-view-cue]");
    const useBtn=scene.querySelector("[data-bell-use]"),lampBtn=scene.querySelector("[data-bell-toggle]");
    if(!mode.control)lampBtn.setAttribute("aria-pressed",String(view.lamp));
-   const sprintBtn=scene.querySelector("[data-bell-sprint]");
+   const extraBtn=scene.querySelector("[data-bell-extra]"),sprintBtn=scene.querySelector("[data-bell-sprint]");
    let runToggle=false;
    const controller=new AbortController(), sig={signal:controller.signal};
    let handle,drag=null,raf=0,last=0,lost=false,interact=null,requested=null,noticed="",message="",messageUntil=0,snapshot=api.actor();
@@ -84,6 +87,7 @@ const BellView=(()=>{
      requested=wanted;Popups.close(handle);
    };
    const light=()=>lampBtn.setAttribute("aria-pressed",String(control.toggle(view)));
+   const extraUse=()=>extraBtn.setAttribute("aria-pressed",String(extra.toggle(view)));
    const ops=new Map([["KeyW","up"],["ArrowUp","up"],["KeyS","down"],["ArrowDown","down"],["ArrowLeft","left"],["ArrowRight","right"],["KeyA","strafeL"],["KeyD","strafeR"]]);
    handle=Popups.open({title:mode.title||"Bell Tower",className:"bell-walk-popup"+(mode.portrait?" transom-walk-popup":""),noHead:true,bodyEl:scene,buttons:[{label:"Room view"}],onClose(){
      controller.abort();observer?.disconnect();if(raf)cancelAnimationFrame(raf);gpu.close();
@@ -158,6 +162,7 @@ const BellView=(()=>{
    }
    activate(useBtn,()=>select());
    activate(lampBtn,light);
+   if(extraBtn)activate(extraBtn,extraUse);
    activate(expand,toggleView);
    if(sprintBtn)activate(sprintBtn,()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));});
    scene.addEventListener("keydown",ev=>{
@@ -165,6 +170,7 @@ const BellView=(()=>{
      const op=ops.get(ev.code);
      if(op){ev.preventDefault();keep.set(ev.code,op);}
      if(ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
+     if(extra&&ev.code===extra.key&&!ev.repeat){ev.preventDefault();extraUse();}
      if(ev.code==="KeyE"&&!ev.repeat){ev.preventDefault();select();}
      if((ev.code==="KeyQ"||ev.code==="KeyR")&&!ev.repeat&&mode.shift?.(interact,view,ev.code==="KeyQ"?-1:1)){ev.preventDefault();}
    },sig);

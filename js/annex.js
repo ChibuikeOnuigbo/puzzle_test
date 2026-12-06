@@ -235,7 +235,8 @@ const Annex = (() => {
     refugewalk: Refuge.walkActions,
     handoff: {...SurveyHandoff.actions,"hoist-entry":HoistRoom.enter,"unfired-entry":UnfiredPlateRoom.actions["unfired-entry"],...PressureArchive.leads.handoff},
     sootbay:UnfiredPlateRoom.actions,ceramicrack:UnfiredPlateRoom.actions,coldrange:{...UnfiredPlateRoom.actions,"shift-entry":ShiftDummyRoom.actions["shift-entry"]},
-    shiftbay:ShiftDummyRoom.actions,shiftclock:ShiftDummyRoom.actions,shiftlistener:ShiftDummyRoom.actions,
+    shiftbay:ShiftDummyRoom.actions,shiftclock:ShiftDummyRoom.actions,shiftlistener:{...ShiftDummyRoom.actions,"orchard-entry":OrchardRunoffRoom.actions["orchard-entry"]},
+    orchardrunoff:OrchardRunoffRoom.actions,
     stonehoist: HoistRoom.hubActions,
     hoistapron: HoistRoom.apronActions,
     hoistledger: {...HoistRoom.ledgerActions,"br-entry":BreathRoom.enter},
@@ -633,7 +634,7 @@ const Annex = (() => {
     refugewalk: RefugeArt.walk,
     handoff: SurveyHandoff.scene,
     sootbay:UnfiredPlateRoom.scene("sootbay"),ceramicrack:UnfiredPlateRoom.scene("ceramicrack"),coldrange:UnfiredPlateRoom.scene("coldrange"),
-    shiftbay:ShiftDummyRoom.scene("shiftbay"),shiftclock:ShiftDummyRoom.scene("shiftclock"),shiftlistener:ShiftDummyRoom.scene("shiftlistener"),
+    shiftbay:ShiftDummyRoom.scene("shiftbay"),shiftclock:ShiftDummyRoom.scene("shiftclock"),shiftlistener:ShiftDummyRoom.scene("shiftlistener"),orchardrunoff:OrchardRunoffRoom.room,
     stonehoist: HoistRoom.scene,
     hoistapron: HoistRoom.scene,
     hoistledger: HoistRoom.scene,
@@ -943,7 +944,7 @@ const Annex = (() => {
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
-    floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed());
+    floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed(),...OrchardRunoffRoom.listed());
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName());
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
@@ -1012,6 +1013,7 @@ const Annex = (() => {
           if (RainBench.owns(room)||RainBench.owns(exit)) return RainBench.linked(room,exit);
           if (exit === "lanterncut") return LanternCut.available() || LanternCut.active();
           if (exit === "tramsteps") return canMapTramSteps;
+          if (OrchardRunoffRoom.owns(room)||OrchardRunoffRoom.owns(exit)) return OrchardRunoffRoom.linked(room,exit);
           if (ShiftDummyRoom.owns(room)||ShiftDummyRoom.owns(exit)) return ShiftDummyRoom.linked(room,exit);
           if (UnfiredPlateRoom.owns(room)||UnfiredPlateRoom.owns(exit)) return UnfiredPlateRoom.linked(room,exit);
           if (room === "handoff" && exit === "basement") return SurveyHandoff.done();
