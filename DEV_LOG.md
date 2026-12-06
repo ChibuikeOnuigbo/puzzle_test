@@ -3342,3 +3342,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Added a walkable workshop with full-height collision walls and a baffle you must go around and crouch behind. The view and movement tests use the same active room layout. A missing bay is solid, and a player straddling the sill protects that chamber from a swap.
 - The original cues are made of solid pieces: two different strikers, a cut metal scale mark, a live weight dial and the runner's amber band. The same saved record, actor identity, and clock are shared with the illustrated room; 3D is not a second chapter or extra counted playtime.
+
+### Baffle Station: cloth should hang, stain and gather like cloth
+
+- Replaced the flat felt with a clipped, textured surface and a fixed hanging rail. The folds gather sideways when you hide instead of scaling the entire curtain.
+- The native baffle gets corresponding woven shade in High and Medium. Low uses untextured shapes; clearances, cover and all clues stay the same.

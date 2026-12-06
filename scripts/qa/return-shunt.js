@@ -57,7 +57,20 @@ async function route(b,q,touch,seed){
   assert.match(await p.locator("#room-feedback").textContent(),/no echo/);
   await shot("01-wall-and-still-thread");
   const alive=Object.keys(marks).find(r=>r!==gone),tune=marks[alive];
-  await go(names.cover);await click("hide");assert.equal(await stage().getAttribute("data-shunt-covered"),"true");
+  await go(names.cover);
+  const fabric=stage().locator("[data-shunt-felt-material]");
+  assert.equal(await fabric.count(),q==="low"?0:1);
+  if(q!=="low"){
+    assert.equal(await fabric.getAttribute("clip-path"),"url(#rs-wet-felt)");
+    assert.equal(await fabric.getAttribute("href"),"art/return-shunt/scuffed-felt-"+q+".webp");
+  }
+  const coverShape=stage().locator("[data-shunt-felt-shift]");
+  const beforeShift=await coverShape.getAttribute("style");
+  await shot("03-baffle-hangs");
+  await click("hide");assert.equal(await stage().getAttribute("data-shunt-covered"),"true");
+  assert.notEqual(await coverShape.getAttribute("style"),beforeShift);
+  assert.match(await coverShape.getAttribute("style"),/translateX/);
+  await shot("04-baffle-gathers");
   if(q==="high"){
    await click(tune==="cup"?"reed":"cup");await go(names.work);
    await room(names.cover);assert.ok((await state()).retreats>=1);

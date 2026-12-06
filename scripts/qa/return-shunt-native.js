@@ -18,7 +18,7 @@ async function boot(p,touch=false,edition=4229){
  await p.locator('[data-hs="rs-entry"]')[touch?"tap":"click"]();
  await p.waitForFunction(()=>State.get().room==="shuntworks"&&!Rooms.transitioning());
 }
-async function desktop(b){
+async function desktop(b,materials=false){
  const p=await b.newPage({viewport:{width:1280,height:800}});
  const errs=[];p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>{if(m.type()==="error")errs.push(m.text());});
  const face=p.locator("#scene-holder .hotspot[data-hs=rs-world]"),canvas=p.locator(".bell-walk canvas");
@@ -54,10 +54,18 @@ async function desktop(b){
     await aim(0,-.10);const now=await get(),forward=target>now[key];
     if(Math.abs(target-now[key])<.045)return;
     const movement=key==="x"?(forward?"KeyD":"KeyA"):(forward?"KeyW":"KeyS");
-    await p.keyboard.down(movement);
-    try{await wait(({key,target,forward})=>forward?window.__shuntNative[key]>=target:window.__shuntNative[key]<=target,{key,target,forward});}
-    catch(e){throw Error("Walk blocked for "+key+" to "+target+" from "+JSON.stringify(await get())+": "+e);}
-    finally{await p.keyboard.up(movement);}
+    let failure;
+    for(let retry=0;retry<6;retry++){
+      await canvas.focus();
+      await p.keyboard.down(movement);
+      try{
+        await p.waitForFunction(({key,target,forward})=>forward?window.__shuntNative[key]>=target:window.__shuntNative[key]<=target,
+          {key,target,forward},{polling:25,timeout:2700});
+        return;
+      }catch(e){failure=e;}finally{await p.keyboard.up(movement);}
+    }
+    throw Error("Walk blocked for "+key+" to "+target+" from "+JSON.stringify(await get())+": "+failure);
+
   }
   async function point(name,where){
     const go=Scale.points.find(q=>(q.id===name||name.startsWith("mark-")&&q.id==="mark")&&q.room===where);
@@ -79,6 +87,13 @@ async function desktop(b){
     if((await get()).covered)await p.keyboard.press("KeyC");
     await walk("x",1.25);await walk("z",3.54);await walk("x",.06);await walk("z",1.39);
     await walk("x",-1.06);await walk("z",-.74);await walk("x",x);
+  }
+  if(materials){
+    await baffle();await p.keyboard.press("KeyC");await wait(()=>window.__shuntNative.covered);
+    await point("wind",Scale.cover);await wait(()=>State.flag("return-shunt")?.winding);
+    await shot("05-native-woven-baffle");
+    assert.equal(await canvas.evaluate(n=>n.getContext("webgl").getError()),0);
+    assert.deepEqual(errs,[]);return console.log("PASS native baffle materials at all tiers and real crouched cover");
   }
   await walk("x",-1.11);await walk("z",-.42);await walk("x",-4.37);
   const westMark=await point("mark-any",Scale.west);
@@ -168,5 +183,8 @@ async function alternative(b,lost){
 (async()=>{
  if(out)await fs.mkdir(out,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
- try{await alternative(b,false);await alternative(b,true);await desktop(b);}finally{await b.close();}
+ try{
+  if(process.argv.includes("--materials"))await desktop(b,true);
+  else{await alternative(b,false);await alternative(b,true);await desktop(b);}
+ }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

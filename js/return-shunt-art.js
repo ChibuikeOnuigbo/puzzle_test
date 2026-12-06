@@ -102,13 +102,21 @@ ${M.visible(s)&&s.runner.room===target?creature(w*.37,h-.8,.75,q,s):""}
    }else{
      surface(desk,106,180,177,327);
      if(room===cover){
-       const fold=s.covered?.84:1;
-       art+=`<path d="M386 179h518" stroke="#56463d" stroke-width="12"/><path d="M394 184h513" stroke="#a18564" stroke-width="2"/>
-        <g transform="translate(496 184) scale(${fold} 1)">
-        <path d="M-70 0H390v303l-39 25-41-17-38 25-49-18-66 21-48-17-60 12-61-18-58 10Z" fill="#47483d" stroke="#292d29" stroke-width="5"/>
-        <path d="M-42 12q-5 129 2 286M14 11q15 198 4 282M74 18q-10 204 5 283m60-290q16 198 9 292m71-285q-8 174-2 283m71-287q12 161 5 288m58-285 11 261" stroke="#757463" stroke-width="8" fill="none" opacity=".62"/>
-        <path d="M9 301l139 8 56 9" stroke="#74504a" stroke-width="5" opacity=".72"/>
-        </g>`;
+       const gather=s.covered?-39:0, felt="M-70 0H390v303l-39 25-41-17-38 25-49-18-66 21-48-17-60 12-61-18-58 10Z";
+       art+=`<g data-shunt-baffle>
+        <defs><clipPath id="rs-wet-felt"><path d="${felt}"/></clipPath>
+          <linearGradient id="rs-felt-ribs" x2="100%" y2="0%"><stop stop-color="#6e6956"/><stop offset=".37" stop-color="#4e5042"/><stop offset=".74" stop-color="#393f35"/><stop offset="1" stop-color="#6b6456"/></linearGradient></defs>
+        <path d="M360 185h577" stroke="#201d1c" stroke-width="19"/><path d="M375 179h538" stroke="#56463d" stroke-width="11"/><path d="M391 176h530" stroke="#aa8b65" opacity=".66" stroke-width="2"/>
+        <g transform="translate(496 184)"><g data-shunt-felt-shift style="transform:translateX(${gather}px)">
+         <path d="${felt}" transform="translate(8 7)" fill="#252a26" opacity=".66"/>
+         <path d="${felt}" fill="url(#rs-felt-ribs)" stroke="#292d29" stroke-width="5"/>
+         ${detail?`<image data-shunt-felt-material href="art/return-shunt/scuffed-felt-${q}.webp" x="-70" y="0" width="467" height="343" preserveAspectRatio="none" clip-path="url(#rs-wet-felt)" opacity="${q==="high"?.72:.50}" style="mix-blend-mode:normal"/>`:""}
+         <path d="M-42 12q-5 129 2 286M14 11q15 198 4 282M74 18q-10 204 5 283m60-290q16 198 9 292m71-285q-8 174-2 283m71-287q12 161 5 288m58-285 11 261" stroke="#8c846c" stroke-width="${detail?3.1:6}" fill="none" opacity=".51"/>
+         <path d="M9 301l139 8 56 9m-123-30-19 11m178 9 37 3 13-5" stroke="#593f39" stroke-width="4.7" opacity=".72"/>
+         ${[-57,32,127,218,309,378].map(x=>`<circle cx="${x}" cy="-3" r="5" fill="#36332a" stroke="#8a7451" stroke-width="1.3"/>`).join("")}
+        </g></g>
+       </g>`;
+
        hit("hide",478,464,305,80,s.covered?"Step out from behind the felt":"Crouch behind the felt baffle",`<path d="M493 511l136-23 139 25-15 16H522Z" fill="#332f2c" opacity=".78"/>`);
        if(!s.winding)hit("wind",976,334,142,138,"Wind the sheltered clockwork",`<path d="M983 366h120v116H983Z" fill="url(#rs-iron)" stroke="#746654" stroke-width="4"/><rect x="1007" y="389" width="69" height="67" rx="34" fill="#483d35" stroke="#a99267" stroke-width="4"/>${t("M1032 418h19l13-19m-16 19v15")}`);
        for(const [i,k] of ["cup","reed"].entries()){

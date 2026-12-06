@@ -64,6 +64,18 @@ const ReturnShuntNativeArt=(S=>{
         box(shade(cloth,Math.round(j*100)%2?.77:1.22),j,y,t.z0-.014,j+.022,t.h-.067,t.z1+.014);
        }
        box(trim,t.x0,t.h-.044,t.z0-.03,t.x1,t.h+.034,t.z1+.03);
+       if(q!=="low"){
+         const map=ReturnShuntFeltMap,hop=q==="high"?1:2,height=t.h-.12;
+         for(let row=0;row<map.length;row+=hop)for(let col=0;col<map[row].length;col+=hop){
+           const b=.83+parseInt(map[row][col],16)*.023,
+             w=(t.x1-t.x0)/map[row].length, h=height/map.length;
+           const x=t.x0+w*col,X=x+w*hop,y=.065+h*(map.length-row-hop),Y=y+h*hop,
+             back=t.z0-.002,front=t.z1+.002;
+           const tone=shade(cloth,b);
+           quad(tone,[x,y,back],[X,y,back],[X,Y,back],[x,Y,back]);
+           quad(tone,[x,y,front],[X,y,front],[X,Y,front],[x,Y,front]);
+         }
+       }
      }
      if(t.id.endsWith("scale")){
        box(shade(iron,.75),t.x0+.09,t.h,t.z0+.08,t.x1-.09,t.h+.035,t.z1-.08);

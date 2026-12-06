@@ -60,6 +60,12 @@ const ReturnShuntRoom=((M,A)=>{
      if(lines[r])RoomFeedback.show(lines[r]);
    }
    Rooms.render();Game.refreshHUD();
+   if((r==="hidden"||r==="clear")&&Settings.get("quality")!=="low"&&!Settings.get("reducedMotion")&&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches){
+     const folded=r==="hidden", positions=folded?[0,-39]:[-39,0];
+     document.querySelector("#scene-holder [data-shunt-felt-shift]")?.animate?.(
+       positions.map(x=>({transform:`translateX(${x}px)`})),{duration:300,easing:"cubic-bezier(.24,.65,.18,1)"});
+   }
  }
  function hear(){
    if(here()!==desk||!state().gone||state().panel)return;
