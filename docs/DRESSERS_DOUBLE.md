@@ -63,3 +63,15 @@ regression evidence, not a first-play duration sample.
 `node scripts/qa/dresser-dials.js` tests pointer, keyboard and 360px touch
 turning, cancellation, room stability and the absence of a second turn
 from the browser’s compatibility click.
+
+## Recovery audit
+
+`npm run qa:dresser-recovery` enumerates the reachable reducer states
+for all 36 editions after the original dispatch receipt. It then works
+backward from the Unheard landing and from the filed record. The first
+search uses **only** ordinary room traversal. The second accepts all
+legal settings and tray actions. It also restores every reachable save
+and separately runs 1,000 deterministic random input walks with regular
+JSON round trips. [Pinned results](benchmarks/dresser-recovery-20261206.json)
+cover this branch only; they are not a release-wide soft-lock claim or
+human timing evidence.

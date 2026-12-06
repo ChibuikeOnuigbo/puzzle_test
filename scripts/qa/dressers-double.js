@@ -114,8 +114,12 @@ async function native(b){
    await c.focus();await p.keyboard.down("KeyW");
    try{await ready(p)("dresserbench");}finally{await p.keyboard.up("KeyW");}
    a.equal(await p.locator(".bell-walk").isVisible(),false);
+   await p.locator('#hotspots [data-hs="dd-out"]').click();await ready(p)("unheardfloor");
+   await p.locator('#hotspots [data-hs="unheard-out"]').click();await ready(p)("tidecabinet");
+   await p.locator('#hotspots [data-hs="tide-unheard"]').click();await ready(p)("unheardfloor");
+   a.equal(await p.locator('#hotspots [data-hs="dd-entry"]').count(),1);
    a.deepEqual(errors,[]);
-   console.log("PASS true WebGL: walked through separate open Dresser threshold");
+   console.log("PASS true WebGL: walked through Dresser threshold and kept the original Tide exit");
  }finally{await p.close();}
 }
 async function motion(b){

@@ -2748,3 +2748,14 @@ dial clicks onto a notch; a cancelled gesture makes no save change.
 The crank and controls only redraw their own art and hit targets,
 leaving the lamp, door views and other ambience in place. Widened
 the pressure-shoe clearance flagged by the global aperture scan.
+
+## 2026-12-06: Exhaustively check the Dresser’s recovery routes
+
+The finite branch audit covered all 36 editions, 41,616 reachable
+states and 124,632 legal transitions. Every state has an ordinary
+walk out, a path to the intact original and an exact save round trip.
+A separate 1,000-seed input exercise made 31,383 restores and 7,289
+wrong feeds. A negative test cuts the exit and wrenches save evidence
+to verify the audit spots both. The native entry regression also
+walks back out through the original Tide exit. This is branch QA,
+not an uncoached timing or a full release certificate.
