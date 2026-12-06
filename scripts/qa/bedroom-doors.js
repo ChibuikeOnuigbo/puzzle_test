@@ -42,6 +42,18 @@ async function run(b,mobile){
    },mobile);
    await room("frontbedroom");await frame(1);
    assert.equal(await p.locator("#v_roomreturn [data-receiving-room]").count(),0);
+   const far=p.locator('#v_roomwindow [data-bedroom-distance="far"]');
+   assert.equal(await far.getAttribute("filter"),mobile?null:"url(#guest-garden-distance)");
+   assert.equal(await far.locator("animate, [data-door-mounted], [data-bed-window-reeds]").count(),0);
+   const foreground=p.locator("#scene-holder [data-bedroom-cabinet=front]");
+   const fixture=foreground.locator('[data-fixture="bedside-front-lamp"]');
+   assert.ok(await fixture.count());
+   assert.ok(await foreground.locator('#v_bedside-front').evaluate(el=>{
+     const b=el.getBBox();return b.width>=184&&b.y+b.height<535;
+   }),"cabinet body is wide enough but rests near the wall");
+   await act(spot("bedside-drawer"));assert.equal(await foreground.locator("[data-prop-drawer]").getAttribute("data-open"),"true");
+   await act(spot("bedside-drawer"));assert.equal(await foreground.locator("[data-prop-drawer]").getAttribute("data-open"),"false");
+   if(out&&!mobile){await p.mouse.move(1270,795);await p.evaluate(()=>{Dialogue.clear();RoomFeedback.clear();document.activeElement?.blur();});await p.screenshot({path:out+"/front-bedroom-window-and-cabinet.png",animations:"disabled"});}
    await room("westbedroom");await frame(1);
    assert.equal(await spot("neighbour-entry").count(),0);
    await p.evaluate(()=>{
@@ -51,7 +63,7 @@ async function run(b,mobile){
    await frame(3);
    await p.locator("#v_west-linen-chest").evaluate(chest=>{
      const bounds=chest.getBBox(), folio=document.querySelector("#v_surveyfolio");
-     if(bounds.width<100||bounds.height<90||bounds.y+bounds.height>530)
+     if(bounds.width<118||bounds.height<100||bounds.y+bounds.height>530)
        throw Error("The chest is too small or too far out from the wall");
      if(!folio || folio.getBoundingClientRect().right>chest.getBoundingClientRect().right)
        throw Error("The folio has slipped off the chest");

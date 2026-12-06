@@ -3085,3 +3085,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added one accessible expand icon alongside Room View. The canvas uses the live screen aspect ratio instead of stretching, and looking around, using physical controls and pose retention all work in either size.
 - Rotating a phone from portrait to short landscape and back preserves position and leaves all controls on screen. High, Medium and Low still have independent pixel budgets. Normal size and the 2D fallback remain available.
 - No puzzle gates, timed sequences, save schema or campaign length changed.
+
+### Bedroom depth pass
+
+- Raised and widened the front bedside cabinet and enlarged the West chest without invading the doorway or bringing the feet off the wall line. The drawer moves with its handle; the West folio is still seated on the lid.
+- On High only, a subtle optical filter softens the furthest garden layer. Near branches, rain, birds, glass and every clue remain sharp. The window light and layered parallax remain independent.
+- Verified all three West doors and both drawer positions at desktop and 360px. This visual pass does not add measured playtime.
