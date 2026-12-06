@@ -2458,3 +2458,15 @@ through a new optional loop, no new ordinary key conditions.
 - Duration: no qualifying uncoached first-time samples.
 - Next: the sash’s service-latch mark leads to the next Act I event;
   keep the story consequence and a materially different interaction.
+
+## 2026-12-06: Optional first-play checkpoints
+
+Players in the separate first-play mode can download a local progress
+receipt from Pause. It preserves the original run ID and build hash
+through Continue without asserting that the story was completed.
+The collector reports each run's latest known chapter separately from
+completion and never lets a checkpoint count toward playtime.
+Normal visits do not see the control; nothing is uploaded.
+
+- Qualifying player samples: still zero. This is recording tooling.
+- Next: carry Mara's service-latch clue into another playable section.

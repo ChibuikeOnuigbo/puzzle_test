@@ -435,6 +435,7 @@ const State = (() => {
     save, load, hasSave, reset,
     trackTime(active) { tick(); tracking = active; },
     logTime: tick,
+    currentChapter: chapter,
     playMinutes: () => { tick(); return Math.max(1, Math.round(st.playMs / 60000)); },
   };
 })();

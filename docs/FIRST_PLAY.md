@@ -77,3 +77,17 @@ They pause when their own help dialog is open. Older saves whose
 individual times are already absent keep the recorded total under
 **Earlier time (chapter not recorded)**; the game does not guess a
 split or retroactively divide old Ash Annex entries.
+
+### Saving incomplete progress
+
+In first-play mode, open **Pause → Download progress** any time before
+the ending. The file stays local, and downloading it doesn't change
+the save, resume the timer, attest to a first play, or mark the story
+complete. Use it if you choose to report where you stopped or want to
+keep an intermediate record before continuing.
+
+The comparison tool lists valid checkpoints separately. It keeps the
+latest reported chapter per run on each build, and suppresses that run
+from the checkpoint summary when an eligible completion receipt is also
+present. An intermediate checkpoint isn't proof that a player quit.
+Checkpoint times are never used in the duration target.

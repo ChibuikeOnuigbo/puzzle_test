@@ -3,7 +3,7 @@ const {chromium}=require("playwright-core"),a=require("node:assert/strict"),fs=r
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
- const p=await browser.newPage({acceptDownloads:true,viewport:{width:360,height:790},reducedMotion:"reduce"});
+ const p=await browser.newPage({acceptDownloads:true,viewport:{width:360,height:790},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
  const errors=[],writes=[];
  p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  p.on("request",request=>{if(!["GET","HEAD"].includes(request.method()))writes.push(request.method());});
@@ -24,6 +24,26 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   const before=await p.evaluate(()=>{State.logTime();return State.get().playMs;});
   await p.waitForTimeout(500);
   a.equal(await p.evaluate(()=>{State.logTime();return State.get().playMs;}),before);
+  const saveProgress=async()=>{
+    const progress=p.getByRole("button",{name:"Download progress",exact:true});
+    const [download]=await Promise.all([p.waitForEvent("download"),progress.tap()]);
+    a.equal(download.suggestedFilename(),"house-17-progress.json");
+    await p.getByRole("status").filter({hasText:"Saved locally"}).waitFor();
+    return JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+  };
+  const recordedProgress=await saveProgress();
+  a.equal(recordedProgress.format,3);
+  a.equal(recordedProgress.playtestMode,"first-play-checkpoint");
+  a.equal(recordedProgress.route,"in-progress");
+  a.equal(recordedProgress.foregroundMilliseconds,before);
+  a.equal(recordedProgress.ending,null);
+  a.equal(recordedProgress.destination,null);
+  a.equal(recordedProgress.attestedFirstPlay,undefined);
+  a.equal(recordedProgress.finishedAt,undefined);
+  a.equal(recordedProgress.runId,start.runId);
+  a.equal(recordedProgress.runtimeAtCapture,start.runtimeAtStart);
+  a.equal(recordedProgress.chapter,"The Delivery");
+  a.ok(!Object.hasOwn(recordedProgress,"chronicle")&&!Object.hasOwn(recordedProgress,"name")&&!Object.hasOwn(recordedProgress,"url"));
   await p.getByRole("button",{name:"Resume",exact:true}).click();
   const chapters=[["transomcross","Transom Watch"],["tethercross","Tether Court"],["longward","The Long Ward"],
     ["wqtable","Witness Quarters"],["ejland","The Echo Joint"],["apland","The Aperture Ward"],
@@ -44,6 +64,12 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   await p.locator("#btn-continue").click();
   a.equal(await p.evaluate(()=>FirstPlay.session().runId),start.runId);
   a.equal(await p.evaluate(k=>localStorage.getItem(k),key),original);
+  await p.locator("#btn-menu").click();
+  const resumed=await saveProgress();
+  a.equal(resumed.runId,recordedProgress.runId);
+  a.ok(resumed.foregroundMilliseconds>recordedProgress.foregroundMilliseconds);
+  a.equal(resumed.chapterMilliseconds["Earlier time (chapter not recorded)"],4321);
+  await p.getByRole("button",{name:"Resume",exact:true}).click();
   await p.evaluate(()=>Game.ending("erase"));
   await p.locator("details.ending-timing summary").click();
   await p.locator("#end-timing").click();
@@ -63,6 +89,12 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
   await p.goto(url);
   a.equal(await p.evaluate(k=>localStorage.getItem(k),key),original);
   a.equal(await p.locator(".first-play-note").count(),0);
-  console.log("PASS first-play opt-in, separate saves, pause/reload, no uploads, explicit attestation and fingerprinted download");
+  await p.locator("#btn-full-survey").tap();
+  await p.getByRole("dialog",{name:"START OVER?"}).getByRole("button",{name:"New game",exact:true}).tap();
+  await p.waitForFunction(()=>Survey.enabled()&&document.getElementById("menu").classList.contains("hidden"));
+  await p.locator("#btn-menu").tap();
+  await p.getByRole("dialog",{name:"PAUSED"}).waitFor();
+  a.equal(await p.getByRole("button",{name:"Download progress",exact:true}).count(),0);
+  console.log("PASS first-play opt-in, private pause checkpoints, save isolation, resume, no uploads and separate attested completion");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

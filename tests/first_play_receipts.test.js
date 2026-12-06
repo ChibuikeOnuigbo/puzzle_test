@@ -44,3 +44,25 @@ test("chapter coverage does not turn an optional absence, a duplicate or an old 
  a.equal(group.chapterTiming.A.timeMedianMinutes,210.875);
  a.equal(Object.hasOwn(group.chapterTiming,"Earlier time (chapter not recorded)"),false);
 });
+
+test("checkpoint evidence never qualifies as completion and uses the latest per run",()=>{
+ const checkpoint=(n,chapter,mins)=>{
+   const {file,data:d}=sample(n,mins);
+   const {finishedAt,route,runtimeAtFinish,attestedFirstPlay,attestNoOutsideSolutions,...rest}=d;
+   return {file:file+"-"+chapter,data:{...rest,format:3,playtestMode:"first-play-checkpoint",
+     ending:null,destination:null,route:"in-progress",capturedAt:finishedAt,chapter,runtimeAtCapture:runtimeAtFinish}};
+ };
+ const cpA=checkpoint(70,"The Delivery",3),cpB=checkpoint(70,"The Service Court",12);
+ const cpC=checkpoint(71,"The Last Reply",220),cpD=checkpoint(72,"The Transfer Book",1);
+ const wrong=checkpoint(73,"The Service Court",5);wrong.data.runtimeAtCapture="2".repeat(64);
+ const inconsistent=checkpoint(74,"The Service Court",19);inconsistent.data.foregroundMilliseconds=100;
+ const parsed=summarize([sample(72),cpB,cpA,cpC,cpD,wrong,inconsistent],hash);
+ a.equal(parsed.cohorts[0].samples,1);
+ a.equal(parsed.cohorts[0].medianTargetMet,false);
+ a.deepEqual(parsed.checkpointCohorts,[{runtime:hash,distinctRuns:2,latestChapterCounts:{"The Last Reply":1,"The Service Court":1}}]);
+ a.equal(parsed.receipts.filter(x=>x.kind==="checkpoint"&&x.usable).length,4);
+ a.equal(parsed.receipts.filter(x=>!x.usable).length,2);
+ const interrupted=summarize([cpC],hash);
+ a.deepEqual(interrupted.cohorts,[]);
+ a.equal(interrupted.checkpointCohorts[0].distinctRuns,1);
+});

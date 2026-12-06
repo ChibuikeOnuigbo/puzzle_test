@@ -481,16 +481,30 @@ const Game = (() => {
 
   /* ---------- pause menu ---------- */
   function openPause() {
+    const canCheckpoint=FirstPlay.opted&&FirstPlay.session()&&!FirstPlay.session().finishedAt;
     Popups.open({
       title: "PAUSED",
       pausesClock: true,
+      bodyHTML:canCheckpoint?'<span class="first-play-result" role="status"></span>':"",
       buttons: [
         { label: "Resume", cls: "primary" },
         { label: "Settings", close: false, onClick: () => openSettings() },
         { label: "Restart game", cls: "danger", close: false, onClick: confirmRestart },
         { label: "Main menu", close: false, onClick: confirmMenu },
+        ...(canCheckpoint?[{label:"Download progress",cls:"first-checkpoint-button",close:false,onClick:downloadProgress}]:[]),
       ],
     });
+  }
+  async function downloadProgress(handle){
+    const button=handle.panel.querySelector(".first-checkpoint-button"),status=handle.body.querySelector('[role="status"]');
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+      State.logTime();
+      const note=await FirstPlay.checkpoint(timingStats(null,null),State.currentChapter());
+      if(note&&Popups.top()===handle){downloadTiming(note,"house-17-progress.json");status.textContent="Saved locally. This is not a completion receipt.";}
+    }catch{status.textContent="Couldn’t save the checkpoint. Try again.";}
+    finally{button.disabled=false;}
   }
   function confirmRestart() {
     Popups.open({
@@ -855,17 +869,32 @@ const Game = (() => {
     paintFatigue(0);
   }
 
-  function downloadTiming(receipt) {
+  function downloadTiming(receipt,filename="house-17-playtest.json") {
     const data = new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" });
     const url = URL.createObjectURL(data);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "house-17-playtest.json";
+    link.download = filename;
     link.hidden = true;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function timingStats(kind,destination){
+    const st=State.get();
+    return {
+      format: 1, mode: Survey.enabled()?"full-survey":"standard-visit", ending: kind, destination,
+      foregroundMilliseconds: st.playMs,
+      chapterMilliseconds: Object.fromEntries(CHAPTER_TIMINGS.map(chapter=>[chapter,st.chapterMs[chapter]]).filter(([,ms])=>ms>0)),
+      hintsUsed: st.hintsUsed,
+      discoveries: Object.keys(SECRETS).filter(secret=>st.secrets.includes(secret)).length,
+      checksFiled: {
+        survey: Survey.totalFiled(), demonstration: DemoRecords.checks(), referenceReplay: ReferenceReplay.checks(),
+        transfers: OperatorTrail.checks(), report: OfficeReport.checks(), closing: ReturnDelivery.progress(),
+      },
+    };
   }
 
   function ending(kind) {
@@ -965,20 +994,7 @@ const Game = (() => {
     endEl.querySelector("#end-menu").addEventListener("click", () => { endEl.classList.add("hidden"); toMenu(); });
     endEl.querySelector("#end-credits").addEventListener("click", openCredits);
     endEl.querySelector("#end-timing").addEventListener("click", async event => {
-      const stats={
-      format: 1,
-      mode: Survey.enabled() ? "full-survey" : "standard-visit",
-      ending: kind,
-      destination: dispatch ? destination : null,
-      foregroundMilliseconds: State.get().playMs,
-      chapterMilliseconds: Object.fromEntries(timing),
-      hintsUsed: hints,
-      discoveries: secretsFound,
-      checksFiled: {
-        survey: Survey.totalFiled(), demonstration: DemoRecords.checks(), referenceReplay: ReferenceReplay.checks(),
-        transfers: OperatorTrail.checks(), report: OfficeReport.checks(), closing: ReturnDelivery.progress(),
-      },
-      };
+      const stats=timingStats(kind,dispatch?destination:null);
       if(!FirstPlay.opted||!FirstPlay.session()){downloadTiming(stats);return;}
       const status=endEl.querySelector("#first-play-result");
       const affirmed=endEl.querySelector("#end-first-play")?.checked===true;

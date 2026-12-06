@@ -56,7 +56,7 @@ const FirstPlay=(()=>{
    const start=document.getElementById("btn-full-survey");
    start.textContent="Start first-play test";
    const note=document.createElement("p");note.className="first-play-note";
-   note.textContent="Separate save. Nothing uploads. Use Pause for breaks; download your timing receipt after the ending.";
+   note.textContent="Separate save. Nothing uploads. Use Pause for breaks or to download progress. Finish the story for a completion receipt.";
    start.parentElement.before(note);
    warm();
  }
@@ -70,5 +70,15 @@ const FirstPlay=(()=>{
      route:played.ending==="remember"&&played.destination==="register"&&played.checksFiled.closing===3?"public-remember":
        (played.ending==="remember"?"remember-other":"erase")};
  }
- return {opted,start,finish,init,session,receipt};
+ async function checkpoint(played,chapter){
+   const run=session();
+   if(!opted||!run||run.finishedAt||played.mode!=="full-survey")return null;
+   const capturedAt=stamp();
+   const runtimeAtCapture=await fingerprint(),live=session();
+   if(live?.runId!==run.runId||live.finishedAt)return null;
+   return {...played,format:3,playtestMode:"first-play-checkpoint",route:"in-progress",
+     build:run.build,runId:run.runId,startedAt:run.startedAt,capturedAt,chapter,
+     runtimeAtStart:live.runtimeAtStart??null,runtimeAtCapture};
+ }
+ return {opted,start,finish,init,session,receipt,checkpoint};
 })();

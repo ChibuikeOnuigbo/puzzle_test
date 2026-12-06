@@ -15,7 +15,12 @@ function reasons(d,expected){
  if(expected&&d.runtimeAtStart!==expected)why.push("Not the requested runtime build");
  if(d.mode!=="full-survey"||d.ending!=="remember"||d.destination!=="register"||d.route!=="public-remember"||
    d.checksFiled?.survey!==21||d.checksFiled?.closing!==3)why.push("Not the complete public REMEMBER route");
- const start=iso(d.startedAt),end=iso(d.finishedAt),active=d.foregroundMilliseconds;
+ why.push(...clockReasons(d,d.finishedAt));
+ return why;
+}
+function clockReasons(d,closedAt){
+ const why=[];
+ const start=iso(d.startedAt),end=iso(closedAt),active=d.foregroundMilliseconds;
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!Number.isSafeInteger(active)||active<=0||active>end-start+2000)
    why.push("Inconsistent play or completion clock");
  const c=d.chapterMilliseconds;
@@ -24,13 +29,30 @@ function reasons(d,expected){
    why.push("Chapter totals do not reconcile with the foreground clock");
  return why;
 }
+function checkpointReasons(d,expected){
+ const why=[];
+ if(d.format!==3||!uuid(d.runId)||d.build!=="house17-blind-v1"||d.mode!=="full-survey"||
+    d.route!=="in-progress"||d.ending!==null||d.destination!==null||typeof d.chapter!=="string"||!d.chapter.trim()||d.chapter.length>120)
+   why.push("Not an in-progress checkpoint");
+ if(!sha(d.runtimeAtStart)||d.runtimeAtStart!==d.runtimeAtCapture)why.push("Runtime fingerprint is missing or changed");
+ if(expected&&d.runtimeAtStart!==expected)why.push("Not the requested runtime build");
+ return why.concat(clockReasons(d,d.capturedAt));
+}
 function median(values){
  const arr=[...values].sort((a,b)=>a-b),i=arr.length>>1;
  return arr.length%2?arr[i]:(arr[i-1]+arr[i])/2;
 }
 function summarize(entries,expected=null){
- const ids=new Set(), builds=new Map();
+ const ids=new Set(), builds=new Map(), progress=new Map();
  const receipts=entries.map(({data,file})=>{
+   if(data?.playtestMode==="first-play-checkpoint"){
+     const invalid=checkpointReasons(data,expected);
+     if(!invalid.length){
+       const key=data.runtimeAtStart+"/"+data.runId,prior=progress.get(key);
+       if(!prior||iso(prior.capturedAt)<iso(data.capturedAt))progress.set(key,data);
+     }
+     return {file,kind:"checkpoint",usable:invalid.length===0,excluded:invalid};
+   }
    const invalid=reasons(data,expected);
    if(!invalid.length&&ids.has(data.runId))invalid.push("Duplicate run");
    if(!invalid.length){
@@ -38,7 +60,7 @@ function summarize(entries,expected=null){
      const key=data.runtimeAtStart,list=builds.get(key)||[];
      list.push(data);builds.set(key,list);
    }
-   return {file,usable:invalid.length===0,excluded:invalid};
+   return {file,kind:"completion",usable:invalid.length===0,excluded:invalid};
  });
  const minutes=ms=>Number((ms/60000).toFixed(3));
  const cohorts=[...builds].map(([runtime,runs])=>{
@@ -59,9 +81,23 @@ function summarize(entries,expected=null){
      minimumSampleMet:samples.length>=MIN,medianTargetMet:samples.length>=MIN&&middle>=THRESHOLD,
      receiptsWithEarlierUnassignedTime:earlier,chapterTiming};
  });
- return {minimumSample:MIN,targetActiveMinutes:THRESHOLD/60000,receipts,cohorts,
+ const checkpointGroups=new Map();
+ const completed=new Set([...builds.entries()].flatMap(([runtime,runs])=>runs.map(run=>runtime+"/"+run.runId)));
+ for(const [key,d] of progress){
+   if(completed.has(key))continue;
+   const group=checkpointGroups.get(d.runtimeAtStart)||[];
+   group.push(d);
+   checkpointGroups.set(d.runtimeAtStart,group);
+ }
+ const checkpointCohorts=[...checkpointGroups].map(([runtime,runs])=>{
+   const chapters=new Map();
+   for(const run of runs)chapters.set(run.chapter,1+(chapters.get(run.chapter)||0));
+   return {runtime,distinctRuns:runs.length,
+     latestChapterCounts:Object.fromEntries([...chapters.entries()].sort(([a],[b])=>a.localeCompare(b)))};
+ });
+ return {minimumSample:MIN,targetActiveMinutes:THRESHOLD/60000,receipts,cohorts,checkpointCohorts,
    independentlyVerified:false,
-   note:"Receipts are volunteered, self-attested timing evidence. Confirm distinct first-time players independently before claiming a verified duration. Foreground clocks include thinking and any idle time left unpaused. Chapter medians use only recorded visits in this build and need five receipts for the chapter itself; they are not completion rates."};
+   note:"Receipts are volunteered, self-attested timing evidence. Confirm distinct first-time players independently before claiming a verified duration. Foreground clocks include thinking and any idle time left unpaused. Chapter medians use only recorded visits in this build and need five receipts for the chapter itself; they are not completion rates. Checkpoints show the latest reported chapter, not a verified dropout or completed run."};
 }
 if(require.main===module)try{
  const argv=process.argv.slice(2),prefix="--fingerprint=";
