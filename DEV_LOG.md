@@ -2053,3 +2053,17 @@ surfaces, and Last Procession native keyboard and touch including Continue
 on an old reset save. This is a route repair, not extra first-play runtime.
 Next: check the Bell Exchange and Mile of Rain together with the restored
 platforms, then expand the late game without forcing solved routes to repeat.
+
+## December 6: A protected culvert to the Mile of Rain
+
+After filing the storage slip, players can still swap the two Bell Exchange
+archives. If the swap removes the real archive, the stair exposes a service
+culvert to the same courtyard. The courtyard returns to the culvert while
+that archive is absent. Restoring the archive closes the culvert and restores
+the original doorway, with the rain result intact. Unfiled archives and the
+existing carrier suspension rules did not change.
+
+The route check runs 1,000 seeds across the authored layouts; a keyboard and a 360 px
+touch run each use a different missing archive, reload inside the rainy
+courtyard, and file its rain proof before reopening the original doorway.
+No new timing claim. Next: continue with Act VI and the final return.

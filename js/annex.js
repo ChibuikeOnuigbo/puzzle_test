@@ -234,7 +234,7 @@ const Annex = (() => {
     processionloading: {...ProcessionRoom.actions,"bell-enter":BellRoom.actions["bell-enter"]},
     belltower: BellRoom.actions,
     bellbench: BellRoom.actions,
-    bellstairs: BellRoom.actions,
+    bellstairs: {...BellRoom.actions,"rain-enter":RainRoom.actions["rain-enter"]},
     bellwash: {...BellRoom.actions,"rain-enter":RainRoom.actions["rain-enter"]},
     belldry: {...BellRoom.actions,"rain-enter":RainRoom.actions["rain-enter"]},
     raingallery: RainRoom.actions,

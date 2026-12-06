@@ -12,6 +12,13 @@ function edition(seed){
   const rotates=!!(n&1), broken=!!(n&2), material=["keyhole","step","rake"][Math.floor(n/4)%3];
   return {rotates,broken,material,proofRoom:archives[+rotates^+broken]};
 }
+// The filed slip makes the physical Rain route usable. The required
+// gallery always has a return, even if the original threshold is swapped.
+function rainDoor(s,n){
+  if(!s.proof)return null;
+  const original=edition(n).proofRoom;
+  return s.deleted===original?"stairs":original;
+}
 function director(s,n,ignoreDeletion=false){
   const h=new HouseDirector({rooms:floor,edges,start:"tower",exit:"stairs",
     critical:[{id:"wax-tool",room:"bench"},{id:"storage-receipt",room:edition(n).proofRoom}]});
@@ -79,6 +86,6 @@ function press(s,id,value,n){
   }
   return "ignored";
 }
-return {fresh,edition,director,route,keeper,tick,press};
+return {fresh,edition,rainDoor,director,route,keeper,tick,press};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=BellExchange(require("./HouseDirector"));

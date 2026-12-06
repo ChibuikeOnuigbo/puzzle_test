@@ -5,7 +5,7 @@ const RainRoom=(()=>{
  const ids={gallery:"raingallery",workshop:"rainworkshop",gutter:"raingutter",west:"rainwest",east:"raineast",basin:"rainbasin",archive:"rainarchive"};
  const byId=Object.fromEntries(Object.entries(ids).map(([r,id])=>[id,r]));
  const current=()=>byId[State.get().room], owns=id=>Object.hasOwn(byId,id),seed=()=>State.get().counts.code;
- const home=()=>BellExchange(HouseDirector).edition(seed()).proofRoom==="wash-archive"?"bellwash":"belldry";
+ const home=()=>BellRoom.rainDoor();
  const data=(r=current())=>({...M.fresh(),...State.flag(key),room:r||"gallery"});
  const done=()=>State.flag(key)?.proof===true;
  const enabled=()=>State.flag("fullSurvey")===true&&BellRoom.done();
@@ -25,8 +25,11 @@ const RainRoom=(()=>{
    "At the gutter, notice which way the spray bends. An upturned tread reverses that direction. Set the catch so the wet line reaches the actual notch.",
    "A wrong pour only floods the unsound edge. Step into the dry workshop, shelter, and drain it. The back door and both approach ledges stay reachable."
  ];
- const homeArt=r=>enabled()&&r===home()?'<path id="v-rain-enter" d="M1029 497V379l20-38h134l29 38v118Z" fill="#2a282e" stroke="#6c7772" stroke-width="8"/>':"";
- const homeSpot=(r,hs)=>enabled()&&r===home()?hs("rain-enter",1020,338,196,165,"Open the unlatched courtyard door","v-rain-enter"):"";
+ const homeArt=r=>enabled()&&r===home()?(r==="bellstairs"?
+   '<g id="v-rain-enter" data-rain-culvert><path d="M1028 497V406q80-91 173 0v91Z" fill="#201f24" stroke="#6d7268" stroke-width="8"/><path d="M1035 495l42-36h81l36 36Z" fill="#4f514b"/><path d="M1051 482h129m-118-9h110m-91-9h75" fill="none" stroke="#8b8576" stroke-width="3"/><path d="M1023 495h183" stroke="#3c3839" stroke-width="8"/></g>':
+   '<path id="v-rain-enter" d="M1029 497V379l20-38h134l29 38v118Z" fill="#2a282e" stroke="#6c7772" stroke-width="8"/>'):"";
+ const homeSpot=(r,hs)=>enabled()&&r===home()?hs("rain-enter",1020,338,196,165,
+   r==="bellstairs"?"Take the open rain culvert":"Open the unlatched courtyard door","v-rain-enter"):"";
  function go(r){
   const to=r==="home"?home():ids[r],from=State.get().room;
   if(!linked(from,to))return;

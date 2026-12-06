@@ -7,6 +7,7 @@ const BellRoom=(()=>{
  const current=()=>byId[State.get().room], owns=id=>Object.hasOwn(byId,id),seed=()=>State.get().counts.code;
  const enabled=()=>State.flag("fullSurvey")===true&&ProcessionRoom.done();
  const data=()=>State.flag(key)||M.fresh(), done=()=>data().proof===true;
+ const rainDoor=()=>enabled()?ids[M.rainDoor(data(),seed())]||null:null;
  const pending=()=>enabled()&&State.flag("bellExchangeRequired")===true&&!done()&&!State.flag("finalOpen");
  const listed=()=>enabled()?Object.entries(ids).filter(([r])=>r!==data().deleted).map(([,id])=>id):[];
  function linked(from,to){
@@ -172,5 +173,5 @@ const BellRoom=(()=>{
    ...Object.fromEntries(["splice","cover","restore","proof"].map(r=>["bell-"+r,()=>act(r)])),
    ...Object.fromEntries(["keyhole","step","rake"].map(r=>["bell-press-"+r,()=>act("stamp",r)])),
    ...Object.fromEntries(["wash-archive","dry-archive"].flatMap(r=>[["bell-swap-"+r,()=>act("exchange",r)],["bell-lure-"+r,()=>act("lure",r)]]))};
- return {enabled,owns,listed,linked,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend};
+ return {enabled,owns,listed,linked,done,pending,rainDoor,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,mount,suspend};
 })();

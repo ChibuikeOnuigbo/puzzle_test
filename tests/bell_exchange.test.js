@@ -48,3 +48,19 @@ test("the reset spool remains useful after proof and switching sides restores a 
   a.equal(m.press(reloaded,"step","stairs",n),"arrived");
  }
 });
+
+test("swapping a filed archive keeps a real route to the rain gallery",()=>{
+ for(let n=0;n<1000;n++){
+  const original=m.edition(n).proofRoom,copy=original==="wash-archive"?"dry-archive":"wash-archive";
+  const s={...m.fresh(),spool:true,imprint:m.edition(n).material,seen:false};
+  a.equal(m.rainDoor(s,n),null);
+  a.equal(m.press(s,"exchange",original,n),"protected-room");
+  s.proof=true;
+  a.equal(m.press(s,"exchange",copy,n),"swapped");a.equal(m.rainDoor(s,n),original);
+  a.equal(m.press(s,"exchange",original,n),"swapped");a.equal(m.rainDoor(s,n),"stairs");
+  a.equal(m.route(s,"stairs",n),true);
+  a.equal(m.rainDoor(JSON.parse(JSON.stringify(s)),n),"stairs");
+  a.equal(m.press(s,"step","bench",n),"arrived");a.equal(m.press(s,"restore",null,n),"returned");
+  a.equal(m.rainDoor(s,n),original);
+ }
+});
