@@ -2,7 +2,7 @@
 // Continuous camera adapter for the candidate scene. Its passages use the
 // same signed room state as HouseDirector; no faster hidden-key route.
 const BellExchangeSpatial=(()=>{
-const SIZE=.23, PI2=Math.PI*2;
+const SIZE=.23, KEEPER=.21, HEIGHT=1.69, PI2=Math.PI*2;
 const box=(room,x0,x1,z0,z1)=>({room,x0,x1,z0,z1});
 const traversable=[
   box("tower",-1.25,1.25,-1.3,1.25),
@@ -26,10 +26,26 @@ function fresh(){return {x:0,z:0,yaw:0,pitch:0,room:"tower"};}
 function floor(s,x,z){
   return traversable.find(r=>r.room!==s.deleted&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)?.room??null;
 }
-function safe(s,x,z){
-  return !!floor(s,x,z)&&Array.from({length:12},(_,i)=>i*Math.PI/6).every(a=>floor(s,x+SIZE*Math.cos(a),z+SIZE*Math.sin(a)));
+function safe(s,x,z,r=SIZE){
+  if(!floor(s,x,z))return false;
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    if(!floor(s,x+r*Math.cos(a),z+r*Math.sin(a)))return false;
+  }
+  return true;
 }
-function move(s,view,input,seconds){
+function body(s,actor){
+  const p=actor?.position;
+  return actor?.room!==s.deleted&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)?p:null;
+}
+const distance=(p,x,z)=>p?Math.hypot(p.x-x,p.z-z):Infinity;
+function clearOf(block,x,z,before,r=SIZE+KEEPER){
+  const gap=distance(block,x,z);
+  // A legacy save or a popup handoff may start on the same point. Allow
+  // separation, not more overlap, rather than locking both actors together.
+  return gap>=r||gap>distance(block,before.x,before.z)+1e-6;
+}
+function move(s,view,input,seconds,actor){
   if(input.paused||input.inspecting||!Number.isFinite(seconds)||seconds<=0)return view;
   const dt=Math.min(.14,seconds), turn=Math.max(-.7,Math.min(.7,Number(input.turn)||0)), look=Math.max(-.5,Math.min(.5,Number(input.pitch)||0));
   view.yaw=wraps(view.yaw+turn);view.pitch=Math.max(-.8,Math.min(.8,view.pitch+look));
@@ -38,23 +54,38 @@ function move(s,view,input,seconds){
   forward=forward/scale*2.24*dt;strafe=strafe/scale*2.24*dt;
   const dx=Math.sin(view.yaw)*forward+Math.cos(view.yaw)*strafe,dz=Math.cos(view.yaw)*forward-Math.sin(view.yaw)*strafe;
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.063));
+  const obstacle=body(s,actor),fits=(x,z)=>safe(s,x,z)&&clearOf(obstacle,x,z,view);
   for(let i=0;i<steps;i++){
-    if(safe(s,view.x+dx/steps,view.z))view.x+=dx/steps;
-    if(safe(s,view.x,view.z+dz/steps))view.z+=dz/steps;
+    if(fits(view.x+dx/steps,view.z))view.x+=dx/steps;
+    if(fits(view.x,view.z+dz/steps))view.z+=dz/steps;
   }
   view.room=floor(s,view.x,view.z)||view.room;
   return view;
 }
 // Predict time to the first wall and never activate an interactive object
 // through a blocked room. Tests use the same sampler in either rendering.
-function pick(s,v,max=2.4){
-  const dx=Math.sin(v.yaw),dz=Math.cos(v.yaw);
+function resolveKeeper(s,proposal,before,player){
+  const horizontal={...proposal,z:before.z},vertical={...proposal,x:before.x};
+  const options=Math.abs(proposal.x-before.x)>Math.abs(proposal.z-before.z)?
+    [proposal,horizontal,vertical]:[proposal,vertical,horizontal];
+  for(const position of options){
+    if(Math.hypot(position.x-before.x,position.z-before.z)<.000001)continue;
+    if(safe(s,position.x,position.z,KEEPER)&&clearOf(player,position.x,position.z,before)){
+      return {position,room:floor(s,position.x,position.z)};
+    }
+  }
+  return false;
+}
+function pick(s,v,max=2.4,actor){
+  const obstacle=body(s,actor),dx=Math.sin(v.yaw),dz=Math.cos(v.yaw);
   const projected=Math.cos(v.pitch);
   if(projected<.7)return null;
   for(let i=1;i<=Math.ceil(max/.025);i++){
     const d=i*.025,x=v.x+d*dx*projected,z=v.z+d*dz*projected;
     const room=floor(s,x,z);
     if(!room)return null;
+    const air=(Number.isFinite(v.eyeY)?v.eyeY:1.57)+d*Math.sin(v.pitch);
+    if(air>=0&&air<=HEIGHT&&distance(obstacle,x,z)<KEEPER)return null;
     for(const [name,p] of Object.entries(panels)){
       if(p.room!==room||p.room===s.deleted)continue;
       const axis=p.axis==="x"?x:z, cross=p.axis==="x"?z:x;
@@ -63,6 +94,6 @@ function pick(s,v,max=2.4){
   }
   return null;
 }
-return {fresh,floor,safe,move,pick,layout:traversable,panels};
+return {fresh,floor,safe,move,pick,resolveKeeper,bodyGap:(s,actor,v)=>distance(body(s,actor),v.x,v.z),clearance:SIZE+KEEPER,spriteSize:Object.freeze([.39,HEIGHT]),contactShadow:true,layout:traversable,panels};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BellExchangeSpatial;

@@ -136,6 +136,8 @@ const BellRoom=(()=>{
  function openWorld(){
    if(!enabled()||!["stairs","tower"].includes(current())||Rooms.transitioning()||Popups.count())return;
    sync(current());
+   const S=BellExchangeSpatial;
+   const space={...S,move:(s,v,input,dt)=>S.move(s,v,input,dt,actor),pick:(s,v)=>S.pick(s,v,2.4,actor)};
    BellView.open({
      position:()=>({...A.nodes[current()],room:current(),yaw:0,pitch:0}),
      state:()=>live,actor:()=>actor,
@@ -147,7 +149,8 @@ const BellRoom=(()=>{
          }
        }
        M.tick(live,dt,{inspecting:true});
-       const e=A.tick(live,actor,dt,{seed:seed(),yaw:v.yaw,pitch:v.pitch,lamp:v.lamp,position:v,inspecting:v.room==="stairs"});
+       const e=A.tick(live,actor,dt,{seed:seed(),yaw:v.yaw,pitch:v.pitch,lamp:v.lamp,position:v,inspecting:v.room==="stairs",
+         resolveMotion:(proposal,before,player)=>S.resolveKeeper(live,proposal,before,player)});
        if(!live.proof&&["wash-archive","dry-archive"].includes(v.room)&&e.room===v.room&&!e.frozen&&
           Math.hypot(v.x-actor.position.x,v.z-actor.position.z)<.49){
          v.room="tower";live.room="tower";live.seen=true;Object.assign(v,A.nodes.tower);
@@ -157,13 +160,15 @@ const BellRoom=(()=>{
        return {caught:false};
      },
      leave(v,pick,lost){
+       if(window.__QA__)delete window.__bellContact;
        const r=Object.hasOwn(ids,v.room)?v.room:"stairs";
        live.room=r;live.seen=r==="tower";live.lamp=v.lamp;
        persist();State.setRoom(ids[r]);Annex.visit(ids[r]);Rooms.render();Game.refreshHUD();
        if(lost)RoomFeedback.show("3D view ended. Your place and items are unchanged.");
        if(pick?.room===r&&["wash-folio","dry-folio"].includes(pick.name))act("proof");
      }
-   });
+   },{space,trace:window.__QA__?(v,e)=>{window.__bellContact={player:{x:v.x,z:v.z,room:v.room,yaw:v.yaw},
+     keeper:{x:e.position.x,z:e.position.z,room:e.room,frozen:e.frozen},gap:S.bodyGap(live,e,v)};}:null});
  }
  const actions={"bell-walk-view":openWorld,"bell-enter":()=>go("stairs"),"bell-home":()=>go("home"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["bell-"+r,()=>go(r)])),

@@ -2088,3 +2088,20 @@ Continue and the durable print. The named chapter clock saves active time,
 but this is not a measurement of first-time play. Next: vet the edges of
 the new passage and continue widening the late story one playable area at
 a time.
+
+## December 6: The keeper has a body in the 3D Bell Tower
+
+The old first-person path treated the keeper as only a picture. A straight
+walk down the wet archive passed within 0.048 world units of its centre and
+continued through. The sprite is visible at normal eye height and has a
+contact shadow rather than vanishing below the camera before contact. The player and keeper now use the same floor boundaries
+and must leave room for each other. A held keeper can be approached and
+skirted, but not walked through. A keeper that has been removed from the
+house no longer blocks a path. A previously overlapping save can separate
+instead of freezing in place. A shelf cannot be used through a keeper who visibly blocks the ray.
+
+A desktop run tested contact, moving around the keeper, and a recoverable
+capture. The 360 px run held walk forward and walked backward without turning
+the flashlight. The illustrated route and its rearranging doors are
+unchanged. No time estimate is added. Next: inspect the wider dream-room
+collision layouts and add more original investigation scenes.

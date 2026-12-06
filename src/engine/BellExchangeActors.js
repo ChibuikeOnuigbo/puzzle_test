@@ -64,7 +64,10 @@ function tick(s,e,dt,opts={}){
   const cfg={camera:{position:p,forward,near:.01,fovY:1.06,aspect:1.45},
     player:{position:p,room:s.room},flashlight:{enabled:opts.lamp===true,range:4.8,halfAngle:.44},
     neighbors:r=>edgeNeighbors(h,r),positionForRoom:r=>nodes[r],hasLineOfSight:(l,r)=>sight(s,h,e,p,l,r),
-    nextPosition(q,_p,r){const n=nodeOf(q);return {position:q,room:n??r};}};
+    nextPosition(q,before,r){
+      if(opts.resolveMotion)return opts.resolveMotion(q,before,p);
+      const n=nodeOf(q);return {position:q,room:n??r};
+    }};
   const result=e.update(dt,cfg);
   s.guard=e.room;
   if(e.room===s.decoyRoom&&!s.decoyArrived){s.decoyArrived=true;s.searchHold=8;}
