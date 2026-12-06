@@ -38,6 +38,7 @@ const BellView=(()=>{
      for(const button of moveButtons)button.setAttribute("aria-label",moveLabel(button.dataset.bellMove));
    }
    let expanded=false,observer=null;
+   const budget=mode.adaptive===true?FrameBudget.create():null;
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
      let next=vertical?{w:384,h:480}:{w:640,h:360};
@@ -49,8 +50,11 @@ const BellView=(()=>{
          next={w:Math.max(1,Math.round(rect.width*k)),h:Math.max(1,Math.round(rect.height*k))};
        }
      }
-     if(next.w!==canvas.width)canvas.width=next.w;
-     if(next.h!==canvas.height)canvas.height=next.h;
+     const ratio=budget?.current()??1;
+     const w=Math.max(1,Math.round(next.w*ratio)),h=Math.max(1,Math.round(next.h*ratio));
+     if(w!==canvas.width)canvas.width=w;
+     if(h!==canvas.height)canvas.height=h;
+     if(budget)scene.dataset.walkRenderScale=String(ratio);
      scene.dataset.walkPortrait=String(!!vertical);
    };
    layout();
@@ -195,9 +199,11 @@ const BellView=(()=>{
    function step(now){
      raf=0;
      if(!scene.isConnected)return;
-     const dt=last?Math.min(.085,(now-last)/1000):0;
+     const frameMs=last?now-last:0,dt=Math.min(.085,frameMs/1000);
      last=now;
-     if(!document.hidden&&Popups.top()===handle){
+     const active=!document.hidden&&Popups.top()===handle;
+     if(budget&&budget.sample(frameMs,active)!==null)updateAspect();
+     if(active){
        const active=new Set([...keep.values(),...buttonKeys.values(),...held.values()]);
        const on=id=>active.has(id)?1:0;
        space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt,sprint:mode.sprint===true&&(runToggle||fastKeys.size>0)},dt);

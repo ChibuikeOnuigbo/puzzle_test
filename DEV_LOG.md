@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Keep the native Shadow Rail responsive on slower graphics
+
+When many consecutive browser frames arrive slowly, the first-person
+Shadow Rail eases down its pixel buffer while keeping the same field of
+view, collision, controls, practical lighting and plot. A long enough
+stable run restores detail gradually, and pause or tab switches do
+not teach it that the renderer is slow. Other native rooms are untouched.
+
 ## 2026-12-06: Turn the Transfer Landing tape itself
 
 The transfer press now takes the real tape and spring instead of a

@@ -10,7 +10,7 @@ const CoatShadeNative=((M,S,A)=>{
     advance:v=>S.leaving(v)?{passage:M.rail}:{},
     leave(v,request,lost){if(window.__QA__)delete window.__coatWalk;leave(v,request,lost);}
   },{
-    title:"Walk up to the Shadow Rail",space:S,mesh:A.world,portrait:true,touchStrafe:true,sprint:true,
+    title:"Walk up to the Shadow Rail",space:S,mesh:A.world,portrait:true,touchStrafe:true,sprint:true,adaptive:true,
     fallback:"3D is unavailable. Work the same rail from the room view.",
     use({name}){
        const hang=name.startsWith("hang-");
