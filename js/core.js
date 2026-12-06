@@ -136,6 +136,7 @@ const State = (() => {
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";
     if (typeof ChalkYard !== "undefined" && ChalkYard.owns(st.room)) return "The Chalk Yard";
+    if (typeof TideCabinetRoom !== "undefined" && TideCabinetRoom.owns(st.room)) return "The Tide Cabinet";
     if (typeof HemExchangeRoom !== "undefined" && HemExchangeRoom.owns(st.room)) return "The Hem Exchange";
     if (typeof ButtonLedgerRoom !== "undefined" && ButtonLedgerRoom.owns(st.room)) return "The Button Ledger";
     if (typeof RainRoom !== "undefined" && RainRoom.owns(st.room)) return "The Mile of Rain";

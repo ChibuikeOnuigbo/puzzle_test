@@ -127,6 +127,7 @@ const HemExchangeArt=(()=>{
      }
    }
    if(at==="entry"){
+     art+=TideCabinetRoom.homeArt();spots+=TideCabinetRoom.homeSpot(hs);
      if(!s.guide)add("guide",247,544,132,76,"Take the torn hem strip",strip(s.seed,343,552,-1,"#bdab7b",1));
      if(s.strip&&!s.filed)add("join",391,540,145,79,"Lay the two torn edges together",strip(s.seed,465,552,-1,"#bdab7b")+strip(s.seed,468,552,1,"#bf9978"));
      if(s.filed)art+='<path d="M396 541h155v67H396Z" fill="#bda982" stroke="#5b5143" stroke-width="6"/><path d="M419 562h98m-91 16h89" stroke="#6b563e" stroke-width="4"/>';

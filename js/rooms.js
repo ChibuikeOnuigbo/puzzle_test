@@ -3870,6 +3870,8 @@ const Rooms = (() => {
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
+    hemhall:TideCabinetArt.hemArrival,
+    tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
     const build=doorwayBuilders[room];
@@ -4278,6 +4280,8 @@ const Rooms = (() => {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
+      } else if (TideCabinetRoom.owns(from) || TideCabinetRoom.owns(room)) {
+        if (!TideCabinetRoom.linked(from,room)) return;
       } else if (HemExchangeRoom.owns(from) || HemExchangeRoom.owns(room)) {
         if (!HemExchangeRoom.linked(from,room)) return;
       } else if (ButtonLedgerRoom.owns(from) || ButtonLedgerRoom.owns(room)) {

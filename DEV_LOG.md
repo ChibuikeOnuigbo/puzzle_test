@@ -2273,3 +2273,14 @@ of solid dimensions. From the hiding recess, a clear gap transmits the
 line of sight while the next bar interrupts it. The solid lower boards
 still stop a player or keeper from walking straight through. The
 existing entry around the side and the hide/reveal behavior remain.
+
+## 2026-12-06: Recover the erased name in the Tide Cabinet
+
+Two connected rooms after the Hem Exchange contain a physical bead
+tester. Read both mounted wear plates, collect its two components,
+and tilt the six deflectors to send a bead safely to the central
+bowl. The final ribbon reveals why Nell was missing from the arrivals. The old exit
+stays open before and after the investigation; a jam can be cleared
+without losing parts or settings. Standard stays unchanged. See
+[The Tide Cabinet](docs/TIDE_CABINET.md). No first-time duration
+measurement is claimed.
