@@ -1494,8 +1494,8 @@ const RoomActions = {
     },
     bstand() {
       Dialogue.say(Dialogue.pick("bstand", [
-        "A washstand, small and scrubbed. The jug is full of water and the basin is empty and clean, the opposite way round to any basin I have ever left.",
-        "A folded towel on the shelf beneath, edges aligned. Someone kept this room ready. Someone keeps it ready still.",
+        "The jug is warmer than the water in the basin.",
+        "Someone folded the spare towel. The edges are still wet.",
       ]));
     },
     bcab() {
@@ -1515,9 +1515,10 @@ const RoomActions = {
         : "The door swings back. The green bottle trembles on the shelf, then holds.");
     },
     btowel() {
+      BathFurnishings.nudge();
       Dialogue.say(Dialogue.pick("btowel", [
-        "A grey towel on a brass rail, damp at the hem. Damp. In a house where the feast stays hot and the bath stays warm, the towel stays damp.",
-        "It has been wrung out and hung with care, as if the person who used it meant to come back for it in the morning.",
+        "The hem is still damp.",
+        "Someone hung it to dry. It never did.",
       ]));
     },
     bmat() {

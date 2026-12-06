@@ -3624,20 +3624,7 @@ const Rooms = (() => {
       </g>
       <!-- a washstand: jug full, basin clean, towel folded beneath -->
       <g id="v_bstand">
-        <ellipse cx="240" cy="606" rx="96" ry="10" fill="#0a0d0f" opacity="0.5"/>
-        <rect x="160" y="470" width="160" height="12" rx="4" fill="#4a3826"/>
-        <rect x="166" y="482" width="9" height="120" rx="3" fill="#3a2c1e"/>
-        <rect x="305" y="482" width="9" height="120" rx="3" fill="#3a2c1e"/>
-        <rect x="170" y="540" width="140" height="8" rx="3" fill="#42311f"/>
-        <rect x="196" y="520" width="52" height="18" rx="4" fill="#4a4f54"/>
-        <rect x="196" y="520" width="52" height="6" rx="3" fill="#5d6268"/>
-        <ellipse cx="262" cy="468" rx="46" ry="12" fill="#b8bdc1"/>
-        <ellipse cx="262" cy="464" rx="40" ry="9" fill="#8f969b"/>
-        ${WetFixtureArt.washbasin()}
-        <path d="M250,462 q-16,-2 -18,-16 q-2,-12 6,-20 q-4,-8 2,-12 l22,0 q6,4 2,12 q8,8 6,20 q-2,14 -20,16 Z" fill="#8f969b"/>
-        <path d="M240,414 l22,0 l-3,6 l-16,0 Z" fill="#7d848a"/>
-        <path d="M268,424 q12,4 10,16 q-2,10 -10,12" stroke="#8f969b" stroke-width="4" fill="none"/>
-        <path d="M246,420 q-4,16 2,34" stroke="#c9cdd0" stroke-width="2" fill="none" opacity="0.4"/>
+        ${BathFurnishings.washstand()}
         ${OperatorTrail.artwork("bathroom")}
       </g>
       <!-- a mirror cabinet, door ajar: the mirror gives back the room -->
@@ -3679,14 +3666,7 @@ const Rooms = (() => {
         `)}
       </g>
       ${BathroomDreadArt.folded(housekeeping)}
-      <!-- towel rail and a grey towel, damp at the hem -->
-      <g id="v_btowel" transform="translate(0 -62)">
-        <rect x="946" y="376" width="150" height="7" rx="3.5" fill="#6b5a3a"/>
-        <circle cx="946" cy="379" r="5" fill="#4a3d26"/><circle cx="1096" cy="379" r="5" fill="#4a3d26"/>
-        <path d="M972,382 l96,0 l6,120 q-52,10 -108,0 Z" fill="#4a4f54"/>
-        <path d="M986,382 l4,116 M1016,382 l2,120 M1046,382 l-2,118" stroke="#3d4247" stroke-width="3" fill="none" opacity="0.8"/>
-        <path d="M966,486 q54,10 110,0 l2,16 q-56,10 -114,0 Z" fill="#3d4247"/>
-      </g>
+      ${BathFurnishings.towel()}
       ${PlumbingFixtures.toilet()}
       <!-- a bath mat, wrung out and laid straight -->
       <g id="v_bmat">
