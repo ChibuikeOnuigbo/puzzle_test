@@ -118,6 +118,53 @@ const WetFixtureArt=(()=>{
     </g>
    </g>`;
  }
+ // Project a brief disturbance onto the existing surface, not onto the rim.
+ const touchByRoom=new WeakMap(),rippleJobs=new WeakMap();
+ const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
+ function waterPoint(x,y){
+   if(![x,y].every(Number.isFinite))return [660,464];
+   const u=clamp(x,453,867),span=1-((u-660)/236)**2;
+   return [u,clamp(y,460-11*span,456+25*span)];
+ }
+ function wave(age,i,y){
+   const t=clamp((age-i*.07)/.71,0,1),d=Math.sin(Math.PI*t)**.78;
+   const depth=.122+(clamp(y,449,481)-449)*.0018;
+   const rx=5+85*t;
+   return {rx,ry:rx*depth,opacity:d*(1-t*.46)*(.62-i*.11)};
+ }
+ function mountWater(holder,room){
+   if(room!=="bathroom")return;
+   const svg=holder.querySelector("svg"),target=svg?.querySelector('[data-hs="bbathwater"]');
+   target?.addEventListener("pointerdown",e=>{
+     if(!e.isPrimary||e.button!==0)return;
+     const mat=svg.getScreenCTM();
+     if(!mat)return;
+     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(mat.inverse());
+     touchByRoom.set(svg,{x:p.x,y:p.y,at:performance.now()});
+   },{passive:true});
+ }
+ function disturbTub(){
+   const svg=document.querySelector("#scene-holder > svg"),pool=svg?.querySelector("[data-tub-touch-wave]");
+   if(!pool)return false;
+   const touch=touchByRoom.get(svg);touchByRoom.delete(svg);
+   if(!animated())return true;
+   const [x,y]=touch&&performance.now()-touch.at<1000?waterPoint(touch.x,touch.y):waterPoint();
+   if(rippleJobs.has(pool))cancelAnimationFrame(rippleJobs.get(pool));
+   const rings=[...pool.querySelectorAll("ellipse")],started=performance.now();
+   pool.dataset.tubRipple="active";pool.dataset.rippleOrigin=x.toFixed(1)+","+y.toFixed(1);
+   const frame=now=>{
+     if(!pool.isConnected){rippleJobs.delete(pool);return;}
+     const age=(now-started)/1000;
+     rings.forEach((ring,i)=>{
+       const v=wave(age,i,y);
+       for(const [k,val] of Object.entries({cx:x,cy:y,...v}))ring.setAttribute(k,+val.toFixed(3));
+     });
+     if(age<.71+rings.length*.07){rippleJobs.set(pool,requestAnimationFrame(frame));return;}
+     pool.dataset.tubRipple="rest";rippleJobs.delete(pool);
+   };
+   rippleJobs.set(pool,requestAnimationFrame(frame));
+   return true;
+ }
  function bathtubWater(){
    const q=quality(),moving=q==="high"&&animated();
    const fill="M424 458q236-22 472 0q-20 26-236 26q-216 0-236-26Z";
@@ -135,7 +182,10 @@ const WetFixtureArt=(()=>{
          const x=469+i*17,y=463+i*1.84;
          return '<path d="M'+x+' '+y+'q29-2 50 0t61 0m24 0q29-3 72 .4t62 0" stroke-width="'+(i%4===0?1.7:.9)+'" opacity="'+(.54+(i%3)*.16)+'"/>';
        }).join("")+(moving?'<animateTransform attributeName="transform" type="translate" values="-5 0;4 1.8;-5 0" dur="4.6s" repeatCount="indefinite"/>':"")+'</g>')+
-     '<path d="M445 458q215-16 428 0" stroke="#9aa9ac" opacity=".40" stroke-width="1.15" fill="none"/></g></g>';
+     '<path d="M445 458q215-16 428 0" stroke="#9aa9ac" opacity=".40" stroke-width="1.15" fill="none"/>'+
+     '<g data-tub-touch-wave data-tub-ripple="rest" aria-hidden="true" fill="none">'+
+       Array.from({length:q==="high"?3:q==="medium"?2:1},(_,i)=>'<ellipse cx="660" cy="464" rx="5" ry="1" opacity="0" stroke="'+(i%2?"#729eaf":"#b6cfd0")+
+       '" stroke-width="'+(i%2?".95":"1.35")+'"/>').join("")+'</g></g></g>';
  }
  function sinkPool(running){
    if(!running)return "";
@@ -152,6 +202,6 @@ const WetFixtureArt=(()=>{
    return '<g data-wet-water="still-washbasin" aria-hidden="true"><ellipse cx="262" cy="465" rx="30" ry="5.35" fill="#2e4b56"/>'+
      (quality()!=="low"?'<path d="M235 465q17 3 36 0m2 1 10-1" stroke="#879da2" opacity=".48" stroke-width="1" fill="none"/>':"")+'</g>';
  }
- return {floorPoint,onStage,floorShadow,bathroomPlaster,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,enamelTub,sinkPool,washbasin};
+ return {floorPoint,onStage,floorShadow,bathroomPlaster,bathroomWall,bathroomFloor,bathtubShadow,bathtubWater,enamelTub,sinkPool,washbasin,mountWater,disturbTub,waterPoint,wave};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=WetFixtureArt;

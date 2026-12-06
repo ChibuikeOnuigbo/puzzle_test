@@ -3714,6 +3714,7 @@ const Rooms = (() => {
     <g id="hotspots">
       ${RoomArt.doorHit(hs, "bback", RoomArt.layout.bathExit, "Return to the Back Landing")}
       ${hs("bbath", 400, 420, 520, 200, "A clawfoot bath, full and still", "v_bbath")}
+      ${hs("bbathwater", 440, 440, 436, 43, "Touch the warm water", "")}
       ${hs("bwin", 846, 100, 268, 190, "A high window over a moonlit sea", "v_bwin")}
       ${hs("bstand", 150, 420, 190, 190, "A washstand, jug and basin", "v_bstand")}
       ${hs("bcab", 166, 200, 182, 172, cabinetClosed ? "Open the bathroom cabinet" : "Shut the bathroom cabinet", "v_bcab")}
@@ -3969,6 +3970,7 @@ const Rooms = (() => {
     wireHotspots(holder, room);
     SecondShadowRoom.mount(holder,room);
     LevelTableRoom.mount(holder,room);
+    WetFixtureArt.mountWater(holder,room);
     EchoJointRoom.onView(room);
     StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);

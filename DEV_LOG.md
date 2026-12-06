@@ -3422,3 +3422,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Added three small, walkable illustrated rooms beyond the Level Table. The open holes in the sheet are real geometric intersections: fold both leaves and turn the pocket until it actually clears the visible brass pins.
 - A bad fit preserves the sheet and keeps the ordinary return open. The original witness packet goes into the report. Standard Visit stays unchanged; guided tests do not count as first-time campaign minutes.
+
+### Touch the warm bath water
+
+- The tub has a separate shallow water hit area. A pointer touch starts local damped rings under the enamel lip; the keyboard uses the middle of the surface. Tiers draw one to three rings and the reduced-motion setting leaves the surface still.
+- The player remarks briefly on the warmth or ripple. No item, awareness or puzzle state changes, and the old bath description is still available on the tub body.

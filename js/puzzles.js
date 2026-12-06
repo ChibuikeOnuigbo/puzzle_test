@@ -1472,6 +1472,12 @@ const RoomActions = {
     btoilet() { PlumbingFixtures.toggleSeat(); },
     bflush() { PlumbingFixtures.flush(); },
     bback() { Rooms.goto("gallery", null); },
+    bbathwater() {
+      WetFixtureArt.disturbTub();
+      Dialogue.say(Dialogue.pick("bbathwater",[
+        "Still warm. There’s no tap running.", "The rings break against the rim.", "The warmth stops just above my knuckles."
+      ]));
+    },
     bbath() {
       State.addAware(2);
       const n = State.bumpClick("bbath");
