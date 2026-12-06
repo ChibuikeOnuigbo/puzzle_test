@@ -13,9 +13,9 @@ function route(p,points){
     at(p,x,z);
   }
 }
-const first=[[2.5,-2.42],[2.64,-2.02],[4.83,-2.02],[5.25,-1.53]];
+const first=[[2.5,-2.42],[2.57,-1.61],[4.83,-1.84],[5.25,-1.53]];
 const bench=[[6.97,-1.65],[7.09,-1.88],[8.12,-2.01]];
-const final=[[9.22,-2.06],[10.36,-2.06],[12.76,-1.89],[12.79,-.72],[13.62,-.72]];
+const final=[[9.22,-2.06],[10.36,-2.06],[12.76,-1.89],[12.79,-.72],[13.52,-.72]];
 
 test("only a physically clear matching relief lifts the shutter in each of 18 editions",()=>{
  for(let seed=0;seed<18;seed++){
@@ -72,4 +72,20 @@ test("lit gaze freezes the porter, and a lost pursuit never confiscates the sten
   a.ok(p.frozen);a.equal(p.enemy.x,before.x);a.equal(p.enemy.z,before.z);
   for(let i=0;i<40&&p.caught===0;i++)p.step(.05,{...view,on:false});
   a.equal(p.caught,1);a.ok(p.stamp);a.equal(p.p.x,.94);
+});
+
+test("the starting view contains the first stencil even in a narrow portrait lens",()=>{
+ const p=new Court(),s=p.p,t=T.stamp;
+ const halfWidth=1.55*800/360;
+ a.ok(Math.abs(t.z-s.z)*halfWidth<(t.x-s.x)*.84,"the face is not hidden outside a 360px entry view");
+ a.ok(p.visible(s,t));
+ a.equal(p.act("stamp"),false,"seeing the stencil from entry does not let you take it at a distance");
+});
+
+test("the floor runner is a continuous clear approach to the actual north opening",()=>{
+ const p=new Court();
+ at(p,...C.entranceRun[0]);
+ route(p,C.entranceRun.slice(1));
+ a.ok(p.p.x>C.partition[0].x1);
+ a.equal(p.walkable(4.32,-1.11),false,"nearby masonry remains solid");
 });

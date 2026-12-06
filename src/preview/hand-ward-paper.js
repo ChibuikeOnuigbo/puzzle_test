@@ -111,6 +111,11 @@ const WardPaper=(()=>{
       fill(left,near,right,far,cinder?"#786858":"#8e7860");
       if(cinder){
         fill(4.46,-2.51,9.6,-1.91,"#aa865c");
+        for(let i=1;i<W.entranceRun.length;i++){
+          const [x,z]=W.entranceRun[i-1],[X,Z]=W.entranceRun[i],k=.14;
+          shape([[x,z-k],[X,Z-k],[X,Z+k],[x,z+k]],"#aa865c");
+        }
+        for(const [x,X] of [[4.20,4.46],[9.59,9.85]])fill(x,-2.59,X,-1.44,"#bda469");
         for(const q of W.volumes(p.mask,p.open))fill(q.x0,q.z0,q.x1,q.z1,q.material==="wall"?"#372c29":"#49433a");
         const glyph=(i,x,z,color)=>CinderArt.patterns[i].forEach(([u,v])=>fill(x+u*.073-.027,z+v*.073-.027,x+u*.073+.027,z+v*.073+.027,color));
         glyph(p.e.glyph,W.targets.stamp.x,W.targets.stamp.z+.13,"#f0cc93");

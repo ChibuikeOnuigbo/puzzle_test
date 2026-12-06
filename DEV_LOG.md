@@ -2189,3 +2189,14 @@ movement, and sight now use the same grip and bracket volumes as the
 rest of the trolley. Its wheels also roll in line with the rail instead
 of wobbling sideways. The cloth, observation-only shift and return
 route use the original sequence, without adding an extra lock.
+
+## 2026-12-06: Give Cinder Court a readable entrance and return
+
+The first stencil was broadside on the wall and outside a portrait
+player's starting view. Its cabinet now faces the arrival, offset
+beside an unblocked runner leading around it to the actual north
+opening. Bronze threshold plates identify the work aisle, and the
+porter's separate aisle stays dark iron. The tracing now rests on a
+fixed backing rather than floating at the last desk. The layout still
+requires reading and matching the original relief, and no exit,
+capture consequence, save or required step was changed.

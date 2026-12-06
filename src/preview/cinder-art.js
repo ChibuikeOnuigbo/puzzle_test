@@ -20,6 +20,18 @@ const CinderArt=(()=>{
     path(floor,l,n,r,f,0,.74);path(soot,l,n,r,f,h,.59);
     path(soot,9.85,1.45,13.05,2.55,.015,.85);
     path(ochre,4.46,-2.52,9.59,-1.92,.011,.76);
+    // The floor strip survives the bends; plate and rivets identify each
+    // real north threshold without floating arrows or a second instruction.
+    const runner=R.entranceRun;
+    for(let i=1;i<runner.length;i++){
+      const [x,z]=runner[i-1],[X,Z]=runner[i],y=.012,k=.14;
+      quad(base,ochre,[x,y,z-k],[X,y,Z-k],[X,y,Z+k],[x,y,z+k],.73);
+    }
+    for(const [a,b] of [[4.20,4.46],[9.59,9.85]]){
+      path(brass,a,-2.59,b,-1.44,.013,.65);
+      for(const z of [-2.55,-1.48])path(soot,a+.07,z,b-.06,z+.035,.015,.86);
+      path(metal,a,1.42,b,2.59,.013,.51);
+    }
     for(const [x,z,X,Z,y] of [[l,n,r,n,0],[l,f,r,f,0],[r,n,r,f,0],[l,n,l,-.81,0],[l,.52,l,f,0],[l,-.81,l,.52,2.14]]){
       quad(base,rust,[x,h,z],[X,h,Z],[X,y,Z],[x,y,z],.77,Math.hypot(X-x,Z-z)*.65,2.3);
     }
@@ -38,18 +50,21 @@ const CinderArt=(()=>{
       box(base,brass,x-.23,y+.031,z-.24,x+.23,y+.12,z+.24);
       box(base,lustre,x-.19,y,z-.20,x+.19,y+.045,z+.20);
     }
-    const glyph=(list,i,x,y,z,size,t,wall=false)=>{
+    const glyph=(list,i,x,y,z,size,t)=>{
       for(const [u,v] of patterns[i]){
-        const w=size*.34,py=y+v*size;
-        if(wall){const q=x+u*size;quad(list,t,[q-w,py+w,z],[q+w,py+w,z],[q+w,py-w,z],[q-w,py-w,z],1.2);}
-        else{const q=z+u*size;quad(list,t,[x,py+w,q-w],[x,py+w,q+w],[x,py-w,q+w],[x,py-w,q-w],1.2);}
+        const w=size*.34,py=y+v*size,q=z+u*size;
+        quad(list,t,[x,py+w,q-w],[x,py+w,q+w],[x,py-w,q+w],[x,py-w,q-w],1.2);
       }
     };
     const reference=R.targets.stamp;
-    box(base,metal,2.16,1.06,-3.53,2.84,1.66,-3.49);
-    glyph(base,visit.e.glyph,reference.x,reference.y,-3.485,.090,ochre,true);
-    box(wallStamp,paper,2.31,1.13,-3.493,2.69,1.55,-3.463);
-    glyph(wallStamp,visit.e.glyph,reference.x,reference.y,-3.452,.068,brass,true);
+    // Brassed rim stays on the solid cabinet. Lift only the paper relief.
+    const x=R.props.stampFace.x0-.003;
+    box(base,ochre,x,1.075,-2.488,x+.005,1.108,-2.03);
+    box(base,ochre,x,1.527,-2.488,x+.005,1.558,-2.03);
+    for(const z of [-2.49,-2.049])box(base,ochre,x,1.085,z,x+.005,1.547,z+.019);
+    glyph(base,visit.e.glyph,x-.005,reference.y,reference.z,.070,ochre);
+    box(wallStamp,paper,x-.011,1.142,-2.424,x-.004,1.508,-2.065);
+    glyph(wallStamp,visit.e.glyph,x-.015,reference.y,reference.z,.070,soot);
     for(let i=0;i<3;i++){
       const at=R.rayEnds[i];
       box(base,soot,8.873,1.15,at.z-.234,8.957,1.65,at.z+.234);

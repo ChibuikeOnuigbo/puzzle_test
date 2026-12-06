@@ -16,14 +16,18 @@ const CinderCourt=((S,A)=>{
     wall(13.18,near,13.40,-1.12),wall(13.18,.67,13.40,far),
   ]);
   const props=Object.freeze({
-    stamp:solid("wood",1.81,0,near,3.17,1.82,-3.51),
+    stamp:solid("wood",3.07,0,-2.58,3.42,1.69,-1.94),
+    stampFace:solid("metal",3.023,1.01,-2.55,3.08,1.61,-1.97),
     bench:solid("wood",5.67,0,-1.12,6.34,1.04,-.42),
     lantern:solid("metal",5.83,1.04,-.99,6.44,1.64,-.56),
     bafflePlinth:solid("metal",7.46,0,-1.31,7.69,.79,-.24),
     receiver:solid("metal",8.83,0,-1.80,9.39,.93,.25),
     record:solid("wood",13.76,0,-.92,14.03,1.15,.11),
+    recordBack:solid("wood",13.73,1.10,-.84,13.84,1.54,-.30),
   });
   const permanent=Object.freeze([...partition,...Object.values(props)]);
+  // A shop runner leads around the cabinet rather than across its footprint.
+  const entranceRun=Object.freeze([[.68,-1.61],[2.41,-1.61],[3.61,-1.65],[4.54,-1.84]].map(Object.freeze));
   const grate=wall(13.18,-1.12,13.40,.67);
   const faces=Object.freeze([-1.59,track,.03]);
   const lamp=Object.freeze({x:6.47,y,z:track});
@@ -38,7 +42,7 @@ const CinderCourt=((S,A)=>{
   const volumes=(mask,open)=>[...permanent,...masks[mask],...(open?[]:[grate])];
   const targets=Object.freeze({
     home:{id:"back",x:.26,y:1.44,z:-.15,r:.47,label:"Return to the Far Face"},
-    stamp:{id:"stamp",x:2.50,y:1.34,z:-3.48,r:.43,label:"Lift the blackened brass stencil"},
+    stamp:{id:"stamp",x:3.006,y:1.34,z:-2.245,r:.43,label:"Lift the blackened brass stencil"},
     lamp:{id:"lantern",x:5.79,y:1.40,z:-.78,r:.34,label:"Turn the lantern’s aim"},
     mask:{id:"mask",x:7.37,y:1.20,z:-.77,r:.34,label:"Slide the zinc screen"},
     receiver:{id:"transfer",x:8.66,y:1.10,z:-1.03,r:.43,label:"Press the stencil against the lit plate"},
@@ -131,7 +135,7 @@ const CinderCourt=((S,A)=>{
       }
     }
   }
-  return {Court,bounds,props,partition,grate,masks,faces,lamp,rayEnds,targets,volumes,place,beam,edition};
+  return {Court,bounds,props,partition,grate,masks,faces,lamp,rayEnds,targets,volumes,place,beam,edition,entranceRun};
 })(typeof module!=="undefined"&&module.exports?require("./spatial.js"):PreviewSpatial,
    typeof module!=="undefined"&&module.exports?require("./ash-return.js"):AshReturn);
 if(typeof module!=="undefined"&&module.exports)module.exports=CinderCourt;
