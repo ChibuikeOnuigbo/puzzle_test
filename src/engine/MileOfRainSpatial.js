@@ -19,6 +19,57 @@ const MileOfRainSpatial=(()=>{
    "back-to-bells":{room:"gallery",axis:"z",location:-1.49,min:-.47,max:.47},
    "rain-record":{room:"basin",axis:"z",location:6.17,min:-.48,max:.48,when:"used"},
  });
+ // These recess faces are mounted beside the passage, not laid across
+ // the route. The bounds serve the mesh, contact and the exact pick ray.
+ const dock=(room,axis,location,min,max,lo,hi,front)=>Object.freeze({room,axis,location,min,max,lo,hi,front});
+ const fittings=Object.freeze({
+   bench:dock("workshop","x",1.14,-3.88,-3.10,.85,1.93,-1),
+   canopy:dock("workshop","z",-3.97,-1.20,-.44,.88,2.05,1),
+   crest:dock("gutter","z",2.77,-.43,.43,.86,1.96,-1),
+   westTread:dock("west","x",-3.67,-.58,-.08,1.00,1.75,1),
+   eastTread:dock("east","x",3.67,-.58,-.08,1.00,1.75,-1),
+   westValve:dock("gallery","z",1.145,-1.13,-.61,.95,1.91,-1),
+   eastValve:dock("gallery","z",1.145,.61,1.13,.95,1.61,-1),
+ });
+ const mount=(part,lo,hi,id,label,ready=()=>true,value)=>Object.freeze({part,lo,hi,id,label,ready,value});
+ const actions=Object.freeze([
+   mount("bench",1.00,1.42,"scoop","Take the copper scoop",s=>!s.scoop),
+   mount("bench",1.49,1.86,"fit","Seat the cracked float in the scoop",s=>s.scoop&&s.float&&!s.fitted),
+   mount("canopy",1.50,1.90,"cover","Take cover beneath the apron",s=>s.rebound&&!s.covered),
+   mount("canopy",.96,1.43,"drain","Open the fixed drain",s=>s.gate!=="stilled"),
+   mount("crest",.94,1.36,"float","Take the cracked float",s=>!s.float),
+   mount("crest",1.44,1.91,"crest","Check the spray at the sheltered crest",s=>!s.crest),
+   mount("westTread",1.12,1.65,"drop","Check the west tread",s=>!s.drop),
+   mount("eastTread",1.12,1.65,"drop","Check the east tread",s=>!s.drop),
+   mount("westValve",1.58,1.86,"height","Set the next float notch",s=>s.fitted&&s.gate==="stilled",s=>s.height%3+1),
+   mount("westValve",1.00,1.48,"route","Pour toward the western tread",s=>s.fitted&&s.gate==="stilled",s=>({side:"west",height:s.height})),
+   mount("eastValve",1.00,1.48,"route","Pour toward the eastern tread",s=>s.fitted&&s.gate==="stilled",s=>({side:"east",height:s.height}))
+ ]);
+ const thickness=.078;
+ function fixtureBounds(p){
+   const back=p.location-p.front*thickness,min=Math.min(back,p.location),max=Math.max(back,p.location);
+   return p.axis==="x"?{x0:min,x1:max,z0:p.min,z1:p.max}:{x0:p.min,x1:p.max,z0:min,z1:max};
+ }
+ const fixtureVolumes=Object.entries(fittings).map(([id,p])=>({id,...fixtureBounds(p),lo:p.lo,hi:p.hi}));
+ function obscured(v,eye,dx,dy,dz,hit){
+   return fixtureVolumes.some(q=>{
+     if(q.id===hit.fixture)return false;
+     let near=.012,far=hit.distance-.005;
+     for(const [origin,delta,lo,hi] of [[v.x,dx,q.x0,q.x1],[eye,dy,q.lo,q.hi],[v.z,dz,q.z0,q.z1]]){
+       if(Math.abs(delta)<1e-8){if(origin<lo||origin>hi)return false;continue;}
+       const a=(lo-origin)/delta,b=(hi-origin)/delta;
+       near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+       if(near>=far)return false;
+     }
+     return true;
+   });
+ }
+ function fixtureContact(x,z){
+   return fixtureVolumes.some(p=>{
+     const a=Math.max(p.x0,Math.min(p.x1,x)),b=Math.max(p.z0,Math.min(p.z1,z));
+     return Math.hypot(x-a,z-b)<R;
+   });
+ }
  const spawn=Object.freeze({gallery:{x:0,z:0,yaw:Math.PI/2},west:{x:-2.41,z:0,yaw:1.5*Math.PI},
    east:{x:2.41,z:0,yaw:Math.PI/2},basin:{x:0,z:4.15,yaw:0},gutter:{x:0,z:2.34,yaw:Math.PI},
    workshop:{x:0,z:-3.25,yaw:0}});
@@ -27,7 +78,7 @@ const MileOfRainSpatial=(()=>{
  const present=(s,b)=>!b.when||(b.when==="used"?s.crossed===true:b.when===branch(s));
  function floor(s,x,z){return layout.find(b=>present(s,b)&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1)?.room??null;}
  function safe(s,x,z){
-   if(!floor(s,x,z))return false;
+   if(!floor(s,x,z)||fixtureContact(x,z))return false;
    for(let i=0;i<12;i++){const a=i*tau/12;if(!floor(s,x+Math.cos(a)*R,z+Math.sin(a)*R))return false;}
    return true;
  }
@@ -47,20 +98,37 @@ const MileOfRainSpatial=(()=>{
  }
  function pick(s,v){
    const k=Math.cos(v.pitch);
-   if(k<.72)return null;
-   const a=Math.sin(v.yaw)*k,b=Math.cos(v.yaw)*k;
-   for(let i=1;i<=106;i++){
-     const d=.023*i,x=v.x+d*a,z=v.z+d*b,room=floor(s,x,z);
-     if(!room)return null;
-     for(const [name,p] of Object.entries(panels)){
-       if(p.room===room&&present(s,p)&&Math.abs(p.location-z)<.017&&x>=p.min&&x<=p.max)return {
-         name,room,distance:d,label:name==="rain-record"?"Enter the washed record shed":"Return to the bell rooms"
-       };
+   if(k<.65)return null;
+   const eye=Number.isFinite(v.eyeY)?v.eyeY:1.57,dx=Math.sin(v.yaw)*k,dz=Math.cos(v.yaw)*k,dy=Math.sin(v.pitch);
+   const all=[...actions.map(a=>({a,p:fittings[a.part]})),...Object.entries(panels).map(([name,p])=>({name,p}))];
+   const approaches=[];
+   for(const {a,name,p} of all){
+     if(!present(s,p))continue;
+     const dir=p.axis==="x"?dx:dz,start=p.axis==="x"?v.x:v.z;
+     if(!dir||(a&&p.front*dir>=0))continue;
+     const d=(p.location-start)/dir;
+     if(d<.07||d>(a?1.52:2.43))continue;
+     const off=p.axis==="x"?v.z+dz*d:v.x+dx*d,y=eye+dy*d;
+     if(off<p.min||off>p.max||y<(a?a.lo:.71)||y>(a?a.hi:1.67))continue;
+     if(a&&(!a.ready(s)||floor(s,v.x,v.z)!==p.room))continue;
+     if(a)approaches.push({name:a.id,fixture:a.part,room:p.room,distance:d,label:a.label,value:a.value?.(s)});
+     else approaches.push({name,room:p.room,distance:d,label:name==="rain-record"?"Enter the washed record shed":"Return to the bell rooms"});
+   }
+   approaches.sort((a,b)=>a.distance-b.distance);
+   for(const hit of approaches){
+     if(obscured(v,eye,dx,dy,dz,hit))continue;
+     const n=Math.ceil(hit.distance/.021);
+     let clear=true;
+     for(let i=1;i<n;i++){
+       const t=hit.distance*i/n,x=v.x+t*dx,z=v.z+t*dz;
+       if(!floor(s,x,z)){clear=false;break;}
      }
+     if(clear)return hit;
    }
    return null;
  }
- function signature(s){return [branch(s),Number(s.crossed===true),Number(s.gate==="surged")].join(":");}
- return {layout,panels,spawn,fresh,present,floor,safe,move,pick,signature,branch};
+ function signature(s){return [branch(s),Number(s.crossed===true),Number(s.gate==="surged"),s.height,
+    ...["scoop","float","fitted","covered"].map(k=>Number(s[k]===true)),s.edition?.mound,s.edition?.cross,s.edition?.high].join(":");}
+ return {layout,panels,fittings,actions,fixtureBounds,spawn,fresh,present,floor,safe,move,pick,signature,branch};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=MileOfRainSpatial;

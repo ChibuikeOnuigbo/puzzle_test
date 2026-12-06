@@ -42,3 +42,50 @@ test("a sprint or long input cannot tunnel through the unsupported end wall",()=
  for(let i=0;i<50;i++)S.move(s,v,{forward:1,sprint:true},10);
  a.ok(v.z<=.54);a.equal(v.room,"east");a.equal(S.pick(s,v),null);
 });
+
+function sight(s,part,from,y){
+ const p=S.fittings[part],ac=(p.min+p.max)/2;
+ const x=p.axis==="x"?p.location:ac,z=p.axis==="z"?p.location:ac;
+ return S.pick(s,{x:from[0],z:from[1],yaw:Math.atan2(x-from[0],z-from[1]),
+                   pitch:Math.atan2(y-1.57,Math.hypot(x-from[0],z-from[1]))});
+}
+test("the native fittings use the same clues, routing rules and wrong-pour recovery",()=>{
+ for(let n=0;n<24;n++){
+  const s=M.fresh(),e=M.edition(n);
+  const setting=(part,pt,y,id)=>{
+    const hit=sight(s,part,pt,y);
+    a.equal(hit?.name,id,JSON.stringify({n,part,pt,y,hit}));
+    a.equal(hit.room,s.room);
+    return M.action(s,id,hit.value,n);
+  };
+  a.equal(sight(s,"westValve",[-.80,.46],1.74),null,"no ready float, no detent");
+  trace(s,n,[[0,-3.35]]);
+  a.equal(setting("bench",[.22,-3.44],1.21,"scoop"),"taken");
+  a.equal(sight(s,"bench",[.22,-3.44],1.68),null,"float still missing");
+  trace(s,n,[[0,0],[0,2.19]],{x:0,z:-3.35,room:s.room});
+  a.equal(setting("crest",[0,2.14],1.14,"float"),"taken");
+  a.equal(setting("crest",[0,2.14],1.66,"crest"),"marked");
+  trace(s,n,[[0,0],[0,-3.34]],{x:0,z:2.19,room:s.room});
+  a.equal(setting("bench",[.22,-3.44],1.68,"fit"),"fit");
+  trace(s,n,[[0,0],[2.8,0]],{x:0,z:-3.34,room:s.room});
+  a.equal(setting("eastTread",[2.84,-.1],1.38,"drop"),"marked");
+  trace(s,n,[[0,0]],{x:2.8,z:0,room:s.room});
+  for(let i=0;i<e.height;i++)a.equal(setting("westValve",[-.78,.43],1.73,"height"),"set");
+  const v=p=>p==="west"?["westValve",[-.78,.43],1.25]:["eastValve",[.78,.43],1.25];
+  a.equal(setting(...v(e.correct==="west"?"east":"west"),"route"),"splashed");
+  trace(s,n,[[0,-3.32]]);
+  a.equal(setting("canopy",[-.34,-3.27],1.18,"drain"),"cover-first");
+  a.equal(setting("canopy",[-.34,-3.27],1.70,"cover"),"covered");
+  a.equal(setting("canopy",[-.34,-3.27],1.18,"drain"),"drained");
+  trace(s,n,[[0,0]],{x:0,z:-3.32,room:s.room});
+  a.equal(setting(...v(e.correct),"route"),"crossing");
+ }
+});
+test("fitting shells stop shoulders without blocking the lane",()=>{
+ const s=M.fresh();
+ for(const q of Object.values(S.fittings)){
+   const b=S.fixtureBounds(q);
+   a.equal(S.safe(s,(b.x0+b.x1)/2,(b.z0+b.z1)/2),false);
+ }
+ for(const [x,z] of [[0,-3.25],[0,-1.55],[0,0],[0,2.35],[3.16,0],[-3.16,0]])a.ok(S.safe(s,x,z));
+});

@@ -36,14 +36,18 @@ const BellView=(()=>{
    const sprintBtn=scene.querySelector("[data-bell-sprint]");
    let runToggle=false;
    const controller=new AbortController(), sig={signal:controller.signal};
-   let handle,drag=null,raf=0,last=0,lost=false,interact=null,requested=null,noticed="",snapshot=api.actor();
+   let handle,drag=null,raf=0,last=0,lost=false,interact=null,requested=null,noticed="",message="",messageUntil=0,snapshot=api.actor();
    function updateText(s){
      if(noticed===s)return;
      noticed=s;cue.textContent=s;
    }
    const select=(wanted=interact)=>{
      if(!wanted)return;
-     if(mode.use?.(wanted,view)){updateText(wanted.label);return;}
+     const handled=mode.use?.(wanted,view);
+     if(handled){
+       if(typeof handled==="string"){message=handled;messageUntil=performance.now()+1800;}
+       updateText(typeof handled==="string"?handled:wanted.label);return;
+     }
      requested=wanted;Popups.close(handle);
    };
    const light=()=>lampBtn.setAttribute("aria-pressed",String(control.toggle(view)));
@@ -139,7 +143,7 @@ const BellView=(()=>{
        if(useBtn.getAttribute("aria-disabled")!==String(!available))useBtn.setAttribute("aria-disabled",String(!available));
        const cover=mode.shelter?mode.shelter(view,api.state()):null;
        if(cover!==null&&scene.dataset.walkShelter!==String(cover))scene.dataset.walkShelter=String(cover);
-       updateText(interact?(interact.label||names[interact.name]||""):cover?"Under cover":"");
+       updateText(now<messageUntil?message:interact?(interact.label||names[interact.name]||""):cover?"Under cover":"");
      }
      raf=requestAnimationFrame(step);
    }

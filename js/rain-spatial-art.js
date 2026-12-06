@@ -58,6 +58,55 @@ const RainSpatialArt=(()=>{
      const x=-1.12+i*.33;
      floor(stone,x,-1.39,x+.20,-1.28);
    }
+   // Solid brass faces, trays and height detents live at the same
+   // dimensions read by the contact and aiming code.
+   const brass=[.58,.40,.23],wood=[.28,.20,.15],slate=[.17,.24,.25],silver=[.67,.68,.58],water=[.47,.72,.73];
+   const e=s.edition||{cross:false,high:false,mound:0};
+   for(const [id,p] of Object.entries(S.fittings)){
+     const b=S.fixtureBounds(p),lo=p.lo,hi=p.hi;
+     const at=(y,x,z)=>[x,y,z];
+     quad(wood,at(lo,b.x0,b.z0),at(hi,b.x0,b.z0),at(hi,b.x0,b.z1),at(lo,b.x0,b.z1));
+     quad(wood,at(lo,b.x1,b.z0),at(hi,b.x1,b.z0),at(hi,b.x1,b.z1),at(lo,b.x1,b.z1));
+     quad(wood,at(lo,b.x0,b.z0),at(hi,b.x0,b.z0),at(hi,b.x1,b.z0),at(lo,b.x1,b.z0));
+     quad(wood,at(lo,b.x0,b.z1),at(hi,b.x0,b.z1),at(hi,b.x1,b.z1),at(lo,b.x1,b.z1));
+     quad(brass,at(hi,b.x0,b.z0),at(hi,b.x1,b.z0),at(hi,b.x1,b.z1),at(hi,b.x0,b.z1));
+     const mid=(p.min+p.max)/2,q=(ac,y)=>p.axis==="x"?[p.location+p.front*.003,y,ac]:[ac,y,p.location+p.front*.003];
+     const band=(c,a,y,b,h)=>quad(c,q(a,y),q(b,y),q(b,h),q(a,h));
+     const line=(c,a,y,b,h,t=.018)=>quad(c,q(a,y-t),q(b,h-t),q(b,h+t),q(a,y+t));
+     const seal=(c,k,x,y,r)=>k===0?
+       (line(c,x-r,y-r,x,y+r),line(c,x,y+r,x+r,y-r),line(c,x-r,y-r,x+r,y-r)):
+       k===1?(line(c,x-r,y-r,x+r,y-r),line(c,x-r,y+r,x+r,y+r),line(c,x-r,y-r,x-r,y+r),line(c,x+r,y-r,x+r,y+r)):
+       (line(c,x-r,y,x,y+r),line(c,x,y+r,x+r,y),line(c,x+r,y,x,y-r),line(c,x,y-r,x-r,y));
+     band(slate,p.min+.045,lo+.035,p.max-.045,hi-.040);
+     for(const y of [lo+.02,hi-.026])band(brass,p.min,y,p.max,y+.025);
+     if(id==="bench"){
+       if(!s.scoop){band(brass,mid-.15,1.10,mid+.12,1.24);line(silver,mid+.08,1.16,mid+.26,1.35,.028);}
+       if(s.scoop&&!s.fitted){band(wood,mid-.19,1.60,mid+.19,1.69);band(brass,mid-.10,1.69,mid+.10,1.77);}
+       if(s.fitted){band(brass,mid-.15,1.61,mid+.15,1.69);band(water,mid-.09,1.69,mid+.09,1.78);}
+     }else if(id==="canopy"){
+       band(s.covered?water:stone,mid-.27,1.55,mid+.27,1.85);
+       const q0=p.min+.02,q1=p.max-.02;
+       quad(wood,[q0,2.04,p.location],[q1,2.04,p.location],[q1,1.98,p.location+.37],[q0,1.98,p.location+.37]);
+       quad(brass,[q0,1.98,p.location+.37],[q1,1.98,p.location+.37],[q1,1.93,p.location+.37],[q0,1.93,p.location+.37]);
+       band(brass,mid-.15,1.07,mid+.15,1.35);
+       line(silver,mid-.19,1.42,mid+.19,1.02,.029);
+     }else if(id==="crest"){
+       const d=e.cross?1:-1;
+       for(const offset of [-.09,0,.09])line(water,mid-.23*d,1.53+offset,mid+.23*d,1.78+offset,.019);
+       line(silver,mid+.23*d,1.78,mid+.13*d,1.84);
+       line(silver,mid+.23*d,1.78,mid+.19*d,1.67);
+       if(!s.float){band(brass,mid-.12,1.02,mid+.12,1.20);line(slate,mid+.015,1.02,mid-.025,1.20,.018);}
+     }else if(id.endsWith("Tread")){
+       line(silver,mid-.19,1.38,mid+.18,e.high?1.58:1.38,.024);
+       seal(water,e.mound,mid,1.21,.061);
+     }else{
+       const dir=id==="westValve"?-1:1;
+       line(brass,mid-.14*dir,1.21,mid+.14*dir,1.21,.028);
+       line(silver,mid+.14*dir,1.21,mid+.055*dir,1.31,.023);
+       line(silver,mid+.14*dir,1.21,mid+.055*dir,1.11,.023);
+       if(id==="westValve")for(let i=0;i<3;i++)seal(s.height===i+1?water:brass,i,mid+(i-1)*.145,1.71,.045);
+     }
+   }
    // The record shed has a recessed threshold and a permanent sill, with
    // the folio visible only after the chosen crossing is actually traversed.
    if(s.crossed){

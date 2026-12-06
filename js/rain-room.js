@@ -61,13 +61,14 @@ const RainRoom=(()=>{
  }
  function walk(){
   if(!enabled()||!MileOfRainSpatial.spawn[current()]||Rooms.transitioning()||Popups.count())return;
-  const S=MileOfRainSpatial,s=data(),initial=s.room;
+  const S=MileOfRainSpatial,s=data(),initial=s.room,e=M.edition(seed());
   const start={...S.spawn[initial],room:initial,pitch:0};
   let last={...start};
   BellView.open({
-    position:()=>start,state:()=>s,actor:()=>null,
+    position:()=>start,state:()=>({...s,edition:e}),actor:()=>null,
     advance(v){
       if(v.room!==s.room&&M.action(s,"move",v.room,seed())!=="arrived"){Object.assign(v,last);return {};}
+      if(last.room!==v.room)State.setFlag(key,s);
       last={...v};
       return {caught:false};
     },
@@ -79,8 +80,17 @@ const RainRoom=(()=>{
       if(pick?.name==="back-to-bells"&&s.room==="gallery")go("home");
     }
   },{space:S,mesh:RainSpatialArt.world,title:"Walk the Mile of Rain",sprint:true,
+     use(pick,v){
+       if(!pick.fixture)return false;
+       if(s.room!==v.room||pick.room!==s.room)return true;
+       const out=M.action(s,pick.name,pick.value,seed());
+       if(out==="ignored")return true;
+       State.setFlag(key,s);
+       if(["crossing","splashed","drained","fit"].includes(out))AudioM.woodCatch();
+       return messages[out]||({covered:"The apron catches the spray.",set:"The float seats in another notch."})[out]||true;
+     },
      fallback:"3D is unavailable. All crossings still work in the illustrated view.",
-     trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,crossed:s.crossed};}:null});
+     trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,pitch:v.pitch,crossed:s.crossed,scoop:s.scoop,float:s.float,fitted:s.fitted,crest:s.crest,drop:s.drop,height:s.height,gate:s.gate,covered:s.covered};}:null});
  }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
  const actions={"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),

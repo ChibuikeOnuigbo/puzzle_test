@@ -2209,3 +2209,14 @@ rendering and sounds. Flush hems show each boundary, and two small
 material plates on the first divider identify the routes before
 the player commits. The bell lure, carpet run, and both actors use
 their existing rules; no new key or cue is required.
+
+## 2026-12-06: Solve the sluice without leaving the 3D courtyard
+
+The installed fittings now hold the actual scoop, cracked float,
+spray trace, tread clue, notch selector, pour handles and repair
+drain. Their faces and depth share the route geometry; they don't
+put an obstacle or a pop-up in the middle of the aisle. The drawn
+lean, rise and symbol are the same as in the illustrated view. A
+mis-pour still needs the safe apron and drain. Both views advance
+the same save and the existing record shed. The older archive and
+first-play duration targets are unchanged.
