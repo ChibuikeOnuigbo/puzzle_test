@@ -2591,3 +2591,16 @@ and pantry record do not leak into the passive views.
 
 - Duration: art/readability pass only.
 - Next: find a physical interaction that deserves a fuller story beat.
+
+## 2026-12-06: First-play activity window
+
+First-play receipts now record a separate recent-input estimate and its
+chapter totals. After 90 seconds without input, only the older raw
+foreground clock advances. A trusted key, tap, scroll or pointer-locked
+look starts a new window. Pause, hidden tabs, separate saves and local
+export are unchanged. The reader reconciles both clocks, accepts older
+files as foreground history only, and does not count checkpoints.
+
+- Duration: instrument verified. No qualifying uncoached first-time
+  completion was produced. The estimate is not a measure of attention.
+- Next: keep exercising recoverable states on current live modules.

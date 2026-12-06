@@ -9,8 +9,10 @@ anywhere automatically.
 1. Use a fresh Full Survey. Explore without a walkthrough or outside
    solutions. The game's own hints are allowed and recorded as a count.
 2. Pause for breaks. Hidden tabs, the pause screen and the title menu do
-   not add foreground time. Thinking and reading in the foreground count;
-   leaving an unpaused game open can overstate time.
+   not add foreground time. The current first-play export also estimates
+   activity separately: it counts only foreground time within 90 seconds
+   of a tap, click, key, scroll, or first-person mouse look. It includes a
+   reading window but can undercount long stretches of silent thinking.
 3. At the ending, open **Time by chapter**. Confirm the first-play
    statement and download the JSON. Share it only if you choose. The
    receipt contains timings, a random run ID, the route, filing and hint
@@ -36,7 +38,8 @@ node scripts/qa/first-play-receipts.js receipts/run1.json receipts/run2.json
 Add `--fingerprint=HEX` when comparing a known release fingerprint.
 The tool excludes duplicate IDs, non-matching builds, inconsistent
 clocks and off-route finishes from the complete public REMEMBER cohort.
-It reports each build's distribution separately. A median target uses
+It reports each build and clock method separately. Legacy foreground-only
+receipts remain readable but cannot meet the active target. A median target uses
 at least five receipts from the **same** build with 21 survey cases and
 three closing checks. The files are self-attested; independently confirm
 that they came from distinct first-time players before presenting a
@@ -55,7 +58,9 @@ save has that gap, the missing split appears under **Earlier time
 (chapter not recorded)**. That number was already on the foreground
 clock; it is not new playtime and is not guessed into a specific room.
 If the actual build changes during a first-play recording, the existing
-fingerprint rule still keeps it out of same-build comparisons.
+fingerprint rule still keeps it out of same-build comparisons. Older
+first-play saves keep their raw clock only; missing recent-input time
+cannot be reconstructed, and the game does not silently reclassify it.
 
 The browser export regression checks recorded time in ten formerly
 unlisted areas, reload, and exact reconciliation of the exported

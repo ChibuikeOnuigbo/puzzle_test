@@ -3,10 +3,11 @@ const {test}=require("node:test"),a=require("node:assert/strict"),{summarize}=re
 const hash="1".repeat(64);
 function sample(n,mins=211,runtime=hash){
  const foregroundMilliseconds=mins*60000,start=Date.UTC(2026,0,1,0,0,n);
- return {file:"receipt-"+n,data:{build:"house17-blind-v1",format:2,playtestMode:"self-attested-first-play",attestedFirstPlay:true,attestNoOutsideSolutions:true,
+ return {file:"receipt-"+n,data:{build:"house17-blind-v2",format:2,playtestMode:"self-attested-first-play",attestedFirstPlay:true,attestNoOutsideSolutions:true,
   runId:n.toString(16).padStart(32,"0"),runtimeAtStart:runtime,runtimeAtFinish:runtime,mode:"full-survey",ending:"remember",destination:"register",route:"public-remember",
   checksFiled:{survey:21,closing:3},startedAt:new Date(start).toISOString(),finishedAt:new Date(start+foregroundMilliseconds+9000).toISOString(),
-  foregroundMilliseconds,chapterMilliseconds:{A:foregroundMilliseconds-42000,B:42000}}};
+  foregroundMilliseconds,chapterMilliseconds:{A:foregroundMilliseconds-42000,B:42000},
+  activity:{basis:"recent-input-v1",graceMs:90000,milliseconds:foregroundMilliseconds,chapters:{A:foregroundMilliseconds-42000,B:42000}}}};
 }
 test("five same-build eligible runs are necessary; reports scope without claiming independent verification",()=>{
  const runs=[sample(1,220),sample(2,211),sample(3,210),sample(4,209),sample(5,198)];
@@ -31,10 +32,14 @@ test("chapter coverage does not turn an optional absence, a duplicate or an old 
   if(i>=2){
    r.data.chapterMilliseconds.A+=r.data.chapterMilliseconds.B;
    delete r.data.chapterMilliseconds.B;
+   r.data.activity.chapters.A+=r.data.activity.chapters.B;
+   delete r.data.activity.chapters.B;
   }
  }
  runs[2].data.chapterMilliseconds["Earlier time (chapter not recorded)"]=15000;
  runs[2].data.chapterMilliseconds.A-=15000;
+ runs[2].data.activity.chapters.A-=15000;
+ runs[2].data.activity.milliseconds-=15000;
  const result=summarize([runs[0],runs[0],...runs.slice(1),sample(40,211,"2".repeat(64))],hash);
  const group=result.cohorts[0];
  a.equal(group.samples,6);
@@ -65,4 +70,25 @@ test("checkpoint evidence never qualifies as completion and uses the latest per 
  const interrupted=summarize([cpC],hash);
  a.deepEqual(interrupted.cohorts,[]);
  a.equal(interrupted.checkpointCohorts[0].distinctRuns,1);
+});
+
+test("idle foreground and legacy receipts never put a cohort over the active target",()=>{
+ const idle=Array.from({length:5},(_,i)=>sample(i+100,250));
+ for(const {data} of idle){data.activity.milliseconds=207*60000;data.activity.chapters={A:207*60000};}
+ const historical=Array.from({length:5},(_,i)=>sample(i+110,300));
+ for(const {data} of historical){data.build="house17-blind-v1";delete data.activity;}
+ const report=summarize([...idle,...historical],hash);
+ a.deepEqual(report.cohorts.map(c=>[c.clockBasis,c.medianMinutes,c.medianTargetMet]),
+  [["recent-input-v1",207,false],["foreground-only",300,false]]);
+ a.equal(report.receipts.filter(x=>x.usable).length,10);
+});
+
+test("impossible, detached and re-labeled activity totals do not qualify",()=>{
+ const bad=[sample(151),sample(152),sample(153),sample(154),sample(155)];
+ bad[0].data.activity.graceMs=600000;
+ bad[1].data.activity.milliseconds++;
+ bad[2].data.activity.chapters.extra=1;
+ bad[3].data.activity=null;
+ bad[4].data.activity.chapters.A+=700000;
+ a.equal(summarize(bad,hash).receipts.filter(x=>x.usable).length,0);
 });

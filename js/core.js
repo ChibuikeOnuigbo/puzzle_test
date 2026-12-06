@@ -191,12 +191,16 @@ const State = (() => {
     if (st.flags.visitedKitchen || st.flags.studyUnlocked) return "Four in the Frame";
     return "The Delivery";
   }
+  let activityBudget=0;
+  const activityRun=()=>FirstPlay.opted&&st.flags["first-play-local"]?.build===FirstPlayActivity.version
+    ? st.flags["first-play-local"].activity : null;
   function tick() {
     const now = Date.now();
     if (tracking && clockVisible && (typeof CampaignWing === "undefined" || !CampaignWing.clockPaused()) && (typeof Popups === "undefined" || !Popups.clockPaused())) {
       const elapsed = Math.max(0, now - lastTick);
       st.playMs += elapsed;
       st.chapterMs[timedChapter] = (st.chapterMs[timedChapter] || 0) + elapsed;
+      if(activityBudget)activityBudget=FirstPlayActivity.accrue(activityRun(),activityBudget,elapsed,timedChapter);
     }
     timedChapter = chapter();
     lastTick = now;
@@ -204,7 +208,17 @@ const State = (() => {
   document.addEventListener("visibilitychange", () => {
     if (tracking) save();
     clockVisible = !document.hidden;
+    if (!clockVisible) activityBudget=0;
   });
+  if(FirstPlay.opted){
+    const markInput=e=>{
+      if(!tracking||!clockVisible||!activityRun()||!FirstPlayActivity.eventCounts(e,!!document.pointerLockElement))return;
+      tick();
+      activityBudget=FirstPlayActivity.graceMs;
+    };
+    for(const name of ["keydown","pointerdown","wheel","pointermove"])
+      document.addEventListener(name,markInput,{capture:true,passive:true});
+  }
   window.addEventListener("pagehide", () => { if (tracking) save(); });
   setInterval(tick, 5000);
 
@@ -298,6 +312,7 @@ const State = (() => {
       arrangeQuickSlots();
       lastTick = Date.now();
       timedChapter = chapter();
+      activityBudget=0;
       return true;
     } catch (e) { return false; }
   }
@@ -320,7 +335,7 @@ const State = (() => {
     try { return !!parseSave(localStorage.getItem(GAME_CONFIG.saveKey)); } catch (e) { return false; }
   }
   function reset() {
-    tracking = false;
+    tracking = false; activityBudget=0;
     st = fresh(); lastTick = Date.now(); timedChapter = chapter();
     try { localStorage.removeItem(GAME_CONFIG.saveKey); } catch (e) {}
   }
@@ -435,7 +450,10 @@ const State = (() => {
     chronicle: () => st.chronicle || [],
     monologue: () => st.monologueCount || 0,
     save, load, hasSave, reset,
-    trackTime(active) { tick(); tracking = active; },
+    trackTime(active) {
+      tick(); tracking=active;
+      activityBudget=active&&activityRun()?FirstPlayActivity.graceMs:0;
+    },
     logTime: tick,
     currentChapter: chapter,
     playMinutes: () => { tick(); return Math.max(1, Math.round(st.playMs / 60000)); },
