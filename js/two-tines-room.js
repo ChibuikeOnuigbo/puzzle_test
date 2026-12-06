@@ -48,6 +48,20 @@ const TwoTinesRoom=((M,A)=>{
   }
   if(note[result])RoomFeedback.show(note[result]);
  }
+ function walk(){
+  const id=State.get().room;
+  if(!enabled()||!owns(id)||Rooms.transitioning()||Popups.count())return;
+  const {e,s}=data(),before=s.filed;
+  const ok=TwoTinesNative.open(id,e,s,{save(next){State.setFlag(M.key,next);},
+    cloth:()=>State.flag("tines-cloth-up")===true,
+    putCloth:v=>State.setFlag("tines-cloth-up",v),
+    leave(room,lost){
+      if(s.filed&&!before){State.setCheckpoint(lead);State.logEvent("survey","Recorded the conservatory’s second voice");}
+      if(lost)RoomFeedback.show("I can still use the bench from here.");
+      if(room!==id)requestAnimationFrame(()=>go(room));else{Rooms.render();Game.refreshHUD();}
+    }});
+  if(!ok)RoomFeedback.show("I can still use the bench from here.");
+ }
  const entry=hs=>enabled()?hs("tines-entry",1219,328,46,126,"Turn to the resonance bench"):"";
  const phaseTicks=Object.freeze([[0,-41],[41,0],[0,41],[-41,0]]);
  const foot=["M-17-12H17V12H-17Z","M-17-12H17V12H5v-8H-5v8H-17Z","M-17-12H17V12H10V-1H-10V12H-17Z"];
@@ -59,6 +73,12 @@ const TwoTinesRoom=((M,A)=>{
   const door=RoomArt.threshold(inBay?"tines-archive":"tines-return",exit,
     {open:true,leaf:false,arch:false,stone:"#695c48",receiving:inBay?ledger:bay});
   h(inBay?"open-ledger":"close-ledger",exit.x,exit.y,exit.width,exit.height,inBay?"Enter the records room":"Return to the resonance bench");
+  h("walk",inBay?114:1001,591,122,62,inBay?"Walk around the resonance bench":"Walk around the calibration shelf");
+  const markerX=inBay?161:1057;
+  const floorMarker=`<g data-tines-walk-footing transform="translate(${markerX} 614)" opacity=".84">
+     <path d="M-37 15Q-35 3-15 -7h44l15 22Z" fill="#302a23" stroke="#534536" stroke-width="2"/>
+     <path d="M-14 10l12-4h15l-12 4Zm11-7L8-1h15l-12 4Z" fill="#c1a982"/>
+  </g>`;
   const [px,py]=phaseTicks[e.phase];
   if(inBay){
    h("back",27,329,51,117,"Return to the conservatory");
@@ -120,11 +140,11 @@ const TwoTinesRoom=((M,A)=>{
    <path d="M624 134q1 12 17 14 17-2 17-14" fill="none" stroke="#6f5840" stroke-width="1.1"/>
    <path d="M0 0H1280V720H0Z" fill="url(#tines-lantern)" opacity=".75"/>
    ${door}</g>
-   <g id="layer-front"><g id="tines-work">${work}
+   <g id="layer-front"><g id="tines-work">${work}${preview?"":floorMarker}
    ${inBay?"":`<path d="M823 440q8 14 3 33t1 27m-32-56q4 11-2 20m22-15v43m-66-45q10 8 10 19" stroke="#552e26" stroke-width="3" stroke-linecap="round" fill="none" opacity=".56"/>`}
    </g></g><g id="hotspots">${hit}</g></svg>`;
  };}
- const actions={"tines-entry":()=>go(bay),"tines-back":()=>go(home),"tines-open-ledger":()=>go(ledger),"tines-close-ledger":()=>go(bay),
+ const actions={"tines-walk":walk,"tines-entry":()=>go(bay),"tines-back":()=>go(home),"tines-open-ledger":()=>go(ledger),"tines-close-ledger":()=>go(bay),
   "tines-witness":()=>use("observe",1),"tines-shelf":()=>use("observe",0),
   "tines-strike":()=>use("strike"),"tines-turn":()=>use("turn",1),"tines-take":()=>use("take"),
   ...Object.fromEntries([["material",3],["slide",8]].flatMap(([n,k])=>Array.from({length:k},(_,i)=>["tines-"+n+"-"+i,()=>use(n,i)])))};
