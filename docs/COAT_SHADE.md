@@ -32,3 +32,19 @@ that bad saves and wrong releases do not forge progress. The local
 `scripts/qa/coat-shade.js` uses the drawn shapes and can run on keyboard,
 mouse and a real portrait touchscreen. A known-answer guided replay
 includes the new room but does not represent active first-time length.
+
+## First-person option
+
+The floor plaque in the Shadow Rail opens a walkable view of the same
+room. Approach and aim at a hook, then use the turning lever and the
+round cable eye. The original same plane controls sight, with an ear-
+clipped cloth cutout and real lit sockets. There is a solid baffle and
+drawer; hold a clear path through the rear jamb to return to the
+illustrated view. If WebGL is unavailable the original rail remains
+intact. The coat and affidavit never belong to the camera save.
+
+`node --test tests/coat_shade_space.test.js` checks that mirrored cloth
+does not fill its torn edge, the mounted hardware is reachable, and
+over 24,000 collision sweeps stay on the room footprint. Run
+`node scripts/qa/coat-shade-native.js` for a first-person wrong reach,
+recovery, Continue, filing, walked exit, real touch, and WebGL fallback.

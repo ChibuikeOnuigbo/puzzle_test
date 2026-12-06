@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Walk right up to the Shadow Rail
+
+The coat, real light slits, cable and affidavit drawer can now be
+handled from a first-person view of the same case. Solid masonry and
+furniture share the same navigation bounds, and the cloth uses
+the actual triangulated silhouette instead of a prop painted over a
+flat screen. Return to the illustrated room and keep the same state.
+No WebGL does not block the chapter.
+
 ## 2026-12-06: Find the witness in the Room That Kept Its Coat
 
 Recover a hidden ward affidavit beyond the old pin register. Look at the

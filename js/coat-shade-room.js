@@ -22,15 +22,27 @@ const CoatShadeRoom=((M,A)=>{
    collect:"They remembered his coat. Not him."
  };
  function go(to){if(linked(r(),to)&&!Rooms.transitioning()&&!Popups.count())Rooms.goto(to);}
+ function save(s,event){
+   State.setFlag(key,s);
+   if(event==="collect"){
+     State.setCheckpoint(witness);State.logEvent("survey","Recover the night porter’s sealed affidavit");
+   }
+ }
+ function walk(){
+   if(!enabled()||r()!==M.rail||Rooms.transitioning()||Popups.count())return;
+   CoatShadeNative.open(e(),read(),State.flag("coat-view"),save,(v,request,lost)=>{
+     if(r()!==M.rail)return;
+     State.setFlag("coat-view",request?.walked||lost?null:{x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,lamp:v.lamp});
+     Rooms.render();Game.refreshHUD();
+     if(lost)RoomFeedback.show("Back at the same rail.");
+   });
+ }
  function run(keyVerb,n) {
    if(!enabled()||!owns(r())||Rooms.transitioning()||Popups.count())return;
    const s=read(),result=M.act(e(),s,r(),keyVerb,n);
    if(!result)return;
    if(!["coat-first","covered"].includes(result)){
-     State.setFlag(key,s);
-     if(result==="collect"){
-       State.setCheckpoint(witness);State.logEvent("survey","Recover the night porter’s sealed affidavit");
-     }
+     save(s,result);
      if(result==="release"||result==="collect")AudioM.discover();
      else if(result==="seen")AudioM.woodCatch(.03);
      else AudioM.woodCatch();
@@ -53,7 +65,7 @@ const CoatShadeRoom=((M,A)=>{
    }
    if(response[result])RoomFeedback.show(response[result]);
  }
- const actions={"coat-entry":()=>go(M.rack),"coat-flip":()=>run("flip"),"coat-release":()=>run("release"),"coat-collect":()=>run("collect"),
+ const actions={"coat-entry":()=>go(M.rack),"coat-walk":walk,"coat-flip":()=>run("flip"),"coat-release":()=>run("release"),"coat-collect":()=>run("collect"),
    ...Object.fromEntries(M.stops.flatMap((_,i)=>[["coat-take-"+i,()=>run("take",i)],["coat-hang-"+i,()=>run("hang",i)]])),
    ...Object.fromEntries([M.home,...M.rooms].map(to=>["coat-to-"+to,()=>go(to)]))};
  const entry=hs=>enabled()?A.enter(hs):{art:"",hit:""};
