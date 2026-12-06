@@ -2,6 +2,21 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+## Joined public REMEMBER replay, 2026-12-06
+
+The [unaltered raw browser result](benchmarks/guided-e251b7f-etta-service-rail.json)
+pinned `e251b7fc57efee3ff9259e24f0835fad00b635b2` and completed in **17:46.150 active**.
+It verified **248 served source responses**, all **21 survey cases**,
+three closing checks, both receipts and the street frame. The complete
+route includes the two Ash visits, Warm Copy, Etta’s Service Rail,
+Waiting Signal and The Undelivered. The physical stair is present;
+the later texture pass and Hand Signal Ward are not in this build.
+Board and contact tests for those later changes are tracked separately.
+
+Reproduce on the pinned commit: start its local server and run
+`node scripts/qa/shoot.js --benchmark --ash-return --waiting-signal --etta-rail --undelivered`.
+This follows known answers and must not be treated as a first-play timing.
+
 ## Guided regression
 
 These times are benchmarks, not estimates of how long a new person would take. For the current run, a fresh Chromium context starts a Full Survey at the porch and checks the public REMEMBER ending. It includes the mandatory Collector and Transfer Landing. It excludes the optional Ash Annex, Street Index, Beyond the Last Lamp and sealed-custody alternate. High graphics are enabled; fog and tiredness are off. The QA flag keeps the walkthrough’s projection layout repeatable. Menu setup, screenshots and video holds are outside the timing. The guided route still includes some deliberate failed inputs, animation pacing and an explicit QA check of the optional mirror repair, so this is not an optimized speedrun.

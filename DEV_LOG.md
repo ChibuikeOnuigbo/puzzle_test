@@ -22,6 +22,26 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Joined end-to-end public REMEMBER replay
+
+The [raw signed-source receipt](docs/benchmarks/guided-e251b7f-etta-service-rail.json) recorded **17:46.150 active /
+17:50.284 elapsed**, 21/21 cases, all three closing checks, both public
+receipts, the street frame, and zero browser errors. It ran 248 verified
+runtime responses and included both Ash routes, the physical stair, the
+Warm Copy, Etta’s rail, the Waiting Signal, and the porch letter. The
+deliberately lost Signal Test was recovered before finishing.
+
+The exact tested commit is `e251b7fc57efee3ff9259e24f0835fad00b635b2` and tree is
+`ddd3eb3da236d9512bb9a3eb9481e820ec4a6f61`. It predates the new Etta material tiers
+and Hand Signal Ward, both independently tested. The receipt is kept
+byte-for-byte; SHA256 `0e50f48dd4d0bb3402766add20c902163322ff009b08d6e022fce0d539d77255`. It is a solution-known
+regression and supplies no first-time duration claim.
+
+Next: include the new Ward in a separate full regression; test the
+branch from an older saved vestibule; keep improving the physical
+puzzles and retain comparable uncoached active-time runs separately.
+The 210–240+ minute first-time target is still open.
+
 ## 2026-12-06: Open the Hand Signal Ward
 
 [The Hand Signal Ward](docs/HAND_SIGNAL_WARD.md) adds three linked 3D
