@@ -2,6 +2,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const G=require("../src/engine/UnderShelfGeometry");
+const K=require("../src/engine/UnderShelf");
 const {person,crawler}=G.profiles;
 const ray=(x,y)=>[{x,y,z:-1.1},{x,y,z:1.1}];
 
@@ -96,4 +97,17 @@ test("the spacing of the low opening does not give the answer on its own",()=>{
     const position=l=>G.rails.findIndex((_,j)=>Run.sheltered(l,j));
     assert.notEqual(position(a),position(b));
   }
+});
+
+test("the visual entry stays in the live slot and never animates through a wall or the trolley",()=>{
+  for(let seed=0;seed<1000;seed++){
+    const d=G.layout(seed),near=K.entrance(d),there=K.listener(d);
+    assert.equal(near.x,there.x);
+    assert.ok(near.z>G.wallFar && near.z<there.z);
+    for(const cart of [-1,0,1,2])
+      assert.equal(G.march(d,G.profiles.crawler,near,there,K.carton(cart)),true);
+  }
+  assert.equal(K.stride(-1,0),0);
+  assert.ok(Math.abs(K.stride(1,0)-K.stride(-1,0)-.5)<1e-9);
+  assert.ok(Math.abs((K.stride(-1,1)-K.stride(-1,0))*(Math.PI*2)-.9)<1e-9);
 });

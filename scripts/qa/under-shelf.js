@@ -7,7 +7,7 @@ const out=process.env.HOUSE17_SHELF_PROOF,url=process.env.HOUSE17_QA_URL||"http:
 async function run(browser,index,mode){
  const touch=mode==="touch",standard=mode==="standard",quality=touch?"low":mode==="keyboard"?"medium":"high";
  const page=await browser.newPage({viewport:touch?{width:index===4?320:360,height:790}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:touch?"reduce":"no-preference"});
- const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  const loc=n=>page.locator('#hotspots [data-hs="'+n+'"]');
  const act=el=>touch?el.tap():mode==="keyboard"?el.press("Enter"):el.click();
  const hit=n=>act(loc(n));
@@ -61,6 +61,17 @@ async function run(browser,index,mode){
    assert.equal((await s()).phase,"waiting");
    assert.equal(await page.locator('[data-under-shelf-crawler]').count(),1);
    assert.equal(await page.locator(".us-creature-neck").evaluate(el=>getComputedStyle(el).animationName),touch?"none":"under-shelf-neck");
+   const gait=page.locator("[data-us-last-step]");
+   assert.equal(await gait.getAttribute("data-us-last-step"),"yes");
+   assert.equal(await gait.evaluate(n=>getComputedStyle(n).animationName),touch?"none":"us-final-step");
+   assert.equal(await gait.locator("[data-us-leg]").count(),8);
+   assert.equal(await gait.locator("[data-us-mouth-seep]").count(),1);
+   assert.ok(await gait.evaluate(n=>[...n.querySelectorAll("[data-us-leg]")].every(
+     g=>g.querySelector("[data-us-step-contact]").dataset.usStepContact===g.dataset.usLeg)));
+   if(!touch){
+      const offsets=await gait.locator("[data-us-leg]").evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue("--us-step-delay")));
+      assert.equal(new Set(offsets).size,8);
+   }
    await shot("watching");
    await hit("us-approach");
    assert.deepEqual(await s(),{cart:wrong,phase:"quiet"});
@@ -70,6 +81,7 @@ async function run(browser,index,mode){
    await hit("us-plate");
    await cont("undershelf");
    assert.deepEqual(await s(),{cart:correct,phase:"waiting"});
+   assert.equal(await page.locator("[data-us-last-step]").getAttribute("data-us-last-step"),"no","Continue must not replay the reveal");
    await hit("us-approach");
    assert.equal((await s()).phase,"close");
    await shot("covered");

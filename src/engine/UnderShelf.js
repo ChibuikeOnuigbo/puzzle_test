@@ -7,6 +7,10 @@ const UnderShelf=(G=>{
   const valid=i=>Number.isInteger(i)&&i>=0&&i<G.rails.length;
   const carton=i=>valid(i)?G.trolley(G.rails[i],cartZ):null;
   const listener=d=>({x:d.slot,y:G.profiles.crawler.eye,z:.64});
+  // Only the visible last step is performed; the creature starts already
+  // clear of the jamb, and never sweeps through the stationary trolley.
+  const entrance=d=>({x:d.slot,y:0,z:G.wallFar+G.profiles.crawler.r+.02});
+  const stride=(side,pair)=>((side>0?Math.PI:0)+pair*.9)/(Math.PI*2);
   const reach=d=>({x:d.tray,y:G.profiles.crawler.eye,z:reachZ});
   function sheltered(d,i){
     const barrier=carton(i),there=reach(d);
@@ -40,6 +44,6 @@ const UnderShelf=(G=>{
     }
     return "ignore";
   }
-  return Object.freeze({room,returnRoom,cartZ,reachZ,linked,fresh,carton,listener,reach,sheltered,restore,act});
+  return Object.freeze({room,returnRoom,cartZ,reachZ,linked,fresh,carton,listener,entrance,stride,reach,sheltered,restore,act});
 })(typeof module!=="undefined"&&module.exports?require("./UnderShelfGeometry"):UnderShelfGeometry);
 if(typeof module!=="undefined"&&module.exports)module.exports=UnderShelf;

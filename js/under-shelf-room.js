@@ -1,7 +1,7 @@
 "use strict";
 const UnderShelfRoom=(()=>{
  const K=UnderShelf,A=UnderShelfArt,G=UnderShelfGeometry,key="under-shelf";
- let rollFrom=null;
+ let rollFrom=null,emerge=false;
  const here=()=>State.get().room;
  const owns=r=>r===K.room;
  const available=()=>KeeperBoltRoom.available();
@@ -41,7 +41,8 @@ const UnderShelfRoom=(()=>{
    if(out==="clang"||out==="flinch")AudioM.woodCatch();
    if(out==="kept"){State.logEvent("survey","Filed Etta’s pressure wax from under the shelf");AudioM.discover();}
    rollFrom=out==="rolled"?previous:null;
-   try { Rooms.render(); } finally { rollFrom=null; }
+   emerge=out==="clang";
+   try { Rooms.render(); } finally { rollFrom=null;emerge=false; }
    Game.refreshHUD();
    if(out!=="rolled")RoomFeedback.show(notes[out]);
  }
@@ -49,6 +50,6 @@ const UnderShelfRoom=(()=>{
    "us-retreat":()=>use("retreat"),"us-take":()=>use("take"),
    ...Object.fromEntries(G.rails.map((_,i)=>["us-cart"+i,()=>use("cart",i)]))};
  return {owns,available,linked,listed,objective,hints,journal,actions,enter:()=>go(K.room),
-   scene:hs=>A.scene(state(),layout(),hs,Settings.get("quality"),false,rollFrom),
+   scene:hs=>A.scene(state(),layout(),hs,Settings.get("quality"),false,rollFrom,emerge),
    preview:()=>A.scene(K.fresh(),layout(),()=>"",Settings.get("quality"),true)};
 })();

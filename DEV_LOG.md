@@ -3258,3 +3258,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Replaced flat upper wall shading with a tightly clipped, grayscale CC0 plaster crop and thin damp lines around the sill. The original ceramic wainscot, floor projection, dirt, interactive seat, flush and mirror remain independent.
 - High and Medium reference different compressed maps; Low loads neither. The texture can never capture pointer events. No rooms, puzzle progress or measured duration added by this art change.
+
+### Under-Shelf crawler: an articulated last step and wet shell
+
+- Replaced the old straight leg shapes with eight hinged, separately timed feet, matched floor contact patches, flexible armor and jaw-mounted residue. The spring plate plays one quick approach; reloading a waiting scene preserves the settled pose.
+- The final step begins on the correct side of the low aperture. A 1,000-edition test checks the physical segment for each possible trolley position without moving the witness or changing the shelter solution. The actual browser test repeats wrong approach, retreat and Continue for six authored layouts at all three visual tiers.
+- Next: move to a distinct upright actor and its own motion profile, then return to additional required narrative work. This pass is atmosphere, not a new chapter or a duration claim.

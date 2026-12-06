@@ -41,3 +41,18 @@ runtime art remains original JavaScript pixels. The stains and beads
 are instanced within each existing gait frame, so the light holds them
 as exactly still as the body. Nothing is projected onto the player's
 camera and no raw reference image ships.
+
+## Under-Shelf crawler: alternating phase on the last step
+
+The supplied crawler renderer offsets opposing legs by half a cycle and
+adjacent pairs by 0.9 radians; its armor follows a separate travelling
+wave. The Under-Shelf version preserves those relationships and the
+low-bob character of the centipede design, but uses eight rooted limbs,
+original shaded armor, and a jaw-mounted wet drip. It is not the Forge's
+full creature renderer or a copy of its output.
+
+The only animated advance begins already clear of the partition and ends
+at the existing listener point. Both feet and contact patches use the
+same authored pairs. Reduced motion goes straight to the planted pose;
+Continue does not rerun the emergence. The existing trolley visibility
+and ankle-height approach still decide whether the player can cross.

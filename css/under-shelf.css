@@ -20,3 +20,39 @@
   from { transform: translate(var(--us-dx),var(--us-dy)); }
   to { transform: translate(0,0); }
 }
+
+/* One phasic crawling step from the inside face of the jamb. A planted toe
+   retains its contact patch; the patch softens only during that toe's lift. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) .us-emerge {
+    animation: us-final-step .38s cubic-bezier(.19,.60,.44,1) both;
+  }
+  body:not(.reduced) .us-emerge .us-shin {
+    animation: us-fold-shin .206s var(--us-step-delay) ease-in-out 2;
+  }
+  body:not(.reduced) .us-emerge .us-pad {
+    animation: us-lift-pad .206s var(--us-step-delay) ease-in-out 2;
+  }
+  body:not(.reduced) .us-emerge .us-armored-section {
+    animation: us-plates-wave .32s var(--us-phase) ease-out both;
+  }
+}
+@keyframes us-final-step {
+  0% { transform: translate(var(--us-slide-x),var(--us-slide-y)); }
+  56% { transform: translate(0,.9px); }
+  100% { transform: translate(0,0); }
+}
+@keyframes us-fold-shin {
+  0%,100% { transform: rotate(0); }
+  30% { transform: rotate(6deg); }
+  54% { transform: rotate(-3.5deg); }
+}
+@keyframes us-lift-pad {
+  0%,67%,100% { opacity: 1; }
+  27%,52% { opacity: .22; }
+}
+@keyframes us-plates-wave {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(2.2px); }
+  49% { transform: translateX(-1.7px); }
+}

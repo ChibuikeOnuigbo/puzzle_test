@@ -20,6 +20,8 @@ const UnderShelfArt=((G,K)=>{
    <radialGradient id="us-lamp"><stop stop-color="#d0a26c" stop-opacity=".32"/><stop offset=".55" stop-color="#a07a51" stop-opacity=".08"/><stop offset="1" stop-color="#a47a52" stop-opacity="0"/></radialGradient>
    <linearGradient id="us-drain" x1="25%" y1="2%" x2="60%" y2="99%"><stop stop-color="#141f21" stop-opacity=".62"/><stop offset=".64" stop-color="#252527" stop-opacity=".40"/><stop offset="1" stop-color="#262021" stop-opacity="0"/></linearGradient>
    <radialGradient id="us-practical"><stop stop-color="#fff2c2" stop-opacity=".36"/><stop offset="1" stop-color="#ad895e" stop-opacity="0"/></radialGradient>
+   <radialGradient id="us-skin" cx=".34" cy=".24" r=".79"><stop stop-color="#a78b77"/><stop offset=".44" stop-color="#70594e"/><stop offset=".74" stop-color="#463437"/><stop offset="1" stop-color="#261b22"/></radialGradient>
+   <radialGradient id="us-bead" cx=".28" cy=".22" r=".81"><stop stop-color="#b87057"/><stop offset=".32" stop-color="#934a43"/><stop offset="1" stop-color="#3b222a"/></radialGradient>
    <radialGradient id="us-contact"><stop stop-color="#131313" stop-opacity=".85"/><stop offset="1" stop-color="#0c0c0c" stop-opacity="0"/></radialGradient>
    <pattern id="us-weave" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 0v7M4 0v7M0 3h7M0 6h7" fill="none" stroke="#d0ad81" stroke-width=".5" opacity=".41"/></pattern>
    <clipPath id="us-return-mask">${rect(frame.x+9,frame.y+9,frame.w-18,frame.h-10,"#fff")}</clipPath>
@@ -121,27 +123,55 @@ const UnderShelfArt=((G,K)=>{
       (q==="high"?path("M-14-77q8 18 10 20l-9 28m3-10 12-20m-10-16 11 10","#4f3130",3,"none",.7):"")+
       path("M72-90q25-22 30-5m-28-10 13-3","#9c876d",3)+"</g>";
  }
- function crawler(d,q){
+ function crawler(d,q,move){
    const pose=K.listener(d),[x,y]=at(pose.x,0,pose.z),scale=focal/(camera-pose.z)/120;
-   const legs=[3,2,1,0].map((i)=>[-1,1].map(sign=>{
-     const u=sign*(17+i*3),v=-18-i*8,k=sign*(55+i*8),b=-26-i*7,xe=sign*(76+i*6),ye=-2-i*7;
-     return path(`M${u} ${v}Q${sign*(36+i*6)} ${b-13} ${k} ${b}L${xe} ${ye}l${sign*4} 1`,"#211b1c",10-i*.7)+
-       path(`M${u} ${v-2}Q${sign*(36+i*6)} ${b-13} ${k} ${b-1}L${xe} ${ye-2}`,"#796457",5-i*.5)+
-       path(`M${k-sign*8} ${b-5}l${sign*8} 4m${4*sign} 4 6 7`,"#bb9a77",1.2)+
-       oval(k,b,3.1,2.4,"#4d3b31")+oval(xe,ye+1,9,2.1,"url(#us-contact)");
-   }).join("")).join("");
+   const near=K.entrance(d),[fromX,fromY]=at(near.x,0,near.z);
+   const top=q==="high",detail=q!=="low",motion=move?" us-emerge":"";
+   const legs=[3,2,1,0].flatMap(i=>[-1,1].map(side=>{
+     const root=side*(17+i*3),y0=-18-i*8,knee=side*(50+i*6),y1=-36-i*6,heel=side*(76+i*5),floor=-i*7-2;
+     const pair=side+":"+i;
+     const phase=(-K.stride(side,i)*206).toFixed(1);
+     const femur=`M${root} ${y0}Q${side*(35+i*5)} ${y1-13} ${knee} ${y1}`;
+     const tibia=`M${knee} ${y1}q${side*13} 3 ${heel-knee} ${floor-y1}l${side*5} 1`;
+     return `<g data-us-leg="${pair}" style="--us-step-delay:${phase}ms">
+       <ellipse class="us-pad" data-us-step-contact="${pair}" cx="${heel+side*3}" cy="${floor+2}" rx="9" ry="2.7" fill="url(#us-contact)"/>
+       ${path(femur,"#21181d",12-i*.73)}${path(femur,"url(#us-lacquer)",7.4-i*.6)}
+       <g class="us-shin" style="transform-origin:${knee}px ${y1}px">
+         ${path(tibia,"#291e22",8-i*.56)}${path(tibia,"#796050",4-i*.36)}
+         ${detail?path(`M${knee+side*3} ${y1+3}q${side*6} 4 ${side*9} 10`,"#bd9a7d",1.05,"none",.82):""}
+         ${path(`M${heel} ${floor}l${side*5} 1 ${side*3} -1m${-side*5} 1 ${side*5} 1`,"#211a1d",1.65)}
+       </g>
+       ${oval(knee,y1,4.1,3.25,"#46312c")}
+       ${detail?oval(knee-side*.6,y1-1.2,2,.77,"#aa8a67"):""}
+     </g>`;
+   })).join("");
    const armor=Array.from({length:6},(_,i)=>{
-     const h=-59+i*8,w=22+i*3;
-     return path(`M-${w} ${h+8}q${w} -21 ${2*w} 0l-3 8q-${w} -13 -${w*2-6} 0z`,"#2c211e",2,"url(#us-lacquer)")+
-       (q==="low"?"":path(`M-${w-5} ${h+7}q${w-3} -14 ${w*2-11} 0m-${w-5} -8 2 5`,"#b49a7b",1,"none",.58));
+     const h=-63+i*8.3,w=17+i*4;
+     const outline=`M${-w} ${h+9}Q${-w*.77} ${h-6} 0 ${h-6}T${w} ${h+9}q${-w*.33} 8 ${-w*.8} 3t${-w*1.2} -3Z`;
+     let etch="";
+     if(detail){
+       for(let j=0;j<(top?15:6);j++){
+         const u=(j*17%33-16)*w/21,v=h+((j*11+i*3)%11)*.73+2;
+         etch+=path(`M${u.toFixed(1)} ${v.toFixed(1)}q${1+j%3} -1 ${2+j%4} .45`,j%4?"#4b3634":"#c8a88f",top?.81:.68,"none",j%4?.78:.54);
+       }
+     }
+     return `<g class="us-armored-section" style="--us-phase:${i*-19}ms">${path(outline,"#271d20",2.3,"url(#us-skin)")}${etch}
+       ${detail?path(`M${-w+4} ${h+7}q${w} -11 ${2*w-9} 1`,"#baa087",1.15,"none",.66):""}
+       ${top?path(`M${w*.43} ${h+3}l3 3-3 4 5 2`,"#412725",1.35,"none",.76):""}</g>`;
    }).join("");
-   return `<g transform="translate(${x} ${y}) scale(${scale})" data-under-shelf-crawler>`+
-     oval(0,-5,82,12,"url(#us-contact)")+legs+'<g class="us-creature-neck">'+armor+
-     path("M-26-20q27-12 51 1l-8 10h-36z","#291c1d",2,"url(#us-lacquer)")+
-     path("M-18-13l-7 7 2 5m43-12 5 9-3 2","#9b6854",2.2)+
-     oval(-10,-16,2.7,1.5,"#d9ad7f")+oval(9,-16,2.7,1.5,"#d9ad7f")+
-     path("M-19-12l-6 8 5 4m35-12 7 8-6 4m-23-8 3 8","#594036",2.4)+
-     (q==="high"?path("M22-15l-4 5 3 6-1 8m-26-14 3 8","#9b473d",1.7):"")+"</g></g>";
+   return `<g transform="translate(${x} ${y}) scale(${scale})" data-under-shelf-crawler>
+    <g class="us-stance${motion}" style="--us-slide-x:${((fromX-x)/scale).toFixed(2)}px;--us-slide-y:${((fromY-y)/scale).toFixed(2)}px;" data-us-last-step="${move?'yes':'no'}">
+     ${oval(0,-5,87,14,"url(#us-contact)")}${legs}<g class="us-creature-neck">${armor}
+      ${path("M-28-23q6-13 30-10 23 1 27 14l-11 16-35 1z","#2a2025",2.3,"url(#us-skin)")}
+      ${path("M-19-12q18-8 39-1L12 1Q-3 7-13 0Z","#312122",2,"#21191e")}
+      ${path("M-20-18l-5 11 8 8 2-8m36-11 5 11-8 9-2-8","#94695a",1.4,"#694645")}
+      ${oval(-10,-19,3.5,2,"#342328")}${oval(11,-18,3.6,2,"#342328")}
+      ${oval(-10,-19,1.3,.81,"#c89e6f")}${oval(11,-18,1.2,.79,"#bf956d")}
+      ${path("M-7-10l2 4 2-5m7 0 2 5 2-5","#a68875",1.05)}
+      <g data-us-mouth-seep>${path("M1-5q-4 5-.7 9-.7 4-2.3 7 2 3 4 -.5l1-8 4-5Z","#512d2c",.9,"#733a37")}
+        ${detail?path("M2-2q-1 5-.1 8l-1 5","#bc735e",.78,"none",.81):""}
+        ${top?'<path class="us-mouth-bead" d="M.75 10q-2.6 4-1.8 6.4 2.7 1.8 3.4-1.6Z" fill="url(#us-bead)"/>':""}</g>
+     </g></g></g>`;
  }
  function portal(passive){
    const {x,y,w,h}=frame;
@@ -150,7 +180,7 @@ const UnderShelfArt=((G,K)=>{
      (passive?"":DoorwayView.slot(K.returnRoom,{x:x+9,y:y+9,width:w-18,height:h-10},{cut:"us-return-mask"}))+
      path(`M${x+2} ${y+h-1}h${w-4}`,"#8f7659",4)+"</g>";
  }
- function scene(s,d,hs,q,passive=false,from=null){
+ function scene(s,d,hs,q,passive=false,from=null,emerge=false){
    let art=barrier(d,q,passive)+portal(passive),hot="";
    const mount=(id,x,y,w,h,title,object)=>{
      art+=`<g id="v_us_${id}">${object}</g>`;
@@ -158,7 +188,7 @@ const UnderShelfArt=((G,K)=>{
    };
    if(passive)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">${defs+ground(q)}${art}</svg>`;
    const closed=s.phase==="close"||s.phase==="filed",active=s.phase==="waiting"||closed;
-   if(active)art+=crawler(d,q);
+   if(active)art+=crawler(d,q,emerge);
    art+=cart(s.cart,q,from);
    art+=line([-2.62,.006,1.63],[1.57,.006,1.63],"#262722",9)+
         line([-2.62,.011,1.63],[1.57,.011,1.63],"#9b8771",2);
