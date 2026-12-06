@@ -3317,3 +3317,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Adapted the unhurried Monster Forge Giant silhouette into eight viewing angles and twelve walking phases. The coat rocks, the hands counter-swing and the soles trade off; each planted foot cancels the body’s forward motion until it lifts.
 - The sprite samples the real patrol distance, including the cycle boundary. The path, detection, shelter, Pardon and struck-player recovery are unchanged. Reduced motion pins the sprite to its neutral pose and no longer displays the gait.
+
+### Stilled Reel: three cast weights you can recognize on film and in person
+
+- Gave the ring, triangle, and square racks different forged handles, base profiles and metal finishes. All three match the cast shapes visible in the CRT and still retain the original raised marks, exact authored locations and screen clipping.
+- High and Medium use separate tiny cast-iron material swatches derived from the original generated design study. The live rack, actual weight geometry and film frame remain code-built. Low still draws the same three shapes, without downloading the texture.

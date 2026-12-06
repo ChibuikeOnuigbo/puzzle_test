@@ -25,7 +25,31 @@ const StilledReelArt=(()=>{
      seen+'</g><path d="'+shape+'" fill="none" stroke="#4b4035" stroke-width="14"/>'+
      '<path d="'+shape+'" fill="none" stroke="#8d7457" stroke-width="5"/><path d="M8 '+h+'h'+(w-16)+'" stroke="#373538" stroke-width="8"/></g>';
  }
- function rack(i,slot,mono){
+ const weights=[
+   {name:"arched",grip:"M-13-16v-9a13 13 0 1 1 26 0v9h-5v-9a8 8 0 1 0-16 0v9Z",
+    iron:"M-22 5v-15q1-9 9-11h26q8 2 9 11V5l-5 4h-34Z", crown:"M-19-10q9-13 33-8", highlight:"#bc9160", base:"#564338"},
+   {name:"triangular",grip:"M-16-37h32l-11 21H-5Zm6 4 8 13h4l8-13Z",
+    iron:"M-24-9l10-10h28l10 10V5l-4 4h-40l-4-4Z", crown:"M-21-8l9-9h21", highlight:"#819a78", base:"#465249"},
+   {name:"square",grip:"M-16-36h32l3 4v15h-6v-14h-26v14h-6v-15Z",
+    iron:"M-18-19h36l6 10v8l3 4v5h-54V3l3-4v-8Z", crown:"M-20-7h39m-42 9h46", highlight:"#a38b9a", base:"#50414a"},
+ ];
+ function castWeight(i,slot,mono,quality){
+   const w=weights[i],x=72+78*slot,polish=quality!=="low";
+   const rim=mono?"#9da690":w.highlight, iron=mono?"#4a544a":w.base;
+   return `<g data-reel-position="${slot}" data-reel-weight="${w.name}" transform="translate(${x} 134)">
+     <ellipse cy="9" rx="28" ry="6" fill="#151a16" opacity=".81"/>
+     <path d="${w.grip}" fill="${iron}" fill-rule="evenodd" stroke="#202421" stroke-width="2.2"/>
+     ${polish?`<path d="${w.grip}" fill="url(#reel-cast-iron)" fill-rule="evenodd" opacity=".55" style="mix-blend-mode:soft-light"/>`:""}
+     <path d="${w.iron}" fill="${iron}" stroke="#262722" stroke-width="2.2"/>
+     <path d="${w.iron}" fill="url(#reel-heavy-depth)" opacity=".71"/>
+     ${polish?`<path d="${w.iron}" fill="url(#reel-cast-iron)" opacity=".76" style="mix-blend-mode:soft-light"/>`:""}
+     <path d="${w.crown}" fill="none" stroke="${rim}" stroke-width="1.2" opacity=".81"/>
+     <path d="M-17 5h34" stroke="#201f20" stroke-width="2.4" opacity=".77"/>
+     ${i===2?'<path d="M-12-17v3m25-3v3" stroke="#c1aa91" stroke-width="2.4"/>':""}
+     ${mark(i,0,-5,.68,mono?"#d0ccb1":rim)}
+   </g>`;
+ }
+ function rack(i,slot,mono,quality){
    const X=72+78*slot,face=mono?"#39453e":"#5b4c3f",hu=mono?"#bbc4a8":p[i],holder=mono?"#7a816c":s[i];
    return box(22,25,260,156,face,mono?"#63776b":"#34282a")+
      '<path d="M30 155h245l-13 15H43Z" fill="'+holder+'"/>'+
@@ -36,14 +60,14 @@ const StilledReelArt=(()=>{
        return '<ellipse cx="'+x+'" cy="144" rx="25" ry="8" fill="#292e2b"/>'+
          '<path d="M'+(x-17)+' 143h34m-28 3h22" stroke="#b5a47c" opacity=".67" stroke-width="2"/>';
      }).join("")+
-     '<g data-reel-position="'+slot+'" transform="translate('+X+' 134)"><ellipse cy="10" rx="23" ry="6" fill="#171e1b" opacity=".77"/>'+
-     '<path d="M-20 6v-25q2-20 19-21 19 0 20 19v27Z" fill="'+holder+'" stroke="#202626" stroke-width="4"/>'+
-     '<path d="M-15 2v-21q4-16 14-15" fill="none" stroke="'+hu+'" stroke-width="3" opacity=".74"/>'+mark(i,0,-14,.76,hu)+'</g>';
+     castWeight(i,slot,mono,quality);
  }
  const name=(i,slot)=>names[i]+" rack, weight at the "+slots[slot];
  const base=(room,quality)=>'<defs><radialGradient id="reel-wash"><stop stop-color="#53493f"/><stop offset="1" stop-color="#25282a"/></radialGradient>'+
    '<linearGradient id="reel-floor" x2="0" y2="1"><stop stop-color="#423b37"/><stop offset="1" stop-color="#242122"/></linearGradient>'+
    (quality==="low"?"":'<pattern id="reel-plaster" width="288" height="288" patternUnits="userSpaceOnUse"><image href="art/blind-landing/plaster.webp" width="288" height="288"/></pattern>')+
+   '<linearGradient id="reel-heavy-depth" x2="14%" y2="100%"><stop stop-color="#b58c69" stop-opacity=".36"/><stop offset=".38" stop-color="#312c2b" stop-opacity=".09"/><stop offset="1" stop-color="#171a19" stop-opacity=".85"/></linearGradient>'+
+   (quality==="low"?"":'<pattern id="reel-cast-iron" width="52" height="52" patternUnits="userSpaceOnUse"><image href="art/reel-cabinet/cast-iron-'+quality+'.webp" width="52" height="52"/></pattern>')+
    '<radialGradient id="reel-glass"><stop stop-color="#4b6256"/><stop offset=".7" stop-color="#354b42"/><stop offset="1" stop-color="#1b2825"/></radialGradient>'+
    '<linearGradient id="reel-enamel" x2=".16" y2="1"><stop stop-color="#706452"/><stop offset=".29" stop-color="#50493f"/><stop offset="1" stop-color="#2b2627"/></linearGradient>'+
    (quality==="low"?"":'<pattern id="reel-metal" width="136" height="115" patternUnits="userSpaceOnUse"><image href="art/reel-cabinet/enamel-'+quality+'.webp" width="136" height="115"/></pattern>')+
@@ -76,7 +100,7 @@ const StilledReelArt=(()=>{
      <path d="M382 396q-24-2-26-29V222q0-23 20-24 177-12 358 0 26 1 27 23l-2 144q-5 28-27 29Z" fill="#18221d" stroke="#323830" stroke-width="5"/>
      <path d="${tube}" fill="url(#reel-glass)" stroke="#738172" stroke-width="2.1" data-reel-glass-gasket/>
      <g clip-path="url(#reel-vacuum-clip)" data-reel-optical-layer>
-       <g data-reel-screen-contents transform="translate(393 207) scale(1.15 .96)">${rack(s.feed,StilledReel.visible(s,e),true)}</g>
+       <g data-reel-screen-contents transform="translate(393 207) scale(1.15 .96)">${rack(s.feed,StilledReel.visible(s,e),true,q)}</g>
        <path d="${tube}" fill="url(#reel-phosphor)" data-reel-phosphor-plane pointer-events="none"/>
        ${polish?'<path d="M368 206h382v185H369Z" fill="url(#reel-lines)" opacity=".66" pointer-events="none"/><path data-reel-specular d="M373 228Q529 189 711 212L582 220Q466 218 377 240Z" fill="url(#reel-glint)" pointer-events="none"/>':""}
        ${high?'<path d="M376 248q3-13 14-17m-10 58 5-14M731 369l5-13m-344 23h6" fill="none" stroke="#a4ac91" opacity=".37" stroke-width="1.4" pointer-events="none"/>':""}
@@ -147,7 +171,7 @@ const StilledReelArt=(()=>{
        '<path d="M304 563h874v20H304Zm41 11h23v47h-23Zm775 0h22v47h-22Z" fill="#4b3c34"/>';
      for(const i of choices){
        const x=286+i*292;
-       art+='<ellipse cx="'+(x+140)+'" cy="539" rx="126" ry="13" fill="#2a2525" opacity=".51"/><g data-reel-rack="'+i+'" role="img" aria-label="'+name(i,e.actual[i])+'" transform="translate('+x+' 319) scale(.92 1.17)">'+rack(i,e.actual[i],false)+'</g>'+
+       art+='<ellipse cx="'+(x+140)+'" cy="539" rx="126" ry="13" fill="#2a2525" opacity=".51"/><g data-reel-rack="'+i+'" role="img" aria-label="'+name(i,e.actual[i])+'" transform="translate('+x+' 319) scale(.92 1.17)">'+rack(i,e.actual[i],false,quality)+'</g>'+
          '<path d="M'+(x+31)+' 516h10l-4 18h-10Zm204 0h10l5 18h-10Z" fill="#433631" stroke="#2b2929" stroke-width="3"/>';
        const z=x+39+e.actual[i]*71.8;
        const strip='<path d="M'+z+' 525h50l18 15h-56Z" fill="'+(s.sample?.feed===i?"#625547":"#b5a07d")+'" stroke="#4e382f" stroke-width="3"/>'+

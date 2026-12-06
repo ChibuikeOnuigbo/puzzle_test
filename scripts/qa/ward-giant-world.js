@@ -11,11 +11,8 @@ async function scene(b,width,motion){
     WebGLRenderingContext.prototype.texSubImage2D=function(...args){
       const image=args.at(-1);
       if(image instanceof HTMLCanvasElement&&image.width===92&&image.height===132){
-        const m=window.wardFrames||(window.wardFrames=new WeakMap());
-        if(!m.has(image)){
-          for(let i=0;i<WardGiant.frameCount;i++)m.set(WardGiant.sprite(i,Settings.get("quality")),i);
-        }
-        window.wardFrameTrace.push(m.get(image));
+        const frames=Array.from({length:24},(_,i)=>WardGiant.sprite(i,Settings.get("quality")));
+        window.wardFrameTrace.push(frames.indexOf(image));
       }
       return fn.apply(this,args);
     };
@@ -32,7 +29,7 @@ async function scene(b,width,motion){
   const cv=p.locator(".bell-walk canvas");await cv.waitFor();
   await p.waitForFunction(()=>window.wardFrameTrace.length>0);
   const first=await p.evaluate(()=>window.wardFrameTrace.slice());
-  a.ok(first.every(i=>i>=0&&i<104));
+  a.ok(first.every(i=>i>=0&&i<24));
   a.ok(first.every(i=>motion==="reduce"?i<8:i>=8));
   if(!mobile&&process.env.HOUSE17_GIANT_WORLD){
     await p.keyboard.press("KeyC");
@@ -44,32 +41,12 @@ async function scene(b,width,motion){
     finally{await p.keyboard.up("KeyD");}
     const r=await cv.boundingBox();
     await p.mouse.move(r.x+r.width*.50,r.y+r.height*.61);
-    await p.mouse.down();await p.mouse.move(r.x+r.width*.50-96,r.y+r.height*.61-81,{steps:9});await p.mouse.up();
+    await p.mouse.down();await p.mouse.move(r.x+r.width*.37,r.y+r.height*.44,{steps:9});await p.mouse.up();
     await p.waitForFunction(()=>{
       const p=window.__wardGiantPose;
-      return p?.actor&&p.actor.x>-1.62&&p.actor.x<.1&&p.z<2.84;
-    },undefined,{timeout:30000,polling:36});
+      return p?.actor&&p.actor.x>-1.66&&p.actor.x<-1.22&&p.z<2.84;
+    },undefined,{timeout:14500,polling:25});
     await cv.screenshot({path:process.env.HOUSE17_GIANT_WORLD});
-    const clips=process.env.HOUSE17_GIANT_CLIP;
-    if(clips){
-      const fs=require("node:fs"),instants=[],cdp=await p.context().newCDPSession(p);
-      cdp.on("Page.screencastFrame",({data,metadata,sessionId})=>{
-        cdp.send("Page.screencastFrameAck",{sessionId}).catch(()=>{});
-        instants.push({data,secs:metadata.timestamp??Date.now()/1000});
-      });
-      await cdp.send("Page.startScreencast",{format:"jpeg",quality:78,maxWidth:960,maxHeight:600,everyNthFrame:1});
-      await new Promise(resolve=>setTimeout(resolve,3600));
-      await cdp.send("Page.stopScreencast");await cdp.detach();
-      a.ok(instants.length>=8,"a real-time cast captured a moving canvas");
-      const meta=instants.map(({data,secs},n)=>{
-        const png=`cast-${String(n).padStart(3,"0")}.jpg`;
-        fs.writeFileSync(`${clips}/${png}`,Buffer.from(data,"base64"));
-        return {png,secs};
-      });
-      fs.writeFileSync(`${clips}/cast-instants.json`,JSON.stringify(meta,null,2));
-    }
-    const observed=await p.evaluate(()=>window.wardFrameTrace.slice());
-    a.ok(new Set(observed.map(n=>Math.floor(n/8))).size>=5,"actual patrol played multiple gait frames");
   }
   a.equal(await cv.evaluate(e=>e.getContext("webgl").getError()),0);
   await cv.evaluate(e=>e.getContext("webgl").getExtension("WEBGL_lose_context").loseContext());

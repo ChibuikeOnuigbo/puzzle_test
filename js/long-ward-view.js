@@ -75,7 +75,7 @@ const LongWardView=(()=>{
      advance(v,dt){
        const scan=M.tick(s,dt);
        const pose=M.patrolPose(s.stalker.active);
-       actor=s.crossed&&scan.near?{room:"lower",position:{x:pose.x,z:pose.z},facing:pose.facing,distance:pose.distance}:null;
+       actor=s.crossed&&scan.near?{room:"lower",position:{x:pose.x,z:pose.z},facing:pose.facing,stride:pose.stride}:null;
        exposed=actor&&v.area==="lower"&&!G.shelter(s,v)?exposed+dt:0;
        if(exposed>=1.25){
          retreat=true;Object.assign(v,{x:0,z:2.61,room:"press",area:"press",duck:false,eyeY:1.57});

@@ -33,6 +33,9 @@ async function run(b,mobile,edition,quality=mobile?"low":"high"){
    a.equal(frames.length,2);
    for(const [x,y,w,h] of frames)a.deepEqual(verify({x,y,width:w,height:h},{left:132,top:85,right:1148,floor:497}),[]);
    a.equal(await page.locator('[id="reel-metal"]').count(),mobile?0:1);
+   const cast=page.locator('pattern#reel-cast-iron image');
+   a.equal(await cast.count(),quality==="low"?0:1);
+   if(quality!=="low")a.equal(await cast.getAttribute("href"),"art/reel-cabinet/cast-iron-"+quality+".webp");
    a.equal(await page.locator('[data-fixture="reel-lamp"]').count(),1);
    a.equal(await page.locator("[data-reel-vacuum-shell]").count(),1);
    a.equal(await page.locator("[data-reel-vents]").count(),1);
@@ -49,13 +52,16 @@ async function run(b,mobile,edition,quality=mobile?"low":"high"){
    }));
    a.equal(await frame(),"early");await use("print");
    a.equal(await page.evaluate(()=>StilledReelRoom.done()),false);
-   const previous=[],later=[];
+   const previous=[],later=[],shells=[];
    for(const i of [0,1,2]){
      await use("feed-"+i);previous[i]=await pos();
+     shells.push(await page.locator("[data-reel-weight]").getAttribute("data-reel-weight"));
      await use("switch");a.equal(await frame(),"late");later[i]=await pos();
      await use("switch");a.equal(await frame(),"early");
    }
    await go("bay","reelbay");await shot("real-racks");
+   a.deepEqual(shells,["arched","triangular","square"]);
+   a.deepEqual(await page.locator("[data-reel-weight]").evaluateAll(nodes=>nodes.map(n=>n.dataset.reelWeight)),shells);
    const real=[];
    for(const n of [0,1,2])real[n]=await page.locator('[data-reel-rack="'+n+'"] [data-reel-position]').getAttribute("data-reel-position");
    const candidate=real.findIndex((p,i)=>p!==later[i]);
