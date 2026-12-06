@@ -5,7 +5,25 @@ const RainArt=(()=>{
  const mark=(x,y,n,fill=tint[n])=>n===0?'<path d="M'+x+' '+(y-13)+'l13 26h-26Z" fill="'+fill+'"/>':
    n===1?'<path d="M'+(x-13)+' '+(y-11)+'h26v22h-26Z" fill="'+fill+'"/>':
    '<path d="M'+x+' '+(y-15)+'l15 15-15 15-15-15Z" fill="'+fill+'"/>';
+ function shed(s,enabled,hs){
+   const Q=Settings.get("quality"), A=ServiceRoomArt;
+   let doors="", spots="";
+   const door=(name,id,x,label,active)=>{
+     const y=245,w=160,h=293;
+     doors+=A.shedDoor(id,x,y,w,h);
+     if(active)spots+=hs(name,x-4,y-4,w+8,h+6,label,id);
+   };
+   door("rain-basin","v-rain-basin",79,"Return to the basin",enabled);
+   if(ButtonLedgerRoom.enabled())door("button-entry","v_button-entry",311,"Walk into the old coat-check",true);
+   if(TransomRoom.enabled())door("transom-enter","v-transom-enter",1034,"Follow the open passage to the transom",true);
+   if(enabled&&!s.proof)spots+=hs("rain-proof",578,396,253,83,"Keep the inward rain mark on the original record","v-rain-proof");
+   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-rain-room="archive" data-rain-gate="${s.gate}" data-rain-view="${s.view}" data-door-wall="${A.wall(false)}">
+     <g id="layer-back">${A.backdrop(false,Q)}</g>
+     <g id="layer-mid">${doors}<g id="v-rain-proof">${A.shedDesk(Q)}</g></g>
+     <g id="layer-front"></g><g id="hotspots">${spots}</g></svg>`;
+ }
  function scene(room,s,e,enabled,hs){
+   if(room==="archive")return shed(s,enabled,hs);
    let art="",spots="";
    const motion=enabled&&!Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
    const paused=!motion?" data-rain-still":"";
@@ -94,13 +112,6 @@ const RainArt=(()=>{
      if(dry)hatch("workshop",318,266,194,221,"Take the dry intake to the workshop");
      hatch("archive",751,168,298,331,"Enter the washed record shed");
      art+='<path d="M372 555l321-89 65 22-225 127Z" fill="#557875" stroke="#3c4b49" stroke-width="6"/>';
-   }else{
-     hatch("basin",81,311,228,257,"Return to the basin");
-     art+=TransomRoom.homeArt()+ButtonLedgerRoom.entryArt();spots+=TransomRoom.homeSpot(hs)+ButtonLedgerRoom.entrySpot(hs);
-     const record=panel(507,246,366,258)+'<path d="M557 318l224-44 46 113-221 60Z" fill="#9f9b7e" stroke="#625e53" stroke-width="8"/>'+
-       '<path d="M585 346q40 34 93 0t100 10m-167 42 157-25" fill="none" stroke="#6d8175" stroke-width="8"/>';
-     if(!s.proof)tap("proof",477,227,426,283,"Keep the inward rain mark on the original record",record);
-     else art+=record;
    }
    if(["gallery","workshop","gutter","west","east","basin"].includes(room)&&s.view!=="bench"){
      tap("world",1116,604,104,75,"Walk through this part of the courtyard in first person",

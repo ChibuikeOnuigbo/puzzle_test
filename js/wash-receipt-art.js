@@ -12,7 +12,7 @@ const WashReceiptArt=(()=>{
       <path d="M2 2h${w-6}M4 5v${h-10}" stroke="#b49b76" stroke-width="4" opacity=".44"/></g>`;
   }
   function scene(name,hs,wall,props,spots){
-    const hi=Settings.get("quality")==="high";
+    const quality=Settings.get("quality"), hi=quality==="high", isWash=name==="wash";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-stock-room="${name}" data-door-wall="28,88,1252,491" data-stock-jam="${Number(!!WashReceipt.get("jam"))}">
     <defs>
       <linearGradient id="stock-wall" x2="1" y2="1"><stop stop-color="${wall}"/><stop offset="1" stop-color="#363135"/></linearGradient>
@@ -20,7 +20,7 @@ const WashReceiptArt=(()=>{
       <linearGradient id="stock-copper" x2=".8" y2="1"><stop stop-color="#c29a6d"/><stop offset=".41" stop-color="#81655b"/><stop offset="1" stop-color="#494343"/></linearGradient>
       <radialGradient id="stock-lamp"><stop stop-color="#ebc08e" stop-opacity=".38"/><stop offset="1" stop-color="#e4bf8f" stop-opacity="0"/></radialGradient>
     </defs>
-    <g id="layer-back">
+    <g id="layer-back">${isWash?ServiceRoomArt.backdrop(true,quality):`
       <rect width="1280" height="720" fill="#282a2b"/>
       <path d="M28 88h1224v403H28Z" fill="url(#stock-wall)"/>
       <path d="M0 0l28 88v403L0 696Zm1280 0-28 88v403l28 205Z" fill="#363638"/>
@@ -33,7 +33,7 @@ const WashReceiptArt=(()=>{
       <ellipse cx="649" cy="321" rx="413" ry="329" fill="url(#stock-lamp)" pointer-events="none"/>
       <path d="M648 0v95m-47 29 22-29h51l22 29Z" fill="#8a7059" stroke="#3d3332" stroke-width="7"/>
       <path d="M611 126h74" stroke="#f0c990" stroke-width="7"/>
-    </g><g id="layer-mid">${props}</g><g id="layer-front"></g>
+    `} </g><g id="layer-mid">${props}</g><g id="layer-front"></g>
     <g id="hotspots">${spots.map(([key,x,y,w,h,label])=>hs("stock-"+key,x,y,w,h,label,id(key))).join("")}</g></svg>`;
   }
   function pantry(hs){
@@ -63,19 +63,19 @@ const WashReceiptArt=(()=>{
     const view=WashReceipt.get("view")||{};
     const spots=[spot("pantry",63,159,174,335,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
     if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1051,159,174,335,"Walk to the underpaint studio"));
-    if(wet)spots.push(spot("paper",876,205,228,182,"Take the wet carbon"));
+    if(wet)spots.push(spot("paper",834,206,180,143,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));
-    return scene("wash",hs,"#617473",`${portal("pantry",68,164,164,327)}${UnderpaintRoom.entryArt()}
-      ${FurnitureArt.table("wash-copper-stand",{x:324,y:489,w:632,depth:54,splay:31,apron:20,floor:631,material:"painted",style:"workshop"})}
-      <path d="M254 478l146-89h517l112 85-55 59-600 18-119-45Z" fill="url(#stock-copper)" stroke="#4a3d3b" stroke-width="9"/>
-      <path d="M759 149v125q3 36 36 36h31v43m-89-204v136q-2 48 48 48h19v20" fill="none" stroke="#93796c" stroke-width="7"/>
-      <g id="${id("cradle")}"><path d="M416 190h274v107H416Z" fill="#b49f81" stroke="#63554d" stroke-width="6"/>
+    return scene("wash",hs,"#617473",`${ServiceRoomArt.shedDoor(id("pantry"),68,164,164,327)}${UnderpaintRoom.entryArt()}
+      ${ServiceRoomArt.washBench(Settings.get("quality"))}
+      <g id="${id("cradle")}"><path d="M416 190h274v107H416Z" fill="url(#srv-paper)" stroke="#63554d" stroke-width="4"/>
         <path d="M431 213h245m-231 62h210" stroke="#70604f" stroke-width="4"/>
         <path d="M514 259a34 28 0 1 1 50-18l13-10m-10 21-3-12" fill="none" stroke="#654b48" stroke-width="5"/>
         <path d="M436 217h49v45h-49m174-40h46v37h-46" stroke="#9c876d" stroke-width="4" fill="none"/></g>
-      ${wet?`<g id="${id("paper")}"><path d="M891 219h200v118H891Z" fill="#40353d" stroke="#7e6b65" stroke-width="6"/>
-        <path d="m910 232 146 12 23 79-163-5-13-31Z" fill="#bba384" stroke="#6a4b4b" stroke-width="5"/>
-        <path d="M927 257l100 12m-98 12 110 12m-92 4 88 10" stroke="#896962" stroke-width="5" fill="none"/></g>`:""}
+      ${wet?`<g id="${id("paper")}" transform="translate(182 0) scale(.75 1)"><path d="M891 219h200v118H891Z" fill="url(#srv-metal)" stroke="#48463f" stroke-width="4"/>
+        <path d="m910 232 146 12 23 79-163-5-13-31Z" fill="url(#srv-paper)" stroke="#60534b" stroke-width="2"/>
+        <path d="M927 257l100 12m-98 12 110 12m-92 4 88 10" stroke="#896962" stroke-width="3" fill="none"/>
+        <path d="M924 219v18m112-18v21" stroke="#c1a27b" stroke-width="10" stroke-linecap="round"/>
+        <path d="M936 312q20 9 50 4m26 8 31-3" fill="none" stroke="#6e5140" stroke-width="2.5" opacity=".68"/></g>`:""}
       <g id="${id("carrier")}">${WashStockFixtures.mounted(state,WashReceipt.edition(),view)}</g>`,spots);
   }
   const entryArt=()=>!WashReceipt.canVisit()?"":portal("entry",807,111,140,226)+

@@ -2338,3 +2338,13 @@ of the flashlight. High supports a small continuous variation;
 Medium and reduced motion stay steady. Low omits the extra shader.
 North shelter stays separate from the lit south track, and the
 ambient room lights never freeze the keeper.
+
+## Follow-up: Washhouse and Washed Record Shed materials
+
+- Rebuilt two service interiors with tiered materials, ceiling-lamp pools,
+  grounded furniture and wall-fit doorways. The wet carbon no longer overlaps
+  the Underpaint entrance. Existing puzzle steps and rewards are unchanged.
+- No playtime estimate added: no qualifying uncoached first play has been
+  recorded, and this is a visual upgrade.
+- Next: audit the old landing and bedroom departures against their actual
+  wall planes, and reuse the surface detail only where it fits the room.
