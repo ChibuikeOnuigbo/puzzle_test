@@ -9,6 +9,7 @@ const scope=process.argv.includes("--scope");
  try{
    const p=await b.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});
    const errors=[];p.on("pageerror",e=>errors.push(e.message));
+   p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
    await p.goto(url);await p.locator("#loader").waitFor({state:"hidden"});
    await p.locator("#btn-full-survey").click();await p.waitForFunction(()=>!Rooms.transitioning());
    const scan=await p.evaluate(({scope,rooms,seed,e,t})=>{

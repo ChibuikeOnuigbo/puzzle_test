@@ -3286,3 +3286,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Differentiated the ivy, dried paper-like flowers and damp fern with their own original rooted shapes, wet edge, leaf hues and pot drainage. High and Medium draw more leaf veins, lip grit and reflected edges; Low keeps the species silhouettes.
 - The dry stem bends and straightens when touched. Its short player lines do not award items or add a gate. The shaded pot still holds the key, first use opens the door, the service sign remains behind the tree and the two gated paths still return.
+
+### QA: catch rejected SVG paths in the room sweep
+
+- Geometry and doorway scans now count browser console errors as well as thrown script errors. The three-tier scene scan tags each error with the room and tier that produced it, catching malformed SVG even when the browser still draws the rest of the room.
+- Verified the registered 263 rooms at High, Medium and Low: 58 tabletop projections, 240 measured apertures and 89 mounted previews without errors. This is scene registration coverage, not every puzzle state or a duration claim.

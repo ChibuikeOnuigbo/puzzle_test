@@ -5,10 +5,17 @@ const {chromium}=require("playwright-core");
  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:"reduce"});
-  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const errors=[];let rendered="boot";
+  const prefix="[showroom sweep]";
+  page.on("pageerror",e=>errors.push({rendered,kind:"page",detail:e.message}));
+  page.on("console",m=>{
+    const line=m.text();
+    if(m.type()==="debug"&&line.startsWith(prefix+" ")){rendered=line.slice(prefix.length+1);return;}
+    if(m.type()==="error")errors.push({rendered,kind:"console",detail:line});
+  });
   await page.goto(process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000");
   await page.locator("#btn-full-survey").click();
-  const scan=await page.evaluate(()=>{
+  const scan=await page.evaluate(prefix=>{
    const rooms=Object.keys(ROOM_CONFIG);
    const levels=["high","medium","low"],counts=Object.fromEntries(levels.map(q=>[q,0]));
    const anomalies=[],notableSkews=[],tables=new Set(),roomShapes=new Set();
@@ -17,6 +24,7 @@ const {chromium}=require("playwright-core");
    for(const id of rooms){
     const baseline=new Map();
     for(const q of levels){
+     console.debug(prefix+" "+id+" · "+q);
      Settings.set("quality",q);State.setRoom(id);Dialogue.clear();Rooms.render();
      const scene=document.querySelector("#scene-holder > svg");
      if(!scene){anomalies.push(id+": missing SVG");continue;}
@@ -50,7 +58,7 @@ const {chromium}=require("playwright-core");
     }
    }
    return {rooms:roomShapes.size,counts,grain,tables:tables.size,anomalies,notableSkews};
-  });
+  },prefix);
   assert.equal(scan.rooms,scan.counts.high);
   assert.equal(scan.rooms,scan.counts.medium);
   assert.equal(scan.rooms,scan.counts.low);
