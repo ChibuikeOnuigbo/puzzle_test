@@ -19,7 +19,7 @@ keeps the wax tool and the original rubbing usable.
 This scope abstracts individual punch buttons and the lamp test into
 connected steps. It does not include the Impression Archive, all
 of Act IV, browser input, or timing. A [separate canonical slice](ACT_FIVE_RECOVERY.md)
-covers the two Act V branches; Act VI is not modeled here. These results
+covers the two Act V branches, and the [street plate slice](ACT_SIX_REACHABILITY.md) covers part of Act VI. These results
 do not establish first-play duration.
 
 ```sh

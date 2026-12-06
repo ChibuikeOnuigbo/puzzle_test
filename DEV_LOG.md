@@ -2629,3 +2629,17 @@ that detects a deliberately severed real sill.
   do not establish an uncoached campaign duration.
 - Next: cover the exact Act VI ending routes and continue original,
   materially different playable chapters rather than padding.
+
+## 2026-12-06: Public ending structural slice
+
+The Act VI model now goes from the live master to the public register,
+with three camera exposures, reciprocal passage back to the basement,
+both gate tags, and the fit of both carrier endpoints. All 221 reachable
+states within this slice recover the public receipt. Scoped data now
+covers a part of every act; neither the whole Act VI nor all alternate
+endings are represented in the model.
+
+- Duration: not measured. This is a test of possible states, not human
+  play or an end-to-end release certificate.
+- Next: build substantial new play beyond the opening branches, and
+  keep real first-play duration evidence separate from the rule audit.

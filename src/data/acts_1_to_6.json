@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "coverage": "partial-acts-1-through-5",
+  "coverage": "scoped-slices-all-six-acts",
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
@@ -2312,6 +2312,186 @@
           ]
         }
       ]
+    },
+    {
+      "id": 6,
+      "title": "The second delivery to the public register",
+      "timingMode": "structural-only",
+      "start": "memory",
+      "exit": "porch",
+      "rooms": [
+        {
+          "id": "memory"
+        },
+        {
+          "id": "basement"
+        },
+        {
+          "id": "hallway"
+        },
+        {
+          "id": "porch"
+        }
+      ],
+      "edges": [
+        {
+          "id": "open-master-door",
+          "from": "memory",
+          "to": "basement",
+          "requires": []
+        },
+        {
+          "id": "ordinary-hatch",
+          "from": "basement",
+          "to": "hallway",
+          "requires": []
+        },
+        {
+          "id": "ordinary-front-door",
+          "from": "hallway",
+          "to": "porch",
+          "requires": []
+        }
+      ],
+      "items": [],
+      "puzzles": [
+        {
+          "id": "second-delivery",
+          "title": "Find the original address",
+          "steps": [
+            {
+              "id": "first",
+              "room": "basement",
+              "kind": "observe",
+              "clue": "At 6:50 the door is numbered 17 and the mat is empty.",
+              "requires": []
+            },
+            {
+              "id": "middle",
+              "room": "basement",
+              "kind": "observe",
+              "clue": "At 6:51 the number changes but the mat stays empty.",
+              "requires": []
+            },
+            {
+              "id": "last",
+              "room": "basement",
+              "kind": "observe",
+              "clue": "The envelope appears in the final view beside the original 17.",
+              "requires": []
+            },
+            {
+              "id": "compare",
+              "room": "basement",
+              "kind": "compare",
+              "clue": "Compare all three views of the plate and the envelope together.",
+              "requires": [
+                "first",
+                "middle",
+                "last"
+              ]
+            },
+            {
+              "id": "flag",
+              "room": "basement",
+              "kind": "file",
+              "clue": "File the brief false number, not the arrival of the envelope.",
+              "requires": [
+                "compare"
+              ]
+            },
+            {
+              "id": "west",
+              "room": "porch",
+              "kind": "observe",
+              "clue": "Read the western gate's inner distance before consulting either route slip.",
+              "requires": []
+            },
+            {
+              "id": "east",
+              "room": "porch",
+              "kind": "observe",
+              "clue": "The eastern tag measures from its own end post, not the western zero.",
+              "requires": []
+            },
+            {
+              "id": "stops",
+              "room": "porch",
+              "kind": "interpret",
+              "clue": "Convert the far-tag measurement to a distance from the western post.",
+              "requires": [
+                "west",
+                "east"
+              ]
+            },
+            {
+              "id": "correct",
+              "room": "porch",
+              "kind": "apply",
+              "clue": "Set both inner stops and match the slip with the same ends, not merely the same span.",
+              "requires": [
+                "stops",
+                "flag"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "street-carrier",
+          "title": "Seat and file the public plate",
+          "requiresPuzzles": [
+            "second-delivery"
+          ],
+          "steps": [
+            {
+              "id": "strip",
+              "room": "porch",
+              "kind": "observe",
+              "clue": "Read the film length and the outer post span on the carrier plate.",
+              "requires": []
+            },
+            {
+              "id": "distances",
+              "room": "porch",
+              "kind": "deduce",
+              "clue": "Convert the frontage to millimetres, then compare it with the measured strip.",
+              "requires": [
+                "strip"
+              ]
+            },
+            {
+              "id": "endpoints",
+              "room": "porch",
+              "kind": "compare",
+              "clue": "Observe that the zeroed carriage is east of the western post and move to align both end marks.",
+              "requires": [
+                "distances"
+              ]
+            },
+            {
+              "id": "pin",
+              "room": "porch",
+              "kind": "commit",
+              "clue": "Pin the original only when the enlargement and both post positions match.",
+              "requires": [
+                "endpoints"
+              ]
+            },
+            {
+              "id": "receipt",
+              "room": "porch",
+              "kind": "file",
+              "clue": "File the public receipt with Mara's signature once the plate is seated.",
+              "requires": [
+                "pin"
+              ]
+            }
+          ]
+        }
+      ],
+      "shifts": [],
+      "traps": [],
+      "jams": []
     }
   ]
 }

@@ -44,7 +44,12 @@ class ModelTests(unittest.TestCase):
         result = audit(raw, seeds=1, allow_incomplete=True)
         self.assertTrue(result["modelPassed"])
         self.assertFalse(result["releaseReady"])
-        self.assertEqual(result["missingActs"], [6])
+        self.assertEqual(result["missingActs"], [])
+        last = result["acts"][-1]
+        self.assertEqual(last["act"], 6)
+        self.assertEqual(last["trialModes"], [])
+        self.assertEqual(last["graphAudit"]["deadStates"], 0)
+        self.assertTrue(any("Act 6 is a structural slice" in blocker for blocker in result["releaseBlockers"]))
         for act_id, jam in ((2,"clouded-lens"),(3,"unbalanced-cradle"),(4,"punch-pins"),(4,"transfer-weight"),(4,"watched-crossing"),(5,"hem-hook"),(5,"lintel-frame")):
             act = next(report for report in result["acts"] if report["act"] == act_id)
             self.assertEqual(act["timingMode"], "structural-only")
@@ -91,6 +96,31 @@ class ModelTests(unittest.TestCase):
                 edge["disabledSteps"] = ["returned-hem/fold"]
         report = Act(bad).audit_reachable_states()
         self.assertGreater(report["deadStates"], 0)
+
+    def test_public_receipt_allows_gate_notes_before_camera_and_keeps_return_open(self):
+        raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
+        model = Act(next(row for row in raw["acts"] if row["id"] == 6))
+        def move(state, kind, name):
+            return next(a.state for a in model.admissible_actions(state) if (a.kind, a.name) == (kind, name))
+        state = model.initial
+        for room in ("basement", "hallway", "porch"):
+            state = move(state, "travel", room)
+        for step in ("west", "east", "stops"):
+            state = move(state, "step", "second-delivery/" + step)
+        names = {a.name for a in model.admissible_actions(state)}
+        self.assertNotIn("second-delivery/correct", names)
+        self.assertNotIn("street-carrier/receipt", names)
+        for room in ("hallway", "basement"):
+            state = move(state, "travel", room)
+        for step in ("first", "middle"):
+            state = move(state, "step", "second-delivery/" + step)
+        self.assertNotIn("second-delivery/flag", {a.name for a in model.admissible_actions(state)})
+        for step in ("last", "compare", "flag"):
+            state = move(state, "step", "second-delivery/" + step)
+        answer = model.shortest(state)
+        self.assertIsNotNone(answer)
+        self.assertEqual(answer[-1].name, "street-carrier/receipt")
+        self.assertTrue(model.win(answer[-1].state))
 
     def test_the_clouded_lens_survives_a_return_trip_without_losing_evidence(self):
         raw = json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
