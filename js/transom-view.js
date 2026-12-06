@@ -14,7 +14,10 @@ const TransomView=(()=>{
      const a=k.forward||0,b=k.strafe||0;
      const speed=a>0&&k.sprint?4.25:a<0?1.82:2.65;
      v.running=a>0&&k.sprint===true;
-     if(a||b)S.walk(st,v,a*Math.sin(v.yaw)+b*Math.cos(v.yaw),a*Math.cos(v.yaw)-b*Math.sin(v.yaw),dt,speed);
+     if(a||b){
+       const watcher=api.actor().position;
+       S.walk(st,v,a*Math.sin(v.yaw)+b*Math.cos(v.yaw),a*Math.cos(v.yaw)-b*Math.sin(v.yaw),dt,speed,[watcher.x,watcher.z]);
+     }
      v.room=v.area;
    }
    function object(room,name,x,y,z,label,radius=.28){return {room,name,x,y,z,label,radius};}
@@ -46,7 +49,7 @@ const TransomView=(()=>{
        if(d<=.02||d>2.15||best&&d>best.distance)continue;
        if(Math.hypot(ax-dx*d,az-dz*d,ay-dy*d)>item.radius)continue;
        const target=[item.x-dx*.07,item.z-dz*.07];
-       if(!S.see(st,[v.x,v.z],target))continue;
+       if(!S.see(st,[v.x,v.z],target)||S.bodyOccludes(v,api.actor().position,[dx,dy,dz],d))continue;
        best={...item,distance:d};
      }
      return best;
@@ -153,7 +156,7 @@ const TransomView=(()=>{
      const facing=a.facing||Math.PI;
      return (Math.round((bearing-facing)*4/Math.PI)+16)%8+8*(a.step||0);
    };
-   const mesh={buildMesh:geometry,signature:st=>[st.screen,st.hood,st.joined,st.opened,st.proof].join("/"),sprite,angle:nextAngle,spriteSize:[.44,1.86],contactShadow:true,
+   const mesh={buildMesh:geometry,signature:st=>[st.screen,st.hood,st.joined,st.opened,st.proof].join("/"),sprite,angle:nextAngle,spriteSize:[.44,S.watcherHeight],contactShadow:true,
      moteVolume:{boxes:S.boxes,contains:(st,x,z)=>S.floor(st,x,z)}};
    const space={fresh:()=>({}),move:walk,pick};
    const moveRail=(item,v,offset)=>{
@@ -183,7 +186,7 @@ const TransomView=(()=>{
        return result;
      },
      leave:api.leave},{title:"Transom Watch",fallback:"3D is unavailable. Explore in room view.",space,mesh,portrait:true,sprint:true,
-     trace(v,a,dt){if(window.__QA__!==true)return;const b=(window.__transomTrace??=[]);b.push({t:performance.now(),dt,x:v.x,z:v.z,yaw:v.yaw,area:v.area,lit:v.lamp,run:v.running,wx:a.position.x,wz:a.position.z,frozen:a.frozen,pace:a.pace}); if(b.length>4200)b.shift();},
+     trace(v,a,dt){if(window.__QA__!==true)return;const b=(window.__transomTrace??=[]);b.push({t:performance.now(),dt,x:v.x,z:v.z,yaw:v.yaw,area:v.area,pitch:v.pitch,lit:v.lamp,run:v.running,wx:a.position.x,wz:a.position.z,frozen:a.frozen,pace:a.pace}); if(b.length>4200)b.shift();},
      shift:moveRail,use(item,v){
        if(item.name==="rail"){
          const face=Math.sin(v.yaw)>=0?1:-1;

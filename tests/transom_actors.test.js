@@ -44,3 +44,12 @@ test("the Transom watcher starts slowly, speeds up after two seconds, and resets
  a.equal(t.run(s,far,nearCenter,.15).pace,"pursuit");
  a.ok(old-far.position.x<=1.45*.15+.00001);
 });
+test("the native watcher can still pursue but cannot occupy the player's body",()=>{
+ const rules=require("../src/engine/TransomWatch"),actor=require("../src/engine/TransomActors");
+ const s={...rules.fresh(),screen:2,opened:true},e=actor.begin("screen-room");
+ e.position={x:3.67,y:1.17,z:.65};
+ const player={x:3.04,z:.65,room:"screen-room",yaw:Math.PI/2,lit:false,solid:true};
+ for(let i=0;i<100;i++)actor.run(s,e,player,.05);
+ const gap=Math.hypot(e.position.x-player.x,e.position.z-player.z);
+ a.ok(gap>=.44&&gap<.46);
+});

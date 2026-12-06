@@ -2136,3 +2136,18 @@ desktop keys and 360px touch after making actual pours. The walk is
 recorded as active time in the existing Mile of Rain chapter, but the
 first-time campaign target is still unmeasured. Next: keep developing
 new connected horror chapters and testing their entrances and returns.
+
+## December 6: Physical contact with the Transom watcher
+
+A walk down the Transom workbench used to pass within 0.010 world units of
+the watcher's centre. The first-person actor and player now stop before
+their bodies overlap. Both stay on the existing baffle geometry and the
+watcher can still catch up when unseen. Its body also blocks a screen or
+latch ray that would noticeably pass through it. An old overlapping save
+can separate, and the illustrated mode keeps its existing movement rules.
+
+The first-person check uses actual aim and retreat on desktop and 360px
+touch. The player can hold the flashlight on the watcher while stepping
+backward; the solid screen and alternate return stay available. No
+completion time claim. Next: keep checking that the real 3D geometry
+matches what is drawn and grow the playable late story.

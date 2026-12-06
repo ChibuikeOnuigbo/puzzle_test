@@ -1,6 +1,6 @@
 "use strict";
 const TransomSpatial=(P)=>{
-const radius=.23, railRadius=radius+.047;
+const radius=.23, watcher=.21, watcherHeight=1.86, railRadius=radius+.047;
 const lintels={x0:2.2,x1:2.29,low:1.15,high:1.47,sides:[[-1.31,-.98],[.98,1.31]]};
 const boxes=[
  {id:"center",x0:-2.2,x1:2.2,z0:-2,z1:1.58},
@@ -109,17 +109,31 @@ function slide(s,target,player,actor){
  s.screen=target;
  return "moved";
 }
-function walk(s,view,dx,dz,delta,speed=2.65){
+const bodyGap=(p,body)=>body?Math.hypot(p[0]-body[0],p[1]-body[1]):Infinity;
+function separates(p,body,before){
+ const d=bodyGap(p,body);
+ return d>=radius+watcher||d>bodyGap(before,body)+.000001;
+}
+function bodyOccludes(v,body,direction,distance){
+ if(!body)return false;
+ const [dx,dy,dz]=direction,den=dx*dx+dz*dz;
+ if(den<.005)return false;
+ const x=body.x-v.x,z=body.z-v.z,t=(x*dx+z*dz)/den;
+ const height=1.57+dy*t;
+ return t>.06&&t<distance&&height>=0&&height<=watcherHeight&&Math.hypot(x-dx*t,z-dz*t)<watcher;
+}
+function walk(s,view,dx,dz,delta,speed=2.65,body){
  if(!Number.isFinite(delta)||delta<=0)return view;
  const length=Math.max(1,Math.hypot(dx,dz)), step=Math.min(.1,delta)*speed/length;
  const dxs=dx*step,dzs=dz*step,n=Math.max(1,Math.ceil(Math.hypot(dxs,dzs)/.052));
+ const fits=p=>safe(s,p)&&separates(p,body,[view.x,view.z]);
  for(let i=0;i<n;i++){
-  if(safe(s,[view.x+dxs/n,view.z]))view.x+=dxs/n;
-  if(safe(s,[view.x,view.z+dzs/n]))view.z+=dzs/n;
+  if(fits([view.x+dxs/n,view.z]))view.x+=dxs/n;
+  if(fits([view.x,view.z+dzs/n]))view.z+=dzs/n;
  }
  view.area=floor(s,view.x,view.z)||view.area;
  return view;
 }
-return {rails,boxes,lintels,partitions,floor,distance,safe,see,slide,adjacentStop,walk,beam,waypoint};
+return {rails,boxes,lintels,partitions,clearance:radius+watcher,watcherHeight,bodyOccludes,separates,floor,distance,safe,see,slide,adjacentStop,walk,beam,waypoint};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=TransomSpatial(require("./TransomWatch"));

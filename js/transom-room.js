@@ -116,7 +116,7 @@ const TransomRoom=(()=>{
      actor:()=>actor,
      tick(v,dt){
        const protectedArea=v.area==="center"||v.area==="hood-room"||v.area==="annex";
-       const e=A.run(s,actor,{...v,lit:v.lamp,covered:protectedArea||s.covered&&v.area===initial&&Math.hypot(v.x-p.x,v.z-p.z)<.35},dt);
+       const e=A.run(s,actor,{...v,solid:true,lit:v.lamp,covered:protectedArea||s.covered&&v.area===initial&&Math.hypot(v.x-p.x,v.z-p.z)<.35},dt);
        return {caught:s.notice>0&&!protectedArea&&!s.opened&&!e.frozen&&Math.hypot(v.x-actor.position.x,v.z-actor.position.z)<.46};
      },
      leave(v,pick,lost){

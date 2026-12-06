@@ -71,3 +71,17 @@ test("a real partition interrupts gaze, but it does not make the watcher phase t
  a.ok(waypoint[1]>.95,"the watcher routes around the same north end");
  a.ok(m.safe(s,waypoint));
 });
+test("the walker cannot push through a frozen watcher, and old overlaps can separate",()=>{
+ const s={screen:2,opened:true},blocker=[3.69,.06],view={x:3,z:.68,area:"screen-room"};
+ const from={...view},dx=blocker[0]-view.x,dz=blocker[1]-view.z;
+ for(let i=0;i<65;i++)m.walk(s,view,dx,dz,.05,3.6,blocker);
+ a.ok(Math.hypot(view.x-blocker[0],view.z-blocker[1])>=m.clearance);
+ const at={...view};
+ for(let i=0;i<10;i++)m.walk(s,view,-dx,-dz,.044,1.82,blocker);
+ a.ok(Math.hypot(view.x-at.x,view.z-at.z)>.48);
+ const old={x:3.69,z:.06,area:"screen-room"};
+ m.walk(s,old,-1,0,.1,1.8,blocker);
+ a.ok(old.x<3.61);
+ a.ok(m.bodyOccludes(from,{x:3.50,z:.68},[1,0,0],1.5));
+ a.equal(m.bodyOccludes(from,{x:3.5,z:1.6},[1,0,0],1.5),false);
+});

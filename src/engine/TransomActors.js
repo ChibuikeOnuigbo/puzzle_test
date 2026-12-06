@@ -42,6 +42,7 @@ const TransomActors=(EntityAI,Rules,Spatial)=>{
      hasLineOfSight:(a,b)=>(a===eye||!p.covered)&&Spatial.see(s,point(a),point(b)),
      nextPosition(q,old,r){
        if(!Spatial.safe(s,point(q)))return false;
+       if(p.solid&&!Spatial.separates(point(q),point(p),point(old)))return false;
        return {position:q,room:roomAt(s,q)||r};
      }});
  }
