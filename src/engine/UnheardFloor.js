@@ -2,7 +2,8 @@
 "use strict";
 const UnheardFloor=((Keeper,Director)=>{
  const room=(id,x,X,z,Z)=>Object.freeze({room:id,x0:x,x1:X,z0:z,z1:Z});
- const layout=Object.freeze([room("entry",.05,3.57,-3,3),room("north",3.53,11.06,-2.78,-1.00),
+ const passage=Object.freeze({x:.05,end:-1.39,commit:-.72,z:-1.10,Z:.26,center:-.42});
+ const layout=Object.freeze([room("entry",.05,3.57,-3,3),room("entry",passage.end,.08,passage.z,passage.Z),room("north",3.53,11.06,-2.78,-1.00),
      room("south",3.53,11.06,1.00,2.78),room("far",11.02,15.74,-3,3)]);
  const block=(material,x,y,z,X,Y,Z)=>Object.freeze({material,x0:x,y0:y,z0:z,x1:X,y1:Y,z1:Z});
  const posts=Object.freeze([
@@ -18,6 +19,8 @@ const UnheardFloor=((Keeper,Director)=>{
    south:[block("iron",3.70,0,1,3.89,2.90,2.78),block("iron",10.69,0,1,10.88,2.90,2.78)]
  });
  const fixed=Object.freeze([...posts,lintel,
+   block("stone",-.19,2.25,passage.z,.14,2.90,passage.Z),
+   ...[passage.z,passage.Z].map(z=>block("iron",-.20,0,z-.045,.16,2.27,z+.045)),
    ...Object.values(gates).flat().flatMap(g=>{
      const x=(g.x0+g.x1)/2;return [g.z0+.055,g.z1-.055].map(z=>block("iron",x-.12,.013,z-.043,x+.12,2.86,z+.043));
    }),
@@ -106,7 +109,7 @@ const UnheardFloor=((Keeper,Director)=>{
    const routes=["north","south"].flatMap(a=>[
      {id:a+"-in",from:"entry",to:a},{id:a+"-out",from:a,to:"far"}
    ]).filter(edge=>!s.closed||!edge.id.startsWith(s.closed));
-   const director=new Director({rooms:layout.map(q=>q.room),edges:routes,start:"entry",exit:"far"});
+   const director=new Director({rooms:[...new Set(layout.map(q=>q.room))],edges:routes,start:"entry",exit:"far"});
    const result=director.tryShift({
      trigger:"chime",
      remove:want?[want+"-in",want+"-out"]:[],
@@ -189,7 +192,8 @@ const UnheardFloor=((Keeper,Director)=>{
    actor.facing=e.facing;actor.stride=e.stride;
    return {actor,sample,caught:!actor.frozen&&gap(v,e.position)<.505&&ray(s,position,e.position)};
  }
- return Object.freeze({layout,roomAt,fit,ray,clear,slide,move:contact,visibleVolumes,gates,nodes,links,point,start,
+ const crossing=v=>v.x<=passage.commit&&v.z>passage.z+radius&&v.z<passage.Z-radius;
+ return Object.freeze({layout,passage,crossing,roomAt,fit,ray,clear,slide,move:contact,visibleVolumes,gates,nodes,links,point,start,
    pads,names,fittings,edition,fresh,restore,pick,act,shift,watch,advance,shelter,perch});
 })(typeof module!=="undefined"&&module.exports?require("./EntityAI"):EntityAI,
    typeof module!=="undefined"&&module.exports?require("./HouseDirector"):HouseDirector);

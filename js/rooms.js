@@ -4232,7 +4232,7 @@ const Rooms = (() => {
     AudioM.dripLoop(false);
   }
 
-  function goto(room, msg, checkpoint) {
+  function goto(room, msg, checkpoint, afterEnter) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
     if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
@@ -4338,6 +4338,7 @@ const Rooms = (() => {
       }
       Game.refreshHUD();
       AudioM.randomCreak();
+      if(typeof afterEnter==="function")queueMicrotask(afterEnter);
     });
   }
 

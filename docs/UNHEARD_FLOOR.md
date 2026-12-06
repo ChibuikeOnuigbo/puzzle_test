@@ -44,3 +44,17 @@ and floor tests use the same small-step, physical-clearance ideas
 documented in the existing DOOM collision study. No third-party
 game media ships with the chapter. A guided playthrough cannot
 establish first-time duration.
+
+### Walk directly from Tide
+
+In first person, the east wall of the Tide Cabinet stays solid and
+opaque until the receipt is filed. Then an actual stone doorway opens.
+Walking through it reaches the landing in the Unheard Floor without
+closing to a map. The same passage works in reverse. Crossing keeps the
+direction, eye angle, lateral position and flashlight setting.
+A reduced-motion room transition stays reduced, and unavailable WebGL
+leaves a usable illustrated arrival instead of a blank view.
+
+`node scripts/qa/tide-bridge.js` verifies both directions, body contact
+with the closed wall, touch entry from the earlier Tide Gallery,
+unchanged facing and beam state, and the illustrated fallback.

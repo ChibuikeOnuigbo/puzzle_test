@@ -52,7 +52,7 @@ async function run(b,mobile=false,paper=false,standard=false){
    for(let i=0;i<13;i++){
      const v=await read(),d=wrap(Math.atan2(x-v.x,z-v.z)-v.yaw),
        u=Math.atan2(y-1.57,Math.hypot(x-v.x,z-v.z))-v.pitch;
-     if(Math.abs(d)<.029&&Math.abs(u)<.032)return;
+     if(Math.abs(d)<.041&&Math.abs(u)<.036)return;
      const r=await canvas.boundingBox();
      const dx=Math.max(-r.width*.80,Math.min(r.width*.80,d/.008)),dy=Math.max(-r.height*.62,Math.min(r.height*.62,-u/.006));
      const x0=r.x+(r.width-dx)/2,y0=r.y+(r.height-dy)/2,n=Math.min(7,Math.max(1,Math.floor(Math.hypot(dx,dy)/8)));

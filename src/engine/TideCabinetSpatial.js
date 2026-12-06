@@ -3,12 +3,14 @@
 const TideCabinetSpatial=(M=>{
  const eye=1.57,r=.16,h=1.71,TAU=Math.PI*2;
  const floorBox=(room,x0,x1,z0,z1)=>Object.freeze({room,x0,x1,z0,z1});
+ const passage=Object.freeze({x:8.14,end:9.46,commit:8.77,z:.62,Z:1.98,center:1.30});
  const layout=Object.freeze([
    floorBox("tidegallery",.05,3.80,-2.25,2.25),
    floorBox("tidecabinet",4.18,8.14,-2.25,2.25),
-   floorBox("threshold",3.78,4.20,.42,1.78)
+   floorBox("threshold",3.78,4.20,.42,1.78),
+   floorBox("tidecabinet",8.115,passage.end,passage.z,passage.Z)
  ]);
- const floor=(s,x,z)=>layout.find(q=>x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)?.room??null;
+ const floor=(s,x,z)=>layout.find(q=>(q!==layout.at(-1)||s.filed===true)&&x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)?.room??null;
  const box=(material,x0,y0,z0,x1,y1,z1)=>Object.freeze({material,x0,y0,z0,x1,y1,z1});
  const fixed=Object.freeze([
    box("iron",3.75,2.27,.42,4.23,2.90,1.78),
@@ -22,16 +24,22 @@ const TideCabinetSpatial=(M=>{
    box("wood",4.47,0,-2.20,5.01,.73,-1.84),
    box("iron",.06,0,.57,.20,1.71,1.54)
  ]);
+ const outgoing=Object.freeze([
+   box("stone",8.07,2.25,passage.z,8.34,2.90,passage.Z),
+   ...[passage.z,passage.Z].map(z=>box("iron",8.08,0,z-.043,8.36,2.28,z+.043))
+ ]);
+ const solids=s=>s.filed?[...fixed,...outgoing]:fixed;
+ const crossing=(s,v)=>s.filed===true&&v.x>=passage.commit&&v.z>passage.z+r&&v.z<passage.Z-r;
  const overlaps=(x,z,q)=>Math.hypot(x-Math.max(q.x0,Math.min(x,q.x1)),z-Math.max(q.z0,Math.min(z,q.z1)))<r;
  function fits(s,x,z){
    if(!floor(s,x,z))return false;
    for(let i=0;i<12;i++)if(!floor(s,x+r*Math.cos(i*TAU/12),z+r*Math.sin(i*TAU/12)))return false;
-   return !fixed.some(q=>q.y0<h&&overlaps(x,z,q));
+   return !solids(s).some(q=>q.y0<h&&overlaps(x,z,q));
  }
  function visible(s,a,b){
    const n=Math.max(2,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.044));
    for(let i=1;i<n;i++)if(!floor(s,a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;
-   return !fixed.some(q=>{
+   return !solids(s).some(q=>{
      let near=.003,far=.996;
      for(const [k,lo,hi] of [["x",q.x0,q.x1],["y",q.y0,q.y1],["z",q.z0,q.z1]]){
        const d=b[k]-a[k];
@@ -88,11 +96,11 @@ const TideCabinetSpatial=(M=>{
        const physical=floor(s,saved.x,saved.z);
        const district=physical==="threshold"?(saved.x<4?"tidegallery":"tidecabinet"):physical;
        if(district===saved.room)return {x:saved.x,z:saved.z,yaw:saved.yaw,
-         pitch:Math.max(-.94,Math.min(.94,saved.pitch)),room:physical};
+         pitch:Math.max(-.94,Math.min(.94,saved.pitch)),lamp:saved.lamp!==false,room:physical};
    }
    return {...(spawns[r]||spawns.tidegallery),room:r};
  }
  const peg=(i,j)=>[6.63-j*.25,2.21-i*.25,-1.867];
- return {layout,floor,box,fixed,fits,visible,fittings,move,pick,fresh,resume,peg};
+ return {layout,floor,box,fixed,solids,passage,crossing,fits,visible,fittings,move,pick,fresh,resume,peg};
 })(typeof module!=="undefined"&&module.exports?require("./TideCabinet.js"):TideCabinet);
 if(typeof module!=="undefined"&&module.exports)module.exports=TideCabinetSpatial;

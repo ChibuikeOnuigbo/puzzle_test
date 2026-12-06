@@ -2304,3 +2304,12 @@ player, a shutter never falls on an occupant, and a capture cannot
 erase recorded treads. The whole route has an illustrated fallback.
 See [The Unheard Floor](docs/UNHEARD_FLOOR.md). No first-time
 duration is claimed.
+
+## 2026-12-06: Walk straight between Tide and the Unheard Floor
+
+The first-person route no longer requires closing to the map to
+enter or leave the Unheard Floor. After the Tide ribbon is filed, a
+true doorway in its east wall carries the player through; before
+then that wall is solid. The receiving landing preserves facing,
+side position and lamp state. Map-only and WebGL-loss recovery
+still leave a valid route.

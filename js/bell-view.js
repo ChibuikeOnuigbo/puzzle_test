@@ -46,9 +46,10 @@ const BellView=(()=>{
    const gpu=BellWebGL.open(canvas,mode.mesh||space,motes);
    if(!gpu){RoomFeedback.show(mode.fallback||"3D is unavailable. The illustrated tower is fully playable.");return false;}
    const position=api.position();
-   const view={...space.fresh(),...position,lamp:true,aspect:canvas.width/canvas.height};
+   const view={...space.fresh(),...position,lamp:position.lamp!==false,aspect:canvas.width/canvas.height};
    const keep=new Map(),buttonKeys=new Map(),fastKeys=new Set(),held=new Map(),cue=scene.querySelector("[data-bell-view-cue]");
    const useBtn=scene.querySelector("[data-bell-use]"),lampBtn=scene.querySelector("[data-bell-toggle]");
+   if(!mode.control)lampBtn.setAttribute("aria-pressed",String(view.lamp));
    const sprintBtn=scene.querySelector("[data-bell-sprint]");
    let runToggle=false;
    const controller=new AbortController(), sig={signal:controller.signal};
@@ -173,6 +174,7 @@ const BellView=(()=>{
        const result=api.advance(view,dt);
        if(result.cue){message=result.cue;messageUntil=now+1500;}
        if(result.caught){interact=null;Popups.close(handle);return;}
+       if(result.passage){requested={name:result.passage,walked:true};Popups.close(handle);return;}
        if(motes&&view.lamp)view.moteSeconds=((view.moteSeconds||0)+dt)%900;
        snapshot=api.actor();
        mode.trace?.(view,snapshot,dt);

@@ -42,7 +42,7 @@ const UnheardFloorRoom=(()=>{
    if(square(raw?.view)&&[raw.view.yaw,raw.view.pitch].every(Number.isFinite)&&H.fit(s,raw.view)
        &&H.roomAt(s,raw.view.x,raw.view.z)!==s.closed){
      last={x:raw.view.x,z:raw.view.z,yaw:raw.view.yaw,pitch:Math.max(-.91,Math.min(.91,raw.view.pitch)),
-        room:H.roomAt(s,raw.view.x,raw.view.z)};
+        lamp:raw.view.lamp!==false,room:H.roomAt(s,raw.view.x,raw.view.z)};
    }
    at=Object.hasOwn(H.nodes,raw?.at)&&H.roomAt(s,...H.nodes[raw.at])!==s.closed?raw.at:"entry";
    const q=last||H.point(at);
@@ -59,7 +59,7 @@ const UnheardFloorRoom=(()=>{
    return {...H.start,...p,room:H.roomAt(s,p.x,p.z),lamp:true,aspect:1.55};
  }
  function persist(v=last){
-   if(v)last={x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,room:v.room};
+   if(v)last={x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,lamp:v.lamp!==false,room:v.room};
    source={...H.restore(s),at,actor:{x:actor.position.x,z:actor.position.z},view:last};
    State.setFlag(key,source);
  }
@@ -114,13 +114,16 @@ const UnheardFloorRoom=(()=>{
    repaint(message||(at!==to?"The keeper fills that approach.":""),
      focus);
  }
- function firstPerson(){
+ function firstPerson(arrival){
    if(!allowed())return;
-   sync();let drawn={...actor.snapshot(),facing:actor.facing,stride:actor.stride},caught=false,age=0;
+   sync();
+   if(arrival){at=near(arrival,actor.position);persist(arrival);}
+   let drawn={...actor.snapshot(),facing:actor.facing,stride:actor.stride},caught=false,age=0;
    BellView.open({
-     position:()=>last||point(at),state:()=>s,actor:()=>drawn,
+     position:()=>arrival||last||point(at),state:()=>s,actor:()=>drawn,
      advance(v,dt){
        age+=dt;
+       if(H.crossing(v))return {passage:"out"};
        const r=H.advance(s,actor,v,dt);drawn=r.actor;
        if(r.caught){caught=true;reset();return r;}
        if(r.sample!==null||age>1.18){
@@ -132,7 +135,13 @@ const UnheardFloorRoom=(()=>{
        if(window.__QA__)delete window.__unheardView;
        if(caught){repaint("Back at the landing. The readings stayed.");return;}
        if(k?.name==="out"&&!lost){
-         at="entry";last=null;persist(null);Rooms.goto(home);return;
+         at="entry";last=null;persist(null);
+         if(k.walked){
+           const into={x:7.46,z:TideCabinetSpatial.passage.center+v.z-H.passage.center,
+             yaw:v.yaw,pitch:v.pitch,lamp:v.lamp,room:"tidecabinet"};
+           Rooms.goto(home,null,null,()=>TideCabinetRoom.resumeNative(into));return;
+         }
+         Rooms.goto(home);return;
        }
        at=near(v,actor.position);persist(v);
        repaint(lost?"The illustrated route is still open.":"");
@@ -153,6 +162,6 @@ const UnheardFloorRoom=(()=>{
  const actions={"tide-unheard":enter,"unheard-world":firstPerson,
    ...Object.fromEntries(Object.keys(H.fittings).map(k=>["unheard-"+k,()=>actFlat(k)])),
    ...Object.fromEntries(Object.keys(H.nodes).map(k=>["unheard-walk-"+k,()=>walk(k)]))};
- return {owns,enabled,listed,linked,done,journal,objective,hints,actions,
+ return {owns,enabled,listed,linked,done,journal,objective,hints,actions,resumeNative:firstPerson,
    scene(hs){sync();return A.map(s,at,hs);}};
 })();

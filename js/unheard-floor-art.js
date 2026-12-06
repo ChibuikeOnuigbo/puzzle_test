@@ -89,8 +89,9 @@ const UnheardFloorArt=(H=>{
      // Shape and direction match the plaque; hue and audio are redundant.
      sideGlyph(m,p.id,u-.014,1.409,wallZ,.118);
    }
-   quad(wood,[.115,.04,-.97],[.115,.04,.16],[.115,2.2,.16],[.115,2.2,-.97]);
-   quad(metal,[.13,1.34,-.57],[.13,1.34,-.26],[.13,1.42,-.26],[.13,1.42,-.57]);
+   for(let i=0;i<5;i++)floor(metal,-.97+i*.20,H.passage.z+.12,-.91+i*.20,H.passage.Z-.12,.019);
+   solid(-.39,2.31,H.passage.center-.17,-.21,2.43,H.passage.center+.17,metal);
+   solid(-.37,2.286,H.passage.center-.13,-.23,2.311,H.passage.center+.13,wax);
  }
  function sprite(id){
    const c=document.createElement("canvas");c.width=52;c.height=98;

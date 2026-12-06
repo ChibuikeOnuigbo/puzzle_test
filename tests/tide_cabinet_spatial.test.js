@@ -36,3 +36,22 @@ test("all cabinet controls are in actual reachable areas and do not pick through
  a.deepEqual(S.resume(s,"tidecabinet",v).x,5.22);
  check("exit",1.12,1.05);
 });
+
+test("the evidence opens a physical return passage with stable jamb clearance on both sides",()=>{
+ const U=require("../src/engine/UnheardFloor");
+ const c=S.passage,q=U.passage;
+ a.ok(Math.abs((c.Z-c.z)-(q.Z-q.z))<1e-9);
+ a.ok(!S.fits({},8.55,c.center));
+ a.ok(!S.visible({}, {x:7.88,y:1.6,z:c.center},{x:8.38,y:1.6,z:c.center}));
+ a.ok(S.visible({filed:true},{x:7.88,y:1.6,z:c.center},{x:8.38,y:1.6,z:c.center}));
+ a.ok(S.fits({filed:true},8.55,c.center));
+ a.ok(!S.fits({filed:true},8.55,c.z+.03));
+ a.ok(!S.fits({filed:true},8.55,c.Z-.09));
+ a.equal(S.crossing({filed:true},{x:c.commit-.01,z:c.center}),false);
+ a.equal(S.crossing({filed:true},{x:c.commit+.01,z:c.center}),true);
+ a.equal(S.crossing({}, {x:c.commit+.01,z:c.center}),false);
+ a.ok(U.fit({}, {x:-.39,z:q.center}));
+ a.ok(!U.fit({}, {x:-.39,z:q.z+.09}));
+ a.equal(U.crossing({x:q.commit+.04,z:q.center}),false);
+ a.equal(U.crossing({x:q.commit-.04,z:q.center}),true);
+});

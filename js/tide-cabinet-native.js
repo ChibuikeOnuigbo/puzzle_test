@@ -45,10 +45,16 @@ const TideCabinetNative=((S,M)=>{
      if(i===0)for(const v of [-.55,0,.55])stroke(hues[i],[x-r,y+v*r],[x+r,y+v*r],r*.13,z);
      else poly(hues[i],x,y,r,[0,4,12,3,4][i],z,i===4?Math.PI/4:Math.PI/2);
    }
-   for(const b of S.fixed)slab(b,colors[b.material]);
+   for(const b of S.solids(s))slab(b,colors[b.material]);
    for(let i=0;i<26;i++){
      const x=.15+i*.30;floor(iron,x,1.04,x+.043,1.44);
      if(x<3.66||x>4.34)floor(treeDull(i),x,-2.08,x+.023,2.08,.010);
+   }
+   if(s.filed){
+     const {z,Z,center}=S.passage;
+     for(let i=0;i<5;i++)floor(brass,8.06+i*.20,z+.12,8.105+i*.20,Z-.12,.019);
+     slab(S.box("brass",8.35,2.31,center-.17,8.53,2.43,center+.17),brass);
+     slab(S.box("brass",8.37,2.285,center-.13,8.51,2.311,center+.13),light);
    }
    function treeDull(i){return i%3===0?[.23,.24,.23]:[.27,.25,.24];}
    function plate(bank,x,span,z){
