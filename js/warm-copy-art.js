@@ -78,31 +78,80 @@ const WarmCopyArt=(()=>{
           +(ward?hs("warm-ward",596,518,281,91,"Lift the floor hatch to the hand signal ward","v_warm-ward"):""));
   }
   function yard(hs,s,d,reduce){
-    const b=pieces.warmyard;
-    const panel=s.intake==="shut"?171:s.intake==="slat"?90:19;
-    const flags=s.intake==="slat"?"M0 0q44 9 31 35L0 37Z":s.intake==="open"?"M0 0q45-22 62-30L0 34Z":"M0 0l4 38-7-2Z";
+    const b=pieces.warmyard,q=Settings.get("quality"),detail=q!=="low";
+    const angle=s.intake==="shut"?0:s.intake==="slat"?1.02:1.46;
+    const spread=Math.round(11*Math.sin(angle)),rise=Math.round(175*Math.cos(angle));
+    const L=629-spread,R=802+spread,top=229,lip=top+rise;
+    const cover=`M629 ${top}H802L${R} ${lip}H${L}Z`;
+    const inset=t=>Math.round(t*(rise-3));
+    const flag=s.intake==="slat"?"M0 0q38 6 31 35L0 37Z":s.intake==="open"?"M0 0q42-17 61-31L0 34Z":"M0 0l5 38-8-2Z";
+    const branches=detail?Array.from({length:17},(_,i)=>{
+      const x=492+i*24,y=362-(i*31)%121;
+      return `<path d="M${x} 445q-8-24 4-41t3 ${y-402}m-4 107-16-24m18-11 13-21" stroke="#344047" stroke-width="${i%3===0?2.5:1.2}" fill="none" opacity="${.34+i%4*.14}"/>`;
+    }).join(""):"";
+    const masonry=Array.from({length:9},(_,i)=>{
+      const y=90+i*43,offset=i%2?20:0;
+      return `<path d="M486 ${y}h19m370 0h25M${488+offset/8} ${y}v39m399-39v39" stroke="#302e2e" fill="none" stroke-width="2" opacity=".66"/>`;
+    }).join("");
+    const facing=[
+      '#5b5a4c','#676858','#4e5957'
+    ][s.intake==="shut"?0:s.intake==="slat"?1:2];
     return layers("The Weather Intake","warmyard",
-      `<g clip-path="url(#warm-yard-cut)"><rect x="480" y="74" width="420" height="423" fill="#1e3036"/>
-       <circle cx="784" cy="145" r="26" fill="#b2b397" opacity=".37"/><path d="M476 435l98-241 24 154 65-151 30 149 62-126 24 133 100-178 26 309H476Z" fill="#32483e"/>
-       <path d="M483 470q69-19 143 0t167-10 110 18v20H480Z" fill="#3f5140"/></g>
-       <path d="M480 73v424m420-424v424m-420-408h420" stroke="#756d59" stroke-width="17" fill="none"/>`,
+      `<defs>
+       <linearGradient id="warm-night-open" x2="0" y2="1"><stop stop-color="#142035"/><stop offset=".64" stop-color="#34454f"/><stop offset="1" stop-color="#1d2628"/></linearGradient>
+       <radialGradient id="warm-yard-moon"><stop stop-color="#afc5d8" stop-opacity=".32"/><stop offset="1" stop-color="#6688aa" stop-opacity="0"/></radialGradient>
+       <linearGradient id="warm-intake-edge" x2=".76" y2="1"><stop stop-color="#aaad93"/><stop offset=".28" stop-color="#646b5a"/><stop offset=".67" stop-color="#3d4b47"/><stop offset="1" stop-color="#242b27"/></linearGradient>
+       </defs>
+       <g clip-path="url(#warm-yard-cut)">
+       <rect x="480" y="74" width="420" height="423" fill="url(#warm-night-open)"/>
+       <ellipse cx="775" cy="155" rx="104" ry="91" fill="url(#warm-yard-moon)"/><circle cx="775" cy="155" r="20" fill="#adbec7"/>
+       ${detail?'<path d="M758 153l7-9 6 5 7-4 5 4-4 9-9 3-3 11-7-4Zm14-14 13 2 4 7-8-3Z" fill="#667a8b" opacity=".54"/>':""}
+       <path d="M476 397q58-48 105-63 56-39 99-26 42-32 82-17 64-12 143 75v103H476Z" fill="#354449"/>
+       <path d="M475 433q70-28 133-22t132-6 167 11V500H475Z" fill="#252e2d"/>
+       ${branches}
+       <path d="M480 460q44-9 101-4t129-9 188 2v48H480Z" fill="#303835"/>
+       <path d="M490 477q73-8 134-4m100-6q61-8 166 2m-309 10 82-2m80 5 119-3" fill="none" stroke="#798d8b" opacity=".45" stroke-width="1.65"/>
+       ${detail?'<path d="M604 478h61m63-3 93-4m-25 6 62 1M527 489l49-1" fill="none" stroke="#adbac1" opacity=".4" stroke-width="1"/>':""}
+       </g>
+       <path d="M476 82h428v414h-24V105H500v391h-24Z" fill="#4b4a45" stroke="#22292c" stroke-width="4"/>
+       ${masonry}<path d="M503 103h373m-379 6v375m382-374v373" stroke="#9b9690" stroke-width="2" fill="none" opacity=".53"/>
+       <path d="M471 494h438l15 10H457Z" fill="#494944" stroke="#24282a" stroke-width="3"/>
+       <ellipse cx="730" cy="501" rx="193" ry="70" fill="url(#warm-yard-moon)" opacity=".6"/>`,
       `${port("warm-to-hall",b.hall,"VAULT WAY")}${port("warm-to-room",b.room,"WORKROOM")}
-       <g id="v_warm-intake" data-warm-intake="${s.intake}">
-        <path d="M632 222h166v201H632Z" fill="#202c29" stroke="#24241a" stroke-width="12"/>
-        <path d="M647 253h135v158H647Z" fill="#141e1b" stroke="#71746a" stroke-width="3"/>
-        ${ribs(647,325,134,79)}
-        <path d="M630 228h174l-10 ${panel}H640Z" fill="#555e56" stroke="#333c34" stroke-width="4"/>
-        <path d="M645 233h136m-134 ${Math.max(9,panel-13)}h127" fill="none" stroke="#8b8f78" stroke-width="3"/>
-        <circle cx="638" cy="232" r="6" fill="#8e8a60"/><circle cx="795" cy="232" r="6" fill="#8e8a60"/>
+       <g data-intake-ground="">
+        <ellipse cx="715" cy="463" rx="94" ry="17" fill="#161b20" opacity=".6"/>
+        <path d="M649 409h132l13 49-16 13H652l-16-13Z" fill="url(#warm-intake-edge)" stroke="#282e2c" stroke-width="4"/>
+        <path d="M655 415l-7 39 10 9h111l11-8-5-40Z" fill="#343f3e" stroke="#61675d" stroke-width="2.2"/>
+        <path d="M672 421l-4 35m88-35 4 35m-103 9h115" stroke="#a1a58e" fill="none" stroke-width="1.2" opacity=".53"/>
+        <circle cx="661" cy="457" r="3" fill="#a48961"/><circle cx="771" cy="457" r="3" fill="#a48961"/>
+       </g>
+       <g id="v_warm-intake" data-warm-intake="${s.intake}" data-intake-travel="${rise}">
+        <path d="M632 222h166v201H632Z" fill="#242b29" stroke="#292924" stroke-width="13"/>
+        <path d="M642 243h146v172H642Z" fill="#151c20" stroke="url(#warm-intake-edge)" stroke-width="4"/>
+        ${ribs(649,296,133,113)}
+        <path d="M655 402l115-89m-98 95 104-77" fill="none" stroke="#9eaba9" stroke-width="1.1" opacity="${d.wind===0?.1:.28}"/>
+        <path d="M637 232v177m155-177v177M636 415h157" fill="none" stroke="#798276" stroke-width="2"/>
+        <g data-intake-leaf="">
+          <path d="${cover}" fill="${facing}" stroke="#323833" stroke-width="4"/>
+          <path d="M${L+3} ${lip-3}h${R-L-6}v7H${L+3}Z" fill="url(#warm-intake-edge)" stroke="#322d26" stroke-width="1.7"/>
+          ${detail?`<path d="${cover}" fill="url(#warm-rust)" opacity=".34"/>
+            <path d="M638 ${top+3}h155M${L+9} ${top+inset(.28)}h${R-L-18}m-${R-L-18} ${inset(.32)}h${R-L-18}" fill="none" stroke="#a0a18b" opacity=".29" stroke-width="1.1"/>`:""}
+          <path data-intake-mounted="pull" d="M702 ${lip-4}h26l-6 4h-15Z" fill="#b9a46e" stroke="#504432" stroke-width="1.4"/>
+        </g>
+        <path d="M629 229h173" stroke="#877a5d" stroke-width="4"/>
+        <path d="M643 229v11m143-11v11" stroke="#b2a67c" stroke-width="4"/>
+        <circle cx="641" cy="228" r="5" fill="#8e8a60"/><circle cx="790" cy="228" r="5" fill="#8e8a60"/>
+        <path d="M829 278v171l-13 9h26" stroke="#343d3a" stroke-width="5" fill="none"/>
         <path d="M829 276v107m-10-107h22m-22 53h22m-22 54h22" stroke="#a69e76" stroke-width="4"/>
         <path d="M822 ${s.intake==="shut"?383:s.intake==="slat"?329:276}h16" stroke="#c6a869" stroke-width="7"/>
         <g transform="translate(802 323)">
-         <path d="${flags}" fill="#bd9c76" stroke="#775b45" stroke-width="2">
+         <path data-air-rag="" d="${flag}" fill="#bd9c76" stroke="#775b45" stroke-width="2">
          ${reduce||d.wind===0?"":'<animateTransform attributeName="transform" type="rotate" values="0;4;0" dur=".9s" repeatCount="indefinite"/>'}</path>
         </g>
        </g>
-       <path d="M623 445h201l-27 37H649Z" fill="#515b56" stroke="#252e24" stroke-width="4"/>
-       <path d="M660 452l16 24m23-24 15 25m21-25 15 25m20-25 16 24" fill="none" stroke="#323831" stroke-width="5"/>`, "",
+       <path d="M623 445h201l-27 37H649Z" fill="#424744" stroke="#252e2c" stroke-width="4"/>
+       <path d="M660 452l17 24m22-24 15 25m21-25 12 25m25-25 10 24" fill="none" stroke="#252f31" stroke-width="5"/>
+       <path d="M633 450h180m-163 28h146" fill="none" stroke="#8d907f" opacity=".7" stroke-width="1.6"/>`, "",
       doorHit(hs,"warm-to-hall",b.hall,"Return to the vestibule")+doorHit(hs,"warm-to-room",b.room,"Enter the warming workroom")
        +hs("warm-intake",614,214,224,216,`Set the weather intake. It is ${s.intake==="slat"?"half open":s.intake}.`,"v_warm-intake"));
   }

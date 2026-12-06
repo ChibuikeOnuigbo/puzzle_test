@@ -2470,3 +2470,15 @@ Normal visits do not see the control; nothing is uploaded.
 
 - Qualifying player samples: still zero. This is recording tooling.
 - Next: carry Mara's service-latch clue into another playable section.
+
+## 2026-12-06: Weather Intake
+
+Rebuilt the late Weather Intake’s yard view with a moonlit stone reveal,
+reflected glints and a fitted metal intake. The real upper hinge remains
+fixed while the leaf, lip and attached pull project together in closed,
+half-open and open positions. The rag still follows the actual draft.
+Material detail scales with quality, and the two routes through The Warm
+Copy, its recovered witness and the original projector stay unchanged.
+
+- Duration: visual/physical pass only; uncoached time remains unmeasured.
+- Next: a new playable scene with a consequence from Mara's service sash.
