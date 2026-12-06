@@ -38,3 +38,16 @@ and a mobile playthrough of [Rundisc's Chants of Sennaar](https://www.rundisc.io
 The design takes only the general idea of clues belonging to the objects
 and rooms that teach them. No footage, art, source code, puzzle solution,
 or private Drive link is shipped.
+
+## First-person visit
+
+The same two rooms can be walked in WebGL. The stone separator, jamb,
+floor, cabinet and trays use the same dimensions for drawing and body
+collision. The narrow opening is a real passage with room for the
+shoulders, not an image laid over a blocked wall. The plates and board
+use the same lane order as in the illustrated view. The bead travels
+in front of the cabinet with depth testing. The same jam, parts, clues
+and ending persist when changing view. Continue can restore a position
+in either chamber, and the illustrated route still works without
+WebGL. The native visit is an alternate presentation of the same story,
+not another timed chapter.

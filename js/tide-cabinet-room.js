@@ -61,7 +61,56 @@ const TideCabinetRoom=(()=>{
    if(feedback[result.type])RoomFeedback.show(feedback[result.type]);
    rolling(result);
  }
+ function firstPerson(){
+   const r=State.get().room,S=TideCabinetSpatial,N=TideCabinetNative;
+   if(!enabled()||!owns(r)||Rooms.transitioning()||Popups.count())return;
+   const s={...state(),board:M.edition(seed()),edition:seed()};
+   let result=null,elapsed=0,elapsedSave=0;
+   const reduce=()=>Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const district=v=>v.room==="threshold"?(v.x<4?gallery:bench):v.room;
+   const snapshot=v=>({x:v.x,z:v.z,yaw:v.yaw,pitch:v.pitch,room:district(v)});
+   let last=State.flag(key+"-view");
+   const save=(v,closed=false)=>{
+     const next={...snapshot(v),origin:closed?district(v):r,open:!closed};
+     if(!closed&&last&&last.open&&last.room===next.room&&Math.hypot(next.x-last.x,next.z-last.z)<.045
+       &&Math.abs(next.yaw-last.yaw)<.07&&Math.abs(next.pitch-last.pitch)<.07)return;
+     last=next;
+     State.setFlag(key+"-view",next);
+   };
+   BellView.open({
+     position:()=>S.resume(s,r,State.flag(key+"-view")),state:()=>s,
+     actor:()=>result?N.pellet(result.cells,reduce()?100:elapsed):s.seated&&!s.filed?N.pellet([],0):null,
+     advance(v,dt){
+       elapsed+=dt;elapsedSave+=dt;
+       if(elapsedSave>=1.1&&v.room){save(v);elapsedSave=0;}
+       return {};
+     },
+     leave(v){
+       if(window.__QA__)delete window.__tideView;
+       save(v,true);
+       const room=district(v);
+       if(room!==r&&linked(r,room)){Rooms.goto(room);return;}
+       Rooms.render();Game.refreshHUD();
+     }
+   },{space:S,mesh:N.mesh,portrait:true,touchStrafe:true,title:"Walk the tide rooms",
+     fallback:"3D is unavailable. The illustrated cabinet is fully playable.",
+     use(pick,v){
+       if(pick.name==="exit")return false;
+       const id=pick.name.startsWith("flip-")?"flip":pick.name,n=Number(pick.name.at(-1));
+       const outcome=M.act(s,seed(),v.room,id,n);
+       if(outcome.type==="ignored")return true;
+       if(outcome.cells){result=outcome;elapsed=0;}else result=null;
+       const {board,edition,...progress}=s;
+       State.setFlag(key,progress);save(v);
+       if(outcome.type==="filed"){State.logEvent("survey","Returned Nell’s missing name from the tide cabinet");AudioM.discover();}
+       else AudioM.woodCatch();
+       return feedback[outcome.type]||true;
+     },
+     trace:window.__QA__?(v,p)=>{window.__tideView={...snapshot(v),physicalRoom:v.room,tilt:s.tilt.slice(),bead:s.bead,cup:s.cup,seated:s.seated,filed:s.filed,misses:s.misses,pellet:p?.position};}:null
+   });
+ }
  const actions={
+   "tide-world":firstPerson,
    "tide-entry":()=>go(gallery),"tide-hem":()=>go(home),"tide-cabinet":()=>go(bench),"tide-gallery":()=>go(gallery),
    ...Object.fromEntries(["bead","cup","seat","release","clear"].map(x=>["tide-"+x,()=>use(x)])),
    ...Object.fromEntries(Array.from({length:M.rows},(_,i)=>["tide-flip-"+i,()=>use("flip",i)]))

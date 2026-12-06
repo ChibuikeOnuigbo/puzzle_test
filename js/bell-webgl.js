@@ -268,11 +268,12 @@ const BellWebGL=(()=>{
        }
        const wx=cy*spriteHalfWidth,wz=sy*spriteHalfWidth,ax=x-wx,az=z+wz,bx=x+wx,bz=z-wz;
        actorVertices[0]=actorVertices[9]=actorVertices[15]=ax;
-       actorVertices[1]=actorVertices[4]=actorVertices[10]=0;
+       const feet=Number.isFinite(actor.feet)?actor.feet:0;
+       actorVertices[1]=actorVertices[4]=actorVertices[10]=feet;
        actorVertices[2]=actorVertices[11]=actorVertices[17]=az;
        actorVertices[3]=actorVertices[6]=actorVertices[12]=bx;
        actorVertices[5]=actorVertices[8]=actorVertices[14]=bz;
-       actorVertices[7]=actorVertices[13]=actorVertices[16]=spriteHeightWorld;
+       actorVertices[7]=actorVertices[13]=actorVertices[16]=feet+spriteHeightWorld;
        uniforms(actorSlots);gl.bindTexture(gl.TEXTURE_2D,tex);
        const angle=world.angle?world.angle(v,actor):0;
        if(angle!==spriteAngle){spriteFrame(angle);spriteAngle=angle;}

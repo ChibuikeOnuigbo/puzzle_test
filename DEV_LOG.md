@@ -2284,3 +2284,12 @@ stays open before and after the investigation; a jam can be cleared
 without losing parts or settings. Standard stays unchanged. See
 [The Tide Cabinet](docs/TIDE_CABINET.md). No first-time duration
 measurement is claimed.
+
+## 2026-12-06: Walk both tide rooms in first person
+
+The Tide Gallery and Cabinet now share a solid floor, a physically
+open threshold, mounted wear plates and actual fittings. Switch
+between illustrated and native views without losing a bead, a
+deflector setting, or your route out. The animated bead is a small
+depth-tested pixel sprite. No additional playtime is claimed for the
+alternate view.

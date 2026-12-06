@@ -132,6 +132,8 @@ const TideCabinetArt=(()=>{
      const cabinet=boardArt(s,add);art+=cabinet;
      if(s.cup&&s.bead&&!s.seated)add("seat",746,196,87,58,"Seat the cradle and the porcelain witness",path("M775 213h34l-11 24h-13Z","#a48b62","#4f3d2d",3));
    }
+   add("world",1136,622,105,69,"Walk the tide rooms in first person",
+      rect(1136,622,104,66,"#39332d","#867053",3,3)+path("M1159 647l19-10 18 10v18l-18 11-19-11Zm0 0 19 11 18-11m-18 11v18","none","#bea37a",2));
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-tide-room="'+esc(id)+'">'+defs+base(id)+
      '<g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+spots+'</g></svg>';
  }
