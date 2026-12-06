@@ -32,6 +32,7 @@ const OfficeReport = (() => {
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
     if (NameSidingRoom.pending()) return "Follow the carrier-works grate off the filed Night Roster";
+    if (SecondShadowRoom.pending()) return "Take the open steps below the carrier press to compare the two shadow impressions";
     if (SurveyHandoff.pending()) return "Trace the unsigned parcel at the Transfer Landing off the Night Roster";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
     if (HoistRoom.pending()) return "Take the open construction stair at the Transfer Landing";
@@ -356,6 +357,9 @@ const OfficeReport = (() => {
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
+    if (SecondShadowRoom.pending()) {
+      Puzzles.paperPopup("THE SECOND SHADOW","<p>Use the open steps below the carrier press. Two shadows can prove who was there.</p>");return;
+    }
     if (SurveyHandoff.pending()) {
       Puzzles.paperPopup("THE UNSIGNED PARCEL", "<p>The roster proves the clerk had left, but the office still credits her with the filing. Her original wrapper is at the Transfer Landing beyond the open Night Roster alcove. Check it before trusting the filing line.</p>");
       return;
@@ -532,6 +536,9 @@ const OfficeReport = (() => {
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
+    if (SecondShadowRoom.pending()) {
+      Puzzles.paperPopup("THE SECOND SHADOW","<p>Use the open steps below the carrier press. Two shadows can prove who was there.</p>");return;
+    }
     if (QuietCircuitRoom.gate()) {
       Puzzles.paperPopup("THE KEEPER’S QUIET CIRCUIT", "<p>The original brass tag is still down the floor hatch. Bring it back before filing.</p>");
       return;
@@ -606,7 +613,8 @@ const OfficeReport = (() => {
       ${KeeperBoltRoom.receipt()}
       ${QuietCircuitRoom.receipt()}
       ${FalseRookeryRoom.receipt()}
-      ${NameSidingRoom.receipt()}`);
+      ${NameSidingRoom.receipt()}
+      ${SecondShadowRoom.receipt()}`);
   }
 
   function deck() {

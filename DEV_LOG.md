@@ -3352,3 +3352,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Made optional first-person dust volumes safe when a scene does not need a special filter. Inverted volumes are skipped, but an active enclosure still defines where the dust can draw.
 - The deleted-room validator can now recover a critical drop recorded in a missing bay, only when that same checked change restores a path to the object. This cannot newly erase where it is kept.
+
+### The Second Shadow
+
+- Three playable rooms off the carrier press add an original story thread to new Full Survey saves. Two ambiguous shadow imprints define one shared physical plate; solve it by fitting the glass and moving the actual blades, then take both exposures without changing the setup.
+- Wrong exposure recovery never discards evidence or changes the stop settings. Existing Standard/legacy saves and the regular carrier-press return remain unchanged. Each of the 85 editions is independently checked; measured first-time duration remains unverified.

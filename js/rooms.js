@@ -3903,6 +3903,7 @@ const Rooms = (() => {
     shuntworks:ReturnShuntRoom.preview("shuntworks"),shuntcover:ReturnShuntRoom.preview("shuntcover"),
     shunteast:ReturnShuntRoom.preview("shunteast"),shuntwest:ReturnShuntRoom.preview("shuntwest"),
     nightroster:()=>NightRoster.scene(()=>""),
+    shadowlanding:SecondShadowRoom.preview("shadowlanding"),shadowoblique:SecondShadowRoom.preview("shadowoblique"),shadowbench:SecondShadowRoom.preview("shadowbench"),
     namegallery:NameSidingRoom.preview("namegallery"),namedepot:NameSidingRoom.preview("namedepot"),nameoffice:NameSidingRoom.preview("nameoffice"),
     rookeryglass:FalseRookeryRoom.preview("rookeryglass"),rookerygarden:FalseRookeryRoom.preview("rookerygarden"),rookeryrecess:FalseRookeryRoom.preview("rookeryrecess"),
     quietthroat:QuietCircuitRoom.preview("quietthroat"),quietbend:QuietCircuitRoom.preview("quietbend"),quietpress:QuietCircuitRoom.preview("quietpress"),
@@ -3963,6 +3964,7 @@ const Rooms = (() => {
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
     wireHotspots(holder, room);
+    SecondShadowRoom.mount(holder,room);
     StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);
     NellRoom.mount(holder,room);
@@ -4394,7 +4396,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(NameSidingRoom.owns(from)||NameSidingRoom.owns(room)){
+      if(SecondShadowRoom.owns(from)||SecondShadowRoom.owns(room)){
+        if(!SecondShadowRoom.linked(from,room))return;
+      }else if(NameSidingRoom.owns(from)||NameSidingRoom.owns(room)){
         if(!NameSidingRoom.link(from,room))return;
       }
       if(FalseRookeryRoom.owns(from)||FalseRookeryRoom.owns(room)){
@@ -4474,6 +4478,7 @@ const Rooms = (() => {
       if(from!==room&&(StillLifeWorkshop.owns(from)||StillLifeWorkshop.owns(room)))StillLifeWorkshop.onTravel(from,room);
       State.setRoom(room);
       ReturnShuntRoom.onTravel(from,room);
+      SecondShadowRoom.onTravel(from,room);
       if (checkpoint) State.setCheckpoint(checkpoint);
       Bedrooms.onTravel(from, room);
       RoomArt.clearMotion();

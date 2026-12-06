@@ -73,6 +73,7 @@ async function visitNameSiding(page,hit,shot=async()=>{},option={}){
  a.equal(await holder.locator('[data-name-outbox="filed"]').count(),1);
  await page.keyboard.press("Escape");
  await shot(page,"walk-name-carrier-filed");
+ if(await page.evaluate(()=>SecondShadowRoom.pending()))await require("./second-shadow").visitSecondShadow(page,hit,shot);
  await go("ns-back","namedepot");await go("ns-back","namegallery");await go("ns-back","nightroster");
  return moves.length;
 }
