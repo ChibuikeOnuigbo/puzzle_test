@@ -153,3 +153,10 @@ An original generated tabletop reference informed the offset cast-iron
 hinge, short platen stroke and worn handle. No generated background or
 reference pixels are shipped. The press, panel, scratches, and lighting
 are built in SVG; Low omits the fine wear and plaster image.
+
+## The Witness Lining
+Original SVG wool form and fixed tailor's stand based on the visual principles
+of layered practical cloth and an original generated reference, no source
+pixels included. The linen material is reused from the Witness Quarters.
+[Met needle-lace overview](https://www.metmuseum.org/it/essays/textile-production-in-europe-lace-1600-1800)
+informed the idea of one thread being worked continuously.

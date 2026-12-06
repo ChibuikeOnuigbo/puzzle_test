@@ -52,6 +52,7 @@ const CornerDepositionRoom=((M,A)=>{
      doors+=door("corner-to-"+to,to,x,y,w,543-y,false);
      hit+=b("to-"+to,x,y,w,543-y,to===home?"Return to Watch Gallery":to===proof?"Enter the rubbing room":to===stock?"Enter the drying shelf room":"Return to the cubic stamp");
    }
+   if(r===stock){const next=WitnessLiningRoom.entry(hs,preview);doors+=next.art;hit+=next.hit;}
    if(r===studio&&!preview&&!t.s.filed){
      for(const [id,x,y,label]of A.controls)hit+=b(id,x-37,y-22,74,44,label);
      A.stocks.forEach((x,i)=>hit+=b("paper-"+M.papers[i],x-50,607,100,56,"Fit the "+M.papers[i]+" stock"));

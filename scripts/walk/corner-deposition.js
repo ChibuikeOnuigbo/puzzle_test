@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),M=require("../../src/engine/CornerDeposition");
+const {visitWitnessLining}=require("./witness-lining");
 const moves=["yawLeft","yawRight","rollForward","rollBack"];
 function solve(initial,goal){
  const seen=new Set(),frontier=[[initial,[]]];
@@ -34,6 +35,9 @@ async function visitCornerDeposition(p,hit,shot=async()=>{}){
  await p.locator("#hotspots [data-hs=corner-keep]").waitFor();await shot(p,"walk-corner-press");
  await tap("keep");
  assert.ok(await p.evaluate(()=>CornerDepositionRoom.receipt()&&State.get().chapterMs["The Corner That Stayed Dry"]>0));
+ if(await p.evaluate(()=>WitnessLiningRoom.pending())){
+   await go("cornerstock");await visitWitnessLining(p,hit,shot);await go("cornerstudio");
+ }
  await go("officegallery");
 }
 module.exports={visitCornerDeposition};

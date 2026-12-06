@@ -20,7 +20,7 @@ const WING_TIMING_NAMES=Object.freeze({
   cinder:"The Cinder Court",
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
-const CHAPTER_TIMINGS = ["The Corner That Stayed Dry", "The Orchard Runoff", "The Second Shift Dummy", "The Unfired Plate", "The Room That Kept Its Coat", "The Punched Pocket", "The Level Table", "The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Witness Lining", "The Corner That Stayed Dry", "The Orchard Runoff", "The Second Shift Dummy", "The Unfired Plate", "The Room That Kept Its Coat", "The Punched Pocket", "The Level Table", "The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Duty Gear", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "The Return Shunt", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Siding of Names", "The Second Shadow", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
@@ -239,6 +239,8 @@ const ROOM_CONFIG = {
   blindrecessleft: {ripple:"#8b6b54",name:"The Left Recess"},
   blindrecessright: {ripple:"#96745a",name:"The Right Recess"},
   officegallery: { ripple: "#9a735a", name: "Watch Gallery" },
+  lininghoop:{ripple:"#b29979",name:"The Sewing Hoop"},
+  liningsample:{ripple:"#9a816b",name:"The Coat Alcove"},
   cornerstudio: {ripple:"#8f7859",name:"The Cubic Stamp"},
   cornerproof: {ripple:"#967d5e",name:"The Raised Rubbing"},
   cornerstock: {ripple:"#86765f",name:"The Drying Shelf"},
@@ -534,7 +536,8 @@ const HOUSE_GRAPH = {
   handoff:   ["nightroster", "basement", "streetindex", "officegallery", "stonehoist", "sootbay"],
   sootbay:["handoff","ceramicrack","coldrange"],ceramicrack:["sootbay"],coldrange:["sootbay","shiftbay"],shiftbay:["coldrange","shiftclock","shiftlistener"],shiftclock:["shiftbay"],shiftlistener:["shiftbay","orchardrunoff"],orchardrunoff:["shiftlistener"],
   officegallery: ["handoff","impressionarchive","cornerstudio"],
-  cornerstudio:["officegallery","cornerproof","cornerstock"],cornerproof:["cornerstudio"],cornerstock:["cornerstudio"],
+  cornerstudio:["officegallery","cornerproof","cornerstock"],cornerproof:["cornerstudio"],cornerstock:["cornerstudio","lininghoop"],
+  lininghoop:["cornerstock","liningsample"],liningsample:["lininghoop"],
   impressionarchive: ["officegallery","stillworkshop"],
   stillworkshop: ["impressionarchive"],
   stonehoist: ["handoff","hoistapron","hoistledger"],

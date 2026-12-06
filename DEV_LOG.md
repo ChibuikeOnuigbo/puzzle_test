@@ -1,5 +1,19 @@
 # House 17 development log
 
+### The Witness Lining
+
+- Two rooms beyond the drying shelf retain a real coat and fixed sewing hoop.
+  The knot and the visible runs on both faces determine the six-eyelet path.
+  The cord's end moves through each eyelet; turning the whole garment reverses
+  where each mark appears. Tension reveals the name only on the original path.
+- The dark wool, worn lining, brass eyelets, dropped fold and fitted name use
+  new authored shapes. No gates on ordinary exits, no lost cord or forced
+  waits. Reduced Motion leaves both faces readable without the turning effect.
+- The coat witness is required on a new Full Survey. Standard and already
+  saved Full Survey remain unchanged. A known-answer guide does not verify
+  the new first-play duration.
+
+
 ### The Corner That Stayed Dry
 
 - Added three connected illustrated rooms after Watch Gallery on new Full Survey runs. A raised rubbing identifies two faces of a cube; its 24 physical orientations and a separate choice of stock determine whether the press produces the pre-flood witness receipt.
