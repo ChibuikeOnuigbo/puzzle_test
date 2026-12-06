@@ -2905,3 +2905,16 @@ Estimated full playtime: still unmeasured by a qualifying, uncoached
 first play (0/3). These checks establish legal paths and save behavior,
 not human duration. Next: vet both branches on the PR head and add a
 playable 3D horror encounter with a different kind of spatial decision.
+
+## 2026-12-06: Rebuild the Glass Siding's 3D partition finish
+
+Used original concept art as a reference for chipped masonry, a hung
+canvas liner, and scavenged iron screening. Rebuilt the finishes as
+depth-tested geometry attached to the existing divider, not a screen
+overlay or a new collision obstacle. The damaged cloth clue stays
+interactive. Low keeps the large block silhouettes; Medium adds
+fittings and seepage marks; High adds chips and smaller wear details.
+The native mirror, cover, chase coordinates and return are unchanged.
+
+First-play duration remains unmeasured. Next: improve directional light
+spill from windows without flattening dark, enclosed areas.

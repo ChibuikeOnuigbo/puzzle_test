@@ -29,9 +29,7 @@ const GlassNativeArt=((O,G,T)=>{
    const ground=(c,x,z,X,Z)=>quad(c,[x,.012,z],[X,.012,z],[X,.012,Z],[x,.012,Z]);
    const m=O.pane(s.state.tilt),E=s.e,side=E.side,k=Settings.get("quality");
    slab([.43,.39,.38],-.14,0,-2.84,.14,2.77,.68);
-   for(let z=-2.67,i=0;z<.55;z+=.31,i++){
-     for(const x of [-.143,.143])quad(i%2?[.39,.35,.36]:[.43,.37,.37],[x,.11,z],[x,.12,z+.29],[x,2.66,z+.29],[x,2.66,z]);
-   }
+   GlassSidingMasonry.build(O.blocker,side,k,quad);
    for(let z=-2.8,i=0;z<2.07;z+=.42,i++)for(let x=-3.53,j=0;x<3.45;x+=.62,j++){
      const v=.28+((i*21+j*17)%17)*.006;
      ground([v,v*.91,v*.88],x,z,Math.min(3.53,x+.59),Math.min(2.10,z+.39));
@@ -85,7 +83,7 @@ const GlassNativeArt=((O,G,T)=>{
      feet:actor.feet||0,angle:angle(eye,actor)};
  }
  const mesh=Object.freeze({layout,floor,palette,sky:[.033,.031,.038],noBellFixtures:true,panels:{},
-   signature:s=>[s.state.tilt,s.state.clean,s.state.filed,!!s.state.trace,s.e.side].join("/"),decorate,reflection,angle,
+   signature:s=>[s.state.tilt,s.state.clean,s.state.filed,!!s.state.trace,s.e.side,Settings.get("quality")].join("/"),decorate,reflection,angle,
    contactShadow:true,sprite:HemExchangeArt.mesh.sprite,spriteSize:[.51,2.06],
    practicals:[-1.12,1.19].map(x=>DreamPracticalLight.config({x,y:2.46,z:1.79,zone:[-3.56,3.56,-2.95,2.12],level:.55,phase:x}))
  });

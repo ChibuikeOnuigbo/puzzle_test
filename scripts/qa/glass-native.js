@@ -4,7 +4,8 @@ const D=require("../../src/engine/DressersDouble"),url=process.env.HOUSE17_QA_UR
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 async function run(b,mode){
  const touch=mode==="phone",fallback=mode==="fallback",seed=touch?4119:4120;
- const p=await b.newPage({viewport:touch?{width:360,height:790}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+ const p=await b.newPage({viewport:touch?{width:360,height:790}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce",
+   ...(out&&mode==="desktop"&&process.env.HOUSE17_GLASS_NATIVE_VIDEO?{recordVideo:{dir:out,size:{width:1280,height:800}}}:{})});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
  await p.addInitScript(fallback=>{
@@ -116,6 +117,7 @@ async function run(b,mode){
      await p.keyboard.down("KeyW");
      try{await wait(()=>window.__glassNative.z>-1.27);}finally{await p.keyboard.up("KeyW");}
      await look(0,(await state()).z,1.57);
+     await shot("hung-canvas");
      await p.keyboard.down("KeyW");
      try{await wait(()=>Math.abs(window.__glassNative.x)<.42);}
      finally{await p.keyboard.up("KeyW");}
@@ -146,7 +148,7 @@ async function run(b,mode){
    await act(spot("exit"));await stage("dressersorting");
    a.deepEqual(errors,[]);
    console.log("PASS",mode,"native stencil, real movement, exact keeper position, shared proof and exit");
- }catch(e){console.error(mode,await state().catch(()=>null));throw e;}finally{await p.close();}
+ }catch(e){console.error(mode,await state().catch(()=>null));throw e;}finally{const video=p.video();await p.close();if(video)console.log("VIDEO "+await video.path());}
 }
 (async()=>{
  if(out)await mkdir(out,{recursive:true});
