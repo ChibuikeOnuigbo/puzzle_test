@@ -80,11 +80,20 @@ const ServiceRoomArt=(()=>{
       ${quality!=="low"?`<path d="M${x+5} ${y+75}v67m3-58v64m${w-15} 10v46m0 34v19" fill="none" stroke="#aa967a" opacity=".39" stroke-width="1.2"/>`:""}
     </g>`;
   }
+  function washAnimation(attribute,samples) {
+    const duration=WashRinseFlow.totalMs/1000,fmt=n=>n.toFixed(4);
+    return `<animate data-wash-ballistic="" attributeName="${attribute}" begin="indefinite" dur="${duration}s" values="${samples.map(s=>fmt(s[attribute])).join(";")}" keyTimes="${samples.map(s=>fmt(s.t/duration)).join(";")}" fill="remove"/>`;
+  }
   function washBench(quality){
     const body="M396 371H899l94 73q9 8 7 19l-9 39q-6 19-38 22H342q-32-3-38-22l-9-39q-2-11 7-19Z";
     const basin="M319 456l87-73h478l91 73-15 39H336Z";
     const water="M791 420 818 398 881 394 915 426 886 454 796 455 774 443Z";
-    const d=quality!=="low", high=quality==="high";
+    const d=quality!=="low", high=quality==="high",flow=WashRinseFlow.keyframes(),last=WashRinseFlow.totalMs/1000;
+    const impact=(idx,strength)=> {
+      const t0=WashRinseFlow.arrival,off=WashRinseFlow.shut+t0;
+      const stops=[0,t0+idx*.047,t0+.094+idx*.047,off-.10,off+.087,last].map((t,i)=>({t,opacity:[0,0,strength,strength*.82,strength*.27,0][i]}));
+      return washAnimation("opacity",stops);
+    };
     const lipWear=Array.from({length:high?60:20},(_,i)=>{
       const x=350+i*151%593,y=499+i*13%16;
       return `M${x} ${y}l${1+i%8} ${i%3-1}`;
@@ -92,6 +101,8 @@ const ServiceRoomArt=(()=>{
     return `<g data-service-washbench pointer-events="none">
       <defs>
         <clipPath id="srv-wash-basin"><path d="${basin}"/></clipPath>
+        <clipPath id="srv-wash-airlet"><rect x="850" y="352" width="25" height="80" data-wash-airlet="">
+          ${washAnimation("y",flow)}${washAnimation("height",flow.map(s=>({...s,height:s.h})))}</rect></clipPath>
         <linearGradient id="srv-wash-depth" x2="17%" y2="100%"><stop stop-color="#151d1d"/><stop offset=".54" stop-color="#323f3b"/><stop offset="1" stop-color="#54615a"/></linearGradient>
         <linearGradient id="srv-rinse-water" x2="100%" y2="0%"><stop stop-color="#9fae9e" stop-opacity="0"/><stop offset=".55" stop-color="#becdb7" stop-opacity=".68"/><stop offset="1" stop-color="#51676a" stop-opacity=".21"/></linearGradient>
       </defs>
@@ -109,12 +120,17 @@ const ServiceRoomArt=(()=>{
         <path d="M849 432h16m-11-2 7 4" stroke="#6c7a66" stroke-width="1" fill="none"/>
         ${d?`<path d="M811 425q17-9 32-6m25 2 16 5m-57 15 11 1m50-5 14-4" fill="none" stroke="#b17f5c" opacity=".55" stroke-width=".9"/>`:""}
         <g data-wash-ripples class="wash-rinse-response">
-          <path d="${water}" fill="#7e9d8d" opacity=".18"/>
-          <ellipse cx="857" cy="432" rx="23" ry="7" fill="none" stroke="#b9cfc2" stroke-width="1.4"/>
-          ${d?'<ellipse cx="857" cy="432" rx="33" ry="10" fill="none" stroke="#8ea99e" opacity=".64"/>':""}
+          <g data-wash-first-contact="" opacity=".82">${impact(0,.84)}
+           <path d="${water}" fill="#7e9d8d" opacity=".18"/>
+           <ellipse cx="857" cy="432" rx="23" ry="7" fill="none" stroke="#b9cfc2" stroke-width="1.4"/>
+          </g>
+          ${d?`<g data-wash-second-contact="" opacity=".63">${impact(1,.66)}
+           <ellipse cx="857" cy="432" rx="33" ry="10" fill="none" stroke="#8ea99e"/>
+           ${high?'<path d="M810 430q6-7 11-5m56 12q8 2 16-3m-42-9 6-3" fill="none" stroke="#b1c4b8" opacity=".55" stroke-width=".88"/>':""}
+          </g>`:""}
         </g>
       </g>
-      <path class="wash-rinse-response wash-rinse-stream" data-wash-stream d="M858 352q1 39-3 80l7-1q4-42 3-79Z" fill="url(#srv-rinse-water)"/>
+      <path class="wash-rinse-response wash-rinse-stream" clip-path="url(#srv-wash-airlet)" data-wash-stream d="M858 352q1 39-3 80l7-1q4-42 3-79Z" fill="url(#srv-rinse-water)"/>
       ${d?`<path d="${lipWear}" stroke="#a29e86" stroke-width=".8" opacity=".34" fill="none"/>`:""}
       <path d="M339 482q46 4 83 0m463 0h72M352 512h593" fill="none" stroke="#a0a485" opacity=".52"/>
       <g transform="translate(-83 0)">

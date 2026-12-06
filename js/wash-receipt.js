@@ -153,12 +153,17 @@ const WashReceipt=(()=>{
     const bench=document.querySelector("#scene-holder > svg #layer-mid > [data-service-washbench]");
     if(!bench||bench.hasAttribute("data-wash-running"))return;
     bench.setAttribute("data-wash-running","");
-    AudioM.tapSqueak();AudioM.dripPlink();
+    AudioM.tapSqueak();
+    const motion=Settings.get("quality")!=="low"&&!Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bench.toggleAttribute("data-wash-static",!motion);
+    if(motion)for(const event of bench.querySelectorAll("[data-wash-ballistic]"))event.beginElement?.();
+    window.setTimeout(()=>{if(bench.isConnected&&bench.hasAttribute("data-wash-running"))AudioM.dripPlink();},
+      Math.round(WashRinseFlow.arrival*1000));
     if(!get("rinse-seen")){
       set("rinse-seen");
       RoomFeedback.show("The water runs rusty, then clear.");
     }
-    window.setTimeout(()=>bench.removeAttribute("data-wash-running"),1400);
+    window.setTimeout(()=>{bench.removeAttribute("data-wash-running");bench.removeAttribute("data-wash-static");},WashRinseFlow.totalMs);
   }
   const pantryActions={"stock-kitchen":()=>travel(kitchen),"stock-wash":()=>travel(wash),
     "stock-clip":()=>take("clip",pantry),"stock-ledger":readInstruction,"stock-muffler":muffler};

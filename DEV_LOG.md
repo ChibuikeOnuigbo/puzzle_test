@@ -76,6 +76,14 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-06: Washhouse water at the landing point
+- Replaced the instant full-height rinse overlay with a finite water column.
+  It accelerates toward the recessed grate, produces ripples on actual
+  arrival, and trails away after the valve closes. The stream and grate sit
+  in the room art, not in a screen overlay; the first sound is delayed.
+- Low and motion-sensitive play still show a steady legible stream. No
+  routing, inventory, clue, or saved progression is affected.
+
 ## 2026-12-06: The Washed Record Shed drawer
 - The sorting drawer now opens and closes on centered runners. The original
   handle moves with the front; a clipping plane retains the cloth and pen
