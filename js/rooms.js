@@ -3935,6 +3935,7 @@ const Rooms = (() => {
     LongWardRoom.mount(holder,room);
     WitnessRoom.mount(holder,room);
     UnderpaintRoom.mount(holder,room);
+    DressersDoubleRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -3961,6 +3962,23 @@ const Rooms = (() => {
       fire: room === "kitchen" && !!State.flag("stoveOn"),
     });
     if (AudioM.dripLoop) AudioM.dripLoop(room === "kitchen" && !!State.flag("tapOverflow"));
+  }
+
+  // Swap selected live parts without restarting the lamp, fog, doorway
+  // compositor or ambient room audio. Reject partial/mismatched mounts.
+  function redrawParts(room, ids, build){
+    if(State.get().room!==room||document.getElementById("stage").dataset.room!==room)return false;
+    const holder=document.getElementById("scene-holder"),current=holder.querySelector(":scope > svg");
+    if(!current||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||!ids.every(id=>/^[A-Za-z][\w-]*$/.test(id)))return false;
+    const tmp=document.createElement("template");tmp.innerHTML=build(hs);
+    const generated=tmp.content.querySelector("svg");
+    if(!generated)return false;
+    const swaps=ids.map(id=>[current.querySelector("#"+id),generated.querySelector("#"+id)]);
+    if(swaps.some(([attached,replacement])=>!attached||!replacement||attached.localName!==replacement.localName))return false;
+    for(const [old,next] of swaps)old.replaceWith(next);
+    const hotspots=swaps.find(([,next])=>next.id==="hotspots")?.[1];
+    if(hotspots)wireHotspots(holder,room,hotspots);
+    return true;
   }
 
   function setRoomZoom(zoomed) {
@@ -4160,10 +4178,10 @@ const Rooms = (() => {
     });
   }
 
-  function wireHotspots(holder, room) {
+  function wireHotspots(holder, room, scope=null) {
+    const group=scope||holder.querySelector("#hotspots");
     // interaction priority: smaller hotspots must sit ABOVE larger overlapping ones,
     // so re-append in descending area order (last-in-DOM = topmost in SVG)
-    const group = holder.querySelector("#hotspots");
     if (group) {
       const dim = (el, attr) => {
         const v = el[attr];
@@ -4174,7 +4192,7 @@ const Rooms = (() => {
         .sort((a, b) => (dim(b, "width") * dim(b, "height")) - (dim(a, "width") * dim(a, "height")))
         .forEach(el => group.appendChild(el));
     }
-    holder.querySelectorAll(".hotspot").forEach(el => {
+    (scope||holder).querySelectorAll(".hotspot").forEach(el => {
       const targetId = el.dataset.target;
       const target = targetId ? holder.querySelector("#" + targetId) : null;
       el.setAttribute("tabindex", "0");
@@ -4379,7 +4397,7 @@ const Rooms = (() => {
     });
   }
 
-  return { render, goto, suspend, cameraFrame,
+  return { render, redrawParts, goto, suspend, cameraFrame,
     weatherWindow:(id,x,y,w,h)=>guestWindow(id,x,y,w,h,{reverse:true}),
     transitioning: () => moving, _moonState: () => ({ ...moonState }), _moonJump: () => { moonT0 = typeof performance !== "undefined" ? performance.now() : 0; } };
 })();

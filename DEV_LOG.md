@@ -2739,3 +2739,12 @@ attempt instead of locking an entrance; the correct pass yields
 Nell’s original record. Both observation orders work. Full Survey
 timing remains unverified: this is additional playable content, but
 no qualifying uncoached first-play session has been recorded.
+
+## 2026-12-06: Drag the dresser’s cams without blinking the room
+
+Players can turn either cam in both directions with a real rim drag,
+a center push, or keyboard arrows. Tap still indexes once. A released
+dial clicks onto a notch; a cancelled gesture makes no save change.
+The crank and controls only redraw their own art and hit targets,
+leaving the lamp, door views and other ambience in place. Widened
+the pressure-shoe clearance flagged by the global aperture scan.

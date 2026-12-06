@@ -3,7 +3,7 @@
 const DressersDoubleArt=(D=>{
  const floor=520,spans={
    out:{x:125,y:204,width:142,height:316},
-   shoe:{x:309,y:243,width:116,height:277},
+   shoe:{x:300,y:243,width:136,height:277},
    sort:{x:1015,y:224,width:142,height:296},
    back:{x:125,y:211,width:143,height:309},
  };
@@ -206,6 +206,7 @@ const DressersDoubleArt=(D=>{
    a+=path("M438 517h491l34 14H412Z",P("oak"),"#3c2e24",3)+path("M449 533h27v58h-22Zm448 0h26l-3 58h-22Z",P("oak"),"#3b2e24",3);
    return `<g id="v_dd-trace" ${passive?"":`data-dresser-trace="${upper?"upper":"lower"}" data-index="${station}" ${upper?"":`data-tab-edge="${e.back?"right":"left"}"`} role="img" aria-label="${title}"`}>${a}</g>`;
  }
+ const previewDial=(host,s,e,q,dial,shift)=>{if(host?.isConnected)host.innerHTML=rig({...s,[dial]:shift},e,q);};
  function scene(room,s,e,hs,q,passive=false){
    const middle=room===D.hub, doors=[];
    if(middle)doors.push(["out",spans.out,D.home,"Return to the Unheard Floor"],["shoe",spans.shoe,D.upperRoom,"Walk to the pressure-shoe chamber"],["sort",spans.sort,D.lowerRoom,"Walk to the sorting niche"]);
@@ -230,7 +231,7 @@ const DressersDoubleArt=(D=>{
     <g id="layer-front"></g><g id="hotspots">${hits}</g></svg>`;
  }
  const resolved=result=>D.failed.includes(result)||result==="intact"?result:"";
- function animate(host,s,e,q,result,active){
+ function animate(host,s,e,q,result,active,adjust){
    if(!host||q==="low"||Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
    const start=performance.now(),duration=result==="high"||result==="low"||result==="reverse"?220:1090;
    const isCycle=duration>300;
@@ -240,7 +241,7 @@ const DressersDoubleArt=(D=>{
      const f=Math.min(1,(now-start)/duration),z=f*f*(3-2*f);
      if(f<1&&now-last<31){requestAnimationFrame(paint);return;}
      last=now;let current=s;
-     if(!isCycle&&result!=="reverse")current={...s,[result]:s[result]-1+z};
+     if(!isCycle&&result!=="reverse"&&adjust)current={...s,[result]:adjust.from+(adjust.to-adjust.from)*z};
      if(!isCycle&&result==="reverse"&&f<.5)current={...s,reverse:!s.reverse};
      host.innerHTML=rig(current,e,q,isCycle?z*D.N:0,isCycle?z:0,false,
        result==="reverse"?Math.max(.05,Math.abs(Math.cos(f*Math.PI))):1,resolved(result));
@@ -248,5 +249,5 @@ const DressersDoubleArt=(D=>{
    };
    requestAnimationFrame(paint);return true;
  }
- return {scene,animate};
+ return {scene,animate,previewDial};
 })(DressersDouble);

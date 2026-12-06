@@ -47,14 +47,17 @@ const DressersDouble=(()=>{
    if(to===lowerRoom)s.seen|=2;
    return true;
  }
- function act(s,e,room,id){
+ function act(s,e,room,id,delta=1){
    if(room!==hub||s.filed)return "ignore";
    if(id==="take"&&s.tray==="intact"){s.filed=true;return "filed";}
    if(s.tray!=="empty"){
      if(id==="clear"&&failed.includes(s.tray)){s.tray="empty";return "cleared";}
      return "ignore";
    }
-   if(id==="high"||id==="low"){s[id]=rem(s[id]+1);return id;}
+   if(id==="high"||id==="low"){
+     if(!Number.isInteger(delta)||delta===0||Math.abs(delta)>=N)return "ignore";
+     s[id]=rem(s[id]+delta);return id;
+   }
    if(id==="reverse"){s.reverse=!s.reverse;return id;}
    if(id!=="feed")return "ignore";
    if(s.seen!==3)return "look";

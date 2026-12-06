@@ -25,8 +25,13 @@ tool or locking a door. Pull it out and try again. The intact sheet
 must be picked up separately. It records Nell’s replacement under her
 own name; it does not set any other case’s flags.
 
-Each plate has a current-position label for keyboard and assistive
-reading. Foreground views retain the visual hints and the retry,
+Drag either cam rim clockwise or counterclockwise, or push sideways
+near the axle. Release to settle at a whole notch; touch cancellation
+restores the previous setting. Click or tap still advances a notch.
+Focus a cam and use Left/Right to index it directly without the mouse.
+The rails move while you drag. The lighting, aperture views and room
+ambience stay mounted instead of resetting with each adjustment.
+Each plate keeps a current-position label for assistive reading. Foreground views retain the visual hints and the retry,
 including on Low. Passive views through the fitted doors omit the
 station impressions, takeable copy and action targets. Continue
 restores both observations, each independent setting, and the
@@ -54,3 +59,7 @@ file and the physical split between the two passages.
 recovery, normal door travel and Continue in a live browser;
 `--native` walks the same entrance in WebGL; `--motion` checks the spinning cam, fold and advancing paper. This is controlled
 regression evidence, not a first-play duration sample.
+
+`node scripts/qa/dresser-dials.js` tests pointer, keyboard and 360px touch
+turning, cancellation, room stability and the absence of a second turn
+from the browser’s compatibility click.

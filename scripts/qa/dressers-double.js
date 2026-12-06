@@ -134,6 +134,7 @@ async function motion(b){
    });
    await spot("entry").click();
    await ready(p)("dresserbench");
+   await p.evaluate(()=>{window.ddLampProof=document.querySelector("#scene-holder [data-fixture=dd-ceiling]");});
    await p.mouse.move(2,2);
    await p.waitForTimeout(370);
    await spot("reverse").click();
@@ -149,7 +150,8 @@ async function motion(b){
    await p.mouse.move(2,2);
    await p.waitForTimeout(630);
    a.deepEqual(errors,[]);
-   console.log("PASS live plate flips, paper and cams animate, take completes");
+   a.equal(await p.evaluate(()=>!!window.ddLampProof&&window.ddLampProof===document.querySelector("#scene-holder [data-fixture=dd-ceiling]")),true);
+   console.log("PASS live plate flips, paper and cams animate, take completes without remounting light");
  }finally{const video=p.video();await p.close();if(video)console.log("VIDEO "+await video.path());}
 }
 (async()=>{
