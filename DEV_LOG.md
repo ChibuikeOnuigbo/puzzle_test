@@ -3281,3 +3281,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Replaced the previously hovering flat rehearsal sprite with eight facing angles, a short lopsided gait, chipped porcelain, and a jaw-bound red trace. The contact shadow stays at floor level. Medium and Low use smaller sprite textures; all keep the same silhouette and grounding.
 - Movement advances the pose; light and cover still use the existing simulation, and a frozen pose cannot continue animating. Tested actual movement, stopping, timeout and both touch and keyboard routes. This is the optional practice trap, not a new campaign chapter.
+
+### Porch botany: three distinct plants and real drainage
+
+- Differentiated the ivy, dried paper-like flowers and damp fern with their own original rooted shapes, wet edge, leaf hues and pot drainage. High and Medium draw more leaf veins, lip grit and reflected edges; Low keeps the species silhouettes.
+- The dry stem bends and straightens when touched. Its short player lines do not award items or add a gate. The shaded pot still holds the key, first use opens the door, the service sign remains behind the tree and the two gated paths still return.

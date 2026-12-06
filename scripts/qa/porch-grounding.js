@@ -8,6 +8,7 @@ async function run(browser,quality,touch) {
  const page=await browser.newPage({viewport:{width:touch?360:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
  const errors=[];
  page.on("pageerror",e=>errors.push(String(e)));
+ page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
  const use=loc=>touch?loc.tap():loc.click();
  const spot=id=>page.locator(`#scene-holder [data-hs="${id}"]`);
@@ -37,6 +38,15 @@ async function run(browser,quality,touch) {
    }
    assert.equal(await spot("signal-entry").count(),0);
    assert.equal(await page.locator("#scene-holder #v_pot2 [data-porch-planter] [transform=\"rotate(-13 0 -3)\"]").count(),0);
+   assert.deepEqual(await page.locator("#scene-holder [data-pot-leaves]").evaluateAll(ns=>ns.map(n=>n.dataset.potLeaves)),["ivy","paper flowers","fern"]);
+   assert.equal(await page.locator("#scene-holder [data-pot-drain]").count(),3);
+   await use(spot("pot1"));
+   assert.equal(await page.evaluate(()=>State.flag("porch-pot1-turned")),true);
+   assert.match(await page.locator("#v_pot1 [data-pot-leaves]").getAttribute("transform"),/rotate\(-6/);
+   assert.equal(await page.evaluate(()=>State.hasItem("houseKey")),false);
+   await use(spot("pot1"));
+   assert.equal(await page.evaluate(()=>State.flag("porch-pot1-turned")),false);
+   assert.equal(await page.locator("#v_pot1 [data-pot-leaves]").getAttribute("transform"),null);
    await use(spot("pot2"));assert.ok(await page.evaluate(()=>State.hasItem("houseKey")));
    assert.equal(await page.locator("#scene-holder #v_pot2 [data-porch-planter] [transform=\"rotate(-13 0 -3)\"]").count(),1);
    await use(spot("door"));await ready("hallway");assert.equal(await page.evaluate(()=>State.hasItem("houseKey")),false);

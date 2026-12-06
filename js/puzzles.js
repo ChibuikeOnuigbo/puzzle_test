@@ -777,11 +777,11 @@ const RoomActions = {
       ]));
     },
     pot1() {
-      Dialogue.say(Dialogue.pick("pot1", [
-        "Warm soil, dead plant, no key.",
-        "Nothing under this one either. It sits right in the lamp's circle.",
-        "The lamplight touches this pot all night long. Not here.",
-      ]));
+      const touched=State.flag("porch-pot1-turned")===true;
+      State.setFlag("porch-pot1-turned",!touched);
+      Rooms.render();
+      Dialogue.say(touched?"I straighten the stem. It dries to the shape I leave it in."
+        :"The flowers feel like paper. I brush the stem; it stays bent. Warm soil, no key.");
     },
     pot2() {
       if (State.hasItem("houseKey") || State.flag("entered")) {

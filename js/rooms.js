@@ -1684,17 +1684,46 @@ const Rooms = (() => {
     const {rim,body,foot,height,ceramic,dark,stem}=shapes[kind];
     const y=-height, id="porch-pot-"+kind;
     const outline=`M${-body} ${y+3}Q${-body+3} -12 ${-foot} -4Q0 1 ${foot} -4Q${body-3} -12 ${body} ${y+3}Z`;
-    const hues=kind===2?["#46523c","#596c52","#748366","#40584e","#798468"]:["#526243","#69795a","#80906d","#50655e","#919677"];
-    const seeds=[[0,-1,22],[-6,-12,27],[5,15,24],[-9,-10,18],[8,9,16],[-3,6,32],[2,-15,31]];
-    const leaves=seeds.slice(0,detailed?seeds.length:4).map(([start,end,len],i)=>{
-      const tip=end+(kind===1?4:0), zy=y-2, top=zy-len-(i%3)*2, right=i%2===1;
-      const leaf=(lx,ly,angle,sz)=>`<g transform="translate(${lx} ${ly}) rotate(${angle}) scale(${sz})"><path d="M0 0C-6-3-10-8-7-13c4 1 8 4 9 8C7-12 11-13 14-11 13-5 8 0 0 0Z" fill="${hues[(i+kind)%hues.length]}"/>${detailed?'<path d="M-6-10Q-3-4 0 0l11-9" stroke="#c2c19b" stroke-width=".6" fill="none" opacity=".52"/>':""}</g>`;
-      return `<path d="M${start} ${zy}q0 ${-len*.45} ${tip-start} ${top-zy}" fill="none" stroke="${stem}" stroke-width="1.15"/>${leaf(tip,top,right?15:-28,.65+(i%3)*.13)}${detailed?leaf((start+tip)*.5,top+len*.41,right?-37:26,.57):""}${kind===1&&i%3===0?`<path d="M${tip} ${top-3}q-4-5 0-7 3 1 4 5l-4 2Z" fill="#c3a283"/>`:""}`;
+    const hues=kind===2?["#405949","#506756","#697e61","#384d45","#87907b"]:["#4e6542","#607556","#839672","#496151","#9c9e70"];
+    const seeds=[
+      [[0,-1,22],[-6,-12,25],[5,13,27],[-9,-15,19],[8,14,19],[-3,6,32],[2,-15,28]],
+      [[0,4,23],[-5,-12,29],[5,18,26],[-6,-15,18],[8,15,12],[-4,12,26]],
+      [[-2,-21,18],[0,17,23],[2,9,31],[-3,-15,27],[3,22,15],[-5,-19,22]]
+    ][kind];
+    const zy=y-1,drain=kind===1?"#352821":"#322d25";
+    const leaves=seeds.slice(0,detailed?seeds.length:4).map(([sx,tx,len],i)=>{
+      const tip=tx,left=tip<sx?1:-1,top=zy-len,mid=top+len*.38;
+      const blade=(px,py,r,sz)=>`<g transform="translate(${px} ${py}) rotate(${r}) scale(${sz})">
+         <path d="M0 0C-9-4-11-11-3-18 3-15 7-15 8-10Q8-3 0 0Z" fill="${hues[(i+kind)%hues.length]}"/>
+         ${detailed?'<path d="M0 0q-4-8-2-16m0 8-5-3m5 5 8-4" fill="none" stroke="#a7a183" stroke-width=".55" opacity=".72"/>':""}</g>`;
+      const petal=(px,py)=>`<g transform="translate(${px} ${py})">
+         <path d="M0 2q-7-1-6-5 1-4 5-1-1-5 3-5 4 1 2 6 5-2 4 2-1 4-6 4Z" fill="${i%2?"#a58965":"#cab18e"}" stroke="#735d4b" stroke-width=".65"/>
+         <ellipse cx="1" cy="-1" rx="2" ry="1.5" fill="#745a40"/>${detailed?'<path d="M-4-3l3 2m2-4 1 4m1 0 4-1" fill="none" stroke="#dec7a0" stroke-width=".7" opacity=".65"/>':""}</g>`;
+      if(kind===1)return `<path d="M${sx} ${zy} Q${sx+left*4} ${top-9} ${tip} ${top}" stroke="#726754" stroke-width="1.15" fill="none"/>
+          ${i%2===0?petal(tip,top):`<path d="M${tip} ${top}l${-left*6} 4 .4-6Z" fill="#aa8559"/>`}
+          ${detailed?blade((sx+tip)*.5,mid,left*-69,.61):""}`;
+      if(kind===2){
+        const fronds=Array.from({length:detailed?6:3},(_,j)=>{
+           const t=(j+1)/(detailed?8:5),u=sx+(tip-sx)*t*t,v=zy+(top-zy)*t;
+           const w=(1-t)*6.4,c=hues[(i+j)%hues.length];
+           return `<path d="M${u} ${v}q${-w} -3 ${-w*1.52} -6q${w*1.24} -.2 ${w*1.52} 6q${w*.74} -4 ${w*1.45} -5q${-.14*w} 4 ${-w*1.45} 5Z" fill="${c}"/>`;
+        }).join("");
+        return `<path d="M${sx} ${zy}Q${sx} ${mid} ${tip} ${top}" stroke="#779073" stroke-width="1.2" fill="none"/>${fronds}`;
+      }
+      return `<path d="M${sx} ${zy}Q${sx} ${mid} ${tip} ${top}" stroke="${stem}" stroke-width="1.2" fill="none"/>
+         ${blade(tip,top,left*-43,.66+i%3*.11)}${detailed?blade((sx+tip)*.5,mid,left*61,.64):""}`;
     }).join("");
+    const edge=Array.from({length:detailed?12:4},(_,i)=>{
+      const x=-rim+5+(i*11)%(2*rim-8),y0=y-2+(i*13)%5*.7;
+      return `<ellipse cx="${x}" cy="${y0}" rx="${.66+i%3*.23}" ry=".54" fill="${i%3===0?"#7d6745":"#433b2d"}"/>`;
+    }).join("");
+    const wilt=kind===1&&State.flag("porch-pot1-turned")===true;
     return `<g transform="translate(${cx} ${baseY}) scale(${scale})" data-porch-planter="${kind}">
      <defs><linearGradient id="${id}" x2="1" y2=".25"><stop stop-color="${dark}"/><stop offset=".41" stop-color="${ceramic}"/><stop offset=".72" stop-color="${dark}"/><stop offset="1" stop-color="#391f1c"/></linearGradient>
      <clipPath id="${id}-clay"><path d="${outline}"/></clipPath></defs>
      <ellipse cy="0" rx="${rim+6}" ry="5.6" fill="#080c0d" opacity=".65" data-pot-ground="0"/>
+     <path d="M${-rim-5} 2q${rim} 6 ${2*rim+15} 0l-4 4q-${rim*1.4} 4 -${2*rim+10} -.4Z" fill="${drain}" opacity="${detailed?".72":".41"}" data-pot-drain/>
+     ${detailed?'<path d="M-9 5q15 3 37-1" stroke="#736655" opacity=".58" stroke-width=".8" fill="none"/>':""}
      <g transform="${tipped?"rotate(-13 0 -3)":"translate(0 0)"}">
       <path d="M${-foot-4} -6Q0 -10 ${foot+4} -6l-2 5Q0 3 ${-foot-2} -1Z" fill="${dark}" stroke="#30241e" stroke-width="1.2"/>
       <path d="${outline}" fill="url(#${id})" stroke="#241d1a" stroke-width="1.3"/>
@@ -1708,7 +1737,8 @@ const Rooms = (() => {
       <path d="M${-rim} ${y-1}q${rim} 10 ${rim*2} 0v5q${-rim} 12 ${-rim*2} 0Z" fill="url(#${id})" stroke="#30241e" stroke-width="1.2"/>
       <ellipse cy="${y-2}" rx="${rim}" ry="6" fill="#211b18" stroke="${ceramic}" stroke-width="1.55"/>
       <path d="M${-rim+4} ${y}q${rim-4} 6 ${2*rim-8} 0-7-4-16-2-12-2-${2*rim-31} 2Z" fill="#352b22"/>
-      <g data-pot-leaves>${animOn("trees")?`<animateTransform attributeName="transform" type="rotate" values="-1 0 ${y};1 0 ${y};-1 0 ${y}" dur="${5.6+kind*.7}s" repeatCount="indefinite"/>`:""}${leaves}</g>
+      ${edge}
+      <g data-pot-leaves="${["ivy","paper flowers","fern"][kind]}" ${wilt?`transform="rotate(-6 0 ${zy})"`:""}><g>${animOn("trees")?`<animateTransform attributeName="transform" type="rotate" values="-1 0 ${y};1 0 ${y};-1 0 ${y}" dur="${5.6+kind*.7}s" repeatCount="indefinite"/>`:""}${leaves}</g></g>
      </g>
     </g>`;
   }
