@@ -45,7 +45,8 @@ async function run(b,seed,width,old=""){
     const readings=await p.locator("[data-cork-wet]").evaluateAll(el=>el.map(x=>Number(x.dataset.corkWet)));
     a.equal(readings.length,2);
     await shot("guides");
-    await action(p.getByRole("button",{name:"Close",exact:true}));await p.locator(".popup-overlay").waitFor({state:"hidden"});
+    a.equal(await hs("cork-guide").count(),0);
+    a.equal(await p.locator(".popup-overlay:visible").count(),0);
     await go("cork-run","corkwalk");
     const coat=await p.locator("[data-hound-coat]").getAttribute("data-hound-coat");
     a.equal(coat,seed%2===0?"soot":"patched");
@@ -95,6 +96,7 @@ async function run(b,seed,width,old=""){
     }
     await hit("cork-stand");a.equal((await state()).alert,0);
     for(const [i,r] of readings.entries()){
+      a.equal(Number(await p.locator("#scene-holder [data-cork-wet]").getAttribute("data-cork-wet")),r);
       const good=(await readTreads()).findIndex(m=>(m&r)===0);
       a.ok(good>=0);await hit("cork-tread-"+good);
       a.equal((await state()).stage,i+1);

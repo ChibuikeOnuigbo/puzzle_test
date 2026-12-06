@@ -7,10 +7,11 @@ async function visitCorkWalk(page,hit,shot=async()=>{}) {
   await go("cork-back","corkbench");await hit(page,"cork-fit");
   await hit(page,"cork-guide");
   const masks=await page.locator("[data-cork-wet]").evaluateAll(el=>el.map(x=>Number(x.dataset.corkWet)));
-  await page.getByRole("button",{name:"Close",exact:true}).press("Enter");
-  await page.locator(".popup-overlay").waitFor({state:"hidden"});
+  assert.equal(masks.length,2,"both physical guides remain visible after the press");
+  assert.equal(await page.locator(".popup-overlay:visible").count(),0);
   await go("cork-run","corkwalk");
   for(const mask of masks) {
+    assert.equal(Number(await page.locator("#scene-holder [data-cork-wet]").getAttribute("data-cork-wet")),mask);
     const candidates=await page.locator("#scene-holder [data-cork-studs]").evaluateAll(el=>el.map(x=>Number(x.dataset.corkStuds)));
     const good=candidates.findIndex(m=>(m&mask)===0);
     assert.ok(good>=0);

@@ -3397,3 +3397,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The Hound now approaches on a planted diagonal gait, with a separate shoulder beat, low patched leather coat and a moving drip under its jaw. The iron bars and near sill cover the whole creature instead of part of it appearing in front.
 - This changes presentation, not the three wrong-footfall checks or the protected crate recovery. Reduced Motion keeps the planted destination pose; Low omits the coat texture and drip.
+
+### Leave the Cork Walk clues where the player uses them
+
+- The fitted shoe presses two permanent damp patterns into the bench. The same shape reappears on a cast tray beside its matching bank, so the player can compare wet ridges and brass studs directly without opening a text prompt.
+- Physical pressing is still required and the safe tread is not highlighted. The guard, bad-step recovery, optional accessibility names and saved state use the same original rules.

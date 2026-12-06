@@ -9,6 +9,8 @@ a report requirement, not a key to a door.
   snap together on the bench. The felt-like lining takes both old
   footprint impressions from the bench plate. The dark marks identify
   where the original traveller's weight rests, not which button to pick.
+  Both boards remain visible after pressing, and the corresponding cast
+  tray sits beside each live tread bank. No clue popup is required.
 - The walk has two consecutive banks of treads. Choose the plank that
   has no brass studs beneath those two load positions. Each bank has
   a unique solution visible in the wooden slots and in the accessible
@@ -29,7 +31,8 @@ a report requirement, not a key to a door.
 
 The soot and patched Hounds are original illustrations of two appearances
 for the same authored enemy role. Their posture changes across active
-search stages; this is not a continuous real-time chase or a WebGL room.
+search stages with a diagonal paw cycle whose contact points stay below
+the body. This is not a continuous real-time chase or a WebGL room.
 The joint placement, low hunch and four feet derive from the general
 visual/motion idea in Monster Forge's Hound family (forms 2 and 14), not
 from exporting its source images. All current room, pose, shadow, and

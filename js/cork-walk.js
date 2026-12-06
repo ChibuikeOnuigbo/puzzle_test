@@ -68,22 +68,30 @@ const CorkRoom=(function CorkRoomFactory(){
     return result;
   }
   function go(to){if(linked(room(),to))Rooms.goto(to);}
-  function inspect(){
+  function pressGuide(){
     if(!state().fit){RoomFeedback.show("Fit the lining before pressing into the guides.");return;}
-    apply("imprint",null,false);
-    const rows=evidence();
-    Popups.open({title:"Two damp impressions",className:"quiet-puzzle weight-panel",bodyHTML:`<p class="puzzle-glance">Keep iron out of the damp marks.</p>
-      <svg viewBox="0 0 231 115" class="weight-scale-art" role="img" aria-label="Damp positions on the first guide: ${slots(rows[0].marked)}. Second guide: ${slots(rows[1].marked)}.">
-      <path d="M9 7h211v101H9Z" fill="#55433a" stroke="#bc936d" stroke-width="3"/>
-      <path d="M43 21h154v31H43Zm0 44h154v31H43Z" fill="#3b3031" stroke="#876b55" stroke-width="2"/>
-      <path d="M22 29v16m-3 27v16m8-16v16" stroke="#ebcb9d" stroke-width="2.3"/>
-      ${rows.map((e,i)=>drawSlots(e.marked,62,28+i*44,"#a56855")).join("")}
-      </svg><details><summary>Read both guides</summary>
-      ${rows.map((e,i)=>`<p data-cork-wet="${e.marked}">Guide ${i+1}: damp positions ${slots(e.marked)}, from left to right.</p>`).join("")}
-      <p>Pick a tread with two brass studs, each outside the damp positions.</p></details>`});
+    apply("imprint");
+  }
+  function pressurePlate(row,x,y,scale,pressed,live=false){
+    const mask=pressed?evidence()[row].marked:0,marks=pressed?slots(mask):"",ribs=row===0?"M23 10v23":"M18 10v23m10-23v23";
+    return `<g transform="translate(${x} ${y}) scale(${scale})" ${pressed?'data-cork-wet="'+mask+'"':""}
+      role="img" aria-label="${pressed?"Guide "+(row+1)+": damp marks at positions "+marks+", from left to right.":"Unpressed cork guide "+(row+1)}">
+      <path d="M4 4h192l8 43H-2Z" fill="#282629" opacity=".66"/>
+      <path d="M0 0h192l5 43H-7Z" fill="#7d6050" stroke="#302528" stroke-width="4"/>
+      <path d="${ribs}" stroke="#d2ac81" stroke-width="2.4"/>
+      <path d="M42 8h143v27H37Z" fill="#443232" stroke="#332829" stroke-width="2"/>
+      ${[0,1,2,3].map(i=>{
+         const u=57+i*35,warm=(mask&1<<i)!==0,v=20;
+         return `<ellipse cx="${u}" cy="${v+3}" rx="12" ry="9" fill="${warm?"#793d38":"#4c3d3b"}" stroke="#312829" stroke-width="1.4"/>
+          ${warm?`<path d="M${u-7} ${v+4}q5-14 13-9m-11 13q4-9 11-7m-10 11q6-6 10-4" fill="none" stroke="#d9a591" stroke-width="1.45"/>
+           <path d="M${u-11} ${v-2}q1-5 5-6" fill="none" stroke="#b68e77" stroke-width=".85"/>`:
+          `<path d="M${u-7} ${v+2}h14" stroke="#775b51" stroke-width=".8" opacity=".63"/>`}`;
+      }).join("")}
+      ${live?'<path d="M99 42l-8 22h23l-9-22" fill="#594233" stroke="#382d29" stroke-width="3"/>':""}
+    </g>`;
   }
   function fit(){
-    if(state().fit)return inspect();
+    if(state().fit)return pressGuide();
     if(state().parts!==3){RoomFeedback.show("The shoe needs its loose cork lining.");return;}
     apply("fit");
   }
@@ -112,7 +120,7 @@ const CorkRoom=(function CorkRoomFactory(){
       <g id="v_cork-cover"><path d="M1022 259l176 17v263l-179 37Z" fill="#493c3b" stroke="#31282c" stroke-width="9"/><path d="M1036 281l145 8m-144 28 145 3m-146 32 146-1m-146 28 146-3m-146 35 146-5m-146 39 146-9m-145 46 147-14m-149 43 149-18" stroke="#78604e" stroke-width="7"/></g>
       <path d="M365 471h582l80 170H316Z" fill="#493b3b" stroke="#292329" stroke-width="7"/>
       ${tracks}
-      ${s.stage<2?`<path d="M499 477h108v25H499Z" fill="#463538" stroke="#7d6459" stroke-width="2"/><path d="M${s.stage===0?554:548} 483v14${s.stage===1?"m13-14v14":""}" stroke="#d1ad84" stroke-width="4"/>`:""}
+      ${s.stage<2?pressurePlate(s.stage,462,408,1.04,s.print,true):""}
       ${!s.filed&&s.stage===2?`<g id="v_cork-proof"><path d="M751 336h200v143H751Z" fill="#574239" stroke="#251e24" stroke-width="8"/><path d="M808 374h83v48h-83Z" fill="#be9c74"/><path d="M818 385h59m-59 10h45m-45 9h54" stroke="#73604d" stroke-width="2"/></g>`:""}
       ${!(s.parts&2)?`<g id="v_cork-lining"><ellipse cx="336" cy="449" rx="49" ry="19" fill="#957459" stroke="#382b2e" stroke-width="6"/><path d="M302 447h66m-49 9h31" stroke="#b3906b" stroke-width="4"/></g>`:""}
       <path d="M706 296h246v167H706Z" fill="#241d22" stroke="#70584c" stroke-width="8"/>
@@ -128,8 +136,11 @@ const CorkRoom=(function CorkRoomFactory(){
       <g id="v_cork-fit"><path d="M426 438 478 350h236l49 88v120H426Z" fill="#684d3e" stroke="#33282a" stroke-width="8"/>
       <path d="M453 430h281m-256 19h228" stroke="#a17d5f" stroke-width="6"/>
       <path d="M527 387q19-24 63-5l14 22h-92Z" fill="${s.fit?"#a98764":"#654b40"}" stroke="#c59f77" stroke-width="3"/></g>
-      <g id="v_cork-guide"><path d="M414 194h280v113H414Z" fill="#776153" stroke="#39282d" stroke-width="8"/>
-      <path d="M455 230h184v35H455Z" fill="#4d3836"/>${drawSlots(s.print?evidence()[0].marked:0,499,239,"#a96556")}</g>
+      <g id="v_cork-guide"><path d="M408 179h320v153H408Z" fill="#574438" stroke="#31262a" stroke-width="8"/>
+      <path d="M416 192h303M416 318h303" stroke="#a58261" stroke-width="2.5" opacity=".7"/>
+      ${pressurePlate(0,448,202,1.22,s.print)}
+      ${pressurePlate(1,448,264,1.22,s.print)}
+      </g>
       ${!(s.parts&1)?`<g id="v_cork-shoe"><path d="M296 523q26-24 68-3l12 23h-101Z" fill="#a88462" stroke="#372c2e" stroke-width="6"/></g>`:""}`;
     const spots=hs(backId,109,206,196,277,run?"Return to the fitting bench":"Return to the Study","v_"+backId)+(run?
       ((!s.cover&&!(s.parts&2))?hs("cork-lining",277,420,120,59,"Pick up the cork lining","v_cork-lining"):"")+
@@ -139,7 +150,7 @@ const CorkRoom=(function CorkRoomFactory(){
       (!s.cover&&!s.filed&&s.stage===2?hs("cork-proof",746,327,216,160,"Take Mara’s quiet route ledger","v_cork-proof"):""):
       hs("cork-run",868,204,223,293,"Enter the Cork Walk","v_cork-run")+
       (!(s.parts&1)?hs("cork-shoe",268,500,119,72,"Lift the iron shoe","v_cork-shoe"):"")+
-      (s.fit?hs("cork-guide",407,188,291,128,"Press or inspect the damp guides","v_cork-guide"):
+      (s.fit?(s.print?"":hs("cork-guide",408,179,320,153,"Press the lined shoe into both cork guides","v_cork-guide")):
       hs("cork-fit",417,342,351,204,"Fit the cork lining into the shoe","v_cork-fit")));
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-cork-room="${room()}" data-cork-stage="${s.stage}" data-cork-cover="${s.cover}">
       <defs>${run?HoundArt.paint(quality):""}<clipPath id="cork-grate-view"><rect x="707" y="298" width="244" height="165"/></clipPath><linearGradient id="cork-wall" x2="0%" y2="100%"><stop stop-color="#29252d"/><stop offset=".55" stop-color="#675242"/><stop offset="1" stop-color="#403338"/></linearGradient>
@@ -156,7 +167,7 @@ const CorkRoom=(function CorkRoomFactory(){
       <g id="layer-front"></g><g id="hotspots">${spots}</g>
     </svg>`;
   }
-  const benchActions={"cork-home":()=>go(M.HOME),"cork-run":()=>go(M.RUN),"cork-shoe":()=>apply("shoe"),"cork-fit":fit,"cork-guide":inspect};
+  const benchActions={"cork-home":()=>go(M.HOME),"cork-run":()=>go(M.RUN),"cork-shoe":()=>apply("shoe"),"cork-fit":fit,"cork-guide":pressGuide};
   const runActions={"cork-back":()=>go(M.BENCH),"cork-lining":()=>apply("cork"),"cork-hide":()=>apply("hide"),
     "cork-yield":()=>apply("yield"),"cork-stand":()=>apply("stand"),"cork-proof":()=>apply("proof"),
     ...Object.fromEntries([0,1,2].map(i=>["cork-tread-"+i,()=>apply("tread",i)]))};
