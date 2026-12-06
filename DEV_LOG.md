@@ -3312,3 +3312,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The pipe ends at a valve that feeds the basin, with a recessed draining bed, rust ring and reflections clipped to the water plane. The brief bolt-on action has no requirement and does not change the receipt carrier, clue, jam recovery or puzzle inventory.
 - The player comments on the rusty rinse once. High and Medium add metal wear; Low omits those details, and reduced motion skips the CSS movement.
+
+### Long Ward: the giant walks instead of switching between two poses
+
+- Adapted the unhurried Monster Forge Giant silhouette into eight viewing angles and twelve walking phases. The coat rocks, the hands counter-swing and the soles trade off; each planted foot cancels the body’s forward motion until it lifts.
+- The sprite samples the real patrol distance, including the cycle boundary. The path, detection, shelter, Pardon and struck-player recovery are unchanged. Reduced motion pins the sprite to its neutral pose and no longer displays the gait.
