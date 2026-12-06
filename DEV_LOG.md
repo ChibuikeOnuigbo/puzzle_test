@@ -2493,3 +2493,16 @@ first arrival and final delivery still use their original routes.
 
 - Duration: shorter backtracking, no first-time sample or time claim.
 - Next: a story consequence for the latch mark instead of a gate lock.
+
+## 2026-12-06: The Keeper’s Bolt
+
+Added a two-sided Act I workshop beyond the service-court sash mark.
+Use the rail wear and the reversed brass stop to reproduce Etta’s
+training-jig stroke. Her folded witness explains why the office camera
+saw a closed frame but didn’t see Mara leave. The jig holds evidence;
+it does not lock an ordinary door. Failure and Continue preserve the
+return to the court.
+
+- Duration: no qualifying uncoached first-play sample.
+- Next: tie Etta’s discovery into another playable consequence, or
+  extend the native scenes with an original threat that respects cover.

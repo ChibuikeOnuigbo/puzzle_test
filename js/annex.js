@@ -199,7 +199,8 @@ const Annex = (() => {
     underpaintglass: UnderpaintRoom.actions,
     turnedplace: UnderpaintRoom.actions,
     lastreply: UnderpaintRoom.actions,
-    servicecourt: UnderpaintRoom.actions,
+    servicecourt: {...UnderpaintRoom.actions,"kb-enter":KeeperBoltRoom.actions["kb-enter"]},
+    keeperbolt:KeeperBoltRoom.actions, keeperback:KeeperBoltRoom.actions,
     minuterack: MinuteCarrier.rackActions,
     minutegantry: MinuteCarrier.gantryActions,
     minutemouth: MinuteCarrier.mouthActions,
@@ -571,6 +572,7 @@ const Annex = (() => {
     turnedplace: UnderpaintRoom.scene,
     lastreply: UnderpaintRoom.scene,
     servicecourt: UnderpaintRoom.scene,
+    keeperbolt:KeeperBoltRoom.scene, keeperback:KeeperBoltRoom.scene,
     minuterack: MinuteCarrierArt.rack,
     minutegantry: MinuteCarrierArt.gantry,
     minutemouth: MinuteCarrierArt.mouth,
@@ -894,7 +896,7 @@ const Annex = (() => {
     floors.Upstairs.push(...NeighbourRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
-    floors["Ground floor"].push(...UnderpaintRoom.listed());
+    floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed());
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
       ...(MinuteCarrier.phase()==="through"?["minutemouth"]:[]));
     floors.Basement.push(...OffsetRoom.listed(),...WarmRoom.listed());
@@ -920,6 +922,7 @@ const Annex = (() => {
           if ((room === "projection" && exit === "study") || (room === "study" && exit === "projection")) return CampaignWing.shortcut();
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
+          if (KeeperBoltRoom.owns(room) || KeeperBoltRoom.owns(exit)) return KeeperBoltRoom.linked(room,exit);
           if (UnderpaintRoom.owns(room) || UnderpaintRoom.owns(exit)) return UnderpaintRoom.linked(room,exit);
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
           if (MinuteCarrier.owns(room) || MinuteCarrier.owns(exit)) return MinuteCarrier.linked(room,exit);

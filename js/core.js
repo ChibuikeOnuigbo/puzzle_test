@@ -152,6 +152,7 @@ const State = (() => {
     if (typeof PumpRoom !== "undefined" && PumpRoom.owns(st.room)) return "The Return Pump";
     if (typeof WeightRoom !== "undefined" && WeightRoom.owns(st.room)) return "The Weighing Junction";
     if (["collectorpassage","collectorstair"].includes(st.room)) return "The Collector’s Round";
+    if (["keeperbolt","keeperback"].includes(st.room)) return "The Keeper’s Bolt";
     if (st.room === "servicecourt") return "The Service Court";
     if (st.room === "lastreply") return "The Last Reply";
     if (st.room === "turnedplace") return "The Turned Place";

@@ -1,7 +1,8 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_TURNED_PROOF;
-const newCourt=process.argv.includes("--court");
+const boltChapter=process.argv.includes("--bolt");
+const newCourt=boltChapter||process.argv.includes("--court");
 const newReply=newCourt||process.argv.includes("--reply");
 async function run(b,kind){
  const mobile=kind==="touch",standard=kind==="standard",seed=mobile?659:kind==="keyboard"?384:381;
@@ -165,6 +166,34 @@ async function run(b,kind){
        await hit("sc-recover");a.equal((await state()).filed,true);
        a.match(await page.evaluate(()=>UnderpaintRoom.journal()),/The Service Court/);
        a.ok(await page.evaluate(()=>State.get().chapterMs["The Service Court"]>0));
+       if(boltChapter){
+         await go("kb-enter","keeperbolt");
+         const bolt=()=>page.evaluate(()=>State.flag("keeper-bolt"));
+         const wear=page.locator('#scene-holder > svg [aria-label$=": long bright wear"]');
+         a.equal(await wear.count(),1);
+         const preferred=["Upper","Middle","Lower"].indexOf((await wear.getAttribute("aria-label")).split(" ")[0]);
+         a.ok(preferred>=0);
+         a.equal(await page.locator('[data-doorway-projection="keeperback"] [role="img"]').count(),0,"no rear clue leaks into a passive view");
+         await hit("kb-rail"+preferred);await hit("kb-draw");a.equal((await bolt()).released,false);
+         await go("kb-rear","keeperback");
+         a.equal((await bolt()).seen,true);
+         a.equal(await page.locator('[data-doorway-projection="keeperbolt"] [role="img"]').count(),0);
+         const side=await page.locator('#scene-holder [aria-label^="Rear face:"]').getAttribute("aria-label");
+         const needed=side.endsWith("left")?1:0;
+         await shot("bolt-rear");await go("kb-back","keeperbolt");
+         await hit("kb-rail"+((preferred+1)%3));await hit("kb-draw");
+         a.equal((await bolt()).released,false);
+         await hit("kb-rail"+preferred);
+         if((await bolt()).lip===needed)await hit("kb-reverse");
+         await hit("kb-draw");a.equal((await bolt()).released,false);
+         await hit("kb-reverse");await continues("keeperbolt");
+         a.equal((await bolt()).lip,needed);await hit("kb-draw");
+         a.equal((await bolt()).released,true);await continues("keeperbolt");
+         await shot("bolt-front");await hit("kb-take");
+         a.equal((await bolt()).filed,true);a.match(await page.evaluate(()=>KeeperBoltRoom.journal()),/Etta/);
+         a.ok(await page.evaluate(()=>State.get().chapterMs["The Keeper’s Bolt"]>0));
+         await go("kb-back","servicecourt");
+       }
        await go("sc-return","lastreply");
      }
      await go("lr-back","turnedplace");

@@ -187,7 +187,7 @@ const UnderpaintRoom=(()=>{
    ...Object.fromEntries(P.items.map((_,i)=>["tp-take"+i,()=>seat("take",i)])),
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
- return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,porchCourt,porchSpot,porchArt,fromPorch,
+ return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,courtProof:()=>route().filed,porchCourt,porchSpot,porchArt,fromPorch,
    entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
    scene:hs=>here()===court?ServiceCourtArt.courtyard(route(),garden(),hs,Settings.get("quality"),false,!ReturnDelivery.active()):here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
      A.scene(here(),state(),board(),hs,Settings.get("quality")!=="low",done()),

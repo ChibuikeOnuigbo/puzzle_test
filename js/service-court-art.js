@@ -163,6 +163,7 @@ const ServiceCourtArt=(()=>{
    }
    const panelX=s.screen>=0&&!passive?px(e.locks[s.screen],S):348;
    art+=screen(panelX,railY,q);
+   if(!passive){const next=KeeperBoltRoom.enterArt(hs);art+=next.art;hot+=next.hot;}
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-service-court="" data-door-wall="103,140,1177,411">${defs+wall}<g id="layer-mid">${art}</g><g id="layer-front"></g><g id="hotspots">${hot}</g></svg>`;
  }
  function flare(svg,e,id,reduced){

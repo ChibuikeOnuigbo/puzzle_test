@@ -3896,6 +3896,7 @@ const Rooms = (() => {
     turnedplace:()=>UnderpaintRoom.preview("turnedplace"),
     lastreply:()=>UnderpaintRoom.preview("lastreply"),
     servicecourt:()=>UnderpaintRoom.preview("servicecourt"),
+    keeperbolt:()=>KeeperBoltRoom.preview("keeperbolt"), keeperback:()=>KeeperBoltRoom.preview("keeperback"),
     unheardfloor:UnheardFloorArt.arrival,
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
@@ -4272,7 +4273,9 @@ const Rooms = (() => {
       if(!StillLifeWorkshop.linked(from,room))return;
     } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
     if (from !== room && (ChimeRoom.owns(from) || ChimeRoom.owns(room)) && !ChimeRoom.linked(from,room)) return;
-    if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
+    if (from!==room&&(KeeperBoltRoom.owns(from)||KeeperBoltRoom.owns(room))){
+      if(!KeeperBoltRoom.linked(from,room))return;
+    }else if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
       if(!UnderpaintRoom.linked(from,room))return;
     }else if (from !== room && (WashReceipt.owns(from) || WashReceipt.owns(room)) && !WashReceipt.linked(from,room)) return;
     if (from !== room && (MinuteCarrier.owns(from) || MinuteCarrier.owns(room)) && !MinuteCarrier.linked(from,room)) return;
