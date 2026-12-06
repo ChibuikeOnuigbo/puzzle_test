@@ -98,21 +98,24 @@ const RainRoom=(()=>{
  }
  let motionUntil=0,motionFrom=0;
  function drawer(){
-   return {open:State.flag("rain-shed-drawer")===true,previous:motionFrom,
+   return {open:State.flag(HouseCleanup.drawer.ajar)===true,previous:motionFrom,
       swing:liveDrawer()&&motionUntil>performance.now()&&Settings.get("quality")!=="low"&&
       !Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches};
  }
  const liveDrawer=()=>current()==="archive";
  function pullDrawer(){
    if(!enabled()||!liveDrawer()||Rooms.transitioning()||Popups.count())return;
-   const opens=!drawer().open,first=opens&&!State.flag("rain-shed-drawer-seen");
+   const keys=HouseCleanup.drawer,opens=!drawer().open,first=opens&&!State.flag("rain-shed-drawer-seen");
+   const noticed=opens&&State.flag(keys.closed)===true&&!State.flag(keys.noticed);
    const face=document.querySelector("#scene-holder>svg>#layer-mid [data-shed-drawer-face]");
    const offset=face?.transform?.animVal?.numberOfItems?face.transform.animVal.getItem(0).matrix.f:opens?0:48;
    motionFrom=Number.isFinite(offset)?Math.max(0,Math.min(48,offset)):opens?0:48;
-   motionUntil=performance.now()+80;State.setFlag("rain-shed-drawer",opens);
+   motionUntil=performance.now()+80;State.setFlag(keys.ajar,opens);
    if(first)State.setFlag("rain-shed-drawer-seen");
+   if(noticed)State.setFlag(keys.noticed);
    AudioM.woodCatch();Rooms.render();Game.refreshHUD();
-   if(first)RoomFeedback.show("The nib is dry. Someone closed this before the rain got in.");
+   if(noticed)RoomFeedback.show("I left that open.");
+   else if(first)RoomFeedback.show("The nib is dry. Someone closed this before the rain got in.");
  }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
  const actions={"rain-drawer":pullDrawer,"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),

@@ -76,6 +76,12 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-06: The House puts the record drawer away
+- If left open, the Washed Record Shed drawer closes only on return after
+  17 seconds of active play spent away. Waiting inside, pausing, or a
+  shorter trip cannot cause closure. The desk clue, filed record, and
+  ordinary exits do not change; the brief reaction only plays once.
+
 ## 2026-12-06: Washhouse water at the landing point
 - Replaced the instant full-height rinse overlay with a finite water column.
   It accelerates toward the recessed grate, produces ripples on actual
