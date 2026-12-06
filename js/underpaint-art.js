@@ -64,7 +64,7 @@ const UnderpaintArt=(U=>{
       p("M92 113h1096m-1096 358h1096","none","#8f6d51",4)+
       '<ellipse cx="'+(rear?775:540)+'" cy="290" rx="'+(s.lamp?580:310)+'" ry="380" opacity="'+(s.lamp?.87:.35)+'" fill="url(#underLight)"/></g>';
  }
- function scene(room,s,e,hs,detail=Settings.get("quality")!=="low"){
+ function scene(room,s,e,hs,detail=Settings.get("quality")!=="low",opened=false){
    const rear=room==="underpaintglass";let art="",spots="";
    const mount={sx:.78,sy:.90,x:140,y:18};
    let painting=false;
@@ -79,6 +79,7 @@ const UnderpaintArt=(U=>{
    add("back",128,205,184,327,rear?"Return to the painted wall":"Return to the Washhouse",
       portal("back",134,211,172,318,rear?"underpaintstudio":"stockwash"));
    if(!rear)add("side",970,205,184,327,"Enter the glass room",portal("side",976,211,172,318,"underpaintglass"));
+   if(rear&&opened)add("table",970,205,184,327,"Enter the supper room",portal("supper",976,211,172,318,"turnedplace"));
    const paintedAt=art.length;
    painting=true;
    art+=rect(243,173,777,382,"#2a2022","#2b1e23",12)+

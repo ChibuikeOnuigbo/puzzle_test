@@ -2,20 +2,31 @@
 const UnderpaintRoom=(()=>{
  const U=Underpaint,A=UnderpaintArt,base="stockwash",studio="underpaintstudio",glass="underpaintglass",key="underpaint";
  const here=()=>State.get().room;
- const owns=r=>r===studio||r===glass;
+ const P=TurnedPlace, turned=P.place, turnedKey="turned-place";
+ const owns=r=>r===studio||r===glass||r===turned;
  const enabled=()=>WashReceipt.available()&&WashReceipt.get("filed")===true&&!State.get().ending;
- const linked=(a,b)=>enabled()&&(a===studio&&(b===base||b===glass)||b===studio&&(a===base||a===glass));
- const listed=()=>enabled()?[studio,glass]:[];
+ const linked=(a,b)=>enabled()&&(a===studio&&(b===base||b===glass)||b===studio&&(a===base||a===glass)||
+   (a===turned&&b===glass)||(a===glass&&b===turned&&done()));
+ const listed=()=>enabled()?(done()?[studio,glass,turned]:[studio,glass]):[];
  const board=()=>U.edition(State.get().counts.code);
  const state=()=>U.restore(State.flag(key),board());
  const done=()=>state().filed;
- const objective=()=>owns(here())&&!done()?"Find the figure added after the glass was pressed":null;
- const hints=[
+ const table=()=>P.edition(State.get().counts.code);
+ const seating=()=>P.restore(State.flag(turnedKey),table());
+ const objective=()=>here()===turned?(seating().filed?null:"Set the missing place at the supper bench"):
+   owns(here())&&!done()?"Find the figure added after the glass was pressed":null;
+ const paintHints=[
    "Turn the contact glass. The corner chip swaps sides. Follow the objects each person is holding, not their position in the frame.",
    "The two empty outline pairs on the original glass matter. The side lamp shows which two figures still have wet varnish.",
    "Use the damp cloth on the figure that has fresh varnish and no pressed footprints. You can wipe with a swipe or activate the figure twice."
  ];
- const journal=()=>done()?'<section class="investigation-journal"><h3>The Underpaint</h3><p>Mara’s note was hidden under a painted visitor added after the glass was pressed. The real household was not the set of people printed on the office copy.</p></section>':"";
+ const tableHints=[
+    "The rug has four shoe impressions, and the stools still carry their old inspection plates. Compare the shapes on both rows.",
+    "Compare near with near and far with far. The two rows exchange sides when you turn a stool halfway around.",
+    "Set the matching stool in its old place. When all four feet sit flat, take the slip from the spring tray."
+ ];
+ const journal=()=>(done()?'<section class="investigation-journal"><h3>The Underpaint</h3><p>Mara’s note was hidden under a painted visitor added after the glass was pressed. The real household was not the set of people printed on the office copy.</p></section>':"")+
+   (seating().filed?'<section class="investigation-journal"><h3>The Turned Place</h3><p>The carbon still reads “Mara Hale, present at supper.” The caretaker signed beside her name. The office struck through the entire line before filing the room as vacant.</p></section>':"");
  const feedback={rag:"The cloth is still damp.",glass:"The chipped corner changes sides.",light:"The new varnish catches the light.",
    dry:"The varnish needs the damp cloth.",unbacked:"The original glass is still turned to the wall.",
    noedge:"There is no light across the paint.",set:"That paint has already set.",wipe:"There is paper beneath the first wash.",filed:"Mara’s note is under the paint."};
@@ -32,7 +43,25 @@ const UnderpaintRoom=(()=>{
    if(focus)document.querySelector('#hotspots [data-hs="'+focus+'"]')?.focus({preventScroll:true});
    if(feedback[r])RoomFeedback.show(feedback[r]);
  }
+ function seat(kind,id){
+   if(!enabled()||!done()||here()!==turned||Rooms.transitioning()||Popups.count())return;
+   const e=table(),s=P.restore(State.flag(turnedKey),e),result=P.act(s,e,here(),kind,id);
+   if(result==="ignored")return;
+   if(result==="rock"){AudioM.woodCatch();RoomFeedback.show("A foot catches. It won’t sit flat.");return;}
+   const focused=document.activeElement?.dataset?.hs;
+   State.setFlag(turnedKey,s);
+   if(result==="record"){
+     State.logEvent("survey","Filed the caretaker’s carbon witness to Mara’s place at supper");
+     AudioM.discover();
+   }else{AudioM.woodCatch();}
+   Rooms.render();Game.refreshHUD();
+   if(focused==="tp-fit"&&result==="seat")document.querySelector('#hotspots [data-hs="tp-record"]')?.focus({preventScroll:true});
+   if(focused==="tp-take"+id&&result==="take")document.querySelector('#hotspots [data-hs="tp-turn"]')?.focus({preventScroll:true});
+   if(result==="seat")RoomFeedback.show("Four feet settle. A tray slips out of the bench.");
+   if(result==="record")RoomFeedback.show("Mara Hale. Present at supper. They crossed her out.");
+ }
  function mount(holder,r){
+   if(r===turned){TurnedPlaceArt.describe(holder,table(),seating());return;}
    if(r!==studio)return;
    for(const target of holder.querySelectorAll('#hotspots [data-hs^="under-wash"]')){
      let drag=null,ignoreClick=false;
@@ -77,9 +106,14 @@ const UnderpaintRoom=(()=>{
    }
  }
  const actions={"stock-underpaint":()=>go(studio),"under-back":()=>go(here()===studio?base:studio),
+   "under-table":()=>go(turned),"tp-back":()=>go(glass),
+   "tp-fit":()=>seat("fit"),"tp-turn":()=>seat("turn"),"tp-record":()=>seat("record"),
+   ...Object.fromEntries(P.items.map((_,i)=>["tp-take"+i,()=>seat("take",i)])),
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
- return {owns,listed,enabled,linked,objective,done,journal,hints,actions,mount,
+ return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===turned?tableHints:paintHints;},actions,mount,
    entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
-   scene:hs=>A.scene(here(),state(),board(),hs),preview:r=>A.preview(r,state(),board())};
+   scene:hs=>here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
+     A.scene(here(),state(),board(),hs,Settings.get("quality")!=="low",done()),
+   preview:r=>r===turned?TurnedPlaceArt.scene(P.fresh(),table(),()=>"",Settings.get("quality"),true):A.preview(r,state(),board())};
 })();

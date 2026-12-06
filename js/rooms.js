@@ -3865,6 +3865,7 @@ const Rooms = (() => {
     hemhall:TideCabinetArt.hemArrival,
     stockwash:()=>WashReceiptArt.wash(()=>""),
     underpaintstudio:()=>UnderpaintRoom.preview("underpaintstudio"),underpaintglass:()=>UnderpaintRoom.preview("underpaintglass"),
+    turnedplace:()=>UnderpaintRoom.preview("turnedplace"),
     unheardfloor:UnheardFloorArt.arrival,
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };

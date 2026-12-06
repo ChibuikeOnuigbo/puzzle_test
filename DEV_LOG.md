@@ -2392,3 +2392,16 @@ ambient room lights never freeze the keeper.
 - The Kitchen still draws one distinct loaf per answer, and the Dining
   candle count, case clues, and interaction ids are unchanged.
 - This is a visual pass, not a timing sample.
+
+## 2026-12-06: The Turned Place
+
+Added a playable Act I visit after Underpaint. Refit a stool by its two
+rows of shoe marks, recover a spring-tray carbon and confirm that the
+caretaker recorded Mara at supper before the office struck her out.
+No new mandatory door lock, wait or inventory demand. See
+[The Turned Place](docs/TURNED_PLACE.md) for controls, recovery and QA.
+
+- Gameplay duration: no qualifying uncoached first-time sample. Keep
+  solved automation and the 210–240+ minute active first-time target separate.
+- Next: review original story pacing and first-step legibility; resume
+  the older corridor casing and remaining creature/prop visual sweep.

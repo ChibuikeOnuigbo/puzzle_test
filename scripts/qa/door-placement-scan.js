@@ -2,7 +2,7 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),B=require("../../src/engine/ButtonLedger"),
  T=require("../../src/engine/TideCabinet"),F=require("../../src/engine/DoorwayFit");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",seed=4120;
-const rooms=["buttonhooks","buttondesk","underpaintstudio","underpaintglass","stockwash","stockpantry","tidecabinet","tidegallery"];
+const rooms=["buttonhooks","buttondesk","underpaintstudio","underpaintglass","turnedplace","stockwash","stockpantry","tidecabinet","tidegallery"];
 const scope=process.argv.includes("--scope");
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
@@ -15,6 +15,7 @@ const scope=process.argv.includes("--scope");
      Settings.set("quality","high");Settings.set("reducedMotion",true);Settings.set("fog",false);
      State.setFlag("entered");State.get().counts.code=String(seed);
      State.setFlag("wash-receipt-filed");State.setFlag("lockboxOpen");
+     State.setFlag("underpaint",{rag:true,lamp:true,glass:true,trace:Underpaint.edition(seed).falseId,wipes:2,filed:true});
      State.setFlag("mile-of-rain",{crossed:true,proof:true});
      State.setFlag("button-ledger",{sleeve:true,placed:true,dials:e.order.map(q=>e.buttons[q]),filed:true});
      State.setFlag("hem-exchange",{guide:true,strip:true,filed:true,at:"entry"});

@@ -8,6 +8,7 @@ const DoorwayView=(()=>{
    stockwash:{eye:[636,376],span:550,dark:.19,mist:.08,props:[]},
    underpaintstudio:{eye:[634,355],span:542,dark:.21,mist:.12,props:[]},
    underpaintglass:{eye:[631,367],span:552,dark:.20,mist:.12,props:[]},
+   turnedplace:{eye:[650,375],span:555,dark:.22,mist:.12,props:[]},
    unheardfloor:{eye:[656,365],span:555,dark:.21,mist:.12,props:[]},
    hemhall:{eye:[635,420],span:575,dark:.29,mist:.10,props:[]},
    tidegallery:{eye:[532,375],span:568,dark:.26,mist:.08,props:["v_tide_bead"]},
