@@ -29,6 +29,62 @@ const PreviewSpatial=(()=>{
     machine:solid("metal",-.49,.93,2.08,.49,1.65,2.35)
   });
   const hubBoxes=Object.freeze(Object.values(hub)), westBoxes=Object.freeze(Object.values(west)), vaultBoxes=Object.freeze(Object.values(vault));
+  // The rehearsal uses these same planes and fixtures for depth, movement and sight.
+  // The door panel is a real slab when shut, not an early invisible stop at z=3.8.
+  const rehearsalVault=(()=>{
+    const left=-4,right=4,wallZ=4,back=-4,ceiling=3.2,height=2.35,end=6.5;
+    const doors=Object.freeze({staff:Object.freeze({x:2.52,left:1.87,right:3.17}),test:Object.freeze({x:-2.55,left:-3.20,right:-1.90})});
+    const wall=(x0,x1,y0=0)=>solid("mural",x0,y0,wallZ,x1,ceiling,wallZ);
+    const aperture=Object.freeze([
+      wall(left,doors.test.left),wall(doors.test.right,doors.staff.left),wall(doors.staff.right,right),
+      ...Object.values(doors).map(d=>wall(d.left,d.right,height))
+    ]);
+    const jambs=Object.freeze(Object.values(doors).flatMap(({x})=>[
+      solid("metal",x-.70,0,3.92,x-.62,2.48,4.03),
+      solid("metal",x+.62,0,3.92,x+.70,2.48,4.03),
+      solid("metal",x-.69,2.33,3.92,x+.69,2.44,4.03)
+    ]));
+    const leaves=Object.freeze({
+      staff:solid("floor",1.90,0,4,3.14,2.34,4.06),
+      pull:solid("brass",2.81,1.02,3.96,2.95,1.15,4),
+      test:solid("shaft",-3.17,0,4.01,-1.92,2.34,4.08)
+    });
+    const {left:lo,right:hi}=doors.staff;
+    const corridor=Object.freeze([
+      solid("mural",lo,0,wallZ,lo,height,end),
+      solid("mural",hi,0,wallZ,hi,height,end),
+      solid("mural",lo,0,end,hi,height,end)
+    ]);
+    const sides=Object.freeze([
+      solid("mural",left,0,back,right,ceiling,back),
+      solid("mural",left,0,back,left,ceiling,wallZ),
+      solid("mural",right,0,back,right,ceiling,wallZ),
+    ]);
+    const plain=Object.freeze([...sides,...vaultBoxes,wall(left,right)]);
+    const open=Object.freeze([...sides,...vaultBoxes,...aperture,...jambs,...corridor,leaves.test]);
+    const shut=Object.freeze([...open,leaves.staff,leaves.pull]);
+    const parts=(rehearsal,doorOpen)=>!rehearsal?plain:doorOpen?open:shut;
+    function walkable(x,z,rehearsal,doorOpen,r=actorRadius){
+      if(!Number.isFinite(x)||!Number.isFinite(z)||x<left||x>right||z<back||z>end)return false;
+      if(z>wallZ&&(!rehearsal||x<lo||x>hi))return false;
+      return !parts(rehearsal,doorOpen).some(b=>b.y0<1.8&&overlaps(b,x,z,r));
+    }
+    // Unlike a solid slab, a wall plane has no "inside" interval. Test its
+    // actual intersection so a ray cannot see through a frame across a bend.
+    function occlusion(b,a,c){
+      if(b.x0!==b.x1&&b.z0!==b.z1)return rayHits(b,a,c);
+      const x=b.x0===b.x1,k=x?"x":"z",l=x?"z":"x",d=c[k]-a[k];
+      if(!d)return false;
+      const t=(b[k+"0"]-a[k])/d;
+      if(t<=.002||t>=.998)return false;
+      const inSpan=(axis)=>{const q=a[axis]+(c[axis]-a[axis])*t;return q>=b[axis+"0"]&&q<=b[axis+"1"];};
+      return inSpan(l)&&inSpan("y");
+    }
+    const canCloseStaff=(p)=>p.z>leaves.staff.z1+actorRadius;
+    const visible=(a,b,rehearsal,doorOpen,operate="")=>!parts(rehearsal,doorOpen).some(s=>
+      s!==leaves[operate]&&!(operate==="staff"&&s===leaves.pull)&&occlusion(s,a,b));
+    return Object.freeze({doors,aperture,jambs,leaves,corridor,left,right,wallZ,end,height,walkable,visible,canCloseStaff});
+  })();
   // Apertures, interior jambs and the cap at a deleted wing share these
   // world units. A body's center alone cannot tell whether its shoulder fits.
   const grid=Object.freeze({
@@ -133,6 +189,6 @@ const PreviewSpatial=(()=>{
     }
     return startX!==p.x||startZ!==p.z;
   }
-  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
+  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,rehearsalVault,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PreviewSpatial;

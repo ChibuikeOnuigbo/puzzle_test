@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Make the 3D rehearsal doorway solid at its actual edges
+
+The staff passage and false doorway use the rendered jamb and leaf
+geometry for camera/actor contact and sight. The old padded movement lane
+could stop the player short of the opening or let an actor reach into a
+jamb. The staff leaf now refuses to shut while the player overlaps it,
+then blocks retreat exactly where it is drawn. There is still a safe
+return around the same fixtures; no campaign door or key logic changed.
+The rehearsal is a standalone route, so this fix adds no campaign time.
+
 ## 2026-12-05: Retain the dream room meshes on the GPU
 
 The Vault and the three dream routes no longer upload their unchanged

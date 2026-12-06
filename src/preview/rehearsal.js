@@ -66,7 +66,11 @@ class VaultRehearsal {
   }
 
   use(door, player) {
-    if(this.phase==="retreat" && door==="staff" && player.z>4.14 && !this.closed) {
+    if(this.phase==="retreat" && door==="staff" && player.z>PreviewSpatial.rehearsalVault.wallZ && !this.closed) {
+      if(!PreviewSpatial.rehearsalVault.canCloseStaff(player)){
+        this.onCue("Step clear of the door before pulling it shut.", "none");
+        return false;
+      }
       this.closed=true;
       this.onCue("Staff door shut. Move farther down the passage until cover hides you.", "slam");
       return true;

@@ -286,6 +286,16 @@ test("standalone WebGL vault: rendered scene, room motion, orbit, desk, touch", 
     await hold("ArrowRight",()=>getVaultPreviewState().yaw>=3.09);
     await trap.keyboard.press("e");
     assert.equal((await state(trap)).rehearsal.closed,true);
+    // Bump into the visible leaf from the passage. It must stop the camera
+    // at the physical slab (4.06 plus the player's radius), then let go.
+    await trap.keyboard.down("w");
+    try{
+      await trap.waitForFunction(()=>getVaultPreviewState().z<4.28);
+      await trap.waitForFunction(n=>getVaultPreviewState().frame>n+20,(await state(trap)).frame);
+    }finally{await trap.keyboard.up("w");}
+    const contact=await state(trap);
+    assert.ok(contact.z>=4.20&&contact.z<4.25,`closed slab contact: ${contact.z}`);
+    if(process.env.HOUSE17_DOOR_CONTACT_SCREENSHOT)await trap.screenshot({path:process.env.HOUSE17_DOOR_CONTACT_SCREENSHOT});
     await hold("s",()=>getVaultPreviewState().rehearsal.phase==="escaped");
     await phase("escaped");
     assert.equal((await state(trap)).rehearsal.value,20);

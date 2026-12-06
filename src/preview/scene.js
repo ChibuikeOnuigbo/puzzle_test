@@ -247,7 +247,7 @@
     });
   }
   const room=[], shutter=[], staffDoor=[], copyDoor=[], passage=[], staffShadow=[], originalBack=[];
-  const doors={staff:{x:2.52},test:{x:-2.55}};
+  const vaultLayout=PreviewSpatial.rehearsalVault,{doors}=vaultLayout;
   const shaftTexture=texture(2,(x,y)=>rgb(21+noise(x,y),20+noise(x,y),27+noise(x,y)));
   const deadLight=texture(2,()=>rgb(30,24,20));
   const quad=(list,image,a,b,c,d,k,s,t)=>list.push([vertices(a,b,c,d,k,s,t),image]);
@@ -272,21 +272,17 @@
   }
   const wall=(list,left,right,y0=0)=>quad(list,mural,[left,3.2,4],[right,3.2,4],[right,y0,4],[left,y0,4],.87,Math.abs(right-left)/2,2);
   wall(originalBack,-4,4);
-  for (const [left,right] of [[-4,-3.2],[-1.9,1.87],[3.17,4]]) wall(passage,left,right);
-  wall(passage,-3.2,-1.9,2.35);wall(passage,1.87,3.17,2.35);
-  for (const {x} of Object.values(doors)) {
-    box(passage,metal,x-.7,0,3.92,x-.62,2.48,4.03);
-    box(passage,metal,x+.62,0,3.92,x+.7,2.48,4.03);
-    box(passage,metal,x-.69,2.33,3.92,x+.69,2.44,4.03);
+  for(const {x0,y0,x1} of vaultLayout.aperture)wall(passage,x0,x1,y0);
+  drawSolids(passage,vaultLayout.jambs);
+  drawSolids(staffDoor,[vaultLayout.leaves.staff,vaultLayout.leaves.pull]);
+  const {x0:tx,y0:ty,z0:tz,x1:tu,y1:tv,z1:tw}=vaultLayout.leaves.test;
+  box(copyDoor,shaftTexture,tx,ty,tz,tu,tv,tw);
+  const {left:lo,right:hi}=doors.staff,{wallZ:z0,end:z1,height:h}=vaultLayout;
+  quad(passage,floor,[lo,0,z0],[hi,0,z0],[hi,0,z1],[lo,0,z1],.88,1,2);
+  for(const [i,w] of vaultLayout.corridor.entries()){
+    quad(passage,mural,[w.x0,w.y1,w.z0],[w.x1,w.y1,w.z1],[w.x1,w.y0,w.z1],[w.x0,w.y0,w.z0],[.64,.89,.54][i],2,1);
   }
-  box(staffDoor,floor,1.90,0,4.0,3.14,2.34,4.06);
-  box(staffDoor,brass,2.81,1.02,3.96,2.95,1.15,4.00);
-  box(copyDoor,shaftTexture,-3.17,0,4.01,-1.92,2.34,4.08);
-  quad(passage,floor,[1.87,0,4],[3.17,0,4],[3.17,0,6.5],[1.87,0,6.5],.88,1,2);
-  quad(passage,mural,[1.87,2.35,4],[1.87,2.35,6.5],[1.87,0,6.5],[1.87,0,4],.64,2,1);
-  quad(passage,mural,[3.17,2.35,6.5],[3.17,2.35,4],[3.17,0,4],[3.17,0,6.5],.89,2,1);
-  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,0,6.5],[1.87,0,6.5],.54);
-  quad(passage,mural,[1.87,2.35,6.5],[3.17,2.35,6.5],[3.17,2.35,4],[1.87,2.35,4],.50,1,2);
+  quad(passage,mural,[lo,h,z1],[hi,h,z1],[hi,h,z0],[lo,h,z0],.50,1,2);
   quad(staffShadow,deadLight,[2.93,.003,3.96],[3.10,.003,3.96],[2.71,.003,2.75],[2.43,.003,2.62],.70);
   drawSolids(room,PreviewSpatial.vaultBoxes);
   box(shutter,brass,-.46,1.02,2.05,.46,1.62,2.08);
@@ -752,15 +748,11 @@
     if(canvas.width!==width||canvas.height!==height){ canvas.width=width;canvas.height=height; }
     gl.viewport(0,0,width,height);
   };
-  const inRoom=(x,z)=>Math.abs(x)<3.8 && Math.abs(z)<3.8 &&
-    !PreviewSpatial.vaultBoxes.some(b=>PreviewSpatial.overlaps(b,x,z));
-  const lane=x=>x>2.04&&x<3.00;
-  const walkable=(x,z)=>hunt ? hunt.walkable(x,z) : inRoom(x,z)||(
-    rehearsal?.phase==="retreat" && lane(x) && z>=3.75 && z<6.27 && (!rehearsal.closed||z>4.14));
-  function lineClear(a,b){
-    if(rehearsal?.closed && (a.z<4.05)!==(b.z<4.05))return false;
-    return !PreviewSpatial.vaultBoxes.some(solid=>PreviewSpatial.rayHits(solid,a,b));
-  }
+  const staffOpen=()=>!rehearsal?.closed&&["retreat","escaped"].includes(rehearsal?.phase);
+  const vaultWalk=(x,z,r)=>vaultLayout.walkable(x,z,!!rehearsal,staffOpen(),r);
+  const entityCanStand=(x,z)=>vaultWalk(x,z,PreviewSpatial.watcherRadius);
+  const walkable=(x,z)=>hunt ? hunt.walkable(x,z) : vaultWalk(x,z);
+  const lineClear=(a,b,operate)=>vaultLayout.visible(a,b,!!rehearsal,staffOpen(),operate);
   const rotate=(dx,dy)=>{
     player.yaw=(player.yaw+dx)%(2*Math.PI);
     player.pitch=clamp(player.pitch+dy,-1.18,1.18);
@@ -789,7 +781,7 @@
       const t=(4.005-player.z)/ray[2], x=player.x+t*ray[0], y=player.y+t*ray[1];
       const row=t>=0&&t*Math.hypot(...ray)<3.35&&y>=.2&&y<=2.35&&Object.keys(doors).find(name=>Math.abs(x-doors[name].x)<.67);
       if(!row)cue("Point your reticle at one of the two doorways within reach.","none");
-      else if(!lineClear({x:player.x,y:player.y,z:player.z},{x,y,z:4.005}) && !rehearsal.closed)cue("The cabinet blocks that doorway. Move until the jamb is clear.","none");
+      else if(!lineClear({x:player.x,y:player.y,z:player.z},{x,y,z:4.005},row))cue("Something blocks that doorway. Move until the jamb is clear.","none");
       else if(sense)rehearsal.inspect(row,sense);
       else rehearsal.use(row,player);
       trapUI();
@@ -1012,7 +1004,7 @@
     const toPoint=v=>({x:v[0],y:v[1],z:v[2]});
     if(rehearsal){
       if (!help.open) rehearsal.advance(dt,{player,forward:toPoint(forward),up:toPoint(up),aspect:canvas.width/canvas.height,
-        hasLineOfSight:lineClear,entityCanStand:(x,z)=>inRoom(x,z)||(lane(x)&&z>=3.75&&z<6.27)});
+        hasLineOfSight:lineClear,entityCanStand});
       trapUI();
     }
     gl.uniform1f(uniforms.Flash,hunt ? (huntLight&&!hunt.hidden ? .76 : 0) : rehearsal?.flashlight?1:0);
@@ -1036,7 +1028,7 @@
     }else{
       drawStatic(room);
       if(!player.opened)drawStatic(shutter);
-      for(const layer of rehearsal?[passage,copyDoor,...(rehearsal.phase!=="retreat"||rehearsal.closed?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
+      for(const layer of rehearsal?[passage,copyDoor,...(!staffOpen()?[staffDoor]:[]),...(rehearsal.flashlight?[staffShadow]:[])]:[originalBack]){
         drawStatic(layer);
       }
     }
@@ -1089,7 +1081,7 @@
       };
     }
     window.advanceVaultRehearsalForTest=dt=>rehearsal.advance(dt,{player,forward:{x:0,y:0,z:1},up:{x:0,y:1,z:0},
-      aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand:inRoom});
+      aspect:canvas.width/canvas.height,hasLineOfSight:lineClear,entityCanStand});
   }
   if(embedded){reportToCampaign("ready");window.requestAnimationFrame(()=>canvas.focus({preventScroll:true}));}
   window.requestAnimationFrame(paint);

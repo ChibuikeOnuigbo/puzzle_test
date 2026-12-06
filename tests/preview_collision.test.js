@@ -75,3 +75,37 @@ test("looking through a door is not the same as fitting a body through it",()=>{
  assert.ok(w.visible(at(4.5,-2.1,1),at(4.5,-2.42,1)),"eye sees over the footing");
  assert.ok(!w.walkable(4.5,-2.22));
 });
+
+test("rehearsal room and passage meet at the rendered opening, not a separate movement lane",()=>{
+ const v=space.rehearsalVault;
+ for(const r of [space.actorRadius,space.watcherRadius]){
+   const fits=(x,z,open=true)=>v.walkable(x,z,true,open,r);
+   assert.ok(fits(2.52,3.81,false),"body can approach the face of the closed leaf");
+   assert.equal(fits(2.52,4,false),false);
+   for(let z=3.73;z<6.32;z+=.005)assert.ok(fits(2.52,z),`clear center at ${z}`);
+   assert.equal(fits(2.52,v.end-r/2),false);
+   assert.equal(fits(2.52,7),false);
+   assert.equal(fits(3.12,4.02),false,"rendered frame stops the shoulder");
+   assert.ok(fits(3.12-r-.05,4.02));
+   assert.equal(fits(-2.55,4),false,"false doorway is not a traversable hole");
+   assert.equal(fits(1.1,4),false,"walls off both sides are solid");
+   const walker=at(3.15,3.38);
+   for(let i=0;i<30;i++)space.slide(walker,0,.16,fits);
+   assert.ok(walker.z<4,"no body cuts through the jamb under sustained movement");
+ }
+ assert.equal(v.walkable(2.52,4,false,false),false);
+ assert.equal(v.canCloseStaff(at(2.52,4.16)),false,"closing may not overlap the player");
+ assert.equal(v.canCloseStaff(at(2.52,4.24)),true);
+});
+
+test("passage sight follows jamb and end wall planes, and ignores only the fitting being used",()=>{
+ const v=space.rehearsalVault,p=at(2.52,3.12),q=at(2.52,5.2);
+ assert.equal(v.visible(p,q,true,false),false);
+ assert.ok(v.visible(p,q,true,true));
+ assert.ok(v.visible(q,p,true,true));
+ assert.ok(v.visible(q,at(2.52,4.005),true,false,"staff"),"door can be operated from its far side");
+ assert.equal(v.visible(at(3.8,3.86),at(2.55,4.8),true,true),false,"sidewall occludes the bend");
+ assert.equal(v.visible(p,at(2.52,7),true,true),false);
+ assert.equal(v.visible(at(-2.55,3),at(-2.55,4.9),true,true),false);
+ assert.equal(v.visible(at(-3.26,3.95),at(-3.21,4.04),true,true,"test"),false,"operating a leaf doesn't make adjacent wall transparent");
+});
