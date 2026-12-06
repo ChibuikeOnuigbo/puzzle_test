@@ -44,6 +44,13 @@ const WarmRoom=(()=>{
     "warm-screen":()=>update("screen"),
     "warm-relief":()=>update("relief"),
     "warm-witness":()=>update("witness"),
+    "warm-debris":()=>{
+      if(here()!==M.room||!ready())return;
+      if(!State.flag("warm-debris-lifted")){
+        State.setFlag("warm-debris-lifted");Rooms.render();Game.refreshHUD();
+        RoomFeedback.show("The coarse cloth peels up. I wish that were rust.");
+      }else RoomFeedback.show("It's dry at the edges. The middle is still tacky.");
+    },
     "warm-ward":()=>{if(ready()&&here()===M.hall&&CampaignWing.canWard())CampaignWing.openWard();},
     "warm-etta-rail":()=>{if(ready()&&here()===M.niche&&state().witness)CampaignWing.openDream();},
   };
@@ -55,6 +62,6 @@ const WarmRoom=(()=>{
     "When soot withdraws from the low square opening, cross into the warming recess.",
   ];
   return {available,owns:M.owns,linked,listed,entries,entry,actions,journal,objective,hints,
-    vestibule:hs=>A.vestibule(hs,CampaignWing.canWard()),yard:hs=>A.yard(hs,state(),flow(),reduce()),workroom:hs=>A.workroom(hs,state(),flow(),M.arrangement(seed()),reduce()),
+    vestibule:hs=>A.vestibule(hs,CampaignWing.canWard()),yard:hs=>A.yard(hs,state(),flow(),reduce()),workroom:hs=>A.workroom(hs,state(),flow(),M.arrangement(seed()),reduce(),State.flag("warm-debris-lifted")),
     recess:hs=>A.recess(hs,state())};
 })();

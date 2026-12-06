@@ -2359,3 +2359,18 @@ ambient room lights never freeze the keeper.
   prerequisites. Added a tiered plaster finish behind the doors.
 - This layout pass does not add playable minutes. Next: audit the Landing
   bend and the spacing between its front, spare room and Study routes.
+
+## Follow-up: screenshot fixes for the blackout, porch and workrooms
+
+- Calculated the physical source mix in linear space and converted once for the
+  display multiply. The kitchen's real window remains readable during a cut;
+  cool local spill does not light the copied window or warm dark corners.
+- Enlarged and mounted the bedroom furniture; kept the folio and drawer target
+  attached. Porch sign has its own contact shadow behind the foreground tree.
+  Rebuilt the path, gate art and terracotta pots without changing keyed entry.
+- Warm Copy sacking and shards are an optional interaction and a reaction, not an
+  extra puzzle requirement. New source textures are isolated, tiered samples of
+  the art direction sheet. Both Sluice Bend passages meet the wall and floor;
+  new armor wear and a stop-motion-like resin drip do not telegraph a new rule.
+- No uncoached timing sample. Next inspect Nell's lift station, the older monitor
+  puzzle wall and native 3D set dressing; carry the same graphics-tier rules.

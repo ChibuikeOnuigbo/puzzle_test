@@ -1,5 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"), {chromium}=require("playwright-core");
+const {verify}=require("../../src/engine/DoorwayFit");
 const host=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000", out=process.env.HOUSE17_WARM_PROOF;
 async function visit(browser,route,edition=0){
  const touch=route==="inside", standard=route==="standard";
@@ -27,6 +28,17 @@ async function visit(browser,route,edition=0){
    a.equal(await p.locator('[data-receiving-room="warmvestibule"] [data-doorway-projection]').count(),1);
    await go("warm-entry","warmvestibule");await go("warm-to-room","warmroom");
    a.equal(await p.locator('[data-warm-fog="caught"]').count(),1);
+   const frames=await p.locator('#scene-holder > svg [data-wall-frame]').evaluateAll(els=>els.filter(e=>!e.closest("[data-doorway-projection]")).map(e=>e.dataset.wallFrame.split(",").map(Number)));
+   a.equal(frames.length,3);
+   for(const [x,y,width,height] of frames)a.deepEqual(verify({x,y,width,height},{left:0,top:0,right:1280,floor:497}),[]);
+   a.equal(await p.locator('#scene-holder pattern image[href*="warm-workroom"]').count(),touch?0:2);
+   const original=await draft();
+   await hit("warm-debris");
+   a.equal(await p.locator('[data-warm-debris="lifted"]').count(),1);
+   a.match(await p.locator("#room-feedback").innerText(),/wish that were rust/);
+   a.deepEqual(await draft(),original,"investigating the mess cannot change the airflow puzzle");
+   await hit("warm-debris");
+   a.match(await p.locator("#room-feedback").innerText(),/still tacky/);
    await hit("warm-to-recess");await here("warmroom");
    a.match(await p.locator("#room-feedback").innerText(),/soot hangs/);await shot("soot-caught");
    if(route==="yard"){
@@ -44,6 +56,7 @@ async function visit(browser,route,edition=0){
      await resume("warmroom");
    }
    a.equal((await draft()).preferred,route);
+   a.equal(await p.locator('[data-warm-debris="lifted"]').count(),1,"a reload keeps the moved cloth");
    a.equal(await p.locator('[data-warm-fog="clear"]').count(),1);
    a.equal(await p.locator('[data-receiving-room="warmrecess"] [data-doorway-projection]').count(),1);
    if(out&&route==="yard"&&edition===0)await p.evaluate(()=>{RoomFeedback.clear();document.activeElement?.blur();});

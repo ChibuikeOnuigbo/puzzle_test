@@ -46,15 +46,30 @@ const WaitingRoom=(()=>{
  const journal=()=>read().met?`<section class="investigation-journal"><h3>The Waiting Signal</h3><p>The street bell was a warning between neighbours. The office logged it as a delivery signal after it cut their walkway from the record.</p></section>`:"";
  const rect=(x,y,width=140,height=274)=>({x,y,width,height});
  // This is a bend behind gate 18, not another door on the lawn.
- const entryArt=()=>available()?`<g id="v_signal-entry" data-signal-path>
-   <path d="M1134 626q53-8 95-44l51-14v71l-89 42-102 8Z" fill="#424c43" opacity=".82"/>
-   <path d="M1141 637q69-11 129-49m-136 78q69-10 140-48" fill="none" stroke="#87907c" stroke-width="2" opacity=".5"/>
-   <path d="M1182 560v99h13v-99Z" fill="#5b5c48" stroke="#1c2b23" stroke-width="4"/>
-   <path d="M1150 572h64l21 14-21 14h-64Z" fill="#626b55" stroke="#253329" stroke-width="4"/>
-   <path d="M1167 586h42m-8-6 8 6-8 6" stroke="#c3bc9a" stroke-width="2.8" fill="none"/>
-   <path d="M1145 642q18 5 54-4m29-63 17 2m-48 86 31-5" fill="none" stroke="#b2a181" stroke-width="2" opacity=".44"/>
- </g>`:"";
- const entrySpot=hs=>available()?hs("signal-entry",1140,554,113,111,"Follow the service path around gate 18","v_signal-entry"):"";
+ const pathBox={x:1136,y:556,w:85,h:108}, postX=1180, postY=649;
+ const entryArt=()=>{
+   if(!available())return"";
+   const q=Settings.get("quality"), surface="M1093 684C1111 665 1127 642 1150 628c42-17 95-45 130-62v54c-54 18-108 54-146 63Z";
+   return `<g id="v_signal-entry" data-signal-path>
+     <defs><clipPath id="signal-path-gravel"><path d="${surface}"/></clipPath><linearGradient id="signal-path-earth" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3f4844"/><stop offset=".69" stop-color="#253230"/><stop offset="1" stop-color="#182729"/></linearGradient></defs>
+     <path d="${surface}" fill="url(#signal-path-earth)"/>
+     ${q==="low"?"":`<image clip-path="url(#signal-path-gravel)" href="art/service-interiors/wet-stone-${q}.webp" x="1090" y="566" width="195" height="120" preserveAspectRatio="none" opacity=".49" style="mix-blend-mode:soft-light"/>`}
+     <path d="M1107 674q28-35 76-47t97-48m-144 90q26-13 53-19l54-24" fill="none" stroke="#738071" stroke-width="1.5" opacity=".54"/>
+     <path d="M1121 663l7-17 6 5m28-17 16-13 5 2m-41 58 10-11 7 3m88-47 10-7 7 1" fill="none" stroke="#787967" stroke-width="2" opacity=".44"/>
+     <g transform="translate(${postX} ${postY})" data-path-placard>
+       <ellipse rx="16" ry="4.5" fill="#18211f" opacity=".76"/>
+       <path d="M-6 0v-87l8-2 5 4v85Z" fill="#414d42" stroke="#202924" stroke-width="2.6"/>
+       <path d="M-3-2v-83L1-86v84Z" fill="#6c735b" opacity=".49"/>
+       <path d="M-37-75l63-3 10 14-11 12-61 3Z" fill="#182623" stroke="#233330" stroke-width="1.3"/>
+       <path d="M-39-78l63-3 12 14-13 11-61 3Z" fill="#535e4d" stroke="#25332c" stroke-width="1.5"/>
+       <path d="M-36-76l59-3 10 12-11 9-57 3Z" fill="none" stroke="#899174" opacity=".47"/>
+       ${q==="low"?"":'<path d="M-34-72l31-2m10 15 11-2m-53 4 17-1m13 42v-25M4-8v-17" stroke="#9d9c77" opacity=".4" stroke-width=".9"/>'}
+       <path d="M-21-66l37-1m-7-5 7 5-7 5" fill="none" stroke="#c6b991" stroke-width="2.1" stroke-linecap="round"/>
+       <circle cx="-30" cy="-66" r="1.7" fill="#212924"/><circle cx="24" cy="-68" r="1.55" fill="#303527"/>
+     </g>
+   </g>`;
+ };
+ const entrySpot=hs=>available()?hs("signal-entry",pathBox.x,pathBox.y,pathBox.w,pathBox.h,"Follow the service path around gate 18","v_signal-entry"):"";
  const frame=(id,b,label)=>RoomArt.door(id,b,{label,color:"#4a564f"});
  const button=(hs,id,b,label)=>RoomArt.doorHit(hs,id,b,label);
  function common(title,scene,spots){

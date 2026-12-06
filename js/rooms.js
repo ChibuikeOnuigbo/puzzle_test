@@ -1667,42 +1667,43 @@ const Rooms = (() => {
     }
     return s;
   }
-  /* a grounded flowerpot: saucer, tapered body with rim, lip highlight, a
-     contact shadow, and a real plant (leaves on stems). baseY = ground line. */
-  function flowerPot(cx, baseY, scale, dark, tilt) {
-    const w = 44 * scale, h = 40 * scale;
-    const top = baseY - h;
-    const body = dark ? "#4a2e22" : "#6f4432";
-    const rim = dark ? "#5a3828" : "#85553e";
-    const shade = dark ? "#3a241a" : "#5a3727";
-    const leaf = dark ? "#3a4730" : "#4c5c38";
-    const leaf2 = dark ? "#2f3a28" : "#5c6e44";
-    const tr = tilt ? ` transform="${tilt}"` : "";
-    let s = `<g id="v_pot_x"${tr}>`;
-    s += `<ellipse cx="${cx}" cy="${baseY + 2}" rx="${w * 0.62}" ry="${5 * scale}" fill="#0a0c10" opacity="0.55"/>`; // contact shadow
-    s += `<path d="M${cx - w * 0.28},${baseY} h${w * 0.56} l${w * 0.06},${5 * scale} h${-w * 0.68} Z" fill="${shade}"/>`; // saucer
-    s += `<path d="M${cx - w * 0.5},${top + 6} L${cx + w * 0.5},${top + 6} L${cx + w * 0.34},${baseY} L${cx - w * 0.34},${baseY} Z" fill="${body}"/>`;
-    s += `<path d="M${cx - w * 0.5},${top + 6} L${cx},${top + 6} L${cx - w * 0.34},${baseY} L${cx - w * 0.34},${baseY} Z" fill="${shade}" opacity="0.55"/>`;
-    s += `<rect x="${cx - w * 0.54}" y="${top}" width="${w * 1.08}" height="${7 * scale}" rx="${2 * scale}" fill="${rim}"/>`; // rim
-    s += `<rect x="${cx - w * 0.54}" y="${top}" width="${w * 1.08}" height="${2.4 * scale}" fill="#a06a4a" opacity="0.5"/>`;
-    s += `<ellipse cx="${cx}" cy="${top + 3.5}" rx="${w * 0.5}" ry="${3.2 * scale}" fill="#1c130c"/>`; // soil
-    // plant: several stems with leaves, grouped so they sway very gently in
-    // the wind (anchored at the soil), only when motion is allowed.
-    const plantSway = (typeof animOn === "function") ? animOn("trees") : true;
-    s += `<g>${plantSway ? `<animateTransform attributeName="transform" type="rotate" values="-1.4 ${cx} ${top + 3};1.4 ${cx} ${top + 3};-1.4 ${cx} ${top + 3}" dur="${(4.5 + _rr()).toFixed(1)}s" repeatCount="indefinite"/>` : ""}`;
-    const stems = 4 + Math.floor(_rr() * 2);
-    for (let i = 0; i < stems; i++) {
-      const lx = cx + (_rr() - 0.5) * w * 0.5;
-      const lh = (16 + _rr() * 18) * scale;
-      const bend = (_rr() - 0.5) * 14 * scale;
-      const my = top - lh;
-      s += `<path d="M${lx.toFixed(1)},${top + 3} q${(bend * 0.5).toFixed(1)},${(-lh * 0.5).toFixed(1)} ${bend.toFixed(1)},${(-lh).toFixed(1)}" stroke="${leaf2}" stroke-width="${(1.6 * scale).toFixed(1)}" fill="none"/>`;
-      s += `<ellipse cx="${(lx + bend).toFixed(1)}" cy="${my.toFixed(1)}" rx="${(4.5 * scale).toFixed(1)}" ry="${(2.6 * scale).toFixed(1)}" fill="${i % 2 ? leaf : leaf2}" transform="rotate(${(_rr() * 60 - 30).toFixed(0)} ${(lx + bend).toFixed(1)} ${my.toFixed(1)})"/>`;
-      if (_rr() < 0.6) s += `<ellipse cx="${(lx + bend * 0.5).toFixed(1)}" cy="${(my + lh * 0.4).toFixed(1)}" rx="${(3.6 * scale).toFixed(1)}" ry="${(2.1 * scale).toFixed(1)}" fill="${leaf}" opacity="0.9"/>`;
-    }
-    s += `</g>`;
-    s += `</g>`;
-    return s;
+  // Each pot's plant, ceramic rim and contact shadow share its ground anchor.
+  function flowerPot(cx, baseY, scale, kind, tipped=false) {
+    const quality=Settings.get("quality"), detailed=quality!=="low";
+    const shapes=[
+      {rim:22,body:19,foot:11,height:33,ceramic:"#a4694d",dark:"#593b2b",stem:"#78866b"},
+      {rim:26,body:23,foot:13,height:40,ceramic:"#97764b",dark:"#4e3d28",stem:"#839376"},
+      {rim:25,body:22,foot:14,height:38,ceramic:"#7e5344",dark:"#402e29",stem:"#627961"},
+    ];
+    const {rim,body,foot,height,ceramic,dark,stem}=shapes[kind];
+    const y=-height, id="porch-pot-"+kind;
+    const outline=`M${-body} ${y+3}Q${-body+3} -12 ${-foot} -4Q0 1 ${foot} -4Q${body-3} -12 ${body} ${y+3}Z`;
+    const hues=kind===2?["#46523c","#596c52","#748366","#40584e","#798468"]:["#526243","#69795a","#80906d","#50655e","#919677"];
+    const seeds=[[0,-1,22],[-6,-12,27],[5,15,24],[-9,-10,18],[8,9,16],[-3,6,32],[2,-15,31]];
+    const leaves=seeds.slice(0,detailed?seeds.length:4).map(([start,end,len],i)=>{
+      const tip=end+(kind===1?4:0), zy=y-2, top=zy-len-(i%3)*2, right=i%2===1;
+      const leaf=(lx,ly,angle,sz)=>`<g transform="translate(${lx} ${ly}) rotate(${angle}) scale(${sz})"><path d="M0 0C-6-3-10-8-7-13c4 1 8 4 9 8C7-12 11-13 14-11 13-5 8 0 0 0Z" fill="${hues[(i+kind)%hues.length]}"/>${detailed?'<path d="M-6-10Q-3-4 0 0l11-9" stroke="#c2c19b" stroke-width=".6" fill="none" opacity=".52"/>':""}</g>`;
+      return `<path d="M${start} ${zy}q0 ${-len*.45} ${tip-start} ${top-zy}" fill="none" stroke="${stem}" stroke-width="1.15"/>${leaf(tip,top,right?15:-28,.65+(i%3)*.13)}${detailed?leaf((start+tip)*.5,top+len*.41,right?-37:26,.57):""}${kind===1&&i%3===0?`<path d="M${tip} ${top-3}q-4-5 0-7 3 1 4 5l-4 2Z" fill="#c3a283"/>`:""}`;
+    }).join("");
+    return `<g transform="translate(${cx} ${baseY}) scale(${scale})" data-porch-planter="${kind}">
+     <defs><linearGradient id="${id}" x2="1" y2=".25"><stop stop-color="${dark}"/><stop offset=".41" stop-color="${ceramic}"/><stop offset=".72" stop-color="${dark}"/><stop offset="1" stop-color="#391f1c"/></linearGradient>
+     <clipPath id="${id}-clay"><path d="${outline}"/></clipPath></defs>
+     <ellipse cy="0" rx="${rim+6}" ry="5.6" fill="#080c0d" opacity=".65" data-pot-ground="0"/>
+     <g transform="${tipped?"rotate(-13 0 -3)":"translate(0 0)"}">
+      <path d="M${-foot-4} -6Q0 -10 ${foot+4} -6l-2 5Q0 3 ${-foot-2} -1Z" fill="${dark}" stroke="#30241e" stroke-width="1.2"/>
+      <path d="${outline}" fill="url(#${id})" stroke="#241d1a" stroke-width="1.3"/>
+      ${detailed?`<g clip-path="url(#${id}-clay)">
+         <path d="M${-body-2} ${y+8}q${body} 10 ${body*2+4} 1m${-body*2-1} 4q${body} 9 ${body*2} 0m${-body*2} 7q${body} 9 ${body*2} 0" stroke="#d6a47a" stroke-width=".9" fill="none" opacity=".31"/>
+         <path d="M${rim-6} ${y+7}q-8 7-7 16m${-rim+5} 6 2 7" stroke="#284135" stroke-width="2" opacity=".32" fill="none"/>
+         <image href="art/porch-grounds/clay-${quality}.webp" x="${kind===1?-rim-6:-rim}" y="${y}" width="${2*rim+kind*3}" height="${height}" preserveAspectRatio="none" opacity="${kind===2?.36:kind===1?.43:.50}" style="mix-blend-mode:soft-light"/>
+       </g>`:""}
+      <ellipse cy="${y+2}" rx="${rim}" ry="6.3" fill="${dark}" stroke="#30241e" stroke-width="1"/>
+      <path d="M${-rim} ${y-1}q${rim} 10 ${rim*2} 0v5q${-rim} 12 ${-rim*2} 0Z" fill="url(#${id})" stroke="#30241e" stroke-width="1.2"/>
+      <ellipse cy="${y-2}" rx="${rim}" ry="6" fill="#211b18" stroke="${ceramic}" stroke-width="1.55"/>
+      <path d="M${-rim+4} ${y}q${rim-4} 6 ${2*rim-8} 0-7-4-16-2-12-2-${2*rim-31} 2Z" fill="#352b22"/>
+      <g data-pot-leaves>${animOn("trees")?`<animateTransform attributeName="transform" type="rotate" values="-1 0 ${y};1 0 ${y};-1 0 ${y}" dur="${5.6+kind*.7}s" repeatCount="indefinite"/>`:""}${leaves}</g>
+     </g>
+    </g>`;
   }
 
   /* =====================================================================
@@ -2078,11 +2079,13 @@ const Rooms = (() => {
         ${leaf(648, 700, 3, 14, "#23271e")}
         ${leaf(704, 692, 2.8, -40)}
       </g>
+      ${!capture ? SluiceEscape.porchArt() + LanternCut.porchArt() + RainBench.porchArt() + WaitingRoom.entryArt() : ""}
+      ${ReturnDelivery.porchGates(returnView)}
       <!-- pots: two in the light, one in shadow right of door. All sit ON the
            porch floor (base at y=574) with a contact shadow, so none float. -->
-      <g id="v_pot0">${flowerPot(372, 574, 0.92, false)}</g>
-      <g id="v_pot1">${flowerPot(460, 574, 1.0, false)}</g>
-      <g id="v_pot2" ${hasKey ? 'transform="translate(0,-6) rotate(-6 880 566)"' : ""}>${flowerPot(880, 574, 1.0, true)}</g>
+      <g id="v_pot0">${flowerPot(372, 572, .95, 0)}</g>
+      <g id="v_pot1">${flowerPot(460, 573, 1, 1)}</g>
+      <g id="v_pot2">${flowerPot(880, 573, 1, 2, hasKey)}</g>
       <!-- coir doormat on the step, with a bristle texture and a worn middle -->
       <g id="v_mat">
         <ellipse cx="640" cy="578" rx="70" ry="6" fill="#0a0c10" opacity="0.5"/>
@@ -2121,7 +2124,7 @@ const Rooms = (() => {
       </g>
       ${typeof Birds !== "undefined" ? Birds.part("front") : ""}
       ${returnView ? ReturnDelivery.porchArt(!!capture) : ""}
-      ${!capture ? StreetCarrier.art()+WaitingRoom.entryArt()+Undelivered.porchArt() : ""}
+      ${!capture ? StreetCarrier.art()+Undelivered.porchArt() : ""}
       ${reducedMotion ? "" : `
       <!-- wind: streaks so faint they are more felt than seen -->
       <g id="v_wind" pointer-events="none" opacity="0.06">
@@ -2143,14 +2146,13 @@ const Rooms = (() => {
         ${blowLeaf(250, 21, 0.7, "#4a5240")}
       </g>`}
     </g>
-    ${capture ? "" : SluiceEscape.porchArt() + LanternCut.porchArt() + RainBench.porchArt()}
     <g id="hotspots">
       ${capture ? "" : SluiceEscape.porchHotspot(hs) + LanternCut.porchHotspot(hs) + RainBench.porchSpot(hs)}
       ${hs("note", 580, 288, 76, 82, "A note, pinned to the door", "v_note")}
       ${hs("door", 556, 240, 168, 316, State.flag("entered") ? "Enter the house" : hasKey ? "Unlock the door" : "The front door", "v_door")}
-      ${hs("pot0", 340, 496, 70, 70, "A flowerpot in the lamplight", "v_pot0")}
-      ${hs("pot1", 424, 490, 70, 76, "A flowerpot in the lamplight", "v_pot1")}
-      ${hs("pot2", 846, 492, 70, 74, "A flowerpot in the dark", "v_pot2")}
+      ${hs("pot0", 339, 488, 68, 88, "A flowerpot in the lamplight", "v_pot0")}
+      ${hs("pot1", 424, 483, 72, 94, "A flowerpot in the lamplight", "v_pot1")}
+      ${hs("pot2", 847, 488, 67, 89, "A flowerpot in the dark", "v_pot2")}
       ${carrier ? hs("mat", 740, 506, 105, 40, "Open the enlarged street proof from the envelope", "v_secondpacket")
         : hs("mat", 566, returnView ? 543 : 548, 148, returnView ? 41 : 36, returnView ? "Inspect the second delivery at the doormat" : "The doormat", returnView ? "v_secondpacket" : "v_mat")}
       ${returnView && !capture ? hs("returngate16", 157, 506, 166, 125, "Read the gate 16 survey tag", "v_returngate16") +

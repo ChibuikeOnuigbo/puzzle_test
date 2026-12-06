@@ -3,13 +3,14 @@
 const WarmCopyArt=(()=>{
   const box=(x,y,width=142,height=304)=>({x,y,width,height});
   const hatch={x:1128,y:260,width:118,height:247};
-  const port=(id,b,label)=>RoomArt.door(id,b,{label,open:false,color:"#494f45"});
+  const frame=(b,pad,body)=>`<g data-wall-frame="${[b.x-pad,b.y-pad,b.width+2*pad,b.height+pad].join(",")}">${body}</g>`;
+  const port=(id,b,label)=>frame(b,11,RoomArt.door(id,b,{label,open:false,color:"#494f45"}));
   const opening=(id,b,receiving)=>RoomArt.threshold(id,b,{arch:false,leaf:false,stone:"#7f7561",receiving,
     apertureDetail:receiving?null:`<ellipse cx="${b.width*.5}" cy="${b.height*.68}" rx="${b.width*.47}" ry="${b.height*.30}" fill="url(#warm-soot)" opacity=".68"/>`});
   const ribs=(x,y,w,h)=>`<path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="#252e28" stroke="#110f0d" stroke-width="6"/>
     ${Array.from({length:5},(_,i)=>`<path d="M${x+9} ${y+10+(h-20)*i/4}h${w-18}" stroke="#68675a" stroke-width="4"/>`).join("")}`;
   const pieces={
-    warmvestibule:{home:box(118,200,137,296), yard:box(426,182,137,314), room:box(952,200,155,296)},
+    warmvestibule:{home:box(118,200,137,296), yard:box(426,178,156,318), room:box(952,200,155,296)},
     warmyard:{hall:box(120,190,148,304),room:box(987,164,156,330)},
     warmroom:{hall:box(110,181,148,316),yard:box(318,188,140,309),niche:box(970,158,165,339)},
     warmrecess:{room:box(166,194,148,303)},
@@ -27,8 +28,8 @@ const WarmCopyArt=(()=>{
   }
   function layers(title,kind,back,mid,front,spots){
     const outside=kind==="warmyard";
-    const hi=Settings.get("quality")!=="low";
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-warm-room="${kind}"><title>${title}</title>
+    const quality=Settings.get("quality"), hi=quality!=="low";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-warm-room="${kind}" data-door-wall="0,0,1280,497"><title>${title}</title>
       <defs>
        <linearGradient id="warm-wall" x2="0%" y2="100%"><stop stop-color="${outside?"#2b3d41":"#262925"}"/><stop offset=".6" stop-color="${outside?"#536861":"#535049"}"/><stop offset="1" stop-color="#2d3028"/></linearGradient>
        <linearGradient id="warm-floor" x2="0%" y2="100%"><stop stop-color="#565248"/><stop offset="1" stop-color="#242621"/></linearGradient>
@@ -40,6 +41,8 @@ const WarmCopyArt=(()=>{
         <feDisplacementMap in="SourceGraphic" in2="ripple" scale="22" xChannelSelector="R" yChannelSelector="G"/>
         <feGaussianBlur stdDeviation="5.6"/>
        </filter>
+       ${hi?`<pattern id="warm-fibre" patternUnits="userSpaceOnUse" width="132" height="126"><image href="art/warm-workroom/hemp-${quality}.webp" width="132" height="126"/></pattern>
+       <pattern id="warm-rust" patternUnits="userSpaceOnUse" width="109" height="103"><image href="art/warm-workroom/rust-${quality}.webp" width="109" height="103"/></pattern>`:""}
        <clipPath id="warm-draft-cut"><path d="M461 331h500v224H461Z"/></clipPath>
        <clipPath id="warm-yard-cut"><rect x="480" y="74" width="420" height="423"/></clipPath>
       </defs>
@@ -107,18 +110,38 @@ const WarmCopyArt=(()=>{
     return `<g transform="translate(${x} ${y})"><path d="M0 0l64-7 51 11-10 51-98 5Z" fill="${color}" stroke="#342b21" stroke-width="4"/>
       <path d="M11 11l89 1M13 22l82 5M13 33l79 6m-78 8 76 6m-76-41 20 41m1-42 22 43m1-43 18 44m0-44 18 41" fill="none" stroke="#b6a67e" opacity=".54" stroke-width="2"/></g>`;
   }
-  function workroom(hs,s,d,side,reduce){
+  function sweep(open){
+    const hasMaps=Settings.get("quality")!=="low";
+    const cloth="M14 47q17-19 37-15l36-12 51 13 32-2q-8 24 16 39l-34 11-64-12-32 16L7 74Z";
+    return `<g id="v_warm-debris" data-warm-debris="${open?"lifted":"down"}" transform="translate(548 565)">
+      <path d="M4 69q56-42 121-32t106 13-36 31q-83 16-154 5Z" fill="#322726" opacity=".72" pointer-events="none"/>
+      <path d="M83 42q23-10 53 3l43 2 20 13-34 12-48-5-43 3-24-11Z" fill="#542a2b" opacity=".72"/>
+      <path d="M139 49q26 3 43 17m-85-3 17-5m54 9 13 6" stroke="#8c4844" fill="none" opacity=".54" stroke-width="2"/>
+      <g transform="translate(${open?-36:0} ${open?7:0})${open?" rotate(-11 100 45)":""}">
+        <path d="${cloth}" fill="#605545" stroke="#302b24" stroke-width="2.5"/>
+        ${hasMaps?`<path d="${cloth}" fill="url(#warm-fibre)" style="mix-blend-mode:soft-light" opacity=".82"/>`:""}
+        <path d="M15 72q38-30 75-31l31 11 43-12m-117 36 29-13 56 8" fill="none" stroke="#a8916c" opacity=".54"/>
+        ${Array.from({length:19},(_,i)=>`<path d="M${17+i*6} ${73-i%6*2}l${i%5-2} ${4+i%4}" stroke="#938363" opacity=".5"/>`).join("")}
+      </g>
+      <path d="M173 83l14-12 11 9-10 8Zm-10 8 10-5 5 6-10 2Zm43-25 8-5 9 3-7 7Z" fill="#a4a098" stroke="#44413b" stroke-width="1.2"/>
+      <path d="M189 75l4 4m16-14 6-2" stroke="#495861" stroke-width="2.1"/>
+    </g>`;
+  }
+  function workroom(hs,s,d,side,reduce,debris){
     const b=pieces.warmroom, x={wall:506,middle:609,rail:710}[s.screen], mark=side==="wall"?506:710;
     return layers("The Warming Workroom","warmroom",
-      `${FixtureLight.hang("warm-task-lamp",716,166,{wide:.9,roof:85,enamel:"#7c755c"})}
-      <path d="M488 229v-82h279v82m-279-37h279" fill="none" stroke="#211e1c" stroke-width="19"/>
-      <path d="M488 227v-80h279v81m-279-37h279" fill="none" stroke="#736452" stroke-width="9"/>`,
-      `${port("warm-to-hall",b.hall,"VESTIBULE")}${port("warm-to-yard",b.yard,"YARD")}${opening("warm-to-recess",b.niche,d.cleared?"warmrecess":null)}
+      `<path d="M493 229v-74q0-10 10-10h264q10 0 10 10v74M493 192h284" fill="none" stroke="#211e1c" stroke-width="17"/>
+      <path d="M493 228v-73q0-10 10-10h264q10 0 10 10v73M493 192h284" fill="none" stroke="#736452" stroke-width="8"/>
+      <path d="M488 220h10m274 0h10m-231-81v12m141-12v12m-141 35v12m141-12v12" stroke="#494032" stroke-width="4"/>
+      ${Settings.get("quality")==="low"?"":'<path d="M486 226V145h200v4H497v77Z M755 141h26v85h-5v-77h-21Z" fill="url(#warm-rust)" opacity=".62" style="mix-blend-mode:soft-light"/>'}
+      ${FixtureLight.hang("warm-task-lamp",716,166,{wide:.9,roof:85,enamel:"#7c755c"})}`,
+      `${port("warm-to-hall",b.hall,"VESTIBULE")}${port("warm-to-yard",b.yard,"YARD")}${frame(b.niche,13,opening("warm-to-recess",b.niche,d.cleared?"warmrecess":null))}
        <path d="M${mark-13} 516l16-30h98l21 30Z" fill="#403b30" opacity=".72" stroke="#877858" stroke-width="3"/>
        <path d="M491 519h314" stroke="#423f35" stroke-width="8"/>
        <g id="v_warm-screen" data-warm-screen="${s.screen}" transform="translate(${x} 297)">
         <ellipse cx="48" cy="223" rx="59" ry="10" fill="#18221e" opacity=".65"/>
         <path d="M-3 0h103v208H-3Z" fill="url(#warm-canvas)" stroke="#272921" stroke-width="7"/>
+        ${Settings.get("quality")==="low"?"":'<path d="M1 4h94v199H1Z" fill="url(#warm-fibre)" opacity=".61" style="mix-blend-mode:soft-light"/>'}
         <path d="M12 4q-8 68 1 197m20-196q14 93 0 197m33-197q-9 90 0 193m22-193q9 90 0 197" fill="none" stroke="#8a8970" opacity=".44" stroke-width="4"/>
         <path d="M5 208v12m85-12v12" stroke="#554b34" stroke-width="4"/><circle cx="7" cy="221" r="7" fill="#1a1d19"/><circle cx="91" cy="221" r="7" fill="#1a1d19"/>
        </g>
@@ -126,12 +149,13 @@ const WarmCopyArt=(()=>{
         <path d="${s.relief?'M826 220h103l-14 19h-74Z':'M826 220h103v112H826Z'}" fill="#6e6853" stroke="#3a392b" stroke-width="5"/>
         <path d="M871 259v107" stroke="#ac9874" stroke-width="3"/><ellipse cx="871" cy="373" rx="9" ry="14" fill="#7e7051" stroke="#332f25" stroke-width="3"/>
         <path d="${d.backwash?'M934 305l20 24-24-5Z':d.cleared?'M934 305l15-23-4 26Z':'M934 305v20l-5-7Z'}" fill="#b09874"/>
-       </g>`,
+       </g>${sweep(debris)}`,
       current(d,reduce),
       doorHit(hs,"warm-to-hall",b.hall,"Return to the vestibule")+doorHit(hs,"warm-to-yard",b.yard,"Go to the service yard")
        +doorHit(hs,"warm-to-recess",b.niche,d.cleared?"Walk into the cleared recess":"The low opening is choked with soot")
        +hs("warm-screen",x-9,291,117,226,`Roll the canvas screen. It is at the ${s.screen}. Floor wear lies at the ${side}.`,"v_warm-screen")
-       +hs("warm-relief",829,215,107,176,s.relief?"Close the high relief flap":"Pull open the high relief flap","v_warm-relief"));
+       +hs("warm-relief",829,215,107,176,s.relief?"Close the high relief flap":"Pull open the high relief flap","v_warm-relief")
+       +hs("warm-debris",513,581,262,87,debris?"Examine the stain beside the moved sacking":"Lift the torn sacking","v_warm-debris"));
   }
   function recess(hs,s){
     const b=pieces.warmrecess;

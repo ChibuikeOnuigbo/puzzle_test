@@ -160,18 +160,46 @@ const ReturnDelivery = (() => {
       ...Game.puzzleGuide({ title, hints: ["Use the three timestamps to compare the same door.", "The envelope only enters the frame at the end.", "At 6:51 PM the plate briefly reads 18. Flag that frame."] }) });
   }
 
+  function porchGates(showTags) {
+    const quality=Settings.get("quality"), detailed=quality!=="low", high=quality==="high";
+    function gate(number,cx,n){
+      const id="porch-gate-"+number, dx=n*4;
+      const lines=Array.from({length:high?28:12},(_,i)=>{
+        const x=-62+(i*29)%127, y=-87+(i*31)%75;
+        return `<path d="M${x} ${y}l${i%2?1:-1} ${4+i%8}" fill="none" stroke="${i%3?"#0e191b":"#a29c7c"}" opacity=".28"/>`;
+      }).join("");
+      const pickets=Array.from({length:8},(_,i)=>{
+        const x=-54+i*14, y=-63-((i*17)%9), bottom=-13+(i*7)%3;
+        return `<path d="M${x} ${bottom}V${y}l4-7 4 5v${bottom-y+2}Z" fill="url(#${id})" stroke="#1b2928" stroke-width="1.25"/>
+        ${detailed?`<path d="M${x+2} ${y+3}v${bottom-y-8}" stroke="#96a588" opacity=".23"/>`:""}`;
+      }).join("");
+      const face="M-72 2v-85l10-11 10 8V2Z M56 2v-90l10-10 10 9V3Z";
+      return `<g id="v_returngate${number}" data-porch-gate="${number}" transform="translate(${cx} 623)">
+        <defs><linearGradient id="${id}" x2="1" y2=".23"><stop stop-color="#324a47"/><stop offset=".41" stop-color="#56695c"/><stop offset=".64" stop-color="#3a4c44"/><stop offset="1" stop-color="#293933"/></linearGradient><clipPath id="${id}-posts"><path d="${face}"/></clipPath></defs>
+        <path d="M-78-4q40-8 77-4t78 3q-16 19-80 16t-75-15Z" fill="#101514" opacity=".7"/>
+        <g transform="rotate(${dx} 0 -40)">
+        <path d="M-54-62H59l3 4H-52Zm0 33H59l3 4H-52Z" fill="#627764" opacity=".8"/>
+        <path d="M-53-59H63v9H-53Zm0 32H63v9H-53Z" fill="#3b513f" stroke="#26382f" stroke-width="1.3"/>
+        ${pickets}
+        <path d="M-52 2v-86l7-1v84ZM76 3v-92l6 6v82Z" fill="#21302a"/>
+        <path d="${face}" fill="url(#${id})" stroke="#28372d" stroke-width="1.65"/>
+        ${detailed?`<g clip-path="url(#${id}-posts)">${lines}${[-73,55].map(x=>`<image href="art/porch-grounds/post-${quality}.webp" x="${x}" y="-97" width="23" height="103" opacity="${n===-1?.48:.35}" preserveAspectRatio="none" style="mix-blend-mode:soft-light"/>`).join("")}</g>`:""}
+        <path d="M-70-83l8-8 8 7m112-5 8-7 8 8M-69-78v68M58-82v68" fill="none" stroke="#8f9c7e" opacity=".54" stroke-width="1.2"/>
+        <path d="M-74-2q12-7 24 1m104-3q8-6 24 1" stroke="#192a25" fill="none" opacity=".8" stroke-width="2.2"/>
+        <path d="M-56-57h9v6h-9m6 21h7v5h-8m109-28h-8v6h9m1 22h-10v6h10" fill="#4d473b" stroke="#272b24"/>
+        ${detailed?`<g transform="translate(${n===-1?-64:65} 0)"><path d="M-1 2q10-19-4-34t8-32" fill="none" stroke="#273f33" stroke-width="1.35"/>
+          ${[[-4,-17,1],[3,-27,-1],[-3,-37,1],[-1,-49,-1],[4,-56,1]].map(([x,y,w],i)=>`<path d="M0 0q-4-5-10-5-1 8 10 5Zm0 0q3-7 8-8 2 6-8 8Z" transform="translate(${x} ${y}) scale(${w} 1)" fill="${i%2?"#53604a":"#344d3c"}"/>`).join("")}</g>`:""}
+        ${showTags?`<g data-gate-plaque="${number}"><rect x="-22" y="-75" width="44" height="28" rx="2" fill="#4b4236" stroke="#252b25" stroke-width="2.2"/><rect x="-19" y="-73" width="38" height="24" rx="1" fill="#76694d" stroke="#b8a780" stroke-width="1.15"/>
+        <path d="M-16-70h31m-27 19 14-1" stroke="#c6b28f" opacity=".55"/>
+        <circle cx="-16" cy="-60" r="1.4" fill="#3b3a30"/><circle cx="16" cy="-60" r="1.4" fill="#3b3a30"/>
+        <text x="0" y="-55" text-anchor="middle" fill="#eee0b8" font-family="Georgia" font-size="18">${number}</text></g>`:""}
+        </g>
+      </g>`;
+    }
+    return gate(16,241,-1)+gate(18,1048,1);
+  }
   function porchArt(camera) {
-    const tag = (id, x, angle) => `<g id="v_returngate${id}" transform="translate(${x} 623) rotate(${angle})">
-      <ellipse cy="2" rx="79" ry="10" fill="#141618" opacity=".72"/>
-      <path d="M-76 0v-91l11-10 10 10V0Zm130 0v-91l10-10 11 10V0Z" fill="#414a44" stroke="#232923" stroke-width="3"/>
-      <path d="M-54-73h109v6H-54Zm0 39h109v7H-54Z" fill="#48574f" stroke="#2e3831" stroke-width="2"/>
-      ${[-44, -25, -6, 13, 32, 49].map(i => `<path d="M${i} -22v-55l3-7 3 7v55Z" fill="#576358" stroke="#28362e" stroke-width="1.3"/>`).join("")}
-      <path d="M-71-90v83m132-83v83" stroke="#899278" opacity=".45"/>
-      <rect x="-21" y="-79" width="42" height="30" rx="2" fill="#766646" stroke="#b7a77d" stroke-width="2"/>
-      <text x="0" y="-58" text-anchor="middle" fill="#eed6a5" font-family="Georgia" font-size="19">${id}</text>
-    </g>`;
-    return `${tag(16, 241, -3)}${tag(18, 1048, 3)}
-      ${camera || !WindowCustody.carried() ? `<g id="v_secondpacket" transform="${!camera && registerReady() ? "translate(145 -27) " : ""}rotate(-9 650 562)">
+    return `      ${camera || !WindowCustody.carried() ? `<g id="v_secondpacket" transform="${!camera && registerReady() ? "translate(145 -27) " : ""}rotate(-9 650 562)">
         <path d="M612 552h80l9 23h-93Z" fill="#171917" opacity=".59"/>
         <path d="M610 547h79l7 24h-90Z" fill="#cfb48b" stroke="#6f5b47" stroke-width="1.6"/>
         <path d="M610 548l40 14 39-14" fill="none" stroke="#9d815f"/>
@@ -371,6 +399,6 @@ const ReturnDelivery = (() => {
     else sealedSleeve();
   }
 
-  return { start, active, objective, journal, streetFeed, porchArt, inspectGate, openCard, progress, target, registerReady, fileCarrier,
+  return { start, active, objective, journal, streetFeed, porchGates, porchArt, inspectGate, openCard, progress, target, registerReady, fileCarrier,
     receipt: () => accepted()?.receipt || "" };
 })();

@@ -2,6 +2,9 @@
 
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
+const {mkdir}=require("node:fs/promises");
+const {join}=require("node:path");
+const {verify}=require("../../src/engine/DoorwayFit");
 const { serviceWing, deadFeed, gateNegative, sluiceEscape } = require("../walk/routes");
 const { visitDocket } = require("../walk/hanging-docket");
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
@@ -95,6 +98,21 @@ async function attempt(browser, mode, variant=0) {
     await fit.waitFor({state:"hidden"});
     await to("sluice-bend","bend");
     assert.equal(await page.locator('[data-sluice-pose="guard"]').count(),1);
+    const guard=page.locator('[data-sluice-pose="guard"]');
+    assert.equal(await guard.locator('[data-sluice-contact]').count(),1);
+    assert.equal(await guard.locator('[data-sluice-resin]').count(),1);
+    assert.equal(await guard.locator('[data-sluice-grain]').count(),animate?1:0);
+    assert.equal(await guard.locator(".sluice-tail-beat").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-tail-beat":"none");
+    const fits=await page.locator("#scene-holder svg[data-sluice-view=bend] [data-wall-frame]").evaluateAll(nodes=>nodes.map(e=>e.dataset.wallFrame.split(",").map(Number)));
+    assert.equal(fits.length,2);
+    for(const [x,y,width,height] of fits)assert.deepEqual(verify({x,y,width,height},{left:30,top:135,right:1250,floor:520}),[]);
+    if(animate&&process.env.HOUSE17_SLUICE_ART){
+      await mkdir(process.env.HOUSE17_SLUICE_ART,{recursive:true});
+      await page.mouse.move(1273,793);
+      await page.screenshot({path:join(process.env.HOUSE17_SLUICE_ART,"Sluice - keeper on the bridge.png"),animations:"disabled"});
+    }
+    await hit(page,"sluice-smear");
+    await page.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("damp has a skin"));
     assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),0);
     const mouths=page.locator("[data-sluice-mouth]");
     assert.equal(await mouths.count(),3);

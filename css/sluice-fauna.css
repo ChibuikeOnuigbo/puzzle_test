@@ -37,3 +37,36 @@ body:not(.reduced) .sluice-step-1 { animation-direction:alternate-reverse; }
 @media (prefers-reduced-motion:reduce) {
   body:not(.reduced) .sluice-runner, body:not(.reduced) .sluice-feet { animation:none; }
 }
+
+/* Deliberate hold-and-release timing: feet stay planted on the bridge.
+   Unlike the listening runner, the guard does not pace or hint at safety. */
+body:not(.reduced) [data-sluice-pose="guard"] .sluice-tail-beat {
+  transform-origin: 2px 121px;
+  animation: sluice-tail-beat 3.8s cubic-bezier(.36,.13,.28,1) infinite;
+}
+body:not(.reduced) [data-sluice-pose="guard"] .sluice-claw {
+  transform-origin: -19px 11px;
+  animation: sluice-claw-beat 3.8s cubic-bezier(.32,.13,.52,1) infinite;
+}
+body:not(.reduced) [data-sluice-pose="guard"] .sluice-claw-right { animation-delay: -.27s; }
+body:not(.reduced) [data-sluice-beast] .sluice-drip { animation: sluice-drip 2.65s ease-in infinite; }
+@keyframes sluice-tail-beat {
+  0%, 46%, 100% { transform:rotate(0); }
+  53% { transform:rotate(-7deg); }
+  61% { transform:rotate(3deg); }
+  69% { transform:rotate(0); }
+}
+@keyframes sluice-claw-beat {
+  0%, 57%, 100% { transform:rotate(0); }
+  63% { transform:rotate(9deg); }
+  70% { transform:rotate(-4deg); }
+  80% { transform:rotate(0); }
+}
+@keyframes sluice-drip {
+  0%, 66% { opacity:0; transform:translateY(-6px); }
+  70% { opacity:.82; }
+  79%, 100% { opacity:0; transform:translateY(7px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:not(.reduced) [data-sluice-beast] :is(.sluice-tail-beat,.sluice-claw,.sluice-drip) { animation:none; }
+}

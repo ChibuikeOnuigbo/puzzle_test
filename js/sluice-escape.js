@@ -177,6 +177,9 @@ const SluiceEscape = (() => {
     "sluice-shortcut"() {
       if (inside() && stage() === "grille" && done()) Rooms.goto("basement");
     },
+    "sluice-smear"() {
+      if(inside()&&stage()==="bend")Dialogue.say(flag("lured")?"That slick trail wasn't here before. Whatever moved off the bridge left part of itself behind.":"The damp has a skin on it. I draw my hand back before I find out how warm it is.");
+    },
     "sluice-recover"() {
       if (inside() && stage() === "caught") passage("bend","I crawl below the rail. The follower waits on the other side. The coil is back on its return hook.");
     },
@@ -184,7 +187,20 @@ const SluiceEscape = (() => {
 
   function scene(hs) {
     const view = stage();
-    const bend = view === "bend";
+    const bend = view === "bend", quality=Settings.get("quality");
+    const floorY=bend?520:482;
+    const fitted=(id,x,y,w,h)=>{
+      const spring=y+68,bottom=y+h,mid=x+w/2;
+      const shape=`M${x} ${bottom}V${spring}C${x} ${y+30} ${x+41} ${y} ${mid} ${y}S${x+w} ${y+30} ${x+w} ${spring}V${bottom}Z`;
+      return `<g id="v_${id}" data-wall-frame="${[x-5,y-5,w+10,h+5].join(",")}">
+       <path d="${shape}" fill="url(#sluice-reveal)" stroke="#394137" stroke-width="9"/>
+       <path d="M${x+15} ${bottom-3}V${spring+9}Q${mid} ${y-42} ${x+w-15} ${spring+9}V${bottom-3}Z" fill="none" stroke="#6b6c50" stroke-width="2" opacity=".87"/>
+       <path d="M${x+9} ${spring+5}l24 18v${h-145}l-24 51Z" fill="#737360" opacity=".24"/>
+       <path d="M${x+19} ${bottom-4}l43-79h63l42 79Z" fill="#393e32" stroke="#515748" stroke-width="2"/>
+       <path d="M${x+30} ${bottom-15}h127m-115-22h103m-90-22h76" stroke="#828575" fill="none" opacity=".48" stroke-width="2"/>
+       <path d="M${x-5} ${bottom}h${w+10}l6 8H${x-11}Z" fill="#514f41" stroke="#2a3229" stroke-width="2"/>
+      </g>`;
+    };
     const opening = (id,x,y,w,h) => `<g id="v_${id}"><path d="M${x} ${y+h}V${y+h*.25}Q${x+w*.5} ${y-h*.22} ${x+w} ${y+h*.25}v${h*.75}Z" fill="#121613" stroke="#5f6554" stroke-width="9"/></g>`;
     const prop = (id,x,y,w,h,inside) => `<g id="v_${id}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="3" fill="#6b583f" stroke="#26281f" stroke-width="6"/>${inside}</g>`;
     const hit = (id,x,y,w,h,label) => hs(id,x,y,w,h,label,"v_"+id);
@@ -198,7 +214,10 @@ const SluiceEscape = (() => {
       }
       clicks += hit("sluice-out",93,190,246,336,"Back to the basement") + hit("sluice-bend",943,190,248,336,done() ? "Take the route to the porch grate" : "Move into the bend");
     } else if (bend) {
-      objects = opening("sluice-back",78,237,184,280) + opening("sluice-cross",837,178,284,342)
+      objects = fitted("sluice-back",89,217,187,303) + fitted("sluice-cross",879,198,187,322)
+        + `<g id="v_sluice-smear" data-sluice-smear><path d="M131 579q26-19 67-16l31-3q23 5-10 17l-27 6q56 5 31 14l-41 3-36-7Z" fill="#37262a" opacity=".78"/>
+          <path d="M151 581q23-7 56-8m-21 17 31 3m34-27 19-6" stroke="#a17769" stroke-width="2" opacity=".42" fill="none"/>
+        </g>`
         + prop("sluice-plan",333,194,168,96,'<path d="M22 23h94l20 10h19M22 50h94l18 9-18 9H55" fill="none" stroke="#bb9f73" stroke-width="5"/>')
         + prop("sluice-line",510,392,176,96,SluiceFauna.marks.map((mark,i)=>`<g transform="translate(${38+i*50} 48)">
           <circle r="21" fill="#393429" stroke="#827151" stroke-width="3"/>
@@ -207,9 +226,9 @@ const SluiceEscape = (() => {
         + SluiceFauna.culverts(outlet())
         + '<path d="M769 618l162-120h80l159 120Z" fill="#4c4e3e" stroke="#777258" stroke-width="7"/><path d="M802 600h337m-307-21h281m-259-18h235m-211-18h188" stroke="#292e26" stroke-width="7"/>'
         + (flag("lured") ? SluiceFauna.scorpion(740,373,.61,"away")+SluiceFauna.rat(554,582,.50)+SluiceFauna.rat(600,609,.37,true) : SluiceFauna.scorpion(968,402,.97,"guard"));
-      clicks = hit("sluice-back",69,227,202,300,"Back to the intake") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
+      clicks = hit("sluice-back",81,207,203,323,"Back to the intake") + hit("sluice-smear",125,551,126,60,"Look at the dark residue") + hit("sluice-plan",325,185,182,118,"Read the scored gutter plan")
         + (flag("lured") ? "" : hit("sluice-line",506,384,200,111,"Thread the coil to a spur"))
-        + hit("sluice-cross",830,174,302,359,flag("lured") ? "Cross the bridge while the watcher faces the gutter" : "Cross the exposed bridge while the watcher faces it");
+        + hit("sluice-cross",869,188,209,345,flag("lured") ? "Cross the bridge while the watcher faces the gutter" : "Cross the exposed bridge while the watcher faces it");
     } else if (view === "grille") {
       objects = opening(done() ? "sluice-shortcut" : "sluice-latch",99,167,340,350)
         + prop("sluice-ladder",850,166,219,376,'<path d="M50 0v350M168 0v350M50 35h118m-118 64h118m-118 64h118m-118 64h118m-118 64h118" stroke="#b3a07a" stroke-width="10"/>');
@@ -232,10 +251,14 @@ const SluiceEscape = (() => {
       const x=101+(i*163)%1080,y=199+(i*101)%288;
       return `<path d="M${x} ${y}l${i%4-1} ${3+(i*7)%16}" stroke="${i%3===0?"#818b72":"#171f19"}" opacity="${i%3===0?".14":".34"}" stroke-width="${1+i%3*.4}"/>`;
     }).join("");
-    const marks = Array.from({length:7},(_,i)=>`<path d="M${i*213-73} 484l${(i-3)*83} 232"/>`).join("");
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-sluice-view="${view}">
-      <defs>${SluiceFauna.material}<radialGradient id="sluice-light"><stop stop-color="#d3af73" stop-opacity=".27"/><stop offset="1" stop-color="#121612" stop-opacity="0"/></radialGradient></defs>
-      <g id="layer-back"><rect width="1280" height="720" fill="#202822"/><path d="M0 0h1280l-93 135H89ZM0 720h1280l-119-238H115Z" fill="#2e3229"/>
+    const marks = Array.from({length:7},(_,i)=>`<path d="M${i*213-73} ${floorY+2}l${(i-3)*83} ${716-floorY}"/>`).join("");
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-sluice-view="${view}" ${bend?'data-door-wall="30,135,1250,520"':""}>
+      <defs>${SluiceFauna.material(quality)}
+      <linearGradient id="sluice-reveal" x2="0%" y2="100%"><stop stop-color="#101812"/><stop offset=".61" stop-color="#1d261f"/><stop offset="1" stop-color="#3d4438"/></linearGradient>
+      ${bend&&quality!=="low"?'<pattern id="sluice-surface" width="380" height="213" patternUnits="userSpaceOnUse"><image href="art/wet-fixtures/bath-glazed-'+quality+'.webp" width="380" height="213" preserveAspectRatio="none"/></pattern>':""}
+      <radialGradient id="sluice-light"><stop stop-color="#d3af73" stop-opacity=".27"/><stop offset="1" stop-color="#121612" stop-opacity="0"/></radialGradient></defs>
+      <g id="layer-back"><rect width="1280" height="720" fill="#202822"/><path d="M0 0h1280l-93 135H89ZM0 720h1280L1161 ${floorY}H115Z" fill="#2e3229"/>
+        ${bend&&quality!=="low"?'<path d="M30 135h1220v385H30Z" fill="url(#sluice-surface)" style="mix-blend-mode:soft-light" opacity=".56"/>':""}
         <path d="M0 119h1280M0 177h1280M0 240h1280M0 309h1280M0 389h1280M0 483h1280M56 576h1168M23 658h1234" stroke="#30392e" stroke-width="6"/>
         ${mortar}${seep}<g stroke="#242820" stroke-width="4">${marks}</g><ellipse cx="579" cy="310" rx="562" ry="385" fill="url(#sluice-light)"/>
         <path d="M0 118q330 15 471 0h809" fill="none" stroke="#373e34" stroke-width="25"/><path d="M0 114q330 15 471 0h809" fill="none" stroke="#566053" stroke-width="7"/>
