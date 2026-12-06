@@ -2256,3 +2256,12 @@ joined signature. Details and art provenance: [The Hem Exchange](docs/HEM_EXCHAN
 
 This adds a playable investigation. No first-time completion time is
 claimed for it or the full campaign.
+
+## 2026-12-06: Sidestep in the Hem Exchange without losing the beam
+
+On touch, drag to look and hold either side control to step sideways.
+That keeps the flashlight aimed while the player moves around the
+keeper. Desktop arrows still turn; A and D still strafe. The desktop
+walk canvas keeps its center aim marker without stacking a second
+large cursor ring over it. Keyboard, map and other rooms keep their
+own controls. This is a movement change, not additional playtime.

@@ -27,3 +27,9 @@
  .transom-walk-popup [data-walk-sprint=true] .bell-walk-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
  .transom-walk-popup [data-walk-sprint=true] .bell-walk-move{grid-column:1/-1}
 }
+
+
+/* The room cursor stays useful on the tools, but its large ring should
+   not cover a small clue or compete with the centre view reticle. */
+body:has(.bell-walk-stage canvas:hover) #cursor-ring,
+body:has(.bell-walk-stage canvas:hover) #cursor-label{visibility:hidden}

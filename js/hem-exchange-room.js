@@ -113,7 +113,7 @@ const HemExchangeRoom=(()=>{
        if(pick?.name==="leave"&&!lost){at="entry";persist();Rooms.goto(home);return;}
        persist();repaint(caught?escapeCue():lost?"The view ended. The mapped passage is still open.":"");
      }
-   },{space:H,mesh:art.mesh,portrait:true,sprint:true,title:"Walk the Hem Exchange",
+   },{space:H,mesh:art.mesh,portrait:true,sprint:true,touchStrafe:true,title:"Walk the Hem Exchange",
      fallback:"3D is unavailable. The mapped passage is fully playable.",
      shelter:v=>H.refuge(s,v),
      use(pick,v){

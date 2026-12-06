@@ -4,7 +4,10 @@ const H=require("../../src/engine/HemExchange"),B=require("../../src/engine/Butt
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_HEM_PROOF;
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}={}){
- const p=await browser.newPage({viewport:mobile?{width:360,height:790}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
+ const take=mobile&&!paper?process.env.HOUSE17_HEM_RECORD:null;
+ const started=Date.now();
+ const p=await browser.newPage({viewport:mobile?{width:360,height:790}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce",
+   ...(take?{recordVideo:{dir:take,size:{width:360,height:790}}}:{})});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(paper=>{window.__QA__=true;if(paper){const get=HTMLCanvasElement.prototype.getContext;
    HTMLCanvasElement.prototype.getContext=function(t,...opts){return t==="webgl"?null:get.call(this,t,...opts);};}},paper);
@@ -48,6 +51,15 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
     await hit("join");await shot("filed");await hit("leave");
   }else{
     await hit("world");await wait(()=>!!window.__hemView);
+    if(!mobile){
+      const c=await canvas.boundingBox();
+      await p.mouse.move(c.x+c.width/2,c.y+c.height/2);
+      a.equal(await p.locator("#cursor-ring").evaluate(el=>getComputedStyle(el).visibility),"hidden");
+      const button=await box.locator('[data-bell-move="left"]').boundingBox();
+      await p.mouse.move(button.x+button.width/2,button.y+button.height/2);
+      a.equal(await p.locator("#cursor-ring").evaluate(el=>getComputedStyle(el).visibility),"visible");
+      a.equal(await box.locator('[data-bell-move="left"]').getAttribute("aria-label"),"Turn left");
+    }
     async function face(x,z,targetY=1.57){
      for(let i=0;i<12;i++){
        const v=await read(),d=wrap(Math.atan2(x-v.x,z-v.z)-v.yaw),u=Math.atan2(targetY-1.57,Math.hypot(x-v.x,z-v.z))-v.pitch;
@@ -99,7 +111,9 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
     await march("south");await march("screen");await use("screen");
     await wait(()=>window.__hemView.screen);
     for(const n of ["far","rack"])await march(n);
-    await shot("rack");await use("tag-"+correct);await wait(()=>window.__hemView.strip);
+    await shot("rack");await use("tag-"+correct);
+    if(mobile&&!(await read()).strip&&await box.locator("[data-bell-view-cue]").textContent()===H.fittings["tag-"+correct].label)await use("tag-"+correct);
+    await wait(()=>window.__hemView.strip);
     a.equal(await p.evaluate(()=>State.flag("hem-exchange").at),"rack","native pickup saves on the archive side");
     if(mobile){
       await p.reload();await click(p.locator("#btn-continue"));await ready("hemhall");await m("rack").waitFor();
@@ -110,6 +124,20 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
     const k=(await read()).keeper;
     await face(k.x,k.z,k.y);await wait(()=>window.__hemView.frozen);
     await shot("keeper");
+    if(mobile){
+      a.equal(await box.locator('[data-bell-move="left"]').getAttribute("aria-label"),"Sidestep left");
+      const before=await read();
+      if(take)console.log("SIDESTEP_BEGIN",Date.now()-started);
+      await hold(()=>wait(({x,z})=>Math.hypot(window.__hemView.x-x,window.__hemView.z-z)>.22,{x:before.x,z:before.z}),"left");
+      const side=await read();
+      a.ok(Math.abs(wrap(side.yaw-before.yaw))<1e-6,"a phone sidestep does not turn the flashlight");
+      a.equal(side.frozen,true);a.deepEqual(side.keeper,before.keeper);
+      if(take)await p.waitForTimeout(650);
+      await hold(()=>wait(({x,z})=>Math.hypot(window.__hemView.x-x,window.__hemView.z-z)<.08,{x:before.x,z:before.z}),"right");
+      a.equal((await read()).frozen,true);
+      if(take)console.log("SIDESTEP_END",Date.now()-started);
+      await shot("sidestep");
+    }
     // Looking away at close range should actually recover the player
     // under the entry lintel and keep the piece they went there for.
     if(!mobile){
@@ -132,12 +160,12 @@ async function trial(browser,{mobile=false,paper=false,standard=false,seed=4120}
   a.deepEqual(errors,[]);
   console.log("PASS",paper?"no-WebGL touch map":mobile?"360px held touch, native 3D":"keyboard, native 3D","real guide, sightline, split return, matched evidence, save");
  }catch(e){console.error({mobile,paper,trace:await read().catch(()=>null),save:await p.evaluate(()=>State.flag("hem-exchange")).catch(()=>null),errors});throw e;}
- finally{await p.close();}
+ finally{await p.close();if(take)console.log("VIDEO_PATH",await p.video().path());}
 }
 (async()=>{if(out)await mkdir(out,{recursive:true});const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});try{
  const mode=process.argv[2];
  if(!mode||mode==="--desktop")await trial(b);
  if(!mode||mode==="--touch")await trial(b,{mobile:true,seed:4119});
  if(!mode||mode==="--map")await trial(b,{paper:true,mobile:true,seed:4118});
- if(!mode)await trial(b,{standard:true});
+ if(!mode||mode==="--standard"){await trial(b,{standard:true});console.log("PASS Standard mode remains isolated");}
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

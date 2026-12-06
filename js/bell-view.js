@@ -10,15 +10,31 @@ const BellView=(()=>{
    const scene=document.createElement("div");
    scene.className="bell-walk";
    const control=mode.control??{label:"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
-   const keys=(mode.control?" Press C to crouch.":" Press F for the lamp.")+(mode.sprint?" Hold Shift while moving forward to run.":"");
+   const sideMotion={left:"strafeL",right:"strafeR"};
+   const touchSidesteps=mode.touchStrafe===true;
+   const prefersTouch=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0;
+   let coarse=touchSidesteps&&prefersTouch;
+   const moveLabel=dir=>({left:coarse?"Sidestep left":"Turn left",up:"Walk forward",down:"Walk backward",right:coarse?"Sidestep right":"Turn right"})[dir];
+   const virtualMove=(dir,pointer)=>touchSidesteps&&sideMotion[dir]&&(coarse||pointer==="touch"||pointer==="pen")?sideMotion[dir]:dir;
+   const keys=(mode.control?" Press C to crouch.":" Press F for the lamp.")+(mode.sprint?" Hold Shift while moving forward to run.":"")+
+       (coarse?" On touch, drag to look and hold a side control to sidestep.":"");
    if(mode.sprint)scene.dataset.walkSprint="true";
    scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine.'+keys+'"></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
-     '<div class="bell-walk-tools"><div class="bell-walk-move" role="group" aria-label="Walk or turn">'+
-     [["left","Turn left"],["up","Walk forward"],["down","Walk backward"],["right","Turn right"]].map(([d,n])=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+n+'">'+icon(d)+'</button>').join("")+
+     '<div class="bell-walk-tools"><div class="bell-walk-move" role="group" aria-label="'+(coarse?"Walk or sidestep":"Walk or turn")+'">'+
+     ["left","up","down","right"].map(d=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+moveLabel(d)+'">'+icon(d)+'</button>').join("")+
       '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
      '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button>'+
      (mode.sprint?'<button class="btn small" type="button" data-bell-sprint aria-pressed="false" aria-label="Run when moving forward">'+icon("run")+'</button>':"")+'</div>';
    const canvas=scene.querySelector("canvas");
+   const movement=scene.querySelector(".bell-walk-move"),moveButtons=movement.querySelectorAll("[data-bell-move]");
+   function adoptPointer(ev){
+     if(!touchSidesteps||!ev.pointerType)return;
+     const next=prefersTouch||ev.pointerType==="touch"||ev.pointerType==="pen";
+     if(next===coarse)return;
+     coarse=next;
+     movement.setAttribute("aria-label",coarse?"Walk or sidestep":"Walk or turn");
+     for(const button of moveButtons)button.setAttribute("aria-label",moveLabel(button.dataset.bellMove));
+   }
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
      const next=vertical?{w:384,h:480}:{w:640,h:360};
@@ -31,7 +47,7 @@ const BellView=(()=>{
    if(!gpu){RoomFeedback.show(mode.fallback||"3D is unavailable. The illustrated tower is fully playable.");return false;}
    const position=api.position();
    const view={...space.fresh(),...position,lamp:true,aspect:canvas.width/canvas.height};
-   const keep=new Set(),fastKeys=new Set(), held=new Map(), cue=scene.querySelector("[data-bell-view-cue]");
+   const keep=new Map(),buttonKeys=new Map(),fastKeys=new Set(),held=new Map(),cue=scene.querySelector("[data-bell-view-cue]");
    const useBtn=scene.querySelector("[data-bell-use]"),lampBtn=scene.querySelector("[data-bell-toggle]");
    const sprintBtn=scene.querySelector("[data-bell-sprint]");
    let runToggle=false;
@@ -69,19 +85,20 @@ const BellView=(()=>{
      const start=exitTap;exitTap=null;
      if(start&&start.id===ev.pointerId&&Math.hypot(ev.clientX-start.x,ev.clientY-start.y)<14)Popups.close(handle);
    },sig);
-   for(const button of scene.querySelectorAll("[data-bell-move]")){
+   for(const button of moveButtons){
      button.addEventListener("pointerdown",ev=>{
-       ev.preventDefault();button.setPointerCapture(ev.pointerId);
-       held.set(ev.pointerId,button.dataset.bellMove);
+       ev.preventDefault();adoptPointer(ev);button.setPointerCapture(ev.pointerId);
+       held.set(ev.pointerId,virtualMove(button.dataset.bellMove,ev.pointerType));
      },sig);
      for(const type of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(type,ev=>held.delete(ev.pointerId),sig);
      button.addEventListener("keydown",ev=>{
        if(ev.key!==" "&&ev.key!=="Enter")return;
-       ev.preventDefault();keep.add(button.dataset.bellMove);
+       ev.preventDefault();if(!ev.repeat)buttonKeys.set(button,virtualMove(button.dataset.bellMove,"key"));
      },sig);
      button.addEventListener("keyup",ev=>{
-       if(ev.key===" "||ev.key==="Enter")keep.delete(button.dataset.bellMove);
+       if(ev.key===" "||ev.key==="Enter")buttonKeys.delete(button);
      },sig);
+     button.addEventListener("blur",()=>buttonKeys.delete(button),sig);
    }
    useBtn.addEventListener("click",()=>select(),sig);
    lampBtn.addEventListener("click",light,sig);
@@ -89,16 +106,16 @@ const BellView=(()=>{
    scene.addEventListener("keydown",ev=>{
      if(mode.sprint&&(ev.code==="ShiftLeft"||ev.code==="ShiftRight"))fastKeys.add(ev.code);
      const op=ops.get(ev.code);
-     if(op){ev.preventDefault();keep.add(op);}
+     if(op){ev.preventDefault();keep.set(ev.code,op);}
      if(ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
      if(ev.code==="KeyE"&&!ev.repeat){ev.preventDefault();select();}
      if((ev.code==="KeyQ"||ev.code==="KeyR")&&!ev.repeat&&mode.shift?.(interact,view,ev.code==="KeyQ"?-1:1)){ev.preventDefault();}
    },sig);
-   scene.addEventListener("keyup",ev=>{keep.delete(ops.get(ev.code));fastKeys.delete(ev.code);},sig);
-   window.addEventListener("blur",()=>{keep.clear();fastKeys.clear();held.clear();drag=null;},sig);
+   scene.addEventListener("keyup",ev=>{keep.delete(ev.code);fastKeys.delete(ev.code);},sig);
+   window.addEventListener("blur",()=>{keep.clear();buttonKeys.clear();fastKeys.clear();held.clear();drag=null;},sig);
    if(mode.portrait)window.addEventListener("resize",()=>{layout();view.aspect=canvas.width/canvas.height;},sig);
    canvas.addEventListener("pointerdown",ev=>{
-     canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
+     adoptPointer(ev);canvas.focus({preventScroll:true});canvas.setPointerCapture(ev.pointerId);
      const r=canvas.getBoundingClientRect();
      const x=(ev.clientX-r.left)/r.width-.5,y=.5-(ev.clientY-r.top)/r.height;
      const aimed=space.pick(api.state(),{...view,yaw:view.yaw+Math.atan(x*2*r.width/r.height/1.48),pitch:view.pitch+Math.atan(y*2/1.48)});
@@ -128,7 +145,8 @@ const BellView=(()=>{
      const dt=last?Math.min(.085,(now-last)/1000):0;
      last=now;
      if(!document.hidden&&Popups.top()===handle){
-       const on=id=>keep.has(id)||[...held.values()].includes(id)?1:0;
+       const active=new Set([...keep.values(),...buttonKeys.values(),...held.values()]);
+       const on=id=>active.has(id)?1:0;
        space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt,sprint:mode.sprint===true&&(runToggle||fastKeys.size>0)},dt);
        const result=api.advance(view,dt);
        if(result.caught){interact=null;Popups.close(handle);return;}
