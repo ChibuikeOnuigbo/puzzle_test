@@ -2162,3 +2162,12 @@ figure still takes up space. Existing contact recovery keeps collected
 evidence, and both the carpet and the bell-and-grating routes still work.
 This is a local collision fix, not a change to the dream's layout or
 the campaign's duration estimate.
+
+## 2026-12-06: Align Ash Return's retreat and collision
+
+The frozen Ash watcher could be walked through (0.0084 world-unit
+separation in the reproduced approach). Player and watcher now respect
+each other's bodies, independently of the capture and sight rules.
+The drawn pillar and trim use the same bounds as movement and rays.
+Flush brass inlays mark both ways around the pillar; the player still
+has to turn away to take either refuge and recover the seal.

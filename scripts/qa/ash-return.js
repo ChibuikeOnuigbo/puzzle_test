@@ -40,15 +40,15 @@ async function play(browser,mobile,side,embedded=false){
    const first=await read();
    a.match(first.webgl,/WebGL/);a.equal(first.returnMode,true);
    await shot("watcher-frozen");
-   await drive("s","x",5.52);
-   a.ok((await read()).x>=5.47);
+   await drive("s","x",5.57);
+   a.ok((await read()).x>=5.514);
    a.ok(Math.abs((await read()).enemy.x-first.enemy.x)<.08,"Backward movement while lit leaves the creature frozen");
    await shot("back-to-stone");
    if(!mobile){
      await p.keyboard.down("s");
      await p.waitForTimeout(300);
      await p.keyboard.up("s");
-     a.ok((await read()).x>=5.47,"Solid partition stops straight backward movement");
+     a.ok((await read()).x>=5.514,"Solid partition stops straight backward movement");
    }
    const outward=side===1?0:Math.PI;
    await turn(outward);

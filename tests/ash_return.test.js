@@ -100,3 +100,30 @@ test("1,000 walking offsets traverse and return around the opened volume with bo
    a.equal(h.walkable(4.80,-1.8,true),true,"Outside the low corridor the watcher still pursues");
  }
 });
+test("the frozen Ash watcher stops a player and still leaves room to retreat",()=>{
+ const h=start(),r=S.actorRadius+S.watcherRadius;
+ const steady={...beam,origin:[0,0,.02]};
+ h.p.y=h.enemy.y;
+ const initial=h.enemy.x;
+ let gap=Infinity;
+ for(let i=0;i<90;i++){
+   S.slide(h.p,.045,0,(x,z)=>h.walkable(x,z));
+   gap=Math.min(gap,Math.hypot(h.p.x-h.enemy.x,h.p.z-h.enemy.z));
+   h.step(.024,steady);
+ }
+ a.ok(gap>=r-1e-6,"minimum player/creature separation was "+gap.toFixed(5));
+ a.equal(h.caught,0);a.equal(h.frozen,true);a.equal(h.enemy.x,initial);
+ const at=h.p.x;
+ for(let i=0;i<16;i++)S.slide(h.p,-.039,0,(x,z)=>h.walkable(x,z));
+ a.ok(h.p.x<at-.56);
+});
+test("the stone's visible base controls shoulder clearance, not a hidden square corner",()=>{
+ const h=start(),v=A.box,base=A.stoneParts[1],r=S.actorRadius;
+ a.equal(h.floorWalkable(base.x1+r-.005,0),false);
+ a.equal(h.floorWalkable(base.x1+r+.005,0),true);
+ a.equal(h.floorWalkable(base.x1+.75*r,v.maxZ+.75*r),true);
+ const a0={x:v.minX-.24,y:1.45,z:0},b0={x:v.maxX+.21,y:1.45,z:0};
+ a.equal(h.visible(a0,b0),false);
+ a0.y=b0.y=v.height+.10;
+ a.equal(h.visible(a0,b0),true);
+});

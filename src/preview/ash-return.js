@@ -13,6 +13,12 @@ const AshReturn=(()=>{
  // Keep all world-space planes and contact bounds here, including the
  // entrance and the movable folio shutter. Nothing teleports the camera.
  const S=AshReturnSpace,{grid,solid}=S;
+ const {minX,maxX,minZ,maxZ,height}=box,trim=.035;
+ const stoneParts=Object.freeze([
+   solid("plaster",minX,0,minZ,maxX,height,maxZ),
+   solid("metal",minX-trim,0,minZ,maxX+trim,.12,maxZ),
+   solid("metal",minX-trim,2.45,minZ,maxX+trim,height+.025,maxZ)
+ ]);
  const gallery=(()=>{
    const lo=4.43,hi=5.67,head=1.96,z=-grid.wingZ,end=-5.83,right=8.00,h=2.72;
    const gap=[-5.34,-4.02], jamb=5.86;
@@ -104,8 +110,9 @@ const AshReturn=(()=>{
    get remaining(){return 0;}
    get targetRoom(){return "east";}
    room(x,z){return x>3.15?"east":x< -3.15?"west":"hub";}
-   walkable(x,z,enemy=false){
-     if(!Number.isFinite(x)||!Number.isFinite(z)||inside(x,z))return false;
+   floorWalkable(x,z,enemy=false){
+     const body=enemy?S.watcherRadius:S.actorRadius;
+     if(!Number.isFinite(x)||!Number.isFinite(z)||stoneParts.some(b=>S.overlaps(b,x,z,body)))return false;
      if(enemy)return x>refuge.maxX&&this.base.passageWalkable(x,z,true)
        &&!gallery.trim.some(b=>S.overlaps(b,x,z,S.watcherRadius));
      const r=S.actorRadius;
@@ -114,15 +121,22 @@ const AshReturn=(()=>{
      return !gallery.fixed.some(b=>b.y0<1.84&&S.overlaps(b,x,z,r))
        &&(this.censusOpen||!S.overlaps(gallery.shutter,x,z,r));
    }
+   walkable(x,z,enemy=false){
+     if(!this.floorWalkable(x,z,enemy))return false;
+     const mover=enemy?this.enemy:this.p, obstacle=enemy?this.p:this.enemy;
+     const gap=Math.hypot(x-obstacle.x,z-obstacle.z);
+     return gap>=S.actorRadius+S.watcherRadius||gap>hypot(mover,obstacle)+1e-7;
+   }
    clear(a,b,enemy=false){
      if(!clear(a,b,enemy?.15:.04))return false;
      const n=Math.ceil(hypot(a,b)/.08);
-     for(let i=1;i<n;i++)if(!this.walkable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,enemy))return false;
+     for(let i=1;i<n;i++)if(!this.floorWalkable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,enemy))return false;
      return true;
    }
    visible(a,b){
-     if(a.z>=gallery.z+.2&&b.z>=gallery.z+.2)return clear(a,b,.025)&&this.base.visible(a,b);
-     return clear(a,b,.025)&&S.dreamVisible(a,b,true,true,false,gallery)
+     if(stoneParts.some(s=>S.rayHits(s,a,b)))return false;
+     if(a.z>=gallery.z+.2&&b.z>=gallery.z+.2)return this.base.visible(a,b);
+     return S.dreamVisible(a,b,true,true,false,gallery)
        &&!gallery.fixed.some(s=>S.rayHits(s,a,b))
        &&!S.rayHits(this.censusOpen?gallery.raised:gallery.shutter,a,b)
        &&!S.hubBoxes.some(s=>S.rayHits(s,a,b));
@@ -164,7 +178,7 @@ const AshReturn=(()=>{
      if(p.x<4.72&&p.x>3.58&&Math.abs(p.z)>1.5)this.side=side;
      if(p.x<2.62&&this.returnSeal){this.won=true;this.cue("You reach the Study with the witness’s seal.","reveal");return;}
      if(refugeAt(p.x)||p.z<gallery.z){e.mode="search";this.frozen=false;this.unseen=0;return;}
-     this.frozen=observed(p,e,view);
+     this.frozen=observed(p,e,view,(a,b)=>this.visible(a,b));
      if(this.frozen){this.unseen=0;e.mode="frozen";return;}
      this.unseen+=dt;
      if(!refugeAt(p.x)&&hypot(p,e)<.43&&this.clear(p,e,true)&&this.clock>=(this.grace||0)){
@@ -184,6 +198,6 @@ const AshReturn=(()=>{
      AshReturnSpace.slide(e,x-e.x,z-e.z,(x,z)=>this.walkable(x,z,true));
    }
  }
- return {ReturnPath,box,gallery,marks,start,watch,inside,clear,observed,detour,refuge,refugeAt};
+ return {ReturnPath,box,stoneParts,gallery,marks,start,watch,inside,clear,observed,detour,refuge,refugeAt};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AshReturn;

@@ -364,7 +364,7 @@
       box(hub,brass,side*2.53-.11,1.3,1.09,side*2.53+.11,1.42,1.15);
     }
     if(returnMode){
-      const v=AshReturn.box, trim=.035, header=AshReturn.refuge;
+      const v=AshReturn.box, header=AshReturn.refuge;
       const plaster=texture(32,(x,y)=>{
         const n=noise(x,y),joint=(x+((y>>3)&1)*8)%16;
         const damp=Math.sin(x*.63+Math.sin(y*.25))*(y<9?6:13)+Math.sin(y*.23)*6;
@@ -373,9 +373,8 @@
         const wear=y%8===1?11:0;
         return rgb(89+n+damp+wear,93+n+damp+wear,81+n+damp*.7+wear);
       });
-      box(east,plaster,v.minX,0,v.minZ,v.maxX,v.height,v.maxZ);
-      box(east,metal,v.minX-trim,0,v.minZ,v.maxX+trim,.12,v.maxZ);
-      box(east,metal,v.minX-trim,2.45,v.minZ,v.maxX+trim,v.height+.025,v.maxZ);
+      for(const part of AshReturn.stoneParts)
+        box(east,part.material==="plaster"?plaster:metal,part.x0,part.y0,part.z0,part.x1,part.y1,part.z1);
       box(east,plaster,header.maxX-.105,header.height,-2.47,header.maxX+.020,2.86,2.47);
       box(east,brass,header.maxX-.113,header.height-.013,-2.47,header.maxX+.028,header.height+.02,2.47);
       // Two worn brass leads meet on the safe side. Both are rendered
@@ -385,9 +384,16 @@
         box(east,plaster,f.minX,f.height,seam-.15,f.maxX,2.61,seam+.15);
         box(east,metal,f.maxX-.085,f.height,Math.min(seam,wall),f.maxX+.055,2.61,Math.max(seam,wall));
         box(east,brass,f.minX,f.height-.018,seam-.078,f.maxX,f.height+.025,seam+.080);
+        // Flush inlaid rail leads wrap visibly from the stone face into
+        // either retreat. Floor marks don't add invisible trip hazards.
         for(let i=0;i<4;i++){
-          const xx=4.47+i*.35,zz=side*(1.61-i*.035);
-          box(east,brass,xx,.006,zz-.043,xx+.21,.024,zz+.043);
+          const xx=4.47+i*.35,zz=side*(1.64-i*.026);
+          surface(east,brass,xx,zz-.041,xx+.25,zz+.041,.008,.95);
+        }
+        const x=v.maxX+.25;
+        for(let i=0;i<4;i++){
+          const at=side*(.49+i*.268);
+          surface(east,brass,x-.038,at-.083,x+.038,at+.083,.008,.86);
         }
         const faceZ=m.z-.020*side,wallZ=2.47*side, backLo=Math.min(faceZ,wallZ),backHi=Math.max(faceZ,wallZ);
         box(east,metal,m.x-.05,m.y-.036,backLo,m.x+.05,m.y+.036,backHi);

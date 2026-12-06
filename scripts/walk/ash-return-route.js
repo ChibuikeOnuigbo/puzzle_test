@@ -64,7 +64,7 @@ async function runReturnToStudy(p,hit,shot){
  const inner=await (await frame.elementHandle()).contentFrame();
  const {turn,drive,canvas,read}=await returnControls(p,inner);
  await inner.waitForFunction(()=>getDeletedWingState()?.frozen&&getDeletedWingState().frame>4);
- await drive("s","x",5.52);
+ await drive("s","x",5.57);
  a.equal((await read()).frozen,true);
  await turn(0);await drive("w","z",1.59,true);
  await turn(-Math.PI/2);await drive("w","x",4.20,true);
