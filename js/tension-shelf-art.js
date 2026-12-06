@@ -79,7 +79,10 @@ const TensionShelfArt=(T=>{
        (!s.filed?P("M902 456h61l11 23-73 1Z","#b6a486","#5b473b",2)+P("M911 467h44","none","#856e54",1.6):""))+
      G("release",R(488,451,78,36,"#5e4b3a","#322229",4)+E(496,459,2.3,2.3,"#2d2321")+E(559,478,2.3,2.3,"#2d2321")+E(527,468,14,10,s.latched?"#876b50":"#a38a66"))+
      G("rod",s.rod?"":P("M292 474l101-16 5 9-104 18Z","url(#ts-metal)","#3b322a",2)+E(303,479,12,7,"#80664c"));
-   const floorSigns=G("cross",P("M401 570h301l-19 38H377Z","#393735","#262527",4)+
+   const floorSigns=G("trace",
+     P("M922 611q24-4 39-3l32-12 27-1 6 5-31 5-44 15-24 0Z","#462524")+
+     P("M965 611l12-5 14-2 15 3-10 8-13-2-12 8-12-5Z","#7b6c55","#3d3228",1.2)+
+     (q==="low"?"":P("M969 615l6-4m2 6 3-6m4 1 5-4m0 6 6-4m5-3 5-1","none","#b29c80",1)))+G("cross",P("M401 570h301l-19 38H377Z","#393735","#262527",4)+
      P("M411 576h276l-4 8H405Zm-14 19h285l-3 6H391Z","url(#ts-metal)","#544a3e",1)+
      P("M447 579l-17 17m60-17-16 18m113-18-17 16m79-16-14 17","none","#665c50",2))+
      G("reach",P("M707 577l84-24 34 1-81 31-43 6Z","#49433b","#292529",3)+
@@ -90,6 +93,7 @@ const TensionShelfArt=(T=>{
    if(!passive){
      const h=(id,x,y,w,v,name)=>hs("ts-"+id,x,y,w,v,name,"v_ts-"+id);
      hot=h("out",...back,"Return through the ordinary doorway")+h("world",1030,623,157,67,"Walk into the ceiling gallery in first person");
+     if(t.place===2||s.filed)hot+=h("trace",924,593,102,36,"Look at the bandage under the shelf");
      if(!s.filed){
        if(!s.rod)hot+=h("rod",282,443,128,53,"Pick up the weighted iron hook");
        if(s.rod&&!s.latched)for(const i of T.slots){

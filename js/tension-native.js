@@ -24,6 +24,7 @@ const TensionNative=((T,S,A)=>{
      shelter:v=>S.covers(t,v),
      fallback:"3D is unavailable. The same line and witness are playable in the illustrated room.",
      use(p){
+       if(p.name==="trace")return notes.trace;
        const result=T.action(t,p.name);
        if(["rod","loose","attached","filed"].includes(result))save(t.state,result);
        if(result==="lured")AudioM.woodCatch();

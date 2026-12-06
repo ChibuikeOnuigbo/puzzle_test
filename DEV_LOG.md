@@ -3050,3 +3050,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added short fence runs attached to the gate posts and made each picket read as solid timber, with chipped corners, dark edges and fitted screwheads. The three planters have fine cracks clipped to the clay, and the arrow is cut into a bolted face rather than floating over it.
 - Added lightweight original grain in High and Medium, no photographic assets on Low. The marker still sits on the side path behind the foreground trees; its hot area and story gate are unchanged.
 - Porch entry still opens from the pot key on first use. Return-docket plates still read 16 and 18; the side path still returns to the porch.
+
+### Tension Shelf: bandage under the witness shelf
+
+- A folded, torn bandage and broken drag trace sit just above the true floor. These surfaces are depth-tested in the same batch as the shelving so they no longer float or overlay the furniture. Quality tiers add increasingly fine droplets and loose threads.
+- Looking directly at the reachable prop after the rail can produce one short optional line of self-dialogue. The 2D room has a corresponding detail; the witness, keeper and room links are unchanged.
+- Added geometry and reachability checks, including the post-filing state. This does not add measured campaign time.

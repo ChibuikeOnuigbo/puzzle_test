@@ -62,7 +62,8 @@ const TensionNativeArt=((T,S,P)=>{
    block(wood,S.shelf.x0,S.shelf.h-.15,S.shelf.z0,S.shelf.x1,S.shelf.h,S.shelf.z1);
    for(const x of [S.shelf.x0,S.shelf.x1-.09])for(const z of [S.shelf.z0,S.shelf.z1-.09])
      block(trim,x,0,z,x+.09,S.shelf.h-.08,z+.09);
-   const witness=S.fixtures.at(-1);
+   TensionNativeTraces.build(q,quad);
+   const witness=S.fixtures.find(f=>f.id==="take");
    block(iron,witness.x-.22,S.shelf.h,witness.z+.012,witness.x+.21,S.shelf.h+.039,witness.z+.30);
    if(!state.filed){
      block(paper,witness.x-.148,S.shelf.h+.045,witness.z+.012,witness.x+.154,S.shelf.h+.06,witness.z+.24);

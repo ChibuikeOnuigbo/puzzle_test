@@ -63,7 +63,7 @@ const TensionShelfRoom=((T,A)=>{
  }
  const cues={rod:"This will put real weight on a thread.",loose:"Frayed. It won’t hold the hook.",
    attached:"That one carries all the way to the beam.",held:"It followed the pull. Its legs are caught at the far guide.",
-   caught:"It felt the rail move. Back under the cloth.",filed:"Nell crossed. The reel turned her into a scuff."};
+   caught:"It felt the rail move. Back under the cloth.",trace:"A strip of bandage snagged under the desk. Someone made it this far before the wire pulled tight.",filed:"Nell crossed. The reel turned her into a scuff."};
  function redraw(){
    if(!Rooms.redrawParts(T.room,["ts-physical","ts-cover","hotspots"],scene))Rooms.render();
    paint();
@@ -87,6 +87,10 @@ const TensionShelfRoom=((T,A)=>{
  document.addEventListener("visibilitychange",()=>{last=0;});
  function run(id){
    if(!owns(here())||Rooms.transitioning()||Popups.count())return;
+   if(id==="trace"){
+     if((init().place===2||init().state.filed)&&!init().motion)Dialogue.say(cues.trace);
+     return;
+   }
    const g=init(),result=T.action(g,id);
    if(!result)return;
    if(["rod","loose","attached","filed"].includes(result))State.setFlag(T.key,g.state);
@@ -114,6 +118,6 @@ const TensionShelfRoom=((T,A)=>{
    },cues);
  }
  const actions={"ts-in":()=>go(T.room),"ts-out":()=>go(T.home),"ts-world":openNative,
-   ...Object.fromEntries(["rod","line-0","line-1","line-2","release","cross","reach","take","back"].map(id=>["ts-"+id,()=>run(id)]))};
+   ...Object.fromEntries(["rod","line-0","line-1","line-2","release","cross","reach","take","back","trace"].map(id=>["ts-"+id,()=>run(id)]))};
  return {owns,linked,listed,journal,objective,hints,scene,preview,fromStudio,mount,stop,actions};
 })(TensionShelf,TensionShelfArt);

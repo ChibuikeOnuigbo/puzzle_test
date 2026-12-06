@@ -72,6 +72,11 @@ async function test(b,mode){
    await hit("world");await d.wait(()=>window.__tensionNative?.place===2);
    const after=await d.state();a.ok(Math.hypot(after.x-before.x,after.z-before.z)<.105);
    await act("take");await d.wait(()=>window.__tensionNative.filed);
+   await d.advance("x",1.22);await d.advance("z",2.79);
+   await d.interact(S.trace);
+   await d.wait(()=>document.querySelector(".bell-walk")?.textContent.includes("A strip of bandage snagged"));
+   await shot("bandage-and-drag-mark");
+   await d.advance("z",1.52);await d.advance("x",1.81);
    await d.advance("z",.55);
    await d.advance("x",.43);await d.advance("z",-2.42);await d.advance("x",0);
    const v=await d.state();await d.look(v.x,-5);await d.hold(()=>!document.querySelector(".bell-walk"));

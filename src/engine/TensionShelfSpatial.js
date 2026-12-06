@@ -19,6 +19,7 @@ const TensionShelfSpatial=(T=>{
    {id:"release",x:2.03,y:1.10,z:-1.23,label:"Release the tension weight"},
    {id:"take",x:2.43,y:1.16,z:1.97,label:"Take Nell’s read-through"}
  ].map(f=>Object.freeze(f)));
+ const trace=Object.freeze({id:"trace",x:2.49,y:.05,z:2.72,label:"Look at the bandage under the shelf"});
  const shelf=box("take",1.83,1.97,3.03,2.56,1.10);
  const fixtureBoxes=Object.freeze(fixtures.filter(f=>f.id!=="take")
    .map(f=>box(f.id,f.x-.13,f.z-.126,f.x+.13,f.z+.125,f.y-.076)));
@@ -72,15 +73,17 @@ const TensionShelfSpatial=(T=>{
    const a=actor(t);return blocked([v.x,eye,v.z],[a.position.x,a.feet+.34,a.position.z],cover);
  };
  function pick(t,v){
-   if(t.state.filed||t.motion)return null;
+   if(t.motion)return null;
    const from=[v.x,eye,v.z],yaw=v.yaw,pitch=v.pitch,cp=Math.cos(pitch),vx=Math.sin(yaw)*cp,vy=Math.sin(pitch),vz=Math.cos(yaw)*cp;
    let best=null;
-   for(const f of fixtures){
+   for(const f of [...fixtures,trace]){
      const id=f.id,st=t.state;
-     if(id==="rod"?st.rod||t.place!==0:id.startsWith("line-")?!st.rod||st.latched||t.place!==0:
+     if(id==="trace"?(!st.latched||v.z<1.35):st.filed)continue;
+     if(id==="trace"?false:id==="rod"?st.rod||t.place!==0:id.startsWith("line-")?!st.rod||st.latched||t.place!==0:
        id==="release"?st.attached===null||st.latched||t.place!==0:t.place!==2||!st.latched)continue;
      const x=f.x-v.x,y=f.y-eye,z=f.z-v.z,d=x*vx+y*vy+z*vz;
-     if(d<.055||d>1.52||x*x+y*y+z*z-d*d>.156**2||(best&&best.d<d)||
+     const traceTarget=id==="trace";
+     if(d<.055||d>(traceTarget?2.35:1.52)||x*x+y*y+z*z-d*d>(traceTarget?.21:.156)**2||(best&&best.d<d)||
        walls.some(k=>k.id!==id&&blocked(from,[f.x,f.y,f.z],k)))continue;
      best={name:id,label:f.label,d};
    }
@@ -110,6 +113,6 @@ const TensionShelfSpatial=(T=>{
    }
    return out?{event:out}:{};
  }
- return {eye,radius,layout,main,portal,cover,rails,obstacles,fixtures,fixtureBoxes,shelf,floor,fits,move,covers,pick,actor,fresh,restore,step};
+ return {eye,radius,layout,main,portal,cover,rails,obstacles,fixtures,fixtureBoxes,trace,shelf,floor,fits,move,covers,pick,actor,fresh,restore,step};
 })(typeof module!=="undefined"&&module.exports?require("./TensionShelf"):TensionShelf);
 if(typeof module!=="undefined"&&module.exports)module.exports=TensionShelfSpatial;
