@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Seeded checks for two live dream rule modules
+
+The [scoped 1,000-seed addition](docs/DREAM_RULE_CHECKS.md) checks
+moving geometry, recoverable puzzles, and routes in Etta and the
+Hand Signal Ward. Both passed. The separate finite Act model still
+has only 10 required and one optional modeled puzzle; that is not
+a count of the playable campaign. Browser runs are recorded
+separately. No complete modeled or human timing is claimed.
+
 ## 2026-12-06: Preserve the new 3D chapter clocks
 
 Etta’s Service Rail and Hand Signal Ward previously fell into the

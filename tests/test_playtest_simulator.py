@@ -298,6 +298,23 @@ class ModelTests(unittest.TestCase):
             self.assertEqual((scope["seeds"], scope["seedStart"], scope["passed"], scope["failed"]), (7, 391, 7, 0))
             self.assertEqual((scope["browserTrials"], scope["humanTrials"]), (0, 0))
 
+    def test_dream_cli_keeps_two_scoped_modules_and_never_claims_runtime_trials(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = StringIO()
+        with redirect_stdout(out):
+            status = main(["--seeds","13","--seed-start","73","--allow-incomplete","--with-live-dream-rules"])
+        self.assertEqual(status,0)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["productionRuntimeTrials"],0)
+        self.assertFalse(report["releaseReady"])
+        modules = report["liveDreamModules"]
+        self.assertEqual([m["implementation"] for m in modules],
+                         ["src/preview/etta-walk.js","src/preview/hand-ward.js"])
+        for m in modules:
+            self.assertEqual((m["seeds"],m["seedStart"],m["passed"],m["failed"]),(13,73,13,0))
+            self.assertEqual((m["browserTrials"],m["humanTrials"]),(0,0))
+
     def test_cli_status(self):
         from contextlib import redirect_stdout
         from io import StringIO
