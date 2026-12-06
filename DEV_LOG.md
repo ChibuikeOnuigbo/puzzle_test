@@ -62,6 +62,26 @@
 and measurement milestone. Pause only on Chibuike's explicit instruction.
 This log is a coverage and evidence record, not a release certificate.
 
+## 2026-12-06: Two voices beside the conservatory
+
+- Added the Two Tines resonance bench and calibration shelf. Their heel
+  marks, rail detents and phase wheel derive the sound; paper remains a
+  full alternative to audio. New Full Survey saves file the trace; Standard,
+  older Full Survey saves and the ordinary gallery route stay available.
+- Replaced the brittle exposed Orchard guide route with an actual reed-cover
+  stop. This changes the scripted test, not the timed encounter.
+- Added a native first-person view with real walls, a fitted doorway, lit
+  instrument surfaces, shared receipt and working mouse/touch controls.
+- Guided and first-play timing are still separate. The exact illustrated
+  [sealed replay](docs/benchmarks/guided-two-tines-sealed.json) reached REMEMBER
+  with 734.846 s active, 735.518 s elapsed, 485 verified runtime responses,
+  21/21 survey checks, five closing checks, and zero browser errors.
+  It used known answers; zero qualifying blind runs means the 210–240+
+  minute first-play target is still unverified.
+- Next: verify the optional caretaker and its recovery path, compare
+  genuine first-play sessions, and continue room and fixture upgrades.
+
+
 ## Duration and reliability
 
 | Measure | Latest evidence |

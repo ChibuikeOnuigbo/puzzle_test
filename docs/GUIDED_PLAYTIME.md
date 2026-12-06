@@ -198,3 +198,14 @@ observations, never injects a starting save or moves flags, and returns
 to the normal ending. The receipt needs all three chapter records,
 including that the clerk really recognized the letter. It is a
 different known-answer route, not qualifying 210-minute evidence.
+
+### Two Tines sealed regression on the exact illustrated release
+
+Observed browser route: active **12 min 14.846 s**, wall **12 min 15.518 s**.
+The script already knew the answers and never substitutes for an uncoached
+sample. It confirmed Two Tines, Cold Glass, Three Servings Returned, 21 survey
+checks, five closing checks and REMEMBER; no browser errors. Observed sources:
+485 exact HTML/CSS/JavaScript responses, at Merkle-equivalent Git tree
+`98a18627c6689f00cb59e0a3059c928537f9ddbd`. See
+[the unmodified machine receipt](benchmarks/guided-two-tines-sealed.json).
+This is not a measurement of the native view or a playtime certificate.
