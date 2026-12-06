@@ -37,7 +37,19 @@ const BacklitAlibiRoom=((M,A)=>{
    }
    if(cues[result])RoomFeedback.show(cues[result]);
  }
- const actions={"ba-in":()=>go(M.room),"ba-out":()=>go(M.home),
+ function openNative(){
+   if(!owns(here())||Rooms.transitioning()||Popups.count())return;
+   return BacklitAlibiNative.open(read(),State.flag("backlit-walk-pose"),(s,result)=>{
+     State.setFlag(M.key,s);
+     if(result==="filed"){State.logEvent("survey","Filed the second silhouette in the Alibi");AudioM.discover();}
+     else AudioM.woodCatch();
+   },(pose,crossed,lost)=>{
+     if(lost){RoomFeedback.show("3D closed. The lamp and plate keep their settings.");return;}
+     if(crossed){State.setFlag("backlit-walk-pose",null);go(M.home);}
+     else{State.setFlag("backlit-walk-pose",pose);Rooms.render();Game.refreshHUD();}
+   },cues);
+ }
+ const actions={"ba-in":()=>go(M.room),"ba-out":()=>go(M.home),"ba-world":openNative,
    ...Object.fromEntries(["a","b","lamp","expose","take","arm"].map(id=>["ba-"+id,()=>use(id)]))};
  return {owns,available,linked,listed,objective,journal,hints,scene,preview,fromBay,actions};
 })(BacklitAlibi,BacklitAlibiArt);

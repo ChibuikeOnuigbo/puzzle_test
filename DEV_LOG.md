@@ -2962,3 +2962,14 @@ studio never locks the return. Eight editions, complete retry, saved
 setting and plate. Current campaign length remains unverified.
 Next: introduce free walking in this same studio without duplicating
 the puzzle, clock, witness or duration.
+
+## 2026-12-06: Free-walk the Backlit Alibi without a duplicate puzzle
+
+Mounted switches drive the real trolley lamp and iron shapes. Both
+casters and their precise wall projections run in the same depth-tested
+room, with an open walkable threshold behind the entrance and the same
+witness and settings as the illustration. A body cannot walk through
+either stand or be trapped by a moved plate. Room View preserves the
+walk pose; the hallway returns to the Relay Bay. Low keeps the geometry
+without the multi-source shader and no-WebGL returns to the original
+puzzle. No extra completion-time credit for the camera.

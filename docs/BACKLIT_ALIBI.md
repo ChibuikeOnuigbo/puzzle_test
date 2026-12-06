@@ -21,3 +21,12 @@ out of 27, and none begins with a correct control. A wrong exposure
 costs nothing and cannot close the ordinary return. Continue preserves
 each physical setting, the plate, and the chapter timer. These tests
 do not establish an uncoached campaign duration.
+
+The brass floor tread opens free walking in the same studio. Use the
+mounted switches in reach with E or touch. The rail, plates, receiving
+surface and moving lamp all have world coordinates. The lamp's actual
+position is sent to the light shader, and the stencil made by its rays
+is depth-tested against the iron in front of it. The side walls are
+solid; the main rear passage is an actual open span. Walking through
+it returns to the Relay Bay. The illustrated option never needs WebGL,
+and either view saves to the same chapter with one witness, not two.

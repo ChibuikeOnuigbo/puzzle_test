@@ -142,7 +142,14 @@ const BellWebGL=(()=>{
    const reduced=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
    const litStage=lights.length>0&&DreamPracticalLight.tier(quality)>0;
    const sourcePos=new Float32Array(9),lightZones=new Float32Array(12),lightPower=new Float32Array(3),lightAxes=new Float32Array(9),lightTints=new Float32Array(9);
-   if(litStage)lights.forEach((p,i)=>{sourcePos.set([p.x,p.y,p.z],i*3);lightZones.set(p.zone,i*4);lightAxes.set(p.axis||[0,-1,0],i*3);lightTints.set(p.tint||[1,.63,.32],i*3);});
+   const lightAt=[];
+   const updateLight=(p,i)=>{
+     if(lightAt[i]===p)return;
+     lightAt[i]=p;
+     sourcePos.set([p.x,p.y,p.z],i*3);lightZones.set(p.zone,i*4);
+     lightAxes.set(p.axis||[0,-1,0],i*3);lightTints.set(p.tint||[1,.63,.32],i*3);
+   };
+   if(litStage)lights.forEach(updateLight);
    const actualLight=litStage?`
      uniform vec3 practicalSources[3];
      uniform vec4 practicalZones[3];
@@ -274,9 +281,13 @@ const BellWebGL=(()=>{
        }
      }
      const sy=Math.sin(v.yaw),cy=Math.cos(v.yaw),sp=Math.sin(v.pitch),cp=Math.cos(v.pitch);
-     if(litStage)lights.forEach((p,i)=>{
-       lightPower[i]=DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced);
-     });
+     if(litStage){
+       const props=world.activePracticals?.(s)||lights;
+       for(let i=0;i<3;i++){
+         const p=props[i];if(p)updateLight(p,i);
+         lightPower[i]=p?DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced):0;
+       }
+     }
      const uniforms=t=>{
        gl.useProgram(t.p);
        gl.uniform3f(t.eye,v.x,Number.isFinite(v.eyeY)?v.eyeY:1.57,v.z);
