@@ -172,7 +172,9 @@ const CreasedAddressRoom=((M,A)=>{
    };
    const door=atStock?d(west,"to-press",press,"Return to the envelope press"):d(west,"back",home,"Return to the calibration shelf");
    h("native",atStock?1012:111,587,126,67,atStock?"Walk around the envelope stock":"Walk around the envelope press");
-   const side=atStock?"":d(wide,"to-stock",stock,"Enter the envelope stock room");
+   const other=atStock?ReceivingTurntableRoom.entry(hs,preview):null;
+   if(other)hot+=other.hit;
+   const side=atStock?other.art:d(wide,"to-stock",stock,"Enter the envelope stock room");
    h("scatter",atStock?926:981,626,95,61,"Tip the offcuts tray","v_ca-trimmings");
    if(!atStock)h("reject",260,590,139,95,"Examine the spoiled bundles","v_ca-rejections");
    const dressing=dress(id);

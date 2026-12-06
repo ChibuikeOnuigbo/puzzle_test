@@ -62,6 +62,20 @@
 and measurement milestone. Pause only on Chibuike's explicit instruction.
 This log is a coverage and evidence record, not a release certificate.
 
+## 2026-12-06: The Receiving Turntable
+- Added an optional follow-on to the new loading-bay story. Match the wear
+  on a dock and its physical jaw, choose a shoe and seat the turning platform.
+  The return door and old endings are unaltered; a false dock can be reversed.
+- Illustrated and first-person views share one physical machine and journal.
+  The galley is outside the swept radius; rotation blocks the approach rather
+  than trapping anyone on the boards. Dark stone, steel and oak are newly
+  constructed from metric geometry, not photographs pasted into a room.
+- 1,000 isolated seeded fault-recovery paths preserve an exit, plus matching
+  Low/Medium/High movement geometry in three orientations. Known-answer
+  guided results and this chapter do not establish blind campaign duration.
+- Next: extend the receiving account into larger expedition branches, and
+  continue testing older geometry in 3D as separate scopes.
+
 ## 2026-12-06: The Creased Address
 - Added two connected rooms after the calibration shelf and a required new
   Full Survey evidence trace. None of the existing normal doors gained a lock.
