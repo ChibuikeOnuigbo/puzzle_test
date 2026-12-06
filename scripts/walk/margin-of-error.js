@@ -24,7 +24,11 @@ async function visitMargin(tab,hit,shot){
  const hold=await read("mo-handoff");await move("mo-go-vestibule","movest");await move("mo-go-foil","mofoil");
  const relay=await read("mo-foil");await move("mo-go-vestibule","movest");await move("mo-go-bench","mobench");
  await act("mo-work");
- const work=tab.locator("[data-margin-bench]"),pick=(name,value)=>work.locator('select[name="'+name+'"]').selectOption(value);
+ const work=tab.locator("[data-margin-bench]"),pick=async(name,value)=>{
+  await work.locator(`[data-mo-token="${value}"]`).click();
+  await work.locator(`[data-mo-slot="${name}"]`).click();
+  a.equal(await work.locator(`[data-mo-slot="${name}"]`).getAttribute("data-placed"),value);
+ };
  await work.getByRole("button",{name:"Join clamp and foil"}).click();
  if(relay.right)await work.getByRole("button",{name:"Turn foil"}).click();
  await pick("hold",hold.m);await pick("relay",relay.m);await pick("quench",Object.values(marks).find(x=>x!==hold.m&&x!==relay.m));

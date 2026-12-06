@@ -33,3 +33,18 @@
   color: #e4ccb0; overflow-wrap: anywhere;
 }
 .quiet-puzzle .puzzle-glance[hidden] { display: none; }
+
+
+/* The route selectors are physical stamped tokens and inset wells. */
+.mo-route-tray:not([hidden]) { display:grid; gap:5px; padding:6px; border-radius:3px; background:#2b2727; }
+.mo-route-source,.mo-route-receivers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.mo-route-tray button { appearance:none; display:grid; align-content:center; justify-items:center; min-width:0; min-height:45px; margin:0; padding:3px; border:1px solid transparent; border-radius:3px; color:#ded1b9; background:#302b29; cursor:pointer; font:inherit; }
+.mo-route-tray button svg { width:min(55px,92%); height:auto; display:block; pointer-events:none; }
+.mo-route-tray [data-mo-token] { cursor:grab; }
+.mo-route-tray [data-mo-token][data-seated="true"] svg { opacity:.43; }
+.mo-route-tray button[aria-pressed="true"] { border-color:#cfac6c; background:#494036; }
+.mo-route-tray button:not([disabled]):focus-visible { outline:2px solid #e4c486; outline-offset:-2px; }
+.mo-route-tray small { font-size:.76rem; line-height:1.05; text-align:center; }
+.mo-route-tray[data-locked="true"] button { cursor:not-allowed; }
+[data-margin-bench] .mo-hinge-view { display:block; width:100%; max-height:174px; }
+[data-margin-bench] .mo-route-tray button[aria-pressed="true"] svg { opacity:1; }

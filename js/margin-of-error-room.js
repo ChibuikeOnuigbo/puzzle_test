@@ -64,29 +64,85 @@ const MarginRoom=(()=>{
   b.dataset.marginBench="";
   const cap={hold:"Hold original",relay:"Relay duplicate",quench:"Stop echo"};
   const button=(id,label)=>'<button class="btn small" data-mo-action="'+id+'" type="button">'+label+'</button>';
-  const opts='<option value="">Choose a stamp</option>'+M.marks.map(m=>'<option value="'+m+'">'+markLabel[m]+'</option>').join("");
-  b.innerHTML='<svg viewBox="0 0 360 112" role="img" aria-label="Two hinged sheets on the routing table"><path d="M0 0h360v112H0Z" fill="#312932"/><g data-mo-leaves style="transform-box:fill-box;transform-origin:center"><path d="M66 29h105v55H66Z" fill="#b2a17e"/><path d="M191 29h105v55H191Z" fill="#947e64"/></g><path d="M179 18v76" stroke="#b49b5f" stroke-width="6"/><path data-mo-edge d="M78 34v33" stroke="#f0c481" stroke-width="6"/></svg>'+
-   '<div class="work-options">'+button("join","Join clamp and foil")+button("turn","Turn foil")+'</div>'+
-   '<div class="work-options" data-mo-routes>'+M.options.map(op=>'<label>'+cap[op]+' <select name="'+op+'">'+opts+'</select></label>').join("")+'</div>'+
+  const steel=(mark,well=false)=>'<svg viewBox="0 0 72 53" aria-hidden="true"><path d="M7 12l7-6h46l6 8-1 31H7Z" fill="'+(well?"#252a2c":"#9c886d")+'" stroke="'+(well?"#7e705e":"#484039")+'" stroke-width="2"/><path d="M11 15l5-6h42l4 6M14 43h44" stroke="#c5aa7e" opacity=".46" fill="none"/>'+
+   (mark?icon(mark,36,25):'<path d="M20 27h32" stroke="#95836c" opacity=".35" stroke-dasharray="2 3"/>')+'</svg>';
+  const marks=M.marks.map(m=>'<button type="button" draggable="true" data-mo-token="'+m+'" aria-label="'+markLabel[m]+' stamp" aria-pressed="false">'+steel(m)+'</button>').join("");
+  const slots=M.options.map(op=>'<button type="button" data-mo-slot="'+op+'" aria-label="'+cap[op]+'">'+steel(null,true)+'<small>'+cap[op]+'</small></button>').join("");
+  const plateFrame=`<svg class="mo-hinge-view" viewBox="0 0 360 112" role="img" aria-label="Two hinged sheets on the routing table">
+    <defs><linearGradient id="mo-bench-cast" x2="15%" y2="100%"><stop stop-color="#6e5e51"/><stop offset=".54" stop-color="#48423a"/><stop offset="1" stop-color="#292527"/></linearGradient>
+      <linearGradient id="mo-bench-brass" x2="0%" y2="100%"><stop stop-color="#a0845a"/><stop offset=".68" stop-color="#78664e"/><stop offset="1" stop-color="#4f4235"/></linearGradient></defs>
+    <path d="M41 14h278l15 8v62l-10 11H37L25 84V24Z" fill="#221e20"/>
+    <path d="M36 12h288l8 9v60l-12 10H40L28 82V22Z" fill="url(#mo-bench-cast)" stroke="#a18968" stroke-width="1.7"/>
+    <path d="M36 27v49l10 8h273l8-8M39 16h282" fill="none" stroke="#bcaa87" stroke-width=".9" opacity=".66"/>
+    <g data-mo-leaves style="transform-box:fill-box;transform-origin:center">
+      <path d="M59 28h115v54H59Zm128 0h115v54H187Z" fill="#31292c" stroke="#302628" stroke-width="3"/>
+      <path data-mo-paper="left" fill="#af9d79" stroke="#4a3e35" stroke-width="1.5"/>
+      <path data-mo-paper="right" fill="#87745d" stroke="#4a3e35" stroke-width="1.5"/>
+      <path d="M83 38h75m-75 4h72m-56 26h59m49-30h75m-75 4h65m-65 26h59" stroke="#5d4b40" opacity=".36" stroke-width="1"/>
+      <path data-mo-edge d="M67 48l8 5-8 6" fill="none" stroke="#d2bb8f" stroke-width="1.9"/>
+    </g>
+    <path d="M176 20h7v65h-7Z" fill="url(#mo-bench-brass)" stroke="#42372f" stroke-width="1.3"/>
+    <path d="M176 31h7m-7 14h7m-7 14h7m-7 14h7" stroke="#413732" stroke-width="1.2"/>
+    <g fill="#a38a61" stroke="#41352e" stroke-width="1.2"><circle cx="43" cy="23" r="3.5"/><circle cx="318" cy="23" r="3.5"/><circle cx="43" cy="78" r="3.5"/><circle cx="318" cy="78" r="3.5"/></g>
+  </svg>`;
+  b.innerHTML=plateFrame+'<div class="work-options">'+button("join","Join clamp and foil")+button("turn","Turn foil")+'</div>'+
+   '<div class="mo-route-tray" data-mo-routes><div class="mo-route-source" role="group" aria-label="Stamp rack">'+marks+'</div><div class="mo-route-receivers" role="group" aria-label="Tray sockets">'+slots+'</div></div>'+
    '<div class="work-options">'+button("test","Pull the treadle")+'</div><p role="status"></p>';
   const status=b.querySelector("[role=status]");
   const say=msg=>{status.textContent=msg;};
+  let selected=null;
   const refresh=()=>{
    b.querySelector('[data-mo-action="join"]').hidden=s.joined;
    b.querySelector('[data-mo-action="turn"]').hidden=!s.joined;
    b.querySelector('[data-mo-action="turn"]').setAttribute("aria-pressed",String(s.positive));
-   b.querySelector('[data-mo-routes]').hidden=!s.joined;
+   const tray=b.querySelector('[data-mo-routes]');
+   tray.hidden=!s.joined;tray.dataset.locked=String(s.held||s.opened);
    const edge=b.querySelector("[data-mo-edge]");
-   edge.setAttribute("transform",s.positive?"translate(182 0)":"");
-   edge.parentNode.setAttribute("aria-label","The foil cut sits on the "+(s.positive?"right":"left")+" lip");
-   for(const op of M.options)b.querySelector('select[name="'+op+'"]').value=s.routes[op]||"";
+   const left=b.querySelector('[data-mo-paper="left"]'),right=b.querySelector('[data-mo-paper="right"]');
+   left.setAttribute("d",s.positive?"M67 31H169V78H67Z":"M67 31H169V78H67V59L75 53 67 48Z");
+   right.setAttribute("d",s.positive?"M192 31H292V48L284 53 292 59V78H192Z":"M192 31H292V78H192Z");
+   edge.setAttribute("transform",s.positive?"translate(359 0) scale(-1 1)":"");
+   edge.closest("svg").setAttribute("aria-label","The foil cut sits on the "+(s.positive?"right":"left")+" lip");
+   tray.querySelectorAll("[data-mo-token]").forEach(btn=>{
+     const mark=btn.dataset.moToken;
+     btn.setAttribute("aria-pressed",String(selected===mark));
+     btn.dataset.seated=String(M.options.some(key=>s.routes[key]===mark));
+   });
+   for(const slot of tray.querySelectorAll("[data-mo-slot]")){
+     const key=slot.dataset.moSlot, mark=s.routes[key]||"";
+     if(slot.dataset.placed!==mark)slot.querySelector("svg").outerHTML=steel(mark, !mark);
+     slot.dataset.placed=mark;
+     slot.setAttribute("aria-label",cap[key]+(mark?", "+markLabel[mark]+" stamp":", empty"));
+   }
   };
-  b.addEventListener("change",event=>{
-   const el=event.target;
-   if(el.matches("select")){if(M.dispatch(s,el.name,el.value))save(s);refresh();}
+  function place(op,mark){
+   if(!M.dispatch(s,op,mark))return;
+   selected=null;save(s);refresh();AudioM.woodCatch();say("");
+  }
+  b.addEventListener("dragstart",ev=>{
+   const mark=ev.target.closest("[data-mo-token]")?.dataset.moToken;
+   if(!mark||s.held||s.opened||!ev.dataTransfer)return ev.preventDefault();
+   selected=mark;refresh();ev.dataTransfer.setData("application/x-h17-stamp",mark);
+   ev.dataTransfer.effectAllowed="move";
+  });
+  b.addEventListener("dragover",ev=>{
+   if(ev.target.closest("[data-mo-slot]")&&ev.dataTransfer?.types.includes("application/x-h17-stamp")&&!s.held&&!s.opened)ev.preventDefault();
+  });
+  b.addEventListener("drop",ev=>{
+   const target=ev.target.closest("[data-mo-slot]"),mark=ev.dataTransfer?.getData("application/x-h17-stamp");
+   if(target&&M.marks.includes(mark)){ev.preventDefault();place(target.dataset.moSlot,mark);}
   });
   b.addEventListener("click",event=>{
+   const mark=event.target.closest("[data-mo-token]")?.dataset.moToken;
+   const op=event.target.closest("[data-mo-slot]")?.dataset.moSlot;
    const action=event.target.closest("[data-mo-action]")?.dataset.moAction;
+   if(mark||op){
+    if(s.held||s.opened)return;
+    if(mark){selected=selected===mark?null:mark;refresh();say("");return;}
+    if(selected!==null){place(op,s.routes[op]===selected?"":selected);return;}
+    if(s.routes[op]){selected=s.routes[op];refresh();say("");return;}
+    return say("Pick up a stamp from the rack first.");
+   }
    if(action==="join"){
     if(!M.join(s))return say("The clamp and separate foil have to be on the table.");
     save(s);refresh();
@@ -105,7 +161,7 @@ const MarginRoom=(()=>{
     if(result==="opened"){save(s);RoomArt.trigger("margin-proof");Popups.close(handle);update();AudioM.creakDoor();return;}
     if(result==="unready")return say("Read both original drawers and set all three routes.");
     if(result==="slipped"){save(s);update();AudioM.error();say("A footstep. The treadle slipped ("+s.mistakes+"/3).");}
-    if(result==="jammed"){save(s);update();AudioM.error();say("The treadle is caught. Pull its pin behind the felt curtain.");}
+    if(result==="jammed"){selected=null;save(s);refresh();update();AudioM.error();say("The treadle is caught. Pull its pin behind the felt curtain.");}
    }
   });
   refresh();const handle=panel("The routing table",b);

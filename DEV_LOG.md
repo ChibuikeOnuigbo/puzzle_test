@@ -3322,3 +3322,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Gave the ring, triangle, and square racks different forged handles, base profiles and metal finishes. All three match the cast shapes visible in the CRT and still retain the original raised marks, exact authored locations and screen clipping.
 - High and Medium use separate tiny cast-iron material swatches derived from the original generated design study. The live rack, actual weight geometry and film frame remain code-built. Low still draws the same three shapes, without downloading the texture.
+
+### Margin of Error: route the three stamps by hand
+
+- Replaced three dropdowns with a metal stamp rack and three recessed sockets. Drag a stamp or pick it up and tap a socket; keyboard activation performs the same action. The engraved marks and pressed positions remain visible without opening a text explanation.
+- Changing a slot moves the previous physical stamp back to the rack. Jam recovery, the one placement per stamp rule, the foil lip, the solved record and saved layouts still use the existing logic.
