@@ -3702,3 +3702,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Added a first-person view through the two actual openings. The wagon, wheel tracks, shelves, glass and both clamps occupy world geometry. Both room views use the same tray angles, observed grease prints and original tally.
 - The wagon rolls along its rails with the swept floor area blocked until it clears. Step onto the side walk to give it room. Reduced Motion applies each move immediately. Ordinary returns and earlier saved chapters keep working.
+
+### Real food on the returned wagon
+
+- Gave the three illustrated dishes different food surfaces, clipped each original cutout into its own plate, and added chipped enamel rims and small grease marks anchored to the wood.
+- Kept the tray handles, witness marks and hit areas separate from the food. Low requests no food images; the rails and solution remain identical.

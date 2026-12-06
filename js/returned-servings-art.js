@@ -18,6 +18,22 @@ const ReturnedServingsArt=(M=>{
  const poly=(pts)=>pts.map(([x,y],i)=>(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join("")+"Z";
  const station=[{y:505,k:1,floor:637},{y:455,k:.94,floor:590},{y:413,k:.85,floor:547}];
  const angleNames=["right","toward the back wall","left","toward the aisle"];
+ const foods=["garden-greens","roll-a","glazed-roast"];
+ function plateDetail(i,x,y,k,q){
+   if(q==="low")return "";
+   const w=[67,51,68][i]*k,h=[43,42,49][i]*k,dy=[26,27,33][i]*k;
+   const id="rsv-food-bound-"+i;
+   const clip=`<defs><clipPath id="${id}">${E(x,y-10*k,40*k,27*k,"#fff")}</clipPath></defs>`;
+   const tone=i===2?'.80':'.93';
+   const drip=i===2?P(`M${x-23*k} ${y+3*k}q${12*k} ${-5*k} ${28*k} 0t${20*k} ${3*k}q${-22*k} ${10*k} ${-49*k} ${2*k}Z`,"#633426","#3e271d",.65):"";
+   const edge=P(`M${x-42*k} ${y-3*k}q${6*k} ${-9*k} ${17*k} ${-11*k}m${49*k} ${15*k}q${-1*k} ${6*k} ${-8*k} ${8*k}`,"none","#c9b896",1.4*k,'opacity=".74"');
+   const highlights=q==="high"?P(`M${x+35*k} ${y-10*k}l${4*k} ${3*k} ${-2*k} ${3*k} ${-3*k} -1Z`,"#3b332b","#aa9776",.65)+
+      P(`M${x-28*k} ${y+13*k}q${7*k} ${2*k} ${16*k} ${3*k}m${26*k} ${-2*k} ${5*k} ${-1*k}`,"none","#c7b18c",.64,'opacity=".6"'):"";
+   return `<g pointer-events="none" data-serving-meal="${foods[i]}" data-serving-meal-quality="${q}">${clip}${drip}
+     <image href="art/tableware/${foods[i]}-${q}.webp" x="${x-w/2}" y="${y-dy}" width="${w}" height="${h}"
+       clip-path="url(#${id})" preserveAspectRatio="xMidYMid meet" opacity="${tone}"/>${edge}${highlights}</g>`;
+ }
+
  const f=(s,x,z)=>{const {y,k}=station[s.station];return [640+x*338*k,y-z*135*k];};
  const contacts=s=>M.trays.map(({cx,cz},i)=>[i,...f(s,cx,cz)]);
  const grips=s=>{const {y,k}=station[s.station];return [[-1,649-218*k,y+40*k],[1,640+218*k,y+9*k]];};
@@ -104,6 +120,11 @@ const ReturnedServingsArt=(M=>{
     +P(poly(pad),"url(#rsv-oak)","#3e2d25",6)
     +(q!=="low"?P(poly(pad),"url(#rsv-oak-material)","none",1,'opacity=".67" style="mix-blend-mode:soft-light"'):"")
     +grainBox
+    +(q!=="low"?[[-.11,-.25],[.14,.21],[.07,.13]].map(([x,z],i)=>{
+      const [u,v]=p(x,z);
+      return E(u,v,(14+i*5)*k,(3+i)*k,"#442b24","none",1,'opacity=".42"')+
+        P(`M${u-8*k} ${v-1*k}q6-2 11 0m3 1 5 1`,"none","#ae7350",.86,'opacity=".48"');
+    }).join(""):"")
     +`<g id="v_returns-native" data-wagon-step="native" transform="translate(-290 -30)">`
     +P("M597 666h86l10 25H588Z","#4b4035","#2d271f",2.7)
     +P("M598 664h84M603 683h75","none","#958068",1.6)
@@ -118,7 +139,7 @@ const ReturnedServingsArt=(M=>{
        ${E(X,Y-2*k,36*k,17*k,fill,"#886e51",1.6)}
        ${E(X-6,Y-5,23*k,8*k,i===0?"#8d824d":i===1?"#9f7445":"#653928")}
        ${i===1?P(`M${X-22} ${Y-4}q16-10 40-3m-28 4 9 4m4-7 10 4`,"none","#dfab67",1.7):P(`M${X-18} ${Y-7}q14-3 30 0l-10 3`,"none",i===0?"#beb276":"#ab6a4e",1.3)}
-       ${q!=="low"?E(X+14,Y+4,9,2,"#cdab77","none",1,'opacity=".46"'):""}
+       ${plateDetail(i,X,Y,k,q)}
        </g>`;
     }).join("")
     +grips(s).filter(([n])=>s.station+n>=0&&s.station+n<=2).map(([n,x,y])=>`<g id="${id("roll-"+n)}" data-serving-grip="${n}">`

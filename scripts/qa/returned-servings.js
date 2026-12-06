@@ -25,7 +25,18 @@ async function test(b,mode,seed){
    if(mode==="legacy")a.equal(await p.evaluate(()=>ReturnedServingsRoom.pending()),false);
    const shot=async(_,s)=>{if(out)await p.screenshot({path:out+"/"+s+"-"+mode+".png"});};
    const reload=async(room)=>{await p.reload();await p.locator("#loader").waitFor({state:"hidden"});await press(p.locator("#btn-continue"));await ready(room);};
-   await returnedServings(p,hit,shot,{wrong:mode!=="legacy",reload:touch?reload:null});
+   const still=async(page,name)=>{
+     if(name==="walk-servings-on-the-rail"){
+       const meals=page.locator("#scene-holder>svg [data-serving-meal]");
+       a.equal(await meals.count(),touch?0:3);
+       if(!touch){
+         const all=await meals.locator("image").evaluateAll(img=>img.map(n=>n.getAttribute("href")));
+         a.deepEqual(all,["garden-greens","roll-a","glazed-roast"].map(f=>"art/tableware/"+f+"-high.webp"));
+       }
+     }
+     await shot(page,name);
+   };
+   await returnedServings(p,hit,still,{wrong:mode!=="legacy",reload:touch?reload:null});
    a.equal(await p.evaluate(()=>ReturnedServingsRoom.pending()),false);
    await hit(p,"stock-wash");await ready("stockwash");
    await hit(p,"stock-pantry");await ready("stockpantry");
