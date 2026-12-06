@@ -137,6 +137,7 @@ const State = (() => {
     if (typeof DryingPassageRoom !== "undefined" && DryingPassageRoom.owns(st.room)) return "The Blanket Drop";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";
     if (typeof ChalkYard !== "undefined" && ChalkYard.owns(st.room)) return "The Chalk Yard";
+    if (typeof GlassSidingRoom !== "undefined" && GlassSidingRoom.owns(st.room)) return "The Glass Siding";
     if (typeof DressersDoubleRoom !== "undefined" && DressersDoubleRoom.owns(st.room)) return "The Dresser’s Double";
     if (typeof UnheardFloorRoom !== "undefined" && UnheardFloorRoom.owns(st.room)) return "The Unheard Floor";
     if (typeof TideCabinetRoom !== "undefined" && TideCabinetRoom.owns(st.room)) return "The Tide Cabinet";

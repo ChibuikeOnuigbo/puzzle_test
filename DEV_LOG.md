@@ -2767,3 +2767,14 @@ four gait poses, a chipped mouth and a distance-driven drop. Low keeps
 smaller frames. Freezing the entity no longer moves the sprite into an
 idle stance; the pose and drop stop at the frame that was playing.
 The real chase, wall separation, cover and return stay the same.
+
+## 2026-12-06: Play the Glass Siding from the Sorting Niche
+
+Added a new chase-and-retrieval chapter with a pivoting bounded mirror
+and a real sidestep to Nell’s wax pin. The keeper actually travels
+around the solid partition when released; torch and gaze only freeze
+it when both reflected rays and the viewport agree. A capture returns
+the player to cover without erasing the clean glass or hinge setting.
+The earlier exits and Standard Visit stay unchanged. The first-person
+SVG path works without WebGL. No qualifying uncoached campaign duration
+has been measured.

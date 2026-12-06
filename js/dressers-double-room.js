@@ -143,6 +143,6 @@ const DressersDoubleRoom=(()=>{
    ...Object.fromEntries(["high","low","reverse","feed","clear","take"].map(id=>["dd-"+id,()=>action(id)]))};
  return {available,linked,listed,owns:D.owns,objective,hints,journal,actions,mount,
    openFromNative(){if(here()===D.home&&available())go(D.hub);},
-   scene,
+   done:()=>state().filed,scene,
    preview:room=>A.scene(room,D.fresh(),edition(),()=>"",Settings.get("quality"),true)};
 })();

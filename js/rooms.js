@@ -3898,7 +3898,7 @@ const Rooms = (() => {
     keeperbolt:()=>KeeperBoltRoom.preview("keeperbolt"), keeperback:()=>KeeperBoltRoom.preview("keeperback"), undershelf:UnderShelfRoom.preview,
     unheardfloor:UnheardFloorArt.arrival,
     dresserbench:()=>DressersDoubleRoom.preview("dresserbench"),dressershoe:()=>DressersDoubleRoom.preview("dressershoe"),
-    dressersorting:()=>DressersDoubleRoom.preview("dressersorting"),
+    dressersorting:()=>DressersDoubleRoom.preview("dressersorting"),glasssiding:()=>GlassSidingRoom.preview(),
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
@@ -3936,6 +3936,7 @@ const Rooms = (() => {
     WitnessRoom.mount(holder,room);
     UnderpaintRoom.mount(holder,room);
     DressersDoubleRoom.mount(holder,room);
+    GlassSidingRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4253,6 +4254,7 @@ const Rooms = (() => {
 
   let moving = false;
   function suspend() {
+    GlassSidingRoom.suspend();
     HouseLightCuts.reset();
     BorrowedWall.leave();
     LintelRoom.suspend();
@@ -4334,6 +4336,8 @@ const Rooms = (() => {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
+      } else if (GlassSidingRoom.owns(from)||GlassSidingRoom.owns(room)) {
+        if (!GlassSidingRoom.linked(from,room)) return;
       } else if (DressersDoubleRoom.owns(from)||DressersDoubleRoom.owns(room)) {
         if (!DressersDoubleRoom.linked(from,room)) return;
       } else if (UnheardFloorRoom.owns(from) || UnheardFloorRoom.owns(room)) {

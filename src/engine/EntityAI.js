@@ -107,8 +107,10 @@ const EntityAI = (() => {
       const { camera, flashlight, neighbors, positionForRoom } = world;
       const sight = world.hasLineOfSight ?? (() => false);
       const player = world.player ?? (camera && { position: camera.position, room: this.room });
-      const observed = () => this.perception !== "sound-only" && good(camera?.position) && inFrustum(this.position, camera) &&
-        sight(camera.position, this.position) && inLight(this.position, camera, flashlight, sight);
+      const observed = () => this.perception !== "sound-only" && good(camera?.position) && (
+        (inFrustum(this.position, camera) && sight(camera.position, this.position) && inLight(this.position, camera, flashlight, sight)) ||
+        (flashlight?.enabled === true && world.reflectsObservation?.(this.position, camera, flashlight) === true)
+      );
       this.frozen = !!observed();
       if(this.frozen) this.unseenSeconds=0;
 

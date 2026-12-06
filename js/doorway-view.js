@@ -22,6 +22,7 @@ const DoorwayView=(()=>{
    unheardfloor:{eye:[656,365],span:555,dark:.21,mist:.12,props:[]},
    hemhall:{eye:[635,420],span:575,dark:.29,mist:.10,props:[]},
    tidegallery:{eye:[532,375],span:568,dark:.26,mist:.08,props:["v_tide_bead"]},
+   glasssiding:{eye:[642,380],span:545,dark:.30,mist:.06,props:[]},
    dresserbench:{eye:[651,369],span:684,dark:.18,mist:.07,props:["v_dd-table","v_dd-rig"]},
    dressershoe:{eye:[684,385],span:605,dark:.22,mist:.05,props:["v_dd-trace"]},
    dressersorting:{eye:[686,386],span:605,dark:.22,mist:.05,props:["v_dd-trace"]},

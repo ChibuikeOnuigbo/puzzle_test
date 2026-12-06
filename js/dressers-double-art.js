@@ -6,6 +6,7 @@ const DressersDoubleArt=(D=>{
    shoe:{x:300,y:243,width:136,height:277},
    sort:{x:1015,y:224,width:142,height:296},
    back:{x:125,y:211,width:143,height:309},
+   siding:{x:1011,y:214,width:142,height:306},
  };
  const P=id=>"url(#dd-"+id+")",num=n=>+(Number(n).toFixed(3));
  const rect=(x,y,w,h,f,s="none",t=1,a="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${f}" stroke="${s}" stroke-width="${t}" ${a}/>`;
@@ -157,9 +158,9 @@ const DressersDoubleArt=(D=>{
    if(!passive&&s.filed)a+=path("M786 550h127l13 12-132 5Z","#493f33","#6f604d",2);
    return a;
  }
- function storage(room,q){
+ function storage(room,q,siding=false){
    if(room===D.hub)return "";
-   const upper=room===D.upperRoom,x=upper?1056:1081,shadowY=607;
+   const upper=room===D.upperRoom,x=upper?1056:siding?335:1081,shadowY=607;
    let a=ell(x,shadowY,116,27,P("shadow"))+
       path(`M${x-53} 449h102l15 20v99l-22 19H${x-60}l-14-28v-91Z`,P("oak"),"#392c25",3)+
       path(`M${x-69} 468l17 10h101l16-10m-112 15v80m88-79v76m-96-36h96`,"none","#443329",2.5)+
@@ -211,9 +212,11 @@ const DressersDoubleArt=(D=>{
    const middle=room===D.hub, doors=[];
    if(middle)doors.push(["out",spans.out,D.home,"Return to the Unheard Floor"],["shoe",spans.shoe,D.upperRoom,"Walk to the pressure-shoe chamber"],["sort",spans.sort,D.lowerRoom,"Walk to the sorting niche"]);
    else doors.push(["back",spans.back,D.hub,"Return to the dresser’s bench"]);
+   const siding=room===D.lowerRoom&&!passive&&GlassSidingRoom.available();
    let hits="";
    if(!passive){
      for(const [id,b,_,label] of doors)hits+=doorSpot(hs,id,b,label);
+     if(siding)hits+=RoomArt.doorHit(hs,"gs-entry",spans.siding,"Walk through the open side door into the glass passage");
      if(middle&&!s.filed){
        if(s.tray==="empty"){
          hits+=hs("dd-high",494,312,157,125,"Index the upper cam. Raised trace at "+markNames[D.rem(D.upper.indexOf(2)+s.high)],"v_dd-rig")+
@@ -227,7 +230,8 @@ const DressersDoubleArt=(D=>{
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-dresser-room="${room}" data-door-wall="85,82,1195,${floor}">
     ${defs(q)}<g id="layer-back">${wall(q,room)}</g><g id="layer-mid">
     ${doors.map(([id,b,target])=>portal(id,b,target,passive)).join("")}
-    ${middle?`<g id="v_dd-table">${table(q)}</g><g id="v_dd-rig">${rig(s,e,q,0,0,passive)}</g>`:clue(room,e,passive)+storage(room,q)}</g>
+    ${siding?`<g data-wall-frame="1000,203,164,317">${RoomArt.threshold("gs-entry",spans.siding,{leaf:false,arch:false,stone:"#716252",receiving:"glasssiding"})}</g>`:""}
+    ${middle?`<g id="v_dd-table">${table(q)}</g><g id="v_dd-rig">${rig(s,e,q,0,0,passive)}</g>`:clue(room,e,passive)+storage(room,q,siding)}</g>
     <g id="layer-front"></g><g id="hotspots">${hits}</g></svg>`;
  }
  const resolved=result=>D.failed.includes(result)||result==="intact"?result:"";
