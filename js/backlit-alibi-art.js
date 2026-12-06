@@ -85,10 +85,12 @@ const BacklitAlibiArt=(M=>{
      (!passive?group("world",P("M1047 617h97l19 24h-132Z","#54483e","#2f2729",3)+
        P("M1064 633h65m-53-5 10 5-10 4m29-9 11 5-11 4","none","#b49869",2)):"");
    let hot="";
+   const shelf=TensionShelfRoom.fromStudio(hs);
+   if(!passive){fixtures+=shelf.art;hot+=shelf.hot;}
    if(!passive){
      const h=(id,x,y,w,v,name)=>hs("ba-"+id,x,y,w,v,name,"v_ba-"+id);
      const a=(id,i)=>{const [x,y]=point([M.body(i,s)[0],.63,M.body(i,s)[2]]);return h(id,x-29,y-23,58,46,"Move the "+(i===0?"closer angular":"farther rounded")+" iron form, notch "+(s[id]+2));};
-     hot=h("out",...fitted,"Return to the Relay Bay")+h("world",1026,605,141,47,"Walk inside the shadow studio in first person");
+     hot+=h("out",...fitted,"Return to the Relay Bay")+h("world",1026,605,141,47,"Walk inside the shadow studio in first person");
      if(!s.printed)hot+=h("lamp",aRail-4,rail-19,bRail-aRail+24,180,"Slide the trolley lamp to the next stop, notch "+(s.lamp+2))+a("a",0)+a("b",1)+
        (!s.armed?h("arm",335,580,101,49,"Throw the mounted lamp switch"):"")+
        h("expose",773,580,134,53,"Expose the witness plate");

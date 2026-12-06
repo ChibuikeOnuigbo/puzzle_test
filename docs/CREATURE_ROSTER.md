@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-This source audit lists **29 tracked playable threat roles**. A role is
+This source audit lists **30 tracked playable threat roles**. A role is
 an authored encounter in which a creature moves to pursue, intercept,
 or materially change a route. Different camera modes, costumes, poses
 and replays of the same encounter do not add roles. Reused visual art
@@ -40,6 +40,8 @@ stationary and warning-only cases below are tracked separately.
 | Reflected keeper | [The Glass Siding](../src/engine/GlassSiding.js) | Distinct pursuit built around the real two-leg reflection, with the Hem art reused. Illustrated and native modes share one role. |
 | Horned relief porter | [The Empty Shift](../src/engine/EmptyShift.js) | Follows physical footfall impulses instead of sight. Its weight presses an actual shoe that releases the opposite case. |
 
+| Ceiling strand keeper | [The Tension Shelf](../src/engine/TensionShelf.js) | Follows a real loaded thread or drops onto the exposed rail; the cloth retreat restores cover without erasing the witness. One original Forge-inspired eight-leg role. |
+
 ## Other creature pressure and set dressing
 
 - [Service Court watcher](../src/engine/ServiceCourtSpatial.js): a fixed
@@ -77,7 +79,7 @@ from the encounter count is necessary to track porting honestly.
 | Centipede | 9, 21 | Multi-joint motion informed the original Sluice scorpion; source variants not ported. |
 | Imp | 10, 22 | One original crouched, case-carrying interpretation in the Second Bell Exchange. No individual uploaded appearance was copied. |
 | Zombie | 11, 23 | Not ported. Plan the asymmetric gait as a timing clue. |
-| Spider | 12, 24 | Articulated stance informed the original Sluice scorpion; source variants not ported. |
+| Spider | 12, 24 | Articulated stance informed the Sluice scorpion. The Tension Shelf adds one original eight-leg ceiling keeper using the Forge stride/bob proportions; neither uploaded visual form was copied. |
 
 Numbers are the author's generated gallery order, beginning at 1. This is
 a migration ledger, not a promise that art-only variants are playable.

@@ -3888,7 +3888,7 @@ const Rooms = (() => {
     signalstreet:()=>WaitingRoom.street(()=>""),
     warmvestibule:()=>WarmRoom.vestibule(()=>""),
     warmrecess:()=>WarmRoom.recess(()=>""),
-    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,backlitalibi:BacklitAlibiRoom.preview,
+    dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,backlitalibi:BacklitAlibiRoom.preview,tensionshelf:TensionShelfRoom.preview,
      reelbay:()=>StilledReelArt.scene("reelbay",StilledReel.normalize(State.flag("stilled-reel"),State.get().counts.code),StilledReel.edition(State.get().counts.code),()=>"",Settings.get("quality")),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
@@ -3949,6 +3949,7 @@ const Rooms = (() => {
     UnplayedNoteRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
+    TensionShelfRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4272,6 +4273,7 @@ const Rooms = (() => {
     UnplayedNoteRoom.stop();
     LowerCisternRoom.stop();
     SiltNurseryRoom.stop();
+    TensionShelfRoom.stop();
     HouseLightCuts.reset();
     BorrowedWall.leave();
     LintelRoom.suspend();
@@ -4356,6 +4358,8 @@ const Rooms = (() => {
         if (!LongWardRoom.linked(from,room)) return;
       } else if (TetherRoom.owns(from) || TetherRoom.owns(room)) {
         if (!TetherRoom.linked(from,room)) return;
+      } else if (TensionShelfRoom.owns(from)||TensionShelfRoom.owns(room)) {
+        if(!TensionShelfRoom.linked(from,room))return;
       } else if (BacklitAlibiRoom.owns(from) || BacklitAlibiRoom.owns(room)) {
         if (!BacklitAlibiRoom.linked(from,room)) return;
       } else if (StilledReelRoom.owns(from) || StilledReelRoom.owns(room)) {

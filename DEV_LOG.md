@@ -2973,3 +2973,17 @@ either stand or be trapped by a moved plate. Room View preserves the
 walk pose; the hallway returns to the Relay Bay. Low keeps the geometry
 without the multi-source shader and no-WebGL returns to the original
 puzzle. No extra completion-time credit for the camera.
+
+## 2026-12-06: Add the Tension Shelf and its strand keeper
+
+After the Backlit witness, use a weighted hook and a visible continuous
+thread to draw a ceiling creature away from the rail. A new original
+eight-leg pose rig responds as it crosses the frame, then holds the
+shifted guide while you recover the paper. Catch, loose line, missing
+hook and interrupted pull all return to a winnable state. Ordinary
+doors stay open. There are now 30 separately tracked playable threat
+roles; that is not a count of exact Monster Forge copies.
+
+First-play duration is still unverified. Next: audit the three newly
+linked rooms with malformed saves and blind phone controls, and look
+for a distinct 3D branch farther along the campaign.
