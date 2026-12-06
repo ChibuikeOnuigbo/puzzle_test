@@ -71,8 +71,19 @@ This log is a coverage and evidence record, not a release certificate.
 - Verified 54 unique mechanical fits in the authored case model. A guided
   browser route is regression evidence only; there are still zero comparable
   qualifying uncoached first-play receipts for the 210–240+ minute target.
-- Next: preserve the same folded geometry in a native walk-around and audit
-  the physical interface on narrow touch and low graphics.
+- The [signed-source Creased Address regression](docs/benchmarks/guided-creased-address-sealed.json)
+  on published tree `faa3d46b` reached sealed REMEMBER, with 21/21 survey
+  cases, five closing checks, 496 exact runtime responses and no browser
+  errors. Active/wall time was 14:01.389/14:02.092 with known solutions;
+  this is not first-play duration.
+- Verified walking and aligning the same address on desktop and low-quality
+  phone. The illustrated press accepts a physical drag, tap, or keyboard,
+  and the house clears tipped offcuts only after 17 active seconds away.
+- Fixed the native pallet's invisible metre-high sight blocker: the oak deck
+  and each moulded bundle stop rays at their own visible heights. A short
+  optional examine line is tied to the visible stain in both views, without
+  changing a clue, route, or save. Next: continue auditing actual prop
+  footprints and expand the loading-bay side of the story.
 
 
 ## 2026-12-06: The Countervoice glasshouse

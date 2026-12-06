@@ -43,3 +43,28 @@ test("the native sheet is bounded and cuts through actual peg holes in every fit
   }
  }
 });
+test("the visible pallet blocks feet, but does not act like a metre-high wall",()=>{
+ const p=S.pallet,U=-1.42,eye=.48,Z=1.78;
+ const ray={...S.start(S.press),x:U,z:Z,eyeY:eye};
+ const beyond={x:-2.35,z:Z,y:eye};
+ a.equal(S.clear(ray,beyond),true);
+ a.equal(S.clear({...ray,eyeY:.30},{...beyond,y:.30}),false);
+ const v={...S.start(S.press),x:-1.94,z:1.17};go(v,"z",1.88);
+ a.ok(v.z<p.z0);
+ const front={...S.start(S.press),x:-1.42,z:1.10};
+ a.equal(S.pick(aim(front,S.reject),M.fresh()),S.reject);
+ a.equal(S.pick(aim({...front,x:.02},S.reject),M.fresh()),null);
+ for(const b of S.bundles){
+  a.ok(b.x0>=p.x0&&b.x1<=p.x1&&b.z0>=p.z0&&b.z1<=p.z1);
+  a.ok(b.top>S.palletTop&&b.top<.5);
+ }
+ for(const q of ["low","medium","high"]){
+  const {pos}=V.build(M.edition(2),M.fresh(),q,[0,0],false);
+  const verts=[];for(let i=0;i<pos.length;i+=3)
+   if(pos[i]>p.x0-.001&&pos[i]<p.x1+.001&&pos[i+1]>.027&&pos[i+1]<.50&&pos[i+2]>p.z0-.001&&pos[i+2]<p.z1+.001)
+     verts.push([pos[i],pos[i+1],pos[i+2]]);
+  a.ok(verts.length>96,q+" actually renders wood, fasteners and stacked paper");
+  for(const x of [p.x0,p.x1])a.ok(verts.some(v=>Math.abs(x-v[0])<.001),q+" visible deck reaches its collider");
+  for(const z of [p.z0,p.z1])a.ok(verts.some(v=>Math.abs(z-v[2])<.001),q+" deck length reaches its collider");
+ }
+});

@@ -22,6 +22,7 @@ const CreasedAddressNative=((S,M,A)=>{
   function use(p,v){
    if(S.pick(v,s)!==p)return "I can’t reach it.";
    if(p.id==="scatter"){const r=scatter(v.room);if(r)AudioM.woodCatch();return r||true;}
+   if(p.id==="reject"){AudioM.woodCatch();return "The top sheets are dry. Whatever spilled came up through the floor."; }
    if(p.id==="look"){see();return "The cutter left its bite on both the brass and the papers.";}
    const before=s.folds,arg=p.id==="x"||p.id==="y"?(s[p.id]+1)%3:p.n,r=M.act(e,s,p.id,arg);
    if(["stock","turned","rail","folded","pressed","lifted","filed"].includes(r)){

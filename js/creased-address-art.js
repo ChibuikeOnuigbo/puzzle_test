@@ -130,6 +130,23 @@ const CreasedAddressArt=(M=>{
    ${P(f?"M-31 18l10-14 63 11 6 8Z":"M-33 9h68l16 11H-40Z","#4e3e34","#947452",1.2)}
    <g data-ca-trimmings="">${paper}</g></g>`;
  }
+ function rejects(q){
+  const g=grade(q);
+  return `<g id="v_ca-rejections" data-ca-rejections="" transform="translate(324 637)">
+    ${E(-3,33,94,22,"url(#ca-contact)")}
+    ${P("M-47 38q10-18 21-12l20 22q35-12 50 1l-36 7-28-4Z","#542d25","none",1,'opacity=".76"')}
+    ${P("M-76 18l25-29 97 2 25 31-4 15-144-3Z","url(#ca-walnut)","#352c25",2.7)}
+    ${P("M-71 22H67m-129-5L-43-8m12 26 5-24m37 27-4-27m40 27-16-29","none","#342821",2.8)}
+    ${P("M-73 33l14 1-2 12h-15Zm117 3 15-1 3 10H47Z","#544231","#302821",2)}
+    ${[[20,-18,28],[-35,-8,26],[-3,4,24]].map(([x,y,n],i)=>`<g transform="translate(${x} ${y})">
+      ${P(`M-${n} -8l10-8h${n*2-18}l8 9v15h-${n*2}Z`,"#826348","#47362c",1.8)}
+      ${P(`M-${n-2} -7l6-7h${n*2-12}l6 7Z`,"#a38a65")}
+      ${P(`M-${n-2} 3q15 3 22 1t${n} 0v3h-${n*2-4}Z`,"#63382f")}
+      ${P(`M-${n-3} -3l${n*2-8} 1m-${n*2-7} 3h${n*2-8}`,"none","#b59269",.8)}
+      ${P("M-4-6l4-9 5 1-4 8v13h-5Z","#413126","#6b4631",.7)}
+      ${g?P(`M-${n-3} 5h${n-5}m8-9h${n-8}`,"none","#ab835c",.65):""}</g>`).join("")}
+    ${g?P("M-18 53l6-4 4 4-3 3Zm50-8 8-3 3 5-7 3Zm-59-4-7 4-6-2 4-3Z","#73433a"):''}</g>`;
+ }
  function scene(kind,e,s,{door="",side="",hot="",q="high",dress="tray"}={}){
   const g=grade(q),drawer=kind==="stock",lightX=drawer?683:631;
   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
@@ -148,7 +165,7 @@ const CreasedAddressArt=(M=>{
     ${E(lightX,140,25,6,"#ad8c5b","#3c3027",2.2)+E(lightX,140,17,4.4,"#e5bd82")}
     ${P("M0 0H1280V720H0Z","url(#ca-light)")}
     ${door}${side}</g>
-   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g>${trimmings(drawer?970:1021,643,dress,q)}
+   <g id="layer-front"><g id="ca-work">${drawer?shelf(e,s,q):furnish(e,s,q)}</g>${drawer?"":rejects(q)}${trimmings(drawer?970:1021,643,dress,q)}
     <g transform="translate(${drawer?1075:171} 610)" pointer-events="none">
     ${P("M-43 20l12-42h62l15 42Z","#41382e","#6d5b4a",2.1)}
     ${P("M-17 10l11-6H9l-12 6Zm9-9L2-5h15l-11 6Z","#c9ab79","none",1,'opacity=".82"')}</g></g>

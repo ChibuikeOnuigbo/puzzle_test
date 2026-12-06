@@ -48,6 +48,10 @@ const CreasedAddressRoom=((M,A)=>{
   State.setFlag(HouseCleanup.key,next);
   return was?"Someone already swept this.":"That sounded louder than paper.";
  }
+ function examineReject(){
+  if(!good()||live()!==press)return;
+  AudioM.woodCatch();RoomFeedback.show("The top sheets are dry. Whatever spilled came up through the floor.");
+ }
  function scatter(){
   const id=live();
   if(!good()||!owns(id))return;
@@ -170,6 +174,7 @@ const CreasedAddressRoom=((M,A)=>{
    h("native",atStock?1012:111,587,126,67,atStock?"Walk around the envelope stock":"Walk around the envelope press");
    const side=atStock?"":d(wide,"to-stock",stock,"Enter the envelope stock room");
    h("scatter",atStock?926:981,626,95,61,"Tip the offcuts tray","v_ca-trimmings");
+   if(!atStock)h("reject",260,590,139,95,"Examine the spoiled bundles","v_ca-rejections");
    const dressing=dress(id);
    if(atStock){
     if(!s.pressed&&!s.filed)A.pos.paperShelf.forEach((x,i)=>h("stock-"+i,x-59,416,118,62,"Take the stock with a "+M.stocks[i].edge));
@@ -190,7 +195,7 @@ const CreasedAddressRoom=((M,A)=>{
    return A.scene(atStock?"stock":"press",e,s,{door,side,hot,q:Settings.get("quality"),dress:dressing});
   };
  }
- const actions={"crease-native":walk,"crease-scatter":scatter,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
+ const actions={"crease-native":walk,"crease-reject":examineReject,"crease-scatter":scatter,"crease-entry":()=>go(press),"crease-back":()=>go(home),"crease-to-stock":()=>go(stock),"crease-to-press":()=>go(press),
    ...Object.fromEntries(["x","y","turn","foldX","foldY","press","lift","take"].map(k=>["crease-"+k,()=>use(k)])),
    ...Object.fromEntries(M.stocks.map((_,i)=>["crease-stock-"+i,()=>use("stock",i)]))};
  return Object.freeze({press,stock,owns,linked,listed:()=>enabled()?areas:[],entry,scene,mount,actions,pending,receipt,journal,objective,hints});

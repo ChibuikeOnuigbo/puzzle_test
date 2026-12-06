@@ -113,9 +113,62 @@ const CreasedAddressNativeArt=((S,M)=>{
   const rack=S.cabinet;
   box(shade(wood,.58),rack.x0,0,rack.z0,rack.x1,2.019,rack.z1);
   for(const y of [.104,1.21,1.96])box(wood,rack.x1-.038,y,rack.z0-.026,rack.x1+.027,y+.065,rack.z1+.031);
-  for(const [x,y,z] of [[-2.09,.02,1.88],[-1.99,.037,2.11],[-2.12,.015,2.30]]){
-   box(shade(wood,.62),x-.122,y,z-.19,x+.129,y+.275,z+.14);
-   box(shade(wood,1.25),x-.113,y+.117,z-.194,x+.116,y+.143,z-.176);
+  const pallet=S.pallet,deck=S.palletTop;
+  const oak=[.246,.164,.111],mat=[.437,.341,.238],rust=[.322,.137,.099],soak=[.285,.139,.119];
+  for(const z of [pallet.z0,pallet.z1-.095])box(shade(oak,.72),pallet.x0,0,z,pallet.x1,.084,z+.095);
+  for(let k=0;k<4;k++){
+   const z=pallet.z0+k*.245,z1=k===3?pallet.z1:z+.221;
+   box(shade(oak,.85+k%3*.12),pallet.x0,.084,z,pallet.x1,deck,z1);
+   if(mid)for(let i=0;i<(hi?7:3);i++){
+    const v=z+.019+i*(z1-z-.036)/(hi?7:3);
+    box(shade(oak,.66+i%4*.19),pallet.x0+.008,deck,v,pallet.x1-.018-(i*17%29)*.008,deck+.0018,v+.005);
+   }
+   for(const x of [pallet.x0+.056,pallet.x1-.050])box(shade(iron,.59),x-.008,deck,z+.067,x+.008,deck+.003,z+.078);
+  }
+  // Pigment follows the surface; thin pigment edges use the underlying
+  // material color so the dried patches do not read as red warning arrows.
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  function absorbed(x,y,z,rx,rz,salt,pigment,host){
+   const n=hi?21:mid?12:7,edge=[],inner=[];
+   for(let j=0;j<n;j++){
+    const a=2*Math.PI*j/n,w=.71+(j*41+salt*17)%27*.012+Math.sin(a*5+salt)*.11;
+    const co=Math.cos(a),si=Math.sin(a);
+    edge.push([x+co*rx*w,y,z+si*rz*w]);
+    inner.push([x+co*rx*w*.77,y+.0002,z+si*rz*w*.77]);
+   }
+   for(let j=0;j<n;j++){
+    const next=(j+1)%n;
+    quad(mix(host,pigment,.29+(j*11+salt)%8*.055),edge[j],edge[next],inner[next],inner[j]);
+    tri(mix(host,pigment,.68+(j*7+salt)%6*.044),[x,y+.0002,z],inner[j],inner[next]);
+   }
+  }
+  for(const [i,b] of S.bundles.entries()){
+   const {x0,x1,z0,z1,top}=b,x=x0+(x1-x0)*(.43+i*.045);
+   box(shade(mat,.68+i*.08),x0,deck,z0,x1,top-.014,z1);
+   const count=hi?13:mid?7:3;
+   for(let j=0;j<count;j++){
+    const y=deck+.008+(top-deck-.028)*(j+1)/count,r=(i*5+j*13)%11*.0018;
+    box(shade(mat,.79+j%5*.095),x0+r,y,z0-.008-r,x1-r,y+.005+j%3*.001,z1+.006);
+   }
+   quad(shade(mat,1.13),[x0,top-.010,z0],[x1+.009,top-.003,z0+.019],[x1-.021,top-.013,z1],[x0+.011,top-.002,z1-.008]);
+   absorbed(x0+(x1-x0)*.76,top+.003,z0+.088,.080,.079,i+19,shade(soak,.92),shade(mat,1.13));
+   if(mid)absorbed(x0+(x1-x0)*.33,top+.003,z1-.056,.090,.051,i+37,soak,shade(mat,1.13));
+   if(mid)for(let k=0;k<(hi?8:4);k++){
+    const u=x0+.046+(k*14+i*19)%31*.009,l=.019+(k*17+i*5)%45*.0011;
+    quad(mix(mat,soak,.55+(k%4)*.09),
+      [u,deck+.018,z0-.016],[u+.017,deck+.020,z0-.016],
+      [u+.010,deck+l+.029,z0-.016],[u+.004,deck+l+.021,z0-.016]);
+   }
+   box(rust,x-.012,deck,z0-.012,x+.013,top+.012,z1+.012);
+   box(shade(iron,.75),x-.024,top+.012,z0+.040,x+.026,top+.016,z0+.073);
+  }
+  absorbed(-1.718,.012,1.774,.182,.124,42,shade(soak,.71),shade(tile,.91));
+  absorbed(-1.615,.012,1.932,.090,.066,23,shade(soak,.73),shade(tile,.90));
+  for(let i=0;i<(hi?19:mid?8:3);i++){
+   const u=-1.63+i*13%31*.012,v=1.602+i*17%34*.016;
+   const r=.006+(i%5)*.003;
+   quad(shade(soak,.64+i%5*.07),[u-r,.012,v+r*.55],[u+r*.42,.012,v+r],
+       [u+r,.012,v-r*.42],[u-.003,.012,v-r*.8]);
   }
   // All three pins are physical columns. The paper sits above them until
   // the clamp puts its coinciding holes onto the plate.
