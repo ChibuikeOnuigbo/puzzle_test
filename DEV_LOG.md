@@ -3337,3 +3337,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Built four playable workshop rooms off the old ward record. The thread and threshold give clear physical clues to which bay is gone. A striker can move the same hunt creature onto the scale, then the counterweight trades the missing room for its bay.
 - The player must retrieve the original impression, see the same wrist band return, and file the record. Late returns, wrong sound, an occupied deleted-room candidate, 0 Pardon and pause have recovery paths. Normal doors and the existing campaign route are unchanged. Native 3D and uncoached time remain separate work.
+
+### The Return Shunt: the physical first-person stage
+
+- Added a walkable workshop with full-height collision walls and a baffle you must go around and crouch behind. The view and movement tests use the same active room layout. A missing bay is solid, and a player straddling the sill protects that chamber from a swap.
+- The original cues are made of solid pieces: two different strikers, a cut metal scale mark, a live weight dial and the runner's amber band. The same saved record, actor identity, and clock are shared with the illustrated room; 3D is not a second chapter or extra counted playtime.

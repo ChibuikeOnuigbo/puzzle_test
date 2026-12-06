@@ -88,7 +88,27 @@ const ReturnShuntRoom=((M,A)=>{
  }
  window.setInterval(tick,160);
  window.addEventListener("pagehide",()=>{if(live&&owns(here())&&gameRef===State.get().flags)save(live);});
- const actions={"rs-entry":()=>go(desk),
+ function walk(){
+   if(!owns(here())||!enabled()||Rooms.transitioning()||Popups.count())return;
+   const initial=here(),s=state();
+   return ReturnShuntNative.open(s,seed(),State.flag("return-shunt-pose"),(s,event)=>{
+     save(s);
+     if(event==="filed"){
+       State.logEvent("survey","Filed the scale record from both sides of a room trade");
+       State.setCheckpoint(note);
+     }
+   },(v,at,passage,lost)=>{
+     if(lost){
+       if(owns(at)&&at!==initial){State.setRoom(at);Annex.visit(at);}
+       Rooms.render();Game.refreshHUD();RoomFeedback.show("Back in the room view.");return;
+     }
+     if(passage===home){State.setRoom(desk);Rooms.goto(home);return;}
+     State.setFlag("return-shunt-pose",v);
+     if(at!==initial){State.setRoom(at);Annex.visit(at);}
+     Rooms.render();Game.refreshHUD();
+   });
+ }
+ const actions={"rs-entry":()=>go(desk),"rs-world":walk,
    ...Object.fromEntries(Object.values(M.rooms).map(r=>["rs-go-"+r,()=>go(r)])),
    ...Object.fromEntries([east,west].map(r=>["rs-hear-"+r,hear])),
    ...Object.fromEntries(["face","trip","swap","wind","hide","cup","reed","lift","return","verify","file"].map(v=>["rs-"+v,()=>act(v)]))};

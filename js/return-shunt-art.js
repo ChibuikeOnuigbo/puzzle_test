@@ -74,7 +74,7 @@ ${M.visible(s)&&s.runner.room===target?creature(w*.37,h-.8,.75,q,s):""}
       <g transform="translate(636 499)">
        <path d="M-62 5a62 62 0 0 1 124 0v22H-62Z" fill="#242826" stroke="#8a785c" stroke-width="3"/>
        <path d="M-51 1a51 51 0 0 1 102 0" fill="none" stroke="#9e8b60" stroke-width="1.8" stroke-dasharray="3 4"/>
-       <path data-shunt-clock d="M0 0-48 5" stroke="#e4c187" stroke-width="2" transform="rotate(${s.phase==="traded"?Math.max(0,s.timer/e.hold)*180:0})"/>
+       <path data-shunt-clock d="M0 0-48 5" stroke="${s.runner.room===e.live?"#e4ae67":"#c2a683"}" stroke-width="2.4" transform="rotate(${s.phase==="traded"?Math.max(0,s.timer/e.hold)*180:s.runner.room===e.live?136:0})" data-shunt-loaded="${s.runner.room===e.live}"/>
        <circle r="4.4" fill="#926a4e"/>
       </g>`;
      if(!raised){
@@ -131,6 +131,8 @@ ${M.visible(s)&&s.runner.room===target?creature(w*.37,h-.8,.75,q,s):""}
        if(!preview&&s.phase==="traded"&&room===e.lost&&!s.sheet)hit("lift",633,410,219,99,"Lift the original scale impression",`<path d="M644 466l62-44 109 8 29 35-65 27-122-9Z" fill="#a58e69" stroke="#514737" stroke-width="4"/>${t("M697 457l105 7m-111 2 83 10")}`);
      }
    }
+   if(!preview&&!s.panel)hit("world",47,574,147,79,"Walk the physical shunt in first person",
+    '<path d="M58 633l27-49h99l-11 51H58Z" fill="#4f4838" stroke="#2b2925" stroke-width="4"/><path d="M75 623h94m-84-10h85m-79-10h84m-79-10h82" stroke="#948368" stroke-width="3"/>');
    const dark=s.covered&&room===cover;
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-shunt-room="${room}" data-shunt-stage="${s.phase}" data-shunt-view="${s.panel?"instruments":"front"}" data-shunt-covered="${dark}" data-door-wall="47,88,1237,508">
     <defs>${roomGrain}
