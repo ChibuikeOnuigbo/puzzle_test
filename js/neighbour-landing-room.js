@@ -11,7 +11,8 @@ const NeighbourRoom=(()=>{
   const ready=id=>here()===id&&!Rooms.transitioning()&&!Popups.count();
   const settled=()=>read().phase===M.phases.crossed;
   const go=to=>{if(ready(here())&&linked(here(),to))Rooms.goto(to);};
-  let animatedRoom="";
+  let animatedRoom="",boltMotion=null;
+  const animate=()=>!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
   const failedPull=s=>{
     AudioM.woodCatch();
     RoomFeedback.show(s.slider===null?"The grip is in neutral. Its shoe grips neither line.":
@@ -28,6 +29,7 @@ const NeighbourRoom=(()=>{
     const focus=document.activeElement?.dataset?.hs;
     Dialogue.clear();RoomFeedback.clear();State.setFlag(M.key,next);
     if(s.phase!==M.phases.crossed&&next.phase===M.phases.crossed)animatedRoom=id;
+    if(s.latch!==next.latch&&animate())boltMotion=s.latch?44:0;
     Rooms.render();Game.refreshHUD();
     if(focus){
       const target=document.querySelector('#scene-holder .hotspot[data-hs="'+focus+'"]')||
@@ -89,12 +91,13 @@ const NeighbourRoom=(()=>{
     <path d="M-13-98q-5-17 12-20 23 0 20 18-14-1-20-6l-4 12Z" fill="#4a4239"/>
     <path d="M-7-86l16 6 6-7M-7-70l-4 33" fill="none" stroke="#b19b83" opacity=".56" stroke-width="2"/>
   </g>`;
-  function landing(hs){
+  function landing(hs,passive=false){
     const s=read(),i=M.socket(seed()),x=[461,601];
     const outer=j=>x[j];
     const sliding=s.slider===null?531:x[s.slider];
-    const receive=settled(), animate=animatedRoom===M.landing&&!Settings.get("reducedMotion");
-    animatedRoom="";
+    const receive=settled(), moving=!passive&&animatedRoom===M.landing&&animate();
+    const stopX=outer(1-i)+(i?78:119),stopY=i?251:247;
+    if(!passive)animatedRoom="";
     return skin("The Neighbour’s Landing",`
       ${door("neighbour-out",129,"WEST ROOM")}${door("neighbour-refuge",1037,"SHELTER")}
       <path d="M340 431h370l26 26H319Z" fill="#35302a" stroke="#252722" stroke-width="5"/>
@@ -108,17 +111,28 @@ const NeighbourRoom=(()=>{
       <g clip-path="url(#nb-grille)">
         <path d="M861 263h145v139H861Z" fill="#272b25"/>
         <path d="M870 391l53-34h77v43H869Z" fill="#55523f" opacity=".75"/>
-        ${!receive?person(938,401,.87):animate?`<g>${person(938,401,.87,true)}<animateTransform attributeName="transform" type="translate" values="0 0;26 -3;52 0;78 -3;110 0" keyTimes="0;.25;.5;.75;1" dur="1.05s" fill="freeze"/></g>`:""}
+        ${!receive?person(938,401,.87):moving?`<g>${person(938,401,.87,true)}<animateTransform attributeName="transform" type="translate" values="0 0;26 -3;52 0;78 -3;110 0" keyTimes="0;.25;.5;.75;1" dur="1.05s" fill="freeze"/></g>`:""}
         <path data-neighbour-shutter="${receive?"up":"down"}" d="M875 260v145m20-145v145m20-145v145m20-145v145m20-145v145m20-145v145m20-145v145"
           transform="translate(0 ${receive?-133:s.phase===M.phases.blocked?-9:0})" fill="none" stroke="#746b59" opacity=".46" stroke-width="4">
-          ${animate?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -133" keyTimes="0;1" dur=".46s" fill="freeze"/>':""}
+          ${moving?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -133" keyTimes="0;1" dur=".46s" fill="freeze"/>':""}
         </path>
+      </g>
+      <g data-neighbour-pulley="${i}" ${passive?"":`role="img" aria-label="The ${i?"right":"left"} cable continues around a grooved pulley to the grille"`}>
+        <path d="M776 188h53v57h-48Z" fill="#54493c" stroke="#2b2622" stroke-width="4"/>
+        <circle cx="808" cy="217" r="18" fill="url(#nb-brass)" stroke="#382d25" stroke-width="5"/>
+        <circle cx="808" cy="217" r="10" fill="#4b4032" stroke="#a2835e" stroke-width="2"/>
+        <circle cx="808" cy="217" r="3.6" fill="#aa8f6d"/>
       </g>
       <path data-neighbour-route d="M${outer(i)} 335V216Q${outer(i)} 203 ${outer(i)+14} 203H794q21 0 21 23v73h42" fill="none" stroke="#272821" stroke-width="9"/>
       <path d="M${outer(i)} 335V216Q${outer(i)} 203 ${outer(i)+14} 203H794q21 0 21 23v73h42" fill="none" stroke="#b0a48c" stroke-width="3"/>
       ${[outer(i)+24,790].map(px=>`<path d="M${px} 197v12" stroke="#473f30" stroke-width="6"/><path d="M${px-1} 198v10" stroke="#877862" stroke-width="2"/>`).join("")}
       <path d="M${outer(1-i)} 335V${i?251:247}h${i?78:119}m-3-11v22h13v-22Z" fill="none" stroke="#262921" stroke-width="8"/>
       <path d="M${outer(1-i)} 335V${i?251:247}h${i?78:119}m-3-11v22h13v-22Z" fill="none" stroke="#8a7e69" stroke-width="3"/>
+      <g data-neighbour-terminal="${1-i}" transform="translate(${stopX} ${stopY})" ${passive?"":`role="img" aria-label="The ${i?"left":"right"} line ends in a capped fitting"`}>
+        <path d="M-4-13h14v26H-4Z" fill="#615548" stroke="#302721" stroke-width="3"/>
+        <path d="M3-10h9q11 10 0 20H3Z" fill="url(#nb-brass)" stroke="#3a2d26" stroke-width="2"/>
+        <path d="M8-7h4m-4 14h4" stroke="#ba9970" opacity=".53"/>
+      </g>
       ${s.phase===M.phases.echo?`<path data-neighbour-echo d="M${i?552:733} ${i?251:247}h17" stroke="#b67d59" stroke-width="6" stroke-linecap="round"/>`:""}
       ${[0,1].map(j=>`<g id="v_neighbour-${j}" data-neighbour-socket="${j}">
         <circle cx="${x[j]}" cy="354" r="21" fill="#575346" stroke="#211f1c" stroke-width="4"/>
@@ -138,18 +152,15 @@ const NeighbourRoom=(()=>{
           transform="rotate(${receive?69:s.phase===M.phases.blocked?12:-53})"/>
       </g>
       <path d="M849 405h159l19 24H826Z" fill="#5e5549" stroke="#2a2b25" stroke-width="4"/>
-      <g id="v_neighbour-diagram"><path d="M710 288h99v84H710Z" fill="#746953" stroke="#393329" stroke-width="3"/>
-        <path d="M721 313h45v-11h17m-62 43h40v10h24" fill="none" stroke="#322e24" stroke-width="3"/>
-        <path d="M782 295h13v13h-13Zm2 55h9v11h-9Z" fill="#beb195" stroke="#4d4738" stroke-width="2"/>
-      </g>`,
+      <path d="M726 359h61v7h-61Zm9 10h42" fill="#4b4338" stroke="#5b4c3b" stroke-width="2"/>`,
       doorSpot(hs,"neighbour-out",129,"Return to the West Bedroom")+
       doorSpot(hs,"neighbour-refuge",1037,"Walk through the service door to the shelter")+
-      hs("neighbour-diagram",700,281,111,94,"Trace the mechanical lines and the resident’s shutter","v_neighbour-diagram")+
       (!receive?[0,1].map(j=>hs("neighbour-"+j,x[j]-35,326,70,51,"Seat the grip on the "+(j?"right":"left")+" line","v_neighbour-"+j)).join("")+
       hs("neighbour-pull",sliding-29,385,65,48,"Pull the shutter grip","v_neighbour-pull"):""));
   }
   function refugeScene(hs){
-    const s=read(),receive=settled();
+    const s=read(),receive=settled(),end=s.latch?44:0,from=boltMotion;
+    boltMotion=null;
     return skin("The Neighbour’s Shelter",`
       ${door("neighbour-landing",129,"LANDING")}${ShutWindRoom.entryArt()}
       <path d="M749 181h268v245H749Z" fill="#322f27" stroke="#6e6250" stroke-width="8"/>
@@ -161,7 +172,7 @@ const NeighbourRoom=(()=>{
       <g id="v_neighbour-latch" data-neighbour-latch="${s.latch?"clear":"seated"}">
         <path d="M897 349h79v36h-79Z" fill="#514838" stroke="#302b23" stroke-width="4"/>
         <path d="M863 363h56v14h-56Z" fill="#302f26" stroke="#937e5f" stroke-width="3"/>
-        <g transform="translate(${s.latch?44:0} 0)">
+        <g transform="translate(${end} 0)" data-neighbour-bolt-leaf>
           <path d="M865 366h61v8h-61Z" fill="url(#nb-brass)" stroke="#292820" stroke-width="2"/>
           <ellipse cx="908" cy="370" rx="7" ry="12" fill="#ab8d67" stroke="#4e4534" stroke-width="3"/>
         </g>
@@ -182,16 +193,10 @@ const NeighbourRoom=(()=>{
       (!receive?hs("neighbour-latch",855,330,149,67,s.latch?"Re-seat the receiving bolt":"Withdraw the receiving bolt from the shutter","v_neighbour-latch"):"")+
       (receive&&!s.met?hs("neighbour-meet",644,334,87,185,"Talk to the resident beside the bench","v_neighbour-meet"):""));
   }
-  function describe(){
-    if(!ready(M.landing))return;
-    const s=read(),i=M.socket(seed());
-    Puzzles.paperPopup("TWO SHUTTER LINES",`<p>The ${i?"right":"left"} line bends around an iron roller and ends on the shutter beside the resident's grille. The other ends in a capped duct.</p>
-    <p>${s.latch?"The receiving bolt is withdrawn.":"A bolt in the shelter holds the far end of the shutter down."}</p>`);
-  }
   const actions={"neighbour-entry":()=>go(M.landing),"neighbour-out":()=>go(M.home),
     "neighbour-landing":()=>go(M.landing),"neighbour-refuge":()=>go(M.refuge),
     "neighbour-0":()=>change(M.landing,0),"neighbour-1":()=>change(M.landing,1),
     "neighbour-pull":()=>change(M.landing,"pull"),"neighbour-latch":()=>change(M.refuge,"latch"),
-    "neighbour-meet":()=>change(M.refuge,"meet"),"neighbour-diagram":describe};
-  return {owns:M.owns,available,linked,listed,objective,hints,journal,entryArt,entrySpot,landing,refugeScene,actions};
+    "neighbour-meet":()=>change(M.refuge,"meet")};
+  return {owns:M.owns,available,linked,listed,objective,hints,journal,entryArt,entrySpot,landing,refugeScene,actions,preview:()=>landing(()=>"",true)};
 })();

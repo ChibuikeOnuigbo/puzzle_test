@@ -3875,7 +3875,7 @@ const Rooms = (() => {
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),
     refugeloft:()=>RefugeArt.loft(()=>""),
-    neighbourlanding:()=>NeighbourRoom.landing(()=>""),
+    neighbourlanding:NeighbourRoom.preview,
     neighbourrefuge:()=>NeighbourRoom.refugeScene(()=>""), windapron:()=>ShutWindRoom.preview("windapron"),
     windintake:()=>ShutWindRoom.preview("windintake"),windreturn:()=>ShutWindRoom.preview("windreturn"),
     offsetprint:()=>OffsetRoom.bay(()=>""),

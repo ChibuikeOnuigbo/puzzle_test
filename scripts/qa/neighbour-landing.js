@@ -51,6 +51,11 @@ async function visit(browser,edition,input="mouse",standard=false){
     await p.evaluate(()=>{Dialogue.clear();RoomFeedback.clear();});
     await snap("west-entry");await go("neighbour-entry",landing);
     await snap("shutter-lines");
+    const pulley=p.locator('[data-neighbour-pulley="'+edition+'"]'),cap=p.locator('[data-neighbour-terminal="'+(1-edition)+'"]');
+    a.match(await pulley.getAttribute("aria-label"),/grooved pulley to the grille/);
+    a.match(await cap.getAttribute("aria-label"),/ends in a capped fitting/);
+    a.equal(await spot("neighbour-diagram").count(),0);
+    a.equal(await p.getByRole("dialog").count(),0);
     a.equal(await p.locator("[data-neighbour-semaphore=rest]").count(),1);
     await hit("neighbour-pull");a.equal((await progress()).phase,"rest");
     await hit("neighbour-"+(1-edition));await hit("neighbour-pull");
@@ -64,7 +69,9 @@ async function visit(browser,edition,input="mouse",standard=false){
     a.equal((await progress()).phase,"blocked");a.equal(await p.locator("[data-neighbour-shutter=down]").count(),1);
     await go("neighbour-refuge",shelter);
     a.equal(await spot("neighbour-meet").count(),0);
+    const bolt=p.locator("[data-neighbour-bolt-leaf]"),seat=await bolt.getAttribute("transform");
     await hit("neighbour-latch");a.equal((await progress()).latch,true);
+    a.notEqual(await bolt.getAttribute("transform"),seat);
     await snap("receiving-bolt");
     await hit("neighbour-latch");a.equal((await progress()).latch,false);
     await hit("neighbour-latch");a.equal((await progress()).latch,true);

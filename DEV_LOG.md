@@ -2669,3 +2669,15 @@ return never needs a puzzle receipt.
 - Duration: new playable branch, not timed by an uncoached player.
 - Next: broaden substantial new play without padding and verify
   first-time times separately from known-answer test routes.
+
+## 2026-12-06: The Neighbour’s shutter hardware
+
+The working cable now turns on a painted pulley at the grille; the
+other line visibly ends in a sealed cap. Players can read both
+without opening a diagram popup. The receiving bolt slides on its
+fixed base while its handle stays attached. The ordinary door to
+the shelter stays usable before the resident crosses, and neither
+route nor older save conditions changed.
+
+- Duration: no extra gameplay minutes credited for presentation.
+- Next: continue building original play, not added inspection steps.
