@@ -55,14 +55,34 @@ const SluiceFauna=(()=>{
       </g>${pincers}
     </g>`;
   }
-  const rat=(x,y,s,ghost=false)=>`<g transform="translate(${x} ${y}) scale(${s})" data-sluice-fauna="rat" opacity="${ghost?".45":".94"}">
-    <ellipse cx="-4" cy="3" rx="40" ry="6" fill="#161713" opacity=".66"/>
-    <path d="M-20-8q-16 6-19 8-20 9-30-6t-19-6" fill="none" stroke="#a1806a" stroke-linecap="round" stroke-width="3"/>
-    <path d="M-27-2q-6-11 4-22 10-13 29-8 12 4 18 11 12 2 19 15l-13 5H8l-12 4Z" fill="url(#sluice-rat)" stroke="#23231d" stroke-width="2.3"/>
-    <circle cx="22" cy="-18" r="6" fill="#6d5949" stroke="#30251e" stroke-width="2"/>
-    <path d="M-2-4l3 6h13m12-8 4 5h11M28-7l17-4m-15 7 15 1" stroke="#726d5b" stroke-width="1.4" fill="none"/>
-    <circle cx="32" cy="-10" r="2" fill="#dad1a0"/>
-  </g>`;
+  function rat(x,y,s,ghost=false){
+    const q=Settings.get("quality");
+    const coat="M-32-1q-7-18 7-31 12-11 29-5 12 4 21 16 10 1 18 13l-10 7-21-2q-21 5-44 2Z";
+    const hairs=q==="low"?"":Array.from({length:q==="high"?52:23},(_,i)=>{
+      const u=-27+i*31%49,v=-29+i*19%27;
+      if(((u+5)/26)**2+((v+17)/18)**2>.78)return "";
+      return `<path d="M${u} ${v}l${3+i%5} ${-1-i%3}" stroke="${i%3?"#211e1e":"#a28a74"}" stroke-width="${.5+i%2*.2}" opacity="${i%3?".59":".47"}"/>`;
+    }).join("");
+    return `<g transform="translate(${x} ${y}) scale(${s})" data-sluice-fauna="rat" data-rat-echo="${ghost}" opacity="${ghost?.54:.98}">
+      <ellipse cx="-4" cy="4" rx="53" ry="10" fill="url(#sluice-shadow)" opacity="${ghost?.38:.85}"/>
+      <ellipse cx="13" cy="4" rx="20" ry="3" fill="#110f0d" opacity=".68"/>
+      <g class="sluice-rat-tail">
+        <path d="M-26-8q-13 4-19 10-15 12-29-1-5-4-12-4" fill="none" stroke="#22201c" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-25-9q-15 5-21 10-15 11-28-1-5-5-12-4" fill="none" stroke="#8a6b5c" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <g class="sluice-rat-shoulder">
+        <path d="M-16-8l2 9 9 2m23-7 7 6 13 1" stroke="#322924" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="${coat}" fill="url(#sluice-rat)" stroke="#23231d" stroke-width="2.3"/>
+        ${q!=="low"?'<path d="M-28-9q11-13 26-15 5 1 10 4-12 9-35 10Z" fill="#9f8770" opacity=".21"/>'+hairs:""}
+        <path d="M16-21q-5-8-1-12 6-6 12-1 4 4 0 13Z" fill="url(#sluice-rat-ear)" stroke="#30251e" stroke-width="1.7"/>
+        <path d="M20-28q0-6 4-4" stroke="#c28c75" stroke-width="1.3" opacity=".68" fill="none"/>
+        <path d="M31-7l14-4m-11 6 15-1m-15 2 12 4" stroke="#b3a086" stroke-width=".9" opacity=".68" fill="none"/>
+        <circle cx="31" cy="-13" r="2.4" fill="#1d1717"/><circle cx="31.5" cy="-13.4" r=".94" fill="#e6bc8a"/>
+        <path d="M40-8l4 1-2 3-3-2Z" fill="#8f5c56"/>
+        ${!ghost&&q!=="low"?'<path d="M41 -3q5 3 2 7" stroke="#75423d" stroke-width="1.15" fill="none"/><circle cx="43" cy="5" r="1.1" fill="#93554c"/>':""}
+      </g>
+    </g>`;
+  }
   // These profiles are diegetic stamps. The socket, the plan and the iron
   // culvert lip deliberately share their silhouettes, not a color code.
   const marks = [
@@ -117,6 +137,7 @@ const SluiceFauna=(()=>{
   <linearGradient id="sluice-carapace" x2="18%" y2="100%"><stop stop-color="#896949"/><stop offset=".38" stop-color="#473a30"/><stop offset=".67" stop-color="#5b4436"/><stop offset="1" stop-color="#272522"/></linearGradient>
   <linearGradient id="sluice-runner-plate" x2="88%" y2="80%"><stop stop-color="#402e27"/><stop offset=".48" stop-color="#9c7952"/><stop offset="1" stop-color="#45312a"/></linearGradient>
   <clipPath id="sluice-runner-opening"><path d="M-28-23H28V66H-28Z"/></clipPath>
+  <radialGradient id="sluice-rat-ear"><stop stop-color="#a17663"/><stop offset="1" stop-color="#553d39"/></radialGradient>
   <linearGradient id="sluice-rat" x2="3%" y2="100%"><stop stop-color="#827665"/><stop offset=".52" stop-color="#5b5144"/><stop offset="1" stop-color="#312d26"/></linearGradient>`;
   return {scorpion,rat,material,culverts,marks};
 })();

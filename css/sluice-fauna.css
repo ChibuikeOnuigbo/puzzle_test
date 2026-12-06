@@ -70,3 +70,24 @@ body:not(.reduced) [data-sluice-beast] .sluice-drip { animation: sluice-drip 2.6
 @media (prefers-reduced-motion:reduce) {
   body:not(.reduced) [data-sluice-beast] :is(.sluice-tail-beat,.sluice-claw,.sluice-drip) { animation:none; }
 }
+
+/* A pair of wary movements, then a long pause. Echo stays fixed in place. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) [data-rat-echo="false"] .sluice-rat-tail {
+    transform-origin:-26px -8px;
+    animation:sluice-rat-flick 4.8s steps(2,end) infinite;
+  }
+  body:not(.reduced) [data-rat-echo="false"] .sluice-rat-shoulder {
+    transform-origin:7px 2px;
+    animation:sluice-rat-listen 4.8s ease-in-out infinite;
+  }
+}
+@keyframes sluice-rat-flick {
+  0%,38%,52%,100% { transform:rotate(0deg); }
+  43% { transform:rotate(-5deg); }
+  47% { transform:rotate(2deg); }
+}
+@keyframes sluice-rat-listen {
+  0%,33%,73%,100% { transform:rotate(0); }
+  45%,62% { transform:rotate(2deg) scale(1,.97); }
+}

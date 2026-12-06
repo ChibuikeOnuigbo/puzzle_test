@@ -166,6 +166,16 @@ async function attempt(browser, mode, variant=0) {
     await hit(page,"sluice-line"); await pull(physical);
     assert.equal(await page.locator('[data-sluice-pose="away"]').count(),1);
     assert.equal(await page.locator('[data-sluice-fauna="rat"]').count(),2);
+    const liveRat=page.locator('[data-rat-echo="false"]');
+    const copiedRat=page.locator('[data-rat-echo="true"]');
+    assert.equal(await liveRat.locator('.sluice-rat-tail').evaluate(el=>getComputedStyle(el).animationName),animate?"sluice-rat-flick":"none");
+    assert.equal(await copiedRat.locator('.sluice-rat-tail').evaluate(el=>getComputedStyle(el).animationName),"none","only the living rat moves");
+    if(animate&&process.env.HOUSE17_RAT_CAPTURE){
+      await page.locator(".popup-overlay").last().waitFor({state:"hidden"});
+      await page.evaluate(()=>{Dialogue.clear();RoomFeedback.clear();document.activeElement?.blur();});
+      await page.mouse.move(1278,797);
+      await page.screenshot({path:process.env.HOUSE17_RAT_CAPTURE});
+    }
     await to("sluice-cross","grille");
     const pincer=page.locator('[data-sluice-pose="strike"]');
     assert.equal(await pincer.count(),1);
