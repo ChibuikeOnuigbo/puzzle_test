@@ -135,6 +135,25 @@ async function attempt(browser, mode, variant=0) {
     assert.ok(stance.every(p=>p.matched&&p.static),"all eight toes stay on their own contact patches");
     const claws=await guard.locator("[data-sluice-claw-shell]").evaluateAll(parts=>parts.map(p=>p.getAttribute("d")));
     assert.equal(new Set(claws).size,2,"the crusher and cutter are different silhouettes");
+    assert.equal(await guard.locator('[data-sluice-jaw="fixed"]').count(),2);
+    const jawMotion=await guard.locator('[data-sluice-jaw="moving"]').evaluateAll((nodes,animate)=>nodes.map(node=>{
+      const [animation]=node.getAnimations(),joint=node.nextElementSibling;
+      if(!animate)return {disabled:!animation};
+      const [wrist]=node.parentElement.getAnimations();
+      animation.pause();wrist.pause();wrist.currentTime=0;
+      const x=Number(joint.getAttribute("cx")),y=Number(joint.getAttribute("cy"));
+      const at=(t,dx,dy)=>{
+        animation.currentTime=t;
+        return new DOMPoint(x+dx,y+dy).matrixTransform(node.getScreenCTM());
+      };
+      const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const samePin=dist(at(0,0,0),at(2450,0,0)),movesTooth=dist(at(0,25,2),at(2450,25,2));
+      const correctSite=dist(at(2450,0,0),new DOMPoint(x,y).matrixTransform(joint.getScreenCTM()));
+      animation.play();wrist.play();
+      return {samePin,movesTooth,correctSite};
+    }),animate);
+    if(animate)assert.ok(jawMotion.every(p=>p.samePin<.15&&p.correctSite<.15&&p.movesTooth>1.5),JSON.stringify(jawMotion));
+    else assert.ok(jawMotion.every(p=>p.disabled),"low/reduced fixtures do not animate pincers");
     assert.equal(await guard.locator(".sluice-mouthparts").evaluate(e=>getComputedStyle(e).animationName),animate?"sluice-mouthparts":"none");
     assert.equal(await guard.locator("[data-sluice-lesion]").count(),animate?2:0);
     assert.equal(await guard.locator("[data-sluice-ridge]").count(),animate?1:0);

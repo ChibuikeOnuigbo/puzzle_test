@@ -107,3 +107,20 @@ body:not(.reduced) [data-sluice-beast] .sluice-drip { animation: sluice-drip 2.6
 
 /* The bead stays on its animated tail joint; only the released drop moves. */
 body:not(.reduced) [data-sluice-beast] .sluice-stinger-drop { animation-delay: .73s; }
+
+/* The thin tooth closes on a fixed joint; the rest of the pedipalp may
+   recoil but the moving finger always remains attached to its own pin. */
+.sluice-jaw { transform-origin:var(--jaw-x) var(--jaw-y); }
+[data-sluice-pose="strike"] .sluice-jaw {transform:rotate(-27deg)}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduced) [data-sluice-pose="guard"] .sluice-jaw {
+    animation:sluice-pincer-close 3.8s cubic-bezier(.54,.19,.40,1) infinite;
+  }
+  body:not(.reduced) [data-sluice-pose="guard"] .sluice-claw-right .sluice-jaw {animation-delay:-.27s}
+}
+@keyframes sluice-pincer-close {
+  0%,56%,83%,100% {transform:rotate(0deg)}
+  58% {transform:rotate(6deg)}
+  64% {transform:rotate(-29deg)}
+  74% {transform:rotate(-25deg)}
+}

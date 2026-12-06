@@ -21,3 +21,12 @@ test("all actual scorpion feet finish on the same wet deck in both states",()=>{
     for(const [_,u,v] of toes)a.ok(Art.fits(x+s*u*(name==="away"?-1:1),y+s*v),name+": "+u+", "+v);
   }
 });
+test("each pincer has a measured joint, one fixed tooth and a separate moving tooth",()=>{
+ for(const p of ["guard","away","strike"]){
+  const html=Fauna.scorpion(0,0,1,p);
+  const pins=[...html.matchAll(/class="sluice-jaw-pin" cx="(\d+)" cy="(\d+)"/g)].map(m=>[m[1],m[2]]);
+  const jaws=[...html.matchAll(/data-sluice-jaw="moving" style="--jaw-x:(\d+)px;--jaw-y:(\d+)px"/g)].map(m=>[m[1],m[2]]);
+  a.deepEqual(pins,[["11","11"],["14","9"]]); a.deepEqual(jaws,pins);
+  a.equal((html.match(/data-sluice-jaw="fixed"/g)||[]).length,2);
+ }
+});

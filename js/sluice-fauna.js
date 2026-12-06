@@ -49,14 +49,28 @@ const SluiceFauna=(()=>{
     }).join("");
     const pincers=[-1,1].map(dir=>{
       const crusher=dir<0, arm=dir*(danger?81:59), up=(danger?112:137)+(crusher?0:-5);
-      const outline=crusher?"M-16 9Q-13-14 4-19 29-22 38 3L27 1l-6-6-6 5 3 9 9 8 12-4Q35 31 16 34-5 34-16 9Z"
-        :"M-15 6Q-8-11 9-12 24-9 39-2l2 7-17-2-6 3 3 8 10 2 8-2-2 7-12 7Q1 33-15 6Z";
+      // A pincer closes around its own lateral joint. The wrist still
+      // carries the whole assembly, but it never scales the teeth.
+      const hinge=crusher?[11,11]:[14,9];
+      const dbase=crusher?"M-16 9Q-13-14 2-18 20-17 24-3 21 14 22 25 14 31-7 31L-16 9Z"
+        :"M-15 6Q-8-11 9-12 21-8 23 4L19 21 9 26Q-8 25-15 6Z";
+      const fixed=crusher?"M8-8q17-12 27 0l4 11-10-3-7-6-8 6-7-2Z":
+        "M12-6q18-2 27 4l2 7-14-3-9 3-8-2Z";
+      const moving=crusher?"M5 9q8-5 13 1l10 8 13-4-4 12-10 5-18-3-7-8Z":
+        "M9 8l8-3 7 7 12 2 7-3-4 10-13 6-12-3-7-7Z";
+      const ink=quality==="low"?"#87664c":"url(#sluice-wet-plate)";
       return `<g transform="translate(${arm} ${up}) scale(${dir} 1)" data-sluice-pedipalp>
         <path d="M-44 13q23-9 39-3" stroke="#241d19" stroke-width="19" fill="none" stroke-linecap="round"/>
         <path d="M-45 10q25-13 42-1" stroke="#6c5140" stroke-width="7" fill="none"/>
         <g class="sluice-claw sluice-claw-${dir<0?"left":"right"}" data-sluice-claw="${crusher?"crusher":"cutter"}">
-        <path data-sluice-claw-shell d="${outline}" fill="url(#sluice-wet-plate)" stroke="#1e1d1b" stroke-width="4"/>
-        <path d="${crusher?"M-9 18Q-7-4 14-12M3 26l12 2 12-4m0-27 5 3":"M-9 11Q-3-5 13-5L31 0M3 21l11 4 12-2"}" stroke="#c0a281" stroke-width="1.7" fill="none"/>
+        <path data-sluice-claw-shell d="${dbase}" fill="url(#sluice-wet-plate)" stroke="#1e1d1b" stroke-width="3.4"/>
+        <path d="${fixed}" fill="${ink}" stroke="#1e1d1b" stroke-width="2.6" stroke-linejoin="round" data-sluice-jaw="fixed"/>
+        <g class="sluice-jaw" data-sluice-jaw="moving" style="--jaw-x:${hinge[0]}px;--jaw-y:${hinge[1]}px">
+          <path d="${moving}" fill="${ink}" stroke="#171916" stroke-width="2.7" stroke-linejoin="round"/>
+          ${detail?`<path d="${crusher?"M22 21l6 4 7-3":"M22 18l7 4 7-4"}" stroke="#bca083" stroke-width="1.4" fill="none"/><path d="${crusher?"M27 16l-2 2m4-1 1 3m2-4 1 3":"M29 13l-2 2m4-1 1 2"}" stroke="#d3b18a" stroke-width="1" fill="none"/>`:""}
+        </g>
+        <circle class="sluice-jaw-pin" cx="${hinge[0]}" cy="${hinge[1]}" r="${crusher?5.5:4.2}" fill="#4d3829" stroke="#b29270" stroke-width="1.3"/>
+        <path d="${crusher?"M-9 18Q-7-4 11-12M3 26l9 2m15-35 5 3":"M-9 11Q-3-5 12-5m12 2 7 3M3 21l8 3"}" stroke="#c0a281" stroke-width="1.55" fill="none"/>
         ${high&&!away?`<path data-sluice-lesion d="${crusher?"M15-13l-5 6 3 3-5 9m2 5-3 7":"M21 12l4 4-4 4 6 2"}" stroke="#421d1c" stroke-width="3.1" stroke-linejoin="round" fill="none"/><path d="${crusher?"M15-12l-4 5 2 2":"M22 13l4 3"}" stroke="#a95649" stroke-width="1.2" fill="none"/>`:""}
         ${quality!=="low"?'<path d="M-2 4l3 5m8-15-1 5m9-2-1 4m-2 21 6-2 3-4m-14 9 4 1" stroke="#382920" stroke-width="1.2" opacity=".75" fill="none"/>':""}
       </g></g>`;

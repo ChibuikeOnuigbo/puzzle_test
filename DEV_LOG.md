@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Hinge the Sluice scorpion’s pincer teeth
+
+Each of the guard’s pincers now has a fixed tooth and a separate
+finger that closes around a drawn joint. The heavy crusher and the
+narrow cutter twitch at slightly different points, with the wrist
+following through. Feet, contact patches, and danger cues hold
+their former positions. Reduced motion shows the authored rest or
+strike pose without running the animation.
+
 ## 2026-12-06: Dress the scullery as a used workshop
 
 Brush broken plaster away from the casting stand, lift a dirty dishcloth
