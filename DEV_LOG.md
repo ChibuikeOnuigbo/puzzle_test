@@ -2530,3 +2530,14 @@ lean-to. The illustrated route and the sash share one save.
 
 - Duration: the walk does not establish an uncoached first-play result.
 - Next: extend the early story rather than counting the alternate view twice.
+
+## 2026-12-06: Unheard Floor keeper sprite
+
+Redrew the keeper’s original small pixel sprite with front, side and
+back porcelain planes, split seams, articulated hands, and weighted
+boots. The highest setting adds restrained dark staining and cloth
+wear. The same eight camera directions, body size, floor contact,
+walking phases, freeze behavior and pursuit timing stay intact.
+
+- Duration: an art pass only; first-time play remains unmeasured.
+- Next: develop another substantial playable chapter with real story.

@@ -132,6 +132,24 @@ async function run(b,mobile=false,paper=false,standard=false){
      await go("entry");await click(loc("out"));await wait(()=>State.get().room==="tidecabinet");return;
    }
    await wait(()=>!!window.__unheardView);
+   if(!mobile){
+     const atlas=await p.evaluate(()=>{
+       const mesh=UnheardFloorArt.mesh,q=Settings.get("quality");
+       Settings.set("quality","high");
+       const cells=Array.from({length:32},(_,i)=>mesh.sprite(i));
+       const pixels=cells.map(canvas=>canvas.toDataURL());
+       const contact=cells.every(c=>{
+         const ctx=c.getContext("2d"),floor=ctx.getImageData(0,91,c.width,7).data;
+         return c.width===52&&c.height===98&&floor.some((v,i)=>i%4===3&&v>127);
+       });
+       const keeper={position:{x:0,z:0},frozen:true,facing:0,stride:.1},v={x:1,z:1};
+       const fixed=mesh.angle(v,keeper)===mesh.angle(v,{...keeper,stride:.62});
+       Settings.set("quality","low");const low=mesh.sprite(0).toDataURL();
+       Settings.set("quality",q);
+       return {directions:new Set(pixels.filter((_,i)=>i%4===0)).size,walk:new Set(pixels.slice(0,4)).size,contact,fixed,tiers:low!==pixels[0]};
+     });
+     a.equal(atlas.directions,8);a.ok(atlas.walk>=3);a.ok(atlas.contact&&atlas.fixed&&atlas.tiers);
+   }
    await march(2.44,-1.58);
    await use("north");await wait(()=>window.__unheardView.closed==="north");
    await march(3.18,-1.87);await face(5.2,-1.87);
@@ -160,6 +178,7 @@ async function run(b,mobile=false,paper=false,standard=false){
    await orbit(13,1.86);await wait(()=>window.__unheardView.samples===7);
    await shot("keeper");
    const k=(await read()).keeper;await face(k.x,k.z,k.y);await wait(()=>window.__unheardView?.frozen);
+   await shot("keeper-frozen");
    await p.keyboard.press("KeyF");await box.waitFor({state:"detached",timeout:13000});
    a.equal(await p.evaluate(()=>State.flag("unheard-floor").samples),7,"capture never takes the recorded evidence");
    await map("entry").waitFor();
