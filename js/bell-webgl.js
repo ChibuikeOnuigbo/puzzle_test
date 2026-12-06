@@ -136,6 +136,27 @@ const BellWebGL=(()=>{
        float n=dot(rel,axisZ);
        gl_Position=vec4(dot(rel,axisX)*focal.x,dot(rel,axisY)*focal.y,n*1.00669-.160535,n);
      }`;
+   const lights=world.practicals?.slice(0,3)||[];
+   const quality=Settings.get("quality");
+   const reduced=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const litStage=lights.length>0&&DreamPracticalLight.tier(quality)>0;
+   const sourcePos=new Float32Array(9),lightZones=new Float32Array(12),lightPower=new Float32Array(3);
+   if(litStage)lights.forEach((p,i)=>{sourcePos.set([p.x,p.y,p.z],i*3);lightZones.set(p.zone,i*4);});
+   const actualLight=litStage?`
+     uniform vec3 practicalSources[3];
+     uniform vec4 practicalZones[3];
+     uniform vec3 practicalPower;
+     vec3 lampWash() {
+       float strength=0.0;
+       for(int i=0;i<3;i++){
+         vec4 b=practicalZones[i];
+         float mask=step(b.x,worldPoint.x)*step(worldPoint.x,b.y)*step(b.z,worldPoint.z)*step(worldPoint.z,b.w);
+         vec3 d=practicalSources[i]-worldPoint;
+         float dist=length(d),cone=smoothstep(.19,.89,d.y/max(dist,.0001));
+         strength+=mask*practicalPower[i]*cone/(1.+.29*dist*dist);
+       }
+       return vec3(1.0,.63,.32)*strength;
+     }`:`vec3 lampWash() { return vec3(0.); }`;
    const luminance=`
      varying vec3 worldPoint,rel;
      uniform bool lamp;
@@ -143,7 +164,7 @@ const BellWebGL=(()=>{
      float lit() {
        float d=length(rel),cone=smoothstep(.80,.98,dot(normalize(rel),axisZ));
        return clamp(.51-d*.038,.17,.51)+(lamp?cone*max(.06,.46-d*.058):0.);
-     }`;
+     }`+actualLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0;
    const actorVertices=new Float32Array(18);
@@ -153,6 +174,7 @@ const BellWebGL=(()=>{
    const attrSlots=(p,paint)=>{
      const uniform=n=>gl.getUniformLocation(p,n);
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
+        source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),
         eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
@@ -175,10 +197,10 @@ const BellWebGL=(()=>{
        float hash(vec3 q){return fract(sin(dot(q,vec3(37.9,7.3,19.8)))*13519.3);}
        void main(){vec3 q=floor(worldPoint*96.);float dirt=.82+hash(q)*.25;
        float mortar=step(.025,fract(worldPoint.y*3.4))*step(.09,fract((worldPoint.x+worldPoint.z)*2.+step(.5,fract(worldPoint.y*1.7))*.5));
-       gl_FragColor=vec4(shade*lit()*dirt*(.87+mortar*.13)+vec3(.038,.022,.021),1.);}`);
+       gl_FragColor=vec4(shade*(vec3(lit())+lampWash())*dirt*(.87+mortar*.13)+vec3(.038,.022,.021),1.);}`);
      entity=program(perspective+`attribute vec2 coords; varying vec2 uv;void main(){depth();uv=coords;}`,
        `precision mediump float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
-       void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(.45+lit()*.63),1.);}`);
+       void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76),1.);}`);
      shellSlots=attrSlots(shell,"paint");actorSlots=attrSlots(entity,"coords");
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
      initBuffer(actorBuf,actorVertices.byteLength,gl.DYNAMIC_DRAW);
@@ -243,12 +265,18 @@ const BellWebGL=(()=>{
        }
      }
      const sy=Math.sin(v.yaw),cy=Math.cos(v.yaw),sp=Math.sin(v.pitch),cp=Math.cos(v.pitch);
+     if(litStage)lights.forEach((p,i)=>{
+       lightPower[i]=DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced);
+     });
      const uniforms=t=>{
        gl.useProgram(t.p);
        gl.uniform3f(t.eye,v.x,Number.isFinite(v.eyeY)?v.eyeY:1.57,v.z);
        gl.uniform3f(t.x,cy,0,-sy);gl.uniform3f(t.y,-sy*sp,cp,-cy*sp);gl.uniform3f(t.z,sy*cp,sp,cy*cp);
        gl.uniform2f(t.focal,1.48*canvas.height/canvas.width,1.48);
        gl.uniform1i(t.lamp,v.lamp?1:0);
+       if(litStage&&t.source!==null){
+         gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);
+       }
      };
      if(lastWidth!==canvas.width||lastHeight!==canvas.height){
        lastWidth=canvas.width;lastHeight=canvas.height;gl.viewport(0,0,lastWidth,lastHeight);

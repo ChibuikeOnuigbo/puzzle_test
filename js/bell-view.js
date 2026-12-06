@@ -175,6 +175,7 @@ const BellView=(()=>{
        if(result.cue){message=result.cue;messageUntil=now+1500;}
        if(result.caught){interact=null;Popups.close(handle);return;}
        if(result.passage){requested={name:result.passage,walked:true};Popups.close(handle);return;}
+       view.walkSeconds=(view.walkSeconds||0)+dt;
        if(motes&&view.lamp)view.moteSeconds=((view.moteSeconds||0)+dt)%900;
        snapshot=api.actor();
        mode.trace?.(view,snapshot,dt);

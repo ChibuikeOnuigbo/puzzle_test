@@ -58,3 +58,17 @@ leaves a usable illustrated arrival instead of a blank view.
 `node scripts/qa/tide-bridge.js` verifies both directions, body contact
 with the closed wall, touch entry from the earlier Tide Gallery,
 unchanged facing and beam state, and the illustrated fallback.
+
+### Room lamps
+
+The lamp housings and their light pools use the same world centers.
+Medium adds steady local warmth. High adds a soft, bounded variation
+to the three downlights, disabled by reduced motion. Low keeps the
+original readable ambient and torch without the extra shader. Light
+from the south track does not leak into the separate north track.
+These lamps do not change the glyphs, keeper's flashlight rule, or
+route access.
+
+`node scripts/qa/unheard-light.js` checks and captures the actual
+composed first-person canvas with the torch switched off in each
+graphics tier.

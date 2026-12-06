@@ -2330,3 +2330,11 @@ floor at the same depth as the wall. The Washhouse/Cold Pantry
 layout, low Hem sill and narrow Tide arch were checked and corrected
 as well. The new scanner inventories rendered door proportions
 and rejects bad placement on explicitly marked frontal walls.
+
+## 2026-12-06: Light the Unheard Floor from within its rooms
+
+The three mounted housings now cast bounded, warm pools independent
+of the flashlight. High supports a small continuous variation;
+Medium and reduced motion stay steady. Low omits the extra shader.
+North shelter stays separate from the lit south track, and the
+ambient room lights never freeze the keeper.

@@ -3,6 +3,11 @@ const UnheardFloorArt=(H=>{
  const dark=[.21,.22,.27],stone=[.36,.31,.33],iron=[.33,.37,.40],wood=[.39,.31,.27],metal=[.66,.53,.32],
    wax=[.86,.78,.58],red=[.75,.26,.20],moss=[.37,.47,.40],colors={stone,iron,wood};
  const marker=[metal,[.68,.42,.30],[.42,.65,.65]];
+ const practicals=Object.freeze([
+   DreamPracticalLight.config({x:1.50,y:2.50,z:1.135,zone:[-1.41,3.59,-3.02,3.02],level:.61,phase:.8}),
+   DreamPracticalLight.config({x:7.70,y:2.50,z:1.135,zone:[3.52,11.07,.98,2.80],level:.57,phase:2.0}),
+   DreamPracticalLight.config({x:13.80,y:2.50,z:1.135,zone:[11.01,15.76,-3.02,3.02],level:.65,phase:3.2})
+ ]);
  function decorate(s,quad){
    const floor=(c,x,z,X,Z,y=.013)=>quad(c,[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]);
    const face=(c,x,y,X,Y,z)=>quad(c,[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]);
@@ -51,10 +56,10 @@ const UnheardFloorArt=(H=>{
    for(let i=0;i<35;i++){
      const z=-2.42+i*.138;floor(iron,14.40,z,14.57,z+.043,.014);
    }
-   for(const x of [1.5,7.7,13.8]){
-     solid(x-.025,2.64,1.1,x+.025,2.90,1.15,iron);
-     solid(x-.15,2.55,1.0,x+.15,2.67,1.27,metal);
-     solid(x-.12,2.52,1.02,x+.12,2.55,1.25,wax);
+   for(const {x,y,z} of practicals){
+     solid(x-.025,y+.14,z-.022,x+.025,2.90,z+.022,iron);
+     solid(x-.15,y+.05,z-.135,x+.15,y+.17,z+.135,metal);
+     solid(x-.12,y+.02,z-.115,x+.12,y+.05,z+.115,wax);
    }
    // Separately mounted dispatch plaque. The cue is in the notches,
    // before any travel, regardless of vision zoom or the sound setting.
@@ -109,7 +114,7 @@ const UnheardFloorArt=(H=>{
    p.fillStyle="#53413b";for(let i=0;i<45;i++){p.globalAlpha=.3;p.fillRect(11+(i*31%29),37+(i*11%37),1,1);}
    p.globalAlpha=1;return c;
  }
- const mesh=Object.freeze({layout:H.layout,floor:H.roomAt,noBellFixtures:true,panels:{},decorate,sprite,contactShadow:true,spriteSize:[.48,2.05],
+ const mesh=Object.freeze({layout:H.layout,floor:H.roomAt,practicals,noBellFixtures:true,panels:{},decorate,sprite,contactShadow:true,spriteSize:[.48,2.05],
    angle:(v,e)=>((Math.round((Math.atan2(v.x-e.position.x,v.z-e.position.z)-(e.facing||0))/(Math.PI/4))+8)%8)*4+
        (e.frozen?0:Math.floor((e.stride||0)*5)%4),
    palette:{ground:[.33,.31,.28],wall:[.42,.37,.39],ash:[.27,.25,.30],trim:[.26,.25,.29],copper:[.57,.45,.30]},
