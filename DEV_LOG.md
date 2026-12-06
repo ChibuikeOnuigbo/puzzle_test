@@ -3264,3 +3264,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Replaced the old straight leg shapes with eight hinged, separately timed feet, matched floor contact patches, flexible armor and jaw-mounted residue. The spring plate plays one quick approach; reloading a waiting scene preserves the settled pose.
 - The final step begins on the correct side of the low aperture. A 1,000-edition test checks the physical segment for each possible trolley position without moving the witness or changing the shelter solution. The actual browser test repeats wrong approach, retreat and Continue for six authored layouts at all three visual tiers.
 - Next: move to a distinct upright actor and its own motion profile, then return to additional required narrative work. This pass is atmosphere, not a new chapter or a duration claim.
+
+### Study photographs: equivalent evidence in words and pictures
+
+- The optional reading gives the two labeled times at the same instant, from the same values that drive the clock hands. It does not reveal the difference or say which clock is ahead. The separate hint still explains how to apply a correction.
+- Keyboard coverage now derives all three answer orders from only the optional reading. Touch, wrong guesses, hidden-by-default text, saved clues and older saves remain covered. No playtime adjustment.

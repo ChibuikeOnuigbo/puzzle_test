@@ -175,7 +175,9 @@ const Puzzles = (() => {
   const calibration = () => adjustments[(Number(State.get().counts?.code) || 0) % adjustments.length];
   function calibrationText() {
     const { id, correction } = calibration();
-    return `Checked against the office minute hand. Clock ${instruments[id]} ran ${Math.abs(correction)} minutes ${correction > 0 ? "slow" : "fast"}. The other two kept office time.`;
+    const {office,sample}=StudyPhotoArt.comparisonReading(correction);
+    const reading=minute=>Math.floor(minute/60)+":"+String(minute%60).padStart(2,"0");
+    return `Same moment: office clock <strong data-study-office-time>${reading(office)}</strong>. Clock <strong data-study-compare-label>${instruments[id]}</strong> <strong data-study-compared-time>${reading(sample)}</strong>. The other two matched the office clock.`;
   }
 
   function inspectPhoto(id) {

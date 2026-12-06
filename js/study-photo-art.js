@@ -84,10 +84,11 @@ const StudyPhotoArt=(()=>{
      `<g transform="translate(91 110) scale(.39)" style="color:#594d3a" data-study-stamp="${symbol}">${glyph(symbol)}</g>`+
      p("M1 13l3-9m102 4-2 6M3 116l7 3m93-5-3 7","none","#d2c4a9",.68)+"</svg>";
  }
+ const comparisonReading=correction=>({office:480,sample:480-correction});
  function comparison(letter,correction){
    // These faces were checked at the same instant. They never show the
    // actual subject time printed in any of the three photographs.
-   const center=480, sample=480-correction;
+   const {office:center,sample}=comparisonReading(correction);
    return `<svg data-study-comparison viewBox="0 0 120 43" aria-hidden="true" focusable="false">`+
      p("M1 4 38 1l41 2 40-1v39l-49-1-29 2-40-1Z","#a79b7d","#74654e",.5)+
      dial(25,18,14.9,center,{label:"office",paper:"#bfb291"})+
@@ -95,5 +96,5 @@ const StudyPhotoArt=(()=>{
      p("M44 18h32m-29 0 2-2m22 2-2 2","none","#6b5840",.6)+
      T(60,14,"#5c4f3c",3.8,"SAME MOMENT")+T(25,37.5,"#4e4435",4,"OFFICE")+T(95,37.5,"#4e4435",4,letter)+"</svg>";
  }
- return {glyph,stamp,chevron,photo,print,comparison};
+ return {glyph,stamp,chevron,photo,print,comparison,comparisonReading};
 })();

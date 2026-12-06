@@ -58,7 +58,28 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
     assert.match(await status.innerText(), /all three photographs/);
     assert.equal(await current(), false);
     await close(dialog);
-    const actual=[];
+    const actual=[],fromText=[];
+    const asMinutes=hhmm=>{const [h,m]=hhmm.split(":").map(Number);return h*60+m;};
+    async function transcript(id,showComparison=false){
+      const disclosure=photo.getByText("Read the print",{exact:true});
+      await act(disclosure);
+      const body=photo.locator(".study-reading");
+      assert.notEqual(await body.getAttribute("open"),null);
+      const values=await body.locator("p").first().locator("strong").allTextContents();
+      assert.equal(values.length,3);
+      const [clock,time,symbol]=values;assert.equal(clock,id.at(-1));
+      fromText.push({clock,minute:asMinutes(time),symbol});
+      if(!showComparison){assert.equal(await body.locator("[data-study-calibration]").count(),0);return null;}
+      const hint=body.locator("[data-study-calibration]");
+      assert.match(await hint.innerText(),/Same moment/);
+      assert.doesNotMatch(await hint.innerText(),/(slow|fast|minutes)/);
+      const office=await hint.locator("[data-study-office-time]").innerText();
+      const compared=await hint.locator("[data-study-compared-time]").innerText();
+      const label=await hint.locator("[data-study-compare-label]").innerText();
+      assert.equal(office,"8:00");
+      assert.equal(compared,["7:52","7:48","8:16"][variant]);
+      return {label,delta:asMinutes(office)-asMinutes(compared)};
+    }
     for (const id of ["photoA", "photoB"]) {
       await hit(id);
       assert.equal(await photo.locator(".study-reading").getAttribute("open"),null);
@@ -74,6 +95,7 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
         assert.equal(width,quality==="high"?486:294);
       }
       if(proof.clock==="B"&&variant===0&&process.env.HOUSE17_STUDY_PROOF)await page.screenshot({path:process.env.HOUSE17_STUDY_PROOF+"/01-window-seat.png",animations:"disabled"});
+      await transcript(id);
       await close(photo);
     }
     await open();
@@ -93,8 +115,10 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
     assert.deepEqual(actual.sort((x,y)=>x.minute-y.minute).map(v=>v.symbol),orders[variant]);
     assert.equal(await photo.locator(".study-reading").getAttribute("open"),null);
     if(proof&&variant<2)await page.screenshot({path:proof+"/"+(mobile?"03-phone-mount":"02-desktop-mount")+".png",animations:"disabled"});
-    await act(photo.getByText("Read the print",{exact:true}));
-    assert.match(await photo.locator("[data-study-calibration]").innerText(), /Clock [ABC] ran (8|12|16) minutes (fast|slow)/);
+    const textClue=await transcript("photoC",true);
+    fromText.find(x=>x.clock===textClue.label).minute+=textClue.delta;
+    const textOrder=fromText.sort((l,r)=>l.minute-r.minute).map(x=>x.symbol);
+    assert.deepEqual(textOrder,orders[variant]);
     // Old saves may already have all photographs but not the old second click.
     await page.evaluate(()=>{State.setFlag("studyCalibrationRead",false);});
     await close(photo);
@@ -107,7 +131,7 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
     await set(marks); await act(submit);
     assert.match(await status.innerText(), /corrected times/);
     assert.equal(await current(), false);
-    await set(orders[variant]); await act(submit);
+    await set(textOrder); await act(submit);
     assert.equal(await current(), true);
     assert.equal(await page.evaluate(() => State.hasItem("ironKey")), true);
     assert.deepEqual(errors, []);
@@ -121,6 +145,7 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
     await trial(browser, 0,{quality:"high"});
     await trial(browser, 1, { mobile: true,quality:"medium" });
     await trial(browser, 2);
+    await trial(browser, 1,{quality:"medium"});
     await trial(browser, 0, { legacy: true });
     console.log("PASS: three visible and corrected orders, no default transcript, exact blind guesses blocked, slip persists, keyboard/touch and legacy iron key");
   } finally { await browser.close(); }
