@@ -39,17 +39,7 @@ const Bedrooms = (() => {
     </g>`;
   }
 
-  function vacancyFile() {
-    const offset = (Number(State.get().counts?.code) || 0) % 5;
-    const offsets = [3, -2, 4, -3, 1];
-    const trueMinutes = [2, 6, 11, 15, 17];
-    return offsets.map((rate, index) => {
-      const minute = trueMinutes[(index + offset) % trueMinutes.length];
-      const printed = 8 * 60 + minute + rate;
-      const reading = `${Math.floor(printed / 60)}:${String(printed % 60).padStart(2, "0")}`;
-      return { strip: "ABCDE"[index], rate, minute, reading };
-    });
-  }
+  const vacancyFile=()=>WestRegisterBench.strips(State.get().counts?.code);
 
   function openRegister() {
     if (State.flag("vacancyRegister")) {

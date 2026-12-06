@@ -567,9 +567,10 @@ async function westRooms(page, hit, shot) {
   assert.match(await work.locator("output").innerText(), /160 cm/);
   await shot(page, "walk-linen-bolt");
   await work.locator("[data-check-linen]").click();
-  await next(work, '[name="corrected"]');
-  await work.locator('[name="corrected"]').selectOption("17");
-  await work.locator('[name="reports"]').selectOption("4");
+  await next(work, "[data-west-dial]");
+  await work.locator(`[data-west-tab="${late[0].strip}"]`).click();
+  for(let i=0;i<3&&+(await work.locator(".west-sleeve").getAttribute("data-west-minute"))!==late[0].actual-8*60;i++)
+    await work.locator("[data-west-dial]").click();
   await work.locator("[data-log-register]").click();
   await next(work);
   await travel("roomreturn", "gallery");

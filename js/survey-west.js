@@ -114,37 +114,5 @@ const SurveyWest = (() => {
     draw();
   }
 
-  function register({ art, controls, respond, finish }) {
-    controls.innerHTML = `<div class="work-inputs two">
-      <label>Clock minute for the test strip<select name="corrected"><option value="">Set the clock index</option><option value="16">8:16 PM</option><option value="17">8:17 PM</option><option value="18">8:18 PM</option></select></label>
-      <label>Reports in the main sleeve<select name="reports"><option value="">Count the genuine strips</option><option>3</option><option>4</option><option>5</option></select></label>
-      </div><button type="button" class="btn primary small" data-log-register>Close the report sleeve</button>`;
-    const corrected = controls.querySelector('[name="corrected"]');
-    const reports = controls.querySelector('[name="reports"]');
-    function draw() {
-      const originalCount = Number(reports.value);
-      art.innerHTML = `<svg viewBox="0 0 660 196" role="img" aria-label="The inspection sleeve holds ${originalCount} strips. The separate test tab reads ${corrected.value ? `8:${corrected.value} PM` : "blank"}.">
-        <rect width="660" height="196" fill="#3b2f26"/>
-        <path d="M30 41h382l-8 135H40Z" fill="#897054" stroke="#51412f" stroke-width="2"/>
-        <path d="M464 58h147l9 113H455Z" fill="#665543" stroke="#48382c" stroke-width="2"/>
-        ${Array.from({ length: originalCount }, (_, i) => `<path d="M${64 + i * 64} 63h48v83h-48Z" fill="#c7b08a" stroke="#554531"/>
-          <path d="M${70 + i * 64} 77h36m-36 10h36m-36 24h36" stroke="#67563f" opacity=".73"/>
-          <path d="M${76 + i * 64} 121l9 7 12-18" stroke="#4d6759" stroke-width="2.7" fill="none"/>`).join("")}
-        <path d="M49 137h349v30H49Z" fill="#ac916a" stroke="#6d563d"/>
-        <text x="224" y="156" text-anchor="middle" font-family="Georgia" font-size="16" fill="#3e3327">Main register · last approved minute 8:16</text>
-        <path d="M481 80h102v61H481Z" fill="#b79a75" stroke="#77573c"/>
-        <text x="532" y="106" text-anchor="middle" font-family="Georgia" font-size="16" fill="#663e31">Test impression</text>
-        <text x="532" y="128" text-anchor="middle" font-family="Georgia" font-size="18" fill="#46372b">${corrected.value ? `8:${corrected.value}` : "—"}</text>
-      </svg>`;
-    }
-    controls.addEventListener("change", draw);
-    controls.querySelector("button").addEventListener("click", () => {
-      if (!State.flag("vacancyRegister")) return respond("Correct the Vacancy Register on the wall before copying its result here.", true);
-      if (corrected.value !== "17" || reports.value !== "4") return respond("Keep the late test in its own tab. Use the corrected minute and count the remaining originals.", true);
-      finish();
-    });
-    draw();
-  }
-
-  return context => [tracing, linen, register][context.index](context);
+  return context => [tracing, linen, WestRegisterArt.setup][context.index](context);
 })();

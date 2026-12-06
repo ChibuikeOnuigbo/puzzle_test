@@ -22,6 +22,14 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Physical West Register bench
+
+The third core West field case no longer uses minute/count dropdowns.
+Players separate one of five actual edition-matched slips, turn the dating
+wheel and bind the original sleeve. Invalid attempts preserve the draft,
+Continue restores both controls, and older filed cases remain filed.
+See [West Register bench](docs/WEST_REGISTER_BENCH.md) for puzzle and QA scope.
+
 ## 2026-12-06: Chalk Yard near-bank shortcut
 
 The sheltered step's opening now shows the actual receiving bank.

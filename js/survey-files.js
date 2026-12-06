@@ -53,7 +53,7 @@ const SURVEY_FILES = [
     cases: [
       ["A quarter turn on the rail", "Turn the original north-up plan as it appears on the attachment. Where does its east-side vent appear?", "Turning north to the right turns east down. The West Bedroom has the matching sightline."],
       ["The rear bed bolt", "Find the total in the two pillow slips and the length left after tailoring.", "The two slips take 220 cm. The sheet, slips and seams leave 160 of 780 cm."],
-      ["A late impression", "File the corrected test minute and the count of original vacant-room reports established in the register.", "The test falls after the 8:16 cutoff. Four strips report a vacant property inside the window."],
+      ["A late impression", "Bind the originals. Keep the late strip separate.", "The test falls after the 8:16 cutoff. Four strips report a vacant property inside the window."],
     ],
   },
   {
