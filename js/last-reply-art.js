@@ -87,6 +87,8 @@ const LastReplyArt=(()=>{
    else art+=wax;
    if(!passive&&s.filed)art+=r(575,456,201,42,"#bc9d76","#544033",2)+
      '<text x="676" y="474" text-anchor="middle" fill="#392721" font-size="14">Mara? Go by the yard.</text><text x="676" y="490" text-anchor="middle" fill="#53372b" font-size="12">I can hear the copier.</text>';
+   if(!passive&&s.filed)mount("yard",1140,289,109,229,"Follow the passage to the yard",
+      p("M1168 319v167m9-150v150","none","#8b7760",3)+p("M1162 489h30","none","#554534",3));
    art+=p("M372 534q106-8 190 7l296-2 142 21-178 8-405-4Z","#271f20");
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-last-reply="" data-door-wall="87,68,1193,522">${defs+wall}<g id="layer-mid">${art}</g><g id="layer-front"></g><g id="hotspots">${spots}</g></svg>`;
  }

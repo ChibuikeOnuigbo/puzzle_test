@@ -1,7 +1,8 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core");
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.HOUSE17_TURNED_PROOF;
-const newReply=process.argv.includes("--reply");
+const newCourt=process.argv.includes("--court");
+const newReply=newCourt||process.argv.includes("--reply");
 async function run(b,kind){
  const mobile=kind==="touch",standard=kind==="standard",seed=mobile?659:kind==="keyboard"?384:381;
  const page=await b.newPage({viewport:mobile?{width:360,height:790}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
@@ -83,6 +84,7 @@ async function run(b,kind){
      const evidence=()=>page.locator('#scene-holder > svg > #layer-mid > [role="img"]')
        .evaluateAll(nodes=>nodes.map(n=>n.getAttribute("aria-label")));
      a.deepEqual(await evidence(),[]);
+     a.equal(await loc("lr-yard").count(),0);
      a.equal(await page.locator('[data-doorway-projection="turnedplace"]').count(),1);
      a.equal(await page.locator('[data-doorway-projection="turnedplace"] [data-hs]').count(),0);
      await hit("lr-press");a.equal((await latest()).press,false);
@@ -117,6 +119,35 @@ async function run(b,kind){
      a.match(await page.locator('#scene-holder > svg').textContent(),/Mara\? Go by the yard/);
      a.ok(await page.evaluate(()=>State.get().chapterMs["The Last Reply"]>0));
      await shot("wax");
+     if(newCourt){
+       await act(page.locator('#nav-right[data-hs="lr-yard"]:not([hidden])'));await wait("servicecourt");
+       const court=()=>page.evaluate(()=>UnderpaintRoom.objective());
+       const state=()=>page.evaluate(()=>State.flag("service-court"));
+       const marks=await page.locator('#scene-holder > svg [aria-label$="continue to the curb"]').all();
+       a.equal(marks.length,1);
+       const direction=(await marks[0].getAttribute("aria-label")).split(" ")[0];
+       const lane=["West","Middle","East"].indexOf(direction);
+       a.ok(lane>=0);
+       const wrong=(lane+1)%3;
+       a.match(await court(),/wet footprints/);
+       a.equal(await page.locator('[data-doorway-projection="lastreply"]').count(),1);
+       a.equal(await page.locator('[data-doorway-projection="lastreply"] [data-hs]').count(),0);
+       await hit("sc-cross"+lane);
+       a.ok(await page.locator("[data-court-exposure]").count()===1 || await page.locator("#room-feedback").getByText(/step back into the shelter/).count()===1);
+       a.equal(await loc("sc-recover").count(),0);
+       await hit("sc-screen"+wrong);await hit("sc-cross"+wrong);
+       a.equal((await state()).side,wrong);
+       a.equal(await loc("sc-recover").count(),0);
+       await continues("servicecourt");a.equal((await state()).side,wrong);
+       await hit("sc-retreat");await hit("sc-screen"+lane);
+       await shot("yard");await hit("sc-cross"+lane);
+       a.equal((await state()).side,lane);
+       await continues("servicecourt");a.equal((await state()).side,lane);
+       await hit("sc-recover");a.equal((await state()).filed,true);
+       a.match(await page.evaluate(()=>UnderpaintRoom.journal()),/The Service Court/);
+       a.ok(await page.evaluate(()=>State.get().chapterMs["The Service Court"]>0));
+       await go("sc-return","lastreply");
+     }
      await go("lr-back","turnedplace");
    }
    await go("tp-back","underpaintglass");

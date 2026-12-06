@@ -4,12 +4,14 @@ const UnderpaintRoom=(()=>{
  const here=()=>State.get().room;
  const P=TurnedPlace, turned=P.place, turnedKey="turned-place";
  const L=LastReply,last=L.room,lastKey="last-reply";
- const owns=r=>r===studio||r===glass||r===turned||r===last;
+ const C=ServiceCourt,court=C.room,courtKey="service-court";
+ const owns=r=>r===studio||r===glass||r===turned||r===last||r===court;
  const enabled=()=>WashReceipt.available()&&WashReceipt.get("filed")===true&&!State.get().ending;
  const linked=(a,b)=>enabled()&&(a===studio&&(b===base||b===glass)||b===studio&&(a===base||a===glass)||
    (a===turned&&b===glass)||(a===glass&&b===turned&&done())||(a===last&&b===turned)||
-   (a===turned&&b===last&&done()&&seating().filed));
- const listed=()=>enabled()?(done()?(seating().filed?[studio,glass,turned,last]:[studio,glass,turned]):[studio,glass]):[];
+   (a===turned&&b===last&&done()&&seating().filed)||(a===court&&b===last)||
+   (a===last&&b===court&&done()&&seating().filed&&reply().filed));
+ const listed=()=>enabled()?(done()?(seating().filed?(reply().filed?[studio,glass,turned,last,court]:[studio,glass,turned,last]):[studio,glass,turned]):[studio,glass]):[];
  const board=()=>U.edition(State.get().counts.code);
  const state=()=>U.restore(State.flag(key),board());
  const done=()=>state().filed;
@@ -17,7 +19,9 @@ const UnderpaintRoom=(()=>{
  const seating=()=>P.restore(State.flag(turnedKey),table());
  const tubes=()=>L.edition(State.get().counts.code);
  const reply=()=>L.restore(State.flag(lastKey),tubes());
- const objective=()=>here()===last?(reply().filed?null:"Find which mouthpiece carries a live reply"):here()===turned?(seating().filed?null:"Set the missing place at the supper bench"):
+ const garden=()=>C.design(State.get().counts.code);
+ const route=()=>C.restore(State.flag(courtKey),garden());
+ const objective=()=>here()===court?(route().filed?null:"Follow Mara’s wet footprints across the yard"):here()===last?(reply().filed?null:"Find which mouthpiece carries a live reply"):here()===turned?(seating().filed?null:"Set the missing place at the supper bench"):
    owns(here())&&!done()?"Find the figure added after the glass was pressed":null;
  const paintHints=[
    "Turn the contact glass. The corner chip swaps sides. Follow the objects each person is holding, not their position in the frame.",
@@ -34,9 +38,11 @@ const UnderpaintRoom=(()=>{
    "Close the felt and pull the same handle again. A real mouth falls quiet. A copy keeps tracing the same reply.",
    "Find the line that falls quiet. Take the felt off and press its open reply into wax."
  ];
+ const courtHints=["The wet, broken heels keep going on one path. The dry scuffs stop before the wall.","Slide the cane screen so the lantern’s shadow covers the wet path, all the way to the other side.","Cross under the shadow and check under the curb where the trail ends."];
  const journal=()=>(done()?'<section class="investigation-journal"><h3>The Underpaint</h3><p>Mara’s note was hidden under a painted visitor added after the glass was pressed. The real household was not the set of people printed on the office copy.</p></section>':"")+
    (seating().filed?'<section class="investigation-journal"><h3>The Turned Place</h3><p>The carbon still reads “Mara Hale, present at supper.” The caretaker signed beside her name. The office struck through the entire line before filing the room as vacant.</p></section>':"")+
-   (reply().filed?'<section class="investigation-journal"><h3>The Last Reply</h3><p>The caretaker answered from inside No. 17 and spoke Mara’s name into the live tube. The copy still says nobody answered.</p></section>':"");
+   (reply().filed?'<section class="investigation-journal"><h3>The Last Reply</h3><p>The caretaker answered from inside No. 17 and spoke Mara’s name into the live tube. The copy still says nobody answered.</p></section>':"")+
+   (route().filed?'<section class="investigation-journal"><h3>The Service Court</h3><p>Mara used the screen to leave the office lantern looking at an empty path. The curb held her torn sash, with the service-latch mark drawn on the inside.</p></section>':"");
  const feedback={rag:"The cloth is still damp.",glass:"The chipped corner changes sides.",light:"The new varnish catches the light.",
    dry:"The varnish needs the damp cloth.",unbacked:"The original glass is still turned to the wall.",
    noedge:"There is no light across the paint.",set:"That paint has already set.",wipe:"There is paper beneath the first wash.",filed:"Mara’s note is under the paint."};
@@ -91,7 +97,24 @@ const UnderpaintRoom=(()=>{
      paper:"That was still talking through the felt."};
    if(words[result])RoomFeedback.show(words[result]);
  }
+ function cross(kind,id){
+   if(!enabled()||!reply().filed||here()!==court||Rooms.transitioning()||Popups.count())return;
+   const e=garden(),s=C.restore(State.flag(courtKey),e),result=C.act(s,e,here(),kind,id);
+   if(result==="ignored")return;
+   if(result==="seen"){
+     AudioM.distantKnock();Rooms.render();Game.refreshHUD();
+     ServiceCourtArt.flare(document.querySelector("#scene-holder > svg"),e,id,Settings.get("reducedMotion"));
+     RoomFeedback.show("The glass turns toward me. I step back into the shelter.");return;
+   }
+   State.setFlag(courtKey,s);
+   if(result==="filed"){State.logEvent("survey","Recovered Mara’s sash where the lantern lost the wet trail");AudioM.discover();}
+   else AudioM.woodCatch();
+   Rooms.render();Game.refreshHUD();
+   const feedback={dry:"Dry stones. Nobody came this way.",trail:"The heel marks stop at the curb.",filed:"She marked the service latch inside the sash."};
+   if(feedback[result])RoomFeedback.show(feedback[result]);
+ }
  function mount(holder,r){
+   if(r===court){const s=route();for(let i=0;i<C.names.length;i++)holder.querySelector('#hotspots [data-hs="sc-screen'+i+'"]')?.setAttribute("aria-pressed",String(s.screen===i));return;}
    if(r===last){
      const s=reply();
      for(let i=0;i<L.names.length;i++)holder.querySelector('#hotspots [data-hs="lr-line'+i+'"]')?.setAttribute("aria-pressed",String(s.line===i));
@@ -144,15 +167,17 @@ const UnderpaintRoom=(()=>{
  }
  const actions={"stock-underpaint":()=>go(studio),"under-back":()=>go(here()===studio?base:studio),
    "under-table":()=>go(turned),"tp-back":()=>go(glass),"tp-tubes":()=>go(last),
+   "lr-yard":()=>go(court),"sc-return":()=>go(last),"sc-retreat":()=>cross("back"),"sc-recover":()=>cross("recover"),
+   ...Object.fromEntries(C.names.flatMap((_,i)=>[["sc-screen"+i,()=>cross("screen",i)],["sc-cross"+i,()=>cross("cross",i)]])),
    "lr-back":()=>go(turned),"lr-pad":()=>listen("pad"),"lr-hear":()=>listen("hear"),"lr-press":()=>listen("press"),"lr-take":()=>listen("take"),
    ...Object.fromEntries(L.names.map((_,i)=>["lr-line"+i,()=>listen("line",i)])),
    "tp-fit":()=>seat("fit"),"tp-turn":()=>seat("turn"),"tp-record":()=>seat("record"),
    ...Object.fromEntries(P.items.map((_,i)=>["tp-take"+i,()=>seat("take",i)])),
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
- return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,
+ return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,
    entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
-   scene:hs=>here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
+   scene:hs=>here()===court?ServiceCourtArt.courtyard(route(),garden(),hs,Settings.get("quality")):here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
      A.scene(here(),state(),board(),hs,Settings.get("quality")!=="low",done()),
-   preview:r=>r===last?LastReplyArt.scene(L.fresh(),tubes(),()=>"",Settings.get("quality"),true):r===turned?TurnedPlaceArt.scene(P.fresh(),table(),()=>"",Settings.get("quality"),true):A.preview(r,state(),board())};
+   preview:r=>r===court?ServiceCourtArt.courtyard(C.fresh(),garden(),()=>"",Settings.get("quality"),true):r===last?LastReplyArt.scene(L.fresh(),tubes(),()=>"",Settings.get("quality"),true):r===turned?TurnedPlaceArt.scene(P.fresh(),table(),()=>"",Settings.get("quality"),true):A.preview(r,state(),board())};
 })();

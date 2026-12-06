@@ -3895,6 +3895,7 @@ const Rooms = (() => {
     underpaintstudio:()=>UnderpaintRoom.preview("underpaintstudio"),underpaintglass:()=>UnderpaintRoom.preview("underpaintglass"),
     turnedplace:()=>UnderpaintRoom.preview("turnedplace"),
     lastreply:()=>UnderpaintRoom.preview("lastreply"),
+    servicecourt:()=>UnderpaintRoom.preview("servicecourt"),
     unheardfloor:UnheardFloorArt.arrival,
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };

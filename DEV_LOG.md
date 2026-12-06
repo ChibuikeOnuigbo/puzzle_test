@@ -2445,3 +2445,16 @@ Mara. No lock, countdown or change to the Study key. See
 - Duration: uncoached first-time completion not yet measured.
 - Next: related room-art and pacing audit, then another investigation
   using a different kind of inference.
+
+## 2026-12-06: The Service Court
+
+Mara’s warning now leads to a playable yard crossing. Follow the wet
+broken heels, move a cane screen into the office lantern’s sightline,
+and recover the marked sash at the correct curb. The cast shadow and
+the crossing use the same geometry. Exposed steps send the player back
+without lost progress or forced waiting. Full Survey only, continued
+through a new optional loop, no new ordinary key conditions.
+
+- Duration: no qualifying uncoached first-time samples.
+- Next: the sash’s service-latch mark leads to the next Act I event;
+  keep the story consequence and a materially different interaction.
