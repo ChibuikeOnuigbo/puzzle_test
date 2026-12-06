@@ -154,7 +154,26 @@ async function trial(browser,mode){
     await click(inner.locator("#close-help"));
     await page.waitForFunction(()=>!CampaignWing.clockPaused());
 
-    await toward("x",.90);await toward("z",3.10);await toward("x",0);await toward("z",4.62);
+    await toward("x",.90);await toward("z",3.10);await toward("x",0);await toward("z",3.80);
+    const floorY=await f.evaluate(()=>getDeletedWingState().y);
+    assert.equal(floorY,1.54);
+    if(!touch&&process.env.HOUSE17_ASH_STEP_ENTRY){
+      const canvas=await inner.locator("#scene").boundingBox(),x=canvas.x+canvas.width/2,y=canvas.y+canvas.height*.50;
+      await page.mouse.move(x,y);await page.mouse.down({button:"right"});
+      await page.mouse.move(x,y+62,{steps:5});await page.mouse.up({button:"right"});
+      await page.screenshot({path:process.env.HOUSE17_ASH_STEP_ENTRY});
+    }
+    await toward("z",4.63);
+    await f.waitForFunction(y=>getDeletedWingState().y>=y+.24,floorY);
+    assert.equal(await inner.locator("#hunt-tools").isVisible(),false,"the exchange controls do not crowd the stair");
+    await toward("z",5.50);
+    await f.waitForFunction(y=>getDeletedWingState().y>=y+.63,floorY);
+    assert.equal(await won(),false,"reaching the landing does not collect the physical foil");
+    await toward("z",3.80);
+    await f.waitForFunction(y=>getDeletedWingState().y===y,floorY);
+    assert.equal(await inner.locator("#hunt-tools").isVisible(),true,"controls return in the hub");
+    await toward("z",4.62);
+    await f.waitForFunction(y=>getDeletedWingState().y>=y+.24,floorY);
     assert.equal(await won(),false,"the player must take the foil, not just walk through the safe arch");
     if(!touch&&process.env.HOUSE17_CAMPAIGN_WING_SHOT)await page.screenshot({path:process.env.HOUSE17_CAMPAIGN_WING_SHOT});
     await control("folio");

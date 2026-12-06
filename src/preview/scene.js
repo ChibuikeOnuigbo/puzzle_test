@@ -420,13 +420,20 @@
     face(hub,mural,[-hubX,hubZ],[-stairHalf,hubZ]);face(hub,mural,[stairHalf,hubZ],[hubX,hubZ]);
     face(hub,mural,[-stairHalf,hubZ],[stairHalf,hubZ],roomH,stairH);
     face(closed,metal,[-stairHalf,hubZ],[stairHalf,hubZ],stairH,0,.82);
-    surface(stair,floor,-stairHalf,hubZ,stairHalf,stairZ,0,.9);
-    surface(stair,mural,-stairHalf,hubZ,stairHalf,stairZ,stairH,.39);
-    face(stair,mural,[-stairHalf,hubZ],[-stairHalf,stairZ],stairH);
-    face(stair,mural,[stairHalf,hubZ],[stairHalf,stairZ],stairH);
-    face(stair,mural,[-stairHalf,stairZ],[stairHalf,stairZ],stairH);
-    box(foil,brass,-.51,1.03,5.67,.51,1.75,5.79);
-    quad(foil,paper,[-.4,1.66,5.65],[.4,1.66,5.65],[.4,1.12,5.65],[-.4,1.12,5.65],1.22);
+    const steps=PreviewSpatial.stair,roof=PreviewSpatial.grid.stairRoof;
+    surface(stair,floor,-stairHalf,hubZ,stairHalf,steps.treads[0].z0,0,.9);
+    surface(stair,mural,-stairHalf,hubZ,stairHalf,stairZ,roof,.42);
+    face(stair,mural,[-stairHalf,hubZ],[-stairHalf,stairZ],roof);
+    face(stair,mural,[stairHalf,hubZ],[stairHalf,stairZ],roof);
+    face(stair,mural,[-stairHalf,stairZ],[stairHalf,stairZ],roof);
+    drawSolids(stair,steps.treads);
+    for(const t of steps.treads){
+      surface(stair,metal,t.x0+.02,t.z0,t.x1-.02,t.z0+.032,t.y1+.002,.72,3,1);
+    }
+    drawSolids(foil,[steps.holder]);
+    const h=steps.holder,pz=steps.target.z-.002;
+    quad(foil,paper,[h.x0+.08,h.y1-.09,pz],[h.x1-.08,h.y1-.09,pz],
+      [h.x1-.08,h.y0+.09,pz],[h.x0+.08,h.y0+.09,pz],1.22);
     drawSolids(hub,PreviewSpatial.hubBoxes);
     drawSolids(west,PreviewSpatial.westBoxes);
     const screen=DeletedWing.cover;
@@ -678,7 +685,8 @@
   const wakeAudio=()=>{if(!dynamics)return;try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{});}catch{}};
   function paintHunt(){
     if(!hunt)return;
-    huntTools.hidden=!hunt.solution||hunt.won||hunt.hidden;
+    const onStair=!returnMode&&hunt.calibrated&&hunt.p.z>=PreviewSpatial.grid.hubZ;
+    huntTools.hidden=!hunt.solution||hunt.won||hunt.hidden||onStair;
     if(priorHide!==hunt.hidden) {
       priorHide=hunt.hidden;
       huntReturn.hidden=hunt.hidden;
@@ -704,6 +712,10 @@
       const danger=hunt.won?"Safe in the Study":hunt.p.z<AshReturn.gallery.z?"":hunt.returnSeal?"Seal recovered · reach the arch":hunt.frozen?"Held by the light":
         hunt.enemy.mode==="pursuing"?"Pursued":hunt.enemy.mode==="quickening"?"Closing in":hunt.side?"Round the partition":"Break its line of sight";
       if(huntBar.textContent!==danger)huntBar.textContent=danger;
+      return;
+    }
+    if(onStair){
+      if(huntBar.textContent!=="")huntBar.textContent="";
       return;
     }
     const lost=hunt.deleted? (hunt.deleted==="east"?"Archive":"Workshop")+" gone · "+Math.ceil(hunt.remaining)+"s":"Both wings present";
@@ -1154,7 +1166,7 @@
       rehearsal:rehearsal ? {phase:rehearsal.phase,doll:rehearsal.lastDoll,flashlight:rehearsal.flashlight,
         remaining:rehearsal.trap.remaining,value:rehearsal.meter.value,cues:rehearsal.cues,closed:rehearsal.closed} : null });
     if(hunt) {
-      window.getDeletedWingState=()=>({x:player.x,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
+      window.getDeletedWingState=()=>({x:player.x,y:player.y,z:player.z,yaw:player.yaw,prior:hunt.deleted,remaining:hunt.remaining,
         suspended:hunt.suspended,hidden:hunt.hidden,enemy:{...hunt.enemy},parts:[...(hunt.parts||[])],etta:dream?{rail:hunt.rail,open:hunt.open,held:hunt.held,loaded:hunt.loaded,cloth:hunt.cloth,impression:hunt.impression}:null,solved:hunt.solution,
         won:hunt.won,calibrated:hunt.calibrated,caught:hunt.caught,returnMode,huntLight,frozen:hunt.frozen,side:hunt.side,returnSeal:hunt.returnSeal,censusOpen:hunt.censusOpen,censusRead:hunt.censusRead,listening,listeningProof:hunt.listeningProof,ear:hunt.ear?{...hunt.ear}:null,ring:hunt.ring,impact:hunt.impact,tagLoose:hunt.tagLoose,searchTag:hunt.searchTag,screenSearch:hunt.screenSearch?.arrived??null,frame,webgl:gl.getParameter(gl.VERSION),error:gl.getError()});
       if(!dream)window.stageAnnexOcclusionForTest=({eye,target,face,hide=false,points})=>{

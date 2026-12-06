@@ -235,6 +235,7 @@ class DeletedWing {
   step(dt) {
     if(!dt||this.won)return;
     this.clock+=dt;
+    if(!this.hidden)DeletedWingSpace.stair.settle(this.p,dt,this.calibrated);
     if(this.calibrated&&this.p.z>4.55&&!this.passedStair) {
       this.passedStair=true;this.panel=false;
       if(this.campaign) this.cue("The stair is safe. Take the pressure foil from the wall before leaving.","reveal");
@@ -322,7 +323,7 @@ class DeletedWing {
       {id:"ring-west",x:-2.53,z:1.24,y:1.39,r:.36,label:"Ring Workshop bell",enabled:this.solution},
       {id:"ring-east",x:2.53,z:1.24,y:1.39,r:.36,label:"Ring Archive bell",enabled:this.solution},
       {id:"exit",x:0,z:3.83,y:1.39,r:.69,label:"Safe stair",enabled:this.calibrated&&this.p.z<4},
-      {id:"folio",x:0,z:5.68,y:1.42,r:.54,label:"Take Mara’s pressure foil",enabled:this.campaign&&this.calibrated&&this.p.z>4.22},
+      {id:"folio",...DeletedWingSpace.stair.target,label:"Take Mara’s pressure foil",enabled:this.campaign&&this.calibrated&&this.p.z>4.22},
     ];
     return points.filter(p=>p.enabled!==false);
   }

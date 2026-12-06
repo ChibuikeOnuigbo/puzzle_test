@@ -90,9 +90,29 @@ const PreviewSpatial=(()=>{
   const grid=Object.freeze({
     hubX:3,hubZ:4,roomH:3.05,wingEnd:8.85,wingZ:2.47,
     sideOpening:.89,sideLintel:2.33,jambInner:.86,jambOuter:.99,jambDepth:.08,jambHeight:2.48,jambCapFloor:2.31,
-    stairHalf:.80,stairZ:6.14,stairH:2.35,
+    stairHalf:.80,stairZ:6.14,stairH:2.35,stairRoof:3.06,
     dadoStart:3.65,dadoOuter:-2.43,dadoInner:-2.31,dadoBottom:.02,dadoTop:.39,
   });
+  const stair=(()=>{
+    const {stairHalf:w,stairZ:end,hubZ:entry}=grid;
+    const breaks=[entry,4.22,4.53,4.84,5.15,5.46,end];
+    const heights=[0,.13,.26,.39,.52,.65];
+    const treads=Object.freeze(heights.slice(1).map((h,i)=>solid("floor",-w,0,breaks[i+1],w,h,breaks[i+2])));
+    const holder=solid("brass",-.48,1.64,end-.08,.48,2.30,end);
+    const target=Object.freeze({x:0,y:1.98,z:holder.z0-.006,r:.49});
+    function floorAt(x,z){
+      if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>w||z<entry||z>end)return 0;
+      for(let i=breaks.length-2;i>0;i--)if(z>=breaks[i])return heights[i];
+      return 0;
+    }
+    const eyeAt=(x,z,open)=>1.54+(open?floorAt(x,z):0);
+    function settle(p,dt,open){
+      if(!Number.isFinite(dt)||dt<=0)return;
+      const wanted=eyeAt(p.x,p.z,open),range=Math.min(.05,dt)*3.5;
+      p.y+=clamp(wanted-p.y,-range,range);
+    }
+    return Object.freeze({treads,holder,target,floorAt,eyeAt,settle});
+  })();
   const edgeSolid=(x0,z0,x1,z1,y0=0,y1=grid.roomH)=>solid("wall",x0,y0,z0,x1,y1,z1);
   const sideJambs=Object.freeze([
     edgeSolid(grid.hubX-grid.jambDepth,-grid.jambOuter,grid.hubX+grid.jambDepth,-grid.jambInner,0,grid.jambHeight),
@@ -152,7 +172,7 @@ const PreviewSpatial=(()=>{
     return true;
   }
   function dreamVisible(a,b,westOpen,eastOpen,stairOpen,branch=null) {
-    const {hubX,hubZ,wingZ,wingEnd,roomH,sideOpening,sideLintel,stairHalf,stairZ,stairH}=grid;
+    const {hubX,hubZ,wingZ,wingEnd,roomH,sideOpening,sideLintel,stairHalf,stairZ,stairH,stairRoof}=grid;
     const crosses=(axis,plane,wall)=>{
       const delta=b[axis]-a[axis];
       if(!delta)return false;
@@ -174,9 +194,10 @@ const PreviewSpatial=(()=>{
         for(const z of [-wingZ,wingZ])if(crosses("z",z,(x,y)=>x*side>=hubX&&x*side<=wingEnd&&y>=0&&y<=roomH
           &&!(branch&&side===1&&z===-wingZ&&x>branch.lo&&x<branch.hi&&y<branch.head)))return false;
       }
-      if(stairOpen&&crosses("x",side*stairHalf,(z,y)=>z>=hubZ&&z<=stairZ&&y>=0&&y<=stairH))return false;
+      if(stairOpen&&crosses("x",side*stairHalf,(z,y)=>z>=hubZ&&z<=stairZ&&y>=0&&y<=stairRoof))return false;
     }
-    return !stairOpen||!crosses("z",stairZ,(x,y)=>wallSpan(x,y,stairHalf,stairH));
+    return !stairOpen||(!crosses("z",stairZ,(x,y)=>wallSpan(x,y,stairHalf,stairRoof))
+      &&!stair.treads.some(t=>rayHits(t,a,b)));
   }
   function slide(p,dx,dz,allow) {
     if(![p.x,p.z,dx,dz].every(Number.isFinite))return false;
@@ -189,6 +210,6 @@ const PreviewSpatial=(()=>{
     }
     return startX!==p.x||startZ!==p.z;
   }
-  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,rehearsalVault,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
+  return {hub,west,vault,hubBoxes,westBoxes,vaultBoxes,rehearsalVault,stair,actorRadius,watcherRadius,grid,solid,dreamPassage,dreamVisible,overlaps,rayHits,slide};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=PreviewSpatial;

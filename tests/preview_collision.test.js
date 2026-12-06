@@ -109,3 +109,36 @@ test("passage sight follows jamb and end wall planes, and ignores only the fitti
  assert.equal(v.visible(at(-2.55,3),at(-2.55,4.9),true,true),false);
  assert.equal(v.visible(at(-3.26,3.95),at(-3.21,4.04),true,true,"test"),false,"operating a leaf doesn't make adjacent wall transparent");
 });
+
+test("rendered Ash treads carry the eye up and down without opening a route for the watcher",()=>{
+ const w=make(),s=space.stair,r=space.actorRadius,eye=1.54;
+ assert.equal(s.floorAt(0,4.17),0);
+ assert.equal(s.eyeAt(0,5.5,false),eye);
+ assert.equal(w.walkable(0,4.34),false);
+ assert.equal(w.walkable(0,4.34,true),false);
+ w.calibrated=true;
+ for(const tread of s.treads){
+   const z=(tread.z0+tread.z1)/2;
+   assert.ok(w.walkable(0,z),"center can climb the stair");
+   assert.equal(w.walkable(space.grid.stairHalf-r/2,z),false,"shoulder cannot go through the new side wall");
+   assert.equal(w.walkable(0,z,true),false,"the watcher cannot go through the safe arch");
+   assert.equal(s.floorAt(0,z),tread.y1);
+   const p=at(0,z);
+   let prior=p.y;
+   for(let i=0;i<60;i++){
+     s.settle(p,.017,true);
+     assert.ok(p.y>=prior-1e-8&&p.y-prior<=.017*3.5+.000001);
+     prior=p.y;
+   }
+   assert.ok(Math.abs(p.y-eye-tread.y1)<1e-9);
+   assert.ok(space.grid.stairRoof-p.y>.8,"upper treads leave headroom");
+ }
+ w.p.z=5.48;
+ for(let i=0;i<50;i++)w.step(.018);
+ assert.ok(w.p.y>2.10);
+ assert.ok(w.visible(w.p,s.target),"wall-mounted folio is visible from the landing");
+ assert.equal(w.visible(at(0,4.11,.08),at(0,4.71,.08)),false,"floor-level ray hits the real risers");
+ w.p.z=3.84;
+ for(let i=0;i<50;i++)w.step(.018);
+ assert.equal(w.p.y,eye,"descending restores the old eye level");
+});

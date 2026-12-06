@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Give the Ash Annex a real stair
+
+The safe arch now opens onto five physical treads and a high landing
+instead of a flat tunnel named “stair.” The view rises as the player
+walks, backs down at the same steps, and sees actual riser occlusion.
+Mara’s foil is attached to the landing wall. The existing shutter,
+creature exclusion, witness and Study exit still use the old gates.
+No new progression rule or duration claim.
+
 ## 2026-12-06: Etta’s Service Rail
 
 The [service rail](docs/ETTA_SERVICE_RAIL.md) continues the Warm Copy
