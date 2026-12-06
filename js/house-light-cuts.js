@@ -5,9 +5,13 @@ const HouseLightCuts=(()=>{
     hallway:{lamp:"hall-table-lamp",base:.052,hold:true},
     kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen"),cast:true,bounce:true},
     diningroom:{lamp:"dining-pendant",base:.070,hold:true,window:["#v_dwin",200,244,258,219,.077]},
-    study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.116]},
+    study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.104],
+      glazing:[968,118,1172,363],cast:true,bounce:true,spill:{shift:-124,depthEnd:668,softness:17,power:.74,
+        reflectY:483,reflectWidth:72,reflectGain:.37,rgb:[67,93,134],alpha:111,sky:[.55,.66,.79]}},
     basement:{lamp:"basement-pendant",base:.050,hold:true,screen:true},
-    frontbedroom:{lamp:"bedside-front-lamp",base:.066,hold:false,window:["#v_roomwindow",1000,265,274,274,.105]},
+    frontbedroom:{lamp:"bedside-front-lamp",base:.066,hold:false,window:["#v_roomwindow",1000,265,274,274,.093],
+      glazing:[899,148,1109,332],cast:true,bounce:true,spill:{shift:84,depthEnd:655,softness:19,power:.64,
+        reflectY:434,reflectWidth:82,reflectGain:.31,rgb:[70,99,143],alpha:103,sky:[.56,.67,.80]}},
   };
   const svgNS="http://www.w3.org/2000/svg", width=1280,height=720;
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -41,32 +45,33 @@ const HouseLightCuts=(()=>{
   const smooth=t=>{const k=clamp(t);return k*k*(3-2*k);};
   // The camera sees a wide sill, then a narrower and softer cast farther
   // into the room. The left sash swings away; the fixed centre stile remains.
-  function windowCast(x,y,[l,t,r,b],open){
-    if(y<=b||y>=660)return 0;
-    const depth=(y-b)/(660-b), span=r-l, centre=(l+r)*.5-47*depth;
-    const half=span*(.47-.13*depth), softness=12+26*depth;
+  function windowCast(x,y,[l,t,r,b],open,o={}){
+    const end=o.depthEnd??660;
+    if(y<=b||y>=end)return 0;
+    const depth=(y-b)/(end-b), span=r-l, centre=(l+r)*.5+(o.shift??-47)*depth;
+    const half=span*(.47-.13*depth), softness=(o.softness??12)+26*depth;
     const aperture=smooth((half-Math.abs(x-centre))/softness);
     const mullion=smooth((Math.abs(x-centre)-1.5)/(9+7*depth));
     const through=x<centre&&open?1:.86;
-    return aperture*(.55+.45*mullion)*through*smooth((y-b)/24)*(1-depth)**1.45;
+    return aperture*(.55+.45*mullion)*through*smooth((y-b)/24)*(1-depth)**1.45*(o.power??1);
   }
   // Diffuse return from the sill and enamel below the window. Unlike the
   // darkness multiplier, this adds blue-grey light where a surface can reflect
   // it. No contribution above the pane, off to the corners, or in the copy.
-  function windowBounce(x,y,[l,t,r,b],open){
+  function windowBounce(x,y,[l,t,r,b],open,o={}){
     const centre=(l+r)*.5;
     const sill=smooth((x-l+14)/37)*smooth((r+14-x)/37)
       *Math.exp(-((y-b-8)**2)/440)*smooth((y-b+3)/13);
-    const cast=windowCast(x,y,[l,t,r,b],open);
-    const enamel=Math.exp(-((y-438)**2)/2850)*smooth((y-312)/50);
+    const cast=windowCast(x,y,[l,t,r,b],open,o),sy=o.reflectY??438;
+    const reflect=Math.exp(-((y-sy)**2)/(o.reflectWidth?o.reflectWidth**2*.73:2850))*smooth((y-(o.reflectY?b+17:312))/50);
     const shade=smooth(1-Math.abs(x-centre)/218);
-    return clamp(.77*sill+cast*(.23+.78*enamel)+.045*shade*enamel);
+    return clamp(.77*sill+cast*(.23+(o.reflectGain??.78)*reflect)+.045*shade*reflect);
   }
   function displayField(x,y,base,lamps,glass,projection){
     const channels=field(x,y,base,lamps);
     if(projection){
-      const [aperture,open]=projection;
-      const gain=windowCast(x,y,aperture,open);
+      const [aperture,open,options]=projection;
+      const gain=windowCast(x,y,aperture,open,options);
       for(let i=0;i<3;i++)channels[i]=clamp(channels[i]+gain*[.011,.035,.065][i],.05,.20);
     }
     for(let i=0;i<3;i++)channels[i]=display(channels[i]);
@@ -76,7 +81,8 @@ const HouseLightCuts=(()=>{
     // artificial/copied window and avoids lifting the surrounds globally.
     const edge=Math.min(x-l,r-x,y-t,b-y);
     const inside=smooth(edge/20);
-    return channels.map((c,i)=>c+inside*Math.max(0,[.58,.67,.79][i]-c));
+    const sky=projection?.[2]?.sky??[.58,.67,.79];
+    return channels.map((c,i)=>c+inside*Math.max(0,sky[i]-c));
   }
   const v=(x,y,rx,ry,gain,tint)=>({x,y,rx,ry,gain,tint});
   const profile=()=>profiles[room];
@@ -145,8 +151,8 @@ const HouseLightCuts=(()=>{
     canvas.height=canvas.width*9/16;
     const ctx=canvas.getContext("2d"), grid=ctx.createImageData(canvas.width,canvas.height), lamps=sources(svg,p);
     const data=grid.data, win=p.window&&svg.querySelector(p.window[0]);
-    const glass=p.glazing&&p.windowCutout?.()&&win?p.glazing:null;
-    const projection=p.cast&&glass?[glass,win.dataset.propState==="open"]:null;
+    const glass=p.glazing&&p.windowCutout?.()!==false&&win?p.glazing:null;
+    const projection=p.cast&&glass?[glass,win.dataset.propState==="open",p.spill]:null;
     for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
       const color=displayField((x+.5)*width/canvas.width,(y+.5)*height/canvas.height,p.base,lamps,glass,projection);
       const i=(y*canvas.width+x)*4;
@@ -162,18 +168,18 @@ const HouseLightCuts=(()=>{
     return node;
   }
   function makeBounce(p){
-    if(!p.bounce||!p.windowCutout?.())return null;
+    if(!p.bounce||p.windowCutout?.()===false)return null;
     const win=svg.querySelector(p.window[0]);
     if(!win)return null;
     const canvas=document.createElement("canvas");
     canvas.width=128;canvas.height=72;
     const ctx=canvas.getContext("2d"), grid=ctx.createImageData(canvas.width,canvas.height);
-    const open=win.dataset.propState==="open";
+    const open=win.dataset.propState==="open",rgb=p.spill?.rgb??[62,99,140],alpha=p.spill?.alpha??140;
     for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
-      const strength=windowBounce((x+.5)*10,(y+.5)*10,p.glazing,open);
+      const strength=windowBounce((x+.5)*10,(y+.5)*10,p.glazing,open,p.spill);
       const i=(y*canvas.width+x)*4;
       // Desaturated scatter, not a hard blue spotlight.
-      grid.data.set([62,99,140,Math.round(140*strength)],i);
+      grid.data.set([...rgb,Math.round(alpha*strength)],i);
     }
     ctx.putImageData(grid,0,0);
     const node=document.createElementNS(svgNS,"image");

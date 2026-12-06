@@ -3407,3 +3407,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Five illustrated frames in the Return Shunt and Second Shadow stood too close to their wall edges. Moved their complete jamb, leaf, opening preview and hotspot together. Re-spaced neighboring bays so the openings no longer fight for the same strip of wall.
 - The full rendered scan now verifies wall clearance, sill placement and proportion for every explicit frontal frame it finds. It excludes untagged legacy shapes and intentional crawlways; 3D collision and puzzle routes are unchanged.
+
+### Moonlight when the lamp dips
+
+- The Study and front bedroom keep visible glass and soft local sill light. Their window casts drift in different directions over their own nearby surfaces instead of applying a single blue wash.
+- The bedroom keeps only its short partial dip. The copied kitchen behavior, movement/flashlight, save flags and reduced-motion opt-outs do not change.

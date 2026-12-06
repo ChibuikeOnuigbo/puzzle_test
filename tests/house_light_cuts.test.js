@@ -71,3 +71,14 @@ test("bounced moonlight reaches the sill and enamel, but no unrelated wall or co
   a.ok(b(578,437)>b(578,589)*4);
   a.ok(b(627,437)<b(578,437));
 });
+
+test("study and bedroom window paths land on opposite sides of the visible sill",()=>{
+ const box=[900,150,1110,332],y=473,westward={shift:-124,depthEnd:668,power:.74,reflectY:483,reflectWidth:72},eastward={shift:84,depthEnd:655,power:.64};
+ a.ok(M.windowCast(918,y,box,false,westward)>M.windowCast(918,y,box,false,eastward));
+ a.ok(M.windowCast(1090,y,box,false,eastward)>M.windowCast(1090,y,box,false,westward));
+ for(const model of [westward,eastward]){
+  a.ok(M.windowBounce(997,341,box,false,model)>.5);
+  a.equal(M.windowCast(998,690,box,true,model),0);
+  a.equal(M.windowBounce(440,420,box,false,model),0);
+ }
+});

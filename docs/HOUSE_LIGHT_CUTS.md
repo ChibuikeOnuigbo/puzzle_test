@@ -29,3 +29,14 @@ spatial decay; `node scripts/qa/house-light-cuts.js` checks real rendering,
 fixtures, doorway spill, desktop/touch, interruption, reduced motion and opt-out.
 The capture uses the test harness to trigger the same runtime event at a known
 time; it does not insert a video effect or represent a typical random interval.
+
+The Study and Front Bedroom also keep their night glass legible. Each opening
+has its own screen-plane projection, tint, width, and reached surface.
+The Study cast drifts inward over the floor; the bedroom cast drifts toward
+the bedside edge during its partial dip. Reflected light affects nearby
+material and the sill, but not the opposite wall or unrelated corners.
+This is a bounded 2.5D approximation inspired by the opening-size and
+shape principle discussed in [Physically Based Rendering: Area
+Lights](https://pbr-book.org/4ed/Light_Sources/Area_Lights), not a claim
+that the painted scenes are ray-traced. `scripts/qa/moonlight-profiles.js`
+measures the direct glass and projected alpha in both desktop and touch views.
