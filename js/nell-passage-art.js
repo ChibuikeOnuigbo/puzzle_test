@@ -107,26 +107,50 @@ const NellArt=(()=>{
       }
     }else if(table){
       mid+=FurnitureArt.table("nell-bench",{x:363,y:401,w:591,depth:55,splay:26,floor:563,style:"workshop",material:"oak"});
+      add("rag",391,410,70,41,"Look at the rag on the bench",
+        '<g data-nell-bench-rag><path d="M404 431q24-11 48-4l11 10-32 8-25-6Z" fill="#28211d" opacity=".68"/>'+
+        '<path d="M398 421l21-6 15 3 17 11-11 9-12-3-16 7-13-7 1-7Z" fill="#887861" stroke="#514437" stroke-width="1.6"/>'+
+        '<path d="M404 429l19-9 5 1 8 11-11-1-18 7" fill="none" stroke="#b6a788" stroke-width="1.4" opacity=".79"/>'+
+        '<path d="M429 430l7-2 9 3-7 5-8-2Z" fill="#622b2a" opacity=".83"/>'+
+        (quality==="low"?"":'<path d="M413 441l-2 2m6-4 2 2m3-5 2 2m9-3 4 3m-24-17 6-1" fill="none" stroke="#b8a181" opacity=".61" stroke-width="1.1"/>')+'</g>');
       if(!s.film)add("film",471,385,135,68,"Take the lift film",'<path d="M476 414l105-20 17 29-108 21Z" fill="#bdab80" stroke="#554535" stroke-width="4"/><path d="M488 419l88-17" stroke="#dcc494" stroke-width="3"/>');
       if(s.film&&s.frame&&!s.mounted)add("mount",584,360,240,100,"Clip the lift film into the frame",'<path d="M608 370h192l-11 63H594Z" fill="#6d634f" stroke="#b59c74" stroke-width="6"/><path d="M610 416h177" stroke="#d2b588" stroke-width="5"/>');
       if(s.mounted){
         const current=s.reverse?e.rear:e.trace;
         // Two feet sit on the oak plane. The film turns within this holder;
         // its shaft and handle stay connected to the stand on both faces.
-        mid+='<g data-nell-film-stand><defs><linearGradient id="np-iron" x2=".14" y2="1"><stop stop-color="#9a896a"/><stop offset=".25" stop-color="#665a45"/><stop offset=".62" stop-color="#373b31"/><stop offset="1" stop-color="#34312b"/></linearGradient><linearGradient id="np-stand-edge" x2="1" y2="1"><stop stop-color="#b5a17e"/><stop offset=".42" stop-color="#6a5c43"/><stop offset=".93" stop-color="#433b30"/></linearGradient></defs><ellipse cx="695" cy="421" rx="121" ry="11" fill="#1b1716" opacity=".61"/>'+
-          '<path d="m614 344 15 1-17 65h31v12h-53zM766 343l15 1 29 66h19v12h-56v-12h18Z" fill="url(#np-iron)" stroke="#261f1b" stroke-width="3"/>'+
-          '<path d="M608 421h29m146 0h41M608 403l15-55m156 4 24 54" fill="none" stroke="#9d7d56" stroke-width="2" opacity=".76"/>'+
-          '<path d="M596 291h200v81H596Z" fill="url(#np-stand-edge)" stroke="#221c18" stroke-width="4"/><path d="M603 299h186v67H603Z" fill="#42392d"/>'+
-          '<path d="M604 296h184v70H604z" fill="none" stroke="#8b724e" stroke-width="2"/>'+
-          '<path d="M590 338h15m183 0h18" stroke="#987953" stroke-width="7" stroke-linecap="round"/>'+
-          [605,788].map(x=>[300,363].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.1" stroke="#2c2d27" stroke-width="1.2" fill="#b6a485"/><path d="M'+(x-2)+' '+(y+1)+'l4 -2" stroke="#614d36" stroke-width="1.1"/>').join("")).join("")+
-          (high?'<path d="M610 369h171m-171-75 42 1m-63 126 25 1m167-3 41 1" stroke="#b0996e" opacity=".43" stroke-width="1.5"/>':"")+'</g>';
-        mid+=clue("lift","Mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"));
+        const detailed=quality!=="low";
+        mid+='<g data-nell-film-stand data-nell-film-face="'+(s.reverse?"release":"contact")+'">'+
+          '<defs><linearGradient id="np-iron" x2="14%" y2="100%"><stop stop-color="#817961"/><stop offset=".21" stop-color="#62584a"/><stop offset=".56" stop-color="#343a31"/><stop offset="1" stop-color="#272723"/></linearGradient>'+
+          '<linearGradient id="np-stand-edge" x2="20%" y2="100%"><stop stop-color="#b2a179"/><stop offset=".19" stop-color="#846d49"/><stop offset=".89" stop-color="#503a2b"/><stop offset="1" stop-color="#3d3328"/></linearGradient>'+
+          '<clipPath id="np-plate-finish"><path d="M599 291h195v83H599Z"/></clipPath>'+
+          (detailed?'<pattern id="np-bench-metal" width="37" height="80" patternUnits="userSpaceOnUse"><image href="art/nell-lift/iron-'+quality+'.webp" width="37" height="80"/></pattern>'+
+            '<pattern id="np-frame-grain" width="196" height="15" patternUnits="userSpaceOnUse"><image href="art/nell-lift/frame-'+quality+'.webp" width="196" height="22"/></pattern>':"")+'</defs>'+
+          '<ellipse cx="695" cy="420" rx="126" ry="11" fill="#191614" opacity=".64"/>'+
+          '<path data-nell-foot="left" d="M590 410h52l7 5v10h-58l-5-5Z" fill="#3c382e" stroke="#28231f" stroke-width="2.2"/>'+
+          '<path data-nell-foot="right" d="M766 410h60l7 5v10h-65l-5-5Z" fill="#3c382e" stroke="#28231f" stroke-width="2.2"/>'+
+          '<path d="M593 413h45m132 0h51" stroke="#9d835a" stroke-width="1.7" opacity=".65"/>'+
+          '<path d="M600 413l19-73 15 3-14 66Zm218 0-28-76-18 4 25 68Z" fill="url(#np-iron)" stroke="#28241f" stroke-width="3"/>'+
+          (detailed?'<path d="M603 409l17-67 14 1-14 66Zm212 0-25-70-16 3 25 67Z" fill="url(#np-bench-metal)" opacity=".62" style="mix-blend-mode:soft-light"/>':"")+
+          '<path d="M605 409l18-63m152 1 26 62" stroke="#a18a66" fill="none" stroke-width="2" opacity=".67"/>'+
+          '<path d="M587 338h28m164 0h25" stroke="#2d2720" stroke-width="10" stroke-linecap="round"/>'+
+          '<path d="M586 335h28m165 0h24" stroke="#b0905e" stroke-width="4" stroke-linecap="round"/>'+
+          [[596,416],[638,416],[770,416],[823,416]].map(([x,y])=>'<ellipse data-nell-foot-bolt cx="'+x+'" cy="'+y+'" rx="3.6" ry="1.95" fill="#aaa07f" stroke="#26241d" stroke-width=".75"/><path d="M'+(x-2)+' '+y+'h4" stroke="#4a4030" stroke-width=".72"/>').join("")+
+          '<g data-nell-turn-leaf><path d="M595 294l7-7h190l8 9v81H595Z" fill="#3a3127" stroke="#1f1d19" stroke-width="4"/>'+
+          '<path d="M599 291h195v83H599Z" fill="url(#np-stand-edge)" stroke="#221c18" stroke-width="2.8"/>'+
+          (detailed?'<path d="M599 291h195v83H599Z" fill="url(#np-frame-grain)" clip-path="url(#np-plate-finish)" opacity=".60" style="mix-blend-mode:soft-light"/>':"")+
+          '<path d="M606 299h180v67H606Z" fill="#3c372d" stroke="#251f1d" stroke-width="2"/><path d="M604 296h185v71H604Z" fill="none" stroke="#9e855d" stroke-width="1.3"/>'+
+          '<g data-nell-leaf-hinges><path d="M600 306h12v12h-12Zm0 40h12v12h-12Z" fill="#aa8e54" stroke="#6d5237" stroke-width="1"/><path d="M605 307v10m0 30v10" stroke="#594936" stroke-width="2"/></g>'+
+          [605,788].map(x=>[300,363].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.1" stroke="#302d23" stroke-width="1.2" fill="#b6a485"/><path d="M'+(x-2)+' '+(y+1)+'l4 -2" stroke="#614d36" stroke-width="1.1"/>').join("")).join("")+
+          (high?'<path d="M610 369h171m-171-75 42 1m77 .5 33 1m-153 66 14 3" stroke="#b29a69" fill="none" opacity=".43" stroke-width="1.3"/>':"")+
+          clue("lift","Mounted lift: "+describe(current)+(s.reverse?". Release face.":". Contact face."),cuts(626,319,current,s.reverse?"release":"contact"))+'</g></g>';
         add("turn",773,315,92,107,"Turn the mounted lift over",
           '<path d="M800 338h13l10 28h17" fill="none" stroke="#33271e" stroke-width="10" stroke-linejoin="round"/>'+
           '<path d="M800 337h13l10 28h17" fill="none" stroke="#a78557" stroke-width="4" stroke-linejoin="round"/>'+
-          '<circle cx="806" cy="338" r="7" fill="#b6935e" stroke="#504130" stroke-width="3"/>'+
-          '<path d="M831 374l11-17 9 5-11 17z" fill="#544137" stroke="#2a211b" stroke-width="2"/>');
+          '<circle cx="806" cy="338" r="9.1" fill="#6b5b43" stroke="#30281f" stroke-width="3"/>'+
+          '<circle cx="806" cy="338" r="6" fill="#ad8f64" stroke="#cfaf7b" stroke-width="1.2"/>'+
+          '<path d="M831 373l10-16 10 4-10 18Z" fill="#644b38" stroke="#2a211b" stroke-width="2"/>'+
+          '<path d="M834 372l8-13 4 1m-9 15-2-1" stroke="#b08d61" opacity=".71" fill="none" stroke-width="1.3"/>');
       }
       if(quality!=="low")mid+='<g data-nell-bench-wear pointer-events="none"><path d="M374 425l40-2m425 6h44m-453 11 14-2m264 13 59-1m90-36 43 3" stroke="#4a3729" stroke-width="1.6" opacity=".78"/><path d="M372 440l63-3m300 8h52m103-26 34-1" stroke="#b3986d" opacity=".52" stroke-width="1.5"/><ellipse cx="408" cy="434" rx="14" ry="5" fill="none" stroke="#756043" opacity=".7" stroke-width="1.4"/></g>';
       if(s.nell===3&&!s.filed)add("file",397,474,172,71,"Keep the returned coat hem",'<path d="M416 489l128-7-1 34-122 13Z" fill="#8d7160" stroke="#4f3a34" stroke-width="4"/><path d="M427 510l105-11" stroke="#d4b198" stroke-width="4" stroke-dasharray="4 7"/>');

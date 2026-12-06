@@ -3062,3 +3062,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Built a separate rear tube housing with vents, curved optical gasket, and fitted switches. The oak table uses original worn material clipped to its top. The glass reflection and scanlines are constrained to the tube and do not intercept inputs.
 - High and Medium use tiny original enamel and oak WebPs; Low omits textures and glass glints. The feed image, selector order, shutter, pressure strips and receipt still come from the original puzzle state.
 - Browser regression covers three editions, wrong witness strip recovery, all door returns, and persistence. This is a visual pass, not a measured campaign-duration increase.
+
+### Returned Hem: a grounded turn-over fixture
+
+- Nell's lift sits on separately bolted cast-iron feet. Added bearings, a wooden holder, attached hinges, and restrained surface wear. Only the film leaf turns; the base and feet stay put. Reduced motion switches directly to the readable face.
+- The stained rag on the bench starts a short optional observation and leaves all evidence flags alone. Film marks, copy recovery, and door positions are unchanged.
+- High and Medium use original iron and oak material samples. Low retains the correct form without a texture. No increase in measured campaign duration.

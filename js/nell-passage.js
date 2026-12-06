@@ -43,10 +43,15 @@ const NellRoom=(()=>{
   }
   function step(id){
     if(!owns(current())||!enabled()||Rooms.transitioning())return;
+    if(id==="rag"){
+      if(current()===M.work)Dialogue.say(state().nell===3?"Nell brought the torn hem back. This old rag was already here."
+        :"Oil on one corner, a dark stain on the other. Somebody wiped the grip in a hurry.");
+      return;
+    }
     const s=state(), result=M.act(s,current(),id,code());
     if(result==="ignored")return;
     State.setFlag(key,s);
-    if(result==="folded"||result==="covered"||result==="mounted")AudioM.woodCatch();
+    if(result==="folded"||result==="covered"||result==="mounted"||result==="turned")AudioM.woodCatch();
     if(result==="caught"||result==="jammed"||result==="restored")AudioM.footsteps(1);
     if(result==="filed"){
       State.logEvent("survey","Nell came through holding the torn hem of her coat");
@@ -57,6 +62,10 @@ const NellRoom=(()=>{
     Rooms.render();
     if(focus)(document.querySelector('#hotspots [data-hs="'+focus+'"]')||document.getElementById("stage")).focus({preventScroll:true});
     if(!Settings.get("reducedMotion")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      if(result==="turned")document.querySelector("[data-nell-turn-leaf]")?.animate?.([
+        {transform:"scaleY(.10)",transformOrigin:"697px 337px",opacity:.64},
+        {transform:"scaleY(1)",transformOrigin:"697px 337px",opacity:1}
+      ],{duration:220,easing:"cubic-bezier(.16,.62,.36,1)"});
       if(result==="covered")document.querySelector("[data-nell-screen=across]")?.animate?.(
         [{translate:"94px 0",opacity:.88},{translate:"0px 0",opacity:1}],{duration:410,easing:"ease-out"});
       if(result==="folded")document.querySelector("[data-nell-void]")?.animate?.(
@@ -103,7 +112,7 @@ const NellRoom=(()=>{
   }
   const scene=hs=>NellArt.scene(hs,current(),state(),M.edition(code()),linked);
   const actions={...Object.fromEntries(Object.keys(M.plan).map(r=>["np-go-"+r,()=>go(r)])),
-    ...Object.fromEntries(["film","frame","mount","turn","board","restore","cover","fold","speak","screen","escort","file",
+    ...Object.fromEntries(["rag","film","frame","mount","turn","board","restore","cover","fold","speak","screen","escort","file",
       ...M.bays.map(b=>"select-"+b)].map(id=>["np-"+id,()=>step(id)]))};
   return {owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,scene,mount,actions,enter:()=>go(M.hub)};
 })();

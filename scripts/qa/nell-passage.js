@@ -6,7 +6,7 @@ const capture=process.env.HOUSE17_NELL_CAPTURE;
 const saved=()=>State.flag("nell-passage-v1");
 async function run(b,width,height,mobile,edition,adversarial){
   const p=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
-  const errors=[];p.on("pageerror",e=>errors.push(e.message));
+  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
   p.setDefaultTimeout(6500);
   const spot=id=>p.locator('#hotspots [data-hs="np-'+id+'"]');
   const press=loc=>mobile?loc.tap():loc.click();
@@ -28,9 +28,19 @@ async function run(b,width,height,mobile,edition,adversarial){
     assert.equal(await p.locator("[data-nell-landmark=cracked-radiator]").count(),1);
     assert.equal(await p.locator("[data-nell-sill-shadow]").count(),2);
     await go("nellcover");await tap("frame");await go("nellstair");
-    await go("nellwork");await tap("film");await tap("mount");
+    await go("nellwork");
+    const beforeRag=await p.evaluate(saved);
+    await tap("rag");
+    await p.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("Oil on one corner"));
+    assert.deepEqual(await p.evaluate(saved),beforeRag);
+    await p.evaluate(()=>Dialogue.clear());
+    await tap("film");await tap("mount");
     assert.equal(await spot("trace").count(),0);
     assert.equal(await p.locator("[data-nell-film-stand]").count(),1);
+    assert.equal(await p.locator("[data-nell-film-stand] [data-nell-foot]").count(),2);
+    assert.equal(await p.locator("[data-nell-film-stand] [data-nell-foot-bolt]").count(),4);
+    assert.equal(await p.locator("[data-nell-turn-leaf] [data-nell-clue=lift]").count(),1);
+    assert.equal(await p.locator("#np-bench-metal image").count(),adversarial?1:0);
     const frame=(await p.locator('[data-nell-room="nellwork"] [data-wall-frame]').getAttribute("data-wall-frame")).split(",").map(Number);
     const [x,y,frameWidth,frameHeight]=frame;
     assert.deepEqual(verify({x,y,width:frameWidth,height:frameHeight},{left:0,top:0,right:1280,floor:500}),[]);
@@ -40,6 +50,20 @@ async function run(b,width,height,mobile,edition,adversarial){
       await tap("turn");
     }
     assert.equal((await p.evaluate(saved)).marks&1,1);
+    assert.equal(await p.locator("[data-nell-film-stand]").getAttribute("data-nell-film-face"),"contact");
+    assert.equal(await p.locator("[data-nell-turn-leaf]").evaluate(n=>n.getAnimations().length),0,"reduced motion renders contact face directly");
+    if(adversarial){
+      await p.emulateMedia({reducedMotion:"no-preference"});
+      await p.evaluate(()=>Settings.set("reducedMotion",false));
+      await tap("turn");
+      const animation=await p.locator("[data-nell-turn-leaf]").evaluate(n=>n.getAnimations().map(a=>a.effect.getTiming().duration));
+      assert.ok(animation.includes(220),"only the leaf turns while fixed feet stay on the bench");
+      assert.equal(await p.locator("[data-nell-foot]").evaluateAll(nodes=>nodes.every(n=>n.getAnimations().length===0)),true);
+      assert.equal(await p.locator("[data-nell-film-stand]").getAttribute("data-nell-film-face"),"release");
+      await p.evaluate(()=>Settings.set("reducedMotion",true));
+      await p.emulateMedia({reducedMotion:"reduce"});
+      await tap("turn");
+    }
     await snap("02-lift");
     const read=label=>(label.match(/short|medium|long/g)||[]).join(",");
     const trace=read(await p.locator('[data-nell-reading="lift"]').textContent());
