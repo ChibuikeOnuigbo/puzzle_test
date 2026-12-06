@@ -22,3 +22,8 @@ species count. An original generated concept was used as a silhouette
 study. The behaviour refers to [the Australian Museum's orb-weaver
 vibration account](https://australian.museum/learn/animals/spiders/garden-orb-weaving-spiders/)
 as inspiration; nothing is presented as a biological simulation.
+
+For visual feedback, the room keeps the ceiling anchors fixed as the
+loaded line and its ring move, grounds the two foot controls on worn
+iron plates, and places the keeper's moving shadow on the floor.
+Contrast stays on the bent hardware rather than adding another hint HUD.

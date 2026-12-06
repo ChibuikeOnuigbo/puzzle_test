@@ -66,10 +66,10 @@ const TensionShelfArt=(T=>{
      '<path data-ts-hanger fill="none" stroke="#a38d6e" stroke-width="1.45" d="M644 207V237"/>'+creature(q,passive);
    for(const i of T.slots){
      const x=xs[i],tight=e.sound===i;
-     const cord=tight?P("M"+x+" 197v164","none","#c1ab86",2.1):
+     const cord=tight?'<path data-ts-loaded-cord data-ts-anchor="'+x+'" d="M'+x+' 197v153" fill="none" stroke="#c1ab86" stroke-width="2.1"/>':
        P("M"+x+" 197v67m0 16q-11 22-7 50m5-62-10 9m11-6 12 12","none","#7f7561",2);
-     mid+=G("line-"+i,cord+E(x,354,19,12,"#37342f")+E(x,350,14,9,"#8e7860")+
-       E(x,350,7,5,"#3f352e")+(s.attached===i?P("M"+(x-3)+" 348v49h12l-1-49Z","url(#ts-metal)","#3d332c",2):""));
+     mid+=G("line-"+i,cord+'<g'+(tight?' data-ts-guide="true"':'')+'>'+E(x,354,19,12,"#37342f")+E(x,350,14,9,"#8e7860")+
+       E(x,350,7,5,"#3f352e")+(s.attached===i?P("M"+(x-3)+" 348v49h12l-1-49Z","url(#ts-metal)","#3d332c",2):"")+'</g>');
    }
    mid+=P("M296 472h101l25 17H280Z","url(#ts-metal)","#382c29",3)+P("M280 488h140v14H280Zm16 14h11v56h-11Zm94 0h12v56h-12Z","#514233","#322b29",3)+
      P("M519 221v230m11-84v82","none","#4f453a",3)+
@@ -79,8 +79,13 @@ const TensionShelfArt=(T=>{
        (!s.filed?P("M902 456h61l11 23-73 1Z","#b6a486","#5b473b",2)+P("M911 467h44","none","#856e54",1.6):""))+
      G("release",R(488,451,78,36,"#5e4b3a","#322229",4)+E(496,459,2.3,2.3,"#2d2321")+E(559,478,2.3,2.3,"#2d2321")+E(527,468,14,10,s.latched?"#876b50":"#a38a66"))+
      G("rod",s.rod?"":P("M292 474l101-16 5 9-104 18Z","url(#ts-metal)","#3b322a",2)+E(303,479,12,7,"#80664c"));
-   const cover=P("M286 519q37-13 78-10l6 97q-31-7-41 3-26-1-35 5l-35 4 6-93Z","#5c4f44","#362a2a",3)+
-     P("M277 529l79-11m-72 20-9 67m19-73-5 62m39-69 1 68m20-73 7 61","none","#726154",2);
+   const floorSigns=G("cross",P("M401 570h301l-19 38H377Z","#393735","#262527",4)+
+     P("M411 576h276l-4 8H405Zm-14 19h285l-3 6H391Z","url(#ts-metal)","#544a3e",1)+
+     P("M447 579l-17 17m60-17-16 18m113-18-17 16m79-16-14 17","none","#665c50",2))+
+     G("reach",P("M707 577l84-24 34 1-81 31-43 6Z","#49433b","#292529",3)+
+       P("M719 578l74-20","none","#9b8868",2));
+   const cover=G("back",P("M286 519q37-13 78-10l6 97q-31-7-41 3-26-1-35 5l-35 4 6-93Z","#5c4f44","#362a2a",3)+
+     P("M277 529l79-11m-72 20-9 67m19-73-5 62m39-69 1 68m20-73 7 61","none","#726154",2));
    let hot="";
    if(!passive){
      const h=(id,x,y,w,v,name)=>hs("ts-"+id,x,y,w,v,name,"v_ts-"+id);
@@ -91,14 +96,16 @@ const TensionShelfArt=(T=>{
          const x=xs[i];hot+=h("line-"+i,x-32,207,64,160,e.sound===i?"Attach the hook to the unbroken strand":"Attach the hook to a frayed strand");
        }
        if(s.attached!==null&&!s.latched)hot+=h("release",477,436,100,62,"Release the tension weight");
-       if(t.place===0)hot+=h("cross",527,571,169,99,"Step out from cover onto the bare rail");
-       if(t.place===1)hot+=h("reach",736,557,99,87,"Cross past the rail to the witness shelf");
+       if(t.place===0)hot+=h("cross",477,559,219,64,"Step out from cover onto the bare rail");
+       if(t.place===1)hot+=h("reach",700,547,132,62,"Cross past the rail to the witness shelf");
        if(t.place>0)hot+=h("back",271,520,96,107,"Back under the heavy cloth");
        if(t.place===2)hot+=h("take",870,438,153,68,"Take the read-through from the witness shelf");
      }
    }
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-tension-shelf="'+(passive?"preview":"room")+'" data-door-wall="104,76,1176,512">'+defs+
      '<g id="layer-back">'+shell+'</g><g id="layer-mid"><g id="ts-physical">'+mid+'</g></g><g id="layer-front"><g id="ts-cover">'+
+     floorSigns+
+     '<ellipse data-ts-ground-shadow cx="640" cy="584" rx="51" ry="15" fill="url(#ts-eye)" opacity=".68"/>'+
      '<ellipse data-ts-player cx="291" cy="590" rx="55" ry="17" fill="#ceb181" opacity=".22"/>'+cover+
      P("M317 636h476m-58-8h75m183-4h55","none","#5a4d3c",2)+'</g></g><g id="hotspots">'+hot+'</g></svg>';
  }

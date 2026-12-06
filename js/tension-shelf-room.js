@@ -36,6 +36,24 @@ const TensionShelfRoom=((T,A)=>{
    }
    const drip=root.querySelector("[data-ts-drop]");
    if(drip)drip.setAttribute("transform","translate(0 "+(moving?(t.steps%43)**2*.012:0).toFixed(2)+")");
+   const shadow=root.querySelector("[data-ts-ground-shadow]");
+   if(shadow){
+     const close=Math.max(0,Math.min(1,(y-233)/160));
+     shadow.setAttribute("cx",x.toFixed(2));
+     shadow.setAttribute("cy",(578+close*31).toFixed(2));
+     shadow.setAttribute("rx",(57-close*22).toFixed(2));
+     shadow.setAttribute("ry",(17-close*6).toFixed(2));
+     shadow.setAttribute("opacity",(.43+close*.43).toFixed(2));
+   }
+   const cord=root.querySelector("[data-ts-loaded-cord]"),guide=root.querySelector("[data-ts-guide]");
+   if(cord&&guide){
+     const a=+cord.dataset.tsAnchor,loaded=t.state.attached!==null;
+     const elapsed=t.motion?.kind==="lure"?t.motion.time:0;
+     const sway=moving&&elapsed>0?Math.sin(elapsed*20)*Math.exp(-elapsed*2.7)*12:0;
+     const stretch=loaded?8:0;
+     cord.setAttribute("d","M"+a+" 197q"+(sway*.3).toFixed(2)+" 69 "+sway.toFixed(2)+" "+(153+stretch));
+     guide.setAttribute("transform","translate("+sway.toFixed(2)+" "+stretch+")");
+   }
    const light=root.querySelector("[data-ts-player]");
    light?.setAttribute("cx",px.toFixed(2));light?.setAttribute("cy",py.toFixed(2));
    for(const [k,v] of [["place",t.place],["moving",motion],["lured",t.state.latched],["filed",t.state.filed]])

@@ -30,6 +30,9 @@ async function test(b,mode){
    a.equal(await p.locator('[data-doorway-projection="backlitalibi"]').count(),1);
    a.equal(await p.locator("#ts-grain image").count(),mobile?0:1);a.equal(await p.locator("[data-ts-leg]").count(),8);
    await attr("place",0);a.equal(await spot("take").count(),0);
+   a.equal(await p.locator("#v_ts-cross path").count(),3);
+   a.equal(await p.locator("#v_ts-back path").count(),2);
+   await p.waitForFunction(()=>Math.abs(+document.querySelector("[data-ts-ground-shadow]").getAttribute("cx")-644)<.3);
    if(!mobile){
      await use(spot("cross"));await attr("moving",true);
      await p.waitForFunction(()=>{const p=document.querySelector("[data-ts-creature]")?.getAttribute("transform");return Number(/translate\(\d+\.\d+ (\d+)/.exec(p)?.[1])>336;});
@@ -44,6 +47,8 @@ async function test(b,mode){
      await use(wrong);a.match(await p.locator("#room-feedback").textContent(),/won’t hold/);
    }
    await use(spot(line));
+   a.match(await p.locator("[data-ts-guide]").getAttribute("transform"),/translate\(0\.00 8\)/);
+   a.match(await p.locator("[data-ts-loaded-cord]").getAttribute("d"),/161$/);
    if(mode==="mouse"){
      await use(spot("release"));await attr("moving",true);
      await use(spot("out"));await where("backlitalibi");
@@ -53,6 +58,7 @@ async function test(b,mode){
    await use(spot("release"));await attr("moving",true);
    await p.waitForFunction(()=>{const n=document.querySelector("[data-ts-creature]")?.getAttribute("transform");
      return Math.abs(Number(/translate\((\d+)/.exec(n)?.[1])-644)>74;});
+   await p.waitForFunction(()=>Math.abs(+document.querySelector("[data-ts-ground-shadow]").getAttribute("cx")-644)>74);
    await shot("follows-weighted-thread");
    await attr("moving",false);await attr("lured",true);
    await use(spot("cross"));await attr("place",1);

@@ -3003,3 +3003,12 @@ A fresh 1,000-seed scoped audit used 128,000 movement frames, 20,000
 jamb presses, 2,000 swept form checks, and 3,000 save round trips;
 each seed recovered both new witnesses. This is collision/progression
 proof, not a certified whole-game duration or absence of unrelated bugs.
+
+## 2026-12-06: Put the keeper’s tells on the actual fixtures
+
+The Tension Shelf crossing now has grounded worn metal tread plates
+where the cursor acts, rather than two invisible floor rectangles.
+The suspended weight visibly stretches and tugs its own strand at the
+ceiling guide. The keeper’s shadow travels on the floor and tightens as
+it drops. Reduced Motion keeps the change and evidence without the
+short tug shake. The physical route, retry and witness are unchanged.
