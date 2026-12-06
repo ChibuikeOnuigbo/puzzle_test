@@ -81,6 +81,7 @@ const AudioM = (() => {
     },
     woodCatch(delay = 0) { noiseBurst(0.09, 0.14, 320, delay); tone(127, "triangle", 0.10, 0.09, delay, null, 75); },
     glassImpact(delay = 0) { noiseBurst(0.065, 0.24, 4100, delay, 1.6); noiseBurst(0.16, 0.08, 5800, delay + 0.07); tone(2350, "sine", 0.086, 0.065, delay + 0.04); },
+    unheardTread(n) { for(let i=0;i<Math.min(3,n);i++)tone(187,"triangle",.18,.105,i*.185,null,96); },
     signalPulse() { tone(340, "triangle", 0.12, 0.14, 0, null, 66); noiseBurst(0.13, 0.12, 710); },
     pickup() { tone(560, "sine", 0.09, 0.10); tone(840, "sine", 0.12, 0.09, 0.07); },
     error()  { tone(140, "square", 0.16, 0.07); tone(110, "square", 0.2, 0.06, 0.1); },

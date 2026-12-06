@@ -2293,3 +2293,14 @@ between illustrated and native views without losing a bead, a
 deflector setting, or your route out. The animated bead is a small
 depth-tested pixel sprite. No additional playtime is claimed for the
 alternate view.
+
+## 2026-12-06: The Unheard Floor
+
+Beyond the Tide Cabinet, two solid tracks lead to a witness bay.
+Physical treads sound a count and leave that same count on a mounted
+counter. The dispatch plaque identifies the matching receipt that
+the porter kept out of the office’s tally. A low roof shelters the
+player, a shutter never falls on an occupant, and a capture cannot
+erase recorded treads. The whole route has an illustrated fallback.
+See [The Unheard Floor](docs/UNHEARD_FLOOR.md). No first-time
+duration is claimed.

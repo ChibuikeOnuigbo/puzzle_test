@@ -130,6 +130,7 @@ const TideCabinetArt=(()=>{
      add("gallery",60,280,150,285,"Return along the iron runner",passage(63,284,142,280,false,"tidegallery"));
      if(!s.cup)add("cup",324,472,110,60,"Take the sprung cradle",path("M347 491q27 20 60 0l-13 24h-32Z","#a48b62","#4f3d2d",3));
      const cabinet=boardArt(s,add);art+=cabinet;
+     if(s.filed&&UnheardFloorRoom.enabled())add("unheard",1083,261,123,306,"Follow the open doorway to the Unheard Floor",passage(1089,270,112,289,true,"unheardfloor"));
      if(s.cup&&s.bead&&!s.seated)add("seat",746,196,87,58,"Seat the cradle and the porcelain witness",path("M775 213h34l-11 24h-13Z","#a48b62","#4f3d2d",3));
    }
    add("world",1136,622,105,69,"Walk the tide rooms in first person",

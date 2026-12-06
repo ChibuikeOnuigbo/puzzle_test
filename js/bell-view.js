@@ -100,9 +100,31 @@ const BellView=(()=>{
      },sig);
      button.addEventListener("blur",()=>buttonKeys.delete(button),sig);
    }
-   useBtn.addEventListener("click",()=>select(),sig);
-   lampBtn.addEventListener("click",light,sig);
-   sprintBtn?.addEventListener("click",()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));},sig);
+   // A look drag can suppress Chromium's next synthesized click. Handle
+   // one short touch on the action itself, and ignore its synthetic twin.
+   // Mouse, pen, keyboard activation and assistive click stay on click.
+   function activate(button,run){
+     let pending=null,lastTouch=-Infinity;
+     button.addEventListener("pointerdown",ev=>{
+       if(ev.pointerType==="touch"&&ev.isPrimary)pending={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
+     },sig);
+     button.addEventListener("pointercancel",ev=>{if(pending?.id===ev.pointerId)pending=null;},sig);
+     button.addEventListener("pointerup",ev=>{
+       if(pending?.id!==ev.pointerId)return;
+       const start=pending,r=button.getBoundingClientRect();pending=null;
+       if(Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>=14||
+          ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+       lastTouch=performance.now();run();
+     },sig);
+     button.addEventListener("click",ev=>{
+       const synthetic=ev.pointerType==="touch"||ev.sourceCapabilities?.firesTouchEvents
+         ||(!ev.pointerType&&ev.detail>0&&performance.now()-lastTouch<450);
+       if(!synthetic)run();
+     },sig);
+   }
+   activate(useBtn,()=>select());
+   activate(lampBtn,light);
+   if(sprintBtn)activate(sprintBtn,()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));});
    scene.addEventListener("keydown",ev=>{
      if(mode.sprint&&(ev.code==="ShiftLeft"||ev.code==="ShiftRight"))fastKeys.add(ev.code);
      const op=ops.get(ev.code);
@@ -149,6 +171,7 @@ const BellView=(()=>{
        const on=id=>active.has(id)?1:0;
        space.move(api.state(),view,{forward:on("up")-on("down"),strafe:on("strafeR")-on("strafeL"),turn:(on("right")-on("left"))*1.85*dt,sprint:mode.sprint===true&&(runToggle||fastKeys.size>0)},dt);
        const result=api.advance(view,dt);
+       if(result.cue){message=result.cue;messageUntil=now+1500;}
        if(result.caught){interact=null;Popups.close(handle);return;}
        if(motes&&view.lamp)view.moteSeconds=((view.moteSeconds||0)+dt)%900;
        snapshot=api.actor();

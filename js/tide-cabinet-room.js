@@ -115,7 +115,7 @@ const TideCabinetRoom=(()=>{
    ...Object.fromEntries(["bead","cup","seat","release","clear"].map(x=>["tide-"+x,()=>use(x)])),
    ...Object.fromEntries(Array.from({length:M.rows},(_,i)=>["tide-flip-"+i,()=>use("flip",i)]))
  };
- return {owns,enabled,listed,linked,objective,journal,hints,actions,
+ return {owns,enabled,listed,linked,objective,journal,hints,actions,done:()=>state().filed,
    homeArt:()=>enabled()?A.open():"",
    homeSpot:hs=>enabled()?hs("tide-entry",1105,319,109,172,"Follow the open passage to the tide gallery","v_tide-entry"):"",
    preview:r=>A.scene(r,state(),M.edition(seed()),()=>""),

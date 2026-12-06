@@ -5,6 +5,7 @@ const DoorwayView=(()=>{
  const SVG="http://www.w3.org/2000/svg";
  let serial=0;
  const designs={
+   unheardfloor:{eye:[656,365],span:555,dark:.21,mist:.12,props:[]},
    hemhall:{eye:[635,420],span:575,dark:.29,mist:.10,props:[]},
    tidegallery:{eye:[532,375],span:568,dark:.26,mist:.08,props:["v_tide_bead"]},
    tidecabinet:{eye:[776,398],span:552,dark:.21,mist:.08,props:[]},
