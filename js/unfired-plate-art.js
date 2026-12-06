@@ -59,7 +59,41 @@ const UnfiredPlateArt=(M=>{
      ${E(-29,22,3.2,2.5,"#c09465")}${E(31,22,3,2.5,"#9e7656")}
    </g>`;
  }
- function render(room,s,e,hs,q,preview=false){
+ function debris(q,moved) {
+   const x=moved?324:329,y=moved?581:550;
+   return `<g transform="translate(${x} ${y})" data-unfired-debris>
+    ${E(24,12,74,17,"#251f1a",.62)+E(-10,14,46,12,"#817463",.25)}
+    ${Array.from({length:q==="high"?21:q==="medium"?12:6},(_,i)=>{
+      const px=(i*27)%119-23,py=(i*29)%23-4,k=3+(i*11)%9,shadow="#51473d";
+      return P(`M${px} ${py}l${k} -${k*.48} ${k*.7} ${k*.57} -${k*.9} ${k*.5} -${k*.8} -${k*.08}z`,
+        ["#756b58","#9f8c72","#6c6051","#887562"][i%4],shadow,.65)+P(`M${px} ${py}l${k} -${k*.48}`,"none","#b6a087",.53,.68);
+    }).join("")}</g>`;
+ }
+ function linen(q,open,oiled=false) {
+   const x=oiled?1060:1136,y=oiled?548:559,dy=open?-13:0;
+   const ink=oiled?"#534138":"#726d58",dark=oiled?"#211d1e":"#423b30",glint=oiled?"#876559":"#ac987b";
+   return `<g transform="translate(${x} ${y})" data-unfired-linen>
+    ${E(2,15,63,15,"#211c1a",.74)}
+    ${oiled?E(-8,12,39,11,"#362626",.78)+P("M-39 13q6-9 24-5l8 3 7-4 25 7","none","#8e5946",1.25,.42):
+      P("M-36 9q-11-16 16-18l18 6 4 10-12 9-23-2Z","#918678","#514a3e",2)+P("M-13 16l17-17 16 14-9 6Z","#aa9e87","#615548",1.4)}
+    <g transform="translate(${open?22:0} ${dy}) rotate(${open?-14:3})">
+      ${P("M-49 5q7-14 24-12l43-10 16 2 16 17-13 12-32-2-19 7-22-3Z",ink,dark,2)
+        +P("M-36 5l30-2 24-8 16 3m-18 5 21 4M-39 10l22 3 18-6","none",glint,1.45,.72)}
+      ${q==="low"?"":Array.from({length:q==="high"?20:9},(_,i)=>P(`M${(i*13)%76-39} ${(i*43)%12-4}l2.3 ${i%3-1}`,"none",glint,.69,.44)).join("")}
+    </g></g>`;
+ }
+ function dressing(room,hs,q,moved,preview){
+   const bay=room===M.bay,rack=room===M.rack;
+   const [x,y]=bay?[309,523]:rack?[1083,527]:[1004,535];
+   const stains=rack?P("M1100 524q25-11 54-1t42 6-28 15l-76-4Z","#2e2820","none",1,.6):
+     P(bay?"M303 529l12-15 21 2 23-27 31-4":"M1053 530l-17-7-9-22 23-11 3-22","none","#2d2929",2,.72);
+   const art=`<g id="v_unfired-dressing" data-unfired-dressed="${moved}">${stains}
+     ${bay?debris(q,moved):linen(q,moved,!rack)}</g>`;
+   if(preview||moved)return {art,hit:""};
+   const name=bay?"Brush the loose plaster aside":rack?"Lift the stained dishcloth":"Lift the oily press rag";
+   return {art,hit:hs("unfired-dressing",x,y,bay?134:116,72,name,"v_unfired-dressing")};
+ }
+ function render(room,s,e,hs,q,preview=false,dressed=false){
    const low=q==="low";let doors="",art="",hit="",front="";
    const call=(id,x,y,w,h,label,draw)=>{
      art+=`<g id="v_unfired-${id}">${draw}</g>`;
@@ -131,6 +165,7 @@ const UnfiredPlateArt=(M=>{
         +E(959,238,5,3,"#9a7c59",.63)+E(983,238,6,3,"#94684f",.63);
      }
    }
+   const objects=dressing(room,hs,q,dressed,preview);
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-unfired-room="${room}" data-door-wall="${bounds}">
     <defs>
       <linearGradient id="up-wall" x2="0%" y2="100%"><stop stop-color="#363531"/><stop offset=".37" stop-color="#504442"/><stop offset="1" stop-color="#363130"/></linearGradient>
@@ -138,19 +173,19 @@ const UnfiredPlateArt=(M=>{
       <linearGradient id="up-iron" x2="70%" y2="100%"><stop stop-color="#817b68"/><stop offset=".51" stop-color="#594f49"/><stop offset="1" stop-color="#3f3935"/></linearGradient>
       <linearGradient id="up-plate" x2="20%" y2="100%"><stop stop-color="#bdad86"/><stop offset=".47" stop-color="#938375"/><stop offset="1" stop-color="#74675a"/></linearGradient>
       <radialGradient id="up-warm"><stop stop-color="#c19b6e" stop-opacity=".27"/><stop offset="1" stop-color="#3b302c" stop-opacity="0"/></radialGradient>
-      ${low?"":`<pattern id="up-rough" width="500" height="256" patternUnits="userSpaceOnUse"><image href="art/service-interiors/plaster-${q}.webp" width="500" height="256" preserveAspectRatio="none"/></pattern>`}
+      ${low?"":`<pattern id="up-rough" width="1000" height="512" patternUnits="userSpaceOnUse"><image href="art/service-interiors/plaster-${q}.webp" width="1000" height="512" preserveAspectRatio="none"/></pattern>`}
     </defs><g id="layer-back">
       ${R(0,0,1280,720,"#282725")}
       ${P("M0 0l75 83h1135l70-83Z","#2b2828")}
       ${R(75,82,1135,449,"url(#up-wall)")}
-      ${!low?R(75,82,1135,449,"url(#up-rough)"):""}
+      ${!low?`<g opacity="${q==="high"?".68":".62"}" style="mix-blend-mode:soft-light">${R(75,82,1135,449,"url(#up-rough)")}</g>`:""}
       ${P("M0 720l97-189h1093l90 189Z","#434039")}
       ${P("M75 530h1135M69 590h1141M34 661h1214","none","#302b2a",4,.76)}
       ${[-3,-2,-1,0,1,2,3].map(i=>P(`M${640+140*i} 531l${64*i} 189`,"none","#2e2928",2.9,.7)).join("")}
       ${E(628,323,584,401,"url(#up-warm)")}
       ${P("M83 112h1106m-1101 384h1122","none","#51463d",8,.73)}
       ${FixtureLight.hang("unfired-practical",room===M.rack?742:648,148,{roof:74,wide:.76,enamel:"#545046",spill:[645,518,304]})}
-    </g><g id="layer-mid">${doors}${art}</g><g id="layer-front" pointer-events="none">${front}</g><g id="hotspots">${hit}</g></svg>`;
+    </g><g id="layer-mid">${doors}${objects.art}${art}</g><g id="layer-front" pointer-events="none">${front}</g><g id="hotspots">${hit}${objects.hit}</g></svg>`;
  }
  return {render,floorEntry};
 })(UnfiredPlate);

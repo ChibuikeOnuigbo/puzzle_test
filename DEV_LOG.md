@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Dress the scullery as a used workshop
+
+Brush broken plaster away from the casting stand, lift a dirty dishcloth
+from a cracked saucer, or move the oily press rag. Each optional
+inspection changes the pictured prop, leaves one short first-person
+observation and saves independently of the case. On High and Medium
+the limewash shows restrained plaster grain; Low keeps flat paint and
+simpler meshes. None of these objects intercepts a door or puzzle hit
+area. The reference composition was studied, then rebuilt in SVG.
+
 ## 2026-12-06: Handle the copied print rather than a filing dropdown
 
 Align the Study reading and backup time, lift the paper from the

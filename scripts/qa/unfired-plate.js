@@ -37,6 +37,7 @@ async function scene(browser,mode,seed){
     a.equal(await p.evaluate(()=>UnfiredPlateRoom.pending()),false);
     a.deepEqual(errors,[]);console.log("PASS older save has its ordinary stair, no new report gate");return;
   }
+  const handled=new Set();
   await visitUnfiredPlate(p,hit,async(_,name)=>{
     const geom=await p.locator("#scene-holder>svg").evaluate(s=>{
       const [left,top,right,floor]=s.dataset.doorWall.split(",").map(Number);
@@ -47,6 +48,26 @@ async function scene(browser,mode,seed){
     });
     for(const [x,y,width,height] of geom.frames)a.deepEqual(verify({x,y,width,height},geom.wall),[]);
     for(const [id,ratio] of geom.bores)a.ok(ratio>=.36,id+" actual open passage");
+    const current=await p.evaluate(()=>State.get().room);
+    if(!handled.has(current)){
+      const before=await p.evaluate(()=>JSON.stringify(State.flag("unfired-plate-v1")??null));
+      const mounted=p.locator("#scene-holder>svg [data-unfired-dressed]");
+      const touch=p.locator('#hotspots [data-hs="unfired-dressing"]');
+      a.equal(await mounted.getAttribute("data-unfired-dressed"),"false");
+      const overlaps=await touch.evaluate(el=>{
+        const own=el.getBoundingClientRect();
+        return [...el.parentNode.querySelectorAll(".hotspot")].filter(v=>v!==el).filter(v=>{
+          const k=v.getBoundingClientRect();
+          return Math.min(own.right,k.right)-Math.max(own.left,k.left)>1&&Math.min(own.bottom,k.bottom)-Math.max(own.top,k.top)>1;
+        }).map(v=>v.getAttribute("data-hs"));
+      });
+      a.deepEqual(overlaps,[],"no optional prop interrupts a route or puzzle");
+      await use(touch);
+      a.equal(await mounted.getAttribute("data-unfired-dressed"),"true");
+      a.equal(await touch.count(),0);
+      a.equal(await p.evaluate(()=>JSON.stringify(State.flag("unfired-plate-v1")??null)),before);
+      handled.add(current);
+    }
     if(out&&!key){
       await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector("#fader")).opacity)<.03);
       if(!phone)await p.mouse.move(1260,788);
@@ -54,9 +75,11 @@ async function scene(browser,mode,seed){
     }
   },{recover:true,reload:key,use});
   a.equal(await p.evaluate(()=>UnfiredPlateRoom.pending()),false);
+  a.equal(handled.size,3);
+  a.deepEqual(await p.evaluate(()=>Object.values(State.flag("unfired-room-dressings-v1"))),[true,true,true]);
   await hit(p,"handoff-down");await p.waitForFunction(()=>State.get().room==="basement"&&!Rooms.transitioning());
   a.ok(await p.evaluate(()=>UnfiredPlateRoom.receipt()));
-  a.deepEqual(errors,[]);console.log("PASS "+mode+" visible casts, physical level, retry, saved print and first-use stair");
+  a.deepEqual(errors,[]);console.log("PASS "+mode+" visible casts, optional props without overlap, physical level, retry, saved print and first-use stair");
  }finally{await p.close();}
 }
 (async()=>{

@@ -44,12 +44,27 @@ const UnfiredPlateRoom=((M,A)=>{
    }
    if(replies[result])RoomFeedback.show(replies[result]);
  }
- const actions={"unfired-entry":()=>go(M.bay),"unfired-turn":()=>press("turn",1),"unfired-press":()=>press("press"),
+ const dressKey="unfired-room-dressings-v1";
+ const dressing={
+   [M.bay]:"They swept the floor, but not under the stand.",
+   [M.rack]:"Someone wrapped the sharp edges in the dishcloth.",
+   [M.press]:"A cuff print in the press oil. Someone leaned over this."
+ };
+ const dressingUsed=r=>State.flag(dressKey)?.[r]===true;
+ function touchDressing(){
+   const room=here(),line=dressing[room];
+   if(!line||dressingUsed(room)||Rooms.transitioning()||Popups.count())return;
+   State.setFlag(dressKey,{...State.flag(dressKey),[room]:true});
+   AudioM.woodCatch();
+   Rooms.render();
+   RoomFeedback.show(line);
+ }
+ const actions={"unfired-dressing":touchDressing,"unfired-entry":()=>go(M.bay),"unfired-turn":()=>press("turn",1),"unfired-press":()=>press("press"),
    "unfired-take-print":()=>press("take-print"),
    ...Object.fromEntries([0,1,2].flatMap(i=>[["unfired-take-"+i,()=>press("take",i)],["unfired-wedge-"+i,()=>press("wedge",i)]])),
    ...Object.fromEntries([M.home,...M.rooms].map(id=>["unfired-to-"+id,()=>go(id)]))};
  const entry=hs=>enabled()?A.floorEntry(hs):{art:"",hit:""};
- const scene=r=>hs=>A.render(r,read(),e(),hs,Settings.get("quality"));
- const preview=r=>()=>A.render(r,read(),e(),()=>"",Settings.get("quality"),true);
+ const scene=r=>hs=>A.render(r,read(),e(),hs,Settings.get("quality"),false,dressingUsed(r));
+ const preview=r=>()=>A.render(r,read(),e(),()=>"",Settings.get("quality"),true,dressingUsed(r));
  return {owns,enabled,pending,linked,listed,objective,hints,receipt,journal,actions,entry,scene,preview};
 })(UnfiredPlate,UnfiredPlateArt);
