@@ -96,7 +96,7 @@ const RainArt=(()=>{
      art+='<path d="M372 555l321-89 65 22-225 127Z" fill="#557875" stroke="#3c4b49" stroke-width="6"/>';
    }else{
      hatch("basin",81,311,228,257,"Return to the basin");
-     art+=TransomRoom.homeArt();spots+=TransomRoom.homeSpot(hs);
+     art+=TransomRoom.homeArt()+ButtonLedgerRoom.entryArt();spots+=TransomRoom.homeSpot(hs)+ButtonLedgerRoom.entrySpot(hs);
      const record=panel(507,246,366,258)+'<path d="M557 318l224-44 46 113-221 60Z" fill="#9f9b7e" stroke="#625e53" stroke-width="8"/>'+
        '<path d="M585 346q40 34 93 0t100 10m-167 42 157-25" fill="none" stroke="#6d8175" stroke-width="8"/>';
      if(!s.proof)tap("proof",477,227,426,283,"Keep the inward rain mark on the original record",record);

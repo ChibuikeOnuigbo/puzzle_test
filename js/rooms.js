@@ -4278,6 +4278,8 @@ const Rooms = (() => {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
+      } else if (ButtonLedgerRoom.owns(from) || ButtonLedgerRoom.owns(room)) {
+        if (!ButtonLedgerRoom.linked(from,room)) return;
       } else if (RainRoom.owns(from) || RainRoom.owns(room)) {
         if (!RainRoom.linked(from,room)) return;
       } else if (BellRoom.owns(from) || BellRoom.owns(room)) {

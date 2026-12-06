@@ -2220,3 +2220,15 @@ lean, rise and symbol are the same as in the illustrated view. A
 mis-pour still needs the safe apron and drain. Both views advance
 the same save and the existing record shed. The older archive and
 first-play duration targets are unchanged.
+
+## 2026-12-06: Open the Button Ledger investigation
+
+After the inward rain mark is filed, an unlatched passage in the
+washed shed leads to the Old Coat Check and the Porter’s Register.
+The original sleeve sets the shape order; sewn buttons on the three
+coats give the actual counts. Loose buttons remain on the floor as
+set dressing, not another click. The sleeve seats on the desk and a
+correct entry files a clothing allowance that places Nell's coat
+ahead of her return. Incorrect rows can be corrected, with information
+and settings held through Continue. The passage is optional. It does
+not gate the Transom, change existing saves, or prove first-play duration.
