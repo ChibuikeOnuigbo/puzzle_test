@@ -45,6 +45,8 @@ async function play(b,{q,seed,touch=false,keyboard=false,standard=false,video=fa
    a.match(await p.locator("#room-feedback").textContent(),/Someone held on/);
    a.equal(await svg.locator("[data-gs-trace=true]").count(),1);
    a.equal(await spot("trace").count(),0);
+   if(keyboard&&process.env.HOUSE17_MEASURE_GLASS_PAINT==="expect-clean")
+     a.equal(await p.evaluate(()=>document.activeElement?.dataset?.hs),"gs-torch");
    if(!touch&&!keyboard)await capture("cloth-lifted");
    await act(spot("clean"));a.equal((await file()).clean,true);
    if(!touch){
@@ -75,6 +77,18 @@ async function play(b,{q,seed,touch=false,keyboard=false,standard=false,video=fa
    a.equal(await svg.getAttribute("data-gs-frozen"),"true");
    a.equal(+(await p.locator("[data-gs-reflection]").getAttribute("data-gs-frame"))%4,+still%4);
    await capture("at-pin");
+   if(!touch&&!keyboard&&process.env.HOUSE17_MEASURE_GLASS_PAINT){
+     await p.waitForTimeout(140);
+     const measured=await p.evaluate(async()=>{
+       let redraws=0;
+       const observe=new MutationObserver(records=>{redraws+=records.length;});
+       observe.observe(document.getElementById("gs-view"),{childList:true});
+       await new Promise(resolve=>setTimeout(resolve,800));observe.disconnect();
+       return redraws;
+     });
+     console.log("stationary first-person SVG scene replacements in 800ms:",measured);
+     if(process.env.HOUSE17_MEASURE_GLASS_PAINT==="expect-clean")a.equal(measured,0);
+   }
    await act(spot("take"));await equal("data-gs-filed","true");
    a.match(await p.evaluate(()=>GlassSidingRoom.journal()),/Nell.*impression/);
    const before=await p.evaluate(()=>{State.save();return State.get().chapterMs["The Glass Siding"];});

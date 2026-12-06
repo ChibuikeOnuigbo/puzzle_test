@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Stop replacing the Glass Siding when it’s still
+
+The illustrated room redraws only when a visible pose, position,
+warning or interaction changes. The keeper and active-time clock
+continue to run. The High desktop fixture replaces the stationary
+scene zero times in an 800 ms window, versus 16 before; this is a
+DOM paint check, not an FPS claim. Turning, moving, pursuit, recovery
+and Continue still update. Lifting the cloth with a keyboard keeps
+focus on the carried torch instead of dropping it out of the room.
+
 ## 2026-12-06: Give the Glass Siding a disturbed rail
 
 Torn coat cloth sits on a bolted bracket above a vertical trail and a

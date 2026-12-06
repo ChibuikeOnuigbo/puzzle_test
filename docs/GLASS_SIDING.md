@@ -72,3 +72,10 @@ checks, not an uncoached duration claim.
 
 Run `node scripts/qa/glass-native.js` for desktop and portrait free
 movement, visible stencil clipping, the shared pin, and stencil fallback.
+
+For a scoped stationary repaint check, set
+`HOUSE17_MEASURE_GLASS_PAINT=expect-clean` and run the illustrated
+browser replay above. It holds the real keeper at the shelf and counts
+scene replacements for 800 ms after the camera settles. Movement,
+reflected observation, threat and saved progress still run on their
+normal clocks. This checks DOM churn, not device frame rate.

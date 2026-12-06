@@ -13,7 +13,7 @@ const GlassSidingRoom=(()=>{
    "Take the pin at the end of the rail. The retreat and ordinary exit on the left always work."
  ];
  const journal=()=>done()?'<section class="investigation-journal"><h3>The Glass Siding</h3><p>Nell bent the witness pin so it would catch in the shelf even after the office shook the frame. The porter heard the keeper beyond the partition and filed the sound as an empty passage. The wax still bears Nell’s own impression.</p></section>':"";
- let t=null,root=null,raf=0,previous=0,lastPaint=0,fading=false,native=false;
+ let t=null,root=null,raf=0,previous=0,lastPaint=0,painted=null,fading=false,native=false;
  const init=()=>t||(t=G.session(e(),State.flag(key)));
  const scene=hs=>A.scene(init(),hs,Settings.get("quality"));
  const preview=()=>A.scene(G.session(e()),()=>"",Settings.get("quality"),true);
@@ -27,28 +27,37 @@ const GlassSidingRoom=(()=>{
    root.dataset.gsAlert=String(t.alert);
    root.dataset.gsClean=String(t.state.clean);
  }
+ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+ // Keep the last rendered snapshot, not the previous simulation step.
+ // A sub-frame move must still paint when the drawing budget opens up.
+ function visible(t){
+   const {actor:a,state:s}=t,p=a.position;
+   return [t.reach,t.torch,t.aim,s.tilt,s.clean,s.filed,!!s.trace,t.frozen,t.alert,
+     p.x,p.y,p.z,a.facing,a.stride,t.alert&&!Settings.get("reducedMotion")&&!reduceMotion.matches?
+       Math.floor(t.ticks*20):0].join("/");
+ }
  function picture(){
    const host=root?.querySelector("#gs-view");
    if(host&&host.isConnected)host.innerHTML=A.view(t,Settings.get("quality"));
-   publish();
+   painted=visible(t);publish();
  }
  function rebind(){
    if(!Rooms.redrawParts(G.room,["gs-view","gs-controls","hotspots"],scene))Rooms.render();
-   publish();
+   painted=visible(t);publish();
  }
  function tick(now){
    raf=0;
    if(here()!==G.room||!root?.isConnected||!t||fading)return;
    const dt=previous?Math.min((now-previous)/1000,.12):0;previous=now;
    if(!native&&!Popups.count()&&!Rooms.transitioning()&&!document.hidden){
-     const edge=G.edge(t),old=t.reach,post=t.frozen,alert=t.alert;
+     const edge=G.edge(t),old=t.reach,alert=t.alert;
      const out=G.step(t,dt);
      if(!alert&&t.alert)AudioM.woodCatch();
      if(out==="caught"){
        AudioM.woodCatch();RoomFeedback.show("It found the rail. I’m back under cover.");
        rebind();
      }else if(edge!==G.edge(t)||(t.reach===0&&old!==0))rebind();
-     else if(now-lastPaint>49&&(t.reach!==old||t.dest>0||post!==t.frozen||t.returning||alert!==t.alert)){
+     else if(now-lastPaint>49&&visible(t)!==painted){
        lastPaint=now;picture();
      }
    }
@@ -56,12 +65,12 @@ const GlassSidingRoom=(()=>{
  }
  function mount(holder,room){
    if(room!==G.room){suspend();return;}
-   init();root=holder.querySelector(":scope > svg");fading=false;previous=0;publish();
+   init();root=holder.querySelector(":scope > svg");fading=false;previous=0;painted=visible(t);publish();
    if(!raf)raf=requestAnimationFrame(tick);
  }
  function suspend(){
    if(raf)cancelAnimationFrame(raf);
-   raf=0;t=null;root=null;previous=0;lastPaint=0;fading=false;native=false;
+   raf=0;t=null;root=null;previous=0;lastPaint=0;painted=null;fading=false;native=false;
  }
  function depart(){
    if(!linked(here(),G.home)||Rooms.transitioning()||Popups.count())return;
@@ -82,7 +91,11 @@ const GlassSidingRoom=(()=>{
    if(["clean","turn","filed","trace"].includes(out))State.setFlag(key,state.state);
    if(out==="turn"||out==="clean"||out==="forward")AudioM.woodCatch();
    rebind();Game.refreshHUD();
-   if(focused)root?.querySelector('#hotspots [data-hs="'+(out==="filed"?"gs-exit":focused)+'"]')?.focus({preventScroll:true});
+   if(focused){
+     const next=out==="filed"?"gs-exit":out==="trace"?"gs-torch":focused;
+     (root?.querySelector('#hotspots [data-hs="'+next+'"]')||
+        document.getElementById("stage"))?.focus({preventScroll:true});
+   }
    if(out==="trace")RoomFeedback.show(GlassSidingTraces.note(state.state.filed));
    else if(notes[out])RoomFeedback.show(notes[out]);
    else RoomFeedback.clear();
