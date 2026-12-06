@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
+const proof = process.env.HOUSE17_STUDY_PROOF;
 const orders = [["star", "sun", "moon"], ["sun", "moon", "star"], ["moon", "sun", "star"]];
 const marks = ["sun", "star", "moon"];
 
@@ -41,7 +42,11 @@ async function trial(browser, variant, { mobile = false, legacy = false } = {}) 
     }
     const photo = page.getByRole("dialog", { name: /^PHOTOGRAPH/ });
     const close = async p => { await page.keyboard.press("Escape"); await p.waitFor({ state: "hidden" }); };
+    assert.equal(await page.locator("#scene-holder [data-study-print]").count(),3);
+    assert.equal(await page.locator("#scene-holder [data-study-mounting-slip]").count(),legacy?0:1);
     await open();
+    assert.equal(await dialog.locator(".face [data-study-stamp]").count(),3);
+    assert.equal(await dialog.locator(".dial button .study-chevron").count(),6);
     await set(legacy ? marks : orders[variant]);
     await act(submit);
     if (legacy) {
@@ -51,19 +56,29 @@ async function trial(browser, variant, { mobile = false, legacy = false } = {}) 
     assert.match(await status.innerText(), /all three photographs/);
     assert.equal(await current(), false);
     await close(dialog);
-    for (const id of ["photoA", "photoB", "photoC"]) {
+    for (const id of ["photoA", "photoB"]) {
       await hit(id);
       assert.match(await photo.innerText(), new RegExp(`Clock ${id.at(-1)} reads`));
       await close(photo);
     }
     await open();
     await set(orders[variant]); await act(submit);
-    assert.match(await status.innerText(), /mounting slip/);
+    assert.match(await status.innerText(), /all three photographs/);
     assert.equal(await current(), false);
     await close(dialog);
     await hit("photoC");
-    await act(photo.locator("[data-study-slip]"));
+    assert.equal(await photo.locator("[data-study-slip]").count(),0);
+    assert.equal(await photo.locator(".study-photo > svg").count(),1);
+    assert.equal(await photo.locator('[data-study-stamp="moon"]').count(),1);
+    assert.equal(await page.evaluate(()=>State.flag("studyCalibrationRead")===true),true);
+    if(proof&&variant===0)await page.screenshot({path:proof+"/"+(mobile?"phone":"desktop")+"-study.png",animations:"disabled"});
     assert.match(await photo.locator("[data-study-calibration]").innerText(), /Clock [ABC] ran (8|12|16) minutes (fast|slow)/);
+    // Old saves may already have all photographs but not the old second click.
+    await page.evaluate(()=>{State.setFlag("studyCalibrationRead",false);});
+    await close(photo);
+    await open();await set(orders[variant]);await act(submit);
+    assert.match(await status.innerText(),/mounting slip/);
+    await close(dialog);await hit("photoC");
     await page.reload();
     await act(page.locator("#btn-continue"));
     await open();

@@ -2506,3 +2506,16 @@ return to the court.
 - Duration: no qualifying uncoached first-play sample.
 - Next: tie Etta’s discovery into another playable consequence, or
   extend the native scenes with an original threat that respects cover.
+
+## 2026-12-06: Study photographs
+
+Redrew the fireplace, window seat and staircase prints and their
+sun, star and moon stamps. The wall art, photo close-up and notebook
+clasp share the same drawn shapes instead of Unicode approximations.
+Opening the staircase print now shows its attached mounting slip in
+the same view, without a second button. All three observations and the
+office-clock correction are still necessary in fresh Full Survey; the
+legacy notebook and ordinary Study key are unchanged.
+
+- Duration: readability pass only, no qualifying first-play sample.
+- Next: add a chapter with a materially different playable interaction.

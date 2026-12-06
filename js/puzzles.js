@@ -168,7 +168,6 @@ const Puzzles = (() => {
 
   /* The notebook opens when the photographs are placed in time order. */
   const symbols = ["sun", "star", "moon"];
-  const marks = Object.fromEntries(PUZZLE_CONFIG.notebook.photos.map(photo => [photo.symbol, photo.mark]));
 
   const instruments = { photoA: "A", photoB: "B", photoC: "C" };
   const adjustments = [{ id: "photoA", correction: 8 }, { id: "photoB", correction: 12 }, { id: "photoC", correction: -16 }];
@@ -184,18 +183,13 @@ const Puzzles = (() => {
     writeClue(id);
     const required = State.flag("studyCalibrationRequired") === true;
     const showSlip = required && id === "photoC";
+    if(showSlip)State.setFlag("studyCalibrationRead");
     const body = document.createElement("div");
-    body.innerHTML = `<p>${photo.scene}</p>
+    body.innerHTML = `<figure class="study-photo"><svg viewBox="0 0 90 68" aria-hidden="true" focusable="false">${StudyPhotoArt.photo(id)}</svg><figcaption>${photo.scene}</figcaption></figure>
       <p>${required ? `The face of Clock <strong>${instrument(photo)}</strong> reads` : "The clock reads"} <strong>${timeLabel(photo.minute)}</strong>.</p>
-      <p class="clue-mark"><span aria-hidden="true">${photo.mark}</span> The stamp is a <strong>${photo.symbol}</strong>.</p>
-      ${showSlip ? '<p>A folded service slip is caught where the card meets the mounting board.</p><button type="button" class="btn small" data-study-slip>Read the mounting slip</button><p data-study-calibration aria-live="polite"></p>' : ""}`;
+      <p class="clue-mark">${StudyPhotoArt.stamp(photo.symbol)} The stamp is a <strong>${photo.symbol}</strong>.</p>
+      ${showSlip ? `<p class="study-mount-note" data-study-calibration>${calibrationText()}</p>` : ""}`;
     Popups.open({ title: "PHOTOGRAPH · " + photo.subject.toUpperCase(), bodyEl: body });
-    if (showSlip) {
-      const reading = body.querySelector("[data-study-calibration]");
-      const reveal = () => { State.setFlag("studyCalibrationRead"); reading.textContent = calibrationText(); };
-      body.querySelector("[data-study-slip]").addEventListener("click", reveal);
-      if (State.flag("studyCalibrationRead")) reading.textContent = calibrationText();
-    }
   }
 
   function notebookDial() {
@@ -209,9 +203,9 @@ const Puzzles = (() => {
       <p class="puzzle-prompt">Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed${required ? " by the office clock" : ""}”</em></p>
       <div class="dials">
         ${idx.map((_, i) => `<div class="dial">
-          <button type="button" data-d="${i}" data-dir="-1" aria-label="Previous symbol on dial ${i + 1}">▲</button>
+          <button type="button" data-d="${i}" data-dir="-1" aria-label="Previous symbol on dial ${i + 1}">${StudyPhotoArt.chevron(true)}</button>
           <div class="face" id="face${i}" aria-live="polite"></div>
-          <button type="button" data-d="${i}" data-dir="1" aria-label="Next symbol on dial ${i + 1}">▼</button>
+          <button type="button" data-d="${i}" data-dir="1" aria-label="Next symbol on dial ${i + 1}">${StudyPhotoArt.chevron(false)}</button>
         </div>`).join("")}
       </div>
       <button type="button" class="btn small primary puzzle-submit" id="tryOpen">Try the clasp</button>
@@ -219,7 +213,7 @@ const Puzzles = (() => {
     const status = el.querySelector("[role=status]");
     function show(i) {
       const symbol = symbols[idx[i]];
-      el.querySelector("#face" + i).innerHTML = `<span aria-hidden="true">${marks[symbol]}</span><small>${symbol}</small>`;
+      el.querySelector("#face" + i).innerHTML = `${StudyPhotoArt.stamp(symbol)}<small>${symbol}</small>`;
     }
     idx.forEach((_, i) => show(i));
     el.addEventListener("click", event => {

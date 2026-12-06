@@ -351,7 +351,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .puzzle-feedback { min-height:1.5em;margin-top:10px;text-align:center;color:#e6bf8b; }
 .puzzle-submit { display:block;margin:10px auto 0; }
 .clue-mark { color:#dfbb80; }
-.clue-mark span { font-size:1.35em; }
+.study-photo { margin:0 0 .9em; }
+.study-photo > svg { display:block;width:min(100%,11rem);height:auto;margin:0 auto .6em;border:1px solid #8a7056;background:#575047; }
+.study-photo figcaption { color:#d6c6a6; }
+.study-mount-note { border-inline-start:2px solid #a78659;padding-inline-start:.65em; }
+.study-stamp { width:1.4em;height:1.4em;vertical-align:-.35em; }
+.study-chevron { width:1.15em;height:1.15em;display:block;margin:auto; }
 .closeup{padding:0 !important;background:#12100d}
 .closeup svg{display:block}
 .kbtn{
@@ -379,7 +384,7 @@ body.reduced .kdisplay.err{animation:none}
   border:2px solid #4a3d2e;display:flex;align-items:center;justify-content:center;transition:transform .18s;
 }
 .dial .face { flex-direction:column;gap:0;line-height:1.15;color:#e3b979; }
-.dial .face span { font-size:32px; }
+.dial .face .study-stamp { width:1.7rem;height:1.7rem; }
 .dial .face small { color:#d6c6a6;font-size:12px; }
 .dial button{background:none;border:1px solid var(--panel-edge);border-radius:3px;color:var(--paper-dim);width:30px;height:26px;font-size:13px}
 .dial button:hover{color:var(--amber);border-color:var(--amber-dim)}

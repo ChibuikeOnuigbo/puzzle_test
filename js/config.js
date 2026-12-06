@@ -261,9 +261,9 @@ const PUZZLE_CONFIG = {
   lockbox: { order: ["milk", "bread", "apples", "batteries"] },
   notebook: {
     photos: [
-      { id: "photoC", subject: "The staircase", scene: "The landing is empty. Every stair nosing holds a fresh chalk mark.", minute: 31, symbol: "moon", mark: "☾" },
-      { id: "photoA", subject: "The fireplace", scene: "The survey photograph catches a low fire behind the grille.", minute: 17, symbol: "sun", mark: "☀︎" },
-      { id: "photoB", subject: "The window seat", scene: "The window seat is empty. Its cushion was turned over for the inspection.", minute: 23, symbol: "star", mark: "★" },
+      { id: "photoC", subject: "The staircase", scene: "The landing is empty. Every stair nosing holds a fresh chalk mark.", minute: 31, symbol: "moon" },
+      { id: "photoA", subject: "The fireplace", scene: "The survey photograph catches a low fire behind the grille.", minute: 17, symbol: "sun" },
+      { id: "photoB", subject: "The window seat", scene: "The window seat is empty. Its cushion was turned over for the inspection.", minute: 23, symbol: "star" },
     ],
   },
   keypad817: { code: "817" },

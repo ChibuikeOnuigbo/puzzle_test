@@ -3164,11 +3164,6 @@ const Rooms = (() => {
     const photos = PUZZLE_CONFIG.notebook.photos.map((photo, i) => ({
       ...photo, x: 430 + i * 140, y: [140, 132, 142][i],
     }));
-    const scenes = {
-      photoC: '<path d="M7 63H48V53h9V44h9V35h9V26h9V63Z" fill="#4b524e"/><path d="m15 53 48-36h20M22 48v15m15-26v26m15-38v28" fill="none" stroke="#726d57" stroke-width="2"/>',
-      photoA: '<path d="M9 33h60v6H9ZM13 39h51v23H13Z" fill="#695040"/><path d="M23 61V43h31v18Z" fill="#382e28"/><path d="M35 61q-10-8 3-13 0 5 5 7 4-3 3-6 10 7 6 12" fill="#a06944"/>',
-      photoB: '<path d="M12 10h45v41H12Z" fill="#52605c"/><path d="M34 11v39m-22-21h45" stroke="#9a9a7d" stroke-width="2"/><path d="M11 49h48l16 9H7Z" fill="#766452"/><path d="M8 58h68v7H8Z" fill="#57483b"/>',
-    };
     return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
     ${DEFS}
     <g id="layer-back">
@@ -3203,13 +3198,14 @@ const Rooms = (() => {
         }).join("")).join("")}
       </g>
       <!-- The photographs are hung out of time order. -->
-      ${photos.map(({ id, x, y, minute, mark }) => `<g id="v_${id}" transform="translate(${x} ${y})">
+      ${photos.map(({ id, x, y, minute, symbol }) => `<g id="v_${id}" transform="translate(${x} ${y})">
         <rect width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
         <rect x="10" y="9" width="90" height="68" fill="#b6a787"/>
-        <g transform="translate(10 9)">${scenes[id]}</g>
+        <g transform="translate(10 9)" data-study-print="${id}">${StudyPhotoArt.photo(id)}</g>
         ${clockFace(84, 24, 9, 240 + minute / 2, minute * 6)}
         <path d="M75 52h21v20H75Z" fill="#27221b"/>
-        <text x="85.5" y="66" text-anchor="middle" font-size="12" fill="#e6c087">${mark}</text>
+        <g data-study-stamp="${symbol}" transform="translate(77 54) scale(.72)" color="#e6c087">${StudyPhotoArt.glyph(symbol)}</g>
+        ${!capture&&id==="photoC"&&State.flag("studyCalibrationRequired")?'<path data-study-mounting-slip="" d="M15 72l42 2-5 20-35-4-5-10Z" fill="#c0a27b" stroke="#654935" stroke-width="1.4"/><path d="M21 79l28 2m-27 3 19 2" stroke="#876447" stroke-width=".8"/>':""}
       </g>`).join("")}
       ${FurnitureArt.sideboard("desk",394,398,452,177,{material:"walnut",kneehole:true})}
       ${satchelPresent ? `

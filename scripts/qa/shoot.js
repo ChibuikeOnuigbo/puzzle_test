@@ -339,7 +339,6 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       assert.ok(reading, "The guided run must inspect each photograph");
       correctedPhotos.push({ clock: reading[1], minute: +reading[2], symbol: reading[3] });
       if (id === "photoC") {
-        await dialog.locator("[data-study-slip]").click();
         const slip = (await dialog.locator("[data-study-calibration]").innerText()).match(/Clock ([ABC]) ran (\d+) minutes (slow|fast)/);
         assert.ok(slip);
         correctedPhotos.find(photo => photo.clock === slip[1]).minute += +slip[2] * (slip[3] === "slow" ? 1 : -1);
