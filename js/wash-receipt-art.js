@@ -61,7 +61,7 @@ const WashReceiptArt=(()=>{
     const jam=!!WashReceipt.get("jam"), wet=!WashReceipt.get("paper");
     const state=jam?"jammed":WashReceipt.get("filed")?"filed":WashReceipt.get("fit")?"seated":"empty";
     const view=WashReceipt.get("view")||{};
-    const spots=[spot("pantry",63,159,174,335,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle")];
+    const spots=[spot("pantry",63,159,174,335,"Return to the Cold Pantry"),spot("cradle",408,178,291,139,"Read the drain cradle"),spot("rinse",751,263,77,66,"Turn the rinse valve")];
     if(UnderpaintRoom.enabled())spots.push(spot("underpaint",1051,159,174,335,"Walk to the underpaint studio"));
     if(wet)spots.push(spot("paper",834,206,180,143,"Take the wet carbon"));
     if(!jam&&WashReceipt.pending())spots.push(spot("carrier",393,348,476,218,"Work the receipt carrier"));

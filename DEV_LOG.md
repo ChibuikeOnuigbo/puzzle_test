@@ -3307,3 +3307,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The witness and the copy now stand on the room floor with separate foot contact, shaped coats and painted faces. The copy has two distinct wrists, a damaged jaw and a different stance; only High and Medium render woven detail.
 - Looking at the apparent empty coat is optional. Its short self-dialogue grants no evidence, and its small jaw twitch fires only when caught, respecting reduced motion. The room deletion, hiding, both restoration routes and existing save state are unchanged.
+
+### Washhouse: a working rinse valve and a recessed drain
+
+- The pipe ends at a valve that feeds the basin, with a recessed draining bed, rust ring and reflections clipped to the water plane. The brief bolt-on action has no requirement and does not change the receipt carrier, clue, jam recovery or puzzle inventory.
+- The player comments on the rusty rinse once. High and Medium add metal wear; Low omits those details, and reduced motion skips the CSS movement.

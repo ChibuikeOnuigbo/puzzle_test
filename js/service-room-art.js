@@ -82,19 +82,54 @@ const ServiceRoomArt=(()=>{
   }
   function washBench(quality){
     const body="M396 371H899l94 73q9 8 7 19l-9 39q-6 19-38 22H342q-32-3-38-22l-9-39q-2-11 7-19Z";
+    const basin="M319 456l87-73h478l91 73-15 39H336Z";
+    const water="M791 420 818 398 881 394 915 426 886 454 796 455 774 443Z";
+    const d=quality!=="low", high=quality==="high";
+    const lipWear=Array.from({length:high?60:20},(_,i)=>{
+      const x=350+i*151%593,y=499+i*13%16;
+      return `M${x} ${y}l${1+i%8} ${i%3-1}`;
+    }).join("");
     return `<g data-service-washbench pointer-events="none">
+      <defs>
+        <clipPath id="srv-wash-basin"><path d="${basin}"/></clipPath>
+        <linearGradient id="srv-wash-depth" x2="17%" y2="100%"><stop stop-color="#151d1d"/><stop offset=".54" stop-color="#323f3b"/><stop offset="1" stop-color="#54615a"/></linearGradient>
+        <linearGradient id="srv-rinse-water" x2="100%" y2="0%"><stop stop-color="#9fae9e" stop-opacity="0"/><stop offset=".55" stop-color="#becdb7" stop-opacity=".68"/><stop offset="1" stop-color="#51676a" stop-opacity=".21"/></linearGradient>
+      </defs>
       <ellipse cx="647" cy="617" rx="343" ry="32" fill="#151a1a" opacity=".72"/>
       <path d="M349 502h32l-7 121h-24Zm563 0h32l-3 121h-24Z" fill="${paint("metal")}" stroke="#242b2a" stroke-width="5"/>
       <path d="M363 576h570v16H363Z" fill="#272b26"/><path d="M374 577h547" stroke="#626957" opacity=".56"/>
       <path d="${body}" fill="${paint("lip")}" stroke="#292e2c" stroke-width="5"/>
       ${quality!=="low"?`<path d="${body}" fill="${paint("grit")}" opacity=".31" style="mix-blend-mode:soft-light"/>`:""}
-      <path d="M319 456l87-73h478l91 73-15 39H336Z" fill="#333e39" stroke="#a8a38a" stroke-width="3"/>
+      <path d="${basin}" fill="url(#srv-wash-depth)" stroke="#a8a38a" stroke-width="3"/>
+      <g clip-path="url(#srv-wash-basin)" data-wash-drain-bed>
+        <path d="M387 408 427 390H873l37 26-64 43H417Z" fill="#26312e" opacity=".68"/>
+        <path d="M807 431q58-15 84 1-20 18-72 13Z" fill="#241f20" opacity=".78"/>
+        <path d="M816 429q45-12 71 .8-14 14-58 14Z" fill="#633e34" opacity=".68" data-wash-rust/>
+        <ellipse cx="857" cy="432" rx="14" ry="4.8" fill="#13191a" stroke="#a39571" stroke-width="1.8"/>
+        <path d="M849 432h16m-11-2 7 4" stroke="#6c7a66" stroke-width="1" fill="none"/>
+        ${d?`<path d="M811 425q17-9 32-6m25 2 16 5m-57 15 11 1m50-5 14-4" fill="none" stroke="#b17f5c" opacity=".55" stroke-width=".9"/>`:""}
+        <g data-wash-ripples class="wash-rinse-response">
+          <path d="${water}" fill="#7e9d8d" opacity=".18"/>
+          <ellipse cx="857" cy="432" rx="23" ry="7" fill="none" stroke="#b9cfc2" stroke-width="1.4"/>
+          ${d?'<ellipse cx="857" cy="432" rx="33" ry="10" fill="none" stroke="#8ea99e" opacity=".64"/>':""}
+        </g>
+      </g>
+      <path class="wash-rinse-response wash-rinse-stream" data-wash-stream d="M858 352q1 39-3 80l7-1q4-42 3-79Z" fill="url(#srv-rinse-water)"/>
+      ${d?`<path d="${lipWear}" stroke="#a29e86" stroke-width=".8" opacity=".34" fill="none"/>`:""}
       <path d="M339 482q46 4 83 0m463 0h72M352 512h593" fill="none" stroke="#a0a485" opacity=".52"/>
       <g transform="translate(-83 0)">
       <path d="M896 140v111q0 16 16 16h27q20 0 20 20v60h-24v-60h-34q-29-2-29-28V140Z" fill="${paint("metal")}" stroke="#2c322e" stroke-width="3"/>
       <path d="M878 147v108q1 15 14 20m49 15v50" fill="none" stroke="#b2aa88" opacity=".66" stroke-width="2"/>
       <path d="M868 165h31m-31 10h31m60 146h-24" stroke="#3e493f" stroke-width="6"/>
       <path d="M930 343h33v10h-33Z" fill="#a79972" stroke="#36413a" stroke-width="2"/>
+      </g>
+      <g id="v_stock-rinse" data-wash-valve transform="translate(797 292)">
+        <path d="M-20-7h30v14h-30Z" fill="#5a5644" stroke="#2a2c27" stroke-width="3"/>
+        <g class="wash-rinse-lever" data-wash-valve-lever>
+          <path d="M-17-4h17l8-5 12 2v8l-8 4-10-2h-19Z" fill="#a98965" stroke="#524537" stroke-width="2"/>
+          <path d="M-14-2h15l8-4h7" fill="none" stroke="#d0b08b" stroke-width="1" opacity=".68"/>
+          <circle cx="0" cy="0" r="4" fill="#77604a" stroke="#42392e" stroke-width="1.5"/>
+        </g>
       </g>
       <g data-service-pail>
         <ellipse cx="263" cy="555" rx="40" ry="9" fill="#181c1c" opacity=".7"/>

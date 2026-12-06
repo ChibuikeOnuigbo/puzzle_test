@@ -146,10 +146,24 @@ const WashReceipt=(()=>{
       AudioM.discover();redraw();Dialogue.say("The cable lifts. The Study key is back in the Kitchen box.");
     });
   }
+  // This hand valve runs for one press; room removal cancels the visual
+  // without leaving a running property, loop, or puzzle flag behind.
+  function rinse(){
+    if(!active()||!inRoom(wash)||Rooms.transitioning()||Popups.count())return;
+    const bench=document.querySelector("#scene-holder > svg #layer-mid > [data-service-washbench]");
+    if(!bench||bench.hasAttribute("data-wash-running"))return;
+    bench.setAttribute("data-wash-running","");
+    AudioM.tapSqueak();AudioM.dripPlink();
+    if(!get("rinse-seen")){
+      set("rinse-seen");
+      RoomFeedback.show("The water runs rusty, then clear.");
+    }
+    window.setTimeout(()=>bench.removeAttribute("data-wash-running"),1400);
+  }
   const pantryActions={"stock-kitchen":()=>travel(kitchen),"stock-wash":()=>travel(wash),
     "stock-clip":()=>take("clip",pantry),"stock-ledger":readInstruction,"stock-muffler":muffler};
   const washActions={"stock-pantry":()=>travel(pantry),"stock-paper":()=>take("paper",wash),
-    "stock-cradle":readCradle,"stock-carrier":tray,"stock-rag":()=>ServiceTraces.finish("wash")};
+    "stock-cradle":readCradle,"stock-carrier":tray,"stock-rinse":rinse,"stock-rag":()=>ServiceTraces.finish("wash")};
   return {enabled,pending,available,canVisit,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
     enter:()=>{if(inRoom(kitchen)&&canVisit())travel(pantry);},lockbox,pantryActions,washActions};
 })();

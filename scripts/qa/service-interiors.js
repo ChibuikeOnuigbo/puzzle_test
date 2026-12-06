@@ -7,6 +7,7 @@ const {verify}=require("../../src/engine/DoorwayFit");
 async function check(page,quality,touch,out){
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
   page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
   await page.goto(process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000");
   await page.locator("#loader").waitFor({state:"hidden"});
@@ -58,6 +59,32 @@ async function check(page,quality,touch,out){
     if(quality==="medium"){await t.focus();await page.keyboard.press("Enter");}
     else await act(t);
   };
+  const bench=stage.locator("#layer-mid > [data-service-washbench]");
+  const stream=bench.locator("[data-wash-stream]");
+  const evidence=()=>page.evaluate(()=>["filed","fit","clip","paper","cradle","jam","view"].map(WashReceipt.get));
+  const before=await evidence();
+  const photo=quality==="high";
+  if(photo){
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.evaluate(()=>Settings.set("reducedMotion",false));
+  }
+  assert.equal(await stream.evaluate(n=>getComputedStyle(n).opacity),"0");
+  await selectTrace("stock-rinse");
+  assert.equal(await bench.getAttribute("data-wash-running"),"");
+  await compareNotice(/runs rusty, then clear/);
+  assert.deepEqual(await evidence(),before);
+  assert.equal(await stream.evaluate(n=>getComputedStyle(n).animationName),photo?"wash-rinse-flow":"none");
+  if(photo){
+    await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector("[data-wash-stream]")).opacity)>.6);
+    if(out)await page.screenshot({path:`${out}/washhouse-valve-live.png`});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.evaluate(()=>Settings.set("reducedMotion",true));
+  }
+  await page.waitForFunction(()=>!document.querySelector("[data-wash-running]"));
+  await page.evaluate(()=>RoomFeedback.clear());
+  await selectTrace("stock-rinse");
+  assert.equal(await notice(),"","a repeated rinse does not repeat the line");
+  await page.waitForFunction(()=>!document.querySelector("[data-wash-running]"));
   await grain("wash");
   assert.equal(await trace("wash").getAttribute("data-trace-open"),"0");
   assert.equal(await trace("wash").locator("[data-trace-scratches]").count(),0);
