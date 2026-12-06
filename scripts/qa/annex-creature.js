@@ -22,6 +22,34 @@ const shots=process.env.HOUSE17_CREATURE_SHOTS||"artifacts/annex-creature";
         run:new Set(Array.from({length:8},(_,i)=>frame(0,"run",i))).size,
         gait:frame(0,"walk",2)!==frame(0,"run",2)
       };
+      const connected=(canvas,pose,k)=>{
+        const alpha=canvas.getContext("2d").getImageData(0,0,128,128).data;
+        const lift=pose==="idle"?Math.sin(k*Math.PI/2):
+          (pose==="run"?4:2)*Math.abs(Math.sin(k*Math.PI/4));
+        const low=Math.round(32-lift),high=Math.round(49-lift),first=low*128;
+        const used=new Uint8Array(128*128),queue=[];
+        for(let x=47;x<=85;x++){
+          const n=first+x;
+          if(alpha[n*4+3]>=176){used[n]=1;queue.push(n);}
+        }
+        for(let i=0;i<queue.length;i++){
+          const n=queue[i],x=n%128,y=n>>>7;
+          if(y===high)return true;
+          for(const [a,b]of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){
+            if(a<47||a>85||b<low||b>high)continue;
+            const j=b*128+a;
+            if(used[j]||alpha[j*4+3]<176)continue;
+            used[j]=1;queue.push(j);
+          }
+        }
+        return false;
+      };
+      let cutouts=0;
+      for(const q of ["low","medium","high"])for(let h=0;h<8;h++)
+        for(const [pose,count]of [["idle",4],["walk",8],["run",8]])for(let k=0;k<count;k++)
+          if(connected(AnnexCreature.makeFrame(h,pose,k,"annex",q),pose,k))cutouts++;
+      art.joined=cutouts;
+      art.textureTier=AnnexCreature.makeFrame(0,"idle",0,"annex","low").toDataURL()!==frame(0,"idle",0);
       const tracker={x:0,z:0,yaw:0,time:0,motion:"idle"};
       AnnexCreature.pose(tracker,{x:0,z:0,mode:"dormant"},1,true);art.idle=tracker.motion==="idle"&&tracker.frame===0;
       AnnexCreature.pose(tracker,{x:.03,z:0,mode:"search"},.03,true);art.search=tracker.motion==="walk"&&tracker.yaw===Math.PI/2;
@@ -29,7 +57,7 @@ const shots=process.env.HOUSE17_CREATURE_SHOTS||"artifacts/annex-creature";
       const at=tracker.time;AnnexCreature.pose(tracker,{x:.08,z:0,mode:"pursuing"},0,true);art.pause=tracker.time===at&&tracker.motion==="run";
       return art;
     });
-    assert.deepEqual(samples,{angles:8,walk:8,run:8,gait:true,idle:true,search:true,chase:true,pause:true});
+    assert.deepEqual(samples,{angles:8,walk:8,run:8,gait:true,joined:480,textureTier:true,idle:true,search:true,chase:true,pause:true});
     const grab=async(scene,name)=>{
       await page.evaluate(scene=>window.stageAnnexOcclusionForTest(scene),scene);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -56,6 +84,6 @@ const shots=process.env.HOUSE17_CREATURE_SHOTS||"artifacts/annex-creature";
     assert.ok(changes.slice(visible[0]+2,visible.at(-1)-1).some(n=>n===0),"A foreground slat must mask the creature, not blend through it");
     assert.equal(await page.evaluate(()=>getVaultPreviewState().error),0);
     assert.deepEqual(errors,[]);
-    console.log("PASS 8 angles, distinct 8-pose walk/run, pause, actual depth-masked slat gaps, no WebGL or browser errors.");
+    console.log("PASS 480 connected pose/tier samples, distinct walk/run, pause, actual depth-masked slat gaps, no WebGL or browser errors.");
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

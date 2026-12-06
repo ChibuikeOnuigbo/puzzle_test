@@ -8,7 +8,7 @@ const AnnexCreature = (() => {
   const size = 128;
   const shade = (rgb, delta) => `rgb(${rgb.map(x => Math.max(0, Math.min(255, x + delta))).join(",")})`;
 
-  function makeFrame(heading, motion, frame, variant = "annex") {
+  function makeFrame(heading, motion, frame, variant = "annex", quality = "high") {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -67,9 +67,23 @@ const AnnexCreature = (() => {
       capsule(wrist,[side*18,wrist[1]+9,wrist[2]+4],3,1,joint);
     }
 
-    // Join the rigid kiln mask to the shoulders from all eight headings.
-    // Without a neck the side sprite appears to float above its uniform.
+    // The neck shares the head/torso rig and is depth-sorted with them.
+    // The Ash mask used to end above the visible collar in its default pose.
+    const throat=[2,34-lift,lean*.96],collar=[0,50-lift,lean*.47];
     if(porter)capsule([2,35-lift,lean*.95],[0,47-lift,lean*.53],6,6,[63,62,52]);
+    else {
+      capsule(throat,collar,5.5,8,[73,59,54]);
+      const p=project(throat),q=project(collar);
+      pieces.push({z:(p[2]+q[2])*.5+.22, draw(){
+        const [x,y]=q;
+        path([[x-9,y-7],[x-4,y-3],[x-1,y+2],[x+6,y-6],[x+9,y-3],[x+8,y+4],[x-9,y+4]],coat,-16);
+        line([[x-8,y-6],[x-3,y],[x-1,y+3]],"#9a7960",1.2);
+        if(quality!=="low"){
+          path([[p[0]-2,p[1]+4],[p[0]+3,p[1]+4],[x+2,y-3],[x-2,y-1]],[101,49,45],-17);
+          if(quality==="high")line([[x-5,y-1],[x-5,y+2],[x-6,y+5]],"#ae8768",.8);
+        }
+      }});
+    }
     const chest = project([0,torsoY+10,lean*.49]);
     pieces.push({z:chest[2], draw() {
       const w = 13+5*Math.abs(cs), skew = sn*3;
@@ -133,11 +147,13 @@ const AnnexCreature = (() => {
       line([[x-2,y-10],[x+1,y-12]],"#81614f",.8);
     }});
     pieces.sort((a,b)=>a.z-b.z).forEach(part=>part.draw());
-    // Grain stays inside the silhouette and is deterministic per source pixel.
+    // Low skips the grain readback; silhouettes and contact remain identical.
+    if(quality==="low")return canvas;
     const data = ctx.getImageData(0,0,size,size);
     for(let i=0;i<data.data.length;i+=4) {
       if(data.data[i+3]<124) continue;
-      const n=(((i>>>2)*73 ^ (i>>>9)*15313) & 31)-15;
+      const grain=(((i>>>2)*73 ^ (i>>>9)*15313) & 31)-15;
+      const n=quality==="medium"?Math.trunc(grain*.53):grain;
       for(let c=0;c<3;c++)data.data[i+c]+=n;
     }
     ctx.putImageData(data,0,0);
@@ -156,12 +172,12 @@ const AnnexCreature = (() => {
     tracker.frame=reduced&&tracker.motion==="idle" ? 0 : Math.floor(tracker.time*FPS[tracker.motion])%FRAMES[tracker.motion];
   }
 
-  function upload(gl, variant) {
+  function upload(gl, variant, quality) {
     const cache = new Map();
     return (heading, motion, frame) => {
       const key = `${heading}/${motion}/${frame}`;
       if (cache.has(key)) return cache.get(key);
-      const art = makeFrame(heading,motion,frame,variant);
+      const art = makeFrame(heading,motion,frame,variant,quality);
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D,tex);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art);

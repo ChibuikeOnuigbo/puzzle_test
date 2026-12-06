@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Ash Annex mask and collar
+
+Fixed the visible air gap below the Ash creature's face. Its neck and torn
+collar now share the rig and depth order in all eight directions. Retained the
+same body footing, pursuit and flashlight behavior. Low skips pixel grain
+readback; Medium keeps lighter grain; High retains the richer texture. The
+Cinder variant retains its own collar and mask. Native WebGL verifies
+480 projected pose/tier combinations and the real slatted-screen occlusion.
+
 ## 2026-12-06: Physical West Register bench
 
 The third core West field case no longer uses minute/count dropdowns.

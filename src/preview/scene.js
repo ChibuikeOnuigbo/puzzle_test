@@ -1071,7 +1071,7 @@
   thumbAction(ids["check-shadow"],()=>use(undefined,undefined,"shadow"));
   thumbAction(ids.knock,()=>use(undefined,undefined,"knock"));
 
-  const annexSprite=hunt&&!dream?AnnexCreature.upload(gl,cinder?"cinder":undefined):null;
+  const annexSprite=hunt&&!dream?AnnexCreature.upload(gl,cinder?"cinder":undefined,quality):null;
   const lamp=hunt?AnnexLight.model():null;
   const lampTextures=hunt?{
     body:texture(16,(x,y)=>{
