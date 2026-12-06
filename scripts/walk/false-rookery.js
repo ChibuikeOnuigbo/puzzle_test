@@ -1,0 +1,30 @@
+"use strict";
+const a=require("node:assert/strict");
+const room=(p,id)=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),id);
+async function visitFalseRookery(p,hit,shot=()=>{}){
+ const here=(id,to)=>hit(p,id).then(()=>room(p,to)),sig=(k,v)=>p.waitForFunction(([k,v])=>document.querySelector("#scene-holder>svg")?.dataset[k]===v,[k,v]);
+ const mark=id=>p.locator(`#scene-holder > svg #hotspots [data-hs="${id}"]`);
+ const pulses=id=>p.locator(`#scene-holder > svg #v-rk-${id} [data-rk-pulse]`).evaluateAll(ns=>ns.map(n=>n.dataset.rkPulse).join(","));
+ await p.locator("#nav-left").click();await room(p,"gallery");
+ await here("gcons","conservatory");await here("rk-entry","rookeryglass");
+ await hit(p,"rk-strip");await sig("rkCall","true");
+ a.equal((await pulses("strip")).split(",").length,3);
+ await here("rk-out","rookerygarden");await hit(p,"rk-vane");await sig("rkVane","true");
+ const guide=(await mark("rk-vane").getAttribute("aria-label")).split(" ").at(-1);
+ await here("rk-back","rookeryglass");
+ const installed=(await mark("rk-turn").getAttribute("aria-label")).split(" ").at(-1);
+ if(guide!==installed)await hit(p,"rk-turn");
+ await hit(p,"rk-align");await sig("rkViewed","true");
+ const reading=await pulses("result");a.equal(reading.split(",").length,3);
+ await shot(p,"walk-rookery-adjusted-strip");await here("rk-out","rookerygarden");
+ const trails=await Promise.all([0,1,2].map(i=>pulses("branch"+i)));
+ a.equal(trails.filter(t=>t===reading).length,1);
+ await here("rk-branch"+trails.indexOf(reading),"rookeryrecess");
+ await hit(p,"rk-file");await sig("rkFiled","true");
+ await shot(p,"walk-rookery-seam-ruling");
+ await here("rk-back","rookerygarden");await here("rk-back","rookeryglass");
+ await here("rk-back","conservatory");
+ await p.locator("#nav-left").click();await room(p,"gallery");
+ await p.locator("#nav-right").click();await room(p,"landing");
+}
+module.exports={visitFalseRookery};

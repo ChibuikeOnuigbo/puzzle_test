@@ -3240,3 +3240,10 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Added clipped, chipped enamel wear to the CRT cabinet, dried and glossy floor residue below it, and a torn piece of cloth grounded under the work surface. The active feed, phosphor layer, press and switches remain clear.
 - Gave the lift bench its own oil tray and worked steel cut-offs. Added dusty grout, dark seepage, and fallen slats beneath the Warming Workroom's fittings, away from the floor track and from every reach target. Existing actions and accessible clues are unchanged.
 - Verify each route on touch and desktop, check actual door fit, and preserve the simpler Low profile. Next: continue the whole-room inventory and catch live-render errors before publishing any new chapter.
+
+
+### The False Rookery: a birdcall the House cannot copy
+
+- Three new conservatory rooms connect the witness impression to the Study carbon. Compare the actual vane to the frosted pane before matching the birdcall on the landing rails. The real rook moves; the copies do not.
+- The ruling stays filed; ordinary returns, older saves and Standard mode retain their paths. The audible and visual patterns share the same timing. The structural model does not count these actions as human minutes.
+- Next: improve the garden in first-person depth and add another independent required story passage.

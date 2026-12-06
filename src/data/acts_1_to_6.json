@@ -13,7 +13,8 @@
     "The Painted Witness's two mounted parts are local workbench state and do not fill global inventory. The lens can cloud after three wrong complete attempts during either actual phase; leaving the room does not clear it, and wiping it in the same room preserves all resolved evidence. This model does not enumerate every cube face/input, jam animation, or human action time.",
     "Act III is structural only: from the restored West Bedroom through the West folio, Empty Hammocks, and original dispatch in the Dining Room. It exercises the separate refuge recovery location; it does not model the earlier Collector pursuit, optional Neighbour's Landing, or any human timing.",
     "Act IV is structural only: Study to the Watch Gallery attendance roller after Mara’s report line is available. The roster and gallery local resets preserve tools and progress. The model abstracts individual clock punches and gallery steps; it is not a timing estimate or the entire Act.",
-    "Act VI structurally starts after the Witness Desk, includes the new Quiet Circuit needed by fresh Full Survey, then abstracts the already-open report/reel route into the Second Delivery. The separate live model tests keeper contact, light, lure and recovery; this is not human playtime."
+    "Act VI structurally starts after the Witness Desk, includes the new Quiet Circuit needed by fresh Full Survey, then abstracts the already-open report/reel route into the Second Delivery. The separate live model tests keeper contact, light, lure and recovery; this is not human playtime.",
+    "The Act IV structural slice includes the required False Rookery seam proof after the original witness impression. It covers ordinary conservatory returns and two independent clue sources, not animation or human duration."
   ],
   "acts": [
     {
@@ -1589,6 +1590,24 @@
         },
         {
           "id": "basement"
+        },
+        {
+          "id": "landing"
+        },
+        {
+          "id": "gallery"
+        },
+        {
+          "id": "conservatory"
+        },
+        {
+          "id": "rookeryglass"
+        },
+        {
+          "id": "rookerygarden"
+        },
+        {
+          "id": "rookeryrecess"
         }
       ],
       "edges": [
@@ -1620,6 +1639,44 @@
           "to": "basement",
           "requires": [
             "unsigned-handoff"
+          ]
+        },
+        {
+          "id": "study-ordinary-return",
+          "from": "study",
+          "to": "landing",
+          "requires": []
+        },
+        {
+          "id": "gallery-ordinary-stair",
+          "from": "landing",
+          "to": "gallery",
+          "requires": []
+        },
+        {
+          "id": "conservatory-glass-door",
+          "from": "gallery",
+          "to": "conservatory",
+          "requires": []
+        },
+        {
+          "id": "rookery-open-hatch",
+          "from": "conservatory",
+          "to": "rookeryglass",
+          "requires": []
+        },
+        {
+          "id": "rookery-garden-path",
+          "from": "rookeryglass",
+          "to": "rookerygarden",
+          "requires": []
+        },
+        {
+          "id": "rookery-true-perch",
+          "from": "rookerygarden",
+          "to": "rookeryrecess",
+          "requires": [
+            "rookery-perch"
           ]
         }
       ],
@@ -1823,6 +1880,88 @@
               "clue": "Take the original attendance strip from the unmoved brass roller.",
               "requires": [
                 "second-cross"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rookery-perch",
+          "title": "Resolve the false rook",
+          "steps": [
+            {
+              "id": "call",
+              "room": "rookeryglass",
+              "kind": "listen",
+              "clue": "Read or listen to the original interrupted call strip.",
+              "requires": []
+            },
+            {
+              "id": "vane",
+              "room": "rookerygarden",
+              "kind": "observe",
+              "clue": "Look at the clipped edge on the vane under the real sky.",
+              "requires": []
+            },
+            {
+              "id": "orient",
+              "room": "rookeryglass",
+              "kind": "align",
+              "clue": "Align the glass with the vane before interpreting the reflected order.",
+              "requires": [
+                "call",
+                "vane"
+              ]
+            },
+            {
+              "id": "branch",
+              "room": "rookerygarden",
+              "kind": "apply",
+              "clue": "Find the one branch that matches the adjusted three pulses.",
+              "requires": [
+                "orient"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rookery-ruling",
+          "title": "File the original seam rubbing",
+          "requiresPuzzles": [
+            "rookery-perch"
+          ],
+          "steps": [
+            {
+              "id": "witness",
+              "room": "rookerygarden",
+              "kind": "observe",
+              "clue": "The real bird leaves its perch; the other two leave fixed shadows.",
+              "requires": []
+            },
+            {
+              "id": "trace",
+              "room": "rookeryrecess",
+              "kind": "trace",
+              "clue": "Follow the living bird’s fall line to the shelf beneath its old roost.",
+              "requires": [
+                "witness"
+              ]
+            },
+            {
+              "id": "seam",
+              "room": "rookeryrecess",
+              "kind": "collect",
+              "clue": "Recover the conservatory’s original seam ruling from the shelf.",
+              "requires": [
+                "trace"
+              ]
+            },
+            {
+              "id": "carbon",
+              "room": "study",
+              "kind": "file",
+              "clue": "Keep the seam ruling with the carbon guide when returning to the Study.",
+              "requires": [
+                "seam"
               ]
             }
           ]

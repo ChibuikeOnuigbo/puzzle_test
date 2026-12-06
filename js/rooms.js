@@ -1557,6 +1557,7 @@ const Rooms = (() => {
         <path d="M880,214 q10,40 26,74 M916,216 q-6,44 -16,78" stroke="#3a5a3c" stroke-width="3" fill="none" stroke-linecap="round"/>
       </g>
       ${FurnitureArt.gardenBench("bench",640,648,354)}
+      ${FalseRookeryRoom.homeArt()}
       <!-- a small table with the gramophone: the song that will not end -->
       <g id="v_gramophone">
         ${FurnitureArt.table("gramophone-stand",{x:1062,y:566,w:116,depth:8,splay:10,apron:8,floor:616,material:"painted",wrap:false})}
@@ -1594,6 +1595,7 @@ const Rooms = (() => {
       </g>
     </g>
     <g id="hotspots">
+      ${FalseRookeryRoom.homeSpot(hs)}
       ${hs("cback", 0, 150, 60, 430, "Return to the Back Landing", "")}
       ${hs("gramophone", 1080, 500, 150, 120, "A gramophone", "v_gramophone")}
       ${DemoRecords.gramophoneHotspots(hs)}
@@ -3866,6 +3868,7 @@ const Rooms = (() => {
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
+    rookeryglass:FalseRookeryRoom.preview("rookeryglass"),rookerygarden:FalseRookeryRoom.preview("rookerygarden"),rookeryrecess:FalseRookeryRoom.preview("rookeryrecess"),
     quietthroat:QuietCircuitRoom.preview("quietthroat"),quietbend:QuietCircuitRoom.preview("quietbend"),quietpress:QuietCircuitRoom.preview("quietpress"),
     thirdfootfall:ThirdFootfallRoom.preview(false),footfallward:ThirdFootfallRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
@@ -3948,6 +3951,7 @@ const Rooms = (() => {
     BlindIntervalRoom.mount(holder,room);
     ThirdFootfallRoom.mount(holder,room,previousRoom);
     QuietCircuitRoom.mount(holder,room);
+    FalseRookeryRoom.mount(holder,room);
     LowerCisternRoom.mount(holder,room);
     SiltNurseryRoom.mount(holder,room);
     TensionShelfRoom.mount(holder,room);
@@ -4354,7 +4358,9 @@ const Rooms = (() => {
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
       if ((DocketRoom.owns(from) || DocketRoom.owns(room)) && !DocketRoom.linked(from,room)) return;
       if ((MarginRoom.owns(from) || MarginRoom.owns(room)) && !MarginRoom.linked(from,room)) return;
-      if(QuietCircuitRoom.owns(from)||QuietCircuitRoom.owns(room)){
+      if(FalseRookeryRoom.owns(from)||FalseRookeryRoom.owns(room)){
+        if(!FalseRookeryRoom.link(from,room))return;
+      }else if(QuietCircuitRoom.owns(from)||QuietCircuitRoom.owns(room)){
         if(!QuietCircuitRoom.linked(from,room))return;
       }else if(ThirdFootfallRoom.owns(from)||ThirdFootfallRoom.owns(room)){
         if(!ThirdFootfallRoom.linked(from,room))return;

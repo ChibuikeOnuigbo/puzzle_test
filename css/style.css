@@ -1448,3 +1448,14 @@ body.reduced .relief-steps { animation:none; }
 .office-patch-alternate { margin:.18rem 0 .52rem;font-size:.9em;color:#ccb58b; }
 .office-patch-alternate > summary { cursor:pointer;width:fit-content;padding:.2em 0; }
 .office-patch-alternate .report-route-inputs { margin-top:.5em; }
+
+#rk-props .rk-drawn { filter:brightness(1.72); }
+#layer-back [data-rk-wing-flight] { display:none; }
+#layer-back [data-rk-flying] [data-rk-wing-fixed] { display:none; }
+#layer-back [data-rk-flying] [data-rk-wing-flight] {
+  display:inline; transform-origin:0 0; animation:rk-wing-stroke .24s ease-in-out infinite;
+}
+@keyframes rk-wing-stroke {
+  0%,100% { transform:rotate(-9deg) scaleY(.84); }
+  50% { transform:rotate(30deg) scaleY(.47); }
+}

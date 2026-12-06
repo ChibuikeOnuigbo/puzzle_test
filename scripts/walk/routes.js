@@ -886,6 +886,7 @@ async function officeReport(page, hit, shot, resume = async () => {}, afterHando
   await close(page);
   if(await page.evaluate(()=>WeightRoom.pending()))await require("./weight-junction").visitWeightJunction(page,hit,undefined,()=>require("./return-pump").visitReturnPump(page,hit));
   await travel("cback", "landing");
+  if(await page.evaluate(()=>FalseRookeryRoom.pending()))await require("./false-rookery").visitFalseRookery(page,hit,shot);
   await travel("gostudy", "study");
   await resume("study");
   if(await page.evaluate(()=>CorkRoom.pending()))await require("./cork-walk").visitCorkWalk(page,hit,shot);

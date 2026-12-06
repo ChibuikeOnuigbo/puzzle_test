@@ -27,6 +27,7 @@ const OfficeReport = (() => {
     if (WeightRoom.pending()) return "Take the original stop-strip down the open steps in the Spare Bedroom";
     if (PumpRoom.pending()) return PumpRoom.lead();
     if (CorkRoom.pending()) return "Follow the open floor hatch in the Study to recover Mara’s quiet route ledger";
+    if (FalseRookeryRoom.pending()) return "Find the original seam ruling beneath the conservatory";
     if (!filed("carbon")) return "Align the torn carbon at the Study typewriter";
     if (!filed("line")) return "Match the witness impression on the office recorder below the basement monitors";
     if (NightRoster.pending()) return "Read the original relief roster at the Study alcove punch clock";
@@ -136,6 +137,9 @@ const OfficeReport = (() => {
   function study() {
     if (!carbonReady()) return false;
     if (filed("carbon")) { carbonInstructions(); return true; }
+    if(FalseRookeryRoom.pending()){
+      Puzzles.paperPopup("THE FALSE ROOKERY","<p>The glass hatch in the conservatory leads to the original seam ruling.</p>");return true;
+    }
     const spec = edition();
     const pins = [{ name: "Circle", x: 4, y: 3 }, { name: "Triangle", x: 9, y: 6 }];
     const cl = value => 82 + 42 * value;
@@ -593,7 +597,8 @@ const OfficeReport = (() => {
       <p>That is why Mara’s envelope came back blank. The original still has the full line. The sealed door will take you to the reel.</p>
       ${filed("witness") ? "<p><b>Witness receipt attached.</b> The register took the blank copy. The proof can now travel with evidence of what happened to the address.</p>" : ""}
       ${KeeperBoltRoom.receipt()}
-      ${QuietCircuitRoom.receipt()}`);
+      ${QuietCircuitRoom.receipt()}
+      ${FalseRookeryRoom.receipt()}`);
   }
 
   function deck() {
