@@ -1,11 +1,11 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),{mkdir}=require("node:fs/promises");
 const {firstPerson}=require("./first-person-driver"),M=require("../../src/engine/OrchardRunoff"),S=require("../../src/engine/OrchardRunoffSpace");
-const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_ORCHARD_PROOF;
+const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_ORCHARD_PROOF,compact=process.argv.includes("--compact");
 async function attempt(b,mobile){
- const p=await b.newPage({viewport:{width:mobile?360:1280,height:790},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
+ const p=await b.newPage({viewport:{width:mobile?360:compact?760:1280,height:mobile||!compact?790:540},isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",e=>{if(e.type()==="error")errors.push(e.text());});
- const box=p.locator(".bell-walk"),d=firstPerson(p,box,"__runoffNative",{touch:mobile,eye:1.60});
+ const box=p.locator(".bell-walk"),d=firstPerson(p,box,"__runoffNative",{touch:mobile,eye:1.60,pitchLimits:[-1.47,.9],touchSteps:3,directTap:true});
  // This checks game travel distance, not test-computer frame throughput.
  // A slow software renderer may miss several desktop display intervals.
  const walk=async (fn,arg)=>{
@@ -20,12 +20,12 @@ async function attempt(b,mobile){
  };
 
  try{
-  await p.addInitScript(()=>window.__QA__=true);
+  await p.addInitScript(compact=>{window.__QA__=true;window.__QA_COMPACT=compact;},compact);
   await p.goto(url);await p.locator("#loader").waitFor({state:"hidden"});await d.use(p.locator("#btn-full-survey"));
   await d.wait(()=>State.get().room==="porch"&&!Rooms.transitioning()&&!document.querySelector("#fader.on"));
   if(!await p.evaluate(()=>typeof OrchardRunoffNative!=="undefined"))for(const file of ["src/engine/OrchardRunoff.js","src/engine/OrchardRunoffSpace.js","js/orchard-runoff-native.js"])await p.addScriptTag({url:url+"/"+file});
   a.equal(await p.evaluate(mobile=>{
-    Settings.set("quality",mobile?"low":"high");Settings.set("master",0);Settings.set("reducedMotion",true);
+    Settings.set("quality",mobile?"low":globalThis.__QA_COMPACT?"medium":"high");Settings.set("master",0);Settings.set("reducedMotion",true);
     window.labOrchard=OrchardRunoff.session(0);
     return OrchardRunoffNative.open(window.labOrchard);
   },mobile),true);
@@ -65,8 +65,20 @@ async function attempt(b,mobile){
   };
   async function touch(edgeId,at,op){
     const a=S.station(e,at),edge=S.deck(e,edgeId),dir=edge.a.id===at?1:-1;
-    await d.look(a.x+edge.u[0]*.22*dir,a.z+edge.u[1]*.22*dir,.23);
     const lifting=op==="Lift this end";
+    if(lifting){
+      let stable=false;
+      // Some touch releases arrive one render frame late. Step inward
+      // if the released pose would still be relying on that board.
+      for(let i=0;i<6;i++){
+        const v=await d.state();
+        if(S.canLift(e,{on:v.on},v,v.on.indexOf(edgeId))){stable=true;break;}
+        await d.look(a.x,a.z,1.6);
+        await walk(([x,z])=>{const p=window.__runoffNative;return Math.hypot(p.x-x,p.z-z)<.108;},[a.x,a.z]);
+      }
+      if(!stable)throw Error("The player's feet are still relying on the plank");
+    }
+    await d.look(a.x+edge.u[0]*.22*dir,a.z+edge.u[1]*.22*dir,.23);
     await d.wait(([edge,action])=>window.__runoffNative?.focus?.edge===edge&&window.__runoffNative?.focus?.action===action,[edgeId,lifting?"remove":"lay"]);
     await press();
     await d.wait(([edge,removed])=>window.__runoffNative?.on.includes(edge)!==removed,[edgeId,lifting]);
@@ -99,6 +111,6 @@ async function attempt(b,mobile){
  }catch(e){console.error(await p.evaluate(()=>({trace:window.__runoffNative,cue:document.querySelector("[data-bell-view-cue]")?.textContent,room:State.get().room})),errors);throw e;}
  finally{await p.close();}
 }
-(async()=>{if(out)await mkdir(out,{recursive:true});const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+(async()=>{if(out)await mkdir(out,{recursive:true});const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding"]});
  try{if(!process.argv.includes("--phone-only"))await attempt(browser,false);if(!process.argv.includes("--desktop-only"))await attempt(browser,true);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
