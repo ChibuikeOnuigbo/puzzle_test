@@ -2482,3 +2482,14 @@ Copy, its recovered witness and the original projector stay unchanged.
 
 - Duration: visual/physical pass only; uncoached time remains unmeasured.
 - Next: a new playable scene with a consequence from Mara's service sash.
+
+## 2026-12-06: Service Court shortcut
+
+Once physically across the yard, the ordinary iron latch opens and
+traverses on the first click; it does not check the sash or ask for
+another puzzle. The open leaf and its mounted latch expose the actual
+porch, and the new porch-side turn leads back after Continue. The
+first arrival and final delivery still use their original routes.
+
+- Duration: shorter backtracking, no first-time sample or time claim.
+- Next: a story consequence for the latch mark instead of a gate lock.

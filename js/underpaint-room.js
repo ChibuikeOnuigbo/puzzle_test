@@ -10,7 +10,8 @@ const UnderpaintRoom=(()=>{
  const linked=(a,b)=>enabled()&&(a===studio&&(b===base||b===glass)||b===studio&&(a===base||a===glass)||
    (a===turned&&b===glass)||(a===glass&&b===turned&&done())||(a===last&&b===turned)||
    (a===turned&&b===last&&done()&&seating().filed)||(a===court&&b===last)||
-   (a===last&&b===court&&done()&&seating().filed&&reply().filed));
+   (a===last&&b===court&&done()&&seating().filed&&reply().filed)||
+   ((a===court&&b==="porch"||a==="porch"&&b===court)&&porchCourt()));
  const listed=()=>enabled()?(done()?(seating().filed?(reply().filed?[studio,glass,turned,last,court]:[studio,glass,turned,last]):[studio,glass,turned]):[studio,glass]):[];
  const board=()=>U.edition(State.get().counts.code);
  const state=()=>U.restore(State.flag(key),board());
@@ -21,6 +22,14 @@ const UnderpaintRoom=(()=>{
  const reply=()=>L.restore(State.flag(lastKey),tubes());
  const garden=()=>C.design(State.get().counts.code);
  const route=()=>C.restore(State.flag(courtKey),garden());
+ const porchCourt=()=>enabled()&&done()&&seating().filed&&reply().filed&&route().gate&&!ReturnDelivery.active();
+ const porchSpot=hs=>porchCourt()?hs("court-porch",206,650,117,67,"Return to the Service Court by the open gate","v_sc-porch-path"):"";
+ const porchArt=()=>porchCourt()?'<g id="v_sc-porch-path"><path d="M203 714q33-24 95-48l23 19q-53 16-72 31Z" fill="#343734" stroke="#252a2d" stroke-width="2"/><path d="M227 706q29-20 72-32m-63 35 22-9" stroke="#868476" fill="none" opacity=".54" stroke-width="1.25"/></g>':"";
+ function fromPorch(){
+   if(here()!=="porch"||!porchCourt()||Rooms.transitioning()||Popups.count())return;
+   const s=route();if(s.side<0){s.side=s.screen;State.setFlag(courtKey,s);}
+   go(court);
+ }
  const objective=()=>here()===court?(route().filed?null:"Follow Mara’s wet footprints across the yard"):here()===last?(reply().filed?null:"Find which mouthpiece carries a live reply"):here()===turned?(seating().filed?null:"Set the missing place at the supper bench"):
    owns(here())&&!done()?"Find the figure added after the glass was pressed":null;
  const paintHints=[
@@ -98,7 +107,7 @@ const UnderpaintRoom=(()=>{
    if(words[result])RoomFeedback.show(words[result]);
  }
  function cross(kind,id){
-   if(!enabled()||!reply().filed||here()!==court||Rooms.transitioning()||Popups.count())return;
+   if(!enabled()||!reply().filed||here()!==court||Rooms.transitioning()||Popups.count()||(kind==="gate"&&ReturnDelivery.active()))return;
    const e=garden(),s=C.restore(State.flag(courtKey),e),result=C.act(s,e,here(),kind,id);
    if(result==="ignored")return;
    if(result==="seen"){
@@ -107,6 +116,9 @@ const UnderpaintRoom=(()=>{
      RoomFeedback.show("The glass turns toward me. I step back into the shelter.");return;
    }
    State.setFlag(courtKey,s);
+   if(result==="gate"){
+     AudioM.creakDoor();Rooms.render();go("porch");return;
+   }
    if(result==="filed"){State.logEvent("survey","Recovered Mara’s sash where the lantern lost the wet trail");AudioM.discover();}
    else AudioM.woodCatch();
    Rooms.render();Game.refreshHUD();
@@ -167,7 +179,7 @@ const UnderpaintRoom=(()=>{
  }
  const actions={"stock-underpaint":()=>go(studio),"under-back":()=>go(here()===studio?base:studio),
    "under-table":()=>go(turned),"tp-back":()=>go(glass),"tp-tubes":()=>go(last),
-   "lr-yard":()=>go(court),"sc-return":()=>go(last),"sc-retreat":()=>cross("back"),"sc-recover":()=>cross("recover"),
+   "lr-yard":()=>go(court),"sc-return":()=>go(last),"sc-gate":()=>cross("gate"),"sc-retreat":()=>cross("back"),"sc-recover":()=>cross("recover"),
    ...Object.fromEntries(C.names.flatMap((_,i)=>[["sc-screen"+i,()=>cross("screen",i)],["sc-cross"+i,()=>cross("cross",i)]])),
    "lr-back":()=>go(turned),"lr-pad":()=>listen("pad"),"lr-hear":()=>listen("hear"),"lr-press":()=>listen("press"),"lr-take":()=>listen("take"),
    ...Object.fromEntries(L.names.map((_,i)=>["lr-line"+i,()=>listen("line",i)])),
@@ -175,9 +187,9 @@ const UnderpaintRoom=(()=>{
    ...Object.fromEntries(P.items.map((_,i)=>["tp-take"+i,()=>seat("take",i)])),
    "under-side":()=>go(glass),"under-lamp":()=>apply("lamp"),"under-glass":()=>apply("glass"),"under-rag":()=>apply("rag"),
    ...Object.fromEntries(U.names.map((_,i)=>["under-wash"+i,()=>apply("wash",i)]))};
- return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,
+ return {owns,listed,enabled,linked,objective,done,journal,get hints(){return here()===court?courtHints:here()===last?lastHints:here()===turned?tableHints:paintHints;},actions,mount,porchCourt,porchSpot,porchArt,fromPorch,
    entryArt:()=>enabled()?'<g id="v_stock-underpaint">'+A.portal("wash",1056,164,164,327,studio)+'</g>':"",
-   scene:hs=>here()===court?ServiceCourtArt.courtyard(route(),garden(),hs,Settings.get("quality")):here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
+   scene:hs=>here()===court?ServiceCourtArt.courtyard(route(),garden(),hs,Settings.get("quality"),false,!ReturnDelivery.active()):here()===last?LastReplyArt.scene(reply(),tubes(),hs,Settings.get("quality")):here()===turned?TurnedPlaceArt.scene(seating(),table(),hs,Settings.get("quality")):
      A.scene(here(),state(),board(),hs,Settings.get("quality")!=="low",done()),
    preview:r=>r===court?ServiceCourtArt.courtyard(C.fresh(),garden(),()=>"",Settings.get("quality"),true):r===last?LastReplyArt.scene(L.fresh(),tubes(),()=>"",Settings.get("quality"),true):r===turned?TurnedPlaceArt.scene(P.fresh(),table(),()=>"",Settings.get("quality"),true):A.preview(r,state(),board())};
 })();

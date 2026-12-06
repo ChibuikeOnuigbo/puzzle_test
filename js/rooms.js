@@ -2079,7 +2079,7 @@ const Rooms = (() => {
         ${leaf(648, 700, 3, 14, "#23271e")}
         ${leaf(704, 692, 2.8, -40)}
       </g>
-      ${!capture ? SluiceEscape.porchArt() + LanternCut.porchArt() + RainBench.porchArt() + WaitingRoom.entryArt() : ""}
+      ${!capture ? SluiceEscape.porchArt() + LanternCut.porchArt() + RainBench.porchArt() + WaitingRoom.entryArt() + UnderpaintRoom.porchArt() : ""}
       ${ReturnDelivery.porchGates(returnView)}
       <!-- pots: two in the light, one in shadow right of door. All sit ON the
            porch floor (base at y=574) with a contact shadow, so none float. -->
@@ -2147,7 +2147,7 @@ const Rooms = (() => {
       </g>`}
     </g>
     <g id="hotspots">
-      ${capture ? "" : SluiceEscape.porchHotspot(hs) + LanternCut.porchHotspot(hs) + RainBench.porchSpot(hs)}
+      ${capture ? "" : SluiceEscape.porchHotspot(hs) + LanternCut.porchHotspot(hs) + RainBench.porchSpot(hs) + UnderpaintRoom.porchSpot(hs)}
       ${hs("note", 580, 288, 76, 82, "A note, pinned to the door", "v_note")}
       ${hs("door", 556, 240, 168, 316, State.flag("entered") ? "Enter the house" : hasKey ? "Unlock the door" : "The front door", "v_door")}
       ${hs("pot0", 339, 488, 68, 88, "A flowerpot in the lamplight", "v_pot0")}
@@ -3872,7 +3872,7 @@ const Rooms = (() => {
     return svg;
   }
 
-  const doorwayBuilders = { kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
+  const doorwayBuilders = { porch:()=>svgPorch(), kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     chalkstore:()=>ChalkYard.storeScene(()=>""),

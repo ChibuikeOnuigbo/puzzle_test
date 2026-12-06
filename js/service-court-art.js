@@ -61,15 +61,25 @@ const ServiceCourtArt=(()=>{
            p(`M${px(x,d)-8} ${py(d)}l14-3m0 7 10-2`,"none","#76736c",1.2)).join("")+"</g>";
     }).join("");
  }
- function gate(x,w){
-   const d=`M${x} 411V254q0-29 ${w/2}-33t${w/2} 33v157Z`;
-   return p(d,"#1e252d","#806656",9)+p(`M${x+8} 407V254q0-21 ${w/2-8}-24t${w/2-8} 24v153Z`,"#27323a","#4e5051",2)+
-      p(`M${x+7} 401l${w/2-8}-52 ${w/2-8} 52Z`,"#42474a","#31383b",2)+
-      Array.from({length:8},(_,j)=>p(`M${x+13+j*(w-27)/7} 248v155`,"none","#161d25",4)).join("")+
-      p(`M${x+8} 287h${w-16}m-${w-16} 86h${w-16}`,"none","#4c4b43",5)+
-      el(x+w/2+12,326,6,5,"#a48251","#534034",2);
+ function gate(x,w,open){
+   const y=220,h=191,cut="scGateBore",inside=`M${x+8} 407V254q0-21 ${w/2-8}-24t${w/2-8} 24v153Z`;
+   const leafShape="M0 0h82v152H0Z";
+   const leafTransform=open?`matrix(.42 -.16 0 1 ${x+11} 253)`:`translate(${x+11} 253)`;
+   return `<g data-wall-frame="${[x,y,w,h].join(",")}" data-court-gate="${open?"open":"shut"}">`+
+      '<defs><clipPath id="'+cut+'">'+p(inside,"#fff")+'</clipPath></defs>'+
+      p(inside,"#27323a","#4e5051",2)+
+      (open?DoorwayView.slot("porch",{x:x+8,y:230,width:w-16,height:177},{cut}):
+        p(`M${x+9} 404l${w/2-9}-61 ${w/2-9} 61Z`,"#42474a","#31383b",2))+
+      '<g clip-path="url(#'+cut+')"><g data-court-leaf="" transform="'+leafTransform+'">'+
+      p(leafShape,"none","#151e27",5)+
+      Array.from({length:7},(_,j)=>p(`M${7+j*11.2} 3v146`,"none","#192229",3.2)).join("")+
+      p("M0 38h82M0 117h82","none","#4c4b43",4)+
+      '<g data-court-mounted="latch">'+el(72,73,6,5,"#a48251","#534034",2)+
+      p("M63 73h12","none","#ba9a5c",1.6)+'</g></g></g>'+
+      p(`M${x} 410V254q0-30 ${w/2}-34t${w/2} 34v156`,"none","#806656",8)+
+      p(`M${x+4} 411h${w-8}`,"none","#756453",5)+'</g>';
  }
- function courtyard(s,e,hs,q,passive=false){
+ function courtyard(s,e,hs,q,passive=false,shortcut=true){
    let art="",hot="";
    const mount=(id,x,y,w,h,desc,d)=>{
       const node="v_sc_"+id;art+='<g id="'+node+'">'+d+'</g>';
@@ -97,8 +107,10 @@ const ServiceCourtArt=(()=>{
      p("M194 631q19-18 49-16l45 16-29 20-61-4Z","#4a4340","#312e35",2)+
      "</g>";
    const railY=py(S);
-   const g=gate(1040,104);
-   art+=g+lens(lampX,false)+
+   const g=gate(1040,104,!passive&&shortcut&&s.gate);
+   if(!passive&&shortcut&&s.side>=0)mount("gate",1030,209,123,207,s.gate?"Go through the open yard gate":"Lift the gate latch and go through",g);
+   else art+=g;
+   art+=lens(lampX,false)+
      el(lampX,243,57,96,"url(#scLamp)")+
      p("M0 226l120 29-10 170-110 44Z","#262827","#201f22",3)+
      p("M0 199l125 43-7 20-118-34Z","url(#scOak)","#201e20",4)+

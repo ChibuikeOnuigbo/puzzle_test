@@ -728,6 +728,7 @@ const RoomActions = {
 
   /* ============ PORCH ============ */
   porch: {
+    "court-porch"() { UnderpaintRoom.fromPorch(); },
     "sluice-porch"() { SluiceEscape.enter("porch"); },
     "lantern-out": LanternCut.enter,
     "rain-bench-side": RainBench.enter,

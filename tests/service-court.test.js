@@ -28,3 +28,17 @@ test("an exposed crossing leaves no irreversible loss and a dead end can be retr
   a.equal(C.restore({side:e.trail,screen:wrong,filed:true},e).filed,false);
  }
 });
+
+test("the ordinary gate needs a physical crossing but not the optional sash",()=>{
+ const e=C.design(3),s=C.fresh(),wrong=(e.trail+1)%3;
+ a.equal(C.act(s,e,C.room,"gate"),"ignored");
+ C.act(s,e,C.room,"screen",wrong);
+ C.act(s,e,C.room,"cross",wrong);
+ a.equal(s.filed,false);
+ a.equal(C.act(s,e,C.room,"gate"),"gate");
+ a.equal(s.gate,true);
+ a.deepEqual(C.restore(s,e),s);
+ C.act(s,e,C.room,"back");
+ a.equal(s.side,-1);
+ a.equal(C.restore(s,e).gate,true);
+});

@@ -396,7 +396,7 @@ const HINTS = {
    See docs/ROOM_GRAPH.md for the drawn map.
 ===================================================================== */
 const HOUSE_GRAPH = {
-  porch:     ["hallway", "sluice", "lanterncut", "rainbench","signalawning"],
+  porch:     ["hallway", "sluice", "lanterncut", "rainbench","signalawning","servicecourt"],
   signalawning: ["porch","signalbooth","signalstreet"],
   signalbooth: ["signalawning"],
   signalstreet: ["signalawning"],
@@ -420,7 +420,7 @@ const HOUSE_GRAPH = {
   underpaintglass: ["underpaintstudio","turnedplace"],
   turnedplace: ["underpaintglass","lastreply"],
   lastreply: ["turnedplace","servicecourt"],
-  servicecourt: ["lastreply"],
+  servicecourt: ["lastreply","porch"],
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],
@@ -628,7 +628,7 @@ const HOUSE_GRAPH = {
 const NAV_ARROWS = {
   turnedplace: {right:"tp-tubes"},
   lastreply: {right:"lr-yard"},
-  porch:      {},
+  porch:      {left:"court-porch"},
   hallway:    { left: "gokitchen", right: "goup" },
   kitchen:    { left: "godining", right: "goback" },
   diningroom: { right: "dback" },

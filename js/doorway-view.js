@@ -11,6 +11,7 @@ const DoorwayView=(()=>{
    turnedplace:{eye:[650,375],span:555,dark:.22,mist:.12,props:[]},
    lastreply:{eye:[663,379],span:550,dark:.22,mist:.10,props:[]},
    servicecourt:{eye:[655,415],span:567,dark:.29,mist:.12,props:[]},
+   porch:{eye:[565,408],span:610,dark:.14,mist:.07,props:[]},
    unheardfloor:{eye:[656,365],span:555,dark:.21,mist:.12,props:[]},
    hemhall:{eye:[635,420],span:575,dark:.29,mist:.10,props:[]},
    tidegallery:{eye:[532,375],span:568,dark:.26,mist:.08,props:["v_tide_bead"]},

@@ -27,3 +27,10 @@ Verify with `node --test tests/service-court.test.js`, the room placement
 scan, and the full keyboard/pointer/touch walkthrough with
 `node scripts/qa/turned-place.js --court`. Timing of a solved route does
 not count as verified first-time playtime.
+
+The iron gate is an ordinary latch. Once across the yard, one click
+lifts it and goes to the porch, even if the sash is still under the
+curb. The same gate stays open across Continue. The porch-side return
+points to the actual court, and the open gate frames a passive view of
+the real porch, not a pasted backdrop. This shortcut is held out of
+the separate final-delivery sequence.
