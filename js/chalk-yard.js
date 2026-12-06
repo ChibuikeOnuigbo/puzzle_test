@@ -135,7 +135,7 @@ const ChalkYard=(()=>{
         <path d="M62 576h114M55 596h128M47 618h142M38 642h161" stroke="#a08e6b" stroke-width="2.5" opacity=".76"/>
         <path d="M31 667h170v14H31Z" fill="#413729" stroke="#241e17" stroke-width="2"/>
         <path d="M50 660v-49l25-63m112 112v-49l-22-62" stroke="#3c3c32" stroke-width="6" fill="none"/>
-        <g transform="translate(0 270) scale(1 .6)">${RoomArt.doorCaption("RAIN BENCH",115,677,{width:86})}</g>
+        <g transform="translate(0 270) scale(1 .6)">${RoomArt.doorCaption("RAIN BENCH",115,677,{width:86,fixed:true})}</g>
       </g>
       <path d="M156 310h972l9 10H144Z" fill="#595545" stroke="#2a2c23" stroke-width="2"/>
       <path d="M169 314h936" stroke="#938366" stroke-width="1.4" opacity=".63"/>

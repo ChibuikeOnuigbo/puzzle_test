@@ -74,3 +74,10 @@ receiving projections. It verifies wall-pier clearance and sill position
 where an authored frontal wall is declared; `--scope` runs the eight
 focused layouts. Legacy art without a declared wall and native 3D
 portals are not falsely certified by those frontal-wall measurements.
+
+The separate mounted-sign scan distinguishes the real leaf in the
+current room from the scenery projected through it. Fixed plaques, such
+as the Rain Bench sign attached to the Chalk Yard steps, are marked as
+fixed and tested separately. The scan still checks moving labels in
+closed, mid-swing, and open poses and across Continue and reduced-motion
+touch operation.

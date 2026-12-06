@@ -19,8 +19,8 @@ const RoomArt = (() => {
     return `data-door-width="${width}" data-door-height="${height}"`;
   }
 
-  function doorCaption(label, x, y, { lens = false, width = 54 } = {}) {
-    return `<g data-door-mounted="label">
+  function doorCaption(label, x, y, { lens = false, width = 54, fixed = false } = {}) {
+    return `<g ${fixed ? 'data-door-fixed-mark="sign"' : 'data-door-mounted="label"'}>
       ${lens ? "" : `<rect x="${x-width/2}" y="${y-13.5}" width="${width}" height="20" rx="2" fill="#29231e" stroke="#a88b65"/>`}
       <text x="${x}" y="${y}" text-anchor="middle" fill="#d6c2a6" font-size="${lens ? 10.5 : 9}" font-family="system-ui,sans-serif"
         ${lens ? 'data-roomlabel="1"' : ""}>${label}</text>

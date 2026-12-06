@@ -46,14 +46,19 @@ async function desktop(browser){
         State.setRoom(room);Rooms.render();
         const svg=document.querySelector("#scene-holder svg");
         for(const mark of svg.querySelectorAll("[data-door-mounted]")){
+          // The other room seen through a jamb retains its own scenery.
+          if(mark.closest("[data-doorway-projection]"))continue;
           count++;
           const leaf=mark.closest("[data-door-leaf]");
           if(!leaf||!svg.contains(leaf))invalid.push(room+":"+mark.getAttribute("data-door-mounted"));
         }
         for(const text of svg.querySelectorAll("[data-door-width] text, #v_closet text, #v_wing-hatch text")){
-          if(!text.closest("[data-door-leaf]"))invalid.push(room+": unmounted text "+text.textContent);
+          if(!text.closest("[data-door-leaf],[data-doorway-projection],[data-door-fixed-mark]"))invalid.push(room+": unmounted text "+text.textContent);
         }
       }
+      State.setRoom("chalkyard");Rooms.render();
+      const fixed=document.querySelector("#v_chalk-home [data-door-fixed-mark]");
+      if(!fixed||fixed.closest("[data-door-leaf]"))invalid.push("chalkyard: fixed stair sign must stay with the stairs");
       return {count,invalid,rooms:Object.keys(ROOM_CONFIG).length};
     });
     assert.deepEqual(audit.invalid,[]);
