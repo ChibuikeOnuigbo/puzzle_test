@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Turn the Transfer Landing tape itself
+
+The transfer press now takes the real tape and spring instead of a
+dropdown. Flip the material to tell felt from the recording wax, then
+lower the spring to mount it. A mistake never spends the tape, and
+reopening the press preserves the face. The existing wrapper proof,
+clock-out story, staff stair and old filed saves still use their
+original rules.
+
 ## 2026-12-06: Preserve dawn light at the dining-room window
 
 The hanging lamp can still go dark. The glazed dawn pane and its sill

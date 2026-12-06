@@ -151,19 +151,15 @@ const SurveyHandoff = (() => {
     let slot=-1, front=false;
     const btn=(key,text,icon="",attrs="")=>`<button class="btn small ${icon?"puzzle-glyph-control":""}" type="button"
       data-handoff-act="${key}" aria-label="${text}" title="${text}" ${attrs}>${icon||text}</button>`;
-    const tapeArt=`<svg viewBox="0 0 280 116" class="puzzle-part-plate" role="img" aria-label="Wax tape mounts under the top spring over the paper.">
-      <path d="M28 91V41h225v50Z" fill="#79614b" stroke="#332820" stroke-width="4"/>
-      <path d="M56 42h168v47H56Z" fill="#ad936d" stroke="#4d3b2e" stroke-width="3"/>
-      <path d="M70 58h137v24H70Z" fill="#825340" stroke="#523629" stroke-width="3"/>
-      <path d="M86 65h74m-68 8h90" stroke="#bf9670" stroke-width="2" opacity=".6"/>
-      <path d="M37 34h206v12H37Z" fill="#ab855b" stroke="#523f30" stroke-width="4"/>
-      <path d="M136 13v15m-6-5 6 5 6-5" stroke="#d2a775" stroke-width="2.5" fill="none"/>
-    </svg>`;
+    const face=()=>get("tape-face")==="wax"?"wax":"felt";
     function draw() {
       panel.querySelector(".puzzle-glance").textContent = !get("fit") ? "Which side of the tape will leave a mark?" :
         !get("read") ? "Find the original rubbing by the press." : "Compare the crease and pin on the same face.";
       if(!get("fit")) {
-        view.innerHTML=`${tapeArt}<label>Face to paper <select name="tape-face"><option value="">Choose</option><option value="felt">Felt</option><option value="wax">Wax</option></select></label> ${btn("fit","Mount the transfer tape")}`;
+        view.innerHTML=`<div class="transfer-tape-work" role="group" aria-label="Transfer tape and spring carrier">
+          <button type="button" data-handoff-act="turn-tape" aria-label="Turn the transfer tape. ${face()==="wax"?"Wax":"Felt"} facing the paper.">${HandoffTapeArt.draw(face(),Settings.get("quality"))}</button>
+          <button type="button" data-handoff-act="fit" aria-label="Lower the spring to mount the tape">${HandoffTapeArt.clamp}</button>
+        </div>`;
         return;
       }
       const shape=slot<0?null:copies[slot].map(p=>front?mirror(p):p);
@@ -183,9 +179,18 @@ const SurveyHandoff = (() => {
     panel.addEventListener("click",e=>{
       const act=e.target.closest("[data-handoff-act]")?.dataset.handoffAct;
       if(!act||!inRoom()||!pending())return;
+      if(act==="turn-tape"&&!get("fit")){
+        put("tape-face",face()==="felt"?"wax":"felt");
+        status.textContent="";AudioM.woodCatch();draw();
+        const turn=view.querySelector('[data-handoff-act="turn-tape"]');
+        turn.focus({preventScroll:true});
+        if(!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          turn.querySelector("svg")?.animate([{transform:"scaleY(.32)"},{transform:"scaleY(1)"}],{duration:235,easing:"cubic-bezier(.23,.73,.36,1)"});
+        return;
+      }
       if(act==="fit" && !get("fit")){
-        if(view.querySelector("select").value!=="wax"){status.textContent="The felt leaves no pressure trace. Turn the tape over.";return;}
-        put("fit"); AudioM.woodCatch(); draw(); view.querySelector("button")?.focus(); return;
+        if(face()!=="wax"){status.textContent="The felt leaves no pressure trace. Turn the tape over.";return;}
+        put("fit");status.textContent="";AudioM.woodCatch();draw();view.querySelector("button")?.focus({preventScroll:true});return;
       }
       if(!get("fit"))return;
       status.textContent="";

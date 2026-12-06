@@ -74,9 +74,21 @@ async function run(browser,n,mode="fresh"){
     assert.equal(await page.locator('#v_handoff-down [data-door-leaf] [data-door-mounted]').count(),1);
     await hit(page,"handoff-press");await dialog("THE EMPTY TRANSFER LIFT").waitFor();await close();
     await hit(page,"handoff-carrier");await close();await hit(page,"handoff-tape");await close();
-    await hit(page,"handoff-press");await work.locator("select").selectOption("felt");await btn("fit");
+    await hit(page,"handoff-press");
+    const tape=work.locator("[data-handoff-tape-face]");
+    assert.equal(await work.locator("select").count(),0);
+    assert.equal(await tape.getAttribute("data-handoff-tape-face"),"felt");
+    await btn("fit");
     assert.match(await status(),/leaves no pressure/);
-    await work.locator("select").selectOption("wax");await btn("fit");
+    await btn("turn-tape");assert.equal(await tape.getAttribute("data-handoff-tape-face"),"wax");
+    if(n===0&&process.env.HOUSE17_HANDOFF_TAPE)await page.screenshot({path:process.env.HOUSE17_HANDOFF_TAPE,animations:"disabled"});
+    await close();
+    if(n===0){
+      await page.reload();await input(page.locator("#btn-continue"));await ready("handoff");
+    }
+    await hit(page,"handoff-press");assert.equal(await tape.getAttribute("data-handoff-tape-face"),"wax");
+    assert.ok(await work.locator(".transfer-tape-work button").evaluateAll(buttons=>buttons.every(b=>b.getBoundingClientRect().height>=44)));
+    await btn("fit");
     await btn("slot-0");await btn("send");assert.match(await status(),/original rubbing/);await close();
 
     await hit(page,"handoff-rubbing");

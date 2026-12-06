@@ -846,8 +846,10 @@ async function surveyHandoff(page, hit, shot = async () => {}, afterHandoff) {
   await hit(page,"handoff-press");
   const bench=page.locator("[data-handoff-work]");
   const button=id=>bench.locator(`[data-handoff-act="${id}"]`).click();
-  if(await bench.locator("select").count()){
-    await bench.locator("select").selectOption("wax"); await button("fit");
+  const tape=bench.locator("[data-handoff-tape-face]");
+  if(await tape.count()){
+    if(await tape.getAttribute("data-handoff-tape-face")!=="wax")await button("turn-tape");
+    await button("fit");
   }
   let found=false;
   for(let i=0;i<3;i++){
