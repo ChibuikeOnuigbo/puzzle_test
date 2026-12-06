@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Play back a real walk in The Borrowed Minute
+
+Added an optional Full Survey chamber after the Under-Shelf wax.
+The relay retains the positions and active seconds of your footsteps;
+your recording and your current feet must hold separate plates at
+the same time. Either mirrored route works. A missed crossing leaves
+the recorded foil ready, and the normal return never closes. Pick
+up the newly exposed witness when the receiver opens. Browser
+and modeled timing verify the feature; this does not establish
+a longer uncoached campaign time.
+
 ## 2026-12-06: Rework the Long Ward Giant’s porcelain and apron
 
 The directional sprite now has a dented cap, cracked mouth guard,

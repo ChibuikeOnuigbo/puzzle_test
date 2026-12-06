@@ -3896,6 +3896,7 @@ const Rooms = (() => {
     lastreply:()=>UnderpaintRoom.preview("lastreply"),
     servicecourt:()=>UnderpaintRoom.preview("servicecourt"),
     keeperbolt:()=>KeeperBoltRoom.preview("keeperbolt"), keeperback:()=>KeeperBoltRoom.preview("keeperback"), undershelf:UnderShelfRoom.preview,
+    borrowedminute:BorrowedMinuteRoom.preview,
     unheardfloor:UnheardFloorArt.arrival,
     dresserbench:()=>DressersDoubleRoom.preview("dresserbench"),dressershoe:()=>DressersDoubleRoom.preview("dressershoe"),
     dressersorting:()=>DressersDoubleRoom.preview("dressersorting"),glasssiding:()=>GlassSidingRoom.preview(),
@@ -3937,6 +3938,7 @@ const Rooms = (() => {
     UnderpaintRoom.mount(holder,room);
     DressersDoubleRoom.mount(holder,room);
     GlassSidingRoom.mount(holder,room);
+    BorrowedMinuteRoom.mount(holder,room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4255,6 +4257,7 @@ const Rooms = (() => {
   let moving = false;
   function suspend() {
     GlassSidingRoom.suspend();
+    BorrowedMinuteRoom.stop();
     HouseLightCuts.reset();
     BorrowedWall.leave();
     LintelRoom.suspend();
@@ -4295,7 +4298,9 @@ const Rooms = (() => {
       if(!StillLifeWorkshop.linked(from,room))return;
     } else if (from !== room && [from,room].includes("impressionarchive") && !PressureArchive.hereLink(from,room)) return;
     if (from !== room && (ChimeRoom.owns(from) || ChimeRoom.owns(room)) && !ChimeRoom.linked(from,room)) return;
-    if(from!==room&&(UnderShelfRoom.owns(from)||UnderShelfRoom.owns(room))){
+    if(from!==room&&(BorrowedMinuteRoom.owns(from)||BorrowedMinuteRoom.owns(room))){
+      if(!BorrowedMinuteRoom.linked(from,room))return;
+    }else if (from!==room&&(UnderShelfRoom.owns(from)||UnderShelfRoom.owns(room))){
       if(!UnderShelfRoom.linked(from,room))return;
     }else if (from!==room&&(KeeperBoltRoom.owns(from)||KeeperBoltRoom.owns(room))){
       if(!KeeperBoltRoom.linked(from,room))return;

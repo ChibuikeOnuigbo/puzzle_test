@@ -186,6 +186,7 @@ const UnderShelfArt=((G,K)=>{
         path(`M${tx-14} ${ty-6}l29-10m-19 14 25-9`,"#735446",1.7));
      mount("retreat",922,609,118,71,"Step back out of the crawler’s sight",path("M939 650l41-7 28 7-28 8z","#7f6c59",1.5,"#4f453a"));
    }else if(s.phase==="filed")art+=sleeve;
+   const minute=BorrowedMinuteRoom.entrance(hs); art+=minute.art;hot+=minute.hot;
    hot+=hs("us-out",frame.x,frame.y,frame.w,frame.h,"Return to the back of the bolt","us-return-frame");
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-under-shelf-phase="${s.phase}" data-door-wall="134,81,1148,493">${defs}<g id="layer-back">${ground(q)}</g><g id="layer-mid">${art}</g><g id="layer-front"></g><g id="hotspots">${hot}</g></svg>`;
  }

@@ -201,7 +201,8 @@ const Annex = (() => {
     turnedplace: UnderpaintRoom.actions,
     lastreply: UnderpaintRoom.actions,
     servicecourt: {...UnderpaintRoom.actions,"kb-enter":KeeperBoltRoom.actions["kb-enter"]},
-    keeperbolt:KeeperBoltRoom.actions, keeperback:KeeperBoltRoom.actions, undershelf:UnderShelfRoom.actions,
+    keeperbolt:KeeperBoltRoom.actions, keeperback:KeeperBoltRoom.actions, undershelf:{...UnderShelfRoom.actions,"bm-enter":BorrowedMinuteRoom.actions["bm-enter"]},
+    borrowedminute:BorrowedMinuteRoom.actions,
     minuterack: MinuteCarrier.rackActions,
     minutegantry: MinuteCarrier.gantryActions,
     minutemouth: MinuteCarrier.mouthActions,
@@ -576,7 +577,7 @@ const Annex = (() => {
     turnedplace: UnderpaintRoom.scene,
     lastreply: UnderpaintRoom.scene,
     servicecourt: UnderpaintRoom.scene,
-    keeperbolt:KeeperBoltRoom.scene, keeperback:KeeperBoltRoom.scene, undershelf:UnderShelfRoom.scene,
+    keeperbolt:KeeperBoltRoom.scene, keeperback:KeeperBoltRoom.scene, undershelf:UnderShelfRoom.scene,borrowedminute:BorrowedMinuteRoom.scene,
     minuterack: MinuteCarrierArt.rack,
     minutegantry: MinuteCarrierArt.gantry,
     minutemouth: MinuteCarrierArt.mouth,
@@ -902,7 +903,7 @@ const Annex = (() => {
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash");
-    floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed());
+    floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed(),...BorrowedMinuteRoom.listed());
     if (MinuteCarrier.available()) floors.Basement.push("minuterack","minutegantry",
       ...(MinuteCarrier.phase()==="through"?["minutemouth"]:[]));
     floors.Basement.push(...OffsetRoom.listed(),...WarmRoom.listed());
@@ -929,6 +930,7 @@ const Annex = (() => {
           if (exit === "collectorpassage" || exit === "collectorstair") return CollectorRun.active();
           if (exit === "streetindex") return StreetIndex.available();
           if (UnderShelfRoom.owns(room) || UnderShelfRoom.owns(exit)) return UnderShelfRoom.linked(room,exit);
+          if (BorrowedMinuteRoom.owns(room)||BorrowedMinuteRoom.owns(exit)) return BorrowedMinuteRoom.linked(room,exit);
           if (KeeperBoltRoom.owns(room) || KeeperBoltRoom.owns(exit)) return KeeperBoltRoom.linked(room,exit);
           if (UnderpaintRoom.owns(room) || UnderpaintRoom.owns(exit)) return UnderpaintRoom.linked(room,exit);
           if (WashReceipt.owns(room) || WashReceipt.owns(exit)) return WashReceipt.linked(room,exit);
