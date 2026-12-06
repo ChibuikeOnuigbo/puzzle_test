@@ -38,6 +38,7 @@ const OfficeReport = (() => {
     if (ShiftDummyRoom.pending()) return "Check the rehearsal bay below the Cold Range";
     if (OrchardRunoffRoom.pending()) return "Follow the drain walk from the Listening Booth to the old flood gauge";
     if (OfficeGallery.pending()) return "Check the original attendance strip beyond the Transfer Landing";
+    if (TwoTinesRoom.pending()) return "Check the second voice beside the conservatory";
     if (ColdGlassRoom.pending()) return "Recover Mara’s two-sided print in the bathroom wash recess";
     if (ReturnedServingsRoom.pending()) return "Recover the original meal tally through the Cold Pantry";
     if (DryStairWitnessRoom.pending()) return "Follow either witness from the coat alcove to the dry stair";
@@ -388,6 +389,10 @@ const OfficeReport = (() => {
       Puzzles.paperPopup("ATTENDANCE", "<p>The transfer receipt is unsigned. Check the actual attendance strip in the gallery off the Transfer Landing.</p>");
       return;
     }
+    if (TwoTinesRoom.pending()) {
+      Puzzles.paperPopup("THE TWO TINES","<p>The conservatory recorded a second voice, but the report calls it an echo. Check the resonance bench beside the glass.</p>");
+      return;
+    }
     if (ColdGlassRoom.pending()) {
       Puzzles.paperPopup("THE COLD GLASS","<p>The loose pane in the wash recess still holds a contact print. The original copper feet are in the tool room.</p>");
       return;
@@ -573,7 +578,7 @@ const OfficeReport = (() => {
   }
 
   function reconstruct() {
-    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()||CornerDepositionRoom.pending()||WitnessLiningRoom.pending()||DryStairWitnessRoom.pending()||ReturnedServingsRoom.pending()||ColdGlassRoom.pending()){afterLine();return;}
+    if(UnfiredPlateRoom.pending()||ShiftDummyRoom.pending()||OrchardRunoffRoom.pending()||CornerDepositionRoom.pending()||WitnessLiningRoom.pending()||DryStairWitnessRoom.pending()||ReturnedServingsRoom.pending()||ColdGlassRoom.pending()||TwoTinesRoom.pending()){afterLine();return;}
     if (NameSidingRoom.pending()) {
       Puzzles.paperPopup("THE SIDING OF NAMES","<p>The open grate off the Night Roster leads to the original carrier. Its three names belong on the report.</p>");return;
     }
@@ -663,6 +668,7 @@ const OfficeReport = (() => {
       ${CornerDepositionRoom.receipt()}
       ${WitnessLiningRoom.receipt()}
       ${ColdGlassRoom.receipt()}
+      ${TwoTinesRoom.receipt()}
       ${ReturnedServingsRoom.receipt()}
       ${DryStairWitnessRoom.receipt()}
       ${LevelTableRoom.receipt()}

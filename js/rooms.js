@@ -1606,7 +1606,8 @@ const Rooms = (() => {
       ${hs("hang", 340, 160, 140, 130, "Hanging baskets", "v_hang")}
       ${hs("hang2", 860, 160, 140, 130, "Hanging baskets", "v_hang")}
       ${hs("wcan", 528, 634, 88, 44, "A watering can", "v_wcan")}
-      ${hs("cwin", 1210, 150, 60, 430, "The glass", "")}
+      ${hs("cwin", 1210, 150, 60, State.flag("fullSurvey")===true ? 160 : 430, "The glass", "")}
+      ${TwoTinesRoom.entry(hs)}
     </g>
     </svg>`;
   }
@@ -3941,6 +3942,7 @@ const Rooms = (() => {
     hemhall:TideCabinetArt.hemArrival,
     rainbasin:RainRoom.basinPreview,buttonhooks:ButtonLedgerRoom.preview,transomcross:TransomRoom.crossingPreview,
     stockpantry:()=>WashReceiptArt.pantry(()=>"",true),
+    tinesbay:TwoTinesRoom.scene("tinesbay",true),tinesledger:TwoTinesRoom.scene("tinesledger",true),
     coldglassbay:ColdGlassRoom.scene("coldglassbay",true),coldglassprep:ColdGlassRoom.scene("coldglassprep",true),
     returnservingfront:ReturnedServingsRoom.scene("returnservingfront",true),returnservingrail:ReturnedServingsRoom.scene("returnservingrail",true),returnservingback:ReturnedServingsRoom.scene("returnservingback",true),
     stockwash:()=>WashReceiptArt.wash(()=>""),
@@ -4402,6 +4404,8 @@ const Rooms = (() => {
       if(!KeeperBoltRoom.linked(from,room))return;
     }else if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
       if(!UnderpaintRoom.linked(from,room))return;
+    }else if(from!==room&&(TwoTinesRoom.owns(from)||TwoTinesRoom.owns(room))){
+      if(!TwoTinesRoom.linked(from,room))return;
     }else if(from!==room&&(ColdGlassRoom.owns(from)||ColdGlassRoom.owns(room))){
       if(!ColdGlassRoom.linked(from,room))return;
     }else if(from!==room&&(ReturnedServingsRoom.owns(from)||ReturnedServingsRoom.owns(room))){

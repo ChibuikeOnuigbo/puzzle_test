@@ -1545,6 +1545,7 @@ const RoomActions = {
 
   /* ============ CONSERVATORY ============ */
   conservatory: {
+    "tines-entry":TwoTinesRoom.actions["tines-entry"],
     "rk-entry"() { FalseRookeryRoom.actions["rk-entry"](); },
     cback() { Rooms.goto("gallery"); },
     "demo-sleeve"() { DemoRecords.sleeve(); },

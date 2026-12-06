@@ -4,7 +4,7 @@
 const AudioM = (() => {
   let ctx = null, master = null, sfxBus = null, ambBus = null;
   let ambientNodes = [];
-  let replyBus = null;
+  let replyBus = null, oneShot = null;
   let settings = { master: 0.8, sfx: 0.9, ambient: 0.6 };
   let started = false;
 
@@ -223,6 +223,17 @@ const AudioM = (() => {
       const o2 = ctx.createOscillator(); o2.type = "sawtooth"; o2.frequency.value = 46.7; // beating detune
       o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfxBus);
       o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.1); o2.stop(t0 + dur + 0.1);
+    },
+    sampleOneShot(sample) {
+      if (!sample || !(sample.data instanceof Float32Array) || !Number.isInteger(sample.rate) ||
+          sample.rate < 8000 || sample.rate > 48000 || !sample.data.length || sample.data.length > sample.rate * 1.3 || !ensure()) return;
+      const buffer=ctx.createBuffer(1,sample.data.length,sample.rate);
+      buffer.copyToChannel(sample.data,0);
+      if(oneShot)oneShot.stop();
+      const src=ctx.createBufferSource();
+      oneShot=src;src.buffer=buffer;src.connect(sfxBus);
+      src.onended=()=>{src.disconnect();if(oneShot===src)oneShot=null;};
+      src.start();
     },
     barrelReed(note) {
       if (!Number.isInteger(note) || note < 0 || note > 2 || !ensure()) return;
