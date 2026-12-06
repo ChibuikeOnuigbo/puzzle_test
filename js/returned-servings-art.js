@@ -104,6 +104,11 @@ const ReturnedServingsArt=(M=>{
     +P(poly(pad),"url(#rsv-oak)","#3e2d25",6)
     +(q!=="low"?P(poly(pad),"url(#rsv-oak-material)","none",1,'opacity=".67" style="mix-blend-mode:soft-light"'):"")
     +grainBox
+    +`<g id="v_returns-native" data-wagon-step="native" transform="translate(-290 -30)">`
+    +P("M597 666h86l10 25H588Z","#4b4035","#2d271f",2.7)
+    +P("M598 664h84M603 683h75","none","#958068",1.6)
+    +P("M636 674l10 0 5 5 -5 4h-11","none","#baa27e",2.4)
+    +"</g>"
     +M.trays.map((item,i)=>{
      const [X,Y]=p(item.cx,item.cz),handle=M.arms(item,s.angles[i]).map(v=>p(...v)),fill=["#666e50","#715446","#89513c"][i];
      return `<g id="${id("turn-"+i)}" data-serving-angle="${s.angles[i]}" data-serving-tray="${i}">

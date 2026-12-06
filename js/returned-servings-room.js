@@ -44,6 +44,16 @@ const ReturnedServingsRoom=((M,A)=>{
   Rooms.render();Game.refreshHUD();
   if(out==="filed")RoomFeedback.show("They left her supper untouched.");
  }
+ function openNative(){
+  if(live()!==rail||!enabled()||Rooms.transitioning()||Popups.count())return;
+  const {e,s}=data(),before=s.filed;
+  const opened=ReturnedServingsNative.open(e,s,{save(next){State.setFlag(M.key,next);},leave(next,lost){
+   if(s.filed&&!before){State.setCheckpoint(evidence);State.logEvent("survey","Filed the untouched meal from the service return");}
+   if(lost)RoomFeedback.show("The illustrated passage still holds the wagon.");
+   if(next!==rail)requestAnimationFrame(()=>go(next));else{Rooms.render();Game.refreshHUD();}
+  }});
+  if(!opened)RoomFeedback.show("The illustrated passage still holds the wagon.");
+ }
  const door=(id,to,x,w=160)=>RoomArt.threshold(id,{x,y:153,width:w,height:345},{open:true,leaf:false,arch:false,stone:"#5e5145",receiving:to});
  const entry=(hs,preview=false)=>enabled()?{art:door("returns-entry",front,854,151),hit:preview?"":hs("returns-entry",854,153,151,345,"Enter the service return","v_returns-entry")}:{art:"",hit:""};
  const scene=(id,preview=false)=>(hs=()=>{})=>{
@@ -52,7 +62,7 @@ const ReturnedServingsRoom=((M,A)=>{
    const spot=(name,x,y,w,h,label)=>{if(!preview)hit+=hs("returns-"+name,x,y,w,h,label,"v_returns-"+name);};
    const portal=(to,x,label)=>{doors+=door("returns-to-"+to,to,x);spot("to-"+to,x,153,160,345,label);};
    if(id===front){portal(home,117,"Return to the Cold Pantry");portal(rail,1001,"Enter the wagon passage");}
-   if(id===rail){portal(front,117,"Return to the near shelf");portal(back,1001,"Walk to the far shelf");}
+   if(id===rail){portal(front,117,"Return to the near shelf");portal(back,1001,"Walk to the far shelf");spot("native",304,627,92,49,"Walk beside the wagon");}
    if(id===back){portal(rail,117,"Return to the wagon passage");}
    if(id===rail&&!s.filed){
     for(const [i,x,y] of A.contacts(s))spot("turn-"+i,x-54,y-37,108,72,"Turn "+["left","middle","right"][i]+" serving tray");
@@ -61,7 +71,7 @@ const ReturnedServingsRoom=((M,A)=>{
    }
    return A.scene(kind,e,s,{doors,hit,quality:Settings.get("quality"),preview});
  };
- const actions={"returns-entry":()=>go(front),"returns-keep":()=>use("keep"),
+ const actions={"returns-entry":()=>go(front),"returns-keep":()=>use("keep"),"returns-native":openNative,
   ...Object.fromEntries([home,...rooms].map(id=>["returns-to-"+id,()=>go(id)])),
   ...Object.fromEntries(M.trays.map((_,n)=>["returns-turn-"+n,()=>use("turn",n)])),
   "returns-roll-1":()=>use("roll",1),"returns-roll--1":()=>use("roll",-1)};
