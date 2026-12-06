@@ -1,0 +1,22 @@
+/* The blink of the neck plates conveys the noise response. Feet stay planted. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) [data-under-shelf-phase="waiting"] .us-creature-neck {
+    transform-origin: 0 -18px;
+    animation: under-shelf-neck 1.08s cubic-bezier(.17,.48,.45,1) both;
+  }
+}
+@keyframes under-shelf-neck {
+  0%, 100% { transform: scaleX(1); }
+  13% { transform: scaleX(.82); }
+  29% { transform: scaleX(1.08); }
+  53% { transform: scaleX(.96); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced) .us-trolley-moving {
+    animation: under-shelf-roll .29s cubic-bezier(.23,.6,.45,1) both;
+  }
+}
+@keyframes under-shelf-roll {
+  from { transform: translate(var(--us-dx),var(--us-dy)); }
+  to { transform: translate(0,0); }
+}

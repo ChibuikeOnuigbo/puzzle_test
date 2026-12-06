@@ -39,6 +39,7 @@ const KeeperBoltRoom=(()=>{
    if(notes[r])RoomFeedback.show(notes[r]);
  }
  const actions={"kb-enter":()=>go(K.bench),"kb-back":()=>go(here()===K.rear?K.bench:court),
+   "kb-shelf":()=>UnderShelfRoom.enter(),
    "kb-rear":()=>go(K.rear),"kb-reverse":()=>use("reverse"),"kb-draw":()=>use("draw"),"kb-take":()=>use("take"),
    ...Object.fromEntries(K.names.map((_,i)=>["kb-rail"+i,()=>use("rail",i)]))};
  function enterArt(hs){

@@ -2563,3 +2563,18 @@ Door, lure, grate occlusion, recovery and rat logic are unchanged.
 
 - Duration: art and motion only, no extra minutes counted.
 - Next: prototype a distinct low creature route with honest occlusion.
+
+## 2026-12-06: The Under-Shelf Route
+
+Added an optional Act I chamber behind the keeper’s workshop. A
+short creature passes through a 0.46-metre bay that an adult cannot
+use. A real pressure plate draws it out. The trolley’s cross track
+is separate from the creature’s rail; the player must read the
+sleeve position too. Two sleeve positions per bay produce six
+layouts. The return is a full-height opening, with no new lock on it
+or on the keeper’s ordinary route.
+
+- Duration: new playable branch, not yet measured with a first-time
+  player. The six QA fixtures aren't human completion samples.
+- Next: build the original portrayal of what the office could and
+  couldn't record, or add another mechanically distinct scene.

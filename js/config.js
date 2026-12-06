@@ -20,7 +20,7 @@ const WING_TIMING_NAMES=Object.freeze({
   cinder:"The Cinder Court",
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
-const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
+const CHAPTER_TIMINGS = ["The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
   "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "The Blanket Drop", "The Neighbour’s Landing", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
@@ -59,6 +59,7 @@ const ROOM_CONFIG = {
   servicecourt: {ripple:"#788998",name:"The Service Court"},
   keeperbolt: {ripple:"#a28065",name:"The Keeper’s Bench"},
   keeperback: {ripple:"#929291",name:"The Back of the Bolt"},
+  undershelf: {ripple:"#938370",name:"The Under-Shelf Route"},
   stockwash: { ripple: "#8fa996", name: "The Washhouse" },
   kitchen:  { ripple: "#b8c98f", name: "The Kitchen" },
   conservatory: { ripple: "#a8c9b8", name: "The Conservatory" },
@@ -424,7 +425,8 @@ const HOUSE_GRAPH = {
   lastreply: ["turnedplace","servicecourt"],
   servicecourt: ["lastreply","porch","keeperbolt"],
   keeperbolt: ["servicecourt","keeperback"],
-  keeperback: ["keeperbolt"],
+  keeperback: ["keeperbolt","undershelf"],
+  undershelf: ["keeperback"],
   diningroom: ["kitchen", "servicepassage"],
   conservatory: ["gallery"],
   landing:   ["hallway", "study", "childroom", "attic", "gallery", "frontbedroom"],

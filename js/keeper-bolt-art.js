@@ -82,7 +82,11 @@ const KeeperBoltArt=(()=>{
    mount("back",125,184,181,344,rev?"Return to the working face":"Return to the Service Court",
       portal(rev?K.bench:"servicecourt",133,191,165,335,"back"));
    art+=chain(q);
-   if(rev)art+=passive?rect(412,197,510,275,"url(#kbOak)","#2d2725",6):back(e,q);
+   if(rev){
+     art+=passive?rect(412,197,510,275,"url(#kbOak)","#2d2725",6):back(e,q);
+     if(!passive&&UnderShelfRoom.available())mount("shelf",1004,183,164,345,"Walk through to the low shelf",
+       portal(UnderShelf.room,1010,191,153,335,"shelf"));
+   }
    else{
      mount("rear",987,182,175,348,"Walk around to the back of the jig",portal(K.rear,995,191,159,335,"rear"));
      art+=passive?rect(421,212,473,225,"url(#kbOak)","#312724",5):face(e,q);
