@@ -2703,3 +2703,14 @@ the receipt, rain record or any of the exits. Low downloads no prop
 texture; Reduced Motion keeps the same interaction without animation.
 Verified all three tiers and mouse, keyboard and 360px touch. This
 adds optional environmental storytelling, not measured active time.
+
+## 2026-12-06: Pin blood evidence to two first-person Tide rooms
+
+The Tide gallery's hand smear and cabinet's runoff now sit on actual
+world-space wall and floor planes. The cabinet stain runs from a
+broken iron fitting down the wall into a shallow pool. High adds
+isolated beads, rust and highlights. Low keeps the same silhouette
+and inspection points with fewer faces. Up close, the player can
+inspect either mark for a short first-person remark; it doesn't change
+the witness logic, uses no extra material download, and adds no
+measured minutes.

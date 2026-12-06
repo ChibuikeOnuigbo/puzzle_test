@@ -59,9 +59,11 @@ const TideCabinetSpatial=(M=>{
    ...Array.from({length:6},(_,i)=>spot("flip-"+i,6.91,2.02-i*.25,-1.885,"Turn deflector "+(i+1),.107)),
    spot("release",7.55,1.29,-1.864,"Release the witness",.21),
    spot("clear",7.55,1.29,-1.864,"Empty the catch bowl",.21),
+   spot("grip-mark",.57,1.09,-2.192,"Examine the drag marks",.28),
+   spot("runoff",6.32,1.28,2.192,"Examine the wall stain",.29),
    spot("exit",.23,1.39,1.05,"Return to the room view",.32)
  ]);
- const usable=(s,q)=>q.name==="exit"||
+ const usable=(s,q)=>["exit","grip-mark","runoff"].includes(q.name)||
    (q.name==="bead"?!s.bead:q.name==="cup"?!s.cup:q.name==="seat"?s.bead&&s.cup&&!s.seated:
     s.seated&&!s.filed&&(q.name==="clear"?s.misses>=M.limit:q.name==="release"?s.misses<M.limit:true));
  function move(s,v,input,dt){

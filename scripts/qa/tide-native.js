@@ -76,9 +76,17 @@ async function run(b,mobile=false,paper=false){
      a.equal(await box.count(),0);await click(loc("bead"));a.equal(await p.evaluate(()=>State.flag("tide-cabinet").bead),true);return;
    }
    await wait(()=>!!window.__tideView);
+   await march(.57,-1.07);await use("grip-mark");
+   await wait(()=>document.querySelector("[data-bell-view-cue]")?.textContent.includes("losing their grip"));
+   await shot("grip-mark");
+   a.equal((await read()).bead,false);
    await march(3.29,-.76);await use("bead");await wait(()=>window.__tideView.bead);
    await march(3.23,1.08);await face(4.89,1.08);await shot("portal");
    await march(4.82,1.08);a.equal((await read()).physicalRoom,"tidecabinet");
+   await march(6.32,1.08);await use("runoff");
+   await wait(()=>document.querySelector("[data-bell-view-cue]")?.textContent.includes("washed this in a hurry"));
+   await shot("runoff");
+   a.equal((await read()).cup,false);
    await march(4.73,-.80);await use("cup");await wait(()=>window.__tideView.cup);
    await march(6.14,-.82);await use("seat");await wait(()=>window.__tideView.seated);
    await march(6.12,.10);await face(6.13,-1.88,1.56);await shot("cabinet");
@@ -100,7 +108,7 @@ async function run(b,mobile=false,paper=false){
    a.ok(Math.hypot((await read()).x-prior.x,(await read()).z-prior.z)<.02);
    a.equal((await read()).filed,!mobile);
    a.deepEqual(errors,[]);
-   console.log("PASS",mobile?"360px touch: physical threshold, parts, and exact Continue":"keyboard: physical threshold, wrong and right bead, exact Continue");
+   console.log("PASS",mobile?"360px touch: both trace remarks, threshold, parts, exact Continue":"keyboard: both trace remarks, threshold, wrong/right bead, exact Continue");
  }catch(e){console.error({mobile,paper,trace:await read().catch(()=>null),errors});throw e;}
  finally{await p.close();}
 }

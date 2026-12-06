@@ -106,6 +106,8 @@ const TideCabinetRoom=(()=>{
      fallback:"3D is unavailable. The illustrated cabinet is fully playable.",
      use(pick,v){
        if(pick.name==="exit")return false;
+       if(pick.name==="grip-mark")return "Those fingers were losing their grip.";
+       if(pick.name==="runoff")return "The drain’s on the other side. They washed this in a hurry.";
        const id=pick.name.startsWith("flip-")?"flip":pick.name,n=Number(pick.name.at(-1));
        const outcome=M.act(s,seed(),v.room,id,n);
        if(outcome.type==="ignored")return true;

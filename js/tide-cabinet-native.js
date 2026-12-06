@@ -46,6 +46,7 @@ const TideCabinetNative=((S,M)=>{
      else poly(hues[i],x,y,r,[0,4,12,3,4][i],z,i===4?Math.PI/4:Math.PI/2);
    }
    for(const b of S.solids(s))slab(b,colors[b.material]);
+   TideWallTraces.build(Settings.get("quality"),quad);
    for(let i=0;i<26;i++){
      const x=.15+i*.30;floor(iron,x,1.04,x+.043,1.44);
      if(x<3.66||x>4.34)floor(treeDull(i),x,-2.08,x+.023,2.08,.010);
