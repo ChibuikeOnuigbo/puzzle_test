@@ -101,7 +101,43 @@ const QuietCircuitRoom=((Q,A)=>{
    if(!owns(here())||Popups.count()||Rooms.transitioning())return;
    init(here());if(Q.walk(t,id)){last=0;Rooms.render();if(id==="cover")feedback("The cloth is thick enough.");}
  }
- const actions={"qc-entry":()=>go(Q.throat),"qc-out":()=>go(Q.home),"qc-bend":()=>go(Q.bend),
+ function openNative(){
+   const origin=here();
+   if(!owns(origin)||Popups.count()||Rooms.transitioning())return;
+   const kinds={[Q.throat]:"throat",[Q.bend]:"bend",[Q.press]:"press"};
+   const ids={throat:Q.throat,bend:Q.bend,press:Q.press};
+   const saved=t?.at==="cover"&&origin===Q.bend?QuietCircuitWalk.refuge:State.flag("quiet-circuit-native-pose");
+   return QuietCircuitNative.open(restore(origin),saved,kinds[origin],
+     (s,id)=>{
+       State.setFlag(Q.key,s);
+       if(id==="file"){
+         State.logEvent("survey",`Filed the original witness tag: ${restore().e.name}`);
+         AudioM.discover();
+       }else if(id==="tag")AudioM.discover();else AudioM.woodCatch();
+     },(pose,side,toBasement,lost)=>{
+       stop();
+       if(lost){Rooms.render();Game.refreshHUD();feedback("3D closed. The evidence is safe.");return;}
+       const target=toBasement?Q.home:ids[side];
+       State.setFlag("quiet-circuit-native-pose",toBasement?null:pose);
+       const onward=()=>{
+         if(target!==Q.home&&owns(here())){
+           const v=init(here());
+           if(pose?.at&&Q.positions[pose.at]===here())v.at=pose.at;
+           v.grace=1.2;Rooms.render();
+         }
+         Game.refreshHUD();
+       };
+       if(target===origin){onward();return;}
+       // The first-person walkthrough already travelled these physical
+       // boundaries. Use the same home-side transition and save hooks.
+       if(!linked(origin,target)){
+         const transit=target===Q.home?Q.throat:Q.bend;
+         State.setRoom(transit);
+       }
+       Rooms.goto(target,null,null,onward);
+     });
+ }
+ const actions={"qc-world":openNative,"qc-entry":()=>go(Q.throat),"qc-out":()=>go(Q.home),"qc-bend":()=>go(Q.bend),
    "qc-back":()=>go(Q.throat),"qc-back-relay":()=>go(Q.bend),"qc-press":()=>go(Q.press),
    "qc-blind":()=>local("blind"),"qc-near":()=>local("near"),"qc-cover":()=>local("cover"),"qc-return-cover":()=>local("bend"),
    "qc-relay":()=>local("relay"),"qc-leave-relay":()=>local("bend"),

@@ -26,3 +26,19 @@ were form references only.
 The campaign JSON models the structural route and no timings. The live
 seed test covers recoverability independently; browser QA uses actual mouse,
 touch, transitions and working saves. A guided run is not first-time duration.
+
+## First-person fixture
+
+Room View, keyboard and touch use the same flags and evidence. In the walkable
+version, the bend, cabinet, loaded rail, crate and curtain have world-space
+collision and block virtual sight rays. A lamp can hold the keeper only when
+the camera beam actually reaches its body. Its gait halts too; after two
+seconds out of the beam it can quicken, but it cannot cross the blocked
+channel or enter the curtained refuge. The bell changes the destination,
+rather than disabling the keeper. If caught, the camera returns to the safe
+side of the real cloth and the witness tag stays with the player.
+
+The new eight-direction pixel sprite and six stride frames are drawn in code.
+An original generated model study informed the stained apron, chipped mask
+and uneven posture. The reference image is not part of the game. High and
+Medium add scuff and seam pixels; Low keeps the same hull and pursuit.

@@ -3210,3 +3210,9 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Three new playable service rooms in fresh Full Survey. The existing Witness Desk points to a floor hatch below the recorder. Compare the real axle with the folded diagram to balance the rail, then carry the brass name tag back past the keeper before filing the main report.
 - Aim the lamp at a visible keeper, lure it with a bell, or recover behind the curtain. Catching only moves the player; it never removes a clue, tag, or ordinary return. Existing saves and Standard Visit are exempt from the new requirement.
 - Seed coverage and a playable browser replay test the added chapter separately from the 3.5–4 hour first-time target. Next: give the same encounter actual depth-tested 3D geometry and record real traversal around the curtain and bend.
+
+### The Quiet Circuit: native keeper and real cover
+
+- The brake, gate and weight share geometry with a walkable passage. The real crates force a detour; the curtain blocks movement and light rays. Directional pixel frames hold still with the body in the lamp, not just with a power toggle.
+- First-person and illustrated mode share the report flag, witness tag and ordinary returns. Native movement and no-WebGL play have separate regression checks; neither changes the counted campaign chapter.
+- Next: replace more of the filing route’s form controls with physically readable patching and expand the required story with independent challenges, not longer waits.

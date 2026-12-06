@@ -159,6 +159,11 @@ const QuietCircuitArt=(Q=>{
     hot=h("back-relay",...left,"Retreat to the brake bench");
     if(!t.s.tag)hot+=h("tag",570,429,155,63,"Recover the original brass witness tag");
    }
+   if(!passive){
+     work+=G("world",P("M145 581h102l12 10-11 24H134Z",metal,dark,2)+
+       P("M162 599h62m-8-7 8 7-8 7","none","#c4ad81",2.6));
+     hot+=h("world",124,565,146,60,"Walk this passage in first person");
+   }
    const out=actor(t,room,q);
    if(Q.visible(t))hot+=h("aim",948,299,188,224,t.aim?"Lower the lamp":"Hold the safety lamp on the keeper");
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-quiet-circuit="${room}" data-door-wall="${wall}">${defs}
