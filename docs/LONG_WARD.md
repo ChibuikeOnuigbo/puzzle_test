@@ -51,3 +51,16 @@ Tests compare all generated atlas frames, exercise a live texture
 change in desktop and 360 px touch WebGL, check contact and patrol
 boundaries, and force loss of the graphics context. The existing
 illustrated lower view is not claimed to have this 3D sprite atlas.
+
+### Porcelain and apron material
+
+The native Giant’s eight viewing angles and existing three steps now
+carry a dented ward cap, chipped porcelain mouth guard, blood along
+the mouth seam, and a wet cuff that moves with the hand. The High
+atlas adds apron staining, a separate bead on the passing step,
+cracks, and fabric stitches. Medium keeps the principal cuts. Low
+retains the silhouette and mouth mark but skips pixel grain and drip
+details. The quality-specific frames share the original dimensions
+and contact; Reduced Motion uses the corresponding idle frame. An
+original generated material study informed these details. The game
+ships procedural sprites, not the generated reference board.

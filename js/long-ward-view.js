@@ -68,7 +68,7 @@ const LongWardView=(()=>{
      return true;
    }
    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite:WardGiant.sprite,
+   const mesh={buildMesh:geometry,signature:q=>[q.bed,q.attached,q.crossed].join("/"),sprite:index=>WardGiant.sprite(index,Settings.get("quality")),
      angle:(view,s)=>WardGiant.frameIndex(view,s,Settings.get("reducedMotion")||reduced.matches),spriteSize:[.78,2.68],contactShadow:true,
      moteVolume:{boxes:[{x0:-2.75,x1:2.75,z0:-1.65,z1:3.65}],contains:(q,_x,z)=>q.crossed||z<2.81}};
    return BellView.open({position:()=>start,state:()=>s,actor:()=>actor,
@@ -88,7 +88,9 @@ const LongWardView=(()=>{
         if(G.pass(s,{...v,duck:wanted})){v.duck=wanted;v.eyeY=wanted?.52:1.57;}
         return v.duck;
      }},
-     shelter:(v,st)=>G.shelter(st,v),shift:moveRail,use(item,v){
+     shelter:(v,st)=>G.shelter(st,v),shift:moveRail,
+     trace:window.__QA__?(v)=>{window.__wardGiantPose={x:v.x,z:v.z,eye:v.eyeY,yaw:v.yaw,pitch:v.pitch,
+       actor:actor?{...actor.position,facing:actor.facing}:null};}:null,use(item,v){
        if(item.name==="rail")return moveRail(item,v,(s.bed===2?-1:1)*(Math.cos(v.yaw)>=0?1:-1));
        return false;
      }});

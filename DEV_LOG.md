@@ -22,6 +22,15 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Rework the Long Ward Giant’s porcelain and apron
+
+The directional sprite now has a dented cap, cracked mouth guard,
+dark spill over the collar and a stained swinging cuff. High adds
+one step-linked blood bead and fabric damage without external assets;
+Low keeps the silhouette without the fine material pass. The
+existing patrol timings, floor contact, barriers and recovery are
+unchanged. This is visual polish, not extra verified playtime.
+
 ## 2026-12-06: Separate the threat roster from Monster Forge forms
 
 The [creature ledger](docs/CREATURE_ROSTER.md) now tracks 28 authored
