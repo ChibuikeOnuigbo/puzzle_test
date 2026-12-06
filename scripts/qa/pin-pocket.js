@@ -24,6 +24,9 @@ async function run(b,mode,seed){
    });
    if(standard){assert.equal(await p.locator('#hotspots [data-hs="pp-entry"]').count(),0);console.log("PASS Standard untouched");return;}
    assert.equal(await p.locator('#hotspots [data-hs="pp-entry"]').count(),1);
+   const ratio=await p.locator("#v_pp-entry").evaluate(el=>+el.dataset.doorWidth/+el.dataset.doorHeight);
+   assert.ok(ratio>=.36,"the filed workshop passage fits inside its actual bore");
+
    await visitPinPocket(p,hit,async(_,name)=>{
       const state=await p.locator("#scene-holder > svg").evaluate(s=>{
         const [left,top,right,floor]=s.dataset.doorWall.split(",").map(Number);

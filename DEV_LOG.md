@@ -22,6 +22,16 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Widen three workshop passages after measuring clear space
+
+The follow-up sweep caught two Coat Rack passages measuring too narrow
+once their stone jambs were subtracted. Checked the adjacent press and
+caught the same issue on the hidden Pocket entrance after filing.
+Widened all three throats, left full wall piers between the openings,
+and kept the receiving rooms, first-use returns, shutters and clues
+unchanged. Verification now measures the usable opening as well as
+the frame.
+
 ## 2026-12-06: Keep the native Shadow Rail responsive on slower graphics
 
 When many consecutive browser frames arrive slowly, the first-person

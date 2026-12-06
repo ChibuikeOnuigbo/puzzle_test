@@ -99,12 +99,12 @@ const CoatShadeArt=(M=>{
    }
    if(room===M.rack){
      door(M.home,126,229,147,"Return to the pin register");
-     door(M.glass,855,225,122,"Enter the sight gallery");
-     door(M.rail,1035,225,120,"Enter the shadow rail");
-     art+=R(302,164,523,385,"#413631","#282324",5)+R(315,181,496,345,"url(#coat-metal)","#786451",2);
-     art+=P("M320 204h486m-485 299h485","none","#292424",12)+P("M324 196h478","none","#947459",3);
+     door(M.glass,830,225,140,"Enter the sight gallery");
+     door(M.rail,1015,225,140,"Enter the shadow rail");
+     art+=R(302,164,509,385,"#413631","#282324",5)+R(315,181,483,345,"url(#coat-metal)","#786451",2);
+     art+=P("M320 204h474m-473 299h472","none","#292424",12)+P("M324 196h465","none","#947459",3);
      for(let i=0;i<3;i++){
-       const x=399+i*159, selected=s.coat===i;
+       const x=397+i*155, selected=s.coat===i;
        art+=hook(x-5,204,selected);
        if(!selected||preview){
          art+=garment("store-cloth-"+i,i,x,220,32,q);

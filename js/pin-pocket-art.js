@@ -15,7 +15,7 @@ const PinPocketArt=(M=>{
   return `<g data-wall-frame="${[x-12,y-12,width+24,floor-y+12].join(",")}">${RoomArt.threshold(id,dim,{arch:false,leaf:false,open:true,stone:"#796350",receiving:dest})}</g>`;
  }
  function entry(hs){
-   const id="pp-entry",x=1040,y=242,width=111,floor=527;
+   const id="pp-entry",x=1022,y=242,width=134,floor=527;
    return {art:frame(id,M.vest,x,y,width,floor),hit:RoomArt.doorHit(hs,id,{x,y,width,height:floor-y},"Enter the press anteroom")};
  }
  function sheet(bits,cols,rows,x,y,w,h,q,kind){

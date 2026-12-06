@@ -38,9 +38,12 @@ async function run(b,mode,seed){
       const [left,top,right,floor]=s.dataset.doorWall.split(",").map(Number);
       return {wall:{left,top,right,floor},frames:[...s.querySelectorAll("[data-wall-frame]")].filter(n=>n.ownerSVGElement===s)
         .map(n=>n.dataset.wallFrame.split(",").map(Number)),custom:s.dataset.coatRoom,
-        textures:s.querySelectorAll("#coat-wall-grain image").length};
+        textures:s.querySelectorAll("#coat-wall-grain image").length,
+        bores:[...s.querySelectorAll("[data-door-width]")].filter(n=>n.ownerSVGElement===s)
+          .map(n=>[n.id,Number(n.dataset.doorWidth)/Number(n.dataset.doorHeight)])};
     });
     for(const [x,y,width,height] of view.frames)a.deepEqual(verify({x,y,width,height},view.wall),[]);
+    for(const [id,ratio] of view.bores)a.ok(ratio>=.36,"clear throat, not casing: "+id+" "+ratio);
     if(view.custom)a.equal(view.textures,touch?0:1);
   };
   await geometry();
