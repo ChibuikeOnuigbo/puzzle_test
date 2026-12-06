@@ -98,6 +98,7 @@ async function visit(b,mode){
    await wait(()=>window.__minuteNative.filed);a.equal(await p.evaluate(()=>State.flag("borrowed-minute").filed),true);
    await act(p.locator(".bell-walk-popup").getByRole("button",{name:"Room view"}));await box.waitFor({state:"hidden"});
    await wait(()=>document.querySelector("#scene-holder>svg").dataset.bmFiled==="true");
+   a.equal(await p.locator("[data-doorway-projection=emptyshift]").count(),1);
    await act(spot("exit"));await wait(()=>State.get().room==="undershelf"&&!Rooms.transitioning());
    a.deepEqual(errors,[]);console.log("PASS",mode,"physical console, real held plates, depth echo, shared proof and ordinary exit");
  }catch(e){console.error(mode,await get().catch(()=>null));throw e;}finally{const v=p.video();await p.close();if(v)console.log("VIDEO "+await v.path());}

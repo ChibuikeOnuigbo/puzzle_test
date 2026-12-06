@@ -74,6 +74,7 @@ const BorrowedMinuteRoom=(()=>{
  function notify(id){
    if(!cues[id])return;
    if(id==="foil"||id==="witness"){State.setFlag(key,s.saved);Game.refreshHUD();}
+   if(id==="witness"&&root?.isConnected)Rooms.render();
    if(id==="open"||id==="sealed")AudioM.woodCatch();
    if(id==="witness"){State.logEvent("survey","Filed Etta’s borrowed minute from the footprint relay");AudioM.discover();}
    RoomFeedback.show(cues[id]);
@@ -122,12 +123,12 @@ const BorrowedMinuteRoom=(()=>{
    },(outside,lost)=>{
      native=false;s=B.session(seed(),State.flag(key));
      if(outside){go(B.home);return;}
-     rebind();Game.refreshHUD();
+     Rooms.render();Game.refreshHUD();
      if(lost)RoomFeedback.show("The illustrated relay is still open.");
    });
  }
  const actions={"bm-enter":()=>go(B.room),"bm-exit":()=>go(B.home),"bm-world":openNative,
    ...Object.fromEntries(marks.map(id=>["bm-walk-"+id,()=>use(id)])),
    ...Object.fromEntries(["takefoil","record","seal","play","reset","witness"].map(id=>["bm-"+id,()=>use(id)]))};
- return {owns,linked,listed,scene,preview,entrance,objective,hints,journal,mount,stop,actions};
+ return {owns,linked,listed,available,done,scene,preview,entrance,objective,hints,journal,mount,stop,actions};
 })();

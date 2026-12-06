@@ -22,6 +22,17 @@ Guided success is necessary regression evidence, not a substitute for
 first-time data. Do not add delays, repeated tasks, or forced replay to
 increase the number.
 
+## 2026-12-06: Lure the relief porter in The Empty Shift
+
+Added a second playable chamber beyond Etta’s footprint witness. The
+real shift sheet has a scored case and felt path; a bare rail carries
+the much louder recorded footsteps. The horned relief porter moves to
+the sound in room coordinates and presses an actual receiving shoe.
+His weight opens the opposite case, leaving a narrow safe chance to
+retrieve the signed sheet. A catch resets to a safe doorway without
+losing a case or foil, and Standard never sees the new route. No fresh
+uncoached duration is claimed.
+
 ## 2026-12-06: Walk the Borrowed Minute relay in first person
 
 Added a free-walk view using the same foil, pressure intervals and

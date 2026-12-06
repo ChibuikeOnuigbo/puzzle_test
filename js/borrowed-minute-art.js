@@ -115,9 +115,11 @@ const BorrowedMinuteArt=(B=>{
         id("reset",723,631,62,63,"Stop the relay");
      if(s.open&&!s.saved.filed)hot+=id("witness",577,223,128,69,"Lift the witness scrap from the open drawer");
    }
+   const door=passive?{art:"",hot:""}:EmptyShiftRoom.door(hs);
+   hot+=door.hot;
    const sealParts=plate("left",s.e.echo==="left"?"echo":"live")+plate("right",s.e.echo==="right"?"echo":"live");
    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-borrowed-minute="'+(passive?"preview":"room")+'" data-door-wall="132,75,1148,277">'+defs+
-     '<g id="layer-back">'+room(q,passive)+'</g><g id="layer-mid">'+(passive?'':prop)+sealParts+(passive?"":foot("echo")+foot("live")+bench())+
+     '<g id="layer-back">'+room(q,passive)+door.art+'</g><g id="layer-mid">'+(passive?'':prop)+sealParts+(passive?"":foot("echo")+foot("live")+bench())+
      '</g><g id="layer-front"></g><g id="hotspots">'+hot+'</g></svg>';
  }
  return {scene,entrance,put};

@@ -62,6 +62,7 @@ async function visit(b,{seed=4120,mode="desktop",standard=false}={}){
    await screenshot("drawer");
    await walk("pocket");await hit("witness");await wait({filed:"true"});
    a.match(await p.evaluate(()=>BorrowedMinuteRoom.journal()),/alone/);
+   a.equal(await p.locator("[data-doorway-projection=emptyshift]").count(),1);
    const split=await p.evaluate(()=>{State.save();return State.get().chapterMs["The Borrowed Minute"];});
    a.ok(split>0);
    await p.reload();await p.locator("#loader").waitFor({state:"hidden"});await act(p.locator("#btn-continue"));

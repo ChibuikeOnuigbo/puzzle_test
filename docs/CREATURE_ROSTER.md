@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-This source audit lists **28 tracked playable threat roles**. A role is
+This source audit lists **29 tracked playable threat roles**. A role is
 an authored encounter in which a creature moves to pursue, intercept,
 or materially change a route. Different camera modes, costumes, poses
 and replays of the same encounter do not add roles. Reused visual art
@@ -38,6 +38,7 @@ stationary and warning-only cases below are tracked separately.
 | Unheard keeper | [The Unheard Floor](../src/engine/UnheardFloor.js) | Tracks a last known target around real walls. The player can shelter under the short lip. |
 | Hem keeper | [The Hem Exchange](../src/engine/HemExchange.js) | Dry aisle and opening side change sight and sound; the watcher can hold one route while the player takes the other. |
 | Reflected keeper | [The Glass Siding](../src/engine/GlassSiding.js) | Distinct pursuit built around the real two-leg reflection, with the Hem art reused. Illustrated and native modes share one role. |
+| Horned relief porter | [The Empty Shift](../src/engine/EmptyShift.js) | Follows physical footfall impulses instead of sight. Its weight presses an actual shoe that releases the opposite case. |
 
 ## Other creature pressure and set dressing
 
@@ -69,7 +70,7 @@ from the encounter count is necessary to track porting honestly.
 | Hound | 2, 14 | Adapted as the Cork Walk’s soot and patched appearances. One authored sound-pressure role, not an exact art port or two independent enemies. |
 | Ape | 3, 15 | The original Docket climber adapts the low brow and long arm rhythm. Neither source variant is an exact port. |
 | Golem | 4, 16 | The original Stone Porter uses the architectural-blocker idea. Neither source variant is an exact art port; the porter is a mechanical obstacle, not a new autonomous searcher. |
-| Horned | 5, 17 | Not ported. Plan timed/ringing threat with predictable turns and safe side routes. |
+| Horned | 5, 17 | The Empty Shift uses an original sound-following porter with curled horns. Neither authored source variant is an exact port. |
 | Skeletal | 6, 18 | The Lintel Attendant is one original hinged-skeleton interpretation and one active role. Neither supplied variation has been reproduced as a distinct playable form. |
 | Giant | 7, 19 | The Long Ward Giant is an original directional giant with foreground bars and a height-limited patrol. Neither source variant is an exact port. |
 | Crawler | 8, 20 | Existing crawler is a related role; neither uploaded form is counted as an exact port. |
