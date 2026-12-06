@@ -3760,6 +3760,11 @@ const Rooms = (() => {
     const open = front && !!State.flag("frontSashOpen");
     const clearWestExit = !front && !!State.flag("portraitSorted");
     const wallRight = wideWest ? 1270 : 1150;
+    // Furniture feet land just ahead of the 486 wall/floor seam, not midway into the room.
+    const chest = { x: 937, y: 413, w: 102, h: 100, depth: 16 };
+    const bedside = { x: 853, y: 414, w: 156, h: 105 };
+    const folioX = chest.x + 24, folioY = chest.y - 30;
+    const drawerOpen = State.flag("bedside-drawer") === true;
     const floor = `<path d="M0 720L134 486H${wallRight}L1280 720Z" fill="#332923"/>
         <path d="M134 486H${wallRight}M104 539H${wideWest?1265:1175}M73 594H${wideWest?1270:1209}M42 647H${wideWest?1274:1241}M18 694H${wideWest?1278:1267}M324 486L206 720M503 486L432 720M683 486L685 720M867 486L932 720M1047 486L1157 720" stroke="#1b1815" stroke-width="3" opacity=".8"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-door-wall="134,76,${wallRight},486">
@@ -3767,6 +3772,7 @@ const Rooms = (() => {
       <defs>
         <radialGradient id="guestwall" cx=".68" cy=".38" r=".72"><stop stop-color="${wall}"/><stop offset="1" stop-color="#292320"/></radialGradient>
         <linearGradient id="guestlight" x2="0" y2="1"><stop stop-color="#a0b9c3" stop-opacity=".18"/><stop offset="1" stop-color="#a0b9c3" stop-opacity=".04"/></linearGradient>
+        ${quality==="high" ? '<filter id="guest-window-feather" x="-.12" y="-.12" width="1.24" height="1.24"><feGaussianBlur stdDeviation="7"/></filter>' : ""}
         ${material? `<pattern id="guest-patina" width="566" height="323" patternUnits="userSpaceOnUse"><image href="${material}" width="566" height="323" preserveAspectRatio="none"/></pattern>` : ""}
       </defs>
       <g id="layer-back">
@@ -3779,7 +3785,7 @@ const Rooms = (() => {
         ${floor}
         ${guestWindow("roomwindow", w.x, w.y, w.w, w.h, { reverse: !front, open, leafMoves: front && RoomArt.consume("front-sash") })}
         ${front ? HouseReactions.warning("sash") : ""}
-        <path d="M${w.x+18} 341h${w.w-29}l${open ? "153" : "83"} 223-${w.w+44} 54-${open ? "177" : "103"}-220Z" fill="url(#guestlight)"/>
+        <path d="M${w.x+18} 341h${w.w-29}l${open ? "153" : "83"} 223-${w.w+44} 54-${open ? "177" : "103"}-220Z" fill="url(#guestlight)" ${quality==="high" ? 'filter="url(#guest-window-feather)"' : ""} pointer-events="none"/>
         <path d="M952 548l57 65m2-72 63 58m-142-27 196-28" fill="none" stroke="#252529" stroke-width="4" opacity=".39"/>
       </g>
       <g id="layer-mid">
@@ -3795,20 +3801,21 @@ const Rooms = (() => {
             <path d="M${x + 12} 233l9 7 13-17" fill="none" stroke="#3e5b51" stroke-width="3"/>`).join("")}
         </g>`}
         ${front ? `<g>
-          ${FurnitureArt.sideboard("bedside-front",809,449,127,105,{material:"walnut",drawer:propDrawer("bedside-drawer")})}
+          ${FurnitureArt.sideboard("bedside-front",bedside.x,bedside.y,bedside.w,bedside.h,{material:"walnut",drawer:propDrawer("bedside-drawer")})}
           ${HouseReactions.warning("drawer")}
-          ${FixtureLight.desk("bedside-front-lamp",872,428,true,"#675740")}
+          ${FixtureLight.desk("bedside-front-lamp",931,bedside.y-15,true,"#675740")}
         </g>` : `<g>
-          ${FurnitureArt.chest("west-linen-chest",982,487,69,62,{material:"oak",depth:14})}
-          ${Survey.enabled() ? `<g id="v_surveyfolio" transform="translate(755 14) scale(.62 .97)">
-            <path d="M377 473l77-2 17 13-95-1Z" fill="#291f18" opacity=".78"/>
-            <path d="M376 474l11-14h62l17 18-87 4Z" fill="#916344" stroke="#45362a"/>
-            <path d="M385 474l9-10h50l14 12Z" fill="#cbb594" stroke="#857254"/>
-            <path d="M396 468h36m-39 4 52-1" stroke="#726047" stroke-width=".85"/>
+          ${FurnitureArt.chest("west-linen-chest",chest.x,chest.y,chest.w,chest.h,{material:"oak",depth:chest.depth,strapped:true})}
+          ${Survey.enabled() ? `<g id="v_surveyfolio" transform="translate(${folioX} ${folioY})">
+            <path d="M-3 27l64-3 13 8-74-1Z" fill="#291f18" opacity=".8"/>
+            <path d="M0 26l11-14 51 1 11 13-3 5H0Z" fill="#714833" stroke="#46342a" stroke-width="1.4"/>
+            <path d="M4 26l10-13h45l11 13Z" fill="#c9b693" stroke="#8e775a" stroke-width="1.2"/>
+            <path d="M13 27h44m-40-7h31m-34 2 40 1" fill="none" stroke="#7e664e" stroke-width="1"/>
+            <path d="M44 14l6 11-5-2-2 3-4-11Z" fill="#8e5d4b"/>
           </g>` : ""}
         </g>`}
         ${front ? PaintedWitness.partArt() : ""}
-        ${RoomArt.bed("bed", { x: front ? 577 : 738, y: 482, scale: front ? 1.04 : 1.085, width: front ? 1.12 : 1.18, drift: front ? -14 : 13, wood: oak,
+        ${RoomArt.bed("bed", { x: front ? 577 : 727, y: 482, scale: front ? 1.04 : 1.085, width: front ? 1.12 : 1.18, drift: front ? -14 : 13, wood: oak,
           linen: front ? "#c5b597" : "#b6b4a8", blanket: front ? "#727656" : "#4d6461", throwColor: front ? "#80534c" : "#86734d" })}
       </g>
       <g id="layer-front"><path d="M0 0h24v720H0Zm1256 0h24v720h-24Z" fill="#191517" opacity=".6"/></g>
@@ -3816,9 +3823,9 @@ const Rooms = (() => {
         ${RoomArt.doorHit(hs, "roomreturn", exit, front && State.flag("portraitDetour") ? "Return to the Back Landing" : "Leave the bedroom")}
         ${hs(front ? "witnesses" : "register", front?347:531, 141, front?397:320, 184, front ? "Inspect the three witness plates" : "Read the vacancy register", front ? "v_witnesses" : "v_register")}
         ${front ? PaintedWitness.partHotspot(hs) : RefugeArt.westSpot(hs)+NeighbourRoom.entrySpot(hs)}
-        ${!front && Survey.enabled() ? hs("surveyfolio", 981, 448, 74, 58, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
-        ${hs("bed", front ? 349 : 552, 318, front ? 474 : 411, 330, "Inspect the bed", "v_bed")}
-        ${front ? hs("bedside-drawer", 813, 469, 49, 56, State.flag("bedside-drawer") ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
+        ${!front && Survey.enabled() ? hs("surveyfolio", folioX - 6, folioY + 4, 84, 33, "Inspect the folio on the bedside chest", "v_surveyfolio") : ""}
+        ${hs("bed", front ? 349 : 552, 318, front ? 474 : 393, 330, "Inspect the bed", "v_bed")}
+        ${front ? hs("bedside-drawer", bedside.x + 7, bedside.y + (drawerOpen ? 38 : 24), 63, 29, drawerOpen ? "Close the bedside drawer" : "Open the bedside drawer", "v_bedside-drawer") : ""}
         ${hs("roomwindow", w.x - 18, w.y - 9, w.w + 35, w.h + 28, front ? open ? "Close the window" : "Open the window" : "Look out at the garden", "v_roomwindow")}
       </g>
     </svg>`;

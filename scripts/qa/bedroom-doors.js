@@ -49,6 +49,16 @@ async function run(b,mobile){
      State.get().investigation.encounter="restored";Rooms.render();Game.refreshHUD();Dialogue.clear();
    });
    await frame(3);
+   await p.locator("#v_west-linen-chest").evaluate(chest=>{
+     const bounds=chest.getBBox(), folio=document.querySelector("#v_surveyfolio");
+     if(bounds.width<100||bounds.height<90||bounds.y+bounds.height>530)
+       throw Error("The chest is too small or too far out from the wall");
+     if(!folio || folio.getBoundingClientRect().right>chest.getBoundingClientRect().right)
+       throw Error("The folio has slipped off the chest");
+     const neighbour=document.querySelector("#v_neighbour-entry [data-door-casing]");
+     if(chest.getBoundingClientRect().right>neighbour.getBoundingClientRect().left)
+       throw Error("Chest crosses the Neighbour door casing");
+   });
    const view=p.locator('#v_refuge-entry [data-receiving-room="refugeloft"]');
    assert.equal(await view.locator('[id$="-v_refuge-small-hammock"]').count(),1);
    assert.equal(await view.locator('[id$="-v_refuge-canvas"], [data-hs]').count(),0,"project the room, not hidden clues or controls");

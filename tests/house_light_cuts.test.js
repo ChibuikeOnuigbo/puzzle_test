@@ -34,3 +34,15 @@ test("a tiny unlit baseline holds; an aperture contributes locally and can never
   const window={...lamp,gain:lamp.gain*.68,tint:[.73,1,1.22]};
   a.ok(M.field(165,460,.055,[window])[2]>M.field(165,460,.055,[window])[0]);
 });
+
+test("a moonlit cut keeps the real window readable and gives the nearest plaster a cooler finish",()=>{
+  const window={x:640,y:276,rx:211,ry:237,gain:.133,tint:[.48,.82,1.32]};
+  const glass=[525,125,755,295], d=(x,y,box=glass)=>M.displayField(x,y,.078,[window],box);
+  const direct=d(690,180), metal=d(640,435), shade=d(90,620);
+  a.ok(direct[2]>.75&&direct[0]<.61);
+  a.ok(metal[2]>metal[0]+.04&&metal[2]>shade[2]+.08);
+  a.ok(shade[2]<.34);
+  a.ok(d(526,190)[2]<direct[2]);
+  a.ok(M.displayField(690,180,.078,[window],null)[2]<.5);
+  a.ok(M.displayField(90,620,.078,[],null)[2]>.30);
+});

@@ -3,6 +3,7 @@ const assert=require("node:assert/strict");
 const {mkdirSync,writeFileSync}=require("node:fs");
 const {join}=require("node:path");
 const {chromium}=require("playwright-core");
+const sharp=require("sharp");
 const out=process.env.HOUSE17_LIGHT_CAPTURE;
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000";
 async function lab(browser,width,height,quality,touch,record=false){
@@ -44,6 +45,12 @@ async function lab(browser,width,height,quality,touch,record=false){
     await page.waitForFunction(()=>document.querySelector("[data-house-field]")?.getAttribute("opacity")==="1.000");
     const lowest=await sample();
     assert.equal(lowest[0].inputs,1);
+    const dataUrl=await field.getAttribute("href");
+    const {data,info}=await sharp(Buffer.from(dataUrl.split(",")[1],"base64")).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    const p=(x,y)=>Array.from(data.subarray((Math.floor(y*info.height/720)*info.width+Math.floor(x*info.width/1280))*info.channels)).slice(0,3);
+    const sky=p(689,173), rim=p(644,344), corner=p(1232,677);
+    assert.ok(sky[2]>=195&&sky[0]<160,"real glass retains the visible sky without warming");
+    assert.ok(rim[2]>rim[0]+15&&rim[2]>corner[2]+18,"cool local spill, dark far corner");
     assert.ok(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>+n.style.opacity<.002));
     assert.ok(await page.locator("[data-fixture-beam=kitchen-pendant]").evaluate(n=>+n.style.opacity<.002));
     assert.equal(await page.locator("#btn-menu").isVisible(),true);
@@ -51,6 +58,12 @@ async function lab(browser,width,height,quality,touch,record=false){
     await restore();
     assert.equal(await page.locator('[data-fixture=kitchen-pendant] .fixture-glass').evaluate(n=>n.style.opacity),"");
     if(record)await page.waitForTimeout(850);
+    if(!touch){
+      await page.evaluate(()=>{State.setFlag("falseKitchen");Rooms.render();});
+      await pose("cut");assert.equal((await sample())[0].inputs,0,"copied kitchen is not a source of outside sky");
+      await page.evaluate(()=>{State.setFlag("falseKitchen",false);Rooms.render();});
+      await restore();
+    }
     await setRoom("hallway");
     await pose("cut");
     assert.equal((await sample())[0].inputs,1,"open kitchen doorway is a spill source");

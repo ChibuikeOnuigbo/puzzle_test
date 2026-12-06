@@ -3,7 +3,7 @@
 const HouseLightCuts=(()=>{
   const profiles={
     hallway:{lamp:"hall-table-lamp",base:.052,hold:true},
-    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,234,270,245,.075]},
+    kitchen:{lamp:"kitchen-pendant",base:.078,hold:true,window:["#v_kwin",640,211,211,237,.133],glazing:[525,125,755,295],windowCutout:()=>!State.flag("falseKitchen")},
     diningroom:{lamp:"dining-pendant",base:.070,hold:true,window:["#v_dwin",200,244,258,219,.077]},
     study:{lamp:"study-table-lamp",base:.056,hold:true,window:["#v_swin",1072,266,275,287,.116]},
     basement:{lamp:"basement-pendant",base:.050,hold:true,screen:true},
@@ -34,13 +34,31 @@ const HouseLightCuts=(()=>{
     }
     return [r,g,b].map(c=>clamp(c,.05,.20));
   }
+  // SVG multiplies in display space by default. Feeding a linear light fraction
+  // directly into that blend made a 10% fill read closer to black. Convert the
+  // neutral-grey reference to display space once, after all contributions.
+  const display=t=>t<=.0031308?t*12.92:1.055*Math.pow(t,1/2.4)-.055;
+  const smooth=t=>{const k=clamp(t);return k*k*(3-2*k);};
+  function displayField(x,y,base,lamps,glass){
+    const channels=field(x,y,base,lamps).map(display);
+    if(!glass)return channels;
+    const [l,t,r,b]=glass;
+    // Direct sky remains visible behind the glazing. Profile excludes an
+    // artificial/copied window and avoids lifting the surrounds globally.
+    const edge=Math.min(x-l,r-x,y-t,b-y);
+    const inside=smooth(edge/20);
+    return channels.map((c,i)=>c+inside*Math.max(0,[.58,.67,.79][i]-c));
+  }
   const v=(x,y,rx,ry,gain,tint)=>({x,y,rx,ry,gain,tint});
   const profile=()=>profiles[room];
   function sources(svg,p){
     const list=[];
     if(p.window){
       const [selector,x,y,rx,ry,gain]=p.window,win=svg.querySelector(selector);
-      if(win)list.push(v(x,y+50,rx,ry,gain*(win.dataset.propState==="open"?1.25:1),[.73,1,1.22]));
+      if(win&&(!p.windowCutout||p.windowCutout())){
+        const transmission=win.dataset.propState==="open"?1.21:1;
+        list.push(v(x,y+65,rx,ry,gain*transmission,[.48,.82,1.32]));
+      }
     }
     for(const node of svg.querySelectorAll('[data-receiving-room][data-view-kind="open"]')){
       if(node.parentElement?.closest("[data-receiving-room]"))continue;
@@ -95,9 +113,9 @@ const HouseLightCuts=(()=>{
     const canvas=document.createElement("canvas");
     canvas.width=96;canvas.height=54;
     const ctx=canvas.getContext("2d"), grid=ctx.createImageData(canvas.width,canvas.height), lamps=sources(svg,p);
-    const data=grid.data;
+    const data=grid.data, glass=p.glazing&&p.windowCutout?.()&&svg.querySelector(p.window[0])?p.glazing:null;
     for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
-      const color=field((x+.5)*width/canvas.width,(y+.5)*height/canvas.height,p.base,lamps);
+      const color=displayField((x+.5)*width/canvas.width,(y+.5)*height/canvas.height,p.base,lamps,glass);
       const i=(y*canvas.width+x)*4;
       for(let j=0;j<3;j++)data[i+j]=Math.round(color[j]*255);
       data[i+3]=255;
@@ -151,6 +169,6 @@ const HouseLightCuts=(()=>{
     const choice=roll(0,kind==="cut"?0:.99,.55,profile().hold);
     attach({...choice,start:performance.now()});return true;
   }
-  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field}};
+  return {mount,reset,sample,proof,model:{sine,roll,interval,amount,field,displayField}};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseLightCuts.model;
