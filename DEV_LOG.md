@@ -3357,3 +3357,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Three playable rooms off the carrier press add an original story thread to new Full Survey saves. Two ambiguous shadow imprints define one shared physical plate; solve it by fitting the glass and moving the actual blades, then take both exposures without changing the setup.
 - Wrong exposure recovery never discards evidence or changes the stop settings. Existing Standard/legacy saves and the regular carrier-press return remain unchanged. Each of the 85 editions is independently checked; measured first-time duration remains unverified.
+
+### Service rooms: evidence of a cleanup that failed
+
+- The Reel Booth, Relay Bay, Drying Service and Washed Record Shed now have original stained debris laid on the floor plane, with individual reactions on inspection. No prompts are forced, and the optional action cannot change the puzzle, Pardon Meter or route.
+- The same material reference became a small three-tier floor relief in the first-person Return Shunt. A deleted bay removes its dressings as well as its walls, and the floor relief never blocks movement. Low still uses no debris texture.

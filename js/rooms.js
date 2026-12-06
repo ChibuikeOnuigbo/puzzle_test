@@ -3963,6 +3963,7 @@ const Rooms = (() => {
     holder.classList.remove("has-pixel-room");
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
+    SurfaceTraces.mount(holder.querySelector("svg"),room,hs);
     wireHotspots(holder, room);
     SecondShadowRoom.mount(holder,room);
     StilledReelRoom.mount(holder,room);
@@ -4270,6 +4271,7 @@ const Rooms = (() => {
         e.stopPropagation();
         if (Popups.count() || moving) return;
         const id = el.dataset.hs;
+        if(id === "surface-trace"){ SurfaceTraces.inspect(room); return; }
         if (Investigation.trapped() && !["bed", "cback"].includes(id)) {
           Dialogue.say("I should stay low. The bed or the seam. Nothing else matters right now.");
           return;

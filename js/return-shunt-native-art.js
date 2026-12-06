@@ -37,6 +37,8 @@ const ReturnShuntNativeArt=(S=>{
      }
    }
    for(const r of layout.parts)slab(r.room,r.x0,r.z0,r.x1,r.z1);
+   if(s.gone!==S.east)SurfaceTraceMesh.floor(quad,q,4.77,-1.02,1);
+   if(s.gone!==S.west)SurfaceTraceMesh.floor(quad,q,-4.77,-1.02,-1);
    for(const r of layout.walls){
      const xWall=r.x0===r.x1,dx=r.x1-r.x0,dz=r.z1-r.z0,L=Math.abs(dx+dz),near=.009;
      if(L<=.001)continue;
