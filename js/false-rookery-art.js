@@ -160,6 +160,11 @@ const FalseRookeryArt=(F=>{
       G("file",P("M602 533l94-14 48 23-98 20Z","#b6a078","#4f4432",1.8)+P("M621 536l61-10m-49 15 67-10m-55 16 71-10","none","#6d5944",1.2));
      hot=h("back",...back,"Return through the garden")+h("file",586,505,169,66,"Recover the seam rubbing dropped at the roost");
    }
+   if(!passive){
+     prop+=G("world",P("M153 584h89l17 10-11 23H137Z",iron,"#302b24",2.2)+
+        P("M165 600h55m-7-7 7 7-7 7","none","#cfb686",2.4));
+     hot+=h("world",122,564,148,62,"Walk this area in first person");
+   }
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-rookery="${r}" data-door-wall="${wall}">${defs}
     <g id="layer-back">${layer}</g><g id="layer-mid"><g id="rk-props">${prop}</g></g><g id="layer-front"></g>
     <g id="hotspots">${passive?"":hot}</g></svg>`;

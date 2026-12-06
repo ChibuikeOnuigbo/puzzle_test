@@ -3247,3 +3247,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Three new conservatory rooms connect the witness impression to the Study carbon. Compare the actual vane to the frosted pane before matching the birdcall on the landing rails. The real rook moves; the copies do not.
 - The ruling stays filed; ordinary returns, older saves and Standard mode retain their paths. The audible and visual patterns share the same timing. The structural model does not count these actions as human minutes.
 - Next: improve the garden in first-person depth and add another independent required story passage.
+
+### False Rookery: walk the glasshouse, moonlit yard and roost
+
+- The same ruling is now recoverable from a first-person view. Real ribs meet glass gables, the garden opens to a cold sky, and the old shed’s closed leaf is solid. The animated rook begins on its actual branch.
+- Checked solid pots and trees, truthful hit rays, touch, ordinary returns and the illustrated fallback. Both views file the same state; this is not another block of measured campaign duration.

@@ -99,7 +99,30 @@ const FalseRookeryRoom=((F,A)=>{
    if(r==="aligned")pulse("#v-rk-result",t.e.trails[t.e.branch]);
    if(lines[r])RoomFeedback.show(lines[r]);
  }
- const actions={"rk-entry":()=>go(F.indoor),"rk-out":()=>go(F.outdoor),"rk-nest":()=>go(F.nest),
+ function walk(){
+   const origin=here();
+   if(!owns(origin)||flight||Popups.count()||Rooms.transitioning())return;
+   const ids={glass:F.indoor,garden:F.outdoor,roost:F.nest},kinds={[F.indoor]:"glass",[F.outdoor]:"garden",[F.nest]:"roost"};
+   return FalseRookeryNative.open(read(),State.flag("rookery-native-pose"),kinds[origin],
+     (s,event)=>{
+       State.setFlag(F.key,s);
+       if(event==="file"){
+         State.logEvent("survey","Filed the original rookery seam ruling");AudioM.discover();
+       }else if(event==="turn"||event==="aligned")AudioM.woodCatch();
+     },(pose,last,stairs,lost)=>{
+       stop();
+       if(lost){Rooms.render();Game.refreshHUD();RoomFeedback.show("3D closed. The clues are safe.");return;}
+       State.setFlag("rookery-native-pose",stairs?null:pose);
+       const target=stairs?F.home:ids[last];
+       if(target===origin){Rooms.render();Game.refreshHUD();return;}
+       if(!link(origin,target)){
+         const via=target===F.home?F.indoor:F.outdoor;
+         State.setRoom(via);
+       }
+       Rooms.goto(target);
+     });
+ }
+ const actions={"rk-world":walk,"rk-entry":()=>go(F.indoor),"rk-out":()=>go(F.outdoor),"rk-nest":()=>go(F.nest),
    "rk-back":()=>go(here()===F.nest?F.outdoor:here()===F.outdoor?F.indoor:F.home),
    ...Object.fromEntries(["strip","vane","turn","align","file"].map(id=>["rk-"+id,()=>run(id)])),
    ...Object.fromEntries([0,1,2].map(i=>["rk-branch"+i,()=>run("branch",i)]))};

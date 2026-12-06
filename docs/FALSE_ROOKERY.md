@@ -24,3 +24,16 @@ repository's credited stone material; Low keeps every clue without it.
 The structural simulation describes both evidence chains but assigns no
 human time. A guided browser replay uses the actual rendered waveform
 shapes to choose the route.
+
+## Walking through the glasshouse
+
+The optional first-person view shares the exact same call, glass, vane and
+rubbing. The garden is outdoors; the walkable shed has a solid closed leaf,
+and neither a planted tray nor a trunk can be walked through. The moon's
+blue field is separate from both installed roof lamps. Raised seams on the
+wet stones, gable ribs and the shed fabric are measured geometry rather
+than a background pasted over the player’s camera. High and Medium add
+weathered glints and fine rain; Low keeps the silhouettes, thresholds and
+evidence. The correctly identified rook starts its flight on the exact
+visible branch. The original generated garden study was a material and
+composition reference, not an asset copied into the repo.
