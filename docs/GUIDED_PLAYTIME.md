@@ -2,6 +2,22 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+## Three Servings Returned sealed replay, 2026-12-06
+
+The [unaltered browser receipt](benchmarks/guided-three-servings-sealed.json)
+matches published commit `33ae166e84bd7ff895147853792ad6a3dc398665`
+by its exact source tree `23d9292c1a439d272a6f230acd03c9f65ad2aed0`.
+A fresh known-answer Full Survey reached REMEMBER in **13:00.593
+active / 13:01.584 wall**. It used both original grease outlines, rolled
+through the two guides, filed the untouched meal tally and retained all
+21 survey cases and five closing checks. The harness verified 473 served
+source responses and found no browser errors.
+
+Reproduce on that checkout with `node scripts/qa/shoot.js --benchmark --sealed`.
+This predates the separate 3D wagon and bathroom-lighting passes. It is an
+exact regression for one ending, not a speedrun, uncoached trial, or an
+estimate of the length of the campaign.
+
 ## Refreshed sealed-custody replay, 2026-12-06
 
 The [unaltered browser receipt](benchmarks/guided-604a046-sealed-after-dream.json)
