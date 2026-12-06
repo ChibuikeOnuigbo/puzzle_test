@@ -93,7 +93,11 @@ const BellWebGL=(()=>{
    return c;
  }
  // Seeded room coordinates stay in the room when the camera turns.
- function motePoints(s,{boxes,contains,count=176}){
+ function motePoints(s,{boxes,contains,count=176}={}){
+   if(!Array.isArray(boxes)||!Number.isFinite(count)||count<1)return new Float32Array(0);
+   count=Math.min(1200,Math.floor(count));
+   boxes=boxes.filter(b=>b&&[b.x0,b.x1,b.z0,b.z1].every(Number.isFinite)&&b.x0<b.x1&&b.z0<b.z1);
+   const inLiveVolume=typeof contains==="function"?contains:()=>true;
    const out=[];let seed=0x4217db9;
    const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
    const spans=boxes.map(b=>(b.x1-b.x0)*(b.z1-b.z0)),total=spans.reduce((a,b)=>a+b,0);
@@ -102,7 +106,7 @@ const BellWebGL=(()=>{
      let mark=next()*total,i=0;
      while(i<boxes.length-1&&mark>=spans[i]){mark-=spans[i];i++;}
      const b=boxes[i],x=b.x0+.12+next()*Math.max(0,b.x1-b.x0-.24),z=b.z0+.12+next()*Math.max(0,b.z1-b.z0-.24);
-     if(!contains(s,x,z))continue;
+     if(!inLiveVolume(s,x,z))continue;
      out.push(x,.34+next()*2.07,z);
    }
    return new Float32Array(out);

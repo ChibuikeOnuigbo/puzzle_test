@@ -3347,3 +3347,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Replaced the flat felt with a clipped, textured surface and a fixed hanging rail. The folds gather sideways when you hide instead of scaling the entire curtain.
 - The native baffle gets corresponding woven shade in High and Medium. Low uses untextured shapes; clearances, cover and all clues stay the same.
+
+### Shunt QA: malformed particles and recoverable older drops
+
+- Made optional first-person dust volumes safe when a scene does not need a special filter. Inverted volumes are skipped, but an active enclosure still defines where the dust can draw.
+- The deleted-room validator can now recover a critical drop recorded in a missing bay, only when that same checked change restores a path to the object. This cannot newly erase where it is kept.

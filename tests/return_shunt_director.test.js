@@ -45,3 +45,14 @@ test("1000 seeded swaps retain both an open exit and the room occupied by the pl
  }
  a.ok(accepted>400&&protectedCount>400);
 });
+
+test("restoration can recover a critical drop recorded in a formerly missing chamber",()=>{
+ const h=scene(),taken={collected:["witness-record"]};
+ a.ok(h.tryShift({deleteRooms:["east"]},taken).ok);
+ const mustRecover={...taken,solved:[],itemLocations:{"witness-record":"east"}};
+ a.equal(h.tryShift({deleteRooms:["west"]},mustRecover).reason,"unknown-critical-location");
+ a.equal(h.revision,1);
+ const back=h.tryShift({restoreRooms:["east"],add:[bay("east")],deleteRooms:["west"]},mustRecover);
+ a.ok(back.ok);a.ok(h.reachable("entry",[]).has("east"));
+ a.equal(h.tryShift({deleteRooms:["east"]},mustRecover).reason,"protected-room");
+});

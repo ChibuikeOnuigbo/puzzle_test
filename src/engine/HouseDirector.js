@@ -90,7 +90,9 @@ class HouseDirector {
       const room = wasMoved ? itemLocations[id] : original;
       // An explicit room overrides collected: the item was dropped again.
       if ((collectedIds.has(id) && !wasMoved) || room === "inventory") continue;
-      if (!this.rooms.has(room)) return deny("unknown-critical-location");
+      // A formerly carried item may be recorded in an absent bay by an
+      // older save. It is recoverable only as part of this same restoration.
+      if (!rooms.has(room)) return deny("unknown-critical-location");
       protectedRooms.add(room);
     }
     for (const room of deleted) {
