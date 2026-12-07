@@ -44,6 +44,11 @@ const a=require("node:assert/strict"),path=require("node:path"),
    await canvas.waitFor({state:"visible"});
    await p.evaluate(()=>Object.defineProperty(window,"__maskPose",{configurable:true,get:()=>window.__quietMask?.v}));
    const f=firstPerson(p,panel,"__maskPose",{eye:1.53});
+   if(process.env.HOUSE17_MASK_WOOD){
+     const table=await p.evaluate(()=>MaskCradle.table);
+     await f.look((table.x0+table.x1)/2,(table.z0+table.z1)/2,table.height);
+     await shot("quiet-mask-veneer");
+   }
    const peg=await p.evaluate(i=>MaskCradle.pegs[i],bad);
    await f.look(peg.foot.x,peg.foot.z);
    await f.hold(x=>window.__maskPose?.z>x,1.295);

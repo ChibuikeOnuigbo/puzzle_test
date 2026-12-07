@@ -96,7 +96,7 @@ const QuietMaskArt=(()=>{
    floor(q,rgb(RGB.gold,1.22),lamp.x-.115,lamp.x+.115,2.408,lamp.z-.07,lamp.z+.07,"lamp");
    if(quality!=="low"){
      // Three long strips rather than specks suggest oil moving along the grain.
-     const z=W.table.angle.z, y=b.height+.001;
+     const z=W.table.angle.z, y=b.height+.004;
      for(let i=0;i<4;i++){
       const left=1.110+i*.113, front=z+.035+i*.017;
       floor(q,rgb(RGB.oak,1.14-i*.035),left,left+.17,y,front,front+.005,"bench-polish");
@@ -169,7 +169,12 @@ const QuietMaskArt=(()=>{
       buildMesh(s){
        const pos=[],color=[];
        const q=(c,v)=>{for(let i=1;i<v.length-1;i++)for(const p of [v[0],v[i],v[i+1]]){pos.push(...pt(p));color.push(...c);}};
-       scene(s,quality,q);stateProps(s,quality,q,false);
+       scene(s,quality,q);
+       // Texture follows the physical slab, not the camera or nearby mask.
+       QuietMaskWood.surface(D.table,quality,rgb(RGB.oak,1.16),(poly,palette)=>{
+        for(const i of [0,1,2,0,2,3]){pos.push(...pt(poly[i]));color.push(...palette[i]);}
+       });
+       stateProps(s,quality,q,false);
        return {pos:new Float32Array(pos),color:new Float32Array(color)};
       },
       dynamicQuads:512,

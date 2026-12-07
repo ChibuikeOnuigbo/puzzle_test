@@ -1,5 +1,14 @@
 # House 17 development log
 
+## A real veneer on the Quiet Mask workbench
+- The native table's upper surface uses an aligned, softly interpolated
+  sample of CC0 fine-grained wood. The finish stays on the actual
+  tabletop during turns and when a mask is held over it.
+- Bounded Medium/High subdivision adds no raster download, and Low
+  keeps the previously lit plain top. The puzzle, shadow read, table
+  footprint and active duration do not change.
+
+
 ## The caretaker's drops hit the conservatory floor
 - The old falling beads were placed relative to the moving caretaker,
   making them follow his coat rather than the ground. They now detach
