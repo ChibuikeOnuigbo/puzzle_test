@@ -33,6 +33,10 @@ async function play(browser,mode){
   }
   const b=p.locator(".bell-walk-popup"), f=firstPerson(p,b,"__outlineWalk",{eye:1.59,variableEye:true,pitchLimits:[-1.04,1.04],touch:phone,directTap:phone,timeout:25000});
   await f.canvas.waitFor();await wait(()=>window.__outlineWalk?.mask===3);
+  a.equal(await b.locator("[data-bell-toggle]").count(),0);
+  a.doesNotMatch(await f.canvas.getAttribute("aria-label"),/Press F/);
+  await p.keyboard.press("KeyF");
+  a.equal((await f.state()).lamp,false);
   if(phone){
    await wait(()=>{
     const walk=document.querySelector(".bell-walk-popup [data-bell-move=up]");

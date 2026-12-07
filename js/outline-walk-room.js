@@ -11,7 +11,7 @@ const OutlineWalkRoom=((B,W,A)=>{
    }
   },{
    title:"Walk the lantern dais",
-   mesh:A.mesh(Settings.get("quality")),portrait:true,touchStrafe:true,adaptive:true,
+   mesh:A.mesh(Settings.get("quality")),portrait:true,touchStrafe:true,adaptive:true,fixtureControlsOnly:true,
    space:{fresh:()=>W.spawn(s),move:(w,v,input,dt)=>W.move(w.s,v,input,dt),pick:(w,v)=>W.pick(w.s,v)},
    fallback:"The illustrated lantern dais still works.",
    use(o,v){

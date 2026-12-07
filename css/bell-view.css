@@ -20,6 +20,7 @@
 @media (orientation:portrait) and (max-width:700px){
   .transom-walk-popup .popup-body{padding:5px 7px}
   .transom-walk-popup .bell-walk-tools{display:grid;grid-template-columns:minmax(191px,4fr) minmax(44px,1fr) minmax(44px,1fr)}
+  .transom-walk-popup [data-fixed-lights=true] .bell-walk-tools{grid-template-columns:minmax(191px,4fr) minmax(44px,1fr)}
   .transom-walk-popup .bell-walk-move{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}
   .transom-walk-popup .bell-walk-tools button{width:100%}
 }

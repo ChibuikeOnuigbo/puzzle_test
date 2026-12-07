@@ -1,5 +1,16 @@
 # House 17 development log
 
+## The lantern glass is the shadow's true source
+- The native illuminated lens was previously 17 cm in front of the
+  point used for the cast shadow. The live fixture, lens face and
+  geometric trace now share the same three coordinates in every tier.
+- The room has only its two physical shutters. It no longer offers an
+  unrelated camera flashlight that could flatten the calibrated cloth.
+  Native scenes that actually have a handheld lamp retain their controls.
+- This fixes a material/lighting mismatch, not a new story room or
+  additional playtime. Next: vet shared native controls and both saves.
+
+
 ## The Countercopy
 - Added a letter copying room and adjoining wetting alcove. Compare the
   sample's visible fiber, soak width and pressed line; fit the tissue,

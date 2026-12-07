@@ -11,7 +11,7 @@ const BellView=(()=>{
    const space=mode.space||S;
    const scene=document.createElement("div");
    scene.className="bell-walk";
-   const control=mode.control??{label:mode.lanternLabel?"Lantern":"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}};
+   const control=mode.control??(mode.fixtureControlsOnly?null:{label:mode.lanternLabel?"Lantern":"Flashlight",icon:"lamp",key:"KeyF",pressed:true,toggle(v){v.lamp=!v.lamp;return v.lamp;}});
    const extra=mode.extraControl??null;
    if(extra)scene.dataset.walkExtra="true";
    const sideMotion={left:"strafeL",right:"strafeR"};
@@ -20,13 +20,14 @@ const BellView=(()=>{
    let coarse=touchSidesteps&&prefersTouch;
    const moveLabel=dir=>({left:coarse?"Sidestep left":"Turn left",up:"Walk forward",down:"Walk backward",right:coarse?"Sidestep right":"Turn right"})[dir];
    const virtualMove=(dir,pointer)=>touchSidesteps&&sideMotion[dir]&&(coarse||pointer==="touch"||pointer==="pen")?sideMotion[dir]:dir;
-   const keys=(mode.control?(mode.control.keysHelp||" Press C to crouch."):" Press F for the lamp.")+(extra?.keysHelp||"")+(mode.sprint?" Hold Shift while moving forward to run.":"")+
+   const keys=(mode.control?(mode.control.keysHelp||" Press C to crouch."):control?" Press F for the lamp.":"")+(extra?.keysHelp||"")+(mode.sprint?" Hold Shift while moving forward to run.":"")+
        (coarse?" On touch, drag to look and hold a side control to sidestep.":"");
+   if(!control)scene.dataset.fixedLights="true";
    if(mode.sprint)scene.dataset.walkSprint="true";
    scene.innerHTML='<div class="bell-walk-stage"><canvas width="640" height="360" tabindex="0" aria-label="Walk with W and S. Turn with the left and right arrow keys or drag. Press E to examine.'+keys+'"></canvas><span aria-hidden="true" class="bell-walk-reticle"></span><span data-bell-view-cue aria-live="polite"></span></div>'+
      '<div class="bell-walk-tools"><div class="bell-walk-move" role="group" aria-label="'+(coarse?"Walk or sidestep":"Walk or turn")+'">'+
      ["left","up","down","right"].map(d=>'<button class="btn small" type="button" data-bell-move="'+d+'" aria-label="'+moveLabel(d)+'">'+icon(d)+'</button>').join("")+
-      '</div><button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>'+
+      '</div>'+(control?'<button class="btn small" type="button" data-bell-toggle aria-pressed="'+String(control.pressed)+'" aria-label="'+control.label+'">'+icon(control.icon)+'</button>':'')+
      '<button class="btn small" type="button" data-bell-use aria-label="Examine">'+icon("hand")+'</button>'+
      (extra?'<button class="btn small" type="button" data-bell-extra aria-pressed="'+String(extra.pressed)+'" aria-label="'+extra.label+'">'+icon(extra.icon)+'</button>':'')+
      (mode.sprint?'<button class="btn small" type="button" data-bell-sprint aria-pressed="false" aria-label="Run when moving forward">'+icon("run")+'</button>':"")+'</div>';
@@ -66,10 +67,10 @@ const BellView=(()=>{
    const gpu=BellWebGL.open(canvas,mode.mesh||space,motes);
    if(!gpu){RoomFeedback.show(mode.fallback||"3D is unavailable. The illustrated tower is fully playable.");return false;}
    const position=api.position();
-   const view={...space.fresh(),...position,lamp:position.lamp!==false,aspect:canvas.width/canvas.height};
+   const view={...space.fresh(),...position,lamp:!!control&&position.lamp!==false,aspect:canvas.width/canvas.height};
    const keep=new Map(),buttonKeys=new Map(),fastKeys=new Set(),held=new Map(),cue=scene.querySelector("[data-bell-view-cue]");
    const useBtn=scene.querySelector("[data-bell-use]"),lampBtn=scene.querySelector("[data-bell-toggle]");
-   if(!mode.control)lampBtn.setAttribute("aria-pressed",String(view.lamp));
+   if(lampBtn&&!mode.control)lampBtn.setAttribute("aria-pressed",String(view.lamp));
    const extraBtn=scene.querySelector("[data-bell-extra]"),sprintBtn=scene.querySelector("[data-bell-sprint]");
    let runToggle=false;
    const controller=new AbortController(), sig={signal:controller.signal};
@@ -162,7 +163,7 @@ const BellView=(()=>{
      },sig);
    }
    activate(useBtn,()=>select());
-   activate(lampBtn,light);
+   if(lampBtn)activate(lampBtn,light);
    if(extraBtn)activate(extraBtn,extraUse);
    activate(expand,toggleView);
    if(sprintBtn)activate(sprintBtn,()=>{runToggle=!runToggle;sprintBtn.setAttribute("aria-pressed",String(runToggle));});
@@ -170,7 +171,7 @@ const BellView=(()=>{
      if(mode.sprint&&(ev.code==="ShiftLeft"||ev.code==="ShiftRight"))fastKeys.add(ev.code);
      const op=ops.get(ev.code);
      if(op){ev.preventDefault();keep.set(ev.code,op);}
-     if(ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
+     if(control&&ev.code===control.key&&!ev.repeat){ev.preventDefault();light();}
      if(extra&&ev.code===extra.key&&!ev.repeat){ev.preventDefault();extraUse();}
      if(ev.code==="KeyE"&&!ev.repeat){ev.preventDefault();select();}
      if((ev.code==="KeyQ"||ev.code==="KeyR")&&!ev.repeat&&mode.shift?.(interact,view,ev.code==="KeyQ"?-1:1)){ev.preventDefault();}

@@ -65,8 +65,9 @@ const OutlineWalkArt=((B,W)=>{
    const active=!!(s.mask&(1<<i)),x=l.x,z=l.z,tr=active?ink.call:ink.metal;
    box(ink.wood,x-.17,0,z-.19,x+.17,.11,z+.19);
    box(ink.dark,x-.045,.11,z-.037,x+.055,1.38,z+.045);
-   box(ink.metal,x-.14,1.36,z-.16,x+.14,1.66,z+.16);
-   sash(D,tr,x-.104,1.40,x+.104,1.62,z+.164);
+   box(ink.metal,x-.14,l.y-.16,z-.198,x+.14,l.y+.14,z-.023);
+   box(ink.rim,x-.119,l.y-.132,z-.04,x+.119,l.y+.132,z-.002);
+   sash(D,tr,x-.104,l.y-.11,x+.104,l.y+.11,z);
    box(ink.rim,x-.16,.80,z+.112,x+.16,1.012,z+.170);
    sash(D,tr,x-.12,.840,x+.12,.948,z+.171);
   }
@@ -121,7 +122,7 @@ const OutlineWalkArt=((B,W)=>{
   }
  }
  function mesh(q){
-  const lights=B.lamps.map((a,i)=>({...a,z:a.z+.17,zone:[-3.52,3.52,.39,stageZ],axis:[i===0?.24:-.24,-.08,1],phase:0,
+  const lights=B.lamps.map((a,i)=>DreamPracticalLight.config({...a,zone:[-3.52,3.52,.39,stageZ],axis:[i===0?.24:-.24,-.08,1],phase:0,
     tint:i?[.55,.67,.74]:[1,.69,.38],level:.94,steady:true}));
   return {practicals:lights,activePracticals:w=>lights.filter((_,i)=>!!(w.s.mask&(1<<i))),noBellFixtures:true,contactShadow:false,
    signature:w=>w.s.mask+":"+w.s.slot+":"+w.s.open+":"+w.s.filed,
