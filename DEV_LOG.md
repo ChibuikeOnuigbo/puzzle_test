@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Separate the Watch Gallery’s routes
+- The copy-store doorway now fits the rear wall instead of overlapping the printer’s entrance. The printer’s stair and freight hatch sit in the gaps between old attendance plates. The ordinary return is wider, and the returned attendance leaf has its own touch area.
+- Post-filing art leaves actual space for each route. The original watch sequence, paper case, printer deduction, keyboard reach, phone input, and ordinary return stay intact. First-time campaign duration remains unverified.
+
 ## The Stone That Stayed
 - The Dry Store now has a floor hatch after Mara’s original shelter card is found. Study a cutaway, turn and fit two stones, lower the real pin and follow the trough that stays dry. The ordinary board and porch return work before and after.
 - Fictional House mechanism inspired by [Smeaton’s 1759 lighthouse design](https://pictures.royalsociety.org/image-rs-10381) and [Trinity House’s chronology](https://www.trinityhouse.co.uk/about-us/history-of-trinity-house/timeline/1759). Real stone outlines are visible; no copied imagery, extra key lock, automatic notes or mandatory reading. First-time campaign duration remains unverified.

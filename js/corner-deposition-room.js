@@ -62,9 +62,14 @@ const CornerDepositionRoom=((M,A)=>{
    return A.scene(t,Settings.get("quality"),room,{door:doors,hit,preview,assetRoot:"art"});
  };
  function entry(hs,preview=false){
-   const id="corner-entry",x=1037,y=213,w=115,h=243;
    if(preview||!enabled())return {art:"",hit:""};
-   return {art:door(id,studio,x,y,w,h,false),hit:hs(id,x,y,w,h,"Enter the open printer’s room","v_"+id)};
+   // Separate the printer's stair from the copy store's rear door.
+   const art='<g id="v_corner-entry"><path d="M462 624h55l43 82H433Z" fill="#23201d" stroke="#191916" stroke-width="5"/>'+
+     '<path d="M465 630h50l36 70H441Z" fill="#756d53" stroke="#9d8566" stroke-width="2"/>'+
+     '<path d="M471 635h41l29 60H449Z" fill="#2a2921" stroke="#514c40" stroke-width="3"/>'+
+     '<path d="M474 646h42m-48 10h53m-59 11h65m-70 11h75m-80 10h86" stroke="#716452" stroke-width="4"/>'+
+     '<path d="M445 700h104" stroke="#7a694d" stroke-width="2"/></g>';
+   return {art,hit:hs("corner-entry",431,621,131,94,"Descend to the printer’s room","v_corner-entry")};
  }
  const actions={"corner-entry":()=>go(studio),"corner-press":()=>act("press"),"corner-keep":()=>act("keep"),
   ...Object.fromEntries([home,...rooms].map(r=>["corner-to-"+r,()=>go(r)])),

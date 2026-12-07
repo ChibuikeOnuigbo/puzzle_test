@@ -5,7 +5,7 @@ const PressureArchiveArt=(()=>{
   round:"q8 12 0 22",ragged:"l10 5-7 7 5 4-8 6",needle:"l8 10-8 12",
   elbow:"h5v11h-5v11",split:"q7 5 0 10q8 5 0 12",long:"l8 4v14l-8 4",tooth:"l8 0-6 8 6 5-8 9"
  });
- const open={x:1070,y:159,width:148,height:299};
+ const open={x:996,y:159,width:148,height:299};
  const exit={x:93,y:158,width:157,height:343};
  const options={arch:false,leaf:true,open:true,hinge:"right",wood:"#514032"};
  const labels=Object.freeze({reference:"Porter's duty half-sheet",statements:"Transfer wrapper backing",letter:"Returned attendance leaf"});

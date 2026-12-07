@@ -41,10 +41,10 @@ const OfficeGallery = (() => {
   function entryArt() {
     return available()?`<g data-wall-frame="766,195,150,296">${RoomArt.threshold("office-gallery",galleryOpening,{arch:false,leaf:false,stone:"#736050",receiving:"officegallery"})}</g>`:"";
   }
-  const returnOpening={x:176,y:166,width:126,height:295};
+  const returnOpening={x:176,y:166,width:148,height:295};
   function returnFrame(s) {
     const trace=available()&&s.position===0&&!s.held?"handoff":null;
-    return `<g data-wall-frame="165,155,148,306">${RoomArt.threshold("gallery-back",returnOpening,{arch:false,leaf:false,stone:"#77645b",receiving:trace})}</g>`;
+    return `<g data-wall-frame="165,155,170,306">${RoomArt.threshold("gallery-back",returnOpening,{arch:false,leaf:false,stone:"#77645b",receiving:trace})}</g>`;
   }
 
   const xs = [330, 640, 950];
@@ -114,7 +114,7 @@ const OfficeGallery = (() => {
         ${PressureArchive.entryArt()}
         ${PressureArchive.pageArt("letter")}
         ${StillLifeWorkshop.markArt("scar")}
-        ${s.position===2? `<g id="v_gallery-roller" data-gallery-filed="${s.filed}"><path d="M805 211h230v218H805Z" fill="#40353a" stroke="#231c24" stroke-width="6"/>
+        ${s.position===2? `<g id="v_gallery-roller" data-gallery-filed="${s.filed}"${s.filed?' transform="translate(-59 0)"':""}><path d="M805 211h230v218H805Z" fill="#40353a" stroke="#231c24" stroke-width="6"/>
         <path d="M830 252h178v43H830Z" fill="#554638" stroke="#957353" stroke-width="6"/><path d="M849 262h140v24H849Z" fill="#aa8567"/>
         <path d="M852 269h131m-131 5h131m-131 5h131" stroke="#665045" stroke-width="2" opacity=".65"/>
         ${s.filed?"":'<path d="M850 305h135v79H850Z" fill="#cfb387" stroke="#8b6a53" stroke-width="4"/><path d="M867 332h101m-101 10h101m-101 10h101" stroke="#625043" stroke-width="3" stroke-dasharray="3 4"/>'}</g>`:""}

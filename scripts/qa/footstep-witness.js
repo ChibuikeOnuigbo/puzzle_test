@@ -2,8 +2,8 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),fs=require("node:fs");
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000",out=process.env.HOUSE17_FOOTSTEP_PROOF;
 async function run(b,mode,seed,quality){
- const touch=mode==="touch";
- const p=await b.newPage({viewport:touch?{width:700,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,
+ const touch=mode==="touch"||mode==="portrait";
+ const p=await b.newPage({viewport:mode==="portrait"?{width:360,height:790}:touch?{width:700,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,
   reducedMotion:mode==="mouse"?"no-preference":"reduce"});
  const err=[];p.on("pageerror",e=>err.push(e.message));p.on("response",r=>{if(r.status()>=400)err.push(r.status()+" "+r.url())});
  const use=el=>touch?el.tap():mode==="keyboard"?el.press("Enter"):el.click();
@@ -28,8 +28,36 @@ async function run(b,mode,seed,quality){
    State.setFlags({entered:true,officeGalleryRequired:true,"handoff-filed":true,playerFieldNotes:"Do not add to this."});
    State.setRoom("officegallery");Dialogue.clear();Rooms.render();Game.refreshHUD();
   },{seed,quality,mode});
-  a.equal(await hs("fw-entry").count(),0);
+  for(const key of ["fw-entry","corner-entry","pressure-entry","pressure-letter"])a.equal(await hs(key).count(),0,"preserve the original gallery approach");
+  a.equal(await hs("gallery-back").count(),1);
   await p.evaluate(()=>{State.setFlag("office-gallery",{parts:3,tool:true,position:2,bank:0,pulse:false,attention:0,held:false,filed:true});Rooms.render();});
+  const metrics=await hs("fw-entry").evaluate(el=>{
+    const r=el.getBoundingClientRect(),model=document.getElementById(el.dataset.target).getBBox(),box=el.getBBox();
+    const clear=[.15,.5,.85].every(fr=>document.elementFromPoint(r.x+r.width*.5,r.y+r.height*fr)===el);
+    return {width:r.width,height:r.height,clear,within:model.x>=box.x&&model.x+model.width<=box.x+box.width&&model.y>=box.y&&model.y+model.height<=box.y+box.height};
+  });
+  a.ok(metrics.clear&&metrics.within&&metrics.height>=24,JSON.stringify(metrics));
+  console.log("hatch",mode,JSON.stringify(metrics));
+  if(out&&(mode==="mouse"||mode==="portrait"))await p.screenshot({path:out+"/gallery-layout-"+mode+".png"});
+  const layout=await root.evaluate(node=>{
+   const keys=["pressure-entry","corner-entry","fw-entry","gallery-back","pressure-letter"];
+   const boxes=keys.map(k=>{
+    const r=node.querySelector('#hotspots [data-hs="'+k+'"]').getBoundingClientRect();
+    return {k,x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height,
+     center:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.dataset?.hs};
+   });
+   const door=node.querySelector("#layer-mid > [data-wall-frame] #v_pressure-entry");
+   const back=node.querySelector("#layer-mid > [data-wall-frame] #v_gallery-back");
+   return {boxes,ratios:[door,back].map(x=>+x?.dataset?.doorWidth / +x?.dataset?.doorHeight)};
+  });
+  a.ok(layout.boxes.every(b=>b.k===b.center),JSON.stringify(layout));
+  a.ok(layout.ratios.every(r=>r>=.36&&r<=.79),JSON.stringify(layout));
+  if(mode==="portrait")a.ok(layout.boxes.filter(b=>b.k!=="gallery-back").every(b=>b.h>=24&&b.w>=24),JSON.stringify(layout));
+  console.log("layout",mode,JSON.stringify(layout));
+  await hit("pressure-letter");const letter=p.getByRole("dialog",{name:"Returned attendance leaf"});
+  await letter.waitFor();await p.keyboard.press("Escape");await letter.waitFor({state:"hidden"});
+  await move("corner-entry","cornerstudio");await move("corner-to-officegallery","officegallery");
+  await move("pressure-entry","impressionarchive");await move("pressure-exit","officegallery");
   await move("fw-entry","footstepfloor");
   await move("fw-window","footstepwindow");
   await hit("fw-release");a.match(await prompt(),/chain drops slack/);
@@ -67,6 +95,6 @@ async function run(b,mode,seed,quality){
 (async()=>{
  if(out)fs.mkdirSync(out,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
- try{await run(b,"mouse",42,"high");await run(b,"keyboard",43,"medium");await run(b,"touch",42,"low");console.log("FOCUSED_PASS");}
+ try{await run(b,"mouse",42,"high");await run(b,"keyboard",43,"medium");await run(b,"touch",42,"low");await run(b,"portrait",43,"medium");console.log("FOCUSED_PASS");}
  finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

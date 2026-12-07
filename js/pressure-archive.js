@@ -11,10 +11,11 @@ const PressureArchive=(()=>{
  const roomName=()=>available()?[room]:[];
  const hereLink=(a,b)=>(a==="officegallery"&&b===room&&available())||(a===room&&b==="officegallery");
  const paper=()=> "The film had no porter. The emergency route leaves from the rear of the attendance room, away from the lens. The last two impressions pull toward it: he carried someone out before they struck his name.";
- const entryArt=()=>available()?RoomArt.threshold("pressure-entry",A.open,{...A.options,receiving:room}):"";
+ const entryArt=()=>available()?'<g data-wall-frame="984,148,172,312">'+RoomArt.threshold("pressure-entry",A.open,{...A.options,receiving:room})+"</g>":"";
  const entrySpot=hs=>available()?RoomArt.doorHit(hs,"pressure-entry",A.open,"Enter the copy store"):"";
  const pageArt=id=>available()?A.slip(id):"";
- const pageSpot=(id,hs)=>available()?A.slipSpot(id,hs):"";
+ const pageSpot=(id,hs)=>available()?(id==="letter"?
+   hs("pressure-letter",861,418,128,91,A.labels.letter,"v_pressure-letter"):A.slipSpot(id,hs)):"";
  const enter=()=>{if(State.get().room==="officegallery"&&available())Rooms.goto(room);};
  const back=()=>{if(here())Rooms.goto("officegallery");};
  const getOn=(action,value)=>{const result=R.reduce(edition(),save(),action,value);State.setFlag(key,result.state);return result;};

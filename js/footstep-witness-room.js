@@ -58,13 +58,18 @@ const FootstepWitnessRoom=(M=>{
   else if(result==="file"){AudioM.discover();State.logEvent("survey","Crossed the freight shutter with Nell’s help");read();}
   else {AudioM.woodCatch();if(result==="hold")RoomFeedback.show("“Go round. I’ll stay here.”");}
  }
- const galleryHatch=`<g id="v_fw-entry">${p("M792 666h142l34 39H761Z","#242023","#19171a",6)}
- ${p("M804 670h119l26 29H781Z","url(#og-floor)","#806453",4)}
- ${p("M799 692h137m-117-11h105","none","#71594a",2)}
- ${p("M849 687q8-15 24 0v4h-24Z","none","#c39461",3)}
- ${disk(804,674,2,"#b1885b")}${disk(922,674,2,"#b1885b")}</g>`;
+ // In the gap between the attendance plates. Projection flares only below
+ // their front edge so the hatch reads as floor hardware, not a fourth plate.
+ const galleryHatch=`<g id="v_fw-entry">${p("M755 625h75l48 82H709Z","#191917","#171716",5)}
+ ${p("M759 631h68l40 70H720Z","#524d3e","#81745c",3)}
+ ${p("M763 637h61l34 57H729Z","url(#og-floor)","#302c27",3)}
+ ${p("M748 663h91m-108 21h119M770 642l-3 10m48 34h14","none","#726658",1.6)}
+ ${p("M778 676h31","none","#28231f",11)}
+ ${p("M781 674q12-22 25 0","none","#b99a70",5)}
+ ${p("M733 696h120","none","#958364",2)}
+ ${disk(765,641,2.2,"#aa9472")}${disk(827,641,2.2,"#aa9472")}</g>`;
  const entryArt=()=>open()?galleryHatch:"";
- const entrySpot=hs=>open()?hit(hs,"entry",755,658,218,57,"Lift the freight stair hatch"): "";
+ const entrySpot=hs=>open()?hit(hs,"entry",706,620,176,94,"Lift the freight stair hatch"): "";
  const frame=(key,x,to,opts={})=>{
   const a={x:x+10,y:192,width:132,height:320};
   return `<g data-wall-frame="${x},182,152,330">${RoomArt.threshold("fw-"+key,a,
