@@ -34,13 +34,17 @@ const OfficeGallery = (() => {
   const read = s => plan(s.position, s.bank);
   const mark = (id, text) => `<button class="btn small" type="button" data-gallery-action="${id}">${text}</button>`;
 
+  const galleryOpening={x:777,y:206,width:128,height:285};
   function entry(hs) {
-    return available() ? hs("office-gallery", 814, 310, 111, 145, "Enter the open watch gallery", "v_office-gallery") : "";
+    return available()?RoomArt.doorHit(hs,"office-gallery",galleryOpening,"Enter the open Watch Gallery"):"";
   }
   function entryArt() {
-    return !available() ? "" : `<g id="v_office-gallery" transform="translate(0 70)"><path d="M822 382V236q0-25 22-25h51q20 0 20 25v146Z" fill="#251e24" stroke="#806955" stroke-width="6"/>
-    <path d="M846 233h41v148h-41Z" fill="#524039"/><path d="M903 263h-38v118h38Zm-37 94h40m-40 12h40" stroke="#362c2b" stroke-width="3"/>
-    <path d="M825 380h95l-17 14h-93Z" fill="#867259"/><path d="M866 234v137" stroke="#dbc491" stroke-width="2" opacity=".35"/></g>`;
+    return available()?`<g data-wall-frame="766,195,150,296">${RoomArt.threshold("office-gallery",galleryOpening,{arch:false,leaf:false,stone:"#736050",receiving:"officegallery"})}</g>`:"";
+  }
+  const returnOpening={x:176,y:166,width:126,height:295};
+  function returnFrame(s) {
+    const trace=available()&&s.position===0&&!s.held?"handoff":null;
+    return `<g data-wall-frame="165,155,148,306">${RoomArt.threshold("gallery-back",returnOpening,{arch:false,leaf:false,stone:"#77645b",receiving:trace})}</g>`;
   }
 
   const xs = [330, 640, 950];
@@ -58,10 +62,10 @@ const OfficeGallery = (() => {
       const x=32+(i*159)%1202,y=151+(i*79)%440;
       return `<path d="M${x} ${y}l${i%6+7} 1m-5 2h${i%5+2}" fill="none" stroke="#947261" opacity=".16"/>`;
     }).join("");
-    const panels = ["<path d='M58 242h198v343H58Z' fill='url(#og-felt)' stroke='#30262a' stroke-width='12'/><path d='M66 240v358m178-357v345' stroke='#aa8762' stroke-width='5'/><path d='M81 253q13 54 0 110v214m39-324v328m67-348q10 111-1 151v201' stroke='#947974' opacity='.34' stroke-width='6'/>",
+    const panels = ["<path d='M26 242h107v343H26Z' fill='url(#og-felt)' stroke='#30262a' stroke-width='12'/><path d='M33 240v358m92-357v345' stroke='#aa8762' stroke-width='5'/><path d='M49 253q13 54 0 110v214m26-324v328m28-348q10 111-1 151v201' stroke='#947974' opacity='.34' stroke-width='6'/>",
       "<path d='M0 584h335L267 688H0Z' fill='#4b3531' stroke='#1b161a' stroke-width='9'/><path d='M0 605h301m-301 24h262' stroke='#886457' stroke-width='5' opacity='.5'/>",
       "<path d='M0 684h430v36H0Z' fill='#271d21' stroke='#523538' stroke-width='6'/>"][s.position];
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-door-wall="118,77,1164,461">
       <defs>
         <linearGradient id="og-wall" x2="0%" y2="100%"><stop stop-color="#26262a"/><stop offset=".53" stop-color="#52443c"/><stop offset="1" stop-color="#2e2a2c"/></linearGradient>
         <linearGradient id="og-floor" x2="0%" y2="100%"><stop stop-color="#423835"/><stop offset="1" stop-color="#211c22"/></linearGradient>
@@ -87,21 +91,21 @@ const OfficeGallery = (() => {
           <path d="M73 171q-16-8-23 3m1 63h20" stroke="#c9cec8" stroke-width="2" opacity=".45"/>
         </g>
         <g data-gallery-lens transform="translate(${s.position === 1 ? 776 : 507} ${219+viewY})">
+          <path data-gallery-lamp-mount d="M0 ${76-(219+viewY)}V-66" stroke="#252129" stroke-width="8" fill="none"/>
           <path d="M-18-69H16v29h-34Z" fill="#3c3032" stroke="#252129" stroke-width="6"/>
           <path d="M-75-43 16-57l52 24v38l-52 14-91-16Z" fill="#50413a" stroke="#272124" stroke-width="7"/>
           <path d="M-18-44h61l16 10-13 26h-64Z" fill="#806852"/>
           <ellipse cx="19" cy="5" rx="29" ry="10" fill="${s.pulse && !s.filed ? "#f1c47c" : "#5d4939"}" stroke="#201c22" stroke-width="4"/>
         </g>
         ${beams}
-        <g transform="translate(${s.held ? 693 : ghostX+68} ${s.held ? 488 : 371})" data-gallery-watcher>
+        <g transform="translate(${s.held ? 693 : ghostX+68} ${s.held ? 488 : 478})" data-gallery-watcher>
           <ellipse cx="0" cy="24" rx="${s.held ? 80 : 47}" ry="15" fill="#19161d" opacity=".87"/>
           <path d="M5-165q-13-14-34 1l-6 24 7 27-21 25-12 90 22 9 13-45 1 55 17 1 13-61 12 58 19 2-1-81 14 44 13-7-14-88-26-28 5-26-9-15Z" fill="#211c22" stroke="#554147" stroke-width="4"/>
           <path d="M-27-151q11-6 33-5l7 12-6 23-11 8-17-10Z" fill="#b5a18c" opacity=".78"/>
           <path d="m-20-144 7 1m11-1 9-2m-22 19q9 6 18-1m-6-19-6 14 8 1" stroke="#493944" fill="none" stroke-width="2.4"/>
           <path d="M-31-75l21 12 25-10m-27-18h4m-8 34h4m-6 22h4" fill="none" stroke="#78625c" opacity=".5" stroke-width="4"/>
         </g>
-        <g id="v_gallery-back"><path d="M70 422V242h106v180Z" fill="#383034" stroke="#786757" stroke-width="6"/>
-        <path d="M85 417V253h75v164Z" fill="#252126"/><path d="M146 408v-16" stroke="#8e755d" stroke-width="5"/></g>
+        ${returnFrame(s)}
         <g id="v_gallery-visor">${FurnitureArt.table("office-visor-stand",{x:1037,y:532,w:151,depth:45,splay:20,apron:12,floor:648,material:"oak",style:"workshop"})}
         ${!(s.parts&1)?'<path d="M1064 556h51l18 11h-76Z" fill="#372a32" stroke="#b29c7d" stroke-width="3"/>':""}
         ${!(s.parts&2)?'<path d="M1150 580l20-11 12 4-9 17Z" fill="#b58967" stroke="#372a2b" stroke-width="3"/>':""}
@@ -119,7 +123,7 @@ const OfficeGallery = (() => {
         ${corner.art}<g id="v_gallery-cover">${panels}</g>
       </g>
       <g id="layer-front"></g><g id="hotspots">${corner.hit}
-        ${hs("gallery-back",64,236,117,183,returnLabel(s),"v_gallery-back")}
+        ${RoomArt.doorHit(hs,"gallery-back",returnOpening,returnLabel(s))}
         ${PressureArchive.entrySpot(hs)}
         ${PressureArchive.pageSpot("letter",hs)}
         ${StillLifeWorkshop.markSpots(hs,"scar")}

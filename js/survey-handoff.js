@@ -57,7 +57,7 @@ const SurveyHandoff = (() => {
 
   function scene(hs) {
     const plate=UnfiredPlateRoom.entry(hs);
-    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-door-wall="115,121,1153,491">
       <defs>
         <radialGradient id="handoff-lamp" cx=".48" cy=".28" r=".48"><stop stop-color="#d6ae79" stop-opacity=".51"/><stop offset="1" stop-color="#d6ae79" stop-opacity="0"/></radialGradient>
         <linearGradient id="handoff-wall" x2="0" y2="1"><stop stop-color="#565045"/><stop offset=".57" stop-color="#68604b"/><stop offset="1" stop-color="#3c392f"/></linearGradient>
@@ -84,10 +84,10 @@ const SurveyHandoff = (() => {
       <g id="layer-mid">
         ${stair("handoff-back",139,256,"ROSTER")}
         ${stair("handoff-down",949,256,"LIFT STAIR",done())}
-        <g id="v_handoff-rubbing"><path d="M377 205h131v145H377Z" fill="#534436" stroke="#2c251c" stroke-width="9"/>
+        <g id="v_handoff-rubbing" transform="translate(102 -76)"><path d="M377 205h131v145H377Z" fill="#534436" stroke="#2c251c" stroke-width="9"/>
           <path d="M391 221h102l-8 83-83 18Z" fill="#a38c6c" stroke="#352c21" stroke-width="3"/>
           <path d="M404 241h76m-70 14h56m-38 27 12 13-2 13m22-24h9" stroke="#5d4e3c" stroke-width="3" fill="none"/></g>
-        <g id="v_handoff-press"><path d="M509 383h266l42 42H476Z" fill="#725b42" stroke="#2d251d" stroke-width="6"/>
+        <g id="v_handoff-press" transform="translate(-54 0)"><path d="M509 383h266l42 42H476Z" fill="#725b42" stroke="#2d251d" stroke-width="6"/>
           <path d="M487 427h315v36H487Zm25 34h22v85h-22Zm243 0h22v85h-22Z" fill="#423328"/>
           <path d="M564 382v-33q4-67 80-69 72 2 76 69v35" fill="url(#handoff-iron)" stroke="#292720" stroke-width="8"/>
           <path d="M589 353h115m-103 13h92" stroke="#292722" stroke-width="6"/>
@@ -95,12 +95,12 @@ const SurveyHandoff = (() => {
           <path d="M506 442q97 3 135-2m-107 9q117-6 197-2m-207-31q66-7 145-4m9-4q32-3 63 2" stroke="#a07f5b" stroke-width="2" opacity=".42" fill="none"/>
           <circle cx="579" cy="344" r="4" fill="#312d24" stroke="#9d8a69" stroke-width="2"/><circle cx="709" cy="344" r="4" fill="#312d24" stroke="#9d8a69" stroke-width="2"/>
           <path d="M645 306l52-41 21 2" fill="none" stroke="#a08058" stroke-width="9"/></g>
-        <g id="v_handoff-carrier"><path d="M348 405h103l26 29H329Zm-13 30h138v17H335Z" fill="#664d36" stroke="#36271f" stroke-width="4"/>
+        <g id="v_handoff-carrier" transform="translate(156 30) scale(.53 1)"><path d="M348 405h103l26 29H329Zm-13 30h138v17H335Z" fill="#664d36" stroke="#36271f" stroke-width="4"/>
           ${get("carrier")?'':'<path d="M357 411h62l11 17h-84Z" fill="#7e785e" stroke="#bda67d" stroke-width="4"/>'}</g>
-        <g id="v_handoff-tape"><path d="M785 220h127v137H785Z" fill="#40362b" stroke="#28231d" stroke-width="7"/>
+        <g id="v_handoff-tape" transform="translate(-453 -67)"><path d="M785 220h127v137H785Z" fill="#40362b" stroke="#28231d" stroke-width="7"/>
           <path d="M800 256h97m-97 37h97m-97 38h97" stroke="#725c43" stroke-width="7"/>
           ${get("tape")?'':'<path d="M823 264l52-5v28l-52 4Z" fill="#a99672"/><path d="M853 267l11-12 11 10" fill="none" stroke="#524132" stroke-width="3"/>'}</g>
-        <g id="v_handoff-weight"><path d="M831 414v112" stroke="#292720" stroke-width="7" stroke-dasharray="7 4"/>
+        <g id="v_handoff-weight" transform="translate(-91 -3)"><path d="M831 414v112" stroke="#292720" stroke-width="7" stroke-dasharray="7 4"/>
           <path d="M819 492h26l12 37h-50Z" fill="#676052" stroke="#27251f" stroke-width="6"/></g>
         ${faults() && !done() ? `<g aria-hidden="true" opacity=".88"><path d="M${[0,1079,1056,1023][faults()]} 398v-89q10-40 28-44 24 5 29 44v89Z" fill="#181919"/>
           <path d="M${[0,1087,1064,1031][faults()]} 332q15-6 38 0" stroke="#94735d" stroke-width="3"/></g>`:""}
@@ -117,11 +117,11 @@ const SurveyHandoff = (() => {
         ${plate.hit}
         ${hs("handoff-back",135,252,182,238,"Return to the Night Roster","v_handoff-back")}
         ${done()?hs("handoff-down",945,252,183,241,"Take the unlocked stair to the basement","v_handoff-down"):""}
-        ${hs("handoff-rubbing",378,201,135,155,"Read the original wrapper rubbing","v_handoff-rubbing")}
-        ${hs("handoff-press",499,267,278,203,"Inspect the parcel lift and press","v_handoff-press")}
-        ${!get("carrier")?hs("handoff-carrier",328,398,150,62,"Take the empty spring carrier","v_handoff-carrier"):""}
-        ${!get("tape")?hs("handoff-tape",779,215,140,146,"Take the loose transfer tape","v_handoff-tape"):""}
-        ${faults()===3?hs("handoff-weight",800,472,62,70,"Drop the counterweight to clear the jam","v_handoff-weight"):""}
+        ${hs("handoff-rubbing",480,125,135,139,"Read the original wrapper rubbing","v_handoff-rubbing")}
+        ${hs("handoff-press",445,267,298,200,"Inspect the parcel lift and press","v_handoff-press")}
+        ${!get("carrier")?hs("handoff-carrier",325,427,91,60,"Take the empty spring carrier","v_handoff-carrier"):""}
+        ${!get("tape")?hs("handoff-tape",326,148,140,146,"Take the loose transfer tape","v_handoff-tape"):""}
+        ${faults()===3?hs("handoff-weight",710,470,61,70,"Drop the counterweight to clear the jam","v_handoff-weight"):""}
       </g></svg>`;
   }
 

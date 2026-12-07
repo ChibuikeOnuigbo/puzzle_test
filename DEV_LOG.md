@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Give the Watch Gallery two grounded thresholds
+- The Transfer Landing and Watch Gallery now meet at full-height frames aligned to their floors. You can see the real neighboring room in either direction. The Transfer Landing’s small fixtures are on separate surfaces instead of underneath the gallery hotspot. The Street Index uses a visible floor hatch rather than the old corner doorway. The watcher stands on the real floor, and the lamp has a fixed ceiling support.
+- Saved handoff choices, living-watcher recovery, and ordinary routes keep their existing rules. Next move into an original Act IV story slice; first-time duration remains unverified.
+
 ## The Soft Landing: the route hiding beneath the staff stair
 - Uncover a loading leaf and use the worn notch, real slope, and a cloth runner to cross. Wrong trials leave the service routes and the runner intact. The parcel store reveals how Mara hid two visitors in a record full of luggage. No added key test or required manual notes.
 - Next: look for a substantial new Act IV story route rather than repeat this kind of crossing. First-time play length remains unverified.

@@ -34,14 +34,14 @@ const StreetIndex = (() => {
 
   function landingArt() {
     if (!available()) return "";
-    return `${doorway("index-entry",1151,283,"STREET INDEX")}
-      <g id="v_index-chime"><path d="M887 15v228" stroke="#3b3224" stroke-width="5"/><path d="M886 241q-21 10-20 27l-8 14h56l-8-14q-2-20-20-27Z" fill="#806446" stroke="#34291e" stroke-width="5"/>
+    return `${FloorHatchArt.draw({id:"index-entry",x:975,y:553,w:185,h:67,label:"INDEX",kind:"stair",rail:true,tone:"iron"})}
+      <g id="v_index-chime" transform="translate(-183 -60)"><path d="M887 15v228" stroke="#3b3224" stroke-width="5"/><path d="M886 241q-21 10-20 27l-8 14h56l-8-14q-2-20-20-27Z" fill="#806446" stroke="#34291e" stroke-width="5"/>
         <path d="M867 278h39" stroke="#c0a675" stroke-width="4"/><circle cx="886" cy="291" r="6" fill="#755e3d"/>${faults()===3?'<path d="M891 249l28 21-9 10-23-24Z" fill="#935f47" stroke="#473228" stroke-width="3"/>':""}</g>
-      ${has("fork")?"":'<g id="v_index-fork"><path d="M353 415l19-19 23 2 6 6-20 6-10 8 17 16-9 8-25-19Z" fill="#928b6c" stroke="#392f23" stroke-width="4"/><path d="M376 403l9-1m-23 18 15 16" stroke="#c8b38c" stroke-width="2"/></g>'}`;
+      ${has("fork")?"":'<g id="v_index-fork" transform="translate(-19 -54)"><path d="M353 415l19-19 23 2 6 6-20 6-10 8 17 16-9 8-25-19Z" fill="#928b6c" stroke="#392f23" stroke-width="4"/><path d="M376 403l9-1m-23 18 15 16" stroke="#c8b38c" stroke-width="2"/></g>'}`;
   }
-  const landingSpots = hs => !available() ? "" : hs("index-entry",1145,273,115,213,"Enter the open Street Index bay","v_index-entry")
-    + hs("index-chime",855,232,62,67,"Use the inspection chime on the Transfer Landing","v_index-chime") +
-    (has("fork")?"":hs("index-fork",340,396,88,57,"Take the split brass fork off the low shelf","v_index-fork"));
+  const landingSpots = hs => !available() ? "" : hs("index-entry",962,541,211,91,"Enter the open Street Index bay","v_index-entry")
+    + hs("index-chime",672,173,62,67,"Use the inspection chime on the Transfer Landing","v_index-chime") +
+    (has("fork")?"":hs("index-fork",321,342,88,57,"Take the split brass fork off the low shelf","v_index-fork"));
 
   function marksSVG(repaired) {
     const values = read(repaired);
