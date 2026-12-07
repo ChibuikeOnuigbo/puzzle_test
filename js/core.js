@@ -168,6 +168,7 @@ const State = (() => {
     if (st.room==="erasedfootway"||st.room==="underprintstep") return "The Erased Footway";
     if (st.room==="surveyunderprint") return "Survey Underprint";
     if (st.room==="falsemeridian") return "The False Meridian";
+    if (st.room==="countercopy"||st.room==="copywash") return "The Countercopy";
     if (st.room==="outlineward"||st.room==="outlinemount") return "The Borrowed Outline";
     if (st.room==="cotward"||st.room==="cotwash") return "Under the Empty Cot";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";

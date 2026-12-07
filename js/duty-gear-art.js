@@ -89,7 +89,7 @@ const DutyGearArt=(D=>{
    let hot="";
    if(!passive){
      const h=(id,u,v,w,g,label)=>hs("dg-"+id,u,v,w,g,label,"v_dg-"+id);
-     hot=h("out",...returnFrame,"Return to the Unplayed Note");
+     hot=h("out",...returnFrame,"Return to the Unplayed Note")+CountercopyRoom.entry(hs);
      if(!s.latch){
        for(const [j,n]of D.teeth.entries())if(s.driver!==n&&s.output!==n)hot+=h("gear-"+n,tray[j]-45,516,93,67,"Pick up the "+n+"-tooth wheel");
        const mount=(id,label)=>s.hand?"Fit the "+s.hand+"-tooth wheel on the "+label+" axle":

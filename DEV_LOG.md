@@ -1,5 +1,19 @@
 # House 17 development log
 
+## The Countercopy
+- Added a letter copying room and adjoining wetting alcove. Compare the
+  sample's visible fiber, soak width and pressed line; fit the tissue,
+  adjust the two physical settings, and turn over the clean transfer.
+- A wrong run can smear or come up faint without consuming the original.
+  The displayed impression and the validator share the same ink model.
+  Both passages remain available before the puzzle is solved.
+- Original mahogany, iron, plaster and tissue material crops are clipped
+  to their objects on High and Medium. Low preserves every clue and
+  Reduced Motion skips the short handle turn.
+- First-time duration remains unmeasured. Next: verify the first-person
+  lantern room on the sealed route, then this optional story branch.
+
+
 ## Walk the Borrowed Outline in first person
 - Added actual collidable geometry for the lanterns, low rail, tray and
   two open recesses, plus the same calculated living outline on the
