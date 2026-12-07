@@ -63,7 +63,8 @@ const StitchedPlanArt=(M=>{
   let a=doors("sp-back",table?M.office:M.parent,left,preview),
     h=preview?"":hot("back",...left,"Use the ordinary return doorway");
   if(table){
-   const original=a;a="";
+   const original=a+BlindPassageRoom.stitch(preview);a="";
+   if(!preview)h+=BlindPassageRoom.anchor(M.room,hs);
    a+=ellipse(643,581,333,38,"#251e19")+path("M339 522h625v33H339Zm19 31h22v57h-22Zm563 0h22v57h-22Z","url(#sp-wood)","#312720",3)+
     G("sp-bed",bed(e,s));
    for(let i=0;i<3;i++){

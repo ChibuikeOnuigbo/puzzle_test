@@ -4364,3 +4364,11 @@ or campaign-wide critical bug count is claimed.
 - Low stays light; High and Medium use maximum budgets on faces only.
   All three actual native meshes render; this is not an FPS or
   first-time play duration measurement.
+
+### Behind the Returns
+- The printed plan now points to a real concealed panel at the
+  fitting table. The new playable passage has an everyday exit
+  and a recorder-side lever that opens an actual shortcut both ways.
+- The handwritten witness note is optional. The standing return
+  stays available before and after pulling the lever. No effect on
+  ordinary keys; no measured first-time campaign time added.

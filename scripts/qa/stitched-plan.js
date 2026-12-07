@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),fs=require("node:fs"),{chromium}=require("playwright-core"),
  {firstPerson}=require("./first-person-driver"),D=require("../../src/engine/StitchedPlan"),F=require("../../src/engine/ThirdLanding");
-const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_PLAN_OUT,eq=(x,y)=>String(x)===String(y);
+const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_PLAN_OUT,eq=(x,y)=>String(x)===String(y),Fit=require("../../src/engine/DoorwayFit");
 async function play(b,mode,seed){
  const touch=mode==="touch",key=mode==="key",std=mode==="standard",native=mode==="native";
  const p=await b.newPage({viewport:touch?{width:820,height:360}:{width:1280,height:720},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
@@ -11,6 +11,7 @@ async function play(b,mode,seed){
  const hs=(name,prefix="sp")=>p.locator('#scene-holder>svg>#hotspots [data-hs="'+prefix+'-'+name+'"]');
  const use=el=>touch?el.tap():key?el.press("Enter"):el.click();
  const click=n=>use(hs(n));
+ const blind=n=>use(hs(n,"bp"));
  const at=r=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const shot=async n=>{if(out){await p.mouse.move(1,1);await p.screenshot({path:out+"/"+mode+"-"+n+".png"});}};
  const status=()=>p.evaluate(()=>State.flag("stitched-plan"));
@@ -75,6 +76,32 @@ async function play(b,mode,seed){
   await p.keyboard.press("Escape");await p.evaluate(()=>{State.logTime();State.save();});await p.reload();
   await p.locator("#loader").waitFor({state:"hidden"});await use(p.locator("#btn-continue"));await at("stitchtable");
   a.equal((await status()).kept,true);a.ok(await p.evaluate(()=>State.get().chapterMs["The Stitched Plan"]>0));
+  if(process.argv.includes("--passage")){
+   async function frame(name){
+    const root=p.locator("#scene-holder > svg");
+    const [left,top,right,floor]=(await root.getAttribute("data-door-wall")).split(",").map(Number);
+    const [x,y,width,height]=(await root.locator("#v_bp-"+name+">[data-wall-frame]").getAttribute("data-wall-frame")).split(",").map(Number);
+    a.deepEqual(Fit.verify({x,y,width,height},{left,top,right,floor}),[]);
+   }
+   await blind("open");await frame("entry");
+   a.ok(await p.evaluate(()=>State.flag("blind-passage")?.open));
+   await blind("entry");await at("behindreturns");
+   a.equal(await hs("clock","bp").count(),0);
+   await blind("back");await at("stitchtable");
+   await blind("entry");await at("behindreturns");
+   await blind("fold");a.ok(await p.evaluate(()=>State.flag("blind-passage")?.swing));await frame("clock");
+   await shot("passage");
+   await blind("clock");await at("northclock");await frame("from-clock");await shot("recorder-return");
+   // The reverse doorway is physical and does not demand the witness note.
+   a.equal(await p.evaluate(()=>!!State.flag("blind-passage")?.witness),false);
+   await blind("from-clock");await at("behindreturns");
+   await blind("witness");await p.getByText("Do not knock again.",{exact:false}).waitFor();await p.keyboard.press("Escape");
+   await p.evaluate(()=>{State.logTime();State.save();});await p.reload();
+   await p.locator("#loader").waitFor({state:"hidden"});await use(p.locator("#btn-continue"));await at("behindreturns");
+   a.ok(await p.evaluate(()=>State.flag("blind-passage")?.witness&&State.get().chapterMs["Behind the Returns"]>0));
+   await blind("back");await at("stitchtable");
+   console.log("PASS",mode,"printed plan opens the real maintenance shortcut both ways, retained witness note and save");
+  }
   await click("back");await at("plancloset");await click("back");await at("casefreight");
   a.deepEqual(faults,[]);
   console.log("PASS",mode,seed,"three unique shapes at real studs, reversible paper placement, original mounted doorway and kept plan after Continue");
@@ -84,6 +111,6 @@ async function play(b,mode,seed){
 (async()=>{
  if(out)fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
  try{for(const [m,n] of [["mouse",4112],["touch",8323],["key",5271],["native",6254],["standard",2]])
-  if(!process.argv[2]||process.argv[2]===m)await play(b,m,n);}
+  if(!process.argv[2]||process.argv[2].startsWith("--")||process.argv[2]===m)await play(b,m,n);}
  finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

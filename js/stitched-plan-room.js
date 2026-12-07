@@ -61,7 +61,8 @@ const StitchedPlanRoom=((M,A)=>{
   if(!r)return;
   if(comments[r])RoomFeedback.show(comments[r]);else RoomFeedback.clear();
   if(["blocked","loose","miss"].includes(r)){trim(layer());AudioM.woodCatch();return;}
-  State.setFlag(M.key,s);draw(r==="ink"&&focus?"sp-take":focus);
+  State.setFlag(M.key,s);
+  if(r==="kept"){Rooms.render();Game.refreshHUD();}else draw(r==="ink"&&focus?"sp-take":focus);
   if(r==="kept"){
    State.logEvent("survey","Printed the original survey and found a blind passage behind the return rooms");
    AudioM.discover();

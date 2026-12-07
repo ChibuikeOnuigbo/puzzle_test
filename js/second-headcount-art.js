@@ -122,13 +122,13 @@ const SecondHeadcountArt=(W=>{
  }
  function render(room,s,e,q,hs,preview=false){
   const outer=room===W.outer;
-  const art=outer?vestibule(e,q,preview):clerk(s,e,q,preview);
+  const art=outer?vestibule(e,q,preview):clerk(s,e,q,preview)+BlindPassageRoom.north(preview);
   let hot="";
   if(!preview){
    const h=(id,x,y,w,h,label)=>hs("sc-"+id,x,y,w,h,label,"v_sc-"+id);
    if(outer)hot=h("out",...l,"Return to the wetting alcove")+h("clock",...r,"Go to the time recorder");
    else{
-    hot=h("back",...l,"Return to the north threshold")+NarrowCargoRoom.entry(hs);
+    hot=h("back",...l,"Return to the north threshold")+NarrowCargoRoom.entry(hs)+BlindPassageRoom.anchor(W.inner,hs);
     if(!s.stamped)hot+=W.names.map((n,i)=>h("card-"+i,379+i*84,192,68,149,
        ((s.selected&(1<<i))?"Clear ":"Select ")+n+", "+note[W.profiles.indexOf(e.shape[i])])).join("")+
       h("stamp",846,250,78,88,"Pull the time recorder’s lever");
