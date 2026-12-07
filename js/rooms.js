@@ -3938,6 +3938,7 @@ const Rooms = (() => {
      reelbay:()=>StilledReelArt.scene("reelbay",StilledReel.normalize(State.flag("stilled-reel"),State.get().counts.code),StilledReel.edition(State.get().counts.code),()=>"",Settings.get("quality")),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,outlineward:BorrowedOutlineRoom.preview("outlineward"),outlinemount:BorrowedOutlineRoom.preview("outlinemount"),dutygear:DutyGearRoom.preview,
     behindreturns:BlindPassageRoom.preview,
+    returnbench:ReturnTicketRoom.preview,
     plancloset:StitchedPlanRoom.preview("plancloset"),stitchtable:StitchedPlanRoom.preview("stitchtable"),
     thirdlanding:ThirdLandingRoom.preview("thirdlanding"),casefreight:ThirdLandingRoom.preview("casefreight"),
     tubeloft:SpeakingTubeRoom.preview("tubeloft"),tubeend:SpeakingTubeRoom.preview("tubeend"),

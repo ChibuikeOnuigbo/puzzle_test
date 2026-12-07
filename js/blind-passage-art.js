@@ -4,7 +4,7 @@ const BlindPassageArt=(D=>{
  const r=(x,y,w,h,f,s="none",k=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+k+'"/>';
  const e=(x,y,a,b,f)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'"/>';
  const g=(id,s)=>'<g id="v_'+id+'">'+s+'</g>';
- const left=[138,164,166,362],right=[975,164,166,362],plan=[988,177,157,334],clock=[975,181,166,359];
+ const left=[138,164,166,362],right=[975,164,166,362],plan=[988,177,157,334],clock=[975,181,166,359],ticketDoor=[763,174,160,352];
  function door(id,destination,box,preview,turned=false){
   const [x,y,w,h]=box,inner={x:x+12,y:y+11,width:w-24,height:h-14},id2="bp-door-"+id;
   const leaf=turned?p("M"+(x+9)+" "+(y+11)+"l38 18v"+(h-57)+"l-38 24Z","#51463c","#302821",3)+
@@ -42,7 +42,8 @@ const BlindPassageArt=(D=>{
  }
  function render(q,s,hs,preview=false){
   const copper=(route)=>p(route,"none","#302723",18)+p(route,"none","#796047",12)+p(route,"none","#a08460",2);
-  const bore=r(378,151,529,293,"#413932","#776049",3)+r(391,162,505,269,"#51463b","#352c28",2)+
+  const compact=(art)=>'<g transform="translate(125 0) scale(.67 1)">'+art+'</g>';
+  const bore=compact(r(378,151,529,293,"#413932","#776049",3)+r(391,162,505,269,"#51463b","#352c28",2)+
     p("M398 182h491m-491 228h491m-488-187h485m-485 37h485m-485 51h485m-485 39h485","none","#645342",2)+
     p("M421 164v266m442-266v266","none","#705845",6)+
     copper("M444 117v104q0 17 18 17h359q19 0 19 19v139")+
@@ -50,15 +51,15 @@ const BlindPassageArt=(D=>{
     copper("M637 138v224q0 12 18 12h60v49")+
     p("M432 206h24m47 59h22m100 41h23m182 23h21m-103 9h25","none","#756054",18)+
     p("M432 208h24m47 59h22m100 41h23m182 23h21m-103 9h25","none","#b19369",2)+
-    (q==="low"?"":p("M416 286l8 29-9 28 7 31m427-184-8 50m-301 115v25m95 10v13","none","#796352",1.2));
-  const a=bore+door("bp-back",D.source,left,preview)+
+    (q==="low"?"":p("M416 286l8 29-9 28 7 31m427-184-8 50m-301 115v25m95 10v13","none","#796352",1.2)));
+  const a=bore+door("bp-back",D.source,left,preview)+door("ot-entry",ReturnTicket.room,ticketDoor,preview,true)+
     (s.swing?door("bp-clock",D.receiver,right,preview):
      g("bp-fold",r(right[0],right[1],right[2],right[3],"#635247","#372c26",5)+
       r(986,175,143,339,"#534439","#3e342b",2)+p("M988 199h138m-138 84h138m-138 89h138m-138 115h138","none","#776251",3)+
       p("M1079 273v63h30m-19-9 3 11-10 1","none","#be9b6d",6)+p("M1079 273v65h30","none","#5c4835",1.4))),
-   bench=e(630,628,297,33,"#231e19")+
-    p("M413 497h427l51 53H370Zm-39 53h521v31H374Zm40 31h24l-3 48h-22Zm394 0h24v48h-22Z","url(#bp-wood)","#352921",3)+
-    p("M442 511h388l18 23H423Z","#4d3d34","#766054",2),
+   bench=e(543,628,205,33,"#231e19")+
+    p("M399 497h300l40 53H359Zm-35 53h378v31H364Zm39 31h24l-3 48h-22Zm294 0h24v48h-22Z","url(#bp-wood)","#352921",3)+
+    p("M429 511h254l18 23H413Z","#4d3d34","#766054",2),
    prop=s.witness?"":g("bp-witness",p("M540 493l107-8 44 39-126 8Z","#c9af81","#694e3b",2)+
       p("M557 500l94-5m-87 15 98-6m-93 15 34-2","none","#6c5743",2)+e(652,511,5,4,"#7f453b"));
   let h="";
@@ -66,7 +67,8 @@ const BlindPassageArt=(D=>{
    const k=(id,b,name)=>hs("bp-"+id,...b,name,"v_bp-"+id);
    h=k("back",left,"Take the ordinary return to the fitting table")+
     (s.swing?k("clock",right,"Use the real maintenance exit to the recorder"):k("fold",[1017,238,97,146],"Pull the bent maintenance lever"))+
-    (!s.witness&&s.swing?k("witness",[535,473,170,65],"Take the note left under the wall lining"):"");
+    (!s.witness&&s.swing?k("witness",[535,473,170,65],"Take the note left under the wall lining"):"")+
+    hs("ot-entry",...ticketDoor,"Step into the old checking room","v_ot-entry");
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-blind-passage="" data-door-wall="103,48,1172,526"><g id="layer-back">'+
    walls(q)+'</g><g id="layer-mid">'+a+bench+prop+'</g><g id="layer-front"></g><g id="hotspots">'+h+'</g></svg>';

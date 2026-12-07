@@ -4372,3 +4372,15 @@ or campaign-wide critical bug count is claimed.
 - The handwritten witness note is optional. The standing return
   stays available before and after pulling the lever. No effect on
   ordinary keys; no measured first-time campaign time added.
+
+### The Original Return
+- Mara's recorder-side checking bench holds three superficially identical
+  punched travel tickets. The mounted brass die and the real perforations
+  under the lamp identify the one original. The copyist stamped ink over
+  the missing holes; the copies cannot account for real arrivals.
+- Seating, lifting, and lamp state are reversible. Wrong copies do not
+  consume attempts or block movement. The return and the shortcut remain
+  independent of the optional ticket. Screen-reader evidence names the
+  position of apertures, not an answer.
+- Next: collect an uncoached first-play run and audit other existing locks.
+  No recorded first-time campaign duration yet.

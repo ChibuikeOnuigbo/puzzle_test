@@ -3,7 +3,8 @@ const BlindPassageRoom=((D,A)=>{
  const here=()=>State.get().room;
  const ink=()=>State.flag("fullSurvey")===true&&StitchedPlan.state(State.flag(StitchedPlan.key),StitchedPlan.edition(State.get().counts.code)).kept;
  const flag=()=>D.safe(State.flag(D.key),ink()),active=()=>!Rooms.transitioning()&&!Popups.count();
- const linked=(a,b)=>D.link(a,b,flag(),ink());
+ const owns=r=>D.owns(r)||r===ReturnTicket.room;
+ const linked=(a,b)=>(a===ReturnTicket.room||b===ReturnTicket.room)?ReturnTicketRoom.linked(a,b,flag().open):D.link(a,b,flag(),ink());
  const listed=()=>flag().open?[D.room]:[];
  const scene=hs=>A.render(Settings.get("quality"),flag(),hs);
  const preview=()=>A.render(Settings.get("quality"),flag(),()=>"",true);
@@ -36,5 +37,5 @@ const BlindPassageRoom=((D,A)=>{
  }
  const actions={"bp-open":()=>handle("open"),"bp-fold":()=>handle("fold"),"bp-witness":()=>handle("witness"),
   "bp-entry":()=>move(D.room),"bp-from-clock":()=>move(D.room),"bp-back":()=>move(D.source),"bp-clock":()=>move(D.receiver)};
- return Object.freeze({owns:D.owns,linked,listed,scene,preview,stitch,north,anchor,objective,hints,journal,actions});
+ return Object.freeze({owns,linked,listed,scene,preview,stitch,north,anchor,objective,hints,journal,actions});
 })(BlindPassage,BlindPassageArt);
