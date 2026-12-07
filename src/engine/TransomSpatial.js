@@ -88,13 +88,49 @@ function waypoint(s,from,to){
  }
  return to;
 }
-function see(s,from,to){
- if(partitions.some(w=>segmentHits(from,to,w)))return false;
- if(rails[s.screen]&&P.intersects(from,to,rails[s.screen]))return false;
- const n=Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.05);
- for(let i=0;i<=n;i++){const t=n?i/n:0;if(!floor(s,from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t))return false;}
- return true;
+// 3D ray/box in segment coordinates. The two raised slits are air for
+// light and sight, never floor for the walking/body-radius rules.
+const box3=(x0,x1,y0,y1,z0,z1)=>[[x0,x1],[y0,y1],[z0,z1]];
+const ceiling=2.86, partitionHeight=2.72, maskHeight=2.14;
+const volumes=boxes.map(({id,x0,x1,z0,z1})=>({id,range:box3(x0,x1,0,ceiling,z0,z1)}));
+const parts=partitions.map(({x0,x1,z0,z1})=>box3(x0,x1,0,partitionHeight,z0,z1));
+const slots=lintels.sides.map(([z0,z1])=>box3(lintels.x0,lintels.x1,lintels.low,lintels.high,z0,z1));
+const cloth=rails.map(r=>[
+ box3(r.a[0]-.045,r.a[0]+.045,0,maskHeight,r.a[1],r.b[1]),
+ box3(r.a[0]-.051,r.a[0]+.051,.40,1.99,r.a[1]+.055,r.b[1]-.055),
+ ...[r.a[1]+.055,r.b[1]-.085].map(z=>box3(r.a[0]-.058,r.a[0]+.058,.13,2.13,z,z+.032))
+]);
+function interval(from,to,box){
+ let lo=0,hi=1;
+ for(let axis=0;axis<3;axis++){
+  const d=to[axis]-from[axis],[min,max]=box[axis],a=from[axis];
+  if(Math.abs(d)<1e-10){if(a<min||a>max)return null;continue;}
+  const p=(min-a)/d,q=(max-a)/d;
+  lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q));
+  if(lo>hi)return null;
+ }
+ return [lo,hi];
 }
+function seeHeight(s,from,to){
+ if([...from,...to].length!==6||![...from,...to].every(Number.isFinite))return false;
+ if(parts.some(w=>interval(from,to,w))||(cloth[s.screen]||[]).some(w=>interval(from,to,w)))return false;
+ const spans=[];
+ for(const {id,range} of volumes){
+  if(id==="sill"&&!s.opened||id==="letter"&&!s.proof)continue;
+  const span=interval(from,to,range);if(span)spans.push(span);
+ }
+ for(const gap of slots){const span=interval(from,to,gap);if(span)spans.push(span);}
+ spans.sort((a,b)=>a[0]-b[0]);
+ let end=0;
+ for(const [lo,hi] of spans){
+  if(lo>end+1e-10)return false;
+  end=Math.max(end,hi);
+  if(end>=1-1e-10)return true;
+ }
+ return false;
+}
+const see=(s,from,to)=>seeHeight(s,[from[0],1.57,from[1]],[to[0],1.57,to[1]]);
+
 function adjacentStop(current,delta,yaw){
  const side=Math.sin(yaw)>=0?1:-1;
  return Math.max(0,Math.min(2,current+Math.sign(delta)*side));
@@ -134,6 +170,6 @@ function walk(s,view,dx,dz,delta,speed=2.65,body){
  view.area=floor(s,view.x,view.z)||view.area;
  return view;
 }
-return {rails,boxes,lintels,partitions,clearance:radius+watcher,watcherHeight,bodyOccludes,separates,floor,distance,safe,see,slide,adjacentStop,walk,beam,waypoint};
+return {rails,boxes,lintels,partitions,clearance:radius+watcher,watcherHeight,bodyOccludes,separates,floor,distance,safe,see,seeHeight,ceiling,partitionHeight,maskHeight,slide,adjacentStop,walk,beam,waypoint};
 };
 if(typeof module!=="undefined"&&module.exports)module.exports=TransomSpatial(require("./TransomWatch"));

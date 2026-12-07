@@ -73,3 +73,15 @@ movement with a stationary lit watcher, offscreen creature movement
 through creep and pursuit, and a sprint round both physical partitions.
 No character is repositioned by the demo once gameplay begins. The
 illustrated scene and older saves remain playable without WebGL.
+
+### The real raised slits
+
+The native watcher's sight used to test flat walkable floor. It therefore
+treated the drawn openings as opaque even when the flashlight reached the
+watcher's chest through an open one. Sight now traces the true 3D segment
+through the open room volumes and the two limited-height openings. The
+same wall, cabinet and screen dimensions are used by rendering and sight.
+The aim reticle uses those bounds too. The body continues to use its old
+floor and clearance logic, so the slit never becomes an escape shortcut.
+A ray from too high, too low, off the opening, or through the wool stays
+blocked. Cover and optional lamp puzzles are unchanged.

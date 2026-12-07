@@ -85,3 +85,28 @@ test("the walker cannot push through a frozen watcher, and old overlaps can sepa
  a.ok(m.bodyOccludes(from,{x:3.50,z:.68},[1,0,0],1.5));
  a.equal(m.bodyOccludes(from,{x:3.5,z:1.6},[1,0,0],1.5),false);
 });
+
+test("the raised transom sees between actual lintels, never through their wall or through cloth",()=>{
+ const s={screen:2}; // moved away from the positive-z slit
+ const from=[1.28,1.57,1.1],visible=[3.18,1.18,1.1];
+ a.equal(m.seeHeight(s,from,visible),true);
+ a.equal(m.see(s,[from[0],from[2]],[visible[0],visible[2]]),false,"two eye-height points meet the upper lintel");
+ for(const y of [.3,1.14,1.48,2.5])a.equal(m.seeHeight(s,[1.3,y,1.11],[3.18,y,1.11]),false);
+ a.equal(m.seeHeight(s,[1.3,1.32,-1.1],[3.18,1.32,-1.1]),false,"cloth covers the opposite slit");
+ a.equal(m.seeHeight({screen:1},[1.3,2.21,0],[3.14,2.21,0]),true,"air above the shorter screen opens through the normal jamb");
+ a.equal(m.seeHeight({screen:1},[1.3,1.57,0],[3.14,1.57,0]),false);
+ const p={x:1.45,z:1.1,area:"center"};
+ for(let i=0;i<65;i++)m.walk(s,p,1,0,.08);
+ a.equal(p.area,"center","sight does not add a walkable floor");
+ a.ok(p.x<2);
+});
+test("every off-edge ray is denied without depending on sample phase",()=>{
+ for(let n=0;n<1200;n++){
+  const z=.981+(n%249)*.001,
+    p=[1.2,1.35,z],q=[3.22,1.35,z];
+  a.equal(m.seeHeight({screen:2},p,q),true);
+  a.equal(m.seeHeight({screen:2},[p[0],p[1],.98-.00001],[q[0],q[1],.98-.00001]),false);
+ }
+ a.equal(m.seeHeight({screen:1},[4.5,1,.38],[6.72,1,-.8]),false,"closed sill volume does not admit sight");
+ a.equal(m.seeHeight({screen:1},[4.5,Infinity,.38],[6.72,1,-.8]),false);
+});

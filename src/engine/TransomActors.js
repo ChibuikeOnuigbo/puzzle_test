@@ -15,7 +15,7 @@ const TransomActors=(EntityAI,Rules,Spatial)=>{
    "sill/letter":[7.05,-1.8],"letter/sill":[7.05,-1],
    "annex/letter":[4.38,-3.18],"letter/annex":[3.62,-3.18]
  };
- const point=p=>[p.x,p.z];
+ const point=p=>[p.x,p.z],rayPoint=p=>[p.x,p.y,p.z];
  const roomAt=(s,p)=>Spatial.floor(s,p.x,p.z);
  function adjacent(s,r){
    return Object.keys(anchors).filter(to=>Rules.linked({...s,room:r},to)).map(room=>({room,attenuation:.68}));
@@ -39,7 +39,7 @@ const TransomActors=(EntityAI,Rules,Spatial)=>{
        const p=Spatial.waypoint(s,point(from),point(to));
        return {x:p[0],y:to.y,z:p[1]};
      },
-     hasLineOfSight:(a,b)=>(a===eye||!p.covered)&&Spatial.see(s,point(a),point(b)),
+     hasLineOfSight:(a,b)=>(a===eye||!p.covered)&&Spatial.seeHeight(s,rayPoint(a),rayPoint(b)),
      nextPosition(q,old,r){
        if(!Spatial.safe(s,point(q)))return false;
        if(p.solid&&!Spatial.separates(point(q),point(p),point(old)))return false;

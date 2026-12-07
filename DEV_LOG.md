@@ -4789,3 +4789,11 @@ their existing behavior.
   evidence, or ending flag.
 - This is a story payoff, not counted campaign length. Next, add
   playable core progression and obtain qualifying blind timing.
+
+### The transom slits admit sight, not bodies
+
+- The native watcher and the player's interaction ray now use actual
+  3D openings and finite cloth and cabinet volumes, not sampled floor
+  squares. A lit watcher can freeze in a slit without acquiring a new
+  route through the wall. Added edge, height, and body regressions.
+- No playtime is inferred from these tests. Continue core story growth.

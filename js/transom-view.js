@@ -48,8 +48,8 @@ const TransomView=(()=>{
        const d=ax*dx+az*dz+ay*dy;
        if(d<=.02||d>2.15||best&&d>best.distance)continue;
        if(Math.hypot(ax-dx*d,az-dz*d,ay-dy*d)>item.radius)continue;
-       const target=[item.x-dx*.07,item.z-dz*.07];
-       if(!S.see(st,[v.x,v.z],target)||S.bodyOccludes(v,api.actor().position,[dx,dy,dz],d))continue;
+       const target=[item.x-dx*.07,item.y-dy*.07,item.z-dz*.07];
+       if(!S.seeHeight(st,[v.x,1.57,v.z],target)||S.bodyOccludes(v,api.actor().position,[dx,dy,dz],d))continue;
        best={...item,distance:d};
      }
      return best;
@@ -57,7 +57,7 @@ const TransomView=(()=>{
    function geometry(st){
      const xs=[...new Set(S.boxes.flatMap(b=>[b.x0,b.x1]))].sort((a,b)=>a-b);
      const zs=[...new Set([...S.boxes.flatMap(b=>[b.z0,b.z1]),...S.lintels.sides.flat()])].sort((a,b)=>a-b);
-     const pos=[],color=[],height=2.86;
+     const pos=[],color=[],height=S.ceiling;
      const p=(x,z,y=0)=>[x,y,z];
      const fill=(c,...pts)=>{for(const i of [0,1,2,0,2,3]){pos.push(...pts[i]);color.push(...c);}};
      const floor=(x,z)=>S.floor(st,x,z);
@@ -87,7 +87,7 @@ const TransomView=(()=>{
      }
      for(const [i,w] of S.partitions.entries()){
        const {x0:x,x1:u,z0:z,z1:v}=w,ink=i?[.28,.28,.24]:[.37,.299,.246];
-       solid(ink,x,z,u,v,0,2.72);
+       solid(ink,x,z,u,v,0,S.partitionHeight);
        solid(colors.iron,x-.014,z+.04,u+.014,v-.04,.016,.17);
        solid(colors.edge,x-.012,z+.04,u+.012,v-.04,2.51,2.63);
        for(let q=z+.24;q<v-.12;q+=.52){
@@ -101,7 +101,7 @@ const TransomView=(()=>{
        fill(colors.paper,p(x+.045,grip,.47),p(u-.045,grip,.47),p(u-.045,grip,.66),p(x+.045,grip,.66));
      }
      const b=S.beam(st,seed()),r=b.occluder,l=b.lamp;
-     solid(colors.iron,r.a[0]-.045,r.a[1],r.a[0]+.045,r.b[1],0,2.14);
+     solid(colors.iron,r.a[0]-.045,r.a[1],r.a[0]+.045,r.b[1],0,S.maskHeight);
      solid(colors.red,r.a[0]-.051,r.a[1]+.055,r.a[0]+.051,r.b[1]-.055,.40,1.99);
      for(const z of [r.a[1]+.055,r.b[1]-.085])solid(colors.edge,r.a[0]-.058,z,r.a[0]+.058,z+.032,.13,2.13);
      flat(colors.ash,r.a[0]-.31,r.a[1]-.04,r.a[0]+.36,r.b[1]+.07,.014);

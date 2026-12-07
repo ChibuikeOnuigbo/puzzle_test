@@ -53,3 +53,19 @@ test("the native watcher can still pursue but cannot occupy the player's body",(
  const gap=Math.hypot(e.position.x-player.x,e.position.z-player.z);
  a.ok(gap>=.44&&gap<.46);
 });
+
+test("the real actor can freeze through daylight in a raised slit without walking through it",()=>{
+ const R=require("../src/engine/TransomWatch"),A=require("../src/engine/TransomActors"),S=require("../src/engine/TransomSpatial");
+ const s={...R.fresh(),joined:true,screen:2},e=A.begin("screen-room");
+ Object.assign(e.position,{x:3.18,y:1.18,z:1.1});
+ const p={x:1.28,z:1.1,yaw:Math.PI/2,pitch:Math.atan2(1.18-1.57,3.18-1.28),lit:true,solid:true};
+ const initial={...e.position};
+ A.run(s,e,p,.05);
+ a.equal(e.frozen,true);
+ for(let i=0;i<25;i++)A.run(s,e,p,.05);
+ a.deepEqual(e.position,initial);
+ a.equal(S.safe(s,[2.24,1.1]),false);
+ s.screen=0;
+ A.run(s,e,p,.05);
+ a.equal(e.frozen,false,"cloth covers the same opening the camera had used");
+});
