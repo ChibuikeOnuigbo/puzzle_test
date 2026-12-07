@@ -191,8 +191,12 @@ const SurveyFilm = (() => {
     draw();
   }
 
-  function transportArt(art, bands, total, cursor, caption, label) {
-    const x = frame => 49 + 562 * frame / total;
+  function transportArt(art, bands, total, cursor, caption, label, holdCursor = null) {
+    const hasStop = Number.isFinite(holdCursor);
+    // Keep real film overrun visible instead of clipping it at the end pin.
+    const travel = hasStop ? total + 16 : total;
+    const x = frame => 49 + 562 * frame / travel;
+    const at = x(Math.min(cursor, travel));
     let start = 0;
     art.innerHTML = `<svg viewBox="0 0 660 211" role="img" aria-label="${label}">
       <defs><linearGradient id="transport-chassis" x2=".2" y2="1"><stop stop-color="#666956"/><stop offset=".6" stop-color="#3d493c"/><stop offset="1" stop-color="#33382e"/></linearGradient></defs>
@@ -204,15 +208,19 @@ const SurveyFilm = (() => {
         <rect x="${53 + i * 25.5}" y="132" width="10" height="5" rx="1" fill="#ccac80" opacity=".72"/>`).join("")}
       ${bands.map(({ length, name, tone }) => {
         const from = x(start);
-        const to = x(Math.min(total, start + length));
+        const to = x(Math.min(travel, start + length));
         start += length;
         return `<path d="M${from} 79h${to - from}v47H${from}Z" fill="${tone}" stroke="#3c382e"/>
           ${to - from > 37 ? `<text x="${(from + to) / 2}" y="107" fill="#eddcb8" text-anchor="middle" font-size="14" font-family="Georgia">${name}</text>` : ""}`;
       }).join("")}
       <path d="M49 154H611" stroke="#ab956b" stroke-width="1.5"/>
       ${Array.from({ length: 10 }, (_, i) => `<path d="M${x(i * total / 9)} 151v8" stroke="#c0a774"/>`).join("")}
-      <path d="M${x(Math.min(cursor, total))} 49v107" stroke="#f0c88a" stroke-width="2"/>
-      <path d="M${x(Math.min(cursor, total)) - 6} 49h12l-6 10Z" fill="#f0c88a"/>
+      ${hasStop ? `<path data-shutter-stop d="M${x(total)} 44v117" stroke="#e6cf9b" stroke-dasharray="4 3" stroke-width="1.5"/>
+        <path d="M${x(total)-4} 148h8v8h-8Z" fill="#e6cf9b"/>
+        <path data-shutter-hold d="M${x(holdCursor)} 124v36m-6 2 6-8 6 8Z" stroke="#9bc6b6" stroke-width="2" fill="#9bc6b6"/>
+        <text x="608" y="55" text-anchor="end" fill="#e0c9a0" font-family="Georgia" font-size="13">End pin · ${total}</text>` : ""}
+      <path ${hasStop ? "data-shutter-edge" : ""} d="M${at} 49v107" stroke="#f0c88a" stroke-width="2"/>
+      <path d="M${at - 6} 49h12l-6 10Z" fill="#f0c88a"/>
       <text x="330" y="185" text-anchor="middle" font-family="monospace" fill="#e4ceaa" font-size="15">FRAME ${cursor} / ${total}</text>
     </svg>`;
   }
@@ -318,11 +326,14 @@ const SurveyFilm = (() => {
     function draw() {
       const duration = Number(slider.value);
       controls.querySelector("output").textContent = duration + " frames";
+      const filmEnd = 60 + duration, holdEnd = 60 + Number(hold.value) * 12;
+      const relation = end => Math.abs(end - 90) < .01 ? "at the pin" : end < 90 ? "before the pin" : "past the pin";
       transportArt(art, [{ length: 24, name: "Place", tone: "#777d5b" }, { length: 36, name: "Name", tone: "#626d63" },
-        { length: duration, name: "Door", tone: "#966d50" }], 90, 60 + duration, "Shutter transport · 12 fps",
-      `Place occupies 24 frames and Name 36. Door extends the strip to frame ${60 + duration} of 90.`);
+        { length: duration, name: "Door", tone: "#966d50" }], 90, filmEnd, "Shutter transport · 12 fps",
+      `The door film ends ${relation(filmEnd)}. The shutter hold ends ${relation(holdEnd)}.`, holdEnd);
     }
     slider.addEventListener("input", draw);
+    hold.addEventListener("change", draw);
     controls.querySelector("button").addEventListener("click", () => {
       const error = timingError(1, { door: Number(slider.value), hold: Number(hold.value) });
       if (error) return respond(error, true);

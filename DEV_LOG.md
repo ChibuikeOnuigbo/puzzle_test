@@ -4619,3 +4619,11 @@ tracing. Next: check which other interactive clues can be visible earlier.
   with the original filing flag and existing-save panel.
 - Next: audit the late projection controls for more visual reference cues;
   keep the floor routes and established opening and ending intact.
+
+### Show when the booth shutter overshoots
+
+The film edge no longer sticks to the end of the scale when the Door
+segment is too long. The shutter hold has its own moving marker. Line
+both up with the physical end pin instead of converting frames in your
+head. The established timing values, later relay check and saves are
+unchanged; other instruments still use the original film transport.
