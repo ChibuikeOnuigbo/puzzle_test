@@ -6,6 +6,7 @@ const GateNegative = (() => {
     && !State.flag("finalOpen") && State.flag("basementPower") === true;
   const active = () => expected() && State.flag("cage-filed") === true;
   const pending = () => active() && !has("filed");
+  const compare = () => State.flag("gateNegativeCompare") === true;
   const seed = () => (Number(State.get().counts?.code) || 0) % 4;
   const correct = () => (seed() + 1) % 4;
   const notch = () => seed() % 2 ? "right" : "left";
@@ -30,16 +31,16 @@ const GateNegative = (() => {
   }
 
   function shelfArt() {
-    if (!pending()) return "";
+    if (!pending() || compare()) return "";
     return `<g id="v_gate-carrier" transform="translate(261 375)">
       <path d="M-4 35h67l8 10H-7Z" fill="#55432e"/>
       <path d="M0 45v15m58-15v15" stroke="#463627" stroke-width="5"/>
       ${has("carrier") ? "" : '<path d="M4 28l8-17h41l10 17Z" fill="#7c795c" stroke="#ada181" stroke-width="2"/><path d="M17 16h31" stroke="#bdb396" opacity=".5"/>'}
     </g>`;
   }
-  const shelfHotspot = hs => pending() ? hs("gate-carrier",250,372,79,64,"Inspect the glass carrier shelf","v_gate-carrier") : "";
+  const shelfHotspot = hs => pending() && !compare() ? hs("gate-carrier",250,372,79,64,"Inspect the glass carrier shelf","v_gate-carrier") : "";
   function inspect() {
-    if (!inBasement() || !pending()) return;
+    if (!inBasement() || !pending() || compare()) return;
     if (!has("carrier")) {
       set("carrier"); AudioM.pickup(); Rooms.render(); Game.refreshHUD();
     }
@@ -55,12 +56,12 @@ const GateNegative = (() => {
     const d = error === 1 ? 340 - drain : drain;
     return { hinge, drain, h, d, plate: error === 3 };
   }
-  function picture(index, overlay) {
+  function picture(index, overlay, frameOnly = false) {
     const { hinge, drain, h, d, plate } = geometry(index);
     const moving = index !== -1;
     const seenH = moving ? h : hinge, seenD = moving ? d : drain;
     const number = !moving || plate;
-    const marks = (x, y, ink, line) => `<path d="M${x-10} 54h20v15h-8v20h-12Z M${y-13} 154h26v12h-26Z" fill="${ink}" stroke="${line}" stroke-width="2"/>`;
+    const marks = (x, y, ink, line) => `<path data-gate-hinge="${x}" data-gate-drain="${y}" d="M${x-10} 54h20v15h-8v20h-12Z M${y-13} 154h26v12h-26Z" fill="${ink}" stroke="${line}" stroke-width="2"/>`;
     const region = x => x < 125 ? "left" : x > 205 ? "right" : "near the center";
     return `<svg viewBox="0 0 340 186" role="img" aria-label="${moving ? "Recorder exposure" : "Original dispatch"}" xmlns="http://www.w3.org/2000/svg">
       <rect x="1" y="1" width="338" height="184" rx="5" fill="#1c201b" stroke="#766653" stroke-width="2"/>
@@ -68,17 +69,18 @@ const GateNegative = (() => {
       <path d="M45 142V33h252v109H45Z" fill="#303429" stroke="#8b866a" stroke-width="2"/>
       <path d="M58 38v98m47-98v98m47-98v98m47-98v98m47-98v98m39-98v98" stroke="#44493b" stroke-width="3"/>
       <rect x="153" y="96" width="34" height="27" rx="2" fill="${number ? "#b1a287" : "#151916"}" stroke="#646347" stroke-width="2"/>
-      ${number ? '<text x="170" y="115" text-anchor="middle" fill="#28251f" font-size="15" font-family="monospace">17</text>' : ""}
+      ${number ? '<text data-gate-number x="170" y="115" text-anchor="middle" fill="#28251f" font-size="15" font-family="monospace">17</text>' : ""}
       ${marks(seenH, seenD, "#9caa95", "#272b22")}
       ${overlay ? marks(hinge, drain, "none", "#dfae60") : ""}
-    </svg><details class="recorder-transcript"><summary>Exposure description</summary><p>
+    </svg>${frameOnly ? "" : `<details class="recorder-transcript"><summary>Exposure description</summary><p>
       ${overlay ? `With the dispatch outline laid on the glass: the hinge ${seenH === hinge ? "matches" : "does not match"}; the drain ${seenD === drain ? "matches" : "does not match"}.` : `Hinge ${region(seenH)}. Drain ${region(seenD)}.`}
-      ${number ? "The plate reads 17." : "The number plate is blacked out."}</p></details>`;
+      ${number ? "The plate reads 17." : "The number plate is blacked out."}</p></details>`}`;
   }
 
   function open() {
     if (!pending() || !inBasement()) return false;
     if (!has("started")) { set("started"); Game.refreshHUD(); }
+    if (compare()) return openCompare();
     if (!has("carrier")) {
       Puzzles.paperPopup("THE UNCHECKED FEED", "<p>Mara's dispatch records the gate before the machine made a copy. The glass carrier is on the little shelf to the left of the screens.</p>");
       return true;
@@ -148,10 +150,7 @@ const GateNegative = (() => {
         } else {
           if (!overlay) { status.textContent = "Lay the registered dispatch over the exposure before filing."; return; }
           if (index === correct()) {
-            set("filed"); set("strikes",0); Popups.close(handle); Rooms.render(); Game.refreshHUD();
-            State.setCheckpoint("The gate still stood. The recorder kept the hinge and drain but covered number 17.");
-            AudioM.discover();
-            Puzzles.paperPopup("THE STREET REMEMBERS", "<p>The gate wasn't removed. The scratches and drain are exactly where Mara traced them. The recorder blacked out number 17 and left the gate standing. There was never a vacant lot.</p><p>The accepted negative clears the receiver deck.</p>");
+            finish(handle);
             return;
           }
           set("strikes",wrong()+1); AudioM.error();
@@ -165,7 +164,50 @@ const GateNegative = (() => {
     const handle = Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints})});
     return true;
   }
-  const objective = () => pending() && has("started") ? (has("carrier") ? "Verify Mara's gate record at the basement receiver" :
+  function finish(handle) {
+    set("filed"); set("strikes",0); Popups.close(handle); Rooms.render(); Game.refreshHUD();
+    State.setCheckpoint("The gate still stood. The recorder kept the hinge and drain but covered number 17.");
+    AudioM.discover();
+    Puzzles.paperPopup("THE STREET REMEMBERS", "<p>The gate wasn't removed. The scratches and drain are exactly where Mara traced them. The recorder blacked out number 17 and left the gate standing. There was never a vacant lot.</p><p>The accepted negative clears the receiver deck.</p>");
+  }
+
+  function openCompare() {
+    const title = "THE GATE NEGATIVE";
+    const panel = document.createElement("div");
+    panel.className = "gate-compare";
+    panel.dataset.gateCompare = "";
+    panel.innerHTML = `<p>Keep the hinge and drain. Lose the number.</p>
+      <figure data-gate-original>${picture(-1, false, true)}<figcaption>Mara’s original</figcaption></figure>
+      <div class="gate-compare-prints" role="group" aria-label="Recorder exposures">
+      ${["A","B","C","D"].map((label,index) => {
+        const {hinge,drain,h,d,plate} = geometry(index);
+        const description = `Hinge ${hinge === h ? "aligned" : "moved"}, drain ${drain === d ? "aligned" : "moved"}, number ${plate ? "visible" : "covered"}`;
+        return `<button type="button" data-gate-print="${index}" aria-label="Exposure ${label}. ${description}." aria-pressed="false">${picture(index, false, true)}<span aria-hidden="true">${label}</span></button>`;
+      }).join("")}</div>
+      <button class="btn primary" type="button" data-gate-keep disabled>Keep this frame</button>
+      <p class="recorder-feedback" role="status"></p>`;
+    const keep = panel.querySelector("[data-gate-keep]");
+    const status = panel.querySelector("[role=status]");
+    let selected = -1;
+    panel.addEventListener("click", event => {
+      if (!pending() || !inBasement()) return;
+      const picked = event.target.closest("[data-gate-print]");
+      if (picked) {
+        selected = Number(picked.dataset.gatePrint);
+        panel.querySelectorAll("[data-gate-print]").forEach(button => button.setAttribute("aria-pressed", String(button === picked)));
+        status.textContent = "";
+        keep.disabled = false;
+      } else if (event.target.closest("[data-gate-keep]") && selected >= 0) {
+        if (selected === correct()) finish(handle);
+        else { AudioM.error(); status.textContent = "That print doesn’t match. Look again."; }
+      }
+    });
+    const handle = Popups.open({title,bodyEl:panel,className:"work-panel",
+      ...Game.puzzleGuide({title,hints:["Use Mara’s original as the reference.","Compare the hinge at the top and the drain at the bottom. Pick the print with both in place and the address covered."]})});
+    return true;
+  }
+
+  const objective = () => pending() && has("started") ? (compare() || has("carrier") ? "Verify Mara's gate record at the basement receiver" :
     "Find the recorder glass on the basement shelf") : null;
-  return { pending, evidenceReady, shelfArt, shelfHotspot, inspect, open, objective, hints };
+  return { pending, compare, evidenceReady, shelfArt, shelfHotspot, inspect, open, objective, hints };
 })();

@@ -4574,3 +4574,18 @@ The shared first-person view now has a pressure-free analog stick: short
 movement creeps and long movement walks. A second finger can look, and
 round controls keep the torch, hand and room return distinct. The stick
 releases on touch cancellation or resize; keyboard and mouse still work.
+
+### Gate Negative: compare the prints, not menus
+
+- At the receiver, match the hinge and drain to Mara’s original. The
+  changed address plate is the clue. Select an exposure and file it.
+- Fresh Full Survey saves skip the carrier fetch and clamp menus. Old saves
+  keep their original clamp, jam and shutter recovery; no migration.
+- The Service Wing and Dispatch Cage evidence still gate the receiver, and
+  the accepted print still clears the existing route. A wrong print gives
+  immediate, retryable feedback.
+- Visual design reference: FM Studio’s official Disillusion Library walkthrough
+  (https://www.forgotten-hill.com/videos/f-h-disillusion-the-library/).
+  All gate drawings and clue positions are original to House 17.
+- Next: audit the required reference dossier and keep the physical investigation
+  separate from optional recorder work. Guided coverage is not first-play timing.

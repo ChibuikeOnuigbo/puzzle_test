@@ -271,6 +271,30 @@ async function service(page, hit, shot) {
 }
 
 async function gateNegative(page, hit, shot = async () => {}) {
+  if (await page.evaluate(() => GateNegative.pending() && GateNegative.compare())) {
+    await hit(page, "receiver");
+    const work = page.locator("[data-gate-compare]");
+    await work.waitFor();
+    const match = await work.evaluate(el => {
+      const read = frame => {
+        const marks = frame.querySelector("[data-gate-hinge]").dataset;
+        return [marks.gateHinge, marks.gateDrain, !!frame.querySelector("[data-gate-number]")];
+      };
+      const [hinge, drain] = read(el.querySelector("[data-gate-original]"));
+      return [...el.querySelectorAll("[data-gate-print]")].filter(frame => {
+        const [h, d, number] = read(frame);
+        return h === hinge && d === drain && !number;
+      }).map(frame => frame.dataset.gatePrint);
+    });
+    assert.equal(match.length, 1, "Exactly one print preserves both fixtures and removes the number");
+    await shot(page, "walk-gate-negative");
+    await work.locator(`[data-gate-print="${match[0]}"]`).click();
+    await work.locator("[data-gate-keep]").click();
+    await page.getByRole("dialog", {name:"THE STREET REMEMBERS"}).waitFor();
+    await close(page);
+    return;
+  }
+
   if (!await page.locator('#scene-holder [data-hs="gate-carrier"]').count()) return;
   await hit(page, "gate-carrier");
   const edge = await page.locator("[data-gate-chip]").innerText();

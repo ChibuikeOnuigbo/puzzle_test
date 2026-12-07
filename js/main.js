@@ -1186,6 +1186,7 @@ const Game = (() => {
       State.setFlag("hangingDocketLoadRevision",2);
       State.setFlag("dispatchCageRequired");
       State.setFlag("gateNegativeRequired");
+      State.setFlag("gateNegativeCompare");
       State.setFlag("sluiceEscapeRequired");
       State.setFlag("lanternCutEnabled");
       State.setFlag("paintedWitnessRequired");
