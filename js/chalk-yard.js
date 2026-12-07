@@ -184,8 +184,10 @@ const ChalkYard=(()=>{
         </g>
         ${s.uncovered&&!s.filed?'<g id="v_chalk-card"><path d="M818 393l56-8 30 20-53 17Z" fill="#d3b485" stroke="#785a3d" stroke-width="2"/><path d="M835 401l36-8m-27 14 37-9" stroke="#76634b" stroke-width="1.4"/></g>':""}
       </g>
+      ${StoneStayedRoom.hatch()}
       <path d="M638 590q94-22 139 5-19 20-127 12Z" fill="#252b21" opacity=".72"/>
       `,spots:hs("chalk-bank",142,105,166,275,"Return across the board to the near bank","v_chalk-bank")
+      +StoneStayedRoom.entry(hs)
       +(!s.uncovered?hs("chalk-cover",774,312,171,150,"Lift the shelter’s canvas cover","v_chalk-cover"):"")
       +(s.uncovered&&!s.filed?hs("chalk-card",808,380,106,53,"Take Mara’s shelter card","v_chalk-card"):"")
     });

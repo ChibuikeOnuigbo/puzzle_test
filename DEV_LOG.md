@@ -1,5 +1,9 @@
 # House 17 development log
 
+## The Stone That Stayed
+- The Dry Store now has a floor hatch after Mara’s original shelter card is found. Study a cutaway, turn and fit two stones, lower the real pin and follow the trough that stays dry. The ordinary board and porch return work before and after.
+- Fictional House mechanism inspired by [Smeaton’s 1759 lighthouse design](https://pictures.royalsociety.org/image-rs-10381) and [Trinity House’s chronology](https://www.trinityhouse.co.uk/about-us/history-of-trinity-house/timeline/1759). Real stone outlines are visible; no copied imagery, extra key lock, automatic notes or mandatory reading. First-time campaign duration remains unverified.
+
 ## Lift the wood the reticle actually touches
 - In the 3D Orchard, looking at a visible, reachable board end can now select the real wood surface, not just a small point hovering over it. The guide line and iron saddles still block the view when physically in the way. Unsafe lifting, board fit, walking space and save rules are unchanged.
 - The board, guide and saddle share their drawn dimensions with selection. First-time campaign length is still unverified. Next, audit another choice that opens play rather than adding a second lock.

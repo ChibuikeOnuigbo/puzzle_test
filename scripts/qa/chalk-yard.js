@@ -3,6 +3,7 @@ const assert=require("node:assert/strict");
 const {mkdirSync}=require("node:fs");
 const {join}=require("node:path");
 const {chromium}=require("playwright-core");
+const {visitStoneStayed}=require("../walk/stone-stayed");
 const root=process.env.HOUSE17_CHALK_CAPTURE;
 const url=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000";
 async function visit(browser,edition,standard=false){
@@ -64,10 +65,20 @@ async function visit(browser,edition,standard=false){
     await go("chalk-cross","chalkstore");
     await hit("chalk-cover");assert.equal((await check()).uncovered,true);
     await shot("store");
+    assert.equal(await page.locator("#scene-holder [data-hs=ss-entry]").count(),0);
     await hit("chalk-card");await page.getByRole("dialog",{name:"THE SHELTER CARD"}).waitFor();
     assert.equal((await check()).filed,true);
     await exit();await save("chalkstore");
     assert.equal((await check()).filed,true);
+    if(edition<=2){
+      const old=await page.evaluate(()=>State.flag("playerBookPassages")||[]);
+      await visitStoneStayed(page,hit,shot,{beforeWash:()=>save("stonebond"),afterWash:()=>save("stonebond"),clip:edition===2});
+      const afterward=await page.evaluate(()=>State.flag("playerBookPassages")||[]);
+      assert.equal(afterward.length,old.length+(edition===2?1:0));
+      if(edition===2)assert.ok(afterward.some(x=>x.id==="stone-stayed:proof"));
+      assert.equal(await page.evaluate(()=>State.flag("stone-stayed")?.proof),true);
+      assert.ok(await page.evaluate(()=>State.get().chapterMs["The Stone That Stayed"]>0));
+    }
     await go("chalk-bank","chalkyard");
     await go("chalk-home","rainbench");
     await go("rain-back","porch");
