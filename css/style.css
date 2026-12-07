@@ -1508,8 +1508,8 @@ body.reduced .relief-steps { animation:none; }
 .field-notebook-page [role=status] { min-height:1.2em;margin:.25rem 0;color:#c9b68f;font-size:.83rem; }
 
 .history-index { display:grid;gap:.6rem; }
-.history-index section { padding-block:.1rem .4rem; }
-.history-index h3 { margin:.1rem 0 .3rem; }
+.history-index section { display:flex;flex-wrap:wrap;gap:.45rem;padding-block:.1rem .4rem; }
+.history-index h3 { flex:0 0 100%;margin:.1rem 0 .2rem; }
 .history-options { display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0; }
 .history-options .btn.small,.history-index .btn.small { min-height:44px; }
 .history-question [aria-pressed=true] { outline:1px solid #d4aa70;outline-offset:-3px; }

@@ -4638,3 +4638,12 @@ unchanged; other instruments still use the original film transport.
   minutes when inspecting a clue. No automatic notes or recurring prompts.
 - Existing rooms, ordinary keys, inventory capacity, and endings are unchanged.
   Facts and institutional sources are listed in docs/HISTORY_17.md.
+
+### Easier phone taps in the history archive
+
+Small props keep their room placement and appearance. Only the archive
+shelves and filing plates get the full touch margin in screen pixels.
+Direct presses on normal doors, objects, mouse or keyboard stay the same.
+The station buttons now wrap with a clear gap. The small-phone regression
+starts from an off-art near miss that failed before the change, then checks
+that the original bookshelf, blank taps and missing-source gate still work.

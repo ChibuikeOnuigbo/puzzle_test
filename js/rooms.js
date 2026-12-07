@@ -4135,8 +4135,12 @@ const Rooms = (() => {
       const dx = Math.max(0, rect.left - x, x - rect.right);
       const dy = Math.max(0, rect.top - y, y - rect.bottom);
       const distance = Math.hypot(dx, dy);
-      // Measure in screen pixels so the allowance follows the displayed object size.
-      if (distance > 0 && distance <= 12
+      // The archive objects stay small in the picture. Give them their full
+      // 44px touch envelope without changing existing objects, or
+      // intercepting direct taps on any other prop, door or control.
+      const historyProp = spot.dataset.hs === "history-shelf" || spot.dataset.hs === "history-station";
+      const limit = historyProp ? 22 : 12;
+      if (distance > 0 && distance <= limit
         && dx <= Math.max(0, (44 - rect.width) / 2)
         && dy <= Math.max(0, (44 - rect.height) / 2)) {
         matches.push({ spot, distance });
