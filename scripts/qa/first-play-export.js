@@ -54,13 +54,24 @@ const url=process.env.HOUSE17_QA_URL||"http://localhost:3000";
     ["abstair","The Absent Caller"],["pmstair","The Printmaker’s Survey"],
     ["handoff","The Transfer Landing"],["streetindex","The Street Index"],
     ["rainbench","The Rain Bench"],["chalkyard","The Chalk Yard"],
-    ["sillwitness","The Green Sill"],["dryingdrop","The Blanket Drop"],["neighbourlanding","The Neighbour’s Landing"],["offsetprint","The Offset Print"],["signalawning","The Waiting Signal"]];
+    ["sillwitness","The Green Sill"],["dryingdrop","The Blanket Drop"],["neighbourlanding","The Neighbour’s Landing"],["offsetprint","The Offset Print"],["signalawning","The Waiting Signal"],
+    ["quietmask","The Quiet Mask Table"],["hushedusher","The Hushed Usher"],["unclaimedrow","The Unclaimed Row"],["sluice","The Street Below"]];
   for(const [room,name] of chapters){
     await p.evaluate(room=>State.setRoom(room),room);
     await p.waitForTimeout(42);
     const slice=await p.evaluate(name=>{State.logTime();return State.get().chapterMs[name];},name);
     a.ok(slice>0,name+" was recorded");
   }
+  await p.evaluate(()=>{
+    // A completed player returning through the physical Sluice must not
+    // accrue its seconds to the later splice or old reference frame.
+    State.setFlag("sluice-escaped",true);State.setFlag("finalOpen",true);State.setRoom("sluice");
+  });
+  const beforeSluice=await p.evaluate(()=>{State.logTime();return State.get().chapterMs["The Street Below"];});
+  await p.waitForTimeout(85);
+  const afterSluice=await p.evaluate(()=>{State.logTime();return State.get().chapterMs["The Street Below"];});
+  a.ok(afterSluice>beforeSluice,"the completed Sluice retains its own chapter clock");
+  await p.evaluate(()=>State.setFlag("finalOpen",false));
   // A fixture for aggregate time an older save knew but could no longer name.
   await p.evaluate(()=>{State.setRoom("porch");State.get().playMs+=4321;State.save();});
   const kept=await p.evaluate(()=>({...State.get().chapterMs}));

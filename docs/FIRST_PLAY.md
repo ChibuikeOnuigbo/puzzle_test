@@ -49,6 +49,11 @@ These files are separate from the three-consecutive-exact-tree automated
 gate. Checks on synthetic short and long fixtures are evidence that the
 validator works, not playtime or sample evidence.
 
+The Quiet Mask Table, the Hushed Usher, the Unclaimed Row and both
+views of the Street Below keep separate chapter splits. Returning
+through the completed Sluice does not move its seconds into a later
+chapter. Previously recorded unsplit time is not reconstructed.
+
 ## Continuing an older save
 
 The chapter receipt now retains every supported chapter across

@@ -175,6 +175,8 @@ const State = (() => {
     if(st.room==="flyloft")return "Nell’s Fly Loft";
     if(st.room==="audiencegallery")return "Audience Gallery";
     if(st.room==="ghostapron")return "Ghost Apron";
+    if(st.room==="quietmask"||st.room==="hushedusher"||st.room==="unclaimedrow"||st.room==="sluice")
+      return ROOM_CONFIG[st.room].name;
     if(st.room==="prompterpit")return "Prompter’s Pit";
     if (typeof GlassSidingRoom !== "undefined" && GlassSidingRoom.owns(st.room)) return "The Glass Siding";
     if (typeof DressersDoubleRoom !== "undefined" && DressersDoubleRoom.owns(st.room)) return "The Dresser’s Double";
@@ -225,7 +227,6 @@ const State = (() => {
     if (st.investigation.encounter === "restored") return "The Sealed Door";
     if (st.investigation.encounter === "escaped") return "Where Things Go";
     if (st.investigation.encounter) return "The Room That Goes Missing";
-    if (st.room === "sluice" && !st.flags["sluice-escaped"]) return "The Street Below";
     if (st.room === "basement" && st.flags["gate-negative-started"] && !st.flags["gate-negative-filed"]) return "The Gate Negative";
     if (st.flags.dispatchCageRequired && st.flags["service-wing-filed"] && !st.flags["cage-filed"] && st.room === "dispatchcage") return "The Dispatch Cage";
     if (typeof ChimeRoom !== "undefined" && ChimeRoom.owns(st.room)) return "A Door That Breathes";

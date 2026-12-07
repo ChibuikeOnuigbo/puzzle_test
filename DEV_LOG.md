@@ -4105,3 +4105,12 @@ or campaign-wide critical bug count is claimed.
 - The campaign's scripted walk now follows the regular threshold
   recovery if the Attendant actually catches it. It still takes and
   fits both original pieces and reads the actual clue. No state bypass.
+
+### First-play timing for the theatre and street drain
+- Mask Table, Hushed Usher, and Unclaimed Row keep their own chapter
+  splits instead of counting toward a broader survey chapter. The
+  completed street drain's return path also retains its own split,
+  independently of the later Splice Room.
+- Actual private export coverage visits those rooms and reopens the
+  local save before checking the timings. No fabricated first-play
+  sample, rewrite of older totals, or network upload.
