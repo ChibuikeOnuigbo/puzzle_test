@@ -24,6 +24,8 @@ const HouseCleanup=(()=>{
     closed:"scenery-canvas-folded",noticed:"scenery-canvas-noticed"});
  const galleryRag=Object.freeze({room:"audiencegallery",ajar:"gallery-rag-up",due:"gallery-rag-away",
     closed:"gallery-rag-turned",noticed:"gallery-rag-noticed"});
+ const liftRag=Object.freeze({room:"nellwork",ajar:"nell-lift-rag-raised",due:"nell-lift-rag-away",
+   closed:"nell-lift-rag-folded",noticed:"nell-lift-rag-noticed"});
  function repairOnTravel(st,to,beat,prop){
    const flags=st.flags;
    if(st.room===prop.room&&flags[prop.ajar]===true){
@@ -39,7 +41,7 @@ const HouseCleanup=(()=>{
   if(to===st.room||!st.flags||!elapsed(st.playMs)||!elapsed(beat)||beat===0)return false;
   const raw=st.flags[key], next={};
   for(const id of rooms)if(raw?.[id]==="wiped"||elapsed(raw?.[id])||(reactiveRoom(id)&&raw?.[id]==="disturbed"))next[id]=raw[id];
-  const drawerChanged=repairOnTravel(st,to,beat,drawer),clothChanged=repairOnTravel(st,to,beat,stageCloth),ragChanged=repairOnTravel(st,to,beat,galleryRag),proofChanged=repairOnTravel(st,to,beat,shedProof);
+  const drawerChanged=repairOnTravel(st,to,beat,drawer),clothChanged=repairOnTravel(st,to,beat,stageCloth),ragChanged=repairOnTravel(st,to,beat,galleryRag),proofChanged=repairOnTravel(st,to,beat,shedProof),liftChanged=repairOnTravel(st,to,beat,liftRag);
   let changed=false;
   if(rooms.includes(st.room)&&next[st.room]!=="wiped"&&(!reactiveRoom(st.room)||next[st.room]==="disturbed")){
     next[st.room]=st.playMs+beat;changed=true;
@@ -49,8 +51,8 @@ const HouseCleanup=(()=>{
     changed=true;
   }
   if(changed)st.flags[key]=next;
-  return changed||drawerChanged||clothChanged||ragChanged||proofChanged;
+  return changed||drawerChanged||clothChanged||ragChanged||proofChanged||liftChanged;
  }
- return {key,rooms:autoRooms,activeRooms:Object.freeze([...rooms,stageCloth.room,galleryRag.room]),travel,clean,disturbed,disturb,drawer,shedProof,stageCloth,galleryRag};
+ return {key,rooms:autoRooms,activeRooms:Object.freeze([...rooms,stageCloth.room,galleryRag.room,liftRag.room]),travel,clean,disturbed,disturb,drawer,shedProof,stageCloth,galleryRag,liftRag};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseCleanup;

@@ -4065,3 +4065,12 @@ or campaign-wide critical bug count is claimed.
 - Next: review first-time completion data when available, then a distinct
   visual deduction chapter and an audited UI/scene quality follow-up.
   Scripted modeled/browser routes are not 210–240 minutes of first play.
+
+### Nell’s workbench material and cloth pass
+- Remade the fitted workbench portal's sight line and the return view on
+  the same floor line. Warm light rolls over worn plaster and damp flags;
+  textured tiers use the existing source-checked service-stone finish.
+- Lifting the actual stained cloth exposes the old print in place. The
+  House can fold it flat after 17 active seconds away, never while
+  observed. The film, stand, sight marks and Nell’s saved account are
+  independent of the cloth. Both original directions on the stair work.

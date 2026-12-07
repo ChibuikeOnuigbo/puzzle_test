@@ -32,10 +32,15 @@ async function run(b,width,height,mobile,edition,adversarial){
     assert.equal(await p.locator("[data-nell-bench-hardware]").getAttribute("pointer-events"),"none");
     assert.equal(await p.locator("[data-nell-tray-material]").count(),adversarial?1:0);
     assert.equal(await p.locator("[data-nell-rag-tip]").count(),1);
+    assert.equal(await p.locator("[data-nell-destination='nellstair']").evaluate(e=>e.parentNode.hasAttribute("clip-path")),true);
+    assert.equal(await p.locator("[data-nell-workshop-finish]").getAttribute("data-nell-workshop-finish"),adversarial?"high":"low");
     const beforeRag=await p.evaluate(saved);
     await tap("rag");
-    await p.waitForFunction(()=>document.querySelector("#dialogue-text").textContent.includes("Oil on one corner"));
+    await p.waitForFunction(()=>document.querySelector("[data-nell-tray-print]")!==null);
+    assert.equal(await p.locator("[data-nell-bench-rag]").getAttribute("data-nell-cloth-raised"),"true");
     assert.deepEqual(await p.evaluate(saved),beforeRag);
+    await p.evaluate(()=>document.activeElement?.blur());
+    await snap("06-workbench-rag");
     await p.evaluate(()=>Dialogue.clear());
     await tap("film");await tap("mount");
     assert.equal(await spot("trace").count(),0);
@@ -134,7 +139,14 @@ async function run(b,width,height,mobile,edition,adversarial){
       assert.deepEqual((await p.evaluate(saved)).shade,before);
       await go("nellstair");await tap("board");await tap("fold");
     }
-    await go(witness);await tap("escort");await go("nellstair");await go("nellwork");await tap("file");
+    await go(witness);await tap("escort");await go("nellstair");await go("nellwork");
+    if(adversarial){
+      assert.equal(await p.locator("[data-nell-tray-print]").count(),0);
+      assert.equal(await p.evaluate(()=>State.flag(HouseCleanup.liftRag.closed)),true);
+      await tap("rag");await p.waitForFunction(()=>document.querySelector("[data-nell-tray-print]")!==null);
+      assert.equal(await p.evaluate(()=>State.flag(HouseCleanup.liftRag.noticed)),true);
+    }
+    await tap("file");
     assert.equal(await p.evaluate(()=>NellRoom.done()&&!NellRoom.pending()),true);
     await go("nellstair");await go("blindlanding");
     assert.equal(await p.locator('#hotspots [data-hs="blind-stair"]').count(),1);
