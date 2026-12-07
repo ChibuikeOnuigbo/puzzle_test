@@ -5,6 +5,8 @@ const DoorwayView=(()=>{
  const SVG="http://www.w3.org/2000/svg";
  let serial=0;
  const designs={
+   outlineward:{eye:[644,379],span:567,dark:.23,mist:.08,props:[]},
+   outlinemount:{eye:[644,384],span:519,dark:.21,mist:.06,props:[]},
    cotward:{eye:[658,400],span:561,dark:.21,mist:.068,props:[]},
    cotwash:{eye:[619,432],span:535,dark:.23,mist:.09,props:[]},
    rainbasin:{eye:[621,415],span:549,dark:.17,mist:.23,props:["v-rain-workshop"]},

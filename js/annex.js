@@ -194,7 +194,8 @@ const Annex = (() => {
     lowercistern: {...LowerCisternRoom.actions,"sn-in":SiltNurseryRoom.actions["sn-in"]},
     siltnursery: SiltNurseryRoom.actions,
     dryingdrop: {...DryingPassageRoom.actions,"un-enter":UnplayedNoteRoom.actions["un-enter"]},
-    unplayednote: {...UnplayedNoteRoom.actions,"dg-in":DutyGearRoom.actions["dg-in"]},
+    unplayednote: {...UnplayedNoteRoom.actions,"dg-in":DutyGearRoom.actions["dg-in"],"ol-in":BorrowedOutlineRoom.actions["ol-in"]},
+    outlineward:BorrowedOutlineRoom.actions,outlinemount:BorrowedOutlineRoom.actions,
     dutygear: DutyGearRoom.actions,
     chalkyard: {...ChalkYard.actions,"ef-to-step":ErasedFootwayRoom.actions["ef-to-step"]},
     chalkstore: ChalkYard.actions,
@@ -608,6 +609,7 @@ const Annex = (() => {
     siltnursery: SiltNurseryRoom.scene,
     dryingdrop: DryingPassageRoom.drop,
     unplayednote: UnplayedNoteRoom.scene,
+    outlineward:BorrowedOutlineRoom.scene,outlinemount:BorrowedOutlineRoom.wash,
     dutygear: DutyGearRoom.scene,
     chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
@@ -959,7 +961,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -1036,6 +1038,7 @@ const Annex = (() => {
           if (SiltNurseryRoom.owns(room)||SiltNurseryRoom.owns(exit)) return SiltNurseryRoom.linked(room,exit);
           if (LowerCisternRoom.owns(room)||LowerCisternRoom.owns(exit)) return LowerCisternRoom.linked(room,exit);
           if (DutyGearRoom.owns(room)||DutyGearRoom.owns(exit)) return DutyGearRoom.linked(room,exit);
+          if (BorrowedOutlineRoom.owns(room)||BorrowedOutlineRoom.owns(exit)) return BorrowedOutlineRoom.linked(room,exit);
           if (UnplayedNoteRoom.owns(room)||UnplayedNoteRoom.owns(exit)) return UnplayedNoteRoom.linked(room,exit);
           if (DryingPassageRoom.owns(room)||DryingPassageRoom.owns(exit)) return DryingPassageRoom.linked(room,exit);
           if (ErasedFootwayRoom.owns(room)||ErasedFootwayRoom.owns(exit)) return ErasedFootwayRoom.linked(room,exit);

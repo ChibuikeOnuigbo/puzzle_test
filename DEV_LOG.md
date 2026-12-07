@@ -1,5 +1,20 @@
 # House 17 development log
 
+## The Borrowed Outline
+- Added a two-room investigation where the player's actual silhouette
+  can cover Etta's two stitch marks. Move across the tiled dais, choose
+  a posture and close one of the two lanterns, then lift the screen's
+  release. The light on the cloth and the floor shadow use the same
+  point-source geometry; the old stencil is visible in the next room.
+- The room has two normal, reciprocal open doorways. The earlier
+  five-beat cylinder, all other doors and Standard mode stay untouched.
+  No Inspect step, waiting or punishment was added. Medium and Low
+  retain the same shapes; signed information is an optional hint.
+- Browser and seeded model checks are not first-play measurements.
+  Next: check the story receipt after Continue, verify all three
+  graphics/input cases, and compare the new frames against the wall.
+
+
 ## Let the Hushed Usher's drops hit the boards
 - The old 3D drips were drawn from his current transform every frame, so
   falling liquid moved sideways with him. Now each drop detaches at the

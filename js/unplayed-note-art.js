@@ -97,7 +97,7 @@ const UnplayedNoteArt=(B=>{
    let hot="";
    const gear=DutyGearRoom.fromNote(hs);
    if(!passive){
-     hot=gear.hot+hs("un-exit",158,187,146,307,"Return to the Blanket Drop","un-return-door");
+     hot=gear.hot+BorrowedOutlineRoom.entry(hs)+hs("un-exit",158,187,146,307,"Return to the Blanket Drop","un-return-door");
      if(!t.state.open){
        hot+=hs("un-end",418,445,67,40,"Reverse the pinned cylinder","un-direction")+
          hs("un-crank",921,312,83,82,"Crank one full five-beat turn","un-crank");
