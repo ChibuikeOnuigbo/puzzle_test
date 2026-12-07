@@ -60,3 +60,16 @@ A 0–2 mm free gap per pad lets the centered backing board settle; exactly one
 of the three authored frames fits. Trials never consume the backing board or
 alter the normal West Bedroom passage. This replaces the earlier number
 field, not the succeeding bathroom, linen and service-stair evidence.
+
+## The Soft Landing
+After verifying the real Staff Stair tally, a floor hatch leads to a loading
+leaf. Study the worn stop, then turn the hinge to seat the board at a safe
+height. The painted notch can hold a raised board but leaves a drop. Even on
+the right notch, unroll the runner before walking. Open the parcel store on
+the far side and see what the House counted as luggage.
+
+None of the failures seals the hatch or consumes the cloth. Both exits from
+the story encounter keep the ordinary Linen and Dining connections separate.
+The parcel ticket remains available and only enters the selected passage
+section of the notebook with an explicit click. This authored detour is
+not counted toward the existing finite-state result above.

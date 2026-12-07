@@ -1,5 +1,9 @@
 # House 17 development log
 
+## The Soft Landing: the route hiding beneath the staff stair
+- Uncover a loading leaf and use the worn notch, real slope, and a cloth runner to cross. Wrong trials leave the service routes and the runner intact. The parcel store reveals how Mara hid two visitors in a record full of luggage. No added key test or required manual notes.
+- Next: look for a substantial new Act IV story route rather than repeat this kind of crossing. First-time play length remains unverified.
+
 ## Ground the staff stair and open its real view
 - The low tread and riser silhouettes remain readable; Medium and High add separately clipped worn pine surfaces and recessed linings. The plate is fixed to the distant lintel instead of floating over the steps. Through the opening you see the Linen Room from the service stair, not a flat painted wall.
 - The original stair and Dining route are unaffected. Next: strengthen the staff tally with real scene evidence and keep chapter durations separate from guided checks.

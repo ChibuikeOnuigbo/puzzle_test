@@ -405,7 +405,9 @@ const Annex = (() => {
     streetindex: StreetIndex.actions,
     collectorpassage: CollectorRun.passageActions,
     collectorstair: CollectorRun.stairActions,
+    softlanding:SoftLandingRoom.actions,softstore:SoftLandingRoom.actions,
     servicepassage: {
+      "sf-enter":SoftLandingRoom.actions["sf-enter"],
       dining() { travel("diningroom"); },
       linen() { travel("linenroom", `The stair only climbs ${serviceSteps} steps. It brings me up a floor all the same.`); },
       "transfer-book"() { OperatorTrail.inspect("servicepassage"); },
@@ -861,6 +863,7 @@ const Annex = (() => {
     streetindex: StreetIndex.scene,
     collectorpassage: CollectorRun.passageScene,
     collectorstair: CollectorRun.stairScene,
+    softlanding:SoftLandingRoom.scene,softstore:SoftLandingRoom.scene,
     servicepassage(hs) {
       return scene({ wall: "#6d523e", dark: "#30221a", side: "#3a2c23", floor: "#4b362b", light: "#e3b879" },
         `<path d="M135 176H1150M135 254H1150M135 332H1150M135 410H1150M135 488H1150" stroke="#3f3229" stroke-width="3" opacity=".5"/>
@@ -883,8 +886,8 @@ const Annex = (() => {
           <path d="M390 539h212" stroke="#795b40" stroke-width="7"/>
           ${[424,467,510,553].map(x => `<ellipse cx="${x}" cy="474" rx="18" ry="5" fill="#c4af91" stroke="#79664e" stroke-width="2"/>`).join("")}
           <ellipse cx="591" cy="474" rx="17" ry="5" fill="#929b94" stroke="#4f5a56" stroke-width="2"/>
-        </g>${OperatorTrail.artwork("servicepassage")}${ServiceWing.art()}`,
-        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"], ...OperatorTrail.spots("servicepassage"), ...ServiceWing.spots()], hs);
+        </g>${OperatorTrail.artwork("servicepassage")}${ServiceWing.art()}${SoftLandingRoom.homeArt()}`,
+        [["dining",145,169,145,340,"Return to the Dining Room"], ["linen",716,191,312,321,"Climb the stair to the Linen Room"], ["board",358,196,251,176,"Read the serving board"], ["trolley",365,458,257,122,"Inspect the serving trolley"], ...OperatorTrail.spots("servicepassage"), ...ServiceWing.spots(), ...SoftLandingRoom.homeSpots()], hs);
     },
     linenroom(hs) {
       return scene({ wall: "#555851", dark: "#2a2c29", side: "#333b37", floor: "#48433a", light: "#d9bd89" },
@@ -1042,6 +1045,7 @@ const Annex = (() => {
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
     floors.Upstairs.push(...HeldStoolRoom.listed());
+    floors["Ground floor"].push(...SoftLandingRoom.listed());
     floors.Upstairs.push(...ColdGlassRoom.listed(),...TwoTinesRoom.listed(),...CountervoiceRoom.listed(),...CreasedAddressRoom.listed(),...ReceivingTurntableRoom.listed(),...ReceivingWitnessTapeRoom.listed());
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash",...ReturnedServingsRoom.listed());
     floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed(),...BorrowedMinuteRoom.listed(),...EmptyShiftRoom.listed());
@@ -1091,6 +1095,7 @@ const Annex = (() => {
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
           if (exit === "trackreceive") return BlankTrack.crossed();
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
+          if(SoftLandingRoom.owns(room)||SoftLandingRoom.owns(exit))return SoftLandingRoom.link(room,exit);
           if(HeldStoolRoom.owns(room)||HeldStoolRoom.owns(exit))return HeldStoolRoom.linked(room,exit);
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");

@@ -729,6 +729,20 @@ async function transferTrail(page, hit, shot, resume = async () => {}, afterWest
   await page.getByRole("heading", { name: "THE STAIR TALLY MATCHES" }).waitFor();
   const staff = await readNote();
   await close(page);
+  if(await page.locator('[data-hs="sf-enter"]').count()){
+    await travel("sf-enter","softlanding");
+    const worn=page.getByRole("button",{name:/^Worn notch; set this catch/});
+    if(nativeTouch)await worn.tap();else await worn.press("Enter");
+    await hit(page,"sf-turn");
+    await hit(page,"sf-take");
+    await hit(page,"sf-runner");
+    await travel("sf-step","softstore");
+    await hit(page,"sf-file");
+    await page.getByRole("dialog",{name:"THE UNCOUNTED PARCELS"}).waitFor();
+    await close(page);
+    await travel("sf-back","softlanding");
+    await travel("sf-back","servicepassage");
+  }
 
   await travel("dining", "diningroom");
   await hit(page, "transfer-book");
