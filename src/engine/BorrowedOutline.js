@@ -11,8 +11,8 @@ const BorrowedOutline=(()=>{
   const t=(zScreen-lamp.z)/(p.z-lamp.z);
   return {x:lamp.x+(p.x-lamp.x)*t,y:lamp.y+(p.y-lamp.y)*t,t};
  };
- function shade(slot,low,i){
-  const l=lamps[i],s=slabs[slot];if(!l||!s)return null;
+ function shadeAt(s,low,i){
+  const l=lamps[i];if(!l||!s||s.z<=l.z+.007||s.z>=zScreen)return null;
   const h=low?1.24:1.69,k=low?.84:1;
   const p=(x,y,z=0)=>proj(l,{x:s.x+x,y,z:s.z+z});
   // The wrist rests on the waist apron, the other arm hangs down. It is
@@ -23,6 +23,7 @@ const BorrowedOutline=(()=>{
    p(.31*k,h-.32,.046),p(.211*k,h-.193),p(.082,h-.08)];
   return {head,hand,body};
  }
+ const shade=(slot,low,i)=>shadeAt(slabs[slot],low,i);
  const valid=p=>Math.abs(p.x)<width-.19&&p.y>.19&&p.y<height-.19;
  const delta=(a,b)=>Math.max(Math.abs(a.head.x-b.head.x),Math.abs(a.head.y-b.head.y),
    Math.abs(a.hand.x-b.hand.x),Math.abs(a.hand.y-b.hand.y));
@@ -54,6 +55,6 @@ const BorrowedOutline=(()=>{
   }
   return "";
  }
- return {room,wash,home,key,owns,linked,zScreen,width,height,lamps,slabs,proj,shade,edition,restore,act,match};
+ return {room,wash,home,key,owns,linked,zScreen,width,height,lamps,slabs,proj,shade,shadeAt,edition,restore,act,match};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BorrowedOutline;

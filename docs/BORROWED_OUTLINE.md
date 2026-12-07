@@ -34,5 +34,23 @@ Checks: `node --test tests/borrowed_outline.test.js` and
 `node scripts/qa/borrowed-outline.js` against the browser test server.
 The browser follows the visible stitch positions, proves two lit
 lamps cannot release the latch, takes the note, and returns through
-both doors on mouse/touch/keyboard. This is authored 2.5D, not a
-free-walking 3D scene or a first-play duration measurement.
+both doors on mouse/touch/keyboard. These checks do not measure
+first-play duration.
+
+## First-person dais
+
+The optional 3D button opens the same room, not a separate puzzle.
+Floor slabs, both shutters, the low rail, the note tray and the
+two open recesses use measured world geometry. Head, wrist and
+cast shadows follow the actual foot position. The figure stays
+posed toward the screen; the camera can glance around. The caption
+changes only with nearby physical controls, not an inspection menu.
+Step into the actual slab marks to register an aligned outline;
+shadows from two lanterns still cannot trigger the tray. The
+opened tray and note are shared with the illustrated view and
+Continue. The same ordinary doors work before any deduction.
+
+Run `node --test tests/outline-walk.test.js` and
+`node scripts/qa/outline-walk.js` for bounded movement, frame solids,
+both exits, actual free movement, canvas shadows, note retrieval and the
+no-WebGL fallback. Do not count a second camera as additional playtime.

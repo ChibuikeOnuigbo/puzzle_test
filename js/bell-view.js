@@ -41,11 +41,12 @@ const BellView=(()=>{
      for(const button of moveButtons)button.setAttribute("aria-label",moveLabel(button.dataset.bellMove));
    }
    let expanded=false,observer=null;
+   const shortLandscape=matchMedia("(orientation:landscape) and (max-height:520px)");
    const budget=mode.adaptive===true?FrameBudget.create():null;
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
      let next=vertical?{w:384,h:480}:{w:640,h:360};
-     if(expanded){
+     if(expanded||shortLandscape.matches){
        const rect=picture.getBoundingClientRect(),q=Settings.get("quality");
        if(rect.width>1&&rect.height>1){
          const cap=q==="low"?596:q==="medium"?752:936,
@@ -111,7 +112,7 @@ const BellView=(()=>{
      updateAspect();
    }
    if(typeof ResizeObserver==="function"){
-     observer=new ResizeObserver(()=>{if(expanded)updateAspect();});
+     observer=new ResizeObserver(()=>{if(expanded||shortLandscape.matches)updateAspect();});
      observer.observe(picture);
    }
    let exitTap=null;

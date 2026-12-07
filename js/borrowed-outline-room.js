@@ -1,6 +1,7 @@
 /* A visual act: move under the actual lanterns, leave just one beam. */
 "use strict";
 const BorrowedOutlineRoom=((B,A)=>{
+ let native=false;
  const here=()=>State.get().room,edition=()=>B.edition(State.get().counts.code);
  const ready=id=>id===here()&&!Rooms.transitioning()&&!Popups.count();
  const available=()=>State.flag("fullSurvey")===true&&(B.owns(here())||UnplayedNoteRoom.available());
@@ -37,7 +38,24 @@ const BorrowedOutlineRoom=((B,A)=>{
      document.querySelector(`#scene-holder #hotspots [data-hs="${want}"]`)?.focus({preventScroll:true});
    }
  }
- const actions={"ol-in":()=>go(B.room),"ol-out":()=>go(B.home),"ol-bay":()=>go(B.wash),"ol-back":()=>go(B.room),
+ function startNative(){
+   if(native||!ready(B.room))return;
+   const ed=edition(),s=read(ed);
+   native=OutlineWalkRoom.open(s,ed,(out,save)=>{
+    if(out==="blocked")return;
+    State.setFlag(B.key,save);AudioM[out==="filed"?"pickup":"woodCatch"]();
+    if(out==="filed"){
+     State.logEvent("survey","Recovered Etta’s lantern testimony");Game.refreshHUD();
+    }
+   },(exit,lost)=>{
+    native=false;
+    if(exit){go(exit);return;}
+    if(here()!==B.room)return;
+    Rooms.render();
+    if(lost)RoomFeedback.show("The illustrated lantern dais still works.");
+   });
+ }
+ const actions={"ol-world":startNative,"ol-in":()=>go(B.room),"ol-out":()=>go(B.home),"ol-bay":()=>go(B.wash),"ol-back":()=>go(B.room),
   "ol-left":()=>act("lamp",0),"ol-right":()=>act("lamp",1),"ol-posture":()=>act("posture"),
   "ol-shutter":()=>act("shutter"),"ol-ticket":()=>act("file")};
  for(let i=0;i<B.slabs.length;i++)actions["ol-step-"+i]=()=>act("walk",i);

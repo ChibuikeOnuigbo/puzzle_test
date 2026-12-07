@@ -1,5 +1,21 @@
 # House 17 development log
 
+## Walk the Borrowed Outline in first person
+- Added actual collidable geometry for the lanterns, low rail, tray and
+  two open recesses, plus the same calculated living outline on the
+  native muslin screen and the floor. Moving between slabs changes where
+  the head and wrist land without replacing the physical screen.
+- Set your feet in one set of countersunk marks to register a valid
+  shadow. Native and illustrated modes share the original note,
+  lantern state and ordinary exits. A missing renderer keeps the
+  illustrated version usable, and no existing door gains a new lock.
+- In short landscape the Walk row used to disappear under the footer.
+  Reserve it before sizing the viewport and match the buffer to the
+  available picture. This keeps touch and the center ray usable.
+- A camera alternative is not additional duration. Next: replay both
+  input modes, test physical extents, and vet the older room scene.
+
+
 ## The Borrowed Outline
 - Added a two-room investigation where the player's actual silhouette
   can cover Etta's two stitch marks. Move across the tiled dais, choose

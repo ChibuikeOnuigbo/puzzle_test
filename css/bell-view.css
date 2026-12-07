@@ -52,3 +52,24 @@ body:has(.bell-walk-stage canvas:hover) #cursor-label{visibility:hidden}
 }
 .popup-panel.bell-walk-expanded .bell-walk-tools{margin:6px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
 .popup-panel.bell-walk-expanded .popup-foot{flex:none;padding:6px max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+
+/* Short landscape should not require scrolling a modal to reach Walk.
+   The picture takes only the space left by two fixed control rows. */
+@media (orientation:landscape) and (max-height:520px){
+  .popup-panel.bell-walk-popup:not(.bell-walk-expanded){
+    height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);
+  }
+  .bell-walk-popup:not(.bell-walk-expanded) .popup-body{
+    padding:6px 9px;display:flex;flex:1;min-height:0;overflow:hidden;
+  }
+  .bell-walk-popup:not(.bell-walk-expanded) .bell-walk{
+    flex:1;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  }
+  .bell-walk-popup:not(.bell-walk-expanded) .bell-walk-stage{min-height:0}
+  .bell-walk-popup:not(.bell-walk-expanded) .bell-walk-stage canvas{
+    width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:fill;margin:0;
+  }
+  .bell-walk-popup:not(.bell-walk-expanded) .popup-foot{
+    flex:none;padding:5px 12px max(5px,env(safe-area-inset-bottom));
+  }
+}

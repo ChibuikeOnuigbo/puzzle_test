@@ -121,6 +121,7 @@ const BorrowedOutlineArt=(B=>{
       hs("ol-left",120,534,87,112,"Toggle the left lantern","v-ol-lamp-0")+
       hs("ol-right",1077,534,87,112,"Toggle the right lantern","v-ol-lamp-1")+
       hs("ol-posture",220,572,118,70,s.low?"Stand from the low rail":"Duck below the low rail","v-ol-posture");
+    hot+=hs("ol-world",1174,644,55,52,"Walk the lantern dais in 3D","v-ol-world");
     if(!s.open)hot+=hs("ol-shutter",983,398,27,80,"Pull the screen latch","v-ol-shutter");
     if(s.open&&!s.filed)hot+=hs("ol-ticket",537,440,202,52,"Take the paper from the opened tray","v-ol-ticket");
    }
@@ -128,7 +129,9 @@ const BorrowedOutlineArt=(B=>{
      `<g id="v-ol-posture">${p("M227 631h12v-38h85v38h9v-48H227Z","#4f3b2d","#302625",2.5)}
      ${p("M225 581l12-8h84l15 9-10 7h-99Z","#896a4b","#382e28",2)}
      ${p("M235 582h85","none","#bd9871",1.5)}</g>`+
-     lamp(0,!!(s.mask&1))+lamp(1,!!(s.mask&2)),hot);
+     lamp(0,!!(s.mask&1))+lamp(1,!!(s.mask&2))+
+     (passive?"":'<g id="v-ol-world"><rect x="1177" y="647" width="49" height="46" rx="6" fill="#211f1d" stroke="#76634c"/>'+
+       '<path d="m1191 664 11-6 11 6v13l-11 6-11-6z m0 0 11 6 11-6m-11 6v13" fill="none" stroke="#dac49b" stroke-width="1.7"/></g>'),hot);
  }
  function wash(ed,hs,q,passive=false){
    const bench=e(627,533,324,25,"url(#ol-bench-contact)")+
