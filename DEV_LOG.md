@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Give the native Orchard planks worn timber grain
+- Medium and High now show real lengthwise grain and subtle fibers across the actual wood surface. The two board lengths have separate tones, and Low keeps its original single flat top. The small sample is baked in; no extra runtime image is fetched.
+- The plank footprint, aim, flashlight, collision, guide line and reuse route are unchanged. First-time campaign duration is still unverified.
+
 ## Separate the Watch Gallery’s routes
 - The copy-store doorway now fits the rear wall instead of overlapping the printer’s entrance. The printer’s stair and freight hatch sit in the gaps between old attendance plates. The ordinary return is wider, and the returned attendance leaf has its own touch area.
 - Post-filing art leaves actual space for each route. The original watch sequence, paper case, printer deduction, keyboard reach, phone input, and ordinary return stay intact. First-time campaign duration remains unverified.

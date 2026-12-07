@@ -44,3 +44,13 @@ backdrop are still independent of collision and chase calculations.
 The illustrated path clips ripples under the banks, retaining static
 marks on Low and in Reduced Motion. Original forest forms and reused
 wet-stone material ship, not a reference screenshot.
+
+The native board tops use two small grayscale samples from [Wood Planks
+by Amal Kumar](https://polyhaven.com/a/wood_planks), CC0. The sample grid was
+derived offline from the official 1k diffuse JPEG (MD5
+922505c35c2d0dc6a44da7ac77757134) by converting to luminance, cropping the
+original 1024-square image to (35,399,977,470) and (30,600,994,697), averaging
+to 21 by 9 and centering on each crop’s mean. No original texture or runtime
+download is needed. Medium and High map the grain and curved fibers along the
+actual board; Low keeps the original solid face and silhouette. The light cone,
+touch aim, board ends, collision and puzzle state are unchanged.

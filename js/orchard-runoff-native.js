@@ -53,15 +53,17 @@ const OrchardRunoffNative=((M,S,Env)=>{
    for(const [i,id] of s.on.entries()){
      if(id===null)continue;
      const d=S.deck(e,id),corners=d.face.map(([x,y,z])=>[x,y+S.boardSkin,z]);
-     quad(i?wood:end,...corners);
+     const woodTop=OrchardTimber.patch(d,i,qualityNow,corners[0][1],surface=>{
+       for(const j of [0,1,2,0,2,3]){
+         pos.push(...surface[j][0]);color.push(...surface[j][1]);
+       }
+     });
+     if(!woodTop)quad(i?wood:end,...corners);
      for(let k=0;k<4;k++){
        const a=corners[k],b=corners[(k+1)%4];
        quad(wood.map(x=>x*.7),[a[0],a[1]-.053,a[2]],[b[0],b[1]-.053,b[2]],b,a);
      }
-     if(!low)for(let j=0;j<4;j++){
-       const x=d.a.x+(d.b.x-d.a.x)*(.12+j*.24),z=d.a.z+(d.b.z-d.a.z)*(.12+j*.24);
-       face(end,x-.018,.138,z-.033,.036,.066);
-     }
+
    }
    Env.forest(qualityNow,quad);
    for(const p of S.posts)box([.26,.25,.18],p.x,p.y,p.z,p.w,p.h,p.d);
