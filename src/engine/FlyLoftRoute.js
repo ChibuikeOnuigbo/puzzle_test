@@ -25,22 +25,55 @@ function connect(a,b,options){
  }
  return Math.abs(here.y-b.y)<.016;
 }
+// Static authored contacts never move. Build their directed, body-sized
+// graph once instead of rewalking up to hundreds of floor edges on every
+// audio probe. Dynamic actor-to-node and node-to-target links still use
+// the full footprint and height check at the current coordinates.
+const memo=new Map(),edgeLimit=4.12,memoLimit=10;
+function routeGraph(options){
+ const {r:width=K.radius,h=K.body,maxStep=.225,drop=.226}=options??{};
+ if(![width,h,maxStep,drop].every(Number.isFinite)||width<.07||width>.38||
+    h<.64||h>2.04||maxStep<0||maxStep>.225||drop<0||drop>.23)return null;
+ const key=[width,h,maxStep,drop].join("/");
+ const old=memo.get(key);
+ if(old){memo.delete(key);memo.set(key,old);return old;}
+ const shape=Object.freeze({r:width,h,maxStep,drop});
+ const rows=A.map((from,j)=>A.flatMap((to,k)=>{
+   if(k===j)return [];
+   const d=r(from,to);
+   return d<=edgeLimit&&connect(from,to,shape)?[{k:k+1,d}]:[];
+ }));
+ const result={rows,shape};
+ if(memo.size>=memoLimit)memo.delete(memo.keys().next().value);
+ memo.set(key,result);return result;
+}
 function search(source,target,options){
- if(!source||!target)return [];
- if(connect(source,target,options))return [target];
- const ps=[source,...A,target],end=ps.length-1,open=new Set([0]),settled=new Set(),
+ if(!source||!target||![source.x,source.y,source.z,target.x,target.y,target.z].every(Number.isFinite))return [];
+ const shape=options??{};
+ // A direct legal path needn't warm a body-sized graph at all.
+ if(connect(source,target,shape))return [target];
+ const graph=routeGraph(shape);if(!graph)return [];
+ const end=A.length+1,pts=[source,...A,target],open=new Set([0]),done=new Set(),
   costs=new Map([[0,0]]),prev=new Map();
  while(open.size){
-   const k=[...open].reduce((b,i)=>costs.get(b)<=costs.get(i)?b:i);
-   if(k===end){
-     const trail=[];for(let i=end;i>0;i=prev.get(i))trail.unshift(ps[i]);
+   const node=[...open].reduce((a,b)=>costs.get(a)<=costs.get(b)?a:b);
+   if(node===end){
+     const trail=[];for(let i=end;i>0;i=prev.get(i))trail.unshift(pts[i]);
      return trail;
    }
-   settled.add(k);open.delete(k);
-   for(let i=1;i<ps.length;i++){
-     if(settled.has(i)||r(ps[k],ps[i])>4.12||!connect(ps[k],ps[i],options))continue;
-     const d=costs.get(k)+r(ps[k],ps[i]);
-     if(d<(costs.get(i)??Infinity)){costs.set(i,d);prev.set(i,k);open.add(i);}
+   open.delete(node);done.add(node);
+   const from=pts[node],cache=node===0?null:graph.rows[node-1];
+   const relax=(i,d)=>{
+    const total=costs.get(node)+d;
+    if(total<(costs.get(i)??Infinity)){costs.set(i,total);prev.set(i,node);open.add(i);}
+   };
+   if(cache){
+    for(const {k,d} of cache)if(!done.has(k))relax(k,d);
+    const d=r(from,target);
+    if(!done.has(end)&&d<=edgeLimit&&connect(from,target,graph.shape))relax(end,d);
+   }else for(let i=1;i<end;i++){
+    const d=r(from,pts[i]);
+    if(d<=edgeLimit&&connect(from,pts[i],graph.shape))relax(i,d);
    }
  }
  return [];

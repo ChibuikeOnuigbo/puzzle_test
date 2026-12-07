@@ -34,3 +34,15 @@ The quads, rope brace, ornaments, props and sprites are original project
 work. Navigation, fit and relative contact are tested separately from
 atmospheric presentation and user controls. This case does not establish
 a first-time campaign duration.
+
+## Route-update cost
+
+The stair shell is fixed, so its directed contact graph is reused for each
+tested body size. Actor/player position still chooses real swept links into
+and out of it. The graph cache is bounded and cannot substitute a narrow
+body for a wide one. Ordered route parity is tested against the original
+solver in both directions, at both heights. A [local microbenchmark](benchmarks/fly-loft-route-contact.json)
+compared four batches of 100 warmed route queries and got identical paths:
+approximately 1.47 s before and 0.17 s after per batch on that machine.
+To reproduce, run `node scripts/qa/benchmark-fly-routes.js HEAD^` from
+this performance change. This does not measure rendering or browser FPS.

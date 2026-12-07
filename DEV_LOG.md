@@ -3960,3 +3960,11 @@ arrangements and one ordinary return. No first-play duration inferred.
   the camera; the fixed room paints only the clipped aperture. Tests
   cover rotated approaches, overdraw at the frame, and real traversal.
 - Not an extra lock, chapter or first-play timing claim.
+
+### Dec 7 · Avoid re-solving stationary Fly Loft edges
+- The inside route and sound probes reuse a directed stair graph for the same
+  body profile. New positions, other floors and different sizes still require
+  fresh sweep checks. Old and new routes match exactly across test shapes.
+- Four warmed batches of 100 search calls fell from a median 1.47 seconds to
+  0.17 seconds on the local Node benchmark. That measures route functions only,
+  not browser frames, active playtime or saved progression.
