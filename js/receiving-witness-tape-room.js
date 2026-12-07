@@ -65,6 +65,50 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
      });
    },messages);
  }
+ // A held screen drag is a local optical preview. Commit once on
+ // release, or roll it back (no evidence changes) if the gesture is lost.
+ function mount(holder,room){
+   delete holder.dataset.tapeTouch;
+   if(room!==desk||!enabled())return;
+   const d=data(),q=Settings.get("quality"),root=holder.querySelector(":scope>svg");
+   if(!root||d.s.filed)return;
+   holder.dataset.tapeTouch="active";
+   for(const [i,id] of [[0,"left"],[1,"right"]]){
+     const surface=root.querySelector(`:scope>#layer-back [data-tape-scrub="${id}"]`);
+     const viewport=surface?.parentElement.querySelector("[data-tape-preview]");if(!surface||!viewport)continue;
+     const feed=d.slots[i],start=d.s.local[feed];let drag=null;
+     function paint(steps){
+       viewport.innerHTML=A.recorded(d.e,feed,(start+steps+T.frames)%T.frames,q);
+     }
+     function legal(){
+       const state=data();
+       return root.isConnected&&live()===desk&&good()&&!state.s.filed&&state.slots[i]===feed&&state.s.local[feed]===start;
+     }
+     function measured(event){
+       return T.scrubSteps((event.clientX-drag.x)*350/drag.width);
+     }
+     surface.addEventListener("pointerdown",ev=>{
+       if(drag||!ev.isPrimary||ev.button!==0||!legal())return;
+       const width=surface.getBoundingClientRect().width;if(width<10)return;
+       drag={pointer:ev.pointerId,x:ev.clientX,width,steps:0};
+       surface.setPointerCapture?.(ev.pointerId);ev.preventDefault();
+     });
+     surface.addEventListener("pointermove",ev=>{
+       if(!drag||drag.pointer!==ev.pointerId||!legal())return;
+       const n=measured(ev);
+       if(n!==drag.steps){drag.steps=n;paint(n);}
+     });
+     function end(ev,keep){
+       if(!drag||drag.pointer!==ev.pointerId)return;
+       const n=keep?measured(ev):0;drag=null;
+       if(n&&legal())act("seek",i,n);
+       else if(root.isConnected)paint(0);
+     }
+     surface.addEventListener("pointerup",event=>end(event,true));
+     surface.addEventListener("pointercancel",event=>end(event,false));
+     surface.addEventListener("lostpointercapture",event=>end(event,false));
+   }
+ }
  const frame=(hs,preview,id,box,room,text)=>{
    const art=RoomArt.threshold(id,box,{arch:false,open:true,leaf:false,stone:"#74634f",receiving:room});
    const hit=preview?"":hs(id,box.x,box.y,box.width,box.height,text,"v_"+id);
@@ -100,5 +144,5 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
    "tape-walk":walk,"tape-plate":()=>act("plate"),"tape-take":()=>act("take"),"tape-file":()=>act("file"),
    ...Object.fromEntries([0,1].flatMap(i=>[["tape-rewind-"+i,()=>act("seek",i,-1)],["tape-advance-"+i,()=>act("seek",i,1)],
      ["tape-sync-"+i,()=>act("sync",i)],["tape-mark-"+i,()=>act("mark",i)],["tape-switch-"+i,()=>act("switch",i)]]))};
- return Object.freeze({owns,linked,listed:()=>enabled()?[corridor,desk]:[],entry,scene,actions,journal,receipt,objective,hints});
+ return Object.freeze({owns,linked,listed:()=>enabled()?[corridor,desk]:[],entry,scene,mount,actions,journal,receipt,objective,hints});
 })(ReceivingWitnessTape,ReceivingWitnessTapeArt);

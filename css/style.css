@@ -63,7 +63,7 @@ body.custom-cursor, body.custom-cursor *{cursor:none !important}
   outline:calc(2px * var(--stage-ui)) solid var(--amber);outline-offset:calc(-2px * var(--stage-ui));
 }
 #scene-holder{position:absolute;inset:0;overflow:hidden}
-#scene-holder[data-ca-paper-touch]{touch-action:none}
+#scene-holder:is([data-ca-paper-touch],[data-tape-touch]){touch-action:none}
 #scene-holder svg{display:block;width:100%;height:100%}
 .pixel-room-image{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 #scene-holder.has-pixel-room > svg{position:relative}

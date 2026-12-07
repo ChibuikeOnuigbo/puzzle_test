@@ -39,3 +39,12 @@ test("1,000 false, out-of-phase, and restored reports never remove the live rout
   a.equal(repaired.recovered,false);a.equal(T.act(e,repaired,"retreat"),"open");play(e,repaired);
  }
 });
+test("scrub distances are symmetric, stepped, and cannot exceed one reel",()=>{
+ a.equal(T.scrubSteps(-38.99),0);
+ a.equal(T.scrubSteps(38.99),0);
+ a.equal(T.scrubSteps(-78),-2);
+ a.equal(T.scrubSteps(78),2);
+ a.equal(T.scrubSteps(100000),11);
+ a.equal(T.scrubSteps(-100000),-11);
+ a.equal(T.scrubSteps(NaN),0);
+});

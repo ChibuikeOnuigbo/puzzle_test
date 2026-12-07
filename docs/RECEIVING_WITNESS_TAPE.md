@@ -14,6 +14,10 @@ real collision, and the CRT recordings and paper tabs are on world-space
 planes. A held frame does not upload its geometry again just because the
 player moved. Lower graphics simplify the monitors, not the underlying
 absence or relay clue. Bad readings are reversible and carry no timer.
+Mouse and touch can also drag across a monitor to wind through frames. The view
+previews the motion; only release changes the chosen frame. Cancelling restores
+the prior view without touching aligned reels or clipped evidence. The physical
+controls and keyboard remain available.
 Neither the original campaign survey count nor the normal exit is gated by
 the optional office.
 

@@ -64,13 +64,14 @@ const ReceivingWitnessTapeArt=(T=>{
     ${P("M-215-82l18-62 14-9 373-2 20 16 15 47v123l-18 40Z","#2a2529","#262124",3.6)}
     ${P(casing,"url(#rwt-housing)","#252324",5.3)}
     ${P("M-197 34Q-204-104-178-134Q0-145 177-135Q200-116 199 31Q195 61 171 65Q0 75-177 66Q-195 63-197 34Z","url(#rwt-bead)","#222524",3.6)}
-    <g clip-path="url(#${clip})">${recorded(e,feed,t,q)}
+    <g clip-path="url(#${clip})"><g data-tape-preview="">${recorded(e,feed,t,q)}</g>
      ${R(-180,-123,360,195,"url(#rwt-emission)")}
      ${q==="low"?"":R(-180,-123,360,195,"url(#rwt-lines)")}
      ${q==="high"?P("M-169-80q68-47 198-37m-177 9 90-6","none","#a9aa94",1.2,'opacity=".24"'):""}
     </g>
     ${E(188,56,3.5,3.2,synced?"#b3a06a":"#5a4e40","#282221",1.5)}
     <g data-tape-clipped="${Number(clipped)}">${paper}</g>
+    ${P(glass,"transparent","none",0,`data-tape-scrub="${slot}" style="touch-action:none;cursor:ew-resize" pointer-events="all" aria-hidden="true"`)}
     ${P("M-194 49h-14m4 6h12m-3 7h-9","none","#766c5a",1.35)}
    </g>`;
  }

@@ -76,6 +76,13 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-07: Magnetic reel scrubbing
+- Drag an illustrated CRT to wind the held reel forward or backward. The
+  picture previews the new frame without saving an unfinished gesture.
+  A release saves only that reel; cancelling returns to the original frame.
+  Existing turn buttons and keyboard remain usable.
+- Clipped frames, the other reel, and the conclusion are not affected.
+
 ## 2026-12-07: Mara’s Witness Tape
 - Added the optional staff office and two-view recorder comparison after
   Receiving. The shared relay mark, shifted doorway and physical photo tabs

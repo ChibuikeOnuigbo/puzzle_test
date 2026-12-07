@@ -7,6 +7,7 @@ const ReceivingWitnessTape=(()=>{
  const finiteCycle=(n,m)=>Number.isFinite(n)?((Math.trunc(n)%m)+m)%m:0;
  const isFeed=i=>Number.isInteger(i)&&i>=0&&i<feeds.length;
  const ordinal=i=>Number.isInteger(i)&&i>=0&&i<frames;
+ const scrubSteps=opticalUnits=>!Number.isFinite(opticalUnits)?0:(Math.max(-(frames-1),Math.min(frames-1,Math.trunc(opticalUnits/39)))||0);
  function edition(seed){
    const n=finiteCycle(Number(seed),81),falseFeed=n%3;
    // Positions represent native reel origins, not hidden magic answers.
@@ -77,6 +78,6 @@ const ReceivingWitnessTape=(()=>{
    s.filed=old.filed===true&&possible;s.recovered=s.filed&&old.recovered===true;
    return s;
  }
- return Object.freeze({edition,feeds,frames,frame,fresh,act,tick,query,restore,key});
+ return Object.freeze({edition,feeds,frames,frame,fresh,act,tick,query,restore,scrubSteps,key});
 })();
 if(typeof module==="object"&&module.exports)module.exports=ReceivingWitnessTape;
