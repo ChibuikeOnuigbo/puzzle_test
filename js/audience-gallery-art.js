@@ -76,7 +76,7 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
     wz(q,tone(C.plaster,.53+((j*7)%10)*.069),z-op*.009,u,Math.min(u+.11+(j%5)*.065,B.x1),v,v+.008+(j%3)*.004,tag);
   }
  }
- function wings(q){
+ function wings(q,t){
   const x=B.x1-.004,z0=.35,z1=1.61,f=.81,Y=2.70;
   wx(q,C.plaster,x,B.z0,z0,0,HST,"sideR");wx(q,C.plaster,x,z1,B.z1,0,HST,"sideR");
   wx(q,C.plaster,x,z0,z1,0,f,"sideR");wx(q,C.plaster,x,z0,z1,Y,HST,"sideR");
@@ -85,9 +85,18 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
   for(const z of [z0,z0+.42,z0+.83,z1])cube(q,C.rim,x-.038,x+.048,z-.027,z+.027,f,Y,"sideR");
   for(const y of [f,1.35,Y])cube(q,C.rim,x-.039,x+.039,z0-.040,z1+.017,y-.018,y+.018,"sideR");
   hz(q,tone(C.blue,1.05),f-.012,x-.135,x+.079,z0-.054,z1+.088,"sideR");
-  wx(q,tone(C.plaster,.82),B.x0+.006,B.z0,B.z1,0,HST,"sideL");
+  const wall=B.x0+.006,z=D.pit.p.z;
+  if(t.plan.read){
+    wx(q,tone(C.plaster,.82),wall,B.z0,z-.50,0,HST,"sideL");
+    wx(q,tone(C.plaster,.82),wall,z+.50,B.z1,0,HST,"sideL");
+    wx(q,tone(C.plaster,.82),wall,z-.50,z+.50,2.11,HST,"sideL");
+
+    for(const k of [-1,1])cube(q,C.oak,wall-.034,wall+.062,z+k*.50-.042,z+k*.50+.049,0,2.23,"sideL");
+    cube(q,C.rim,wall-.03,wall+.051,z-.54,z+.54,2.124,2.24,"sideL");
+    hz(q,C.rim,.028,wall-.04,wall+.098,z-.48,z+.48,"ground");
+  }else wx(q,tone(C.plaster,.82),wall,B.z0,B.z1,0,HST,"sideL");
   for(let j=0;j<16;j++){
-   const z=B.z0+j*.486;wx(q,tone(C.plaster,.64+(j%5)*.042),B.x0+.013,z,z+.014,.24,1.56,"sideL");
+   const z=B.z0+j*.486;if(t.plan.read&&Math.abs(z-D.pit.p.z)<.55)continue;wx(q,tone(C.plaster,.64+(j%5)*.042),B.x0+.013,z,z+.014,.24,1.56,"sideL");
   }
  }
  function stage(q,tier){
@@ -185,7 +194,7 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
  const isMovable=(t,i)=>[t.plan.subject,t.plan.wedged,t.plan.bent].includes(i);
  function shell(q,t,tier){
   floor(q,tier);end(q,B.z0,D.doors[0],"forwardWall",tier);end(q,B.z1,D.doors[1],"rearWall",tier);
-  wings(q);hz(q,C.shade,HST,B.x0,B.x1,B.z0,B.z1,"roof");stage(q,tier);
+  wings(q,t);hz(q,C.shade,HST,B.x0,B.x1,B.z0,B.z1,"roof");stage(q,tier);
   for(const s of L.seats){seatBack(q,s,tier);if(!isMovable(t,s.id))surface(q,t,s.id,tier);}
  }
  const project=(p,rear=false)=>{
@@ -201,7 +210,7 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
  const cache=new Map();
  const order=(v,f)=>v.reduce((a,p)=>a+f*p[2]+.025*p[1],0)/v.length;
  function fixed(t,v,tier){
-  const rear=v.rear===true,f=rear?-1:1,k=[tier,rear,t.plan.subject,t.plan.wedged,t.plan.bent].join("/");
+  const rear=v.rear===true,f=rear?-1:1,k=[tier,rear,t.plan.subject,t.plan.wedged,t.plan.bent,t.plan.read].join("/");
   let layer=cache.get(k);
   if(!layer){
    const ground=[],wall=[],stuff=[];
@@ -220,11 +229,12 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
   const p=at(v,rear).map(x=>x.toFixed(1));
   items.push([f*v.z,'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="9" ry="3.8" fill="#caad78" opacity=".64"/>']);
   const glimpse=typeof FlyThresholdArt==="object"?FlyThresholdArt.fixed(rear?"gallery-dock":"gallery-fly",tier,rear?faceFromRear:faceFromStage):"";
-  return layer.wall+glimpse+layer.ground+items.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("");
+  const pit=t.plan.read&&typeof FlyThresholdArt==="object"?FlyThresholdArt.fixed("gallery-pit",tier,rear?faceFromRear:faceFromStage):"";
+  return layer.wall+glimpse+pit+layer.ground+items.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("");
  }
  function mesh(tier){
   return {layout:[{...B,room:D.room}],floor:(_,x,z)=>x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1?D.room:null,
-    noBellFixtures:true,sky:[.028,.035,.040],signature:t=>[t.plan.subject,t.plan.wedged,t.plan.bent].join("/"),
+    noBellFixtures:true,sky:[.028,.035,.040],signature:t=>[t.plan.subject,t.plan.wedged,t.plan.bent,t.plan.read].join("/"),
     buildMesh(t){const p=[],c=[],add=(rgb,v)=>{
       for(const i of [0,1,2,0,2,3]){p.push(...v[i]);c.push(...rgb);}
      };
@@ -232,6 +242,7 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
      if(typeof FlyThresholdArt==="object"){
       FlyThresholdArt.native("gallery-fly",tier,add);
       FlyThresholdArt.native("gallery-dock",tier,add);
+      if(t.plan.read)FlyThresholdArt.native("gallery-pit",tier,add);
      }
      return {pos:new Float32Array(p),color:new Float32Array(c)};},
     dynamicQuads:111,dynamicSignature:t=>[+t.plan.moved,+t.plan.read,t.flip.toFixed(3),...[t.plan.subject,t.plan.wedged,t.plan.bent].map(i=>L.angle(t.plan,i).toFixed(4))].join("/"),
@@ -241,8 +252,9 @@ const AudienceGalleryArt=((D,L,H,V,Practical)=>{
      Practical.config({x:3.74,y:2.13,z:1.02,zone:[1.62,3.99,-.46,2.92],axis:[-.46,-1,.08],level:.48,phase:0,steady:true,tint:[.65,.80,1]})
     ]};
  }
- function thresholdStock(tier){
-  const faces=[];shell((c,v,k)=>faces.push([c,v,k]),D.fresh(0),tier);return faces;
+ function thresholdStock(tier,after=false){
+  const faces=[],t=D.fresh(0);t.plan.read=after;
+  shell((c,v,k)=>faces.push([c,v,k]),t,tier);return faces;
  }
  return Object.freeze({mesh,fixed,at,thresholdStock});
 })(...(typeof module==="object"&&module.exports?[

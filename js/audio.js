@@ -80,6 +80,11 @@ const AudioM = (() => {
         if(pan)setTimeout(()=>pan.disconnect(),900);
       }
     },
+    promptReed(level,tin=false) {
+      const amount=Math.max(0,Math.min(1,Number(level)||0));if(amount<=.02)return;
+      noiseBurst(.027,amount*.085,tin?630:860,0,1.3);
+      tone(tin?291:336,"triangle",.136,amount*.075,0,null,tin?166:184);
+    },
     footwayChain(delay = 0) {
       noiseBurst(.05,.074,3100,delay,1.4);
       tone(1164,"triangle",.115,.048,delay+.012,null,817);

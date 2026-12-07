@@ -3990,3 +3990,13 @@ evidence and destinations. A separate animated bloody rag reverses after
 tiers keep the clue geometry and simplify only material wear. Physical
 doorway previews preserve usable access and hide other rooms' actors and
 items. This adds playable content, not an estimate of first-time length.
+
+### Dec 7 · Prompter’s Pit development slice
+The empty audience story leads into a physical four-mouth sound
+investigation. Read the spacing on the actual call sheet, compare two
+indistinguishable open returns, and carry the wool pad to the marked
+return to find the genuine call. Visual foil and scratch timing match
+audio scoring; muted play needs no extra puzzle UI. Both doors keep
+ordinary independent exits and all physics respects the baffle, furniture,
+and real case dimensions. No time credit from the model or guide; link
+pinned browser receipts when the branch qualifies.

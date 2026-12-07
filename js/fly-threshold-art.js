@@ -14,7 +14,13 @@ const FlyThresholdArt=(M=>{
      eye:p(-3.28,1.53,-2.75),takes:"fly-audience",stock:"gallery",ink:[.159,.166,.149]},
    "gallery-dock":{anchor:p(3.46,0,4.13),normal:p(0,0,1),w:.926,h:2.13,depth:2.41,
      eye:p(3.34,1.56,2.80),takes:"dock-siding",stock:"gallery",ink:[.15,.172,.166]},
-   "dock-siding":{anchor:p(-2.11,0,3.20),normal:p(0,0,1),stock:"dock"}
+   "dock-siding":{anchor:p(-2.11,0,3.20),normal:p(0,0,1),stock:"dock"},
+   "gallery-pit":{anchor:p(-4.0,0,-2.05),normal:p(-1,0,0),w:.994,h:2.11,depth:2.40,
+    eye:p(-2.92,1.53,-1.71),takes:"pit-gallery",stock:"gallery-open",ink:[.157,.150,.135]},
+   "pit-gallery":{anchor:p(-2.79,0,-3.91),normal:p(0,0,-1),w:.974,h:2.10,depth:2.40,
+    eye:p(-2.68,1.48,-2.62),takes:"gallery-pit",stock:"pit",ink:[.173,.157,.134]},
+   "pit-dock":{anchor:p(3.35,0,3.97),normal:p(0,0,1),w:.974,h:2.10,depth:2.40,
+    eye:p(3.37,1.48,2.86),takes:"dock-siding",stock:"pit",ink:[.148,.158,.153]}
  };
  const cache=new Map(),svgCache=new WeakMap();
  const source=(door)=>M.basis(door.anchor,p(-door.normal.x,0,-door.normal.z));
@@ -24,7 +30,8 @@ const FlyThresholdArt=(M=>{
    if(cache.has(key))return cache.get(key);
    const here=pack[name],there=pack[here.takes],a=window(here),dst=source(there);
    const role=there.stock||here.takes;
-   const leads=role==="gallery"?AudienceGalleryArt.thresholdStock(quality):
+   const leads=role==="gallery"||role==="gallery-open"?AudienceGalleryArt.thresholdStock(quality,role==="gallery-open"):
+     role==="pit"?PrompterPitArt.thresholdStock(quality):
      role==="fly"||role==="fly-open"?FlyLoftArt.thresholdStock(quality,role==="fly-open"):
      SceneryDockArt.thresholdStock(quality);
    const result=[];

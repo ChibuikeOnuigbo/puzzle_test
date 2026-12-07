@@ -9,6 +9,7 @@ const AudienceGallery=((L,H)=>{
   {id:"fly",x:-3.46,z:-3.90,next:"flyloft",label:"Return to Nell’s Fly Loft",p:P(-3.46,1.13,-3.87),stand:feet(-3.47,-3.49)},
   {id:"dock",x:3.46,z:4.13,next:"scenerydock",label:"Return to the Scenery Dock",p:P(3.46,1.13,4.103),stand:feet(3.47,3.72)}
  ]);
+ const pit=Object.freeze({id:"pit",next:"prompterpit",label:"Enter the Prompter’s Pit",p:P(-3.961,1.22,-2.05),stand:feet(-3.54,-2.05)});
  const stage=Object.freeze({x0:-2.67,x1:2.67,z0:3.24,z1:4.046,height:.58}),
    reader=Object.freeze({p:P(-2.12,1.21,3.272),stand:feet(-2.1,2.93)}),
    rag=Object.freeze({p:P(2.44,.056,-1.92),stand:feet(2.44,-1.68)});
@@ -78,7 +79,7 @@ const AudienceGallery=((L,H)=>{
  const raisedTicket=s=>H.rig(s.pivot,H.up).local(-.012,.362,-.047);
  function props(t){
    const p=t.plan;
-   return [...doors,{...reader,id:"tally",label:"Read the empty-house tally"},{...rag,id:"rag",label:"Turn over the rag"},
+   return [...doors,...(p.read?[pit]:[]),{...reader,id:"tally",label:"Read the empty-house tally"},{...rag,id:"rag",label:"Turn over the rag"},
     ...[p.subject,p.wedged,p.bent].map(i=>{
      const s=pivotFrom(i),back=realCord(s);
      return {id:"back"+i,stand:s.back,p:back,label:"Examine the back of the lowered seat",i};
@@ -161,7 +162,7 @@ const AudienceGallery=((L,H)=>{
   return {};
  }
  const save=t=>({...L.save(t.plan),rag:t.rag});
- return Object.freeze({room,key,bounds,doors,stage,reader,rag,story,props,fresh,initial,walk,path,trace,move,pick,queue,
+ return Object.freeze({room,key,bounds,doors,pit,stage,reader,rag,story,props,fresh,initial,walk,path,trace,move,pick,queue,
   step,use,save,realCord,raisedTicket});
 })(...(typeof module==="object"&&module.exports?[require("./GalleryPlan"),require("./SeatHinge")]:[GalleryPlan,GallerySeatHinge]));
 if(typeof module==="object"&&module.exports)module.exports=AudienceGallery;

@@ -41,9 +41,9 @@ const AudienceGalleryRoom=((D,A)=>{
   button("world",1170,650,"Walk through the Audience Gallery in first person");
   for(const item of D.props(t)){
    const back=item.id.startsWith("back"),front=item.id.startsWith("seat")||item.id==="ticket";
-   if(back&&!u.rear||front&&u.rear)continue;
+   if(back&&!u.rear||front&&u.rear||item.id==="pit"&&!PrompterPitRoom.ready())continue;
    if(item.id==="tally"&&!u.rear)continue;
-   const p=item.next?{...item.p,y:(u.rear=== (item.id==="dock"))?1.13:.16}:item.p;
+   const p=item.next?{...item.p,y:item.id==="pit"||(u.rear=== (item.id==="dock"))?1.13:.16}:item.p;
    const [x,y]=A.at(p,u.rear),w=item.next?112:item.id==="rag"?118:narrow()?68:54,
          h=item.next?126:item.id==="rag"?65:narrow()?68:53;
    if(item.next&&p.y<.2){
@@ -69,7 +69,7 @@ const AudienceGalleryRoom=((D,A)=>{
   if(focus){const el=dom.querySelector('[data-hs="ag-'+focus+'"]')||dom.querySelector('[data-hs="ag-view"]');el?.focus({preventScroll:true});}
  }
  function travel(target){
-  if(!active()||Rooms.transitioning()||Popups.count()||!linked(room,target))return;
+  if(!active()||Rooms.transitioning()||Popups.count()||!(target==="prompterpit"?PrompterPitRoom.linked(room,target):linked(room,target)))return;
   leaving=true;Rooms.goto(target);if(own(here())&&!Rooms.transitioning())leaving=false;
  }
  function respond(o,fixed,id){
@@ -149,7 +149,7 @@ const AudienceGalleryRoom=((D,A)=>{
   if(!D.queue(t,v,id,focus))RoomFeedback.show("I need to go around the row.");
   else refresh();
  }
- const names=["view","world","stop","fly","dock","rag","tally","ticket",...Array.from({length:24},(_,i)=>["seat"+i,"back"+i]).flat()];
+ const names=["view","world","stop","fly","dock","pit","rag","tally","ticket",...Array.from({length:24},(_,i)=>["seat"+i,"back"+i]).flat()];
  return Object.freeze({own,ready,linked,listed,objective,hints,journal,scene,preview,mount,
    actions:Object.fromEntries(names.map(k=>["ag-"+k,()=>use(k)]))});
 })(AudienceGallery,AudienceGalleryArt);
