@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Lift the wood the reticle actually touches
+- In the 3D Orchard, looking at a visible, reachable board end can now select the real wood surface, not just a small point hovering over it. The guide line and iron saddles still block the view when physically in the way. Unsafe lifting, board fit, walking space and save rules are unchanged.
+- The board, guide and saddle share their drawn dimensions with selection. First-time campaign length is still unverified. Next, audit another choice that opens play rather than adding a second lock.
+
 ## Set the Attic hatch into its actual floor
 - The roof workroom hatch now sits in the floorboards, with a rope pull and a faint seam lit by the room below. No marker, extra text or brighter Attic was needed. The ordinary ladder is unchanged.
 - The target is taller on portrait phones and stays clear of the ladder. The roof entry still follows the photograph. First-time play length remains unverified; next, check the smaller freight and ledger hatches.

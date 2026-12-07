@@ -84,6 +84,47 @@ const OrchardRunoffSpace=(()=>{
      return true;
    });
  }
+ // Exact mesh dimensions are shared by drawing and ray blocking.
+ const boardSkin=.013;
+ function guideLineBoxes(here){
+   const x=here.x-.12,z=here.z-.24;
+   return [{x,y:here.level,z,w:.08,h:.76,d:.07},
+     {x:x-.035,y:here.level+.52,z:z-.032,w:.15,h:.072,d:.13}];
+ }
+ function saddleBoxes(e,id,i){
+   const span=e.spans[id],d=deck(e,id),here=station(e,i);
+   if(!d||!here||!span.pair.includes(i))return [];
+   const dir=d.a.id===i?1:-1,x=here.x+d.u[0]*.19*dir,z=here.z+d.u[1]*.19*dir;
+   return span.bad?[
+     {x:x-.081,y:.105,z:z-.069,w:.042,h:.045,d:.078},
+     {x:x+.035,y:.101,z:z-.001,w:.045,h:.035,d:.072}
+   ]:[{x:x-.06,y:.125,z:z-.067,w:.12,h:.07,d:.135}];
+ }
+ function boardEnd(e,s,v,direction){
+   const i=locate(e,v);
+   if(i===null||!Number.isFinite(v.eyeY)||!direction?.every(Number.isFinite)||direction[1]>=-.05)return null;
+   const here=station(e,i),t=(here.level+boardSkin-v.eyeY)/direction[1];
+   if(t<=.12||t>=1.95)return null;
+   const edge={x:v.x+direction[0]*t,y:here.level+boardSkin,z:v.z+direction[2]*t};
+   let under=null;
+   for(const [slot,id] of s.on.entries()){
+     if(id===null)continue;
+     const deckRun=deck(e,id);
+     if(!deckRun?.ends.some(end=>end.id===i))continue;
+     const dx=edge.x-here.x,dz=edge.z-here.z,sign=deckRun.a.id===i?1:-1;
+     const along=sign*(dx*deckRun.u[0]+dz*deckRun.u[1]),side=dx*deckRun.v[0]+dz*deckRun.v[1];
+     if(along>=0&&along<=Math.min(.48,deckRun.length)&&Math.abs(side)<=deckRun.width*.5){
+       under={action:"remove",slot,edge:id};break;
+     }
+   }
+   if(!under)return null;
+   const full=[...posts,forkScreen(e)];
+   // Far scenery stays in the ray test; a near board never passes through
+   // the visible iron guide, either end saddle, or bracing screen.
+   for(let n=0;n<e.nodes.length;n++)full.push(...guideLineBoxes(station(e,n)));
+   for(const span of e.spans)if(span.pair.includes(i))full.push(...saddleBoxes(e,span.id,i));
+   return obstructed({x:v.x,y:v.eyeY,z:v.z},edge,full)?null:under;
+ }
  function watches(v,p,boxes=posts){
    if(!good(v)||!good(p)||v.lamp!==true||![v.eyeY,v.yaw,v.pitch,p.y].every(Number.isFinite))return false;
    const x=p.x-v.x,y=p.y-v.eyeY,z=p.z-v.z,l=Math.hypot(x,y,z);
@@ -95,6 +136,6 @@ const OrchardRunoffSpace=(()=>{
        Math.abs((-sy*sp*x+cp*y-cy*sp*z)*1.48)<depth))return false;
    return !obstructed({x:v.x,y:v.eyeY,z:v.z},p,boxes);
  }
- return Object.freeze({station,deck,locate,covers,canLift,sweep,capsule,posts,forkScreen,obstructed,watches});
+ return Object.freeze({station,deck,locate,covers,canLift,sweep,capsule,posts,forkScreen,obstructed,watches,boardEnd,saddleBoxes,guideLineBoxes,boardSkin});
 })();
 if(typeof module==="object"&&module.exports)module.exports=OrchardRunoffSpace;

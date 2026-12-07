@@ -47,20 +47,12 @@ const OrchardRunoffNative=((M,S,Env)=>{
        quad([.24,.27,.23],[x,-.04,z],[u,-.04,v],[u,p.level,v],[x,p.level,z]);
      }
    }
-   for(const span of e.spans){
-     const d=S.deck(e,span.id);
-     for(const from of d.ends){
-       const dir=from.id===d.a.id?1:-1,x=from.x+d.u[0]*.19*dir,z=from.z+d.u[1]*.19*dir;
-       if(!span.bad)box(iron,x-.06,.125,z-.067,.12,.07,.135);
-       else{
-         box([.44,.35,.22],x-.081,.105,z-.069,.042,.045,.078);
-         box([.37,.30,.19],x+.035,.101,z-.001,.045,.035,.072);
-       }
-     }
-   }
+   for(const span of e.spans)for(const i of span.pair)
+     S.saddleBoxes(e,span.id,i).forEach((p,k)=>box(span.bad?(k?[.37,.30,.19]:[.44,.35,.22]):iron,
+       p.x,p.y,p.z,p.w,p.h,p.d));
    for(const [i,id] of s.on.entries()){
      if(id===null)continue;
-     const d=S.deck(e,id),corners=d.face.map(([x,y,z])=>[x,y+.013,z]);
+     const d=S.deck(e,id),corners=d.face.map(([x,y,z])=>[x,y+S.boardSkin,z]);
      quad(i?wood:end,...corners);
      for(let k=0;k<4;k++){
        const a=corners[k],b=corners[(k+1)%4];
@@ -78,8 +70,7 @@ const OrchardRunoffNative=((M,S,Env)=>{
    for(let i=0;i<3;i++)box([.35,.34,.25],screen.x-.019,screen.y+.08,screen.z+i*.063,.032,screen.h-.13,.039);
    for(const i of e.nodes.keys()){
      const p=S.station(e,i),x=p.x-.12,z=p.z-.24;
-     box(wood,x,p.level,z,.08,.76,.07);
-     box(iron,x-.035,p.level+.52,z-.032,.15,.072,.13);
+     S.guideLineBoxes(p).forEach((b,part)=>box(part?iron:wood,b.x,b.y,b.z,b.w,b.h,b.d));
      if(M.hasCover(i)&&i>0){
        for(let k=0;k<(low?6:13);k++){
          const a=x+.12+k*.033,b=z-.17+k*.035,h=.72+k%7*.17;
@@ -118,6 +109,8 @@ const OrchardRunoffNative=((M,S,Env)=>{
        }
        if(i===5&&!s.filed)hits.push({x:here.x-.025,z:here.z-.108,y:.87,action:"keep"});
        const dx=Math.sin(v.yaw)*Math.cos(v.pitch),dz=Math.cos(v.yaw)*Math.cos(v.pitch),dy=Math.sin(v.pitch);
+       const surface=S.boardEnd(e,s,v,[dx,dy,dz]);
+       if(surface)return {...surface,name:"remove",label:"Lift this end"};
        return hits.map(p=>{
          const u=[p.x-v.x,p.y-v.eyeY,p.z-v.z],d=u[0]*dx+u[1]*dy+u[2]*dz;
          return {...p,d,lateral:Math.hypot(u[0]-d*dx,u[1]-d*dy,u[2]-d*dz)};
