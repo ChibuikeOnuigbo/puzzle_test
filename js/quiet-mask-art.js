@@ -166,6 +166,10 @@ const QuietMaskArt=(()=>{
  function mesh(quality){
     const sender=(c,v,add)=>{for(let j=1;j<v.length-1;j++)add(c,pt(v[0]),pt(v[j]),pt(v[j+1]),pt(v[j+1]));};
     return {sky:[.034,.030,.030],noBellFixtures:true,layout:[],floor:()=>W.room,
+      practicalBlockers:[
+       {...D.table,y0:1.015,y1:D.table.height},
+       {x0:-3.15,x1:.06,y0:.65,y1:2.40,z0:2.17,z1:2.30}
+      ],
       practicals:[
        DreamPracticalLight.config({x:.48,y:2.40,z:.96,zone:[-3.5,3.5,-2.65,2.95],axis:[-.19,-1,.08],level:.55,phase:.52,tint:[1,.72,.39]}),
        DreamPracticalLight.config({x:2.94,y:2.22,z:2.51,zone:[1.80,3.49,.85,2.95],axis:[-.1,-.59,-.70],steady:true,level:.46,phase:0,tint:[.64,.82,.95]})

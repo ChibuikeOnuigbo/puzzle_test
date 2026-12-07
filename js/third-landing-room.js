@@ -29,7 +29,8 @@ const ThirdLandingRoom=((D,A)=>{
   const practicals=[DreamPracticalLight.config({x:.02,y:2.58,z:.39,zone:[-3.74,3.74,-3.83,3.86],
    axis:[.13,-1,.3],level:.62,steady:true,phase:0,tint:[.97,.65,.44]})];
   let pace="";
-  const mesh={buildMesh:()=>A.mesh(t,q),signature:()=>t.s.tag,practicals,sky:[.03,.04,.05],
+  const practicalBlockers=D.racks.slice(0,3).map(b=>({...b,y0:0,y1:b.h}));
+  const mesh={buildMesh:()=>A.mesh(t,q),signature:()=>t.s.tag,practicals,practicalBlockers,sky:[.03,.04,.05],
    sprite:i=>WardGiant.sprite(i,q),angle:(v,o)=>WardGiant.frameIndex(v,o,still),
    spriteSize:[.673,2.36],contactShadow:true,shadowSize:[.37,.21]};
   const space={fresh:D.start,move:(_s,p,k,dt)=>D.move(t,p,k,dt),pick(_s,v){

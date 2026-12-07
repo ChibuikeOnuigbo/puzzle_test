@@ -113,9 +113,19 @@ const BellWebGL=(()=>{
  }
  function open(canvas,world,moteMode=false){
    let gl;
-   const mirrorMode=typeof world.reflection==="function";
-   try{gl=canvas.getContext("webgl",{antialias:false,alpha:false,...(mirrorMode?{stencil:true}:{})});}catch{return null;}
+   const mirrorMode=typeof world.reflection==="function",quality=Settings.get("quality");
+   try{gl=canvas.getContext("webgl",{antialias:quality!=="low",alpha:false,...(mirrorMode?{stencil:true}:{})});}catch{return null;}
    if(!gl||(mirrorMode&&!gl.getContextAttributes()?.stencil))return null;
+   const fragmentHigh=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision>0;
+   const mathPrecision=fragmentHigh&&quality!=="low"?"highp":"mediump";
+   const glossy=quality==="high"&&!!gl.getExtension("OES_standard_derivatives");
+   const derivativeLine=glossy?"#extension GL_OES_standard_derivatives : enable\n":"";
+
+   if(window.__QA__){
+    canvas.dataset.nativeEdgeSamples=String(gl.getParameter(gl.SAMPLES));
+    canvas.dataset.nativeMath=mathPrecision;
+    canvas.dataset.nativeIncidence=String(glossy);
+   }
    const programs=[],shaders=[],buffers=[];
    const geometry=world.buildMesh||mesh, getSprite=world.sprite||sprite;
    const carried=(world.carriedLamp===true||world.carriedLamp==="torch")&&typeof world.lampFootprint==="function";
@@ -134,7 +144,7 @@ const BellWebGL=(()=>{
    }
    function buffer(){const b=gl.createBuffer();buffers.push(b);return b;}
    const perspective=`
-     precision mediump float;
+     precision ${mathPrecision} float;
      attribute vec3 point;
      uniform vec3 eye, axisX, axisY, axisZ;
      uniform vec2 focal;
@@ -145,7 +155,6 @@ const BellWebGL=(()=>{
        gl_Position=vec4(dot(rel,axisX)*focal.x,dot(rel,axisY)*focal.y,n*1.00669-.160535,n);
      }`;
    const lights=world.practicals?.slice(0,3)||[];
-   const quality=Settings.get("quality");
    const reduced=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
    const litStage=lights.length>0&&DreamPracticalLight.tier(quality)>0;
    const sourcePos=new Float32Array(9),lightZones=new Float32Array(12),lightPower=new Float32Array(3),lightAxes=new Float32Array(9),lightTints=new Float32Array(9);
@@ -158,6 +167,8 @@ const BellWebGL=(()=>{
    };
    if(litStage)lights.forEach(updateLight);
    const vec=a=>"vec3("+a.map(n=>Number(n).toFixed(4)).join(",")+")";
+   // Small, deterministic direct-light samples. Room-adapter boxes
+   // describe opaque surfaces; these are not full-scene traced bounces.
    const blockerList=litStage?DreamPracticalLight.solids(world.practicalBlockers):[];
    const rayBlocked=blockerList.map(o=>`hitPracticalBox(src,d,${vec([o.x0,o.y0,o.z0])},${vec([o.x1,o.y1,o.z1])})`).join("||");
    const blockers=rayBlocked?`
@@ -173,7 +184,14 @@ const BellWebGL=(()=>{
        if(parallel.z){nearT.z=-2.;farT.z=2.;}
        return max(.002,max(nearT.x,max(nearT.y,nearT.z)))<=min(.998,min(farT.x,min(farT.y,farT.z)));
      }
-     bool practicalBlocked(vec3 src,vec3 d){return ${rayBlocked};}`:"";
+     bool practicalBlocked(vec3 src,vec3 d){return ${rayBlocked};}
+     float practicalShade(vec3 src,vec3 d){
+       float center=practicalBlocked(src,d)?1.:0.;
+       ${quality==="high"?`vec3 radius=vec3(.046,.018,.027);
+       float left=practicalBlocked(src-radius,d+radius)?1.:0.;
+       float right=practicalBlocked(src+radius,d-radius)?1.:0.;
+       return 1.-(.50*center+.25*left+.25*right);`:"return 1.-center;"}
+     }`:"";
    const actualLight=litStage?`
      uniform vec3 practicalSources[3];
      uniform vec4 practicalZones[3];
@@ -187,9 +205,9 @@ const BellWebGL=(()=>{
          vec4 b=practicalZones[i];
          float mask=step(b.x,worldPoint.x)*step(worldPoint.x,b.y)*step(b.z,worldPoint.z)*step(worldPoint.z,b.w);
          vec3 d=worldPoint-practicalSources[i];
-         ${rayBlocked?"if(mask>0.&&practicalBlocked(practicalSources[i],d))mask=0.;":""}
+         ${rayBlocked?"if(mask>0.)mask*=practicalShade(practicalSources[i],d);":""}
          float dist=length(d),cone=smoothstep(.19,.89,dot(d,practicalAxes[i])/max(dist,.0001));
-         light+=practicalTints[i]*(mask*practicalPower[i]*cone/(1.+.29*dist*dist));
+         light+=practicalTints[i]*(mask*practicalPower[i]*cone*incidence(d)/(1.+.29*dist*dist));
        }
        return light;
      }`:`vec3 lampWash() { return vec3(0.); }`;
@@ -198,14 +216,14 @@ const BellWebGL=(()=>{
    const shadows=(shadowBoxes.length||movingShade)?`
      uniform bool handCasts;
      ${movingShade?"uniform vec3 movingShadeLo,movingShadeHi;":""}
-     float carryOcclusion(vec3 d,vec3 lo,vec3 hi) {
+     float carryOcclusion(vec3 src,vec3 d,vec3 lo,vec3 hi) {
        bvec3 parallel=lessThan(abs(d),vec3(.001));
-       if((parallel.x&&(handOrigin.x<lo.x||handOrigin.x>hi.x))||
-          (parallel.y&&(handOrigin.y<lo.y||handOrigin.y>hi.y))||
-          (parallel.z&&(handOrigin.z<lo.z||handOrigin.z>hi.z)))return 0.;
+       if((parallel.x&&(src.x<lo.x||src.x>hi.x))||
+          (parallel.y&&(src.y<lo.y||src.y>hi.y))||
+          (parallel.z&&(src.z<lo.z||src.z>hi.z)))return 0.;
        vec3 signD=mix(vec3(-1.),vec3(1.),step(vec3(0.),d));
        vec3 inv=signD/max(abs(d),vec3(.0001));
-       vec3 a=(lo-handOrigin)*inv,b=(hi-handOrigin)*inv;
+       vec3 a=(lo-src)*inv,b=(hi-src)*inv;
        vec3 nearT=min(a,b),farT=max(a,b);
        if(parallel.x){nearT.x=-2.;farT.x=2.;}
        if(parallel.y){nearT.y=-2.;farT.y=2.;}
@@ -214,28 +232,43 @@ const BellWebGL=(()=>{
        float endT=min(min(farT.x,farT.y),farT.z);
        return step(max(t,.015),min(endT,.979));
      }`:"";
-   const shadeAt=[...shadowBoxes.map(v=>"carryOcclusion(r,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")"),
-      ...(movingShade?["carryOcclusion(r,movingShadeLo,movingShadeHi)"]:[])].join("+");
+   const shadeAt=[...shadowBoxes.map(v=>"carryOcclusion(src,d,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")"),
+      ...(movingShade?["carryOcclusion(src,d,movingShadeLo,movingShadeHi)"]:[])].join("+");
    const carriedLight=carried?`
      uniform vec3 handOrigin;
      uniform bool handOn;
      ${shadows}
+     ${shadeAt?`float obstruction(vec3 src,vec3 d){return min(1.,${shadeAt});}
+     float torchShade(vec3 ray){
+       float center=obstruction(handOrigin,ray);
+       ${quality==="high"?`vec3 radius=axisX*.040+axisY*.024;
+       float left=obstruction(handOrigin-radius,ray+radius);
+       float right=obstruction(handOrigin+radius,ray-radius);
+       return 1.-.78*(.50*center+.25*left+.25*right);`:"return 1.-.78*center;"}
+     }`:""}
      vec3 handWash() {
        if(!handOn)return vec3(0.);
        vec3 r=worldPoint-handOrigin;
        float d=length(r);
        float forward=smoothstep(.18,.88,dot(r,axisZ)/max(d,.0001));
        float field=(.055+.97*forward)*(1.-smoothstep(4.3,9.1,d))/(1.+.105*d*d);
-       float shade=${shadeAt?"(handCasts&&field>.005?1.-.78*min(1.,"+shadeAt+"):1.)":"1."};
-       return vec3(.87,.56,.29)*(field*shade);
+       float shade=${shadeAt?"(handCasts&&field>.005?torchShade(r):1.)":"1."};
+       return vec3(.87,.56,.29)*(field*shade*incidence(r));
      }`:`vec3 handWash() { return vec3(0.); }`;
    const luminance=`
      varying vec3 worldPoint,rel;
      uniform bool lamp;
-     uniform vec3 axisZ;
+     uniform vec3 axisX,axisY,axisZ;
+     float incidence(vec3 ray){
+       ${glossy?`vec3 gradient=cross(dFdx(worldPoint),dFdy(worldPoint));
+       float l2=dot(gradient,gradient);
+       if(l2<1.e-15)return 1.;
+       float facing=abs(dot(gradient*inversesqrt(l2),normalize(ray)));
+       return mix(.79,1.,facing);`:"return 1.;"}
+     }
      float lit() {
        float d=length(rel),cone=smoothstep(.73,.975,dot(normalize(rel),axisZ));
-       return clamp(.51-d*.038,.17,.51)${carried?"":"+(lamp?cone*(.78/(1.+.033*d*d))*(1.-smoothstep(5.,12.,d)):0.)"};
+       return clamp(.51-d*.038,.17,.51)${carried?"":"+(lamp?cone*incidence(rel)*(.78/(1.+.033*d*d))*(1.-smoothstep(5.,12.,d)):0.)"};
      }`+actualLight+carriedLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let animatedPos,animatedColor;
@@ -244,7 +277,7 @@ const BellWebGL=(()=>{
    // bounded budget, but do not amputate geometry above the old 128 cap.
    const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(512,requestedQuads)):16;
    const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18),cached:false,key:null,floats:0}:null;
-   const lampRig=carried?{pos:new Float32Array(208*18),paint:new Float32Array(208*18)}:null;
+   const lampRig=carried?{pos:new Float32Array(288*18),paint:new Float32Array(288*18)}:null;
    let lampPos,lampPaint;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
@@ -274,7 +307,7 @@ const BellWebGL=(()=>{
    }
    try{
      shell=program(perspective+`attribute vec3 paint;varying vec3 shade;void main(){depth();shade=paint;}`,
-       `precision mediump float; varying vec3 shade;`+luminance+`
+       `${derivativeLine}precision ${mathPrecision} float; varying vec3 shade;`+luminance+`
        uniform float surfaceFinish;
        void main(){
          // Broad tonal grain stays anchored to the room. Bricks, boards and
@@ -287,7 +320,7 @@ const BellWebGL=(()=>{
          gl_FragColor=vec4(mix(wall,hand,max(0.,surfaceFinish-1.)),1.);}
 `);
      entity=program(perspective+`attribute vec2 coords; varying vec2 uv;void main(){depth();uv=coords;}`,
-       `precision mediump float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
+       `${derivativeLine}precision ${mathPrecision} float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
        void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76+handWash()*.74),1.);}`);
      shellSlots=attrSlots(shell,"paint");actorSlots=attrSlots(entity,"coords");
      worldBuf=buffer();colorBuf=buffer();actorBuf=buffer();uvBuf=buffer();
@@ -333,7 +366,7 @@ const BellWebGL=(()=>{
             vec3 air=${carried?"worldPoint-handOrigin":"rel"};
             alpha=smoothstep(.868,.976,dot(normalize(air),axisZ))*smoothstep(.45,.85,d)*(1.-smoothstep(3.3,5.,d))*.32;
            }`,
-           `precision mediump float; varying float alpha;
+           `precision ${mathPrecision} float; varying float alpha;
            void main(){if(alpha<.014)discard;gl_FragColor=vec4(.89,.77,.57,alpha);}`);
          moteSlots=attrSlots(motes,"paint");
          moteSlots.time=gl.getUniformLocation(motes,"time");

@@ -4434,3 +4434,13 @@ or campaign-wide critical bug count is claimed.
 - The original dry-gutter deduction, prop interaction, ordinary exit,
   timing row and saved spindle are unchanged. Reduced Motion removes
   the lean and drop but keeps the necessary travel.
+
+### The solid torch and 3D light edges
+- Closed the holes around the lens and tail with a continuous metal
+  barrel. Preserved the visible source, camera aim and usable grasp.
+- Both WebGL views request smoother edges on Medium and High. High adds
+  three short direct-light samples around registered blockers and more
+  precise light direction. No full-scene path tracing or changes to
+  nearest-neighbor sprite textures.
+- Added a manifold shell check, an actual GPU shade/edge probe and
+  room replays. Existing interaction and playtime figures are unchanged.

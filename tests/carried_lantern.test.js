@@ -28,8 +28,26 @@ test("a nearby cabinet tucks the lantern back and reduced motion holds it still"
 test("the modeled pocket torch has clean finish bands and its source at the front face",()=>{
  const v={x:0,z:0,eyeY:1.6,yaw:0,pitch:0,aspect:16/9,walkSeconds:1},p=L.pose(v,()=>true,true,"torch");
  const high=[],low=[];L.torch(p,"high",true,(c,...a)=>high.push({c,a}));L.torch(p,"low",true,(c,...a)=>low.push({c,a}));
- a.ok(high.length>low.length&&high.length<=208);
+ a.ok(high.length>low.length&&high.length<=288);
  const lens=p.apply([0,.017,.147]);a.deepEqual(lens,p.origin);
  a.ok(high.some(v=>v.c[0]>.68&&v.a.some(x=>Math.abs(x[2]-lens[2])<.003)));
  a.equal(L.pose(v,()=>false,true,"torch"),null);
+});
+
+test("the torch shell is watertight even from behind or beside the recessed glass",()=>{
+ for(const q of ["low","medium","high"]){
+  const tree=new Map(),faces=[],world={apply:p=>p};
+  const id=a=>a.map(v=>Math.round(v*1e7)).join(",");
+  const add=(a,b)=>{const k=[id(a),id(b)].sort().join("|");tree.set(k,(tree.get(k)||0)+1);};
+  const count=L.torchShell(world,q,true,(_,a,b,c,d)=>{
+   for(const tri of [[a,b,c],[a,c,d]]){
+    if(new Set(tri.map(id)).size!==3)continue;
+    faces.push(tri);add(tri[0],tri[1]);add(tri[1],tri[2]);add(tri[2],tri[0]);
+   }
+  });
+  a.ok(count>75&&count<=264);
+  a.ok(faces.flat().some(v=>Math.abs(v[0])<1e-6&&v[1]===.017&&v[2]===-.132));
+  a.ok(faces.flat().some(v=>Math.abs(v[0])<1e-6&&v[1]===.017&&v[2]===.146));
+  a.equal([...tree.values()].every(n=>n===2),true,q+" has no open shell edges");
+ }
 });

@@ -57,10 +57,13 @@ async function play(b,mode){
      const r=b.getBoundingClientRect();return r.bottom<=body.bottom+.5&&r.top>=body.top-.5;
     });
    }),true,"movement, crouch and sprint controls do not clip behind the modal footer");
-   // Turn directly into the side of the rack. A full second of walking cannot cross it.
+   // Reach the collision face by real walking, then hold against it.
+   // On slow GPUs a fixed wall-time press may never reach the test face.
    if(!touch){
     await d.advance("x",-.33);await d.look(-.33,.1);
-    await p.keyboard.down("KeyW");await p.waitForTimeout(1580);await p.keyboard.up("KeyW");
+    await d.hold(()=>window.__thirdLanding?.z> -1.27);
+    await p.keyboard.down("KeyW");
+    try{await p.waitForTimeout(660);}finally{await p.keyboard.up("KeyW");}
     const blocked=await d.state();
     a.ok(blocked.z < -1.09 && blocked.z > -1.35,"the rack physically stops walking before its leading face");
     await d.advance("x",-1.33);

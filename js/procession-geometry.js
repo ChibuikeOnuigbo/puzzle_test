@@ -10,6 +10,11 @@ const ProcessionGeometry=(()=>{
     const p=sub(point,eye), z=dot(p,forward);
     return {x:640+750*dot(p,right)/z,y:334-750*dot(p,up)/z,z};
   }
+  const memorial=side=>{
+    const x=side==="port"?-2.5:2.5;
+    return {lo:[x-.78,.04,.47],hi:[x+.78,.45,1.78]};
+  };
+  const lightBlock=state=>state.shifted&&["port","starboard"].includes(state.loadedSide)?memorial(state.loadedSide):null;
   function over(state){
     const p=[];
     const polygon=(material,points,tag="")=>p.push({material,points,tag});
@@ -47,7 +52,7 @@ const ProcessionGeometry=(()=>{
       if(aligned){
         // The memorial remains on its loaded rail. Short skirts occlude the
         // stretcher feet in both renderers; no sprite is painted over the gap.
-        const a=x-.78,b=x+.78,u=.47,v=1.78,h=.45;
+        const {lo:[a,,u],hi:[b,h,v]}=memorial(side);
         polygon("cast-side",[[a,.04,u],[b,.04,u],[b,h,u],[a,h,u]],side+"-memorial");
         polygon("cast-side",[[b,.04,u],[b,.04,v],[b,h,v],[b,h,u]],side+"-memorial");
         deck("cast",a,b,h,u,v,side+"-memorial");
@@ -79,6 +84,6 @@ const ProcessionGeometry=(()=>{
     }
     return {points:new Float32Array(coords),colors:new Float32Array(colors)};
   }
-  return {project,scene,over,triangles,camera:{eye,forward,right,up}};
+  return {project,scene,over,triangles,lightBlock,camera:{eye,forward,right,up}};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=ProcessionGeometry;

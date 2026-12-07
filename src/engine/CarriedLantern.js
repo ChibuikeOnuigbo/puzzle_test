@@ -74,35 +74,66 @@ const CarriedLantern=(()=>{
    }
    return count;
  }
- function torch(p,quality,on,put){
+ const torchSides=Object.freeze({low:8,medium:14,high:20});
+ function torchShell(p,quality,on,put){
    if(!p||!put)return 0;
-   const steps=n[quality]||n.medium, point=(r,z,a)=>p.apply([r*Math.cos(a),.017+r*Math.sin(a),z]);
-   const enamel=[.265,.288,.261],iron=[.373,.382,.351],bronze=[.51,.395,.262],rubber=[.178,.194,.178];
+   const steps=torchSides[quality]||torchSides.medium;
+   const steel=[.404,.412,.383],dark=[.196,.216,.196],paint=[.288,.326,.301],
+    bron=[.59,.437,.281],rim=[.33,.268,.197],glass=on?[.913,.751,.473]:[.416,.495,.462];
+   // One continuous lathe from rear centre to front centre. Both caps,
+   // the grip shoulders and the recessed lens use shared rim vertices.
+   const rimProfile=[
+    [0,-.132,steel],[.026,-.132,steel],[.034,-.119,steel],[.036,-.104,dark],
+    [.036,-.072,dark],[.037,.020,dark],[.038,.042,paint],[.055,.080,paint],
+    [.061,.108,steel],[.062,.132,steel],[.058,.149,bron],
+    [.051,.149,rim],[.049,.146,glass],[0,.146,glass]
+   ];
+   const ring=rimProfile.map(([r,z])=>Array.from({length:steps},(_,i)=>
+     p.apply([r*Math.cos(tau*i/steps),.017+r*Math.sin(tau*i/steps),z])));
    let count=0;
-   function band(c,r,z,R,Z){
+   for(let j=0;j<rimProfile.length-1;j++){
+    const back=j===0,front=j===rimProfile.length-2;
     for(let i=0;i<steps;i++){
-     const a=tau*i/steps,b=tau*(i+1)/steps,lit=.73+.24*Math.cos((a+b)*.5-.92);
-     put(clr(c,lit),point(r,z,a),point(r,z,b),point(R,Z,b),point(R,Z,a));count++;
+     const k=(i+1)%steps,alpha=tau*(i+.5)/steps;
+     const band=j===11?rim:j>=12?glass:rimProfile[j+(back?0:1)][2];
+     const light=j>=12?.86+.14*Math.cos(alpha-.78):.84+.15*Math.cos(alpha-.89);
+     const [a,b,c,d]=[ring[j][i],ring[j][k],ring[j+1][k],ring[j+1][i]];
+     // The two nondegenerate cap triangles share the same ring as the
+     // neighbouring beveled barrel. Degenerate quad half is a no-op.
+     if(back)put(clr(band,light),a,c,d,d);
+     else if(front)put(clr(band,light),a,b,c,c);
+     else put(clr(band,light),a,b,c,d);
+     count++;
     }
    }
-   band(iron,.027,-.126,.036,-.112);
-   band(rubber,.036,-.112,.037,.040);
-   for(const z of [-.083,-.046,-.009,.028])band(iron,.039,z,.039,z+.007);
-   band(enamel,.037,.040,.060,.093);band(iron,.060,.093,.063,.129);band(bronze,.063,.129,.057,.147);
-   band(on?[.90,.76,.52]:[.42,.49,.45],.052,.146,.001,.148);
-   const a=-.32,b=.36,top=point(.042,.013,a),again=point(.042,.013,b);
-   put(bronze,top,again,point(.042,.035,b),point(.042,.035,a));count++;
-   const hand=(c,...v)=>{put(c,...v.map(p.apply));count++;};
-   // The close, low-poly glove anchors the tool to the frame. Its dark
-   // sleeve extends down and back, not through the torch or room geometry.
-   hand([.181,.191,.205],[-.202,-.162,-.264],[-.125,-.218,-.266],[-.039,-.057,-.092],[-.093,-.036,-.102]);
-   hand([.133,.144,.152],[-.176,-.182,-.265],[-.121,-.228,-.266],[-.026,-.090,-.079],[-.045,-.080,-.089]);
-   hand([.278,.261,.237],[-.091,-.039,-.104],[-.037,-.066,-.096],[.022,-.049,-.053],[-.015,.018,-.050]);
-   hand([.334,.313,.277],[-.042,.005,-.096],[-.014,.021,-.079],[.016,.023,-.040],[-.014,.003,-.048]);
-   hand([.222,.206,.190],[-.055,-.047,-.085],[-.024,-.065,-.073],[.028,-.047,-.045],[.011,-.021,-.049]);
-   hand([.410,.384,.336],[-.014,.020,-.080],[-.010,.023,-.079],[.009,.025,-.043],[.005,.022,-.044]);
    return count;
  }
- return {pose,mesh,torch};
+ function torch(p,quality,on,put){
+   if(!p||!put)return 0;
+   let count=torchShell(p,quality,on,put);
+   const box=(base,low,high)=>{
+    const [x,y,z]=low,[X,Y,Z]=high;
+    const v=[[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]].map(p.apply);
+    for(const [i,side] of [[0,[0,1,2,3]],[1,[5,4,7,6]],[2,[4,0,3,7]],[3,[1,5,6,2]],[4,[3,2,6,7]],[5,[4,5,1,0]]]){
+     put(clr(base,[.76,.86,.83,.94,1.13,.62][i]),...side.map(k=>v[k]));count++;
+    }
+   };
+   box([.49,.388,.273],[-.018,.047,.014],[.016,.054,.039]);
+   // A closed cuff with a slightly tapered glove block instead of
+   // exposed paper panels beside the rear of the torch.
+   const ends=[
+     [[-.185,-.164,-.31],[-.117,-.214,-.31],[-.058,-.172,-.31],[-.119,-.120,-.31]],
+     [[-.090,-.039,-.113],[-.037,-.072,-.113],[.021,-.041,-.113],[-.019,.017,-.113]],
+     [[-.074,-.029,-.100],[-.027,-.070,-.099],[.023,-.047,-.097],[-.015,.019,-.097]],
+     [[-.042,-.020,-.045],[-.010,-.054,-.042],[.028,-.032,-.040],[.012,.009,-.039]]
+   ].map(face=>face.map(v=>p.apply(v)));
+   for(let j=0;j<ends.length-1;j++)for(let i=0;i<4;i++){
+    const k=(i+1)%4,base=j? [ .325,.284,.244 ]:[ .195,.202,.213 ];
+    put(clr(base,[.84,.78,1.08,1.04][i]),ends[j][i],ends[j][k],ends[j+1][k],ends[j+1][i]);count++;
+   }
+   put([.126,.133,.147],...ends[0]);put([.323,.279,.231],...ends.at(-1));count+=2;
+   return count;
+ }
+ return {pose,mesh,torch,torchShell,torchSides};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=CarriedLantern;
