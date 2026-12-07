@@ -122,7 +122,8 @@ const SplitTallyRoom = (() => {
         <path d="M641 76v79m-31 10h62l-8-21h-45Z" fill="#9e8154" stroke="#463a2a" stroke-width="5"/>
       </g>
       <g id="layer-mid">${exit}${other}${shelf}${station}</g>
-      <g id="layer-front"></g><g id="hotspots">
+      <g id="layer-front">${bench?"":LandingMeasureRoom.entranceArt()}</g><g id="hotspots">
+      ${bench?"":LandingMeasureRoom.entrySpots().map(spot=>hs(...spot)).join("")}
       ${hs("tally-back",128,232,128,256,bench?"Return to the split-tally shelf":"Return to the Linen Room","v_tally-back")}
       ${!bench?hs("tally-forward",1025,232,118,255,"Walk to the tally bench","v_tally-forward")+
         hs("tally-take",512,348,278,72,s.carried?"Inspect the empty shelf":"Take Mara’s tally","v_tally-stock"):

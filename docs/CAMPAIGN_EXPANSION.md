@@ -397,3 +397,15 @@ The split-wood object is inspired by the [London Museum's documented tally
 stick](https://www.londonmuseum.org.uk/collections/v/object-71971/tally-stick/).
 The grain shapes, puzzle, rooms, and receipt are original; no museum image is
 included. A scoped browser route and the chapter clock are not first-play time.
+
+## The Missing Landing: the stair the office drew over
+
+This optional Full Survey branch adapts blueprint C106 off the Tally Shelf.
+The hatch and each ordinary doorway can be traversed without a receipt.
+Find the split-circle signature on the physical stair and carry its
+relative height upstairs, not a written code. Set the suspended sight on
+its corresponding bracket and collect Mara’s rubbing from the impression
+lever. A wrong bracket does not move the real stair or trap the player.
+The original mechanism takes its silhouette from the Science Museum
+Group’s [optical balance level](https://collection.sciencemuseumgroup.org.uk/objects/co53142).
+No catalogue text, images or assets are included. No new blind time claimed.

@@ -1,5 +1,13 @@
 # House 17 development log
 
+## The Missing Landing
+- The Tally Shelf now has a visible hatch to a real stair and its
+  measuring loft. Read Mara’s mark on the tread, move the hanging
+  survey sight to the matching height, and keep her missing elevation.
+- Both return routes remain open. The chapter is optional in Full
+  Survey and has its own timing split. First-play duration is not yet
+  observed; no standard-mode action, key, or inventory slot changes.
+
 ## Britain leads the history archive
 - Nine British source records replace nine older records, including
   the Edo entry. There are still 25 optional records and 50 puzzles.
