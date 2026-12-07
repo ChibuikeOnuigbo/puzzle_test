@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Open the carrier drawing, not a calculator
+- The West folio now has an actual turned corner. Unfold it, then try the backing board against both pads. The narrow frame catches; the broad one rattles. Close the latch on a snug fit. No number-entry field. The carrier and the rest of the Transfer Book keep the original save flags.
+- Measured playtime remains unverified on first runs. Next: audit service stair evidence and physical passage placement.
+
 ## Held in Place: a climb through a missing floor
 - Act III Full Survey: after recovering the contact sleeve, return to the Refuge Loft and descend through the hatch beneath the tall hammock. Two stools look alike, but only one leaves wear and a contact shadow. Move it beneath the ledge, tether it, turn away and then climb on what stayed. Help the house’s impression of Nell onto the ledge to hear how Mara got her out.
 - Wrong guesses reset the stool and leave the original hatch open. No timer or inventory gate; the ordinary Balance Walk and West Bedroom route is unchanged. The Red Sock passage only goes in the notebook if the player chooses to add it.

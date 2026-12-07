@@ -666,8 +666,7 @@ async function transferTrail(page, hit, shot, resume = async () => {}, afterWest
   await refugeRoute(page, id => hit(page,id), travel, close, shot);
   await hit(page, "surveyfolio");
   const fit = work("carrier");
-  const sketch = Number(await fit.locator("[data-board-sketch]").getAttribute("data-board-sketch"));
-  const full = sketch * 2;
+  const sketch=Number(await fit.locator("[data-board-sketch]").getAttribute("data-board-sketch"));
   const openings = (await fit.locator("[data-carrier-opening]").evaluateAll(parts =>
     parts.map(part => Number(part.dataset.carrierOpening)))).sort((a, b) => a - b);
   const nativeTouch = await page.evaluate(()=>navigator.maxTouchPoints>0);
@@ -675,19 +674,23 @@ async function transferTrail(page, hit, shot, resume = async () => {}, afterWest
     const part=fit.locator(`[data-carrier-opening="${opening}"]`);
     return nativeTouch?part.tap():part.locator("input").press("Space");
   };
-  const [safe] = openings.filter(width => (width - full) / 2 >= 5);
-  await fit.locator('[name="board"]').fill(String(sketch));
-  await choose(safe);
+  const use=el=>nativeTouch?el.tap():el.click();
   const seat = fit.getByRole("button", { name: "Seat the board" });
-  await seat.click();
-  assert.match(await fit.getByRole("status").innerText(), /half-scale/);
-  await fit.locator('[name="board"]').fill(String(full));
-  await choose(openings[0]);
-  await seat.click();
-  assert.match(await fit.getByRole("status").innerText(), /too little clearance/);
+  await choose(openings.at(-1));await use(seat);
+  assert.match(await fit.getByRole("status").innerText(), /Only one side/);
+  await use(fit.getByRole("button",{name:/Unfold the drawing/}));
+  const full = Number(await fit.locator("[data-board-full]").getAttribute("data-board-full"));
+  assert.equal(full,sketch*2);
+  assert.equal(await fit.locator('[name="board"]').count(),0);
+  const [safe] = openings.filter(width => (width - full) / 2 >= 5);
+  assert.ok(safe);
+  await choose(openings[0]);await use(seat);
+  assert.match(await fit.getByRole("status").innerText(), /felt edges pinch/);
+  await choose(openings.at(-1));await use(seat);
+  assert.match(await fit.getByRole("status").innerText(), /rattles/);
   await choose(safe);
   await shot(page, "walk-transfer-carrier");
-  await seat.click();
+  await use(seat);
   await page.getByRole("heading", { name: "INSIDE THE CARRIER" }).waitFor();
   await close(page);
 

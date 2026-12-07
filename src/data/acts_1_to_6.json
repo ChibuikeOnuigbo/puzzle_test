@@ -1390,14 +1390,14 @@
               "id": "board",
               "room": "westbedroom",
               "kind": "observe",
-              "clue": "Find the half-scale board on the West folio drawing.",
+              "clue": "Find the folded board outline on the West folio drawing.",
               "requires": []
             },
             {
               "id": "width",
               "room": "westbedroom",
               "kind": "interpret",
-              "clue": "Double the outline width, then find the smallest carrier with clearance on both sides.",
+              "clue": "Unfold the matching half, then choose the narrowest carrier that can take both felt pads.",
               "requires": [
                 "board"
               ]

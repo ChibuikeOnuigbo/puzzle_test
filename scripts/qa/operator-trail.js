@@ -76,6 +76,8 @@ async function testVariant(browser, { middle, width, opening, climb, tape, ...va
         const tiles=tab.locator('[data-carrier-opening]');
         assert.equal(await tiles.count(),3);
         assert.equal(await tiles.locator('input:checked').count(),1);
+        assert.equal(await tab.locator('[data-carrier-result="seated"]').count(),1);
+        assert.equal(await tab.getByRole("button",{name:/Refold the drawing\. Full board/}).getAttribute("aria-expanded"),"true");
         const colors=await tiles.locator("span").evaluateAll(items=>items.map(s=>getComputedStyle(s).color));
         assert.deepEqual(colors,Array(3).fill("rgb(241, 217, 179)"));
         for(const tile of await tiles.all()){
@@ -106,7 +108,7 @@ async function testVariant(browser, { middle, width, opening, climb, tape, ...va
     await travel("udoor", "basement");
     await travel("projectionentry", "projection");
     assert.deepEqual(errors, []);
-    console.log(`PASS: transfer variant ${index + 1}, one valid order, exact carrier and stair math, saved dispatch and booth gate (${variant.mobile ? "touch" : "desktop"})`);
+    console.log(`PASS: transfer variant ${index + 1}, one valid order, physical carrier and stair math, saved dispatch and booth gate (${variant.mobile ? "touch" : "desktop"})`);
   } finally {
     await context.close();
   }

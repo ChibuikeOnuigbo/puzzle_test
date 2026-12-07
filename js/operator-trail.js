@@ -19,7 +19,6 @@ const OperatorTrail = (() => {
     servicepassage: { x: 1049, y: 362, caption: "STAIR", hint: "the tally card beside the service stair" },
     diningroom: { x: 1120, y: 373, caption: "TRANSFERS", hint: "the transfer book on the restored dining sideboard" },
   };
-  const clearance = 5;
   const version = () => variants[(Number(State.get().counts?.code) || 0) % variants.length];
   const filed = key => State.flag("operator-" + key) === true;
   const complete = () => filed("order");
@@ -116,15 +115,16 @@ const OperatorTrail = (() => {
       carrierReceipt();
       return true;
     }
-    const { sketch } = version();
-    const board = sketch * 2;
-    const widths = [board + 2, board + 12, board + 26];
+    const spec=CarrierFit.layout(version().sketch);
+    const {board,half,pad,openings}=spec;
     bookPanel("The carrier on the West folio", "carrier",
-      `Find the narrowest carrier that leaves room for the two pads.`,
-      ["Find the full width of the backing board first.", "The same clearance is needed on both sides. Add ten millimetres to find the minimum opening.",
-        "Discard any carrier narrower than that minimum. Choose the smallest among the remaining widths."],
-      ({ art, form, fail, close }) => {
-        const listed = [widths[2], widths[0], widths[1]];
+      "Keep the board snug between both felt pads.",
+      ["One side of the drawing folds under the other. Lift its turned corner.",
+       "Two pads go beside the full outline, not under it.",
+       "The narrow frame pinches and the broad frame rattles. The latch will close on the steadier fit."],
+      ({art,form,fail,clear,close})=>{
+        let unfolded=false;
+        const scale=1.77,pos=(w)=>330-w*scale/2;
         const slot=(width,i)=>{
           const span=width*.38,x=66-span/2;
           return `<label class="carrier-piece" data-carrier-opening="${width}">
@@ -139,49 +139,69 @@ const OperatorTrail = (() => {
             </svg><span>${width} mm</span>
           </label>`;
         };
-        form.innerHTML = `<fieldset class="carrier-line">
+        const roll=(Number(State.get().counts.code) || 0)%openings.length;
+        const listed=[...openings.slice(roll),...openings.slice(0,roll)];
+        form.innerHTML=`<fieldset class="carrier-line">
           <legend>Carrier on the bench</legend><div class="carrier-rack">${listed.map(slot).join("")}</div>
-          </fieldset><div class="carrier-readout">
-          <label>Full board width (mm)<input type="number" required min="1" max="240" name="board" step="1" inputmode="numeric"></label>
-          <button class="btn small primary" type="submit">Seat the board</button></div>`;
-        function draw() {
-          const entered = Number(form.elements.board.value);
-          const fitted = Number(form.elements.carrier.value);
-          const inset = mm => 330 - mm;
-          const edges = mm => `${inset(mm) - 7} 93v61m${mm * 2 + 14} -61v61`;
-          const usable=entered>0&&entered<=240,side=(fitted-entered)/2;
-          const pad=clearance*2,left=fitted?inset(fitted):129,right=fitted?330+fitted:531;
-          const limit=fitted&&usable&&side<clearance,outline=limit?"#9a542e":"#655339";
-          art.innerHTML = SurveyDelivery.paper(`<g fill="#493723" text-anchor="middle" font-family="Georgia">
-            <path d="M${330-sketch} 42h${2*sketch}v24H${330-sketch}Z" fill="#b1a37e" stroke="#6c5b42" stroke-width="2"/>
-            <path d="M${330-sketch} 35v-7m${2*sketch} 7v-7M${330-sketch} 31h${2*sketch}" stroke="#7a6145" stroke-width="1.5"/>
-            <text data-board-sketch="${sketch}" x="330" y="22" font-size="16">1:2 · ${sketch} mm</text>
-            <path d="M104 153h452v14H104Z" fill="#766551" stroke="#524637"/>
-            ${fitted ? `<path d="M${edges(fitted)}" stroke="#654731" stroke-width="14"/>` : '<path d="M128 93v61m404-61v61" stroke="#917c60" stroke-dasharray="4 5" stroke-width="2"/>'}
-            ${usable ? `<rect x="${inset(entered)}" y="105" width="${entered * 2}" height="43" fill="#b1aa85" stroke="${outline}" stroke-width="2"/>
-              <path d="M${inset(entered) + 12} 114h${Math.max(0, entered * 2 - 25)}" stroke="#efe0ba"/>` : ""}
-            <rect x="${left}" y="109" width="${pad}" height="36" rx="2" fill="#947657" stroke="#5c4933"/>
-            <rect x="${right-pad}" y="109" width="${pad}" height="36" rx="2" fill="#947657" stroke="#5c4933"/>
-            <rect x="106" y="185" width="${pad}" height="9" rx="1" fill="#8e7550" stroke="#5c4933"/>
-            <rect x="542" y="185" width="${pad}" height="9" rx="1" fill="#8e7550" stroke="#5c4933"/>
-            <text x="172" y="194" font-size="15">${clearance} mm pad</text><text x="488" y="194" font-size="15">${clearance} mm pad</text>
-            ${fitted && usable ? `<text x="330" y="194" font-size="15">${side < 0 ? "Board overlaps the frame" : side + " mm each side"}</text>` : ""}
-          </g>`, `The half-scale drawing is ${sketch} millimetres. There is a ${clearance} millimetre pad on each side.`+
-            (fitted&&usable?` Carrier opening ${fitted} millimetres, board ${entered} millimetres.`:""));
+          </fieldset><div class="carrier-readout"><button type="submit" class="btn small primary">Seat the board</button></div>`;
+        // The paper itself is the first action, not a separate Inspect menu.
+        // Keep the native button mounted while changing the art below it.
+        const paper=document.createElement("button");paper.type="button";paper.className="carrier-folio";
+        const preview=document.createElement("div");preview.className="carrier-bed";
+        art.replaceChildren(paper,preview);
+        function drawPaper(){
+          const left=pos(board),right=left+scale*board;
+          const ink=`<path d="M${left} 47h${unfolded?scale*board:scale*half}v34H${left}Z" fill="#a89872" stroke="#5b4a34" stroke-width="2.5"/>
+          <path d="M${left+9} 57h${Math.max(0,(unfolded?scale*board:scale*half)-20)}" stroke="#e7d4a6" stroke-width="2" opacity=".63"/>`;
+          paper.setAttribute("aria-label",unfolded?`Refold the drawing. Full board: ${board} millimetres, with a ${pad} millimetre pad at each edge.`:`Unfold the drawing at its turned corner. The visible half is ${half} millimetres.`);
+          paper.setAttribute("aria-expanded",String(unfolded));
+          paper.innerHTML=`<svg viewBox="0 0 660 145" aria-hidden="true">
+            <rect x="4" y="7" width="652" height="132" rx="7" fill="#382e28"/>
+            <path d="M${left-25} 18H${unfolded?right+28:350}v108H${left-28}Z" fill="#beaa82" stroke="#756046" stroke-width="4"/>
+            ${ink}<path d="M330 22v100" stroke="#715d48" stroke-width="2" stroke-dasharray="4 3"/>
+            ${unfolded?`<path d="M${left} 95v12m${scale*board} -12v12M${left} 101H${right}" fill="none" stroke="#604a37" stroke-width="2"/>
+              <text data-board-full="${board}" x="330" y="122" text-anchor="middle" font-family="monospace" font-size="18" fill="#392d25">${board} mm</text>`:
+            `<path d="M325 85l26 15-26 25Z" fill="#e1cc9b" stroke="#715a42" stroke-width="3"/>
+            <text data-board-sketch="${half}" x="${left+13}" y="108" font-family="monospace" font-size="16" fill="#433725">${half} mm</text>`}
+            </svg>`;
         }
-        form.addEventListener("input", draw);
-        form.addEventListener("submit", event => {
+        function drawBed(result){
+          const open=Number(form.elements.carrier.value);
+          const {kind}=result||CarrierFit.trial(spec,open,unfolded);
+          const left=open?pos(open):pos(openings[1]),right=660-left;
+          const bLeft=pos(board),bRight=660-bLeft,felt=pad*scale;
+          // Once tested, the real board stops at contact or settles past the pads.
+          // Visible gaps are drawn from the same dimensions used by the latch.
+          const y=kind==="pinched"?22:kind==="seated"?49:kind==="loose"?46:18;
+          const stroke=kind==="pinched"?"#a65239":"#514131";
+          preview.innerHTML=`<svg viewBox="0 0 660 122" data-carrier-result="${kind}" role="img" aria-label="${{
+            folded:"Drawing still folded",unset:"Empty bed, no carrier selected",
+            pinched:"The board overlaps both felt pads",loose:"The board rattles; a gap remains beside both pads",
+            seated:"The board fits between both felt pads"}[kind]}">
+            <defs><linearGradient id="op-carrier-board" x2="0%" y2="100%"><stop stop-color="#c3ad80"/><stop offset="1" stop-color="#78644c"/></linearGradient></defs>
+            <path d="M106 32h448l23 58H88Z" fill="#3b3027" stroke="#8f7357" stroke-width="3"/>
+            <path d="M110 74h441m-408 9h375m-396-36 22 3m341 23 52-2" fill="none" stroke="#785d44" stroke-width="2"/>
+            <path d="M${left-5} 39v44m${right-left+10}-44v44" fill="none" stroke="${open?"#b89159":"#6b5846"}" stroke-width="10"/>
+            <path d="M${left} 47h${felt}v32h-${felt}Z M${right-felt} 47h${felt}v32h-${felt}Z" fill="#997756" stroke="#4f3d31" stroke-width="1.5"/>
+            ${unfolded?`<rect x="${bLeft}" y="${y}" width="${board*scale}" height="32" rx="4" fill="url(#op-carrier-board)" stroke="${stroke}" stroke-width="2"/>
+            <path d="M${bLeft+5} ${y+7}h${board*scale-10}m-9 17h-${board*scale-28}" stroke="#dfc498" stroke-width="2" opacity=".45"/>`:""}
+            ${kind==="loose"?`<path d="M${left+felt} 85H${bLeft}m${bRight-bLeft} 0H${right-felt}" stroke="#e0bc82" stroke-width="6"/>`:""}
+            </svg>`;
+        }
+        paper.addEventListener("click",()=>{unfolded=!unfolded;AudioM.woodCatch();drawPaper();drawBed();clear();});
+        form.addEventListener("input",()=>drawBed());
+        form.addEventListener("submit",event=>{
           event.preventDefault();
-          if (Number(form.elements.board.value) !== board) return fail("Convert the half-scale measurement to the actual width of the board.");
-          const opening = Number(form.elements.carrier.value);
-          if (opening < board + clearance * 2) return fail("There is too little clearance to slide the board between the liners.");
-          if (opening !== widths[1]) return fail("There is room to spare. Find the closer fit that still leaves five millimetres at each edge.");
+          const verdict=CarrierFit.trial(spec,Number(form.elements.carrier.value),unfolded);
+          drawBed(verdict);
+          if(verdict.kind==="folded")return fail("Only one side of the drawing is open.");
+          if(verdict.kind==="pinched")return fail("Both felt edges pinch. The board cannot sit flat.");
+          if(verdict.kind==="loose")return fail("The board rattles between the pads.");
+          if(verdict.kind!=="seated")return;
           save("carrier", "Mara’s carrier is open. Check the blotter, linen tag and stair tally for the transfer marks.");
-          Rooms.render();
-          close();
-          carrierReceipt();
+          Rooms.render();close();carrierReceipt();
         });
-        draw();
+        drawPaper();drawBed();
       });
     return true;
   }

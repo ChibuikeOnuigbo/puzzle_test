@@ -2,7 +2,7 @@
 
 This [finite model result](benchmarks/scoped-act3-structural.json)
 starts with the West Bedroom restored. It follows the usual window,
-linen and vacancy case checks, The Empty Hammocks, the half-scale
+linen and vacancy case checks, The Empty Hammocks, the folded-drawing
 carrier, and the original transfer order in the Dining Room.
 The bathroom and service-stair evidence and the route to the
 original dispatch are part of the modeled path.
@@ -50,3 +50,13 @@ describes a house with a floor plan that can reset; [Disillusion (FM Studio)](ht
 describes an uncanny museum that asks the player to distrust appearances.
 House 17 uses those general ideas through physical contact and a deliberate
 look away, with original puzzle logic, prop drawings and dialogue.
+
+
+## Carrier contact
+The board width is visible on the real folio only after unfolding it. There
+are two felt pads, and their width is part of the physical fit. A tight carrier
+stops the board against the pads, while a loose one leaves a clearly drawn gap.
+A 0–2 mm free gap per pad lets the centered backing board settle; exactly one
+of the three authored frames fits. Trials never consume the backing board or
+alter the normal West Bedroom passage. This replaces the earlier number
+field, not the succeeding bathroom, linen and service-stair evidence.
