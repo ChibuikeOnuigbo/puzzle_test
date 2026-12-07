@@ -21,7 +21,7 @@ const WING_TIMING_NAMES=Object.freeze({
 });
 const CHAPTER_UNASSIGNED = "Earlier time (chapter not recorded)";
 const CHAPTER_TIMINGS = ["The Unclaimed Row","The Hushed Usher","The Quiet Mask Table","Ghost Apron","Prompter’s Pit","Audience Gallery", "Nell’s Fly Loft", "Scenery Dock", "Nell’s Dressing Loft", "Mara’s Witness Tape", "The Receiving Turntable", "The Creased Address", "The Countervoice", "The Two Tines", "The Cold Glass", "Three Servings Returned", "Two Witnesses, One Dry Stair", "The Witness Lining", "The Corner That Stayed Dry", "The Orchard Runoff", "The Second Shift Dummy", "The Unfired Plate", "The Room That Kept Its Coat", "The Punched Pocket", "The Level Table", "The Delivery", "Four in the Frame", "The Washhouse Receipt", "The Underpaint", "The Turned Place", "The Last Reply", "The Service Court", "The Keeper’s Bolt", "The Under-Shelf Route", "The Borrowed Minute", "The Empty Shift", "The Iron Key", "A Door That Breathes", "The Dispatch Cage", "The Gate Negative", "The Street Below", "Beyond the Last Lamp", "The Reference Frames",
-  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "Under the Empty Cot", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Borrowed Outline", "The Duty Gear", "The Countercopy", "The Second Headcount", "The Narrow Cargo", "The Speaking Tube", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
+  "The West Door", "The Room That Goes Missing", "The Collector’s Round", "The Rain Bench", "The Chalk Yard", "The Green Sill", "Under the Empty Cot", "The False Meridian", "Survey Underprint", "The Erased Footway", "The Blanket Drop", "The Unplayed Note", "The Borrowed Outline", "The Duty Gear", "The Countercopy", "The Second Headcount", "The Narrow Cargo", "The Speaking Tube", "The Third Landing", "The Lower Cistern", "The Silt Nursery", "The Backlit Alibi", "The Tension Shelf", "The Neighbour’s Landing", "The Shut Wind", "Where Things Go", "The Empty Hammocks", "The Transfer Book", "The Cut Frames", "The Blank Track", "The Folded Stair", "The Offset Print", ...Object.values(WING_TIMING_NAMES),
   "The Unsent Report", "The Night Roster", "The Watch Gallery", "The Impression Archive", "The Weighing Junction", "The Return Pump", "The Cork Walk", "The Stone Hoist", "The Breath Register", "The Blind Landing", "The Returned Hem", "The Lintel Survey", "The Last Procession", "The Second Bell Exchange", "The Mile of Rain", "The Button Ledger", "The Hem Exchange", "The Tide Cabinet", "The Unheard Floor", "The Dresser’s Double", "The Glass Siding", "Transom Watch", "The Stilled Reel", "Tether Court", "The Claim Room", "The Long Ward", "The Return Shunt", "Witness Quarters", "The Second Crossing", "The Echo Joint", "The Aperture Ward",
   "The Absent Caller", "The Printmaker’s Survey", "Mara’s Fixed Landing", "The Blind Interval", "The Third Footfall", "The Keeper’s Quiet Circuit", "The False Rookery", "The Siding of Names", "The Second Shadow", "The Margin of Error", "The Hanging Docket", "The Transfer Landing", "The Street Index", "Lantern Semaphore", "The Repair Room", "The Relief Clerk", "The Sealed Door", "The Splice Room", "The Uncut Carrier", "The Second Delivery", "The Waiting Signal", "The Warm Copy", "The Window Archive", CHAPTER_UNASSIGNED];
 
@@ -54,6 +54,7 @@ const ROOM_CONFIG = {
   unplayednote: {ripple:"#a48168",name:"The Unplayed Note"},
   outlineward:{ripple:"#a69773",name:"The Borrowed Outline"},outlinemount:{ripple:"#97816b",name:"The Stencil Bay"},
   cargobay:{ripple:"#8c7b60",name:"The Trolley Floor"},cargoalcove:{ripple:"#8f7d64",name:"The Receiving Bench"},
+  thirdlanding:{ripple:"#887463",name:"The Third Landing"},casefreight:{ripple:"#7b6154",name:"The Unclaimed Cases"},
   tubeloft:{ripple:"#82694c",name:"The Talking Loft"},tubeend:{ripple:"#807157",name:"The Witness End"},
   norththreshold:{ripple:"#90978a",name:"The North Threshold"},northclock:{ripple:"#876d59",name:"The North Recorder"},
   countercopy:{ripple:"#a2806a",name:"The Countercopy"},copywash:{ripple:"#898275",name:"Wetting Alcove"},
@@ -516,7 +517,7 @@ const HOUSE_GRAPH = {
   norththreshold:["copywash","northclock"],
   northclock:["norththreshold","cargobay"],
   cargobay:["northclock","cargoalcove"],
-  cargoalcove:["cargobay","tubeloft"],tubeloft:["cargoalcove","tubeend"],tubeend:["tubeloft"],
+  cargoalcove:["cargobay","tubeloft"],tubeloft:["cargoalcove","tubeend"],tubeend:["tubeloft","thirdlanding"],thirdlanding:["tubeend","casefreight"],casefreight:["thirdlanding"],
   chalkyard: ["rainbench","chalkstore","underprintstep"],
   chalkstore: ["chalkyard"],
   lanterncut: ["porch", "waitingroom", "tramsteps"],

@@ -4327,3 +4327,14 @@ or campaign-wide critical bug count is claimed.
   and avoids rendering room materials and adjacent door views twice.
 - Added 360-pixel zoom coverage and the same DOM identity check on
   desktop, touch and keyboard. The clues, sound and story are unchanged.
+
+### The Third Landing
+- Added a desk and a freight landing after the witness pipes. Match an
+  embossed seal and red stitching to find the original freight slip.
+  The two decoys share one visible mark each; all doors stay ordinary.
+- The optional actual 3D route guards the returned slip. Move through
+  real shelves; freeze the watcher in light or crouch behind the bench.
+  A catch returns you to the front with the slip instead of resetting.
+- The landing reserves room for the movement and exit controls before
+  fitting the first-person view. Illustrated fallback remains playable.
+  No first-time campaign duration is verified.

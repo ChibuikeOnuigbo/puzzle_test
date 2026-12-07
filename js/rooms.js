@@ -3937,6 +3937,7 @@ const Rooms = (() => {
     dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,backlitalibi:BacklitAlibiRoom.preview,tensionshelf:TensionShelfRoom.preview,
      reelbay:()=>StilledReelArt.scene("reelbay",StilledReel.normalize(State.flag("stilled-reel"),State.get().counts.code),StilledReel.edition(State.get().counts.code),()=>"",Settings.get("quality")),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,outlineward:BorrowedOutlineRoom.preview("outlineward"),outlinemount:BorrowedOutlineRoom.preview("outlinemount"),dutygear:DutyGearRoom.preview,
+    thirdlanding:ThirdLandingRoom.preview("thirdlanding"),casefreight:ThirdLandingRoom.preview("casefreight"),
     tubeloft:SpeakingTubeRoom.preview("tubeloft"),tubeend:SpeakingTubeRoom.preview("tubeend"),
     cargobay:NarrowCargoRoom.preview("cargobay"),cargoalcove:NarrowCargoRoom.preview("cargoalcove"),
     norththreshold:SecondHeadcountRoom.preview("norththreshold"),northclock:SecondHeadcountRoom.preview("northclock"),
@@ -4411,6 +4412,7 @@ const Rooms = (() => {
     else if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(SiltNurseryRoom.owns(from)||SiltNurseryRoom.owns(room))){if(!SiltNurseryRoom.linked(from,room))return;}
     else if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
+    else if(from!==room&&(ThirdLandingRoom.owns(from)||ThirdLandingRoom.owns(room))){if(!ThirdLandingRoom.linked(from,room))return; if(SpeakingTubeRoom.owns(from))SpeakingTubeRoom.cancel(true);}
     else if(from!==room&&(SpeakingTubeRoom.owns(from)||SpeakingTubeRoom.owns(room))){if(!SpeakingTubeRoom.linked(from,room))return; if(SpeakingTubeRoom.owns(from))SpeakingTubeRoom.cancel(true);}
     else if(from!==room&&(NarrowCargoRoom.owns(from)||NarrowCargoRoom.owns(room))){if(!NarrowCargoRoom.linked(from,room))return;}
     else if(from!==room&&(SecondHeadcountRoom.owns(from)||SecondHeadcountRoom.owns(room))){if(!SecondHeadcountRoom.linked(from,room))return;}

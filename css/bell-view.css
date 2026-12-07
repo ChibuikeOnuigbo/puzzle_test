@@ -74,3 +74,14 @@ body:has(.bell-walk-stage canvas:hover) #cursor-label{visibility:hidden}
     flex:none;padding:5px 12px max(5px,env(safe-area-inset-bottom));
   }
 }
+
+
+/* Landing mode reserves controls and return first, then sizes its camera. */
+.popup-panel.bell-fit-controls:not(.bell-walk-expanded){height:min(90dvh,690px);max-height:calc(100dvh - 18px)}
+.bell-fit-controls:not(.bell-walk-expanded) .popup-body{padding:8px 10px;display:flex;flex:1;min-height:0;overflow:hidden}
+.bell-fit-controls:not(.bell-walk-expanded) .bell-walk{flex:1;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.bell-fit-controls:not(.bell-walk-expanded) .bell-walk-stage{min-height:0}
+.popup-panel.bell-fit-controls:not(.bell-walk-expanded) [data-walk-portrait] .bell-walk-stage canvas{
+  width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:fill;margin:0;
+}
+.bell-fit-controls:not(.bell-walk-expanded) .popup-foot{flex:none}

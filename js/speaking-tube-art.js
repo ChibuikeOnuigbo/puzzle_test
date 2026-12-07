@@ -74,9 +74,10 @@ const SpeakingTubeArt=(D=>{
  function draw(id,s,e,q,hs,shown=null,preview=false){
   const ref=id===D.end,hot=(id,x,y,w,h,d)=>hs("st-"+id,x,y,w,h,d,"v_st-"+id);
   let art=portal("st-back",ref?D.room:D.parent,left,preview)+
-    (!ref?portal("st-end",D.end,right,preview):"")+
+    (!ref?portal("st-end",D.end,right,preview):ThirdLandingRoom.enabled()?portal("tl-entry",ThirdLanding.office,right,preview):"")+
     '<g data-st-manifold="">'+speaker(ref,s,e,shown)+'</g>',h=preview?"":hot("back",...left,"Return through the ordinary doorway");
   if(!preview&&!ref)h+=hot("end",...right,"Walk to the other end of the pipes");
+  if(!preview&&ref&&ThirdLandingRoom.enabled())h+=hs("tl-entry",...right,"Visit the third landing","v_tl-entry");
   // The controls are screwed to the same bench and cast one floor shadow.
   art+='<ellipse cx="694" cy="654" rx="238" ry="19" fill="#201c17" opacity=".72"/>'+
     path("M498 551h384l39 56H460Z","url(#st-metal)","#28221b",5)+

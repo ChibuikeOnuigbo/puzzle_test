@@ -47,7 +47,7 @@ const BellView=(()=>{
    const layout=()=>{
      const vertical=mode.portrait&&matchMedia("(orientation:portrait) and (max-width:700px)").matches;
      let next=vertical?{w:384,h:480}:{w:640,h:360};
-     if(expanded||shortLandscape.matches){
+     if(expanded||shortLandscape.matches||mode.fitControls){
        const rect=picture.getBoundingClientRect(),q=Settings.get("quality");
        if(rect.width>1&&rect.height>1){
          const cap=q==="low"?596:q==="medium"?752:936,
@@ -91,7 +91,7 @@ const BellView=(()=>{
    const light=()=>lampBtn.setAttribute("aria-pressed",String(control.toggle(view)));
    const extraUse=()=>extraBtn.setAttribute("aria-pressed",String(extra.toggle(view)));
    const ops=new Map([["KeyW","up"],["ArrowUp","up"],["KeyS","down"],["ArrowDown","down"],["ArrowLeft","left"],["ArrowRight","right"],["KeyA","strafeL"],["KeyD","strafeR"]]);
-   handle=Popups.open({title:mode.title||"Bell Tower",className:"bell-walk-popup"+(mode.portrait?" transom-walk-popup":""),noHead:true,bodyEl:scene,buttons:[{label:"Room view"}],onClose(){
+   handle=Popups.open({title:mode.title||"Bell Tower",className:"bell-walk-popup"+(mode.portrait?" transom-walk-popup":"")+(mode.fitControls?" bell-fit-controls":""),noHead:true,bodyEl:scene,buttons:[{label:"Room view"}],onClose(){
      controller.abort();observer?.disconnect();if(raf)cancelAnimationFrame(raf);gpu.close();
      api.leave(view,requested,lost);
    }});
@@ -113,7 +113,7 @@ const BellView=(()=>{
      updateAspect();
    }
    if(typeof ResizeObserver==="function"){
-     observer=new ResizeObserver(()=>{if(expanded||shortLandscape.matches)updateAspect();});
+     observer=new ResizeObserver(()=>{if(expanded||shortLandscape.matches||mode.fitControls)updateAspect();});
      observer.observe(picture);
    }
    let exitTap=null;
