@@ -77,7 +77,61 @@ const SurveyArchive = (() => {
     draw();
   }
 
+  // The original wall sketch and the loose room stamps use the same silhouettes.
+  const stairs = [
+    { label:"Service Passage", shape:"M1 22h28M3 20h7v-5h7v-5h7V5h5" },
+    { label:"Linen Room", shape:"M2 8h27v17H2Zm0 8h27m-24 4h11m-4-8h14" },
+    { label:"Back Landing", shape:"M2 5h27v20H2Zm4 17h19M7 22v-9m6 9v-9m6 9v-9m5 9v-9M5 12h21" },
+  ];
+  function stamp(n,x=0,y=0) {
+    return `<path transform="translate(${x} ${y})" d="${stairs[n].shape}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function stairMap(placed, clue=false) {
+    const positions = [[74,120],[150,77],[228,37]];
+    const chain = placed.map(i => stairs[i].label).join(", ");
+    return `<svg ${clue ? 'data-archive-map-clue' : 'data-archive-map'} viewBox="0 0 350 180" role="img"
+      aria-label="Return path from Staff Door through ${chain || 'three empty seats'} to the upstairs corridor.">
+      <path d="M7 8 338 5l6 160-29 9L10 171Z" fill="${clue?'#484941':'#39332b'}" stroke="#8a7a60" stroke-width="2"/>
+      <path d="M22 146H64v-17h39V111h37V88h39V69h39V48h39V30h41" fill="none" stroke="#d4aa72" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M21 143v-22h12v22Z M293 30V13h15v17Z" fill="#4e4435" stroke="#d7c8a1" stroke-width="1.5"/>
+      <path d="M22 155h37m243-108h27" stroke="#8b816a" stroke-width="1"/>
+      <text x="17" y="166" fill="#e1cfa5" font-family="Georgia" font-size="12">Staff Door</text>
+      <text x="286" y="60" fill="#e1cfa5" font-family="Georgia" font-size="12">Upstairs</text>
+      ${positions.map(([x,y],i)=>`<g transform="translate(${x} ${y})" color="#decda6">
+        <rect x="-7" y="-8" width="44" height="41" rx="2" fill="${placed[i]===undefined?'#242722':'#514535'}" stroke="#a39369"/>
+        ${placed[i]===undefined ? '<circle cx="15" cy="13" r="2" fill="#a39369"/>' : stamp(placed[i])}
+      </g>`).join("")}
+    </svg>`;
+  }
+  const stairClue = () => stairMap([0,1,2],true);
+  function visualRoute({art,controls,respond,finish}) {
+    const placed=[];
+    controls.innerHTML=`<div class="archive-stair-stamps" role="group" aria-label="Room stamps">${[2,0,1].map(i=>
+      `<button class="btn small" type="button" data-route-tag="${i}" aria-label="${stairs[i].label}" title="${stairs[i].label}"><svg viewBox="0 0 30 30" aria-hidden="true">${stamp(i)}</svg></button>`).join("")}
+      <button class="btn small" type="button" data-reset-route>Undo</button>
+      <button class="btn small primary" type="button" data-approve-route>Stamp route</button>
+    </div>`;
+    const options=[...controls.querySelectorAll("[data-route-tag]")],undo=controls.querySelector("[data-reset-route]"),approve=controls.querySelector("[data-approve-route]");
+    function draw() {
+      art.innerHTML=stairMap(placed);
+      options.forEach(button=>button.disabled=placed.includes(Number(button.dataset.routeTag)));
+      undo.disabled=!placed.length;
+      approve.disabled=placed.length!==3;
+    }
+    options.forEach(button=>button.addEventListener("click",()=>{
+      placed.push(Number(button.dataset.routeTag)); AudioM.woodCatch(); draw();
+      (options.find(button=>!button.disabled)||approve).focus({preventScroll:true});
+    }));
+    undo.addEventListener("click",()=>{const last=placed.pop(); draw(); options.find(button=>Number(button.dataset.routeTag)===last)?.focus({preventScroll:true});});
+    approve.addEventListener("click",()=>{
+      if(placed.join()!=="0,1,2")return respond("Those stamps don’t follow the stair.",true);
+      finish();
+    });
+    draw();
+  }
+
   function route({ art, controls, respond, finish }) {
+    if(State.flag("archiveReturnMap"))return visualRoute({art,controls,respond,finish});
     const labels = ["Service Passage", "Linen Room", "Back Landing"];
     const placed = [];
     controls.innerHTML = `<div class="work-options">
@@ -112,5 +166,5 @@ const SurveyArchive = (() => {
     draw();
   }
 
-  return context => [ArchiveClearanceArt.setup, sort, route][context.index](context);
+  return Object.assign(context => [ArchiveClearanceArt.setup, sort, route][context.index](context), {stairClue});
 })();

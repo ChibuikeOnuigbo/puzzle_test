@@ -36,7 +36,8 @@ const Annex = (() => {
       State.setCheckpoint(id === "place" ? "Serving order · Place before Name" : "Linen seam · Name before Door");
       AudioM.discover();
     }
-    Puzzles.paperPopup(title, `<p>${text}</p><p><strong>${clues[id]}</strong></p>`);
+    const map = id === "place" && State.flag("archiveReturnMap") ? SurveyArchive.stairClue() : "";
+    Puzzles.paperPopup(title, `<p>${text}</p><p><strong>${clues[id]}</strong></p>${map}`);
   }
 
   function selectorHelp() {

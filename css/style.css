@@ -1490,3 +1490,10 @@ body.reduced .relief-steps { animation:none; }
   0%,100% { transform:rotate(-9deg) scaleY(.84); }
   50% { transform:rotate(30deg) scaleY(.47); }
 }
+
+
+[data-archive-map],[data-archive-map-clue] { display:block;width:min(100%,23rem);margin-inline:auto; }
+.archive-stair-stamps { display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem; }
+.archive-stair-stamps .btn.small { min-height:44px;min-width:44px; }
+.archive-stair-stamps button[data-route-tag] { padding:.25rem; }
+.archive-stair-stamps button[data-route-tag] svg { display:block;width:28px;height:28px; }

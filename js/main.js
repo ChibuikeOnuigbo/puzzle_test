@@ -1176,6 +1176,7 @@ const Game = (() => {
       State.setFlag("referenceReplayRequired");
       State.setFlag("referenceFileOptional");
       State.setFlag("westTracingMounted");
+      State.setFlag("archiveReturnMap");
       State.setFlag("operatorTrailRequired");
       State.setFlag("officeReportRequired");
       State.setFlag("witnessDeskRequired");

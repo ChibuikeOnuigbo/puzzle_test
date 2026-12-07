@@ -4608,3 +4608,14 @@ centre pin. Align the north notch and vent, then check the fit. This
 removes setup, not the deduction. No change to the linen, corrected
 clock or West evidence gate. Existing saves retain the original loose
 tracing. Next: check which other interactive clues can be visible earlier.
+
+### Stamp the actual service stair route
+
+- The serving board now has a sketch from the Staff Door to the upstairs
+  corridor. The archive desk shows the same stair and three loose stamps.
+  Follow the route instead of matching a written list to buttons.
+- A wrong order can be undone one stamp at a time. The actual way through
+  the Service Passage, Linen Room and Back Landing is unchanged, along
+  with the original filing flag and existing-save panel.
+- Next: audit the late projection controls for more visual reference cues;
+  keep the floor routes and established opening and ending intact.

@@ -204,7 +204,9 @@ const Survey = (() => {
       }
       const [name, originalPrompt] = file.cases[index];
       const prompt = id === "folio" && index === 0 && State.flag("westTracingMounted")
-        ? "Turn the drawing until the vent and north notch line up." : originalPrompt;
+        ? "Turn the drawing until the vent and north notch line up."
+        : id === "archive" && index === 2 && State.flag("archiveReturnMap")
+          ? "Follow the sketch from the serving board." : originalPrompt;
       area.innerHTML = `<h3 tabindex="-1">${name}</h3><p class="work-prompt">${prompt}</p>
         <div class="work-illustration"></div><div class="work-controls"></div><p class="work-response" role="status"></p>`;
       const art = area.querySelector(".work-illustration");
