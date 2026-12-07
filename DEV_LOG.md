@@ -4465,3 +4465,12 @@ or campaign-wide critical bug count is claimed.
   Medium, and Low. Replay the original pickup, wrong spur, bridge and
   lowered grille with desktop and phone controls. No campaign time
   added or claimed from a graphics improvement.
+
+### Freight-to-Release regression
+- Added one known-answer browser tour from the freight entrance through
+  the stitched plan, recorder passage, punched ticket, watched platform,
+  original recording and release order. Returns through the original
+  entrance with no new locks, forced pickups or mystery skips.
+- Still no qualified first-time duration sample. Keep local scoped
+  replay timing separate from uncoached campaign time. Next: build
+  another original scene, not a repeated return-document puzzle.

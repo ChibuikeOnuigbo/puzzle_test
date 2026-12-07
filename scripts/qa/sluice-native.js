@@ -41,16 +41,18 @@ const {chromium}=require("playwright-core"),a=require("node:assert/strict"),path
   await w(()=>State.flag("sluice-assembled")===true);
   await f.advance("x",.04);await f.advance("z",1.33);await trace("entered bend");
   await f.look(.36,3.91,.55);await shot("native-sluice-pincer");
-  await f.advance("x",1.28);await f.advance("z",2.23);
+  await f.advance("x",1.25);await f.advance("z",2.12);
   await f.interact({x:.83,y:1.26,z:1.99,label:"Route to the square spur"});
   await w(()=>window.__sluiceNative?.s.stage==="caught");
   a.ok(await p.evaluate(()=>!State.flag("sluice-lured")));
   await f.interact({x:-2.87,y:.84,z:1.92,label:"Crawl below the rail"});
   await w(()=>window.__sluiceNative?.s.stage==="bend");
-  await f.advance("x",1.28);await f.advance("z",2.23);
+  await f.advance("x",1.25);await f.advance("z",2.12);
   await f.interact({x:1.01,y:1.26,z:1.99,label:"Route to the forked spur"});
   await w(()=>State.flag("sluice-lured")===true);
-  await f.advance("x",.03);await f.advance("z",6.32);
+  // Walk around the front of the solid line stand instead of trying
+  // to sidestep through it from the narrow socket approach.
+  await f.advance("z",1.29);await f.advance("x",.03);await f.advance("z",6.32);
   await f.interact({x:.35,y:1.10,z:5.86,label:"Lock the grille behind me"});
   await w(()=>State.flag("sluice-latched")===true);
   const budget=await f.canvas.evaluate(n=>[Number(n.dataset.dynamicRequested),Number(n.dataset.dynamicUploaded)]);

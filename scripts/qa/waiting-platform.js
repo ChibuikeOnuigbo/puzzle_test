@@ -45,16 +45,18 @@ async function play(b,mode){
    await shot("native-rail-before");
    await D.interact({...latch,label:"Slide the iron privacy screen"});
    await D.wait(()=>window.__waitingPlatform?.stops===1);
-   await shot("native-rail-after");
-   await D.advance("x",1.40);await D.advance("z",1.98);await D.advance("x",2.35);
-   await D.look(2.56,2.82,1.22);await shot("native-before-pickup");
-   await D.interact({x:2.56,z:2.82,y:1.22,label:"Lift the wax cylinder from the pad"});
+   // Run the real right-side route without pausing live pursuit to
+   // take a screenshot in front of the actor.
+   for(const [axis,value] of [["x",1.40],["z",1.98],["x",2.35]])await D.advance(axis,value,{sprint:true});
+   await D.look(2.56,2.82,1.22);
+   await D.wait(()=>window.__waitingPlatform?.focus==="take");
+   await p.keyboard.press("KeyE");
    await D.wait(()=>window.__waitingPlatform?.kept);
-   await shot("native-cylinder");
+   const beforeCatch=(await pose()).catchCount;
    // Look away without closing the live scene: the pursuit must finish
    // and send us back to the ladder with the real cylinder intact.
    await D.look(2.55,3.73,1.56);
-   await D.wait(()=>window.__waitingPlatform?.catchCount>0&&window.__waitingPlatform?.kept===true);
+   await D.wait(n=>window.__waitingPlatform?.catchCount>n&&window.__waitingPlatform?.kept===true,beforeCatch);
    await shot("native-recovered");
    console.log("PASS native caught, ladder restores without losing the cylinder");
    await p.getByRole("button",{name:"Room view",exact:true}).click();
@@ -65,7 +67,7 @@ async function play(b,mode){
       await wait(([x,z])=>{const v=window.__waitingPlatform;return v&&Math.hypot(x-v.x,z-v.z)<.072;},[pad.x,pad.z]);};
    await hop(5);await click("slide");await wait(()=>window.__waitingPlatform?.stops===1);
    await shot("rail-shifted");
-   await hop(1);await hop(4);await click("take");await wait(()=>window.__waitingPlatform?.kept);
+   await hop(4);await click("take");await wait(()=>window.__waitingPlatform?.kept);
    await shot("cylinder");
   }
   assert.equal(await p.evaluate(()=>State.flag("waiting-platform").kept),true);
