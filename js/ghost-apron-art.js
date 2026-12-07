@@ -244,12 +244,13 @@ const GhostApronArt=((M,D,A,T,R,S,F,C)=>{
  const luminance=(v,d)=>d.map(c=>Math.min(255,Math.round(c*v)));
  function fixed(w,quality,kind="art"){
    const bg=[],fg=[],grounds=[],floors=[],vis=w.rear===true?"north":"south";
-   const poly=(c,v,k)=>{
+   const poly=(c,v,k,palette)=>{
     if(k==="roof"||k===vis||w.where==="apron"&&k==="registered obstacle"&&v.every(p=>w.rear===true?p[2]>1.98:p[2]<-2.99))return;
     const points=nearClip(v,w).map(p=>project(p,w));if(points.length<3)return;
     const depth=points.reduce((n,p)=>n+p.d,0)/points.length;
     const col=luminance(w.where==="apron"?(310-depth*4.5):(334-depth*4.4),c);
-    const html='<polygon fill="rgb('+col.join(" ")+')" points="'+points.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")+'"/>';
+    const paint="rgb("+col.join(" ")+")",seal=palette?' stroke="'+paint+'" stroke-width=".28" stroke-linejoin="round"':"";
+    const html='<polygon fill="'+paint+'"'+seal+' points="'+points.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ")+'"/>';
     const a=k==="ground base"?grounds:k==="floor"?floors:k==="north"||k==="south"||k==="side"?bg:fg;
     a.push({depth,html});
    };
@@ -289,7 +290,11 @@ const GhostApronArt=((M,D,A,T,R,S,F,C)=>{
    signature:w=>[w.where,w.case.t.read,+w.case.chosen,+w.case.held,+w.pulled,
        ...w.case.t.order,...w.case.t.pegs.map(p=>+!!p.turn)].join("/"),
    buildMesh(w){
-    const p=[],color=[],put=(c,v)=>triangles(v,(...a)=>{for(const q of a){p.push(...q);color.push(...c);}});
+    const p=[],color=[],put=(c,v,tag,palette)=>{
+     if(palette?.length===v.length){
+      for(let i=1;i+1<v.length;i++)for(const j of [0,i,i+1]){p.push(...v[j]);color.push(...palette[j]);}
+     }else triangles(v,(...a)=>{for(const q of a){p.push(...q);color.push(...c);}});
+    };
     shell(w,put,quality);
     if(w.where==="apron")for(let i=0;i<3;i++)for(const f of A.native(w.case.t,i,stockFaces(w.case.t.order[i],quality)))put(f.c,f.v.map(as));
     return {pos:new Float32Array(p),color:new Float32Array(color)};

@@ -4417,3 +4417,12 @@ or campaign-wide critical bug count is claimed.
   Existing ordinary exits, regular keys and Standard are unchanged.
 - Record the new chapter in the same first-play receipt. No first-time
   campaign run has reached the duration verification gate yet.
+
+### Ghost Apron screen materials
+- Replaced plain stage flats with smoothly painted boards, grounded trim
+  and fitted surface plates. The smooth finish is geometry-relative and
+  retains the native pixel grid without cell noise.
+- Low keeps the lighter original stage-flat mesh. The body footprints,
+  torch blockers, moving door hardware and puzzle route are unchanged.
+- Benchmark triangle budgets and the actual room view on all three
+  quality tiers. This pass does not add campaign time.

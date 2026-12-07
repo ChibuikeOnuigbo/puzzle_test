@@ -68,6 +68,65 @@ function jamb(q,slot){
  const tray=[r.toWorld(-.105,.018,-.14),r.toWorld(w+.112,.018,-.14),r.toWorld(w+.112,.018,.10),r.toWorld(-.105,.018,.10)];
  q(c(tone.stone,.88),tray.map(at),"fixed sill");
 }
+// Stage flats are painted timber, not the same stone finish as the room.
+// Sample in board coordinates; no floor(), hash noise or screen precision.
+function screenPaint(u,v,slot,b,shade){
+ const drift=u+.019*Math.sin(v*5.2+.4*slot)+.009*Math.sin(v*12.7+u*4.1);
+ const grain=.025*Math.sin(drift*21.1+slot*.91)*Math.cos(v*3.2)+.015*Math.sin(drift*41.1+v*.85);
+ const leg=Math.exp(-Math.pow((v-.073)/.092,2)),handle=Math.exp(-Math.pow((v-.55)/.125,2));
+ const wear=.061*leg+.041*handle*Math.exp(-Math.pow((u-.79)/.21,2));
+ const shadow=.064*(1-v)+.029*Math.sin((u*.54+v*.46)*3.1416);
+ return b.map((f,i)=>clip((f+grain+wear*[1,.8,.55][i]-shadow*.64)*shade,.025,.81));
+}
+function sceneScreen(q,slot,limits,height,quality){
+ const [x,X,z,Z]=limits,b=slot===5?[.36,.322,.267]:slot===6?[.256,.323,.303]:
+   slot===7?[.375,.322,.268]:[.273,.327,.296];
+ const tag="registered obstacle",twelve=quality==="high"?11:5,n=quality==="high"?10:5;
+ const faces=[
+  {long:false,shine:.88,v:(u,t,d)=>P(x+(X-x)*u,height*t,z+d)},
+  {long:true,shine:1.0,v:(u,t,d)=>P(x+d,height*t,Z-(Z-z)*u)},
+  {long:true,shine:.85,v:(u,t,d)=>P(X-d,height*t,z+(Z-z)*u)},
+  {long:false,shine:.74,v:(u,t,d)=>P(X-(X-x)*u,height*t,Z-d)}
+ ];
+ const capped=c(b,1.31);
+ q(capped,[P(x,height,z),P(X,height,z),P(X,height,Z),P(x,height,Z)],tag);
+ const blend=v=>v[0].map((_,i)=>v.reduce((s,q)=>s+q[i],0)/v.length);
+ for(const [i,face] of faces.entries()){
+  const cells=face.long?twelve:4;
+  const tile=(u,v,U,V,d,tint)=>{
+   const xy=[[u,v],[U,v],[U,V],[u,V]],palette=xy.map(([a,b])=>tint(a,b));
+   q(blend(palette),xy.map(([a,b])=>face.v(a,b,d)),tag,palette);
+  };
+  for(let a=0;a<cells;a++)for(let j=0;j<n;j++){
+   const u=a/cells,U=(a+1)/cells,v=j/n,V=(j+1)/n;
+   tile(u,v,U,V,.006,(u,v)=>screenPaint(u,v,slot+i,b,face.shine));
+  }
+  // Four bevels tie the dark wood back to the collider corners.
+  for(const hs of [0,1]){
+   const E=hs===1?.978:.022;
+   q(c(b,hs===1?.74:1.2),[face.v(hs,0,0),face.v(E,0,.005),face.v(E,1,.005),face.v(hs,1,0)],tag);
+  }
+  for(const height of [0,1]){
+   const E=height===1?.959:.041;
+   q(c(b,height===1?1.19:.72),[face.v(0,height,0),face.v(1,height,0),face.v(1,E,.004),face.v(0,E,.004)],tag);
+  }
+  const binding=(u,v,U,V,col,depth=.0025)=>{
+   tile(u,v,U,V,depth,(x,y)=>col.map(f=>f*(.86+.18*(y-v)/Math.max(.01,V-v))));
+  };
+  // Recessed plate and rail surfaces land within the real stage flat.
+  binding(.048,.058,.952,.119,c(tone.oak,.87));binding(.059,.923,.941,.965,c(tone.edge,1.1));
+  if(face.long){
+   for(const u of [.32,.65])binding(u,.137,u+.013,.911,c(b,.65));
+   for(const y of [.219,.802]){
+    binding(.124,y,.265,y+.054,c(tone.iron,.87));binding(.138,y+.035,.249,y+.045,c(tone.brass,.73),.0012);
+    for(const u of [.15,.229])binding(u,y+.011,u+.021,y+.024,c(tone.edge,.99),.0008);
+   }
+  }else{
+   binding(.288,.50,.712,.62,c(tone.iron,.85));
+   binding(.33,.548,.66,.562,c(tone.brass,.99),.0012);
+  }
+ }
+}
 function stage(t,quality,q){
  const {x0,x1,z0,z1}=F.bounds;
  q(tone.wet,[P(x0,0,z0),P(x1,0,z0),P(x1,0,z1),P(x0,0,z1)],"ground base");
@@ -85,6 +144,7 @@ function stage(t,quality,q){
  for(const [j,s] of F.solids.entries()){
   if(j>=9)continue; // fixture carpentry is drawn around these colliders
   const y=F.solidHeight(j), tag=j<3?"north":j<5?"south":"registered obstacle";
+  if(j>=5&&quality!=="low"){sceneScreen(q,j,s,y,quality);continue;}
   box(q,j%2?tone.wall:tone.face,[s[0],s[1],s[2],s[3],0,y],tag);
   if(quality!=="low")for(let i=0;i<8;i++){
    const b=.092+i*.232;
@@ -108,6 +168,6 @@ function moving(t,q,quality,profiles=[]){
   }
  }
 }
-return Object.freeze({stage,moving,hardware,jamb,tone,box,floor,trimFace});
+return Object.freeze({stage,moving,hardware,jamb,tone,box,floor,trimFace,sceneScreen,screenPaint});
 })(...(typeof module==="object"&&module.exports?[require("./ApronPortal"),require("./ApronTravel"),require("./ApronCollider")]:[ApronPortal,ApronTravel,ApronCollider]));
 if(typeof module==="object"&&module.exports)module.exports=ApronMesh;
