@@ -4647,3 +4647,10 @@ Direct presses on normal doors, objects, mouse or keyboard stay the same.
 The station buttons now wrap with a clear gap. The small-phone regression
 starts from an off-art near miss that failed before the change, then checks
 that the original bookshelf, blank taps and missing-source gate still work.
+
+### The Split Tally
+
+Two optional service rooms off the Linen Room now hold Mara's split wooden
+receipt. Recover her half, compare cuts and grain, and turn the genuine half
+before closing the clamp. A false receipt can look right in one respect but not
+both. The two-way route stays open, even if the tally is incomplete.

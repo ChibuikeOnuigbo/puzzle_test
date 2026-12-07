@@ -4330,7 +4330,7 @@ const Rooms = (() => {
       const target = targetId ? holder.querySelector("#" + targetId) : null;
       el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
-      el.setAttribute("aria-label", el.dataset.label);
+      el.setAttribute("aria-label", SplitTallyRoom.hotspotLabel(room,el.dataset.hs) || el.dataset.label);
       if (el.dataset.hs === "hlamp") el.setAttribute("aria-pressed", String(State.flag("hallLampOn") === true));
       el.addEventListener("focus", () => target?.classList.add("lit"));
       el.addEventListener("blur", () => target?.classList.remove("lit"));
@@ -4431,6 +4431,7 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint, afterEnter) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
+    if(from!==room&&(SplitTallyRoom.owns(from)||SplitTallyRoom.owns(room))&&!SplitTallyRoom.linked(from,room))return;
     if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
     if(from!==room&&(WarmRoom.owns(from)||WarmRoom.owns(room))&&!WarmRoom.linked(from,room))return;
     if(from!==room&&(ShutWindRoom.owns(from)||ShutWindRoom.owns(room))){if(!ShutWindRoom.linked(from,room))return;}

@@ -410,7 +410,9 @@ const Annex = (() => {
       "service-proof"() { ServiceWing.hatch(); },
       trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
+    tallyshelf: SplitTallyRoom.actions, tallybench: SplitTallyRoom.actions,
     linenroom: {
+      "tally-entry": SplitTallyRoom.actions["tally-entry"],
       "rel-enter": ReliefWing.enter,
       "paint-pad": PaintedWitness.pad,
       "cage-entry"() { DispatchCage.enter(); },
@@ -568,6 +570,7 @@ const Annex = (() => {
   }
 
   const rooms = {
+    tallyshelf: SplitTallyRoom.scene, tallybench: SplitTallyRoom.scene,
     dispatchcage: DispatchCage.scene,
     loventry: LouverRoom.scene,
     lovrack: LouverRoom.scene,
@@ -872,8 +875,8 @@ const Annex = (() => {
           <path d="M535 534h42v21h-42Z" fill="#e4d2a8" stroke="#88745b" stroke-width="2"/>
           <path d="M541 541h28m-27 6h23" stroke="#8b6156" stroke-width="1.6"/>
         </g>
-        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}${PaintedWitness.linenArt()}${ReliefWing.entrance()}`,
-        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots(), ...PaintedWitness.linenSpots(), ...ReliefWing.entranceSpots()], hs);
+        <g id="v_iron"><path d="M721 482h74l-8-18-35-10Z" fill="#343b39" stroke="#171b19" stroke-width="4"/><path d="M745 464q5-27 31-15v19" fill="none" stroke="#b09979" stroke-width="6"/><path d="M787 475q36-10 50 7m7 4 24 10" fill="none" stroke="#20221f" stroke-width="4"/></g>${OperatorTrail.artwork("linenroom")}${ServiceWing.receiptArt()}${DispatchCage.linenArt()}${PaintedWitness.linenArt()}${ReliefWing.entrance()}${SplitTallyRoom.entryArt()}`,
+        [["service",147,172,146,336,"Down to the Service Passage"], ["backlanding",974,159,154,348,"Return to the Back Landing"], ["cloth",425,479,205,99,"Read the label inside the cloth seam"], ["iron",711,430,90,58,"Inspect the iron"], ...OperatorTrail.spots("linenroom"), ...ServiceWing.receiptSpots(), ...DispatchCage.linenSpots(), ...PaintedWitness.linenSpots(), ...ReliefWing.entranceSpots(), ...SplitTallyRoom.entrySpots()], hs);
     },
     projection(hs) {
       const open = State.flag("annexVaultOpen");
@@ -991,6 +994,7 @@ const Annex = (() => {
     floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...ThirdLandingRoom.listed(),...StitchedPlanRoom.listed(),...BlindPassageRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
+    floors.Upstairs.push(...SplitTallyRoom.listed());
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
@@ -1057,6 +1061,7 @@ const Annex = (() => {
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
           if(FlyLoftRoom.own(room)||FlyLoftRoom.own(exit))return FlyLoftRoom.linked(room,exit);
           if(SceneryDockRoom.own(room)||SceneryDockRoom.own(exit))return SceneryDockRoom.linked(room,exit);
+          if(SplitTallyRoom.owns(room)||SplitTallyRoom.owns(exit)) return SplitTallyRoom.linked(room,exit);
           if(DressingLoftRoom.own(room)||DressingLoftRoom.own(exit))return DressingLoftRoom.linked(room,exit);
           if (GlassSidingRoom.owns(room)||GlassSidingRoom.owns(exit)) return GlassSidingRoom.linked(room,exit);
           if (DressersDoubleRoom.owns(room)||DressersDoubleRoom.owns(exit)) return DressersDoubleRoom.linked(room,exit);

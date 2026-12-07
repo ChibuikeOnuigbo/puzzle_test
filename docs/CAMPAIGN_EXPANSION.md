@@ -381,3 +381,19 @@ environmental puzzle design notes](https://cyan.com/2021/11/15/certified-puzzle-
 informed the blockout and the link between mechanism and story. The scenes
 and artwork are original. The atmosphere layer has a fixed static state in
 reduced motion. No independent timing sample has been collected.
+
+## The Split Tally: what the caretaker signed for
+
+An optional panel at the Linen Room leads to two small service rooms in Full
+Survey. Mara's half of a wooden receipt is still on the shelf. The other room
+holds three loose halves: one matches the cuts but not the dark grain, one has
+the matching grain but not the cuts, and a turned half matches both. Seat a
+loose half, turn it if necessary, and close the clamp. The genuine joined tally
+opens a drawer with the receipt for the linen delivered to No. 17. A mismatch
+leaves the two return doors and both halves unchanged. No new inventory slot,
+ordinary key condition, timeout, or failure penalty is introduced.
+
+The split-wood object is inspired by the [London Museum's documented tally
+stick](https://www.londonmuseum.org.uk/collections/v/object-71971/tally-stick/).
+The grain shapes, puzzle, rooms, and receipt are original; no museum image is
+included. A scoped browser route and the chapter clock are not first-play time.
