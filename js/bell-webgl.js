@@ -156,25 +156,43 @@ const BellWebGL=(()=>{
      lightAxes.set(p.axis||[0,-1,0],i*3);lightTints.set(p.tint||[1,.63,.32],i*3);
    };
    if(litStage)lights.forEach(updateLight);
+   const vec=a=>"vec3("+a.map(n=>Number(n).toFixed(4)).join(",")+")";
+   const blockerList=litStage?DreamPracticalLight.solids(world.practicalBlockers):[];
+   const rayBlocked=blockerList.map(o=>`hitPracticalBox(src,d,${vec([o.x0,o.y0,o.z0])},${vec([o.x1,o.y1,o.z1])})`).join("||");
+   const blockers=rayBlocked?`
+     bool hitPracticalBox(vec3 src,vec3 d,vec3 lo,vec3 hi) {
+       bvec3 parallel=lessThan(abs(d),vec3(.001));
+       if((parallel.x&&(src.x<lo.x||src.x>hi.x))||(parallel.y&&(src.y<lo.y||src.y>hi.y))||
+          (parallel.z&&(src.z<lo.z||src.z>hi.z)))return false;
+       vec3 inv=mix(vec3(-1.),vec3(1.),step(vec3(0.),d))/max(abs(d),vec3(.001));
+       vec3 a=(lo-src)*inv,b=(hi-src)*inv;
+       vec3 nearT=min(a,b),farT=max(a,b);
+       if(parallel.x){nearT.x=-2.;farT.x=2.;}
+       if(parallel.y){nearT.y=-2.;farT.y=2.;}
+       if(parallel.z){nearT.z=-2.;farT.z=2.;}
+       return max(.002,max(nearT.x,max(nearT.y,nearT.z)))<=min(.998,min(farT.x,min(farT.y,farT.z)));
+     }
+     bool practicalBlocked(vec3 src,vec3 d){return ${rayBlocked};}`:"";
    const actualLight=litStage?`
      uniform vec3 practicalSources[3];
      uniform vec4 practicalZones[3];
      uniform vec3 practicalAxes[3];
      uniform vec3 practicalTints[3];
      uniform vec3 practicalPower;
+     ${blockers}
      vec3 lampWash() {
        vec3 light=vec3(0.0);
        for(int i=0;i<3;i++){
          vec4 b=practicalZones[i];
          float mask=step(b.x,worldPoint.x)*step(worldPoint.x,b.y)*step(b.z,worldPoint.z)*step(worldPoint.z,b.w);
          vec3 d=worldPoint-practicalSources[i];
+         ${rayBlocked?"if(mask>0.&&practicalBlocked(practicalSources[i],d))mask=0.;":""}
          float dist=length(d),cone=smoothstep(.19,.89,dot(d,practicalAxes[i])/max(dist,.0001));
          light+=practicalTints[i]*(mask*practicalPower[i]*cone/(1.+.29*dist*dist));
        }
        return light;
      }`:`vec3 lampWash() { return vec3(0.); }`;
    const shadowBoxes=carried&&quality!=="low"?(world.lampBoxes||[]).slice(0,3):[];
-   const vec=a=>"vec3("+a.map(n=>Number(n).toFixed(4)).join(",")+")";
    const shadows=shadowBoxes.length?`
      float carryOcclusion(vec3 d,vec3 lo,vec3 hi) {
        vec3 signD=mix(vec3(-1.),vec3(1.),step(vec3(0.),d));

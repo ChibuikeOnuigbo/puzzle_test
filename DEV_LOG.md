@@ -1,5 +1,17 @@
 # House 17 development log
 
+## Countervoice light stops at the actual furniture
+- The two overhead lamps and the cool window previously continued through
+  solid indoor props across their lit zones. In the native conservatory
+  the cupboard, opaque divider and real top of the nursery table now
+  stop a direct ray. The separate ambient light stays in deep shadow.
+- Uses three bounded existing scene volumes on High and Medium, with
+  the existing Low shader and handheld light left intact. This changes
+  no cover checks, pursuit, puzzle timing, saves or first-play minutes.
+- Geometry tests and a real WebGL pixel probe verify interception,
+  unchanged open rays, nonblack ambient and zero added Low shader work.
+
+
 ## The lantern glass is the shadow's true source
 - The native illuminated lens was previously 17 cm in front of the
   point used for the cast shadow. The live fixture, lens face and

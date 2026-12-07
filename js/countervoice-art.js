@@ -10,6 +10,12 @@ const CountervoiceArt=(W=>{
   DreamPracticalLight.config({x:1.15,y:2.74,z:2.19,zone:[-2.61,2.61,.11,4.32],level:.78,phase:2.21,tint:[.83,.77,.62]}),
   DreamPracticalLight.config({x:.31,y:2.28,z:4.52,zone:[-2.61,2.61,.28,4.32],level:.96,phase:0,axis:[.17,-.35,-.84],tint:[.49,.69,.94],steady:true})
  ];
+ const slab=(b,y0,y1)=>Object.freeze({x0:b.x0,x1:b.x1,y0,y1,z0:b.z0,z1:b.z1});
+ const lightBlockers=Object.freeze([
+   slab(W.cupboard,0,W.cupboard.h),
+   slab(W.ironScreen,.39,W.ironScreen.h-.113),
+   slab(W.nurseryBench,W.nurseryBench.h-.159,W.nurseryBench.h)
+ ]);
  function build(t,q){
   const hi=q==="high",mid=q!=="low",p=[],v=[];
   const tri=(c,a,b,d)=>{for(const k of [a,b,d]){p.push(...k);v.push(...c);}};
@@ -152,5 +158,5 @@ const CountervoiceArt=(W=>{
    quad(liquid,[X,y,Z-r],[X,y,Z+r],[X,y-.045,Z+r*.5],[X,y-.05,Z-r*.54]);
   }
  }
- return Object.freeze({build,drops,lights});
+ return Object.freeze({build,drops,lights,lightBlockers});
 })(Countervoice);

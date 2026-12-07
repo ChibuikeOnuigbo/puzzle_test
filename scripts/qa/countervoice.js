@@ -62,6 +62,13 @@ async function test(b,touch){
   }
   await d.canvas.waitFor();await d.wait(()=>window.__countervoiceWalk?.room==="countervoice");
   await go("x",-.32);await go("z",-1.45);await go("x",1.35);
+  if(!touch&&out){
+   const flashlight=view.locator("[data-bell-toggle]");
+   await flashlight.click();a.equal(await flashlight.getAttribute("aria-pressed"),"false");
+   await d.look(.1,.1,.28);
+   await shot("practical-table-shadow");
+   await flashlight.click();a.equal(await flashlight.getAttribute("aria-pressed"),"true");
+  }
   await go("z",1.49);await go("x",-.58);await go("z",1.95);
   await at(W.shutters[0]);a.equal((await saved()).tested,1);
   await go("x",1.37);await go("z",1.61);await at(W.shutters[1]);a.equal((await saved()).heard,true);

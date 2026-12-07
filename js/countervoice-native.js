@@ -9,7 +9,7 @@ const CountervoiceNative=((W,A,D)=>{
  function open(t,{save=()=>{},leave=()=>{}}={}){
   const q=Settings.get("quality"),steady=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion:reduce)").matches;
   let clock=0,pace="",feedback="";
-  const mesh={practicals:A.lights,sky:[.034,.050,.057],
+  const mesh={practicals:A.lights,practicalBlockers:A.lightBlockers,sky:[.034,.050,.057],
    signature:s=>[s.s.shutter,s.s.tag,s.s.filed,s.s.rags].join("|"),
    buildMesh:s=>A.build(s,q),dynamicQuads:12,dynamic:q!=="low"&&!steady?(r,quad)=>A.drops(true,W.actor(r),clock,quad):null,
    sprite:i=>D.bitmap(i,q),spriteSize:[.681,1.96],contactShadow:true,shadowSize:[.44,.26],
