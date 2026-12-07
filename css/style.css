@@ -1559,3 +1559,16 @@ body.reduced .relief-steps { animation:none; }
 }
 .collector-ring:focus-visible { outline:2px solid #dbbd8d; }
 @media (hover:hover) { .collector-ring:hover span { filter:brightness(1.2); } }
+
+.history-calendar-leaves { width:min(100%,25rem); margin:.3rem auto .8rem; }
+.history-calendar-leaves svg { display:block; width:100%; height:auto; }
+.history-calendar-rail {
+  list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.35rem; padding:0; width:min(100%,27rem);
+}
+.history-calendar-rail li {
+  display:grid; gap:.18rem; min-width:0; text-align:center; padding:.5rem .35rem;
+  background:#3a2c1e; border:1px solid #9b7953; border-radius:4px;
+}
+.history-calendar-rail b { font-size:.8rem; color:#e5c395; }
+.history-calendar-rail span { min-height:1.25em; }

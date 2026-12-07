@@ -1,5 +1,12 @@
 # House 17 development log
 
+## Reconcile the missing September days
+- Find the torn calendar in the Kitchen, spot the false September
+  deed in the Study and file the valid dates in a weekday rail.
+- All archives now shuffle choices per edition, record and puzzle.
+  No repeating answer-slot cycle, no change to the 50 puzzle IDs,
+  no automatic notebook changes or ordinary-door requirements.
+
 ## The Bell Exchange keeper turns and plants its feet
 - Original eight-direction art shows the mask in front and hood
   cloth from behind. The gait advances only when the keeper

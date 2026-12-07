@@ -35,3 +35,5 @@ Britain accounts for 14 of the 25 records, including nine replacements. An older
 | The Rome register | [Original or institutional reference](https://www.icc-cpi.int/publications/core-legal-texts/rome-statute-international-criminal-court) |
 
 All notes, covers, stamps, and UI drawings used in the game are original. These institutions and publications are research references, not suppliers of in-game assets.
+
+The Kitchen’s 1752 calendar leaves and Study’s false deed and weekday rail are original props. The old-style 2 September leaf sits next to 14 September; the deed dated 3 September is a fictional planted copy. Players can solve it without saving a passage. The answer order is repeatable for a save but no longer a rotation through the book list.

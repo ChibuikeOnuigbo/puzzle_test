@@ -64,14 +64,34 @@ const HistoryArchive = (() => {
     const b = element("button",text);
     b.type="button";b.className="btn small"; b.addEventListener("click",run); return b;
   }
+  const calendarWords=["Wednesday","Thursday","Friday"];
+  function calendarLeaves(){
+    const page=element("figure");
+    page.className="history-calendar-leaves";
+    page.innerHTML=`<svg viewBox="0 0 420 174" role="img" aria-label="Two consecutive leaves in September 1752: Wednesday the second and Thursday the fourteenth.">
+      <path d="M16 20h389v124l-19 11-17-6-29 8-29-5H16Z" fill="#8d7451" stroke="#413322" stroke-width="4"/>
+      <path d="M27 28h174v114l-12-4-18 7-16-4-31 8-12-6H27Z" fill="#ceb78a" stroke="#776042" stroke-width="2"/>
+      <path d="M212 28h184v114l-17 5-12-5-23 6-15-3H212Z" fill="#d8c59a" stroke="#776042" stroke-width="2"/>
+      <path d="M204 27v116m7-116v116" stroke="#614e35" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M41 71h147m37 0h152m-335 51h146m39 0h153" stroke="#856c47" opacity=".67"/>
+      <g fill="#483526" font-family="Georgia" text-anchor="middle">
+        <text x="114" y="57" font-size="16">WEDNESDAY</text><text x="301" y="57" font-size="16">THURSDAY</text>
+        <text x="114" y="110" font-size="36">2</text><text x="301" y="110" font-size="36">14</text>
+        <text x="208" y="164" fill="#d9bf91" font-size="16">SEPTEMBER · 1752</text>
+      </g>
+    </svg>`;
+    return page;
+  }
   function read(v) {
     if (!seen(v)) State.setFlag("history-found-"+v.id);
     const card = element("div");
     card.className="history-clipping";
+    const saved=v.id==="lost-days"?[...v.clue,"Wednesday 2 September 1752 is followed by Thursday 14 September 1752."]:v.clue;
+    if(v.id==="lost-days")card.append(calendarLeaves());
     card.append(...v.clue.map(row=>element("p",row)));
     const where = element("p","Filed at: "+ROOM_CONFIG[v.station].name+".");
     where.className="history-destination";
-    card.append(where,FieldNotebook.excerptButton("history:"+v.id,v.title,v.clue));
+    card.append(where,FieldNotebook.excerptButton("history:"+v.id,v.title,saved));
     Popups.open({title:v.title,bodyEl:card,buttons:[{label:"Done"},{label:"My notebook",close:false,onClick:()=>Game.openFieldNotebook()}]});
   }
   function issue(v,i,onFiled) {
@@ -89,11 +109,19 @@ const HistoryArchive = (() => {
     body.append(title);
     if (done(v,i)) { body.append(element("p","Already filed.")); Popups.open({title:v.title,bodyEl:body}); return; }
     const pool = question.options;
-    const byRun = ((Number(State.get().counts?.code) || 0) + i + volumes.indexOf(v)) % pool.length;
-    const ordered = pool.map((_,k)=>(k+byRun)%pool.length);
+    const ordered = HistoryChoiceOrder.order(State.get().counts?.code,v.id,i,pool.length);
+    const calendar=v.id==="lost-days"&&i===1;
+    if(calendar){
+      rail.classList.add("history-calendar-rail");
+      rail.setAttribute("aria-label","Consecutive weekday slots");
+    }
     const output = [];
     function paint() {
-      rail.replaceChildren(...output.map(n=>element("li",pool[n])));
+      if(calendar)rail.replaceChildren(...calendarWords.map((weekday,k)=>{
+        const slot=element("li"),label=element("b",weekday),entry=element("span",output[k]===undefined?"Empty":pool[output[k]]);
+        slot.append(label,entry);return slot;
+      }));
+      else rail.replaceChildren(...output.map(n=>element("li",pool[n])));
       [...options.children].forEach((b,k)=>{
         const active=output.includes(ordered[k]);
         b.setAttribute("aria-pressed",String(active));

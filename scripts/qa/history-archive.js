@@ -57,6 +57,10 @@ async function run(browser,touch){
      await use(top().getByRole("button",{name:volume.title,exact:true}));
      assert.ok((await top().textContent()).includes(volume.clue[0]));
      assert.ok(await page.evaluate(id=>State.flag("history-found-"+id),volume.id));
+     if(volume.id==="lost-days"){
+       assert.match(await top().getByRole("img").getAttribute("aria-label"),/Wednesday the second and Thursday the fourteenth/);
+       assert.equal(await page.evaluate(()=>State.flag("playerBookPassages").some(v=>v.id==="history:lost-days")),false);
+     }
      if(index===0){
        assert.equal(await page.evaluate(()=>!!State.flag("playerBookPassages")),false,"reading does not take notes");
        await use(top().getByRole("button",{name:"Add passage to notebook"}));
@@ -82,13 +86,27 @@ async function run(browser,touch){
        await use(top().getByRole("button",{name:item.label,exact:true}));
        const stamp=top().getByRole("button",{name:"File",exact:true});
        assert.ok(await stamp.isDisabled());
-       if(index===0&&i===0){
+       if(!i&&(index===0||volume.id==="lost-days")){
          await use(top().getByRole("button",{name:item.options[1],exact:true}));await use(stamp);
          assert.match(await top().getByRole("status").textContent(),/doesn’t match/);
+       }
+       if(volume.id==="lost-days"&&i===1){
+         const rail=top().getByRole("list",{name:"Consecutive weekday slots"});
+         assert.deepEqual(await rail.locator("li b").allTextContents(),["Wednesday","Thursday","Friday"]);
+         for(const text of ["2 September","3 September","15 September"])await use(top().getByRole("button",{name:text,exact:true}));
+         assert.match(await rail.locator("li").nth(1).innerText(),/Thursday.*3 September/s);
+         await use(stamp);
+         assert.match(await top().getByRole("status").textContent(),/doesn’t match/);
+         for(let n=0;n<3;n++)await use(top().getByRole("button",{name:"Undo",exact:true}));
        }
        for(const n of item.key) await use(top().getByRole("button",{name:item.options[n],exact:true}));
        await use(stamp);
        assert.equal(await top().getByRole("status").textContent(),"Filed.");
+       if(volume.id==="lost-days"&&i===1){
+         const rail=top().getByRole("list",{name:"Consecutive weekday slots"});
+         assert.deepEqual(await rail.locator("li span").allTextContents(),["2 September","14 September","15 September"]);
+         if(!touch&&process.env.HOUSE17_CALENDAR_PROOF)await page.screenshot({path:process.env.HOUSE17_CALENDAR_PROOF,animations:"disabled"});
+       }
        assert.ok(await page.evaluate(([v,i])=>State.flag("history-done-"+v+"-"+i),[volume.id,i]));
        await close();
        await top().getByRole("button",{name:item.label+" · Filed",exact:true}).waitFor();
@@ -108,6 +126,7 @@ async function run(browser,touch){
   assert.equal(await top().getByLabel("My field notes").inputValue(),"Remember the picture, not just the date.");
   await close();
   assert.equal(await page.evaluate(()=>Object.keys(State.get().flags).filter(k=>k.startsWith("history-done-")).length),solved);
+  assert.equal(await page.evaluate(()=>Array.isArray(State.flag("playerBookPassages"))&&State.flag("playerBookPassages").some(v=>v.id==="history:lost-days")),false);
   assert.deepEqual(errors,[]);
   console.log("PASS history archives",touch?"360px touch":"keyboard",solved,"actual puzzles filed and restored");
  }finally{await page.close();}
