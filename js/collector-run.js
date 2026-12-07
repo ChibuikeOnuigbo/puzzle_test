@@ -110,6 +110,52 @@ const CollectorRun=(()=>{
     put({plan:true});
     Puzzles.paperPopup("THE TWO BELL LINES","<p>Where pipes cross, one passes over the other without joining. Mara’s note reads: <b>Send the knock behind the brick turn, away from the stair.</b></p>"+drawing());
   }
+  // The fitted heel is deliberately narrow and keyed. The felt only
+  // belongs on the broad round face that actually meets the bell.
+  function clapperBench(){
+    return `<div class="collector-clapper-bench">
+      <svg viewBox="0 0 600 290" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="collector-bench-iron" x2=".8" y2="1"><stop stop-color="#ba9a69"/><stop offset=".3" stop-color="#756955"/><stop offset=".78" stop-color="#514638"/><stop offset="1" stop-color="#30291e"/></linearGradient>
+          <linearGradient id="collector-bench-top" x2="0" y2="1"><stop stop-color="#5d4b37"/><stop offset="1" stop-color="#32271e"/></linearGradient>
+        </defs>
+        <rect x="5" y="5" width="590" height="280" rx="8" fill="url(#collector-bench-top)" stroke="#9b7f55" stroke-width="4"/>
+        <path d="M15 46h570m-570 37h570m-570 85h570m-570 66h570M38 264q116-14 190-2t160 0m-362-56 112-4m231 52 177-2" fill="none" stroke="#2c2218" stroke-width="3" opacity=".52"/>
+        <ellipse cx="296" cy="168" rx="239" ry="23" fill="#211912" opacity=".6"/>
+        <path d="M167 108l184-5 75 11 7 46-90 9-174-5Z" fill="url(#collector-bench-iron)" stroke="#332b20" stroke-width="5"/>
+        <path d="M171 112l174-3 66 8m-230 40 174 6 48-6" fill="none" stroke="#cfaf7c" stroke-width="3" opacity=".48"/>
+        <g data-clapper-face="heel">
+          <path d="M91 110h19V98h58v14h15v51h-15v15h-58v-17H91Z" fill="url(#collector-bench-iron)" stroke="#312820" stroke-width="5"/>
+          <path d="M100 120h66m-66 30h66m-37-49v72" fill="none" stroke="#d9bc89" stroke-width="3" opacity=".42"/>
+        </g>
+        <g data-clapper-face="strike">
+          <path d="M420 115q-2-25 29-38l28 1q29 5 33 59t-32 62l-29-1q-29-11-29-38Z" fill="url(#collector-bench-iron)" stroke="#2a241c" stroke-width="5"/>
+          <ellipse cx="475" cy="139" rx="38" ry="60" fill="#7e6b50" stroke="#a48762" stroke-width="4"/>
+          <path d="M456 103q-16 29-8 62m46-60q16 37-4 61" fill="none" stroke="#dcbc88" stroke-width="3" opacity=".58"/>
+          <ellipse cx="472" cy="141" rx="12" ry="33" fill="#b79a6d" opacity=".21"/>
+        </g>
+        <path d="M366 209q43-19 97 6l34 29-129 15-50-29Z" fill="#84745c" stroke="#382e24" stroke-width="4"/>
+        <path d="M367 219q40-13 89 3l19 16-110 11-30-19Z" fill="none" stroke="#c3aa7e" stroke-width="2" stroke-dasharray="3 5"/>
+      </svg>
+      <button type="button" class="clapper-pad" data-collector-act="heel" aria-label="Fit the felt on the square mounting heel" title="Square mounting heel"></button>
+      <button type="button" class="clapper-pad" data-collector-act="strike" aria-label="Fit the felt on the round striking face" title="Round striking face"></button>
+    </div>`;
+  }
+  function pullRings(){
+    return `<div class="collector-pull-rings" role="group" aria-label="The two bell lines">
+      <svg viewBox="0 0 520 182" aria-hidden="true" focusable="false">
+        <path d="M8 6h504v167H8Z" fill="#362f26" stroke="#745b44" stroke-width="5"/>
+        <path d="M18 32h484m-484 41h484m-484 42h484m-484 44h484" stroke="#2b251e" stroke-width="3"/>
+        <path d="M141 0v62m238-62v62" fill="none" stroke="#ab9065" stroke-width="5"/>
+        <path d="M224 54q34-21 72 0l13 54h-98Z" fill="#8d704c" stroke="#372b20" stroke-width="5"/>
+        <path d="M218 101h84" stroke="#c4a777" stroke-width="4"/>
+        <path d="M260 104v23m-13 1q4-10 13-9 9-1 13 9l-2 6h-21Z" fill="#b49a75" stroke="#584937" stroke-width="4"/>
+        <path d="M251 130q9 6 18-1" fill="none" stroke="#e6c58f" stroke-width="3" stroke-dasharray="2 2"/>
+      </svg>
+      <button type="button" class="collector-ring collector-ring-left" data-collector-act="left" aria-label="Pull the left line"><span aria-hidden="true"></span></button>
+      <button type="button" class="collector-ring collector-ring-right" data-collector-act="right" aria-label="Pull the right line"><span aria-hidden="true"></span></button>
+    </div>`;
+  }
   function work(){
     if(!safe())return;
     if(get().lured)return Puzzles.paperPopup("THE FAR BELL","<p>The sound has gone down the far line. Pull the padded baffle lever before you leave.</p>");
@@ -120,12 +166,10 @@ const CollectorRun=(()=>{
     const view=panel.querySelector("[data-collector-view]"),result=panel.querySelector("[role=status]");
     function draw(){
       if(!get().fit){
-        view.innerHTML='<p>Line the clapper’s striking face. The back stays bare so it seats in the mount.</p><label>Felt on <select name="felt-side"><option value="">Choose a face</option><option value="back">The mounting back</option><option value="face">The striking face</option></select></label> <button type="button" class="btn small" data-collector-act="fit">Fit the clapper</button>';
+        view.innerHTML=clapperBench();
         return;
       }
-      view.innerHTML=`<p>Only a connected line carries the padded knock.</p>${get().plan?drawing():""}
-       <div class="work-options"><button class="btn small" type="button" data-collector-act="left">Pull the left line</button>
-       <button class="btn small" type="button" data-collector-act="right">Pull the right line</button></div>`;
+      view.innerHTML=(get().plan?drawing():"")+pullRings();
     }
     const handle=Popups.open({title,bodyEl:panel,className:"work-panel",...Game.puzzleGuide({title,hints:[
       "Find the felt on the linen screen and the clapper on the cabinet. Pad the striking face.",
@@ -136,8 +180,8 @@ const CollectorRun=(()=>{
       const act=e.target.closest("[data-collector-act]")?.dataset.collectorAct;
       if(!act||!active()||here()!==stair||get().caught||get().lured)return;
       result.textContent="";
-      if(act==="fit"&&!get().fit){
-        if(view.querySelector("select").value!=="face"){result.textContent="The mounting heel slips out. The felt belongs on the striking face.";return;}
+      if((act==="heel"||act==="strike")&&!get().fit){
+        if(act==="heel"){result.textContent="The felt catches on the mount. The square heel has to stay bare.";AudioM.error();return;}
         put({fit:true});AudioM.woodCatch();draw();view.querySelector("button").focus();return;
       }
       if(!get().fit||!["left","right"].includes(act))return;

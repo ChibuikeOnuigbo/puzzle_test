@@ -1530,3 +1530,32 @@ body.reduced .relief-steps { animation:none; }
 .history-question [aria-pressed=true] { outline:1px solid #d4aa70;outline-offset:-3px; }
 .history-rail { display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;padding-left:1.4rem; }
 .history-destination { color:#c3ac89;font-size:.85em; }
+
+/* Fit one part directly on the clapper instead of using a form. */
+.collector-clapper-bench { position:relative; width:min(100%,36rem); margin-inline:auto; }
+.collector-clapper-bench svg { display:block; width:100%; height:auto; }
+.collector-clapper-bench .clapper-pad {
+  position:absolute; top:26%; min-width:44px; min-height:44px; width:23%; height:46%;
+  color:inherit; background:transparent; border:2px solid transparent; border-radius:7px; padding:0;
+  cursor:pointer;
+}
+.collector-clapper-bench [data-collector-act=heel] { left:12%; }
+.collector-clapper-bench [data-collector-act=strike] { left:68%; }
+.collector-clapper-bench .clapper-pad:focus-visible { outline:2px solid #dbbd8d; outline-offset:2px; }
+@media (hover:hover) { .collector-clapper-bench .clapper-pad:hover { border-color:#bca67d; } }
+
+.collector-pull-rings { position:relative; width:min(100%,29rem); margin:.4rem auto 0; }
+.collector-pull-rings svg { display:block; width:100%; height:auto; }
+.collector-pull-rings .collector-ring {
+  position:absolute; top:31%; width:20%; height:63%; min-width:44px; min-height:44px;
+  display:grid; place-items:start center; padding:0;
+  background:transparent; border:0; border-radius:6px; cursor:pointer;
+}
+.collector-ring-left { left:17%; }
+.collector-ring-right { right:17%; }
+.collector-ring span {
+  display:block; width:clamp(28px,8vw,48px); aspect-ratio:.82;
+  border-radius:50%; border:5px double #debc83; box-shadow:inset 0 0 6px #181410,0 3px 7px #1b1510;
+}
+.collector-ring:focus-visible { outline:2px solid #dbbd8d; }
+@media (hover:hover) { .collector-ring:hover span { filter:brightness(1.2); } }

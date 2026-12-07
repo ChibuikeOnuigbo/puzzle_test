@@ -107,8 +107,13 @@ async function run(browser,n,mode="fresh"){
     assert.equal((await read()).clapper,true);
     assert.equal(await hs("collector-clapper").count(),0);
     await hit("collector-bell");
-    await bench.locator("select").selectOption("back");await act("fit");assert.match(await bench.getByRole("status").innerText(),/heel slips/);
-    await bench.locator("select").selectOption("face");await act("fit");await act("left");
+    assert.equal(await bench.locator("select").count(),0);
+    assert.equal(await bench.locator("svg [data-clapper-face]").count(),2);
+    await shot("physical-clapper");
+    await act("heel");assert.match(await bench.getByRole("status").innerText(),/heel has to stay bare/);
+    assert.equal((await read()).alert,0,"a quiet trial fit does not ring the bell");
+    assert.equal((await read()).fit,undefined);
+    await act("strike");await act("left");
     assert.match(await bench.getByRole("status").innerText(),/Read the section drawing/);await close();
     await hit("collector-plan");await dialog("THE TWO BELL LINES").waitFor();
     const info=await dialog("THE TWO BELL LINES").locator("[data-bell-mouth]").allTextContents();await close();

@@ -24,8 +24,7 @@ async function collectorRoute(page,hit,shot,roomReady){
   await close();
   await hit(page,"collector-bell");
   const bench=page.locator("[data-collector-bell]");
-  await bench.locator("select").selectOption("face");
-  await bench.locator('[data-collector-act="fit"]').click();
+  await bench.locator('[data-collector-act="strike"]').click();
   await bench.locator('[data-collector-act="'+far+'"]').click();
   await page.locator(".popup-overlay").last().waitFor({state:"hidden"});
   await hit(page,"collector-baffle");

@@ -1,5 +1,14 @@
 # House 17 development log
 
+## Put the felt on the Collector’s clapper
+- The Bell Stair now shows the keyed heel and broad striking face
+  on the recovered clapper. Fit the felt by touching the part,
+  not by choosing its name in a dropdown and confirming a form.
+  Once fitted, the two lines have physical pull rings.
+- An attempted fit on the heel is recoverable and does not make
+  a sound that advances the chase. The two pipe routes, cover,
+  danger feedback, both exits and existing save flags stay intact.
+
 ## The Window Ledger
 - The open passage in the Measuring Loft leads to a window-count
   court and an assessor’s desk. Distinguish glass from brick and paint,
