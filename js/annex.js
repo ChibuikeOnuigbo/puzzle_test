@@ -199,7 +199,8 @@ const Annex = (() => {
     dutygear: {...DutyGearRoom.actions,"cp-in":CountercopyRoom.actions["cp-in"]},
     countercopy:CountercopyRoom.actions,copywash:{...CountercopyRoom.actions,"sc-entry":SecondHeadcountRoom.actions["sc-entry"]},
     norththreshold:SecondHeadcountRoom.actions,northclock:{...SecondHeadcountRoom.actions,"nc-entry":NarrowCargoRoom.actions["nc-entry"]},
-    cargobay:NarrowCargoRoom.actions,cargoalcove:NarrowCargoRoom.actions,
+    cargobay:NarrowCargoRoom.actions,cargoalcove:{...NarrowCargoRoom.actions,"st-entry":SpeakingTubeRoom.actions["st-entry"]},
+    tubeloft:SpeakingTubeRoom.actions,tubeend:SpeakingTubeRoom.actions,
     chalkyard: {...ChalkYard.actions,"ef-to-step":ErasedFootwayRoom.actions["ef-to-step"]},
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
@@ -616,6 +617,7 @@ const Annex = (() => {
     dutygear: DutyGearRoom.scene,
     countercopy:CountercopyRoom.scene("countercopy"),copywash:CountercopyRoom.scene("copywash"),
     norththreshold:SecondHeadcountRoom.scene("norththreshold"),northclock:SecondHeadcountRoom.scene("northclock"),
+    tubeloft:SpeakingTubeRoom.scene("tubeloft"),tubeend:SpeakingTubeRoom.scene("tubeend"),
     cargobay:NarrowCargoRoom.scene("cargobay"),cargoalcove:NarrowCargoRoom.scene("cargoalcove"),
     chalkstore: ChalkYard.storeScene,
     lanterncut: LanternCutArt.street,
@@ -967,7 +969,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
@@ -1043,6 +1045,7 @@ const Annex = (() => {
           if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
           if (SiltNurseryRoom.owns(room)||SiltNurseryRoom.owns(exit)) return SiltNurseryRoom.linked(room,exit);
           if (LowerCisternRoom.owns(room)||LowerCisternRoom.owns(exit)) return LowerCisternRoom.linked(room,exit);
+          if (SpeakingTubeRoom.owns(room)||SpeakingTubeRoom.owns(exit)) return SpeakingTubeRoom.linked(room,exit);
           if (NarrowCargoRoom.owns(room)||NarrowCargoRoom.owns(exit)) return NarrowCargoRoom.linked(room,exit);
           if (SecondHeadcountRoom.owns(room)||SecondHeadcountRoom.owns(exit)) return SecondHeadcountRoom.linked(room,exit);
           if (CountercopyRoom.owns(room)||CountercopyRoom.owns(exit)) return CountercopyRoom.linked(room,exit);

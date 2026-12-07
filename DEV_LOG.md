@@ -4312,3 +4312,11 @@ or campaign-wide critical bug count is claimed.
   With the lamp off, in the call room, or on Low there is no new mask.
 - Next: walk the stage and recheck the full sealed story on the exact
   candidate. Guided QA is not a measured first-time duration.
+
+### The Speaking Tube
+- Two walkable spaces continue the story of the North Clock luggage.
+  Take the brass cone, tap the witness pipes, and align both cocks
+  against pressure traces. Hear the same pulses or solve fully muted.
+- Wrong readings do not close any passage. The earlier cargo photo and
+  the main campaign remain independent. Tested model uniqueness across
+  900 seeded editions; first-time campaign duration is not yet measured.

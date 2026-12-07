@@ -82,13 +82,13 @@ const NarrowCargoArt=(C=>{
       h("turn",x-37,z-45,74,35,"Turn the trolley a quarter-turn")+h("reset",350,170,72,51,"Reset the trolley at the loading mark");
    }
   }else{
-   art=portal("nc-return",C.room,a,preview)+P("M466 422h429l60 48H407Z","url(#nc-desk)","#342a22",3)+P("M408 470h546v27H408Zm28 27h22v83h-22Zm475 0h22v83h-22Z","url(#nc-desk)","#312921",3)+
+   art=portal("nc-return",C.room,a,preview)+(SpeakingTubeRoom.ready()?portal("st-entry",SpeakingTube.room,b,preview):"")+P("M466 422h429l60 48H407Z","url(#nc-desk)","#342a22",3)+P("M408 470h546v27H408Zm28 27h22v83h-22Zm475 0h22v83h-22Z","url(#nc-desk)","#312921",3)+
      (!C.delivered(s.t,e)?"":G("nc-open",'<g data-cargo-trunk="'+(s.opened?"open":"closed")+'">'+
        (s.opened?P("M560 407l-10-91q102-30 199-6l19 83Z","url(#nc-desk)","#33251b",4)+P("M566 389l-7-65q88-22 182-6l16 68Z","#302821","#7d6448",2)+P("M570 382l-4-51q83-15 161-9","none","#554237",2):"")+
        P("M565 400l190-3 24 29-217 10Z",s.opened?"#302821":"#6c5946","#3c3328",3)+R(561,423,219,40,"url(#nc-desk)","#31291f",4)+R(644,431,44,17,"#5e4e3c","#aa916b",2)+
        P("M583 422l9 39m158-42-2 42","none","#9f805e",3)+(s.opened&&!s.filed?G("nc-paper",
         '<g transform="translate(614 405) skewX(-12) scale(1 .52)">'+R(0,0,100,65,"#cbb28f","#574637",2)+'<image href="art/north-clock/trunk-contact.webp" x="7" y="6" width="86" height="51" preserveAspectRatio="xMidYMid slice" /></g>'):"")+'</g>'));
-   if(!preview)hot=h("return",...a,"Return to the trolley");
+   if(!preview)hot=h("return",...a,"Return to the trolley")+(SpeakingTubeRoom.ready()?hs("st-entry",...b,"Walk to the old speaking tubes","v_st-entry"):"");
    if(!preview&&!s.opened&&C.delivered(s.t,e))hot+=h("open",551,379,236,87,"Lift the traveling trunk lid");
    if(!preview&&s.opened&&!s.filed)hot+=h("paper",579,393,126,63,"Take the photograph from the trunk");
   }

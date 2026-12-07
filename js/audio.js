@@ -269,6 +269,20 @@ const AudioM = (() => {
     stopReply() {
       if(replyBus){replyBus.disconnect();replyBus=null;}
     },
+    pipeReflections(signals) {
+      api.stopReply();
+      if(!Array.isArray(signals)||!ensure())return;
+      replyBus=ctx.createGain();replyBus.connect(sfxBus);
+      for(const [i,p] of signals.slice(0,2).entries()){
+        if(!p||!Number.isFinite(p.after)||p.after<100||p.after>650)continue;
+        const start=i*.79,echo=start+p.after*.001;
+        const f=i?179:224;
+        noiseBurst(.034,.042,1000,start,1.8,replyBus);
+        tone(f,"triangle",.090,.055,start,replyBus);
+        tone(p.up?f*1.37:f*.67,"triangle",.14,.050,echo,replyBus);
+        tone(p.up?f*2.01:f*.94,"sine",.16,.024,echo,replyBus);
+      }
+    },
     replyTap(beats) {
       api.stopReply();
       if(!beats.length||!ensure()) return;
