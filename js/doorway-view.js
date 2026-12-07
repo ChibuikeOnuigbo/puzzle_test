@@ -157,6 +157,7 @@ const DoorwayView=(()=>{
    shunteast:{eye:[746,358],span:681,dark:.25,mist:.085,props:[]},
    shuntwest:{eye:[715,358],span:681,dark:.25,mist:.085,props:[]},
    shuntcover:{eye:[663,365],span:678,dark:.23,mist:.072,props:[]},
+   linenroom:{eye:[671,322],span:638,dark:.30,mist:.043,props:[]},
    servicepassage:{eye:[489,365],span:586,dark:.23,mist:.19,props:null},
  };
  function project(box,view,stageX){

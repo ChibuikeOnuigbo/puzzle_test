@@ -3908,6 +3908,7 @@ const Rooms = (() => {
   const doorwayBuilders = { porch:()=>svgPorch(), kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
+    linenroom:()=>Annex.rooms.linenroom(()=>""),
     pmarchive:PrintmakerRoom.archivePreview,fixedlanding:FixedLandingRoom.preview(),landingwitness:FixedLandingRoom.preview(true),
     blindinterval:BlindIntervalRoom.preview(false),intervalshelter:BlindIntervalRoom.preview(true),
     longrecord:LongWardRoom.recordPreview,

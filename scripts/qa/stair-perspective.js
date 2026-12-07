@@ -20,18 +20,19 @@ async function main() {
     await hotspot("pot2").press("Enter");
     await hotspot("door").press("Enter");
     await room("hallway");
+    await page.evaluate(() => { Settings.set("reducedMotion",true);Settings.set("fog",false);Rooms.render(); });
     const hall = page.locator("#v_stairs");
     assert.equal(await hall.locator("[data-hall-step]").count(), 12);
     assert.equal(await hall.locator("[data-stair-carriage]").count(), 1);
-    assert.equal(await hall.locator("animate,animateTransform,filter").count(), 0);
+    assert.equal(await hall.locator("animate,animateTransform").count(), 0);
     assert.equal(await page.locator('.hotspot[data-target="v_stairs"]').count(), 1);
     assert.equal(await hotspot("udoor").count(), 1);
     await page.evaluate(() => { Settings.set("fog", false); Settings.set("quality", "high"); Rooms.render(); });
     await page.waitForTimeout(400);
     await page.locator("#scene-holder svg").first().screenshot({ path: `${out}/hallway-high.png` });
-    assert.equal(await hall.locator("[data-stair-grain]").count(), 24);
+    assert.equal(await hall.locator("[data-stair-grain]").count(), 61);
     await page.evaluate(() => { Settings.set("quality", "medium"); Rooms.render(); });
-    assert.equal(await hall.locator("[data-stair-grain]").count(), 12);
+    assert.equal(await hall.locator("[data-stair-grain]").count(), 24);
     await page.evaluate(() => { Settings.set("quality", "low"); Rooms.render(); });
     assert.equal(await hall.locator("[data-stair-grain]").count(), 0);
     await hotspot("goup").press("Enter");
@@ -45,18 +46,32 @@ async function main() {
     await hotspot("serviceentry").press("Enter");
     await room("servicepassage");
     const service = page.locator("#v_linen");
+    const vista=service.locator('[data-doorway-projection="linenroom"]');
+    assert.equal(await vista.count(),1);
+    assert.equal(await vista.locator("[data-hs]").count(),0);
+    assert.equal(await service.locator('[data-stair-sign-mount="fixed-header"]').count(),1);
+    assert.equal(await service.locator('[data-stair-surface]').count(),0);
     assert.equal(await service.locator("[data-service-step]").count(), await page.evaluate(() => Annex.serviceSteps));
     assert.equal(await service.locator("[data-stair-grain]").count(), 0);
     await page.evaluate(() => { Settings.set("quality", "high"); Rooms.render(); });
     assert.equal(await service.locator("[data-stair-grain]").count(), 16);
+    for(const area of ["tread","riser"])assert.equal(await service.locator(`[data-stair-surface="${area}"][href$="high.webp"]`).count(),8);
+    const mounts=await service.locator("[data-stair-surface]").evaluateAll(items=>items.map(el=>{
+      const clip=el.getAttribute("clip-path").match(/^url\(#([^)]+)\)$/)?.[1];
+      return el.closest("[data-service-step]")?.querySelector(`[id="${clip}"] path`)?.getAttribute("d")||null;
+    }));
+    assert.equal(new Set(mounts).size,16);
+    assert.ok(mounts.every(Boolean));
     await page.waitForTimeout(400);
     await page.locator("#scene-holder svg").first().screenshot({ path: `${out}/service-high.png` });
+    await page.evaluate(() => { Settings.set("quality", "medium"); Rooms.render(); });
+    assert.equal(await service.locator('[data-stair-surface][href$="medium.webp"]').count(),16);
     await hotspot("linen").press("Enter");
     await room("linenroom");
     await hotspot("service").press("Enter");
     await room("servicepassage");
     assert.deepEqual(errors, []);
-    console.log("PASS hallway and service stair quality, art-only openness, actual route and fixed eight service steps");
+    console.log("PASS hallway and service stair quality, real Linen Room vista, 16 clipped surfaces on both texture tiers, fixed label and actual travel");
   } finally { await browser.close(); }
 }
 

@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Ground the staff stair and open its real view
+- The low tread and riser silhouettes remain readable; Medium and High add separately clipped worn pine surfaces and recessed linings. The plate is fixed to the distant lintel instead of floating over the steps. Through the opening you see the Linen Room from the service stair, not a flat painted wall.
+- The original stair and Dining route are unaffected. Next: strengthen the staff tally with real scene evidence and keep chapter durations separate from guided checks.
+
 ## Open the carrier drawing, not a calculator
 - The West folio now has an actual turned corner. Unfold it, then try the backing board against both pads. The narrow frame catches; the broad one rattles. Close the latch on a snug fit. No number-entry field. The carrier and the rest of the Transfer Book keep the original save flags.
 - Measured playtime remains unverified on first runs. Next: audit service stair evidence and physical passage placement.
