@@ -17,6 +17,7 @@ async function run(browser, touch) {
   try {
     await page.goto(url);
     await act(page.locator("#btn-full-survey"));
+    await page.evaluate(() => State.setFlag("porchRetainerRequired")); // saved older route
     await hit("pot2");
     await page.locator('[data-survey-file="delivery"]').waitFor();
     assert.equal(await hasKey(), false);

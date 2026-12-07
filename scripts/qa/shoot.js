@@ -138,19 +138,20 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   // porch: read note, wrong pot, right pot, mat secret, enter
   await clickHotspot(page, "note"); await shot(page, "05-note"); await closeTopPopup(page);
   await clickHotspot(page, "pot0");
-  if (!recording) {
-    await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
-    await shot(page, "06-key-found");
-  }
+  await clickHotspot(page, "pot2"); await page.waitForTimeout(400);
+  await shot(page, "06-key-found");
+  assert.ok(await page.evaluate(()=>State.hasItem("houseKey")&&!State.flag("survey-case-delivery-0")));
   await clickHotspot(page, "mat"); await shot(page, "07-secret-drawing"); await closeTopPopup(page);
-  if (recording) {
-    await clickHotspot(page, "plate");
-    await clickHotspot(page, "door");
-    await page.locator('[data-survey-station="route"]').click();
-    await routes.delivery(page, shot);
-    await routes.porchRetainer(page, id => clickHotspot(page, id), shot);
-  }
   await clickHotspot(page, "door"); await waitFade(page);
+  if (recording) {
+    // The complete-survey benchmark still exercises the old optional
+    // paperwork, after the player's first entry using the actual key.
+    await clickHotspot(page, "leave"); await waitFade(page);
+    await clickHotspot(page, "plate");
+    await clickHotspot(page, "mat");
+    await routes.delivery(page, shot);
+    await clickHotspot(page, "door"); await waitFade(page);
+  }
   capture?.mark(1);
   await shot(page, "08-hallway");
   if(chalk){

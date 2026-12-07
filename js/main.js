@@ -1158,7 +1158,7 @@ const Game = (() => {
     State.reset();
     if (fullSurvey) {
       State.setFlag("fullSurvey");
-      State.setFlag("porchRetainerRequired");
+      // The porch starts with its lamp clue, not the optional field-work station.
       State.setFlag("lockboxEvidenceRequired");
       State.setFlag("washReceiptRequired");
       State.setFlag("studyCalibrationRequired");

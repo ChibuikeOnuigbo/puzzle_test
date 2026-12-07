@@ -4508,3 +4508,14 @@ or campaign-wide critical bug count is claimed.
   with the illustrated fallback when WebGL does not open.
 - The first-time playtime target still requires human evidence.
   Next: give Etta’s evidence a physical consequence beyond the lane.
+
+### One clue before the front door
+- A fresh Full Survey begins with the porch lamp clue and a real key
+  under the unlit pot. The three-part route desk and brass clip are no
+  longer mandatory before the first door. The field card remains as
+  optional porch material after entering; older in-flight saves keep
+  the route they started. Standard is unchanged.
+- This first change follows Chibuike’s feedback that the original
+  opening was too long. Next: audit required early puzzles in actual
+  player order, starting with the kitchen, preserving the narrative
+  and short visual clues instead of adding a code or longer checklist.

@@ -737,7 +737,7 @@ const RoomActions = {
     note() {
       Puzzles.writeClue("porch");
       Puzzles.paperPopup("PROPERTY OFFICE · FIELD REQUEST", `
-        <p>Recover the red notebook from the Study.${Survey.enabled() ? " Verify the original property records before the street register is amended." : ""}</p>
+        <p>Recover the red notebook from the Study.</p>
         <p class="small-note">A note copied from the old route card reads, “The key is where the light doesn't reach.”</p>
         ${SurveyDelivery.retainerPending() ? '<p class="small-note">Check the route card under the doormat before you lift the pot. Its carbon receipt identifies the release for the key.</p>' : ""}`);
     },
@@ -805,7 +805,11 @@ const RoomActions = {
       if (ReturnDelivery.active()) { ReturnDelivery.openCard(); return; }
       const first = State.foundSecret("drawing");
       if (first) AudioM.discover();
-      if (Survey.work("route")) return;
+      if (Survey.enabled() && (State.flag("entered") || State.flag("porchRetainerRequired")) && Survey.work("route")) return;
+      if (Survey.enabled() && !State.flag("entered") && !State.flag("porchRetainerRequired")) {
+        Puzzles.paperPopup("UNDER THE DOORMAT", '<p>A note, folded round a dry patch of braid: <em>I left the key where the lamp doesn’t reach.</em></p>');
+        return;
+      }
       if (first) {
         Puzzles.paperPopup("UNDER THE DOORMAT", `
           <p>A carbon slip folded under the braid. The street plan jumps from <b>16</b> to <b>18</b>, but somebody drew the outline of a house in the gap.</p>
