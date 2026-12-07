@@ -137,8 +137,8 @@ const EmptyCotArt=(C=>{
      P("M393 533q216-14 430-5l28 94-26-1-29 7-13-4-47 8q-177 7-391-8l10-19 13-13 4-16 12-18Z","url(#cot-drop-cloth)","#625b4c",2.4)+
      P("M399 548l416-6m-444 68 461-3M410 542q-18 30-26 66m421-72 21 72","none","#867c66",1.5)+
      P("M379 588q29-18 50-1l10 9-13 8-32-3Zm393-51q23-4 36 7l12 16-14 6-5-10-16-6Z","#715145").replace("/>",' opacity=".39"/>')+
-     P("M809 603l8 5 13-3m-424-13l14-4 17 3","none","#7e614b",.65)+track,
-     passive?"":hs("cot-back",...left,"Return to the iron cots","v_cot-back"));
+     P("M809 603l8 5 13-3m-424-13l14-4 17 3","none","#7e614b",.65)+track+ColdHandoffRoom.homeArt(passive),
+     passive?"":hs("cot-back",...left,"Return to the iron cots","v_cot-back")+ColdHandoffRoom.homeSpot(hs));
  }
  return {ward,wash};
 })(EmptyCot);

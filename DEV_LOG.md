@@ -4750,3 +4750,14 @@ turned twice as much as the same path delivered as eight events. The
 camera now keeps that motion once the drag is intentional. Short taps,
 camera smoothing, the independent second finger and rail dragging keep
 their existing behavior.
+
+### A Warm Place for Nell
+
+- Added two optional Act I spaces behind the Cot Wash Bay: a visible
+  draught test, a removable insulating jacket and an indoor/outdoor damper.
+  The ice clears to reveal a letter about Mara and Nell; the way out is
+  never contingent on puzzle state. Standard and existing ending flags
+  are unchanged. The letter can be copied only when the player asks.
+- No qualifying first-play sample; the 210–240+ minute goal is unverified.
+- Next: prioritize new core progression with clear spatial or character
+  consequences; audit it from the latest main and the public PR branch.

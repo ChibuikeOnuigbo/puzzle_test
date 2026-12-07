@@ -185,6 +185,7 @@ const State = (() => {
     if (st.room==="norththreshold"||st.room==="northclock") return "The Second Headcount";
     if (st.room==="countercopy"||st.room==="copywash") return "The Countercopy";
     if (st.room==="outlineward"||st.room==="outlinemount") return "The Borrowed Outline";
+    if (st.room==="warmreturn"||st.room==="warmahandoff") return "A Warm Place for Nell";
     if (st.room==="cotward"||st.room==="cotwash") return "Under the Empty Cot";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";
     if (typeof ChalkYard !== "undefined" && ChalkYard.owns(st.room)) return "The Chalk Yard";

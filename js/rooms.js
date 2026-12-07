@@ -3930,6 +3930,7 @@ const Rooms = (() => {
     thirdfootfall:ThirdFootfallRoom.preview(false),footfallward:ThirdFootfallRoom.preview(true),
     chalkstore:()=>ChalkYard.storeScene(()=>""),chalkyard:()=>ChalkYard.yardScene(()=>"",true),
     sillalcove:()=>GreenSillRoom.bayScene(()=>""),
+    warmreturn:ColdHandoffRoom.preview("warmreturn"),warmahandoff:ColdHandoffRoom.preview("warmahandoff"),
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),cotward:EmptyCotRoom.preview("cotward"),cotwash:EmptyCotRoom.preview("cotwash"),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
     erasedfootway:ErasedFootwayRoom.preview(),underprintstep:ErasedFootwayRoom.preview(true),
     refugeloft:()=>RefugeArt.loft(()=>""),
@@ -4458,6 +4459,7 @@ const Rooms = (() => {
     else if(from!==room&&(ErasedFootwayRoom.owns(from)||ErasedFootwayRoom.owns(room))){if(!ErasedFootwayRoom.linked(from,room))return;}
     else if(from!==room&&(SurveyUnderprintRoom.owns(from)||SurveyUnderprintRoom.owns(room))){if(!SurveyUnderprintRoom.linked(from,room))return;}
     else if(from!==room&&(FalseMeridianRoom.owns(from)||FalseMeridianRoom.owns(room))){if(!FalseMeridianRoom.linked(from,room))return;}
+    else if(from!==room&&(ColdHandoffRoom.own(from)||ColdHandoffRoom.own(room))){if(!ColdHandoffRoom.linked(from,room))return;}
     else if(from!==room&&(EmptyCotRoom.owns(from)||EmptyCotRoom.owns(room))){if(!EmptyCotRoom.linked(from,room))return;}
     else if(from!==room&&(GreenSillRoom.owns(from)||GreenSillRoom.owns(room))){if(!GreenSillRoom.linked(from,room))return;}
     else if(from!==room&&(ChalkYard.owns(from)||ChalkYard.owns(room))){if(!ChalkYard.linked(from,room))return;}

@@ -183,7 +183,8 @@ const Annex = (() => {
     greensill: GreenSillRoom.actions,
     sillalcove: GreenSillRoom.actions,
     sillwitness: {...GreenSillRoom.actions,"drying-entry":DryingPassageRoom.actions["drying-entry"],"fm-in":FalseMeridianRoom.actions["fm-in"],"cot-in":EmptyCotRoom.actions["cot-in"]},
-    cotward:EmptyCotRoom.actions,cotwash:EmptyCotRoom.actions,
+    cotward:EmptyCotRoom.actions,cotwash:{...EmptyCotRoom.actions,"warm-enter":ColdHandoffRoom.actions["warm-enter"]},
+    warmreturn:ColdHandoffRoom.actions,warmahandoff:ColdHandoffRoom.actions,
     falsemeridian: {...FalseMeridianRoom.actions,"up-entry":SurveyUnderprintRoom.actions["up-entry"]},
     surveyunderprint: {...SurveyUnderprintRoom.actions,"ef-entry":ErasedFootwayRoom.actions["ef-entry"]},
     erasedfootway: ErasedFootwayRoom.actions,underprintstep: ErasedFootwayRoom.actions,
@@ -618,6 +619,7 @@ const Annex = (() => {
     sillalcove: GreenSillRoom.bayScene,
     sillwitness: GreenSillRoom.witnessScene,
     cotward:EmptyCotRoom.ward,cotwash:EmptyCotRoom.wash,
+    warmreturn:ColdHandoffRoom.scene,warmahandoff:ColdHandoffRoom.scene,
     falsemeridian: FalseMeridianRoom.scene,
     surveyunderprint: SurveyUnderprintRoom.scene,
     erasedfootway: ErasedFootwayRoom.scene,underprintstep: ErasedFootwayRoom.yardScene,
@@ -995,7 +997,7 @@ const Annex = (() => {
     };
     if (RainBench.available()) floors.Outside.push("rainbench");
     floors.Outside.push(...WaitingRoom.listed());
-    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...ThirdLandingRoom.listed(),...StitchedPlanRoom.listed(),...BlindPassageRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
+    floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...ColdHandoffRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...ThirdLandingRoom.listed(),...StitchedPlanRoom.listed(),...BlindPassageRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed(),...WindowLedgerRoom.listed());
@@ -1094,6 +1096,7 @@ const Annex = (() => {
           if (ErasedFootwayRoom.owns(room)||ErasedFootwayRoom.owns(exit)) return ErasedFootwayRoom.linked(room,exit);
           if (SurveyUnderprintRoom.owns(room)||SurveyUnderprintRoom.owns(exit)) return SurveyUnderprintRoom.linked(room,exit);
           if (FalseMeridianRoom.owns(room)||FalseMeridianRoom.owns(exit)) return FalseMeridianRoom.linked(room,exit);
+          if(ColdHandoffRoom.own(room)||ColdHandoffRoom.own(exit))return ColdHandoffRoom.linked(room,exit);
           if (EmptyCotRoom.owns(room)||EmptyCotRoom.owns(exit)) return EmptyCotRoom.linked(room,exit);
           if (GreenSillRoom.owns(room)||GreenSillRoom.owns(exit)) return GreenSillRoom.linked(room,exit);
           if (ChalkYard.owns(room)||ChalkYard.owns(exit)) return ChalkYard.linked(room,exit);
