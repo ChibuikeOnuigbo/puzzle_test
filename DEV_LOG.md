@@ -1,5 +1,13 @@
 # House 17 development log
 
+## The Bell Exchange keeper turns and plants its feet
+- Original eight-direction art shows the mask in front and hood
+  cloth from behind. The gait advances only when the keeper
+  actually moves. A torch hold preserves the current planted pose.
+- The saved actor keeps its facing and stride; a removed room
+  neither advances the gait nor spins the keeper. The illustrated
+  fallback and sound decoy rules stay unchanged.
+
 ## Match the Bell Exchange keeper’s gaze to the actual camera
 - The 3D watcher used a floor-level point and a fixed aspect
   ratio. It now checks the visible head and coat from eye height,

@@ -1,7 +1,7 @@
 /* Two physical archives, one absence. Both renderers use this session. */
 "use strict";
 const BellRoom=(()=>{
- const M=BellExchange(HouseDirector),A=BellExchangeActors(EntityAI,M),key="bell-exchange",home="processionloading";
+ const M=BellExchange(HouseDirector),A=BellExchangeActors(EntityAI,M,BellKeeperFrames),key="bell-exchange",home="processionloading";
  const ids={tower:"belltower",bench:"bellbench",stairs:"bellstairs","wash-archive":"bellwash","dry-archive":"belldry"};
  const byId=Object.fromEntries(Object.entries(ids).map(([r,id])=>[id,r]));
  const current=()=>byId[State.get().room], owns=id=>Object.hasOwn(byId,id),seed=()=>State.get().counts.code;
@@ -137,7 +137,8 @@ const BellRoom=(()=>{
    if(!enabled()||!["stairs","tower"].includes(current())||Rooms.transitioning()||Popups.count())return;
    sync(current());
    const S=BellExchangeSpatial;
-   const space={...S,move:(s,v,input,dt)=>S.move(s,v,input,dt,actor),pick:(s,v)=>S.pick(s,v,2.4,actor)};
+   const space={...S,move:(s,v,input,dt)=>S.move(s,v,input,dt,actor),pick:(s,v)=>S.pick(s,v,2.4,actor),
+     sprite:BellKeeperSprite.sprite,angle:BellKeeperFrames.index};
    BellView.open({
      position:()=>({...A.nodes[current()],room:current(),yaw:0,pitch:0}),
      state:()=>({deleted:live.deleted,rainCulvert:M.rainDoor(live,seed())==="stairs"}),actor:()=>actor,
@@ -170,7 +171,7 @@ const BellRoom=(()=>{
        if(pick?.name==="rain-culvert"&&r==="stairs"&&M.rainDoor(live,seed())==="stairs")RainRoom.actions["rain-enter"]();
      }
    },{space,trace:window.__QA__?(v,e)=>{window.__bellContact={player:{x:v.x,z:v.z,room:v.room,yaw:v.yaw},
-     keeper:{x:e.position.x,z:e.position.z,room:e.room,frozen:e.frozen},gap:S.bodyGap(live,e,v)};}:null});
+     keeper:{x:e.position.x,z:e.position.z,room:e.room,frozen:e.frozen,frame:BellKeeperFrames.index(v,e)},gap:S.bodyGap(live,e,v)};}:null});
  }
  const actions={"bell-walk-view":openWorld,"bell-enter":()=>go("stairs"),"bell-home":()=>go("home"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["bell-"+r,()=>go(r)])),

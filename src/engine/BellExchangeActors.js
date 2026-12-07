@@ -1,5 +1,5 @@
 "use strict";
-const BellExchangeActors=(AI,graph)=>{
+const BellExchangeActors=(AI,graph,frames)=>{
 const nodes={
   tower:{x:0,y:0,z:0},bench:{x:-3,y:0,z:0},stairs:{x:0,y:0,z:-3.2},
   "wash-archive":{x:3.2,y:0,z:0},"dry-archive":{x:0,y:0,z:3.2}
@@ -37,9 +37,10 @@ function spawn(s,snapshot){
   const t=snapshot?.target;
   if(t&&Object.hasOwn(nodes,t.room)&&Number.isFinite(t.expires)&&t.expires>e.time&&t.position&&
     [t.position.x,t.position.y,t.position.z].every(Number.isFinite))e.target={...t,position:bodyAt(t.position)};
+  frames.restore(e,snapshot);
   return e;
 }
-function store(e){return {room:e.room,position:{...e.position},time:e.time,target:e.target?{...e.target,position:{...e.target.position}}:null};}
+function store(e){return {room:e.room,position:{...e.position},time:e.time,facing:e.facing,stride:e.stride,target:e.target?{...e.target,position:{...e.target.position}}:null};}
 function sound(s,e,to,seed){
   const h=graph.director({...s,seen:false},seed);
   if(!s.covered||e.room===s.deleted||!h?.rooms.has(to))return false;
@@ -75,11 +76,12 @@ function tick(s,e,dt,opts={}){
       if(opts.resolveMotion)return opts.resolveMotion(q,before,p);
       const n=nodeOf(q);return {position:q,room:n??r};
     }};
-  const result=e.update(dt,cfg);
+  const prior=e.position,result=e.update(dt,cfg);
+  frames.move(e,prior);
   s.guard=e.room;
   if(e.room===s.decoyRoom&&!s.decoyArrived){s.decoyArrived=true;s.searchHold=8;}
   return {held:false,...result};
 }
 return {spawn,store,sound,tick,nodes};
 };
-if(typeof module!=="undefined"&&module.exports)module.exports=BellExchangeActors(require("./EntityAI"),require("./BellExchange"));
+if(typeof module!=="undefined"&&module.exports)module.exports=BellExchangeActors(require("./EntityAI"),require("./BellExchange"),require("./BellKeeperFrames"));

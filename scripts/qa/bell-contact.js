@@ -64,6 +64,8 @@ async function run(b,mobile){
      a.ok(end.gap>=.439&&end.player.x<end.keeper.x);
      a.ok(Math.hypot(start.player.x-end.player.x,start.player.z-end.player.z)<.10);
      a.ok(Math.hypot(start.keeper.x-end.keeper.x,start.keeper.z-end.keeper.z)<.0001);
+     a.ok(Number.isInteger(start.keeper.frame)&&start.keeper.frame>=0&&start.keeper.frame<32);
+     a.equal(end.keeper.frame%4,start.keeper.frame%4,"the lit actor never skip-steps");
      if(out)await p.screenshot({path:out+"/bell-keeper-contact-"+(mobile?360:1280)+".png",animations:"disabled"});
    });
    if(mobile){
