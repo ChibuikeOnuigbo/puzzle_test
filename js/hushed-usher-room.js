@@ -37,6 +37,11 @@ const HushedUsherRoom=(()=>{
    const [x,y]=A.point(S.pos(id));draw+=mark(x,y-7);
    hit+=hs("hu-go-"+id,x-size/2,y-size/2,size,size,D.labels[id]?.startsWith("Walk")?D.labels[id]:"Walk to the "+id+" passage");
   }
+  if(s.player==="lobby"&&!s.cover&&!s.hide&&UnclaimedRow.ready()){
+   const [x,y]=A.point({x:.64,y:.04,z:.77});
+   draw+='<g transform="translate('+x+' '+y+')" pointer-events="none"><path d="M-26 1-17-15h35l11 18-3 4h-49Z" fill="#252723" stroke="#72634a" stroke-width="2"/><path d="M-18-4h38m-32-5h24" stroke="#827654"/><ellipse cy="-3" rx="8" ry="3.2" fill="none" stroke="#b19866"/></g>';
+   hit+=hs("hu-row",x-28,y-19,55,39,"Lift the grate marked with three seat studs");
+  }
   for(const u of D.props(s)){
    const [x,y]=A.point(u.p);hit+=hs("hu-"+u.id,x-size/2,y-size/2,size,size,u.label);
   }
@@ -134,6 +139,7 @@ const HushedUsherRoom=(()=>{
  function act(id){
   if(!active()||native||Rooms.transitioning()||Popups.count()||s.go)return;
   if(id==="world"){world();return;}
+  if(id==="row"){if(UnclaimedRow.ready()&&s.player==="lobby")Rooms.goto("unclaimedrow");return;}
   if(id.startsWith("go-")){
    if(M.travel(s,id.slice(3)))render();
    return;
@@ -142,6 +148,6 @@ const HushedUsherRoom=(()=>{
   respond(o,true);
   if(o&&active())render(id==="hide"?"unhide":null);
  }
- const actions=Object.fromEntries(["world",...Object.keys(D.labels),...Object.keys(M.room).map(k=>"go-"+k)].map(id=>["hu-"+id,()=>act(id)]));
+ const actions=Object.fromEntries(["world","row",...Object.keys(D.labels),...Object.keys(M.room).map(k=>"go-"+k)].map(id=>["hu-"+id,()=>act(id)]));
  return {own,ready,linked,listed,objective,journal,hints,scene,preview,mount,actions};
 })();

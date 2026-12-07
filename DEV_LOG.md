@@ -4074,3 +4074,14 @@ or campaign-wide critical bug count is claimed.
   House can fold it flat after 17 active seconds away, never while
   observed. The film, stand, sight marks and Nell’s saved account are
   independent of the cloth. Both original directions on the stair work.
+
+### The Unclaimed Row
+- Added an optional matinee branch after the staff bill. Read actual
+  projected light on the floor and lace the marked chair rings; the
+  ordinary returns remain available. Commit the cord and release any
+  mistaken tension at the drawer.
+- The chairs, rings and cloth blind use measurable planes in both
+  renderers. The rendered rope has real endpoints and slack, then
+  becomes solid to movement when taut. Checked all 80 seeded choices
+  for unique routing and both return paths. No estimated story time
+  is presented as measured first-time play.

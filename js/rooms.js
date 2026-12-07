@@ -3967,6 +3967,7 @@ const Rooms = (() => {
     ghostapron:()=>GhostApronRoom.preview(),
     quietmask:()=>QuietMaskRoom.preview(),
     hushedusher:()=>HushedUsherRoom.preview(),
+    unclaimedrow:()=>UnclaimedRow.preview(),
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
@@ -4022,6 +4023,7 @@ const Rooms = (() => {
     GhostApronRoom.mount(holder,room);
     QuietMaskRoom.mount(holder,room);
     HushedUsherRoom.mount(holder,room);
+    UnclaimedRow.mount(holder,room);
     BorrowedMinuteRoom.mount(holder,room);
     EmptyShiftRoom.mount(holder,room);
     UnplayedNoteRoom.mount(holder,room);
@@ -4515,6 +4517,8 @@ const Rooms = (() => {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
+      } else if(UnclaimedRow.own(from)||UnclaimedRow.own(room)){
+        if(!UnclaimedRow.linked(from,room))return;
       } else if(HushedUsherRoom.own(from)||HushedUsherRoom.own(room)){
         if(!HushedUsherRoom.linked(from,room))return;
       } else if(QuietMaskRoom.own(from)||QuietMaskRoom.own(room)){
