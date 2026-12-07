@@ -69,7 +69,8 @@ const GlassSidingArt=((G,O,T)=>{
    if(info){
      const aperture=info.aperture;
      a+=`<defs><clipPath id="gs-opening">${poly(aperture,"#fff")}</clipPath></defs>`+
-       poly(aperture,"url(#gs-pane)","#8e6b58",13,'data-glass-frame')+poly(aperture,"none","#c9a083",2);
+       poly(info.frame,"#8e6b58","#4e3730",7,'data-glass-frame')+
+       poly(aperture,"url(#gs-pane)","none",0);
      a+=`<g clip-path="url(#gs-opening)" data-gs-clipped>`+
        path("M430 391q211-149 411-172m-139 237 170-161","none","#a9a397",3.2,'opacity=".26"');
      if(!passive){
@@ -80,8 +81,8 @@ const GlassSidingArt=((G,O,T)=>{
        const tip=p(m.mid.x+.37*right,2.15,m.mid.z);
        if(tip)a+=path(`M${r(tip[0])} ${r(tip[1])}l-7 8 8 4-3 11`,"none","#dbc29e",1.8);
      }
-     a+="</g>";
-     for(const [X,Y] of aperture)a+=ell(X,Y,3.2,3.5,"#4e3835",'stroke="#9a7463" stroke-width="1"');
+     a+="</g>"+poly(aperture,"none","#c9a083",1.1,'pointer-events="none"');
+     for(const [X,Y] of info.frame)a+=ell(X,Y,3.2,3.5,"#4e3835",'stroke="#9a7463" stroke-width="1"');
    }
    // The pin sits on a real shelf at a reachable measured point, only
    // entering the view as the player sidesteps toward it.

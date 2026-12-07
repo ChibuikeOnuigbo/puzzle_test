@@ -1,5 +1,17 @@
 # House 17 development log
 
+## The Glass Siding holds only in the visible glass
+- Reproduced a slit at the rim where the gaze test accepted the full
+  frame, even though the actual native stencil hid the reflection there.
+- Share the inside opening for native masking, illustrated clipping and
+  reflected sight. The wider outer frame and physical collision stay
+  unchanged. The keeper no longer freezes at that hidden rim.
+- Covered both rim sides and all five pane rotations, then checked the old
+  recovery and wax pin scenarios. Next: compare the real native and
+  illustrated first-use routes and preserved Standard routing.
+- Does not create another puzzle or establish any added campaign time.
+
+
 ## Under the Empty Cot
 - Added a two-room Full Survey investigation beside Mara's Night Room:
   compare castor wear in the ward with the skid and impressions on the

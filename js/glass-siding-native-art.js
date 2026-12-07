@@ -96,7 +96,7 @@ const GlassNativeArt=((O,G,T)=>{
    const c=O.camera(from,v.yaw,v.pitch,1.48*360),r=O.projectedSight(c,m,actor.position,{flashlight:v.lamp,
       width:720*v.aspect,clear:G.ray});
    if(!r.visible)return null;
-   const w=m.width/2,h=m.height/2,quad=corners(m,w*.974,h*.971,.006),eye=O.reflect(from,m);
+   const {w,h}=O.aperture(m),quad=corners(m,w,h,.006),eye=O.reflect(from,m);
    return {mask:new Float32Array([0,1,2,0,2,3].flatMap(i=>quad[i])),x:r.info.virtual.x,z:r.info.virtual.z,
      feet:actor.feet||0,angle:angle(eye,actor)};
  }

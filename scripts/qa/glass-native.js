@@ -122,10 +122,23 @@ async function run(b,mode){
      try{await wait(()=>Math.abs(window.__glassNative.x)<.42);}
      finally{await p.keyboard.up("KeyW");}
      const atWall=await state();
+     await p.evaluate(()=>{
+       let latest=window.__glassNative;
+       const steps=[];window.__glassWallProof=steps;
+       Object.defineProperty(window,"__glassNative",{configurable:true,get:()=>latest,set:v=>{
+        latest=v;steps.push(v.x);if(steps.length>160)steps.shift();
+       }});
+     });
      await p.keyboard.down("KeyW");
-     try{await p.waitForTimeout(520);}finally{await p.keyboard.up("KeyW");}
+     try{
+       // Count physical updates, not wall-clock sleep: a loaded GPU can
+       // take longer than 520ms before the next simulation frame.
+       await wait(()=>window.__glassWallProof.filter(x=>x>-.36).length>=4);
+     }finally{await p.keyboard.up("KeyW");}
      const wall=await state();
+     const furthest=await p.evaluate(()=>Math.max(...window.__glassWallProof));
      a.ok(wall.x<-.29&&wall.x>-.36,"physical wall keeps body on approach side: "+wall.x);
+     a.ok(furthest<-.29,"no intermediate simulation frame crossed the wall");
      a.ok(Math.abs(wall.x-atWall.x)<.15);
      a.ok(wall.z<.68);
      await shot("partition-collision");

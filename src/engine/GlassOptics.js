@@ -12,6 +12,9 @@ function pane(i){
  const angle=angles[i];if(!Number.isFinite(angle))return null;
  return {...fitting,normal:V(-Math.sin(angle),0,-Math.cos(angle)),along:V(Math.cos(angle),0,-Math.sin(angle))};
 }
+// Outer size is the solid prop. Both renderers and observation use the
+// same smaller rectangle of glass visible inside its bevel.
+const aperture=m=>({w:m.width*.5*.974,h:m.height*.5*.971});
 function reflect(p,m){
  return minus(p,scale(m.normal,2*dot(minus(p,m.mid),m.normal)));
 }
@@ -32,7 +35,8 @@ function path(eye,body,m,clear=(a,b)=>!hitBox(a,b)){
  const t=dot(minus(m.mid,eye),m.normal)/d;
  if(t<=epsilon||t>=1-epsilon)return null;
  const hit=plus(eye,scale(u,t)),p=minus(hit,m.mid),local=V(dot(p,m.along),p.y,0);
- if(Math.abs(local.x)>m.width*.5||Math.abs(local.y)>m.height*.5||!clear(eye,hit)||!clear(hit,body))return null;
+ const {w,h}=aperture(m);
+ if(Math.abs(local.x)>=w||Math.abs(local.y)>=h||!clear(eye,hit)||!clear(hit,body))return null;
  return {virtual,hit,local,length:norm(minus(eye,hit))+norm(minus(body,hit))};
 }
 function sight(eye,body,m,forward,{frustum=.65,beam=.38,range=8.65,flashlight=true,clear}={}){
@@ -57,19 +61,19 @@ function screen(c,p){
  if(d<.07)return null;
  return [640+c.focal*dot(a,c.right)/d,360-c.focal*dot(a,c.up)/d,d];
 }
-function coverage(c,m){
+function coverage(c,m,outerFrame=false){
  if(!m||dot(minus(c.eye,m.mid),m.normal)<epsilon)return null;
- const h=m.height*.5,w=m.width*.5;
+ const {w,h}=outerFrame?{w:m.width*.5,h:m.height*.5}:aperture(m);
  const vertices=[[-w,h],[w,h],[w,-h],[-w,-h]].map(([x,y])=>screen(c,plus(m.mid,plus(scale(m.along,x),V(0,y,0)))));
  return vertices.every(Boolean)?vertices:null;
 }
 function renderInfo(c,m,body,height,clear){
  const full=coverage(c,m);
  if(!full)return null;
- const focus=path(c.eye,body,m,clear);
- if(!focus)return {aperture:full,actor:null};
+ const frame=coverage(c,m,true)??full,focus=path(c.eye,body,m,clear);
+ if(!focus)return {aperture:full,frame,actor:null};
  const head=screen(c,reflect(V(body.x,height,body.z),m)),feet=screen(c,reflect(V(body.x,0,body.z),m));
- return {aperture:full,actor:head&&feet?{x:head[0],top:head[1],bottom:feet[1],depth:head[2]}:null};
+ return {aperture:full,frame,actor:head&&feet?{x:head[0],top:head[1],bottom:feet[1],depth:head[2]}:null};
 }
 
 // Rectangular frustum for the eventual illustrated camera. Flashlight remains
@@ -83,6 +87,6 @@ function projectedSight(c,m,body,opts={}){
  const lit=opts.flashlight!==false&&cone>=Math.cos(opts.beam??.38)&&info.length<=(opts.range??8.65);
  return {visible,lit,hold:visible&&lit,spot,info};
 }
-return Object.freeze({V,plus,minus,scale,dot,norm,unit,fitting,blocker,angles,pane,reflect,hitBox,path,sight,camera,screen,coverage,renderInfo,projectedSight});
+return Object.freeze({V,plus,minus,scale,dot,norm,unit,fitting,blocker,angles,pane,aperture,reflect,hitBox,path,sight,camera,screen,coverage,renderInfo,projectedSight});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=GlassOptics;
