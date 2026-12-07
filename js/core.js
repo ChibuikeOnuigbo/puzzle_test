@@ -111,6 +111,7 @@ const State = (() => {
   let tracking = false;
   let timedChapter = "The Delivery";
   function chapter() {
+    if (st.room === "windowcountcourt" || st.room === "windowcountdesk") return "The Window Ledger";
     if (st.room === "measurewell" || st.room === "measureloft") return "The Missing Landing";
     if (st.room === "tallyshelf" || st.room === "tallybench") return "The Split Tally";
     if (typeof CampaignWing !== "undefined" && CampaignWing.isOpen()) return CampaignWing.chapter();

@@ -409,3 +409,20 @@ lever. A wrong bracket does not move the real stair or trap the player.
 The original mechanism takes its silhouette from the Science Museum
 Group’s [optical balance level](https://collection.sciencemuseumgroup.org.uk/objects/co53142).
 No catalogue text, images or assets are included. No new blind time claimed.
+
+## The Window Ledger: a blind opening is not an empty room
+
+The optional passage from the Measuring Loft stays open whether or not
+Mara's elevation is filed. Look at both rows in the court. Raise the
+lamp if the surface on a bay is unclear; only real glass catches light
+along the sill. At the desk, set a separate count for each row. The
+original witness ledger reveals why the office thought the rooms were
+empty. Its text can be saved only by an explicit player action.
+
+The actual window duty inspired the fiction: [UK Parliament’s history
+of 18th-century taxes](https://www.parliament.uk/about/living-heritage/transformingsociety/private-lives/taxation/overview/taxes18thcentury/)
+and the [1747 duty change discussed in Hansard](https://hansard.parliament.uk/commons/1848-02-24/debates/932bfacb-ba53-42ac-8247-264260385128/CommonsChamber).
+This puzzle is not a reproduction of an actual tax assessment. Blind
+windows could also be designed for symmetry or blocked for unrelated
+reasons; see [Historic England’s Cucumber Farmhouse survey](https://historicengland.org.uk/listing/heritage-gateway/results/record/c30a9cd9-4500-41f0-acda-ed2a4d72a681/MNA126618).
+Only original game art and text are used. First-play time is unmeasured.

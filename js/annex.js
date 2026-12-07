@@ -410,7 +410,8 @@ const Annex = (() => {
       "service-proof"() { ServiceWing.hatch(); },
       trolley() { if (ServiceWing.capture("rubbing")) return; Dialogue.say("Four porcelain plates. The spare place was served on tin, so it wouldn't be heard from the other room."); },
     },
-    measurewell:LandingMeasureRoom.actions, measureloft:LandingMeasureRoom.actions,
+    windowcountcourt:WindowLedgerRoom.actions, windowcountdesk:WindowLedgerRoom.actions,
+    measurewell:LandingMeasureRoom.actions, measureloft:{...LandingMeasureRoom.actions,"duty-entry":WindowLedgerRoom.actions["duty-entry"]},
     tallyshelf: {...SplitTallyRoom.actions,"measure-entry":LandingMeasureRoom.actions["measure-entry"]}, tallybench: SplitTallyRoom.actions,
     linenroom: {
       "tally-entry": SplitTallyRoom.actions["tally-entry"],
@@ -571,6 +572,7 @@ const Annex = (() => {
   }
 
   const rooms = {
+    windowcountcourt:WindowLedgerRoom.scene, windowcountdesk:WindowLedgerRoom.scene,
     measurewell:LandingMeasureRoom.scene, measureloft:LandingMeasureRoom.scene,
     tallyshelf: SplitTallyRoom.scene, tallybench: SplitTallyRoom.scene,
     dispatchcage: DispatchCage.scene,
@@ -996,7 +998,7 @@ const Annex = (() => {
     floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...ThirdLandingRoom.listed(),...StitchedPlanRoom.listed(),...BlindPassageRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed());
+    floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed(),...WindowLedgerRoom.listed());
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
@@ -1063,6 +1065,7 @@ const Annex = (() => {
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
           if(FlyLoftRoom.own(room)||FlyLoftRoom.own(exit))return FlyLoftRoom.linked(room,exit);
           if(SceneryDockRoom.own(room)||SceneryDockRoom.own(exit))return SceneryDockRoom.linked(room,exit);
+          if(WindowLedgerRoom.own(room)||WindowLedgerRoom.own(exit)) return WindowLedgerRoom.linked(room,exit);
           if(LandingMeasureRoom.own(room)||LandingMeasureRoom.own(exit)) return LandingMeasureRoom.link(room,exit);
           if(SplitTallyRoom.owns(room)||SplitTallyRoom.owns(exit)) return SplitTallyRoom.linked(room,exit);
           if(DressingLoftRoom.own(room)||DressingLoftRoom.own(exit))return DressingLoftRoom.linked(room,exit);

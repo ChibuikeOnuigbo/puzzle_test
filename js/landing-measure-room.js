@@ -130,9 +130,10 @@ const LandingMeasureRoom = (() => {
       </g>
       <g id="layer-mid">
         ${portal("measure-back",148,upstairs?well:home)}
-        ${upstairs?tool(s):portal("measure-up",1019,loft)+stair(marks)}
+        ${upstairs?tool(s)+WindowLedgerRoom.homeArt():portal("measure-up",1019,loft)+stair(marks)}
       </g><g id="layer-front"></g><g id="hotspots">
         ${hs("measure-back",136,191,174,342,upstairs?"Return to the real stair":"Return through the shelf hatch","v_measure-back")}
+        ${upstairs?WindowLedgerRoom.homeSpot(hs):""}
         ${upstairs?
           (!s.stamped?rank.map((name,i)=>hs("measure-hole-"+i,669,y(i)-32,142,64,
             "Set the sight in the "+name+" bracket"+(s.hole===i?", selected":""),"v_measure-hole-"+i)).join("")+

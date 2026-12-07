@@ -4430,7 +4430,8 @@ const Rooms = (() => {
   function goto(room, msg, checkpoint, afterEnter) {
     const from = State.get().room;
     if (moving || (from !== room && !HOUSE_GRAPH[from]?.includes(room))) return;
-    if(from!==room&&(LandingMeasureRoom.own(from)||LandingMeasureRoom.own(room))){if(!LandingMeasureRoom.link(from,room))return;}
+    if(from!==room&&(WindowLedgerRoom.own(from)||WindowLedgerRoom.own(room))){if(!WindowLedgerRoom.linked(from,room))return;}
+    else if(from!==room&&(LandingMeasureRoom.own(from)||LandingMeasureRoom.own(room))){if(!LandingMeasureRoom.link(from,room))return;}
     else if(from!==room&&(SplitTallyRoom.owns(from)||SplitTallyRoom.owns(room))&&!SplitTallyRoom.linked(from,room))return;
     if(from!==room&&(WaitingRoom.owns(from)||WaitingRoom.owns(room))&&!WaitingRoom.linked(from,room))return;
     if(from!==room&&(WarmRoom.owns(from)||WarmRoom.owns(room))&&!WarmRoom.linked(from,room))return;

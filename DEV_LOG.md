@@ -1,5 +1,13 @@
 # House 17 development log
 
+## The Window Ledger
+- The open passage in the Measuring Loft leads to a window-count
+  court and an assessor’s desk. Distinguish glass from brick and paint,
+  set the two floor counts, and recover the original ledger.
+- The lamp gives a physical backup clue; the open route never depends
+  on filing. The ledger goes in saved passages only on request.
+  No claim of added human playtime before a blind first play.
+
 ## The Missing Landing
 - The Tally Shelf now has a visible hatch to a real stair and its
   measuring loft. Read Mara’s mark on the tread, move the hanging
