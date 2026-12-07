@@ -3251,7 +3251,7 @@ const Rooms = (() => {
         <g data-study-stamp="${symbol}" transform="${strip ? "translate(74 51) scale(.93)" : "translate(77 54) scale(.72)"}" color="#e6c087">${StudyPhotoArt.glyph(symbol)}</g>
         ${!capture&&id==="photoC"&&State.flag("studyCalibrationRequired")?'<path data-study-mounting-slip="" d="M15 72l42 2-5 20-35-4-5-10Z" fill="#c0a27b" stroke="#654935" stroke-width="1.4"/><path d="M21 79l28 2m-27 3 19 2" stroke="#876447" stroke-width=".8"/>':""}
       </g>`).join("")}
-      ${strip ? `<g id="v_study-contact" transform="translate(458 253)">
+      ${strip ? `<g id="v_study-contact" transform="translate(474 239) scale(.91)">
         <path d="M9 7h316v72H9Z" fill="#1c1712" opacity=".58"/>
         ${StudyPhotoArt.contactStrip(strip.map(photo=>photo.id))}
         <circle cx="9" cy="3" r="2" fill="#a18964"/><circle cx="321" cy="3" r="2" fill="#a18964"/>
@@ -3318,7 +3318,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${hs("notebook", 548, 348, 122, 62, "The red notebook", "v_notebook")}
-      ${strip ? hs("study-contact", 453, 248, 340, 84, "Contact strip, left to right: " + strip.map(photo=>photo.subject).join(", "), "v_study-contact") : ""}
+      ${strip ? hs("study-contact", 470, 240, 308, 73, "Contact strip, left to right: " + strip.map(photo=>photo.subject).join(", "), "v_study-contact") : ""}
       ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase() + (strip ? ", stamped with a " + strip.find(photo=>photo.id===id).symbol : ""), "v_" + id)).join("")}
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${capture ? "" : DemoRecords.studyHotspots(hs)}

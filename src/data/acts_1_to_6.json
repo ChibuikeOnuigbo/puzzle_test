@@ -6,7 +6,7 @@
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
     "The fresh Full Survey uses the lamp clue on the Porch, the Kitchen stock wheels, and the Study contact strip. The Washhouse receipt remains optional before and after the box. The retired mandatory cases belong to older saves, not this model.",
     "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
-    "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope.",
+    "This correct-action route does not model the Dispatch Cage watcher steps or gate deck heat. Those remain independently exercised player interactions and replay scope. Older saves keep their Dead Feed clamp and echo recovery; fresh games use the one-plate trace match.",
     "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model.",
     "Act II is structural only. It starts after the gate record, drain, hanging docket and three original reference cases are filed and assumes the normal study and basement keys have already been used. It ends at the restored West Bedroom; it is not a complete Act II campaign or a time estimate.",
     "The modeled run uses the Back Landing west-door detour to enter the original Front Bedroom before the painting is restored. The post-solve exit returns to the upstairs landing; the same west entrance resolves to the real West Bedroom. The alternate upstairs entrance is not needed by this slice.",
@@ -633,56 +633,31 @@
           ],
           "steps": [
             {
-              "id": "coat",
-              "room": "hallway",
-              "kind": "collect",
-              "clue": "Read the witness timing protocol in the coat and take the folded brass clamp.",
-              "seconds": 9,
-              "requires": [],
-              "requiresOpened": [
-                "iron-hatch"
-              ]
-            },
-            {
-              "id": "boiler",
+              "id": "plate",
               "room": "basement",
-              "kind": "collect",
-              "clue": "Trace the scraped gauge and take the separate smoked slip with its missing corner.",
-              "seconds": 9,
-              "requires": [],
-              "requiresOpened": [
-                "iron-hatch"
-              ]
+              "kind": "observe",
+              "clue": "The breaker plate shows four traces and says the live line rises once and holds.",
+              "seconds": 8,
+              "requires": []
             },
             {
-              "id": "assemble",
-              "room": "basement",
-              "kind": "align",
-              "clue": "Fit the slip in the clamp without obscuring the cut corner.",
-              "seconds": 10,
-              "requires": [
-                "coat",
-                "boiler"
-              ]
-            },
-            {
-              "id": "sample",
+              "id": "match",
               "room": "basement",
               "kind": "compare",
-              "clue": "Run the test stroke on both likely feeds; identify rise-and-hold versus a mark already held.",
-              "seconds": 17,
+              "clue": "Follow all four traces left to right and match the one that rises from rest and holds the same height.",
+              "seconds": 8,
               "requires": [
-                "assemble"
+                "plate"
               ]
             },
             {
               "id": "power",
               "room": "basement",
               "kind": "commit",
-              "clue": "Keep the rising witness feed and cut the echo that starts on the held mark.",
+              "clue": "Select that live line and throw the breaker. The selector isolates the other lines.",
               "seconds": 5,
               "requires": [
-                "sample"
+                "match"
               ]
             }
           ]

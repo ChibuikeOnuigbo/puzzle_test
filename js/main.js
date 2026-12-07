@@ -1177,7 +1177,7 @@ const Game = (() => {
       State.setFlag("borrowedWallRequired");
       State.setFlag("refugeRequired");
       State.setFlag("deadFeedRequired");
-      State.setFlag("deadFeedPressureRequired");
+      State.setFlag("deadFeedCompact");
       State.setFlag("serviceWingRequired");
       State.setFlag("serviceChimeTimerRequired");
       State.setFlag("serviceChimePhysicalRequired");

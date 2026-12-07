@@ -155,6 +155,19 @@ async function doorBackplate(page, hit, shot = async () => {}) {
 
 async function deadFeed(page, hit, shot = async () => {}) {
   const room = async name => page.waitForFunction(name => State.get().room === name && !document.querySelector("#fader.on"), name);
+  if(await page.evaluate(()=>DeadFeed.compact())){
+    await hit(page,"breaker");
+    const board=page.locator("[data-dead-feed-compact]");
+    const lines=await board.locator("[data-feed-select] polyline").evaluateAll(plots=>plots.map(plot=>
+      plot.getAttribute("points").split(" ").map(pair=>Number(pair.split(",")[1]))));
+    const live=lines.findIndex(([a,b,c])=>a>b&&b===c);
+    assert.ok(live>=0&&lines.filter(([a,b,c])=>a>b&&b===c).length===1);
+    await board.locator(`[data-feed-select="${live}"]`).click();
+    await shot(page,"walk-live-breaker");
+    await board.getByRole("button",{name:"Throw the breaker"}).click();
+    await page.waitForFunction(()=>State.flag("basementPower")&&!document.querySelector("#fader.on"));
+    return;
+  }
   await hit(page, "goup"); await room("hallway");
   await hit(page, "rack"); await page.getByText("It will show you the end", { exact: false }).waitFor();
   await page.keyboard.press("Escape");

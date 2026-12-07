@@ -4554,3 +4554,16 @@ or campaign-wide critical bug count is claimed.
 - Keep the simulator verdict limited to its modeled slices. Its seed
   runs do not measure first-time play length or certify the whole game.
 - Next: test and simplify the Basement breaker’s required visual clue.
+
+### The recorder’s first spark
+- At the basement breaker, choose the trace that rises from rest and
+  stays up. All four are already on the plate. The selector isolates
+  the other lines and an incorrect choice drops back safely.
+- The old pressure trap and saved clamp still work. The new route does
+  not require photos of the gauge or a return to the coat upstairs.
+  The ordinary iron hatch keeps its first-use matching key.
+- Raised the Study film holder clear of the typewriter sheet. Added an
+  explicit projected-bounds check so the machine cannot cover the film.
+- Next: audit the actual requirements after first powering the recorder.
+  Keep the alarm and later room encounter, but remove checklist barriers
+  that serve no physical purpose. No first-time duration claim yet.

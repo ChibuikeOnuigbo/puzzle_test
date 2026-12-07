@@ -31,8 +31,9 @@ async function play(b,mode,seed){
    const s=document.querySelector("#scene-holder>svg"),contact=s.querySelector('#v_study-contact').getBoundingClientRect(),
    under=Array.from(s.querySelectorAll('[data-study-print]')).every(n=>n.getBoundingClientRect().bottom<contact.top),
    notebook=s.querySelector("#v_notebook").getBoundingClientRect();
-   return under&&contact.bottom<notebook.top;
-  });a.equal(bounds,true);
+   const machine=s.querySelector("#v_type").getBoundingClientRect();
+   return {under, bottom:contact.bottom, notebook:notebook.top, machine:machine.top};
+  });a.ok(bounds.under&&bounds.bottom<bounds.notebook&&bounds.bottom<=bounds.machine,JSON.stringify(bounds));
   if(touch){
    await p.reload();await p.locator("#loader").waitFor({state:"hidden"});
    await use(p.locator("#btn-continue"));await at("study");

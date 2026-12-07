@@ -28,6 +28,8 @@ async function trial(browser, variant, { mobile = false, mode = "fresh" } = {}) 
     await page.evaluate(({ mode, variant }) => {
       for (const [key, value] of Object.entries({ reducedMotion: true, quality: "low", fog: false, tiredness: false })) Settings.set(key, value);
       State.get().counts.code = String(1112 + variant);
+      delete State.get().flags.deadFeedCompact;
+      if(mode==="fresh"||mode==="guide")State.setFlag("deadFeedPressureRequired");
       if (mode === "legacy") delete State.get().flags.deadFeedRequired;
       if (mode === "v1") delete State.get().flags.deadFeedPressureRequired;
       State.setFlag("act2"); State.setFlag("entered"); State.setFlag("service-wing-filed"); State.setFlag("cage-filed"); State.addItem("ironKey");
