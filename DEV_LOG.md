@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Ground the native contact shadows
+- Native billboard actors now leave a soft, translucent contact shadow. It darkens the texture that is already there rather than writing a colored, opaque patch. Opaque scenery still hides it and later frames keep their normal depth and color. The Orchard watcher’s shadow sits on the actual water level.
+- The new pixel test samples all three tiers, a raised surface, a dark surface, a wall and a missing receiver. No movement, collision, story or puzzle flags were changed. First-time play length is still unverified.
+
 ## A Cold Stroke: put the 1769 model to work
 - The Porter’s Ledger leads to a drawing store, a physical model engine and a cage store. Keep the working cylinder hot, cool the separate vessel, and follow the moving return vane twice. The player learns from the movement instead of a quiz; every miss is reversible and all original doors stay put.
 - Original historical exhibit and note. First-time length is unverified; next audit another canonical branch for a meaningful room rather than an extra lock.

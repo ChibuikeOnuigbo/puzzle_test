@@ -131,7 +131,7 @@ const OrchardRunoffNative=((M,S,Env)=>{
      sprite:index=>OrchardWatcherArt.bitmap(index,quality()),angle:(v,actor)=>{
        const {position:p,facing,distance}=actor||watcher(t);
        return OrchardWatcherArt.frame(Math.atan2(v.x-p.x,v.z-p.z)-facing,distance,Settings.get("reducedMotion")||quiet.matches);
-     },spriteSize:[.71,1.95],contactShadow:true,shadowSize:[.54,.31]};
+     },spriteSize:[.71,1.95],contactShadow:true,shadowSize:[.54,.31],contactStrength:.44,contactPlane:()=>Env.bounds.level};
    return BellView.open({
      position:()=>pose(t.s.n),state:()=>t,actor:()=>watcher(t),
      advance(v,dt){

@@ -310,6 +310,12 @@ const BellWebGL=(()=>{
        `${derivativeLine}precision ${mathPrecision} float; varying vec3 shade;`+luminance+`
        uniform float surfaceFinish;
        void main(){
+         if(surfaceFinish<-.5){
+           // A contact shadow is translucent, not paint laid over the floor.
+           float coverage=clamp(shade.r,0.,1.);
+           gl_FragColor=vec4(0.,0.,0.,shade.g*smoothstep(0.,1.,coverage));
+           return;
+         }
          // Broad tonal grain stays anchored to the room. Bricks, boards and
          // handled props keep their authored geometry and nearest pixel edges.
          vec3 p=worldPoint;
@@ -342,10 +348,11 @@ const BellWebGL=(()=>{
      if(world.contactShadow){
        shadowPosBuf=buffer();shadowColorBuf=buffer();
        const inks=new Float32Array(shadowVertices.length);
+       const strength=Number.isFinite(world.contactStrength)?Math.max(0,Math.min(.82,world.contactStrength)):.59;
        for(let i=0;i<18;i++){
          const a=i*Math.PI/9,b=(i+1)*Math.PI/9,[rx,rz]=world.shadowSize||[.44,.24];
          shadowOffsets.set([0,.011,0,rx*Math.cos(a),.011,rz*Math.sin(a),rx*Math.cos(b),.011,rz*Math.sin(b)],i*9);
-         inks.set([.079,.062,.083,.157,.127,.119,.157,.127,.119],i*9);
+         inks.set([1,strength,0,0,strength,0,0,strength,0],i*9);
        }
        initBuffer(shadowPosBuf,shadowVertices.byteLength,gl.DYNAMIC_DRAW);
        initBuffer(shadowColorBuf,inks,gl.STATIC_DRAW);
@@ -498,13 +505,20 @@ const BellWebGL=(()=>{
      }
      if(actor&&actor.room!==s.deleted){
        const {x,z}=actor.position;
-       if(shadowVertices){
-         // Contact plane remains depth-tested, but only its coordinates move.
+       const contactY=shadowVertices?(typeof world.contactPlane==="function"?world.contactPlane(s,actor):0):null;
+       if(Number.isFinite(contactY)){
+         // Keep depth testing against architecture without writing an opaque
+         // floor plane in front of the sprite or its foreground props.
          for(let i=0;i<shadowVertices.length;i+=3){
-           shadowVertices[i]=x+shadowOffsets[i];shadowVertices[i+1]=shadowOffsets[i+1];shadowVertices[i+2]=z+shadowOffsets[i+2];
+           shadowVertices[i]=x+shadowOffsets[i];shadowVertices[i+1]=contactY+shadowOffsets[i+1];shadowVertices[i+2]=z+shadowOffsets[i+2];
          }
+         uniforms(shellSlots);
+         gl.uniform1f(shellSlots.finish,-1);
+         gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
          attr(shellSlots.point,shadowPosBuf,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,shadowVertices);
          attr(shellSlots.paint,shadowColorBuf,3);gl.drawArrays(gl.TRIANGLES,0,shadowVertices.length/3);
+         gl.disable(gl.BLEND);gl.depthMask(true);
+         gl.uniform1f(shellSlots.finish,0);
        }
        const mirror=mirrorMode?world.reflection(s,v,actor):null;
        if(mirror?.mask?.length===18){
