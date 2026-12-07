@@ -113,13 +113,13 @@ const ReleaseCageArt=(D=>{
    path("M955 523l-11-16 13-9 39 13 47 7 24 20Z","#332c27")+
    path("M949 526l43-6 41 13m-120 67q61-18 94 9","none","#5c4236",2);
   const reading='<g class="rc-evidence" tabindex="0" role="img" aria-label="Iron discs in the cage: '+e.load+'. Rope choices lift one, two, or three discs. More supporting ropes rise less. The brass landing stop is '+e.landing+' marks above the bottom, and one, two, or three parts rise up to '+D.runs.map(D.throwHeight).join(", ")+' marks."><rect x="352" y="274" width="251" height="64" fill="transparent" pointer-events="none"/></g>';
-  const hit=preview?"":k("back",bounds.back,"Return to the cylinder room")+(!s.kept?
+  const hit=preview?"":k("back",bounds.back,"Return to the cylinder room")+PaintedStreetRoom.anchor(hs,preview)+(!s.kept?
    D.runs.map((n,i)=>k("route-"+n,[360+i*79,349,65,104],"Thread "+["one supporting rope","two supporting ropes","three supporting ropes"][i]+(n===s.ratio?", set":""))).join("")+
    k("wind",[795,384,85,70],"Wind the cage up")+
    (s.held?k("brake",[881,417,70,75],"Release the brake to lower the cage"):"")+
    k("tray",[892,l-26,70,34],"Pull the delivery tray")+reading:"");
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-release-cage="" data-door-wall="103,54,1176,533">'+
-   '<g id="layer-back">'+background(q)+'</g><g id="layer-mid">'+door("back",D.parent,preview)+fixes+
+   '<g id="layer-back">'+background(q)+'</g><g id="layer-mid">'+door("back",D.parent,preview)+PaintedStreetRoom.entry(preview)+fixes+
    '<g id="rc-live">'+markers(e,s)+lift(s,e)+'</g></g><g id="layer-front"></g><g id="hotspots">'+hit+'</g></svg>';
  }
  return Object.freeze({bounds,door,draw,ropePath});

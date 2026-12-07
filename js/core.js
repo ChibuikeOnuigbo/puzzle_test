@@ -169,6 +169,7 @@ const State = (() => {
     if (st.room==="surveyunderprint") return "Survey Underprint";
     if (st.room==="falsemeridian") return "The False Meridian";
     if (st.room==="waitplatform") return "The Waiting Platform";
+    if (st.room==="paintedstreet") return "Outside the Painted Street";
     if (st.room==="releasecage") return "The Release Cage";
     if (st.room==="cylinderroom") return "The Uncut Recording";
     if (st.room==="returnbench") return "The Original Return";

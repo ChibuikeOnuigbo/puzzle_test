@@ -3941,6 +3941,7 @@ const Rooms = (() => {
     returnbench:ReturnTicketRoom.preview,
     cylinderroom:WaxWitnessRoom.preview,
     releasecage:ReleaseCageRoom.preview,
+    paintedstreet:PaintedStreetRoom.preview,
     waitplatform:WaitingPlatformRoom.preview,
     plancloset:StitchedPlanRoom.preview("plancloset"),stitchtable:StitchedPlanRoom.preview("stitchtable"),
     thirdlanding:ThirdLandingRoom.preview("thirdlanding"),casefreight:ThirdLandingRoom.preview("casefreight"),
@@ -4422,6 +4423,7 @@ const Rooms = (() => {
     if(from!==room&&(SiltNurseryRoom.owns(from)||SiltNurseryRoom.owns(room))){if(!SiltNurseryRoom.linked(from,room))return;}
     else if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
     else if(from!==room&&(WaitingPlatformRoom.own(from)||WaitingPlatformRoom.own(room))){if(!WaitingPlatformRoom.linked(from,room))return;}
+    else if(from!==room&&(PaintedStreetRoom.own(from)||PaintedStreetRoom.own(room))){if(!PaintedStreetRoom.linked(from,room))return;}
     else if(from!==room&&(ReleaseCageRoom.own(from)||ReleaseCageRoom.own(room))){if(!ReleaseCageRoom.linked(from,room))return;}
     else if(from!==room&&(WaxWitnessRoom.own(from)||WaxWitnessRoom.own(room))){if(!WaxWitnessRoom.linked(from,room))return;}
     else if(from!==room&&(BlindPassageRoom.owns(from)||BlindPassageRoom.owns(room))){if(!BlindPassageRoom.linked(from,room))return;}

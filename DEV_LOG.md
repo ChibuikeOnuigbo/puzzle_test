@@ -4474,3 +4474,15 @@ or campaign-wide critical bug count is claimed.
 - Still no qualified first-time duration sample. Keep local scoped
   replay timing separate from uncoached campaign time. Next: build
   another original scene, not a repeated return-document puzzle.
+
+### Outside the Painted Street
+- The ordinary door off Etta’s hoist leads to a new puzzle with depth,
+  not a code. Slide the viewer and spot the picket that passes in
+  front of its arch. This is the only real street view; the other
+  two are flat prints. Neither the order nor the new note gates any door.
+- The rail and completed observation persist through Continue.
+  Each stop has an equivalent description for keyboard/screen reader
+  players, and Reduced Motion doesn't remove the positional clue.
+- Scoped controls and visual evidence are tested, not first-time
+  campaign length. Next: send the street evidence somewhere meaningful
+  rather than adding another similar printed comparison.
