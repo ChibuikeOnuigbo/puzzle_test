@@ -2,13 +2,24 @@
 const WashReceiptArt=(()=>{
   const id=name=>"v_stock-"+name;
   const spot=(name,x,y,w,h,label)=>[name,x,y,w,h,label];
-  function portal(name,x,y,w,h){
+  function portal(name,x,y,w,h,up=false){
     return `<g id="${id(name)}" transform="translate(${x} ${y})" data-wall-frame="${[x,y,w,h].join(",")}">
       <path d="M0 0h${w}v${h}H0Z" fill="#343633" stroke="#796954" stroke-width="9"/>
       <path d="M9 10h${w-18}v${h-20}H9Z" fill="#262629" stroke="#443a35" stroke-width="5"/>
       <path d="M10 11l${w*.22} 30v${h-65}L10 ${h-12}Z" fill="#635347" opacity=".76"/>
-      <path d="M20 ${h-14}l${w*.25} -75h${w*.17}l${w*.34} 75Z" fill="#796e55"/>
-      ${[0,1,2].map(i=>`<path d="M${27+i*10} ${h-25-i*20}h${w-50-i*21}" stroke="#46392f" stroke-width="5"/>`).join("")}
+      ${up?`<g data-pantry-return-stair="up">
+        <path d="M${w*.30} 45h${w*.41}v111h-${w*.41}Z" fill="#3e413b"/>
+        <path d="M${w*.32} 49h${w*.37}v104h-${w*.37}Z" fill="#727166"/>
+        <path d="M${w*.40} 93h${w*.18}v46h-${w*.18}Z" fill="#94806b" opacity=".46"/>
+        ${Array.from({length:10},(_,i)=>{
+          const k=i/10,n=(i+1)/10,row=t=>148+(h-160)*t**1.28,
+           x=t=>w*(.295-.234*t),right=t=>w-x(t),hy=row(k),by=row(n);
+          return `<path d="M${x(k)} ${hy}h${right(k)-x(k)}l${right(n)-right(k)} ${by-hy}H${x(n)}Z" fill="${i%2?"#49453b":"#514c42"}"/>
+           <path d="M${x(k)+1} ${hy}H${right(k)-1}" fill="none" stroke="${i<4?"#979078":"#77705b"}" stroke-width="${.8+k*1.4}"/>`;
+        }).join("")}
+        <path d="M${w*.29} 123L17 ${h-33} M${w*.71} 123L${w-17} ${h-33}" fill="none" stroke="#655b4a" stroke-width="4"/>
+      </g>`:`<path d="M20 ${h-14}l${w*.25} -75h${w*.17}l${w*.34} 75Z" fill="#796e55"/>
+      ${[0,1,2].map(i=>`<path d="M${27+i*10} ${h-25-i*20}h${w-50-i*21}" stroke="#46392f" stroke-width="5"/>`).join("")}`}
       <path d="M2 2h${w-6}M4 5v${h-10}" stroke="#b49b76" stroke-width="4" opacity=".44"/></g>`;
   }
   function scene(name,hs,wall,props,spots,extra=""){
@@ -43,7 +54,7 @@ const WashReceiptArt=(()=>{
       spot("ledger",410,171,262,140,"Read the stock ledger")];
     if(clip)spots.push(spot("clip",442,365,145,111,"Take the copper clip"));
     if(jam)spots.push(spot("muffler",721,255,238,260,"Close the pantry muffler"));
-    return scene("pantry",hs,"#777563",`${portal("kitchen",68,164,164,327)}${portal("wash",1047,164,164,327)}${extra.art}
+    return scene("pantry",hs,"#777563",`${portal("kitchen",68,164,164,327,true)}${portal("wash",1047,164,164,327)}${extra.art}
         ${FurnitureArt.shelfFrame("stock-rack",278,332,hasReturn?532:666,231,[357,466,549])}
         <path d="M433 383v170" stroke="#796249" stroke-width="9"/>
         ${Array.from({length:7},(_,i)=>`<path d="M${302+i*17} 389h12l2 65h-17Z" fill="${["#82765e","#5f6c66","#6d4b46"][i%3]}" stroke="#483630" stroke-width="3"/>`).join("")}
@@ -79,8 +90,10 @@ const WashReceiptArt=(()=>{
         <path d="M936 312q20 9 50 4m26 8 31-3" fill="none" stroke="#6e5140" stroke-width="2.5" opacity=".68"/></g>`:""}
       <g id="${id("carrier")}">${WashStockFixtures.mounted(state,WashReceipt.edition(),view)}</g>`,spots);
   }
-  const entryArt=()=>!WashReceipt.canVisit()?"":portal("entry",807,111,140,226)+
-    '<path d="M905 337v31l-44 14" stroke="#987459" stroke-width="5" fill="none"/>';
-  const entrySpot=hs=>WashReceipt.canVisit()?hs("stock-entry",797,107,162,232,"Enter the Cold Pantry",id("entry")):"";
+  // The existing passage goes down. Keep its upper mouth on the real
+  // floor, away from the sink, table, fridge and the edge navigation.
+  const entry=Object.freeze({id:"stock-entry",x:923,y:586,w:181,h:85,kind:"stair",label:"PANTRY",trim:"wood",rail:true});
+  const entryArt=()=>WashReceipt.canVisit()?FloorHatchArt.draw(entry):"";
+  const entrySpot=hs=>WashReceipt.canVisit()?hs("stock-entry",entry.x-5,entry.y-20,entry.w+10,entry.h+24,"Go down to the Cold Pantry",id("entry")):"";
   return {pantry,wash,entryArt,entrySpot};
 })();

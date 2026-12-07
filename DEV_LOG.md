@@ -3930,3 +3930,11 @@ arrangements and one ordinary return. No first-play duration inferred.
   locked route, evidence, or other relevant state.
 - Next: expand Nell’s understudy trail and test the next chapter in both views;
   uncoached first-play time remains unverified.
+
+
+### Dec 7 · The Cold Pantry entrance sits on the kitchen floor
+- Removed the impossible opening above the kitchen worktop. The original
+  Cold Pantry route is a recessed floor stair on the right-hand clear aisle.
+  Its pantry return shows the same route going up, not a duplicate down stair.
+- The existing branch gate, first-click traversal, counter and food puzzle
+  remain as before. This correction is geometry, not additional gameplay time.

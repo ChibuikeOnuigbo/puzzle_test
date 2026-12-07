@@ -60,3 +60,13 @@ The Weighing Junction uses two authored positions for the same Ledger
 Recess opening. Its interaction bounds follow the opening; the empty frame
 has no travel hotspot. HouseDirector checks the replaced edge and the
 return path before the authored scene changes.
+
+
+## Kitchen to Cold Pantry
+
+This route goes down, so its kitchen entrance is a floor stair instead of
+an ungrounded doorway above the worktop. Its steel collar, labels, fasteners,
+and inset treads use the shared floor projection. The lip is outside the
+kitchen table, spill, fridge and side-navigation silhouettes. Looking the
+other way from the pantry shows a grounded ascending stair and a visible
+upper landing. Existing route availability and both actions are unchanged.
