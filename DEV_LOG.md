@@ -1,5 +1,18 @@
 # House 17 development log
 
+## Under the Empty Cot
+- Added a two-room Full Survey investigation beside Mara's Night Room:
+  compare castor wear in the ward with the skid and impressions on the
+  wash bay's abandoned drop cloth. A real catch lifts the matching cot
+  to reveal the original transfer order. The doorways are always ordinary.
+- New original ward art, compact generated linen material on High/Medium,
+  actual rear-axle fold, fixed brake mounts, reduced-motion and Low art.
+  No new on-screen prompt or shared prerequisite was added.
+- First-time campaign length remains unmeasured. Verify the direction and
+  negative case on all inputs, preserve ordinary returns, and keep the
+  next narrative slice independent of this optional receipt.
+
+
 ## Protect a return before the House moves a doorway
 - Reproduced a directed shift that left the current route to the exit open
   while creating a live side entrance the player could never leave.

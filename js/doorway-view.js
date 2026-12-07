@@ -5,6 +5,8 @@ const DoorwayView=(()=>{
  const SVG="http://www.w3.org/2000/svg";
  let serial=0;
  const designs={
+   cotward:{eye:[658,400],span:561,dark:.21,mist:.068,props:[]},
+   cotwash:{eye:[619,432],span:535,dark:.23,mist:.09,props:[]},
    rainbasin:{eye:[621,415],span:549,dark:.17,mist:.23,props:["v-rain-workshop"]},
    buttonhooks:{eye:[600,361],span:562,dark:.23,mist:.10,props:[]},
    transomcross:{eye:[688,375],span:549,dark:.26,mist:.13,props:["v-transom-to-annex"]},
