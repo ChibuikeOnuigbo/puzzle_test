@@ -265,7 +265,8 @@ const Annex = (() => {
     orchardrunoff:OrchardRunoffRoom.actions,
     stonehoist: HoistRoom.hubActions,
     hoistapron: HoistRoom.apronActions,
-    hoistledger: {...HoistRoom.ledgerActions,"br-entry":BreathRoom.enter},
+    engineplates:ColdStrokeRoom.actions,enginecold:ColdStrokeRoom.actions,enginebay:ColdStrokeRoom.actions,
+    hoistledger: {...HoistRoom.ledgerActions,"cs-entry":ColdStrokeRoom.actions["cs-entry"],"br-entry":BreathRoom.enter},
     breathhall: BreathRoom.actions,
     breathward: BreathRoom.actions,
     breathregister: BreathRoom.actions,
@@ -725,6 +726,7 @@ const Annex = (() => {
     stonehoist: HoistRoom.scene,
     hoistapron: HoistRoom.scene,
     hoistledger: HoistRoom.scene,
+    engineplates:ColdStrokeRoom.scene,enginecold:ColdStrokeRoom.scene,enginebay:ColdStrokeRoom.scene,
     breathhall: BreathRoom.scene,
     breathward: BreathRoom.scene,
     breathregister: BreathRoom.scene,
@@ -1040,7 +1042,7 @@ const Annex = (() => {
     floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed(),...OrchardRunoffRoom.listed());
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed(),...DryStairWitnessRoom.listed(),...FootstepWitnessRoom.listed());
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...DressingLoftRoom.listed(),...SceneryDockRoom.listed(),...FlyLoftRoom.listed(),...AudienceGalleryRoom.listed(),...PrompterPitRoom.listed(),...GhostApronRoom.listed(),...QuietMaskRoom.listed(),...HushedUsherRoom.listed(),...UnclaimedRow.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...ColdStrokeRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...DressingLoftRoom.listed(),...SceneryDockRoom.listed(),...FlyLoftRoom.listed(),...AudienceGalleryRoom.listed(),...PrompterPitRoom.listed(),...GhostApronRoom.listed(),...QuietMaskRoom.listed(),...HushedUsherRoom.listed(),...UnclaimedRow.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
     floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed(),...SecondShadowRoom.listed(),...LevelTableRoom.listed(),...PinPocketRoom.listed(),...CoatShadeRoom.listed(),...ReturnShuntRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
@@ -1193,6 +1195,7 @@ const Annex = (() => {
           if (NellRoom.owns(room) || NellRoom.owns(exit)) return NellRoom.linked(room,exit);
           if (BlindRoom.owns(room) || BlindRoom.owns(exit)) return BlindRoom.linked(room,exit);
           if (BreathRoom.owns(room) || BreathRoom.owns(exit)) return BreathRoom.linked(room,exit);
+          if(ColdStrokeRoom.owns(room)||ColdStrokeRoom.owns(exit))return ColdStrokeRoom.link(room,exit);
           if (HoistRoom.owns(room) || HoistRoom.owns(exit)) return HoistRoom.linked(room,exit);
           if (CorkRoom.owns(room) || CorkRoom.owns(exit)) return CorkRoom.linked(room,exit);
           if (PumpRoom.owns(room) || PumpRoom.owns(exit)) return PumpRoom.linked(room,exit);

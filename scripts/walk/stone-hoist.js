@@ -25,6 +25,8 @@ async function visitStoneHoist(page,hit,shot=async()=>{}){
   await go("hoist-left","hoistledger");await hit(page,"hoist-proof");
   assert.equal(await page.evaluate(()=>HoistRoom.done()),true);
   await shot(page,"walk-hoist-ledger");
+  if(await page.evaluate(()=>ColdStrokeRoom.open()&&!State.flag("cold-stroke")?.proof))
+    await require("./cold-stroke").visitColdStroke(page,hit,shot);
   await go("hoist-back","stonehoist");await go("hoist-home","handoff");
 }
 module.exports={visitStoneHoist};

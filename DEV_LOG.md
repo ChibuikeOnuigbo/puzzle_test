@@ -1,5 +1,9 @@
 # House 17 development log
 
+## A Cold Stroke: put the 1769 model to work
+- The Porter’s Ledger leads to a drawing store, a physical model engine and a cage store. Keep the working cylinder hot, cool the separate vessel, and follow the moving return vane twice. The player learns from the movement instead of a quiz; every miss is reversible and all original doors stay put.
+- Original historical exhibit and note. First-time length is unverified; next audit another canonical branch for a meaningful room rather than an extra lock.
+
 ## Accept complete first-play timing sheets
 - The offline receipt checker used to reject a run after 100 chapter rows. The current registry names more than 100, so exploring the optional campaign could make an honest checkpoint or ending export unusable. Both kinds now accept a bounded full ledger and still reject malformed or oversized entries, incompatible builds, and idle-only or duplicated timing. Synthetic reports are QA, not human evidence.
 - This changes only the offline checker and its tests, not the game or existing saves. The 210-minute first-play median is still unverified.

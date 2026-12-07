@@ -3936,6 +3936,10 @@ const Rooms = (() => {
     sillwitness:()=>GreenSillRoom.witnessScene(()=>""),cotward:EmptyCotRoom.preview("cotward"),cotwash:EmptyCotRoom.preview("cotwash"),falsemeridian:FalseMeridianRoom.preview,surveyunderprint:SurveyUnderprintRoom.preview,
     erasedfootway:ErasedFootwayRoom.preview(),underprintstep:ErasedFootwayRoom.preview(true),
     refugeloft:()=>RefugeArt.loft(()=>""),
+    hoistledger:()=>HoistRoom.scene(()=>"","hoistledger",true),
+    engineplates:()=>ColdStrokeRoom.scene(()=>"","engineplates",true),
+    enginecold:()=>ColdStrokeRoom.scene(()=>"","enginecold",true),
+    enginebay:()=>ColdStrokeRoom.scene(()=>"","enginebay",true),
     footstepfloor:()=>FootstepWitnessRoom.scene(()=>"","footstepfloor",true),
     footstepwindow:()=>FootstepWitnessRoom.scene(()=>"","footstepwindow",true),
     footstepstore:()=>FootstepWitnessRoom.scene(()=>"","footstepstore",true),
@@ -4513,6 +4517,7 @@ const Rooms = (() => {
       } else if (RepairWing.owns(from) || RepairWing.owns(room)) {
         if (!RepairWing.linked(from,room)) return;
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
+      if(ColdStrokeRoom.owns(from)||ColdStrokeRoom.owns(room)){if(!ColdStrokeRoom.link(from,room))return;}
       if(FootstepWitnessRoom.owns(from)||FootstepWitnessRoom.owns(room)){if(!FootstepWitnessRoom.link(from,room))return;}
       if(SoftLandingRoom.owns(from)||SoftLandingRoom.owns(room)){if(!SoftLandingRoom.link(from,room))return;}
       if(HeldStoolRoom.owns(from)||HeldStoolRoom.owns(room)){if(!HeldStoolRoom.linked(from,room))return;}
@@ -4622,7 +4627,7 @@ const Rooms = (() => {
         if (!BlindRoom.linked(from,room)) return;
       } else if (BreathRoom.owns(from) || BreathRoom.owns(room)) {
         if (!BreathRoom.linked(from,room)) return;
-      } else if ((HoistRoom.owns(from) || HoistRoom.owns(room)) && !HoistRoom.linked(from,room)) return;
+      } else if ((HoistRoom.owns(from) || HoistRoom.owns(room)) && !(ColdStrokeRoom.owns(from)||ColdStrokeRoom.owns(room)) && !HoistRoom.linked(from,room)) return;
     }
     if (from !== room && (CorkRoom.owns(from) || CorkRoom.owns(room)) && !CorkRoom.linked(from,room)) return;
     if (from !== room && (PumpRoom.owns(from) || PumpRoom.owns(room))) {
