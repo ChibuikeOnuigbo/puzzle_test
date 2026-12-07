@@ -4426,3 +4426,11 @@ or campaign-wide critical bug count is claimed.
   torch blockers, moving door hardware and puzzle route are unchanged.
 - Benchmark triangle budgets and the actual room view on all three
   quality tiers. This pass does not add campaign time.
+
+### The Nursery rat and cage contact
+- The painted rat now follows each gutter bend with its feet and back at
+  a readable angle. The near recess masks it; the cage bars stay in
+  front of it. Add a restrained, separated drop on the higher presets.
+- The original dry-gutter deduction, prop interaction, ordinary exit,
+  timing row and saved spindle are unchanged. Reduced Motion removes
+  the lean and drop but keeps the necessary travel.

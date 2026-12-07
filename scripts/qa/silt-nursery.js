@@ -41,6 +41,16 @@ async function test(b,mode){
    a.equal(await routes.locator('path[stroke="#a38964"]').count(),2,"exactly one dry channel in each bank");
    a.equal(await routes.locator('path[stroke="#4d6970"]').count(),4,"two wet channels in each bank");
    a.equal(await routes.locator('path[stroke-dasharray][stroke-width=\".95\"]:not([stroke=\"#59443c\"])').count(),mode==="desktop"?6:0);
+   const parts=await p.evaluate(()=>{
+    const rat=document.querySelector("#scene-holder>svg [data-sn-rat]"),rail=document.getElementById("sn-cage-front");
+    const plane=document.querySelector("#scene-holder>svg [data-sn-rat-track]"),drop=document.querySelector("#scene-holder>svg [data-sn-loose-drop]");
+    return {below:!!(rat.compareDocumentPosition(rail)&Node.DOCUMENT_POSITION_FOLLOWING),cut:plane.getAttribute("clip-path"),
+      dropSeparate:drop?drop.parentElement===plane&&!rat.contains(drop):null,bars:rail.children.length};
+   });
+   a.equal(parts.below,true);
+   a.equal(parts.cut,"url(#sn-rat-travel)");
+   a.equal(parts.dropSeparate,touch?null:true);
+   a.ok(parts.bars>=18);
    await shot("gutter-table");
 
    const clue=async (name,label)=>Number(await p.getByRole("img",{name:label,exact:true}).getAttribute("data-nursery-"+name));
@@ -69,6 +79,14 @@ async function test(b,mode){
      await p.waitForFunction(d=>document.querySelector("[data-sn-foot='1']")?.getAttribute("d")!==d,planted);
    }
    await shot("rat-on-route");
+   if(mode==="desktop"&&process.env.HOUSE17_RAT_PROOF){
+    await p.waitForFunction(()=>{
+     const scene=document.querySelector("#scene-holder>svg"),r=scene.querySelector("[data-sn-rat]");
+     return scene.dataset.snRunning==="true"&&Number(r.dataset.snWorldX)>883&&Number(r.dataset.snWorldX)<931;
+    });
+    await shot("rat-entering-cage");
+   }
+   console.log("DRAW ORDER PASS",mode,"masked rat and detached bead are behind the actual front bars");
    await attr("running",false);await attr("out",true);
    await hit("take");await attr("filed",true);
    const ms=await p.evaluate(()=>{State.save();return State.get().chapterMs["The Silt Nursery"];});a.ok(ms>0);
