@@ -875,7 +875,13 @@ const Dialogue = (() => {
     }
     return pool[(n - 1) % pool.length];
   }
-  return { say, hide, clear, initEvents, pick, refreshKeycap };
+  function append(line) {
+    if (typeof line !== "string" || !line.trim()) return;
+    if (box().classList.contains("hidden")) { say(line); return; }
+    queue.push(line);
+    try { State.logSpeech(line); } catch (e) {}
+  }
+  return { say, append, hide, clear, initEvents, pick, refreshKeycap };
 })();
 
 /* ---------------- Mirror return: the house repairs the glass ----------------

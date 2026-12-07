@@ -4013,6 +4013,7 @@ const Rooms = (() => {
     holder.innerHTML = builders[room] ? builders[room]() : Annex.rooms[room](hs);
     DoorwayView.mount(holder.querySelector("svg"),room,doorwayDestination);
     SurfaceTraces.mount(holder.querySelector("svg"),room,hs);
+    HistoryArchive.mount(holder.querySelector("svg"),room,hs);
     wireHotspots(holder, room);
     SecondShadowRoom.mount(holder,room);
     LevelTableRoom.mount(holder,room);
@@ -4342,6 +4343,7 @@ const Rooms = (() => {
         if (Popups.count() || moving) return;
         const id = el.dataset.hs;
         if(id === "surface-trace"){ SurfaceTraces.inspect(room); return; }
+        if (id === "history-shelf" || id === "history-station") { HistoryArchive.inspect(room,id); FieldNotebook.afterInspect(room,id); return; }
         if (Investigation.trapped() && !["bed", "cback"].includes(id)) {
           Dialogue.say("I should stay low. The bed or the seam. Nothing else matters right now.");
           return;
@@ -4352,6 +4354,7 @@ const Rooms = (() => {
         const acts = (typeof RoomActions !== "undefined") ? RoomActions : null;
         const fn = acts && acts[room] && acts[room][el.dataset.hs];
         if (fn) fn();
+        FieldNotebook.afterInspect(room, id);
       });
     });
   }

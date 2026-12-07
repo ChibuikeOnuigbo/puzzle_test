@@ -1497,3 +1497,21 @@ body.reduced .relief-steps { animation:none; }
 .archive-stair-stamps .btn.small { min-height:44px;min-width:44px; }
 .archive-stair-stamps button[data-route-tag] { padding:.25rem; }
 .archive-stair-stamps button[data-route-tag] svg { display:block;width:28px;height:28px; }
+
+.field-notebook-page label { display:block;margin:.2rem 0 .4rem;color:#ead4ae; }
+.field-notebook-page textarea {
+  box-sizing:border-box;width:100%;min-height:8rem;max-height:45dvh;resize:vertical;
+  padding:.55rem .7rem;color:#f1dfbd;background:#2a2118;border:1px solid #887154;
+  border-radius:4px;font:inherit;font-size:max(16px,1rem);line-height:1.55;
+}
+.field-notebook-page textarea:focus-visible { outline:2px solid #d4aa70;outline-offset:2px; }
+.field-notebook-page [role=status] { min-height:1.2em;margin:.25rem 0;color:#c9b68f;font-size:.83rem; }
+
+.history-index { display:grid;gap:.6rem; }
+.history-index section { padding-block:.1rem .4rem; }
+.history-index h3 { margin:.1rem 0 .3rem; }
+.history-options { display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0; }
+.history-options .btn.small,.history-index .btn.small { min-height:44px; }
+.history-question [aria-pressed=true] { outline:1px solid #d4aa70;outline-offset:-3px; }
+.history-rail { display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;padding-left:1.4rem; }
+.history-destination { color:#c3ac89;font-size:.85em; }

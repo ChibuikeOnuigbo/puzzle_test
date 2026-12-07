@@ -337,6 +337,7 @@ const Game = (() => {
     el.innerHTML = `
       <div class="mission-tabs" role="group" aria-label="Mission notebook sections">
         <button type="button" class="btn small" data-notebook="notes">Notes</button>
+        <button type="button" class="btn small" data-notebook="field">My notebook</button>
         <button type="button" class="btn small" data-notebook="checkpoints">Checkpoints</button>
         <button type="button" class="btn small" data-notebook="hints">Hints</button>
         ${Survey.enabled() ? '<button type="button" class="btn small" data-open-survey>Survey file</button>' : ""}
@@ -477,6 +478,11 @@ const Game = (() => {
         ${Annex.journal()}
         ${Annex.floorPlan()}
       </section>
+      <section data-notebook-page="field" hidden class="field-notebook-page">
+        <label for="field-notebook-text">My field notes</label>
+        <textarea id="field-notebook-text" maxlength="${FieldNotebook.limit}" rows="7" placeholder="Write down what you notice…" spellcheck="false"></textarea>
+        <p data-field-notes-status role="status"></p>
+      </section>
       <section data-notebook-page="checkpoints" hidden aria-label="Checkpoint archive">
         <div class="checkpoint-filters">
           <label>Search checkpoints<input type="search" data-checkpoint-search placeholder="A clue or a room name"></label>
@@ -531,6 +537,7 @@ const Game = (() => {
       paintReveal();
       steps[revealed - 1].scrollIntoView?.({ block: "nearest" });
     });
+    const closeFieldNotes = FieldNotebook.bind(el.querySelector("[data-notebook-page=field]"));
     paintReveal();
     showTab(tab);
     notebookHandle = Popups.open({
@@ -538,7 +545,7 @@ const Game = (() => {
       className: "mission-panel",
       bodyEl: el,
       ...(guideOwner ? { buttons: [{ label: "Back to puzzle" }] } : {}),
-      onClose() { notebookHandle = null; },
+      onClose() { closeFieldNotes(); notebookHandle = null; },
     });
     notebookHandle.showTab = showTab;
     if (guideOwner) tabs.find(button => button.dataset.notebook === tab)?.focus({ preventScroll: true });
@@ -1276,7 +1283,7 @@ const Game = (() => {
         scene.querySelector("svg").addEventListener("animationend", () => scene.classList.remove("arrival"), { once: true });
       }
       Dialogue.say([
-        Survey.enabled() ? "The office needs a full field record. Mission Notes points to the tools that can verify each entry." : "",
+        FieldNotebook.opening(),
         "The property office sent me for one red notebook. Their street plan jumps from sixteen to eighteen.",
         "The porch light came on before I reached the step. The house has been empty eleven years.",
       ]);
@@ -1431,7 +1438,7 @@ const Game = (() => {
     });
   }
 
-  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, remember, ending, refreshHUD, openSettings, openHints, puzzleGuide, openInventory, openLoosePage, useSelected, noteClick: () => Confusion.onWastedClick() };
+  return { boot, newGame, continueGame, toMenu, notebookOpened, finalDoorOpened, remember, ending, refreshHUD, openSettings, openHints, puzzleGuide, openFieldNotebook: () => openNotebook("field"), openInventory, openLoosePage, useSelected, noteClick: () => Confusion.onWastedClick() };
 })();
 
 document.addEventListener("DOMContentLoaded", Game.boot);

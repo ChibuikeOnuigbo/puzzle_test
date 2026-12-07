@@ -4627,3 +4627,14 @@ segment is too long. The shutter hold has its own moving marker. Line
 both up with the physical end pin instead of converting frames in your
 head. The established timing values, later relay check and saves are
 unchanged; other instruments still use the original film transport.
+
+### The 17 Archive and the player’s notebook
+
+- Added 25 historical records and 50 optional interactions. Dates and years
+  tie them together, but the answer is not always 17. Find the actual clue
+  in a room, then file, order, or match its stamps elsewhere.
+- Added a private, editable in-game notebook that saves with the run. The
+  character mentions it at the start and once more after four active
+  minutes when inspecting a clue. No automatic notes or recurring prompts.
+- Existing rooms, ordinary keys, inventory capacity, and endings are unchanged.
+  Facts and institutional sources are listed in docs/HISTORY_17.md.
