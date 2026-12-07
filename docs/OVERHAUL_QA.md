@@ -25,7 +25,9 @@
 - **Time and fairness:** Publish actual first-time chapter splits separately from model output. Never extend a timer, append empty travel, or strengthen an enemy just to make a model total hit 30 minutes. Use short playtests to identify genuine decision points or friction, then repeat with fresh testers. Every Deleted Void exit needs two independently observable, deterministic tells.
 - **Certification:** Require all six Acts to exist and pass, then report which states actually ran, what was manually checked, and median first-play active time. No certificate while the renderer conversion, any playable Act, or its real timing remains unverified.
 
-## Initial progression audit
+## Initial progression audit (historical)
+
+The opening described here was revised after feedback. See [the current opening](SIMPLE_OPENING.md).
 
 | Interaction | What the code allowed | Disposition |
 | --- | --- | --- |

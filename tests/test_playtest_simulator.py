@@ -275,18 +275,28 @@ class ModelTests(unittest.TestCase):
     def test_fresh_route_models_current_key_sources_and_first_use(self):
         raw=json.loads(DEFAULT_DATA.read_text(encoding="utf-8"))
         model=Act(raw["acts"][0])
-        self.assertIn("washhouse-receipt",model.required)
-        self.assertNotIn("kitchen-lockbox",model.by_puzzle)
-        self.assertNotIn("inventory-field-file",model.required)
+        self.assertTrue({"porch-lamp-key","kitchen-lockbox","red-notebook"} <= model.required)
+        self.assertTrue({"washhouse-receipt","inventory-field-file"}.isdisjoint(model.required))
         route=model.shortest(model.initial)
         self.assertIsNotNone(route)
-        self.assertTrue(any(order.name=="washhouse-receipt/feed" for order in route))
-        self.assertFalse(any(order.name.startswith("inventory-field-file/") for order in route))
-        filed=next(action.state for action in route if action.name=="washhouse-receipt/feed")
-        from_kitchen=replace(filed,room="kitchen")
-        from_pantry=replace(filed,room="stockpantry")
-        self.assertFalse(any(a.kind=="travel" and a.name=="stockpantry" for a in model.admissible_actions(from_kitchen)))
-        self.assertTrue(any(a.kind=="travel" and a.name=="kitchen" for a in model.admissible_actions(from_pantry)))
+        names=[a.name for a in route]
+        for logic in ("porch-lamp-key/release","kitchen-lockbox/open","red-notebook/clasp"):
+            self.assertIn(logic,names)
+        self.assertFalse(any(n.startswith(("washhouse-receipt/","inventory-field-file/")) for n in names))
+        opened=next(action.state for action in route if action.name=="kitchen-lockbox/open")
+        self.assertIn("study-key", dict(opened.ground))
+        def perform(state, kind, place):
+            return next(a.state for a in model.admissible_actions(state) if a.kind==kind and a.name==place)
+        pantry=perform(opened,"travel","stockpantry")
+        before=perform(pantry,"step","washhouse-receipt/pantry")
+        wash=perform(before,"travel","stockwash")
+        aligned=perform(wash,"step","washhouse-receipt/orient")
+        filed=perform(aligned,"step","washhouse-receipt/feed")
+        self.assertEqual(opened.ground,filed.ground)
+        self.assertEqual(opened.opened,filed.opened)
+        back=perform(perform(filed,"travel","stockpantry"),"travel","kitchen")
+        self.assertIsNotNone(model.shortest(back))
+        self.assertIsNotNone(perform(back,"travel","stockpantry"))
         for key,from_,to,door in [("house-key","porch","hallway","front-door"),
                                   ("study-key","landing","study","study-door"),
                                   ("iron-key","hallway","basement","iron-hatch")]:

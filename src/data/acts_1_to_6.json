@@ -4,7 +4,7 @@
   "releaseVerified": false,
   "notes": [
     "Structural model of the fresh Full Survey opening through the accepted Gate Negative and the real drain between basement and street; physical keys open normally, independent of receiver evidence.",
-    "The Study key in the fresh opening comes from the Washhouse receipt, not the legacy inventory keypad. The reserve tray and tin setting remain optional within this endpoint; they may matter after first entry.",
+    "The fresh Full Survey uses the lamp clue on the Porch, the Kitchen stock wheels, and the Study contact strip. The Washhouse receipt remains optional before and after the box. The retired mandatory cases belong to older saves, not this model.",
     "Seconds are authored inputs, not measured human performance. The model abstracts the correct chime sequence; the separate live rule runner exercises false crossings, expiry, return, pause and reload.",
     "This correct-action route does not model the Dispatch Cage watcher steps, the Dead Feed echo recovery or the gate deck heat. Those remain independently exercised player interactions and replay scope.",
     "Four virtual sluice boards represent actual phases of one runtime room. A wrong un-lured crossing or an unlatched climb goes to the fixed recovery; only temporary lure state is lost. The graph is not a full enemy combat model.",
@@ -112,18 +112,7 @@
           "id": "cold-stair",
           "from": "kitchen",
           "to": "stockpantry",
-          "requires": [],
-          "oneWay": true,
-          "closesWhen": [
-            "washhouse-receipt"
-          ]
-        },
-        {
-          "id": "cold-stair-return",
-          "from": "stockpantry",
-          "to": "kitchen",
-          "requires": [],
-          "oneWay": true
+          "requires": []
         },
         {
           "id": "wash-passage",
@@ -322,7 +311,7 @@
           "room": "porch",
           "critical": true,
           "requires": [
-            "key-counterfoil"
+            "porch-lamp-key"
           ]
         },
         {
@@ -330,7 +319,7 @@
           "room": "kitchen",
           "critical": true,
           "requires": [
-            "washhouse-receipt"
+            "kitchen-lockbox"
           ]
         },
         {
@@ -344,46 +333,71 @@
       ],
       "puzzles": [
         {
-          "id": "key-counterfoil",
-          "title": "The Delivery · key counterfoil",
+          "id": "porch-lamp-key",
+          "title": "The key outside the lamplight",
           "required": true,
           "steps": [
             {
-              "id": "frontage",
+              "id": "note",
               "room": "porch",
               "kind": "observe",
-              "clue": "Subtract the intact gate widths from the end-post tape and apply both clearances to recover the missing frontage.",
-              "seconds": 35,
+              "clue": "The short porch note says the key is where the lamp does not reach.",
+              "seconds": 6,
               "requires": []
             },
             {
-              "id": "lamp-boundary",
+              "id": "shadow",
               "room": "porch",
               "kind": "compare",
-              "clue": "Use the lamp boundary and the pot offsets on the porch plate to identify the only pot outside direct light.",
-              "seconds": 22,
+              "clue": "Compare the footprints of the actual lamp and the three pots. One pot sits beyond the light.",
+              "seconds": 6,
               "requires": [
-                "frontage"
-              ]
-            },
-            {
-              "id": "carbon",
-              "room": "porch",
-              "kind": "decode",
-              "clue": "Correct the fast wristwatch and expose the pressure-only carbon from the fold's left edge.",
-              "seconds": 32,
-              "requires": [
-                "lamp-boundary"
+                "note"
               ]
             },
             {
               "id": "release",
               "room": "porch",
               "kind": "apply",
-              "clue": "Use the folded carbon's counterfoil and the porch lamp or clip clue to release the key from the protected pot.",
-              "seconds": 30,
+              "clue": "Lift the pot beyond the lamp and take its key.",
+              "seconds": 5,
               "requires": [
-                "carbon"
+                "shadow"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kitchen-lockbox",
+          "title": "The Kitchen stock wheels",
+          "required": true,
+          "steps": [
+            {
+              "id": "list",
+              "room": "kitchen",
+              "kind": "observe",
+              "clue": "Read the shopping list on the fridge to learn the order of the four items.",
+              "seconds": 7,
+              "requires": []
+            },
+            {
+              "id": "count",
+              "room": "kitchen",
+              "kind": "deduce",
+              "clue": "Count the visible loaves and apples; open the fridge and drawer to see the milk and batteries.",
+              "seconds": 12,
+              "requires": [
+                "list"
+              ]
+            },
+            {
+              "id": "open",
+              "room": "kitchen",
+              "kind": "apply",
+              "clue": "Set the stock wheels in list order to open the box and collect the matching Study key.",
+              "seconds": 8,
+              "requires": [
+                "count"
               ]
             }
           ]
@@ -391,51 +405,24 @@
         {
           "id": "washhouse-receipt",
           "title": "The Washhouse Receipt",
-          "required": true,
+          "required": false,
           "steps": [
             {
-              "id": "clip",
-              "room": "stockpantry",
-              "kind": "collect",
-              "clue": "Take the copper clip shaped to the missing corner of the folded carbon.",
-              "seconds": 13,
-              "requires": []
-            },
-            {
-              "id": "paper",
-              "room": "stockwash",
-              "kind": "collect",
-              "clue": "Lift the wet carbon with an inked front and a pressed reverse.",
-              "seconds": 13,
-              "requires": []
-            },
-            {
-              "id": "ledger",
+              "id": "pantry",
               "room": "stockpantry",
               "kind": "observe",
-              "clue": "Read why only an original receipt leaves ridges on its back.",
-              "seconds": 16,
-              "requires": []
-            },
-            {
-              "id": "cradle",
-              "room": "stockwash",
-              "kind": "observe",
-              "clue": "Read the cut alignment catch and which way the drain points around the cradle.",
-              "seconds": 15,
+              "clue": "Use the pantry ledger and cut copper clip to identify the pressed back as the original.",
+              "seconds": 29,
               "requires": []
             },
             {
               "id": "orient",
               "room": "stockwash",
               "kind": "align",
-              "clue": "Clip the carbon in, turn to the raised back and rotate until the cut corner meets the catch.",
-              "seconds": 31,
+              "clue": "Find the wet carbon and orient its clipped corner toward the cradle catch on the raised side.",
+              "seconds": 59,
               "requires": [
-                "clip",
-                "paper",
-                "ledger",
-                "cradle"
+                "pantry"
               ]
             },
             {
@@ -501,41 +488,31 @@
           "required": true,
           "steps": [
             {
-              "id": "stopped-clocks",
+              "id": "strip",
               "room": "study",
               "kind": "observe",
-              "clue": "Inspect the separate framed photographs and read each clock and its matching mark.",
-              "seconds": 23,
+              "clue": "Read the three silhouettes on the contact strip under the wall photographs.",
+              "seconds": 8,
               "requires": []
             },
             {
-              "id": "calibration",
+              "id": "match",
               "room": "study",
-              "kind": "compare",
-              "clue": "Read the staircase photo's mounting slip and match its fast or slow clock to the instrument.",
-              "seconds": 21,
+              "kind": "match",
+              "clue": "Match each strip frame to the same room in a wall print and read the stamp underneath.",
+              "seconds": 8,
               "requires": [
-                "stopped-clocks"
-              ]
-            },
-            {
-              "id": "sequence",
-              "room": "study",
-              "kind": "deduce",
-              "clue": "Add to a slow clock or subtract from a fast one, then rank the corrected times.",
-              "seconds": 22,
-              "requires": [
-                "calibration"
+                "strip"
               ]
             },
             {
               "id": "clasp",
               "room": "study",
               "kind": "apply",
-              "clue": "Transfer the chronological marks to the clasp and recover the iron key.",
-              "seconds": 22,
+              "clue": "Set the three brass dials to those stamps from left to right, then take the iron key.",
+              "seconds": 8,
               "requires": [
-                "sequence"
+                "match"
               ]
             }
           ]

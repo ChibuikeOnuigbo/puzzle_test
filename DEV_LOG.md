@@ -4545,3 +4545,12 @@ or campaign-wide critical bug count is claimed.
 - Next: audit what actually blocks the iron hatch, recorder and door
   immediately after the notebook, then make the same early/optional
   distinction there. First-time runtime is still unmeasured.
+
+### Test the opening people now play
+- Align the structural model with the lamp clue, the original Kitchen
+  stock wheels, and the Study contact strip. The optional Pantry route
+  remains reachable before and after the combination and no longer
+  releases a second copy of the key.
+- Keep the simulator verdict limited to its modeled slices. Its seed
+  runs do not measure first-time play length or certify the whole game.
+- Next: test and simplify the Basement breaker’s required visual clue.
