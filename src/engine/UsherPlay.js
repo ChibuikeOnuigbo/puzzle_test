@@ -2,7 +2,8 @@
 "use strict";
 const UsherPlay=(()=>{
  const c=typeof module!=="undefined"&&module.exports,
- M=c?require("./UsherMaze"):UsherMaze,S=c?require("./UsherSpace"):UsherSpace,W=c?require("./UsherMotion"):UsherMotion;
+ M=c?require("./UsherMaze"):UsherMaze,S=c?require("./UsherSpace"):UsherSpace,W=c?require("./UsherMotion"):UsherMotion,
+       Drops=c?require("./UsherDrops"):UsherDrops;
  const key="hushed-usher",room="hushedusher",P=(x,y,z)=>({x,y,z}),
   length=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const exits={"lobby-out":"quietmask","dock-out":"scenerydock"};
@@ -14,7 +15,7 @@ const UsherPlay=(()=>{
  const hides={curtain:P(-.63,1.22,2.50),east:P(4.71,1.15,-.48)};
  function fresh(seed,raw,origin){
   const s=M.fresh(seed,raw);s.player=origin==="scenerydock"?"dock":"lobby";
-  s.p=initial(s);s.footDistance=0;s.actorDistance=0;s.actorFrom=null;s.stride=0;s.cue="";
+  s.p=initial(s);s.footDistance=0;s.actorDistance=0;s.actorFrom=null;s.stride=0;s.cue="";s.drops=Drops.fresh();
   return s;
  }
  function initial(s){return W.enter(s||{player:"lobby"},{room});}
@@ -58,14 +59,15 @@ const UsherPlay=(()=>{
   return null;
  }
  function tick(s,p,d,native){
-  const walking=!!s.go,before=S.positions(s),cover=W.easeCover(s,p,d),result=native?W.advance(s,p,d):M.step(s,d),f=S.positions(s);
-  if(result==="capture"){s.p=initial(s);s.actorFrom=null;s.cover=null;return result;}
+  const at=s.t,walking=!!s.go,before=S.positions(s),cover=W.easeCover(s,p,d),result=native?W.advance(s,p,d):M.step(s,d),f=S.positions(s);
+  if(result==="capture"){s.p=initial(s);s.actorFrom=null;s.cover=null;s.drops=Drops.fresh();return result;}
   const b=before.usher,a=f.usher,traveled=length(b,a);
   if(traveled>.001&&traveled<.40){
    s.lastToward=Math.atan2(a.x-b.x,a.z-b.z);
    s.actorDistance+=traveled;
   }
   if(!native&&walking&&!s.go)s.p={...s.p,...f.player};
+  Drops.step(s.drops,s.t-at,actor(s),s.closed,(a,b)=>S.sight(s,a,b));
   return result||cover;
  }
  function move(s,p,cmd,d){
@@ -88,6 +90,7 @@ const UsherPlay=(()=>{
   const dt=s.t-v.t,live=v.kind==="bell",life=live?1.35:.47;
   return dt>=0&&dt<life?{id:v.room,live,t:dt,life,at:S.bellPoint(v.room)}:null;
  }
- return {key,room,fresh,initial,props,pick,use,move,tick,actor,pulse,labels,exits,hides,save:M.checkpoint};
+ const drops=(s,q)=>Drops.view(s.drops,q);
+ return {key,room,fresh,initial,props,pick,use,move,tick,actor,pulse,drops,labels,exits,hides,save:M.checkpoint};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=UsherPlay;

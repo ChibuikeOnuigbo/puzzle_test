@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-This source audit lists **34 tracked playable threat roles**. A role is
+This source audit lists **35 tracked playable threat roles**. A role is
 an authored encounter in which a creature moves to pursue, intercept,
 or materially change a route. Different camera modes, costumes, poses
 and replays of the same encounter do not add roles. Reused visual art
@@ -44,6 +44,7 @@ stationary and warning-only cases below are tracked separately.
 | Dressing Loft usher | [Nell’s Dressing Loft](../src/engine/DressingLoft.js) | One shared actor and collision system, regardless of view. |
 | The Drag | [Nell’s Fly Loft](../src/engine/FlyLoftSpace.js) | An original slow shambler follows the real stairs and is held by a lit look. Shared illustrated/native role, not a raw Monster Forge port. |
 | The Mouther | [Prompter’s Pit](../src/engine/PitMouther.js) | Original nine-segment low figure under local sound and torch rules. The visible sprite and movement draw on the user’s Centipede cadence, not a copied Forge appearance. One pursuit shared across cameras. |
+| The Hushed Usher | [The theatre passages](../src/engine/UsherPlay.js) | Reacts to the actual bell cue and follows the connected rooms. The curtain, native view and illustrated view are one threat role. Detached drops and their prints are visual only. |
 
 ## Other creature pressure and set dressing
 
@@ -60,6 +61,8 @@ stationary and warning-only cases below are tracked separately.
 - The Street Below rats are non-hostile cues. They move away from the
   scorpion and return as it leaves. They do not chase or damage the
   player. There is one Sluice guardian, not a rat or scorpion pack.
+- The Silt Nursery's rat follows the routed gutters and can recover the
+  spindle. It is a non-hostile live puzzle creature, not a pursuit role.
 
 ## Monster Forge input
 
@@ -102,7 +105,9 @@ Trace the separate wall plate, then operate the engraved gutter sockets
 directly. Optional Help duplicates the visual evidence for accessible play.
 A wrong committed route leads to the established low recess and retry.
 The safe gutter still connects basement and porch; no key lock or save
-requirements changed.
+requirements changed. The native first-person variant uses the same role
+and route logic, not a second scorpion. Its movement, bridge and closing
+grille operate in actual depth. The illustrated route remains available.
 
 Private research: examined five additional Scorn stills for hard/soft
 surface contrast and 27 one-second samples from the supplied Rise of Pico

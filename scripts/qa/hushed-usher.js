@@ -2,11 +2,11 @@
 const a=require("node:assert/strict"),path=require("node:path"),{chromium}=require("playwright-core"),
   {firstPerson}=require("./first-person-driver");
 (async()=>{
- const modes=new Set(process.argv.slice(2)),native=modes.has("--native"),touch=modes.has("--touch"),keys=modes.has("--keyboard"),odd=modes.has("--odd"),complete3d=modes.has("--complete3d");
+ const modes=new Set(process.argv.slice(2)),native=modes.has("--native"),touch=modes.has("--touch"),keys=modes.has("--keyboard"),odd=modes.has("--odd"),complete3d=modes.has("--complete3d"),liquid=modes.has("--liquid");
  const quality=touch?"low":keys?"medium":"high";
  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:native?["--use-angle=swiftshader","--enable-unsafe-swiftshader"]:[]});
  try{
-  const page=await browser.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
+  const page=await browser.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:liquid?"no-preference":"reduce"});
   const errors=[];page.on("pageerror",e=>{errors.push(String(e));console.error(e.stack);});page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
   const read=()=>page.evaluate(()=>window.__hushedUsher);
   const wait=(f,k,t=12000)=>page.waitForFunction(f,k,{timeout:t,polling:25});
@@ -21,12 +21,12 @@ const a=require("node:assert/strict"),path=require("node:path"),{chromium}=requi
   const at=id=>wait(k=>{const e=document.querySelector("[data-hushed-usher]");return e?.dataset.usherAt===k&&e.dataset.usherBusy==="false";},id);
   const go=async id=>{await hit("hu-go-"+id);await at(id);};
   async function enter(seed){
-   await page.evaluate(({seed,quality})=>{
+   await page.evaluate(({seed,quality,liquid})=>{
     State.get().counts.code=seed;State.setFlag("entered");State.setFlag(MaskWalk.key,{collected:true});
     State.setFlag("prompter-pit",{kept:true});State.setFlag(ApronPlay.key,{read:true});
-    Settings.set("quality",quality);Settings.set("reducedMotion",true);Settings.set("fog",false);Settings.set("master",0);
+    Settings.set("quality",quality);Settings.set("reducedMotion",!liquid);Settings.set("fog",false);Settings.set("master",0);
     State.setRoom("quietmask");Dialogue.clear();Rooms.render();Game.refreshHUD();
-   },{seed,quality});
+   },{seed,quality,liquid});
    await hit("qm-usher");await ready("hushedusher");await at("lobby");
   }
   await page.goto(process.env.HOUSE17_QA_URL+"/?qa");
@@ -35,6 +35,14 @@ const a=require("node:assert/strict"),path=require("node:path"),{chromium}=requi
   await page.evaluate(()=>{window.__QA__=true;});
   await enter(odd?43:42);
   a.equal((await read()).found,false);
+  if(liquid){
+   await wait(()=>window.__hushedUsher?.drops.air.some(d=>d.y>.75)===true);
+   const one=(await read()).drops.air.find(d=>d.y>.75);
+   await wait(d=>window.__hushedUsher?.drops.air.some(v=>v.serial===d.serial&&v.y<d.y-.07&&v.room===d.room),one);
+   await wait(d=>window.__hushedUsher?.drops.ground.some(v=>v.serial===d&&v.y===.018),one.serial);
+   if(!native)await shot("detached-drop-floor");
+   console.log("LIQUID PASS real ticking room: same detached drop fell and reached the floor");
+  }
   if(native){
    await hit("hu-world");
    const panel=page.locator(".bell-walk-popup");
@@ -52,7 +60,10 @@ const a=require("node:assert/strict"),path=require("node:path"),{chromium}=requi
    const point=await page.evaluate(()=>UsherSpace.bellPoint("east"));
    await f.interact({...point,label:"Pull the east bell"});
    await wait(()=>window.__hushedUsher?.ring?.kind==="bell");
-   await wait(()=>document.querySelector(".bell-walk-popup canvas")?.dataset.dynamicUploaded==="12");
+   await wait(liquid=>{
+    const m=document.querySelector(".bell-walk-popup canvas")?.dataset;
+    return liquid?+m?.dynamicUploaded>12&&+m.dynamicUploaded<=24:m?.dynamicUploaded==="12";
+   },liquid);
    await shot("live-bell-native");
    a.ok((await read()).pose.x>3.68);
    if(complete3d){

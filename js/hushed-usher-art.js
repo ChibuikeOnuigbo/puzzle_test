@@ -64,7 +64,7 @@ const HushedUsherArt=(()=>{
   const set=rows.filter(k=>k.order===0).map(k=>k.a).join("")+decoration(s,q)+rows.filter(k=>k.order>0).map(k=>k.a).join("");
   roomCache.set(key,set);return set;
  }
- function fixed(s,q){
+ function fixed(s,q,reduced=false){
   const actor=P.actor(s),v=s.go?S.positions(s).player:s.p,[x,y]=point(v);
   let ghosts='';
   if(actor&&!s.hide&&S.sight(s,{...v,y:1.27},{...actor.position,y:1.18})){
@@ -72,7 +72,23 @@ const HushedUsherArt=(()=>{
    ghosts='<g data-usher-visible pointer-events="none"><ellipse cx="'+x+'" cy="'+y+'" rx="22" ry="6" opacity=".48" fill="#211618"/>'+
     '<g transform="translate('+(x-27)+' '+(y-68)+') scale(.75)">'+head+'</g></g>';
   }
-  return staticRoom(s,q)+
+  let stains="";
+  if(!s.hide&&!reduced){
+   const m=P.drops(s,q),eye={...v,y:1.27};
+   for(const d of m.ground)if(S.sight(s,eye,d)){
+    const [cx,cy]=point(d);
+    stains+=`<ellipse data-usher-wet-print cx="${cx}" cy="${cy}" rx="${d.radius*90}" ry="${d.radius*43}" fill="#4d2824" opacity="${d.fade*.82}"/>`;
+   }
+   for(const d of m.air)if(S.sight(s,eye,d)){
+    const [cx,floorY]=point({...d,y:0});
+    // This cutaway sprite is drawn 68px above its footing at .75 scale.
+    // Use that sprite's mouth (about 49px above the ground) rather than
+    // the architecture's taller 57px/metre vertical projection.
+    const cy=floorY-(d.y-.018)*40.8;
+    stains+=`<ellipse data-usher-drop cx="${cx}" cy="${cy}" rx="${d.radius*86}" ry="${d.height*41}" fill="${shade(d.color)}" opacity=".92"/>`;
+   }
+  }
+  return staticRoom(s,q)+'<g pointer-events="none">'+stains+'</g>'+
    ghosts+'<ellipse cx="'+x+'" cy="'+y+'" rx="7" ry="3.5" fill="'+(s.hide?"#938868":"#d1c18e")+'" data-usher-footing/>'+pulse(s,q);
  }
  function frame(q,i){
@@ -94,17 +110,15 @@ const HushedUsherArt=(()=>{
   }
  }
  function drip(s,q,draw){
-  const a=P.actor(s);if(!a)return;
-  const count=q==="high"?4:q==="medium"?2:1;
-  for(let k=0;k<count;k++){
-   const age=(s.t*.80+k*.214)%1;
-   if(age>.90)continue;
-   const {x,z}=a.position,u=x+Math.sin(a.facing)*.055+(k%2?1:-1)*.057*age,
-    v=z+Math.cos(a.facing)*.062+(k-1)*.023-(Math.cos(a.facing)*age*.044);
-   const y=1.35-age*age*1.25,h=.019+(q==="high"?.038:0)*age,r=.009+k*.0014;
-   const color=[.37-age*.16,.073-age*.026,.049-age*.017];
-   draw(color,[u-r,y-h,v],[u+r,y-h,v],[u+r*.48,y,v],[u-r*.48,y,v]);
-   draw(color,[u,y-h,v-r],[u,y-h,v+r],[u,y,v+r*.48],[u,y,v-r*.48]);
+  const m=P.drops(s,q);
+  for(const d of m.air){
+   const {x,y,z,height:h,radius:r,color}=d,t=Math.max(.019,y-h);
+   draw(color,[x-r,t,z],[x+r,t,z],[x+r*.48,y,z],[x-r*.48,y,z]);
+   draw(color,[x,t,z-r],[x,t,z+r],[x,y,z+r*.48],[x,y,z-r*.48]);
+  }
+  for(const d of m.ground){
+   const {x,y,z,radius:r,color}=d;
+   draw(color,[x-r,y,z],[x,y,z-r*.71],[x+r,y,z],[x,y,z+r*.72]);
   }
  }
  function mesh(q,reduced){

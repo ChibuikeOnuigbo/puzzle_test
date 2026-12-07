@@ -22,7 +22,7 @@ const HushedUsherRoom=(()=>{
   root.dataset.usherAt=s.player;root.dataset.usherBusy=String(!!s.go);root.dataset.usherFound=String(s.found);
   root.dataset.usherClosed=s.closed||"";
   if(window.__QA__)window.__hushedUsher={where:s.player,hidden:s.hide,closed:s.closed,found:s.found,
-    ring:s.pulse&&{...s.pulse},pose:p?{...p}:null,actorPose:D.actor(s),actor:s.actor,aim:s.hear?.room,t:s.t};
+    ring:s.pulse&&{...s.pulse},pose:p?{...p}:null,actorPose:D.actor(s),actor:s.actor,aim:s.hear?.room,t:s.t,drops:D.drops(s,q())};
  }
  function mark(x,y){
   return '<g pointer-events="none" transform="translate('+x+' '+y+')"><path d="M-12 7l12-13L12 7 0 15Z" fill="#302b22" stroke="#73614b" opacity=".92"/><path d="m-4 5 4-4 4 4" fill="none" stroke="#bba47a" stroke-width="1.35"/></g>';
@@ -51,7 +51,7 @@ const HushedUsherRoom=(()=>{
   const out=preview?{draw:"",hit:""}:work(s,hs);
   return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-hushed-usher><defs>'+
    A.fixedDefs+'</defs><g id="layer-back"><rect width="1280" height="720" fill="#161719"/><g id="hu-art" pointer-events="none">'+
-   A.fixed(s,q())+'</g><rect width="1280" height="720" fill="url(#hu-shade)" pointer-events="none"/></g>'+
+   A.fixed(s,q(),reduced())+'</g><rect width="1280" height="720" fill="url(#hu-shade)" pointer-events="none"/></g>'+
    '<g id="layer-mid"></g><g id="layer-front"><g id="hu-buttons">'+out.draw+'</g></g><g id="hotspots">'+out.hit+'</g></svg>';
  }
  const scene=hs=>shell(model(),hs),preview=()=>shell(D.fresh(0),()=>"",true);
@@ -93,7 +93,7 @@ const HushedUsherRoom=(()=>{
    if(o||sig!==next)render(s.hide?"unhide":null);
    if(now-painted>(q()==="low"?155:92)){
     const art=root.querySelector("#hu-art");
-    if(art)art.innerHTML=A.fixed(s,q());painted=now;status();
+    if(art)art.innerHTML=A.fixed(s,q(),reduced());painted=now;status();
    }
   }
   if(active())frame=requestAnimationFrame(loop);

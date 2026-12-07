@@ -1,5 +1,19 @@
 # House 17 development log
 
+## Let the Hushed Usher's drops hit the boards
+- The old 3D drips were drawn from his current transform every frame, so
+  falling liquid moved sideways with him. Now each drop detaches at the
+  mouth, keeps its own position and gravity, and makes a short-lived wet
+  mark at the floor. Solid scenery clips the fall in both illustrated
+  and native views. Reduced Motion retains the static face detail.
+- The floor marks are not hints, scene hazards or save state. They do
+  not change the bell search, gaze, cover, tags or normal exits.
+- Corrected the roster to include the Hushed Usher as one role and the
+  Silt rat as non-hostile. The 3D and room views share one scorpion.
+- Next: check a live falling mark, pause-safe timers, and the real
+  bell and exit at all supported quality tiers. Playtime unchanged.
+
+
 ## The Glass Siding holds only in the visible glass
 - Reproduced a slit at the rim where the gaze test accepted the full
   frame, even though the actual native stencil hid the reflection there.
