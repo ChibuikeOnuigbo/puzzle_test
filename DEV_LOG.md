@@ -4356,3 +4356,11 @@ or campaign-wide critical bug count is claimed.
   overlay; the fitted paper holds its place on Continue.
 - Eight arrangements across 768 seeds, with one solution each. No
   recorded first-time campaign duration yet.
+
+### Freight cabinet finish
+- Added fitted wood grain, anchored bronze and iron hardware, and
+  visible straps to the flat freight furniture without changing where
+  the body or beam meets the cabinet. No speckled texture.
+- Low stays light; High and Medium use maximum budgets on faces only.
+  All three actual native meshes render; this is not an FPS or
+  first-time play duration measurement.

@@ -1,11 +1,13 @@
 "use strict";
-const ThirdLandingArt=(D=>{
+const ThirdLandingArt=((D,Patina)=>{
  const ink={tar:[.143,.131,.128],wall:[.362,.343,.316],floor:[.348,.284,.227],wood:[.419,.329,.237],oak:[.527,.403,.26],leaf:[.256,.278,.266],
   iron:[.258,.275,.28],card:[.62,.527,.347],seam:[.302,.539,.518],seal:[.734,.299,.207],black:[.103,.116,.129]};
  const scale=(c,k)=>c.map(n=>Math.min(1,n*k)),P=(x,y,z)=>[x,y,z];
  function mesh(t,q="high"){
   const p=[],c=[],bounds=D.hall;
   const quad=(rgb,...v)=>{for(const i of [0,1,2,0,2,3]){p.push(...v[i]);c.push(...rgb);}};
+  const spread=(v,t)=>{for(const i of [0,1,2,0,2,3]){p.push(...v[i]);c.push(...t[i]);}};
+  const wood=(axis,a,b,lo,hi,fixed,tint,mirror)=>Patina.paint({axis,a,b,lo,hi,fixed,mirror},q,tint,spread);
   const plate=(rgb,x,X,y,Y,z)=>quad(rgb,P(x,y,z),P(X,y,z),P(X,Y,z),P(x,Y,z));
   const side=(rgb,z,Z,y,Y,x)=>quad(rgb,P(x,y,z),P(x,y,Z),P(x,Y,Z),P(x,Y,z));
   const floor=(rgb,x,X,z,Z,y)=>quad(rgb,P(x,y,z),P(X,y,z),P(X,y,Z),P(x,y,Z));
@@ -45,6 +47,27 @@ const ThirdLandingArt=(D=>{
    const {x0:x,x1:X,z0:z,z1:Z,h}=b;
    box(b.kind==="rack"?ink.leaf:ink.wood,x,X,0,h,z,Z);
    box(ink.oak,x,X,h-.116,h,z-.023,Z+.024);
+   if(b.kind==="rack"){
+    // Refaced wardrobe panels, with a shallow raised frame on each
+    // broad side. Insets live less than 1cm outside the collision hull.
+    for(const [wall,dir] of [[x,-1],[X,1]]){
+     const edge=wall+dir*.008,ap=.075,lo=.14,hi=h-.17,mid=(z+Z)*.5;
+     wood("x",z+ap,Z-ap,lo,hi,wall+dir*.004,scale(ink.leaf,dir<0?.79:.99),dir<0);
+     for(const run of [z+.037,Z-.070])side(scale(ink.oak,.65),run,run+.033,lo,hi,edge);
+     for(const y of [lo,hi-.04])side(scale(ink.oak,.68),z+.042,Z-.041,y,y+.04,edge);
+     side(scale(ink.tar,.78),mid-.014,mid+.018,lo+.04,hi-.04,edge+.001*dir);
+     const latchY=Math.min(1.38,h-.48);
+     side(ink.iron,mid-.095,mid+.095,latchY-.10,latchY+.11,wall+dir*.011);
+     side(ink.oak,mid-.07,mid+.07,latchY-.035,latchY+.025,wall+dir*.014);
+     for(const zz of [mid-.077,mid+.067])for(const yy of [latchY-.071,latchY+.075])
+      side(scale(ink.card,.68),zz,zz+.013,yy,yy+.012,wall+dir*.015);
+    }
+    for(const [wall,dir] of [[z,-1],[Z,1]]){
+     wood("z",x+.068,X-.068,.15,h-.17,wall+dir*.005,scale(ink.leaf,dir<0?.92:.83),dir>0);
+     for(const xx of [x+.036,X-.068])plate(scale(ink.oak,.63),xx,xx+.036,.14,h-.15,wall+dir*.01);
+     for(const y of [.14,h-.189])plate(scale(ink.oak,.66),x+.043,X-.041,y,y+.037,wall+dir*.01);
+    }
+   }
    for(const y of [.21,.62,1.02,1.49,1.86])if(y<h-.13){
     plate(scale(ink.oak,.6),x+.025,X-.025,y,y+.049,z-.007);
     side(scale(ink.oak,.63),z+.03,Z-.03,y,y+.045,X+.009);
@@ -61,8 +84,14 @@ const ThirdLandingArt=(D=>{
    box(ink.wood,o.x-.61,o.x+.61,.987,1.58,3.18,3.72);
    box(ink.oak,o.x-.65,o.x+.65,1.53,1.63,3.155,3.76);
    box(ink.leaf,o.x-.53,o.x+.53,1.043,1.48,3.134,3.19);
+   wood("z",o.x-.515,o.x+.515,1.054,1.457,3.129,scale(ink.wood,.83),i%2===1);
    const [symbol,stitches]=t.e.order[i];
-   for(const x of [o.x-.45,o.x+.38])plate(ink.iron,x,x+.09,1.065,1.48,z-.013);
+   for(const [j,x] of [o.x-.453,o.x+.373].entries()){
+    plate(scale(ink.leaf,.75),x,x+.078,1.053,1.48,z-.016);
+    plate(ink.iron,x-.017,x+.095,1.342,1.418,z-.021);
+    plate(scale(ink.oak,.94),x+.002,x+.077,1.359,1.389,z-.024);
+    for(const y of [1.104,1.449])plate(scale(ink.oak,.69+j*.03),x+.028,x+.048,y,y+.018,z-.022);
+   }
    plate(ink.card,o.x-.28,o.x+.28,1.084,1.414,z-.014);
    const x=o.x-.09,y=1.251,r=.097,d=z-.03;
    if(symbol===0){
@@ -153,4 +182,4 @@ const ThirdLandingArt=(D=>{
    shell(q)+'</g><g id="layer-mid">'+a+'</g><g id="layer-front"></g><g id="hotspots">'+o2+'</g></svg>';
  }
  return Object.freeze({mesh,draw});
-})(ThirdLanding);
+})(ThirdLanding,FreightPatina);
