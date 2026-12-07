@@ -4025,3 +4025,16 @@ or campaign-wide critical bug count is claimed.
   usable at all times without a new gate on the main ending.
 - Model replays and known-answer browser play are regression checks.
   The first-time 210–240+ minute campaign target remains unverified.
+
+### Weather in the Washed Record Shed
+
+- Fitted a cool rain-streaked sash opposite the warm work lamp. The
+  glass clips its own droplets; the weak blue spill stops at the
+  doorway layer. Moved the original folio cabinet to its own wall bay,
+  clear of the window, drying rack and the full-sized exits.
+- Added a physical clipped wet proof above the sorting bench. The
+  upper sheet pivots from the fixed clip and reveals the dry print.
+  After 17 active seconds away the House restores the loose paper,
+  independently of the drawer and the recorded inward rain evidence.
+- Used source-checked CC0 timber for Medium and High; Low skips the
+  texture and motion. No new gate or added human playtime claim.

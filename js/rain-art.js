@@ -8,6 +8,7 @@ const RainArt=(()=>{
  function shed(s,enabled,hs){
    const Q=Settings.get("quality"), A=ServiceRoomArt;
    let doors="", spots=enabled?ServiceTraces.spot("shed",hs):"";
+   const rack=RainRoom.proofDisplay();
    const door=(name,id,target,x,label,active)=>{
      const y=245,w=160,h=293;
      doors+=A.shedDoor(id,target,x,y,w,h);
@@ -19,10 +20,11 @@ const RainArt=(()=>{
    const drawer=RainRoom.drawer();
    if(enabled)spots+=hs("rain-drawer",609,drawer.open?532:482,262,47,
      drawer.open?"Shut the sorting drawer":"Pull the sorting drawer","v-rain-drawer");
+   if(enabled)spots+=hs("rain-rack",785,271,219,122,rack.raised?"Lower the hanging proof":"Lift the hanging proof","v-rain-rack");
    if(enabled&&!s.proof)spots+=hs("rain-proof",578,396,253,83,"Keep the inward rain mark on the original record","v-rain-proof");
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-rain-room="archive" data-rain-gate="${s.gate}" data-rain-view="${s.view}" data-door-wall="${A.wall(false)}">
-     <g id="layer-back">${A.backdrop(false,Q)}</g>
-     <g id="layer-mid">${doors}<g id="v-rain-proof">${A.shedDesk(Q,drawer)}</g></g>
+     <g id="layer-back">${A.backdrop(false,Q)}${ShedWeather.wall(Q,rack)}</g>
+     <g id="layer-mid">${doors}${ShedWeather.rack(Q,rack)}<g id="v-rain-proof">${A.shedDesk(Q,drawer)}</g></g>
      <g id="layer-front">${ServiceTraces.art("shed",Q)}</g><g id="hotspots">${spots}</g></svg>`;
  }
  function scene(room,s,e,enabled,hs){

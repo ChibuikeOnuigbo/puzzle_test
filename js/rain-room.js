@@ -96,7 +96,27 @@ const RainRoom=(()=>{
      fallback:"3D is unavailable. All crossings still work in the illustrated view.",
      trace:window.__QA__?v=>{window.__rainWalk={x:v.x,z:v.z,yaw:v.yaw,room:v.room,pitch:v.pitch,crossed:s.crossed,scoop:s.scoop,float:s.float,fitted:s.fitted,crest:s.crest,drop:s.drop,height:s.height,gate:s.gate,covered:s.covered};}:null});
  }
- let motionUntil=0,motionFrom=0;
+ let motionUntil=0,motionFrom=0,rackUntil=0,rackStart=1;
+ const reduced=()=>Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function proofDisplay(){
+   return {raised:State.flag(HouseCleanup.shedProof.ajar)===true,prior:rackStart,
+      motion:liveDrawer()&&rackUntil>performance.now()&&Settings.get("quality")!=="low"&&!reduced(),
+      rain:liveDrawer()&&Settings.get("quality")==="high"&&!reduced()};
+ }
+ function raiseProof(){
+   if(!enabled()||!liveDrawer()||Rooms.transitioning()||Popups.count())return;
+   const f=HouseCleanup.shedProof,raised=!proofDisplay().raised,first=raised&&!State.flag("rain-shed-rack-seen"),
+     returned=raised&&State.flag(f.closed)===true&&!State.flag(f.noticed);
+   const leaf=document.querySelector("#scene-holder [data-shed-print-leaf]"),y=leaf?.transform?.animVal?.numberOfItems?
+      leaf.transform.animVal.getItem(0).matrix.d:raised?1:.24;
+   rackStart=Number.isFinite(y)?Math.max(.24,Math.min(1,y)):1;
+   rackUntil=performance.now()+80;State.setFlag(f.ajar,raised);
+   if(first)State.setFlag("rain-shed-rack-seen");
+   if(returned)State.setFlag(f.noticed);
+   AudioM.woodCatch();Rooms.render();
+   if(returned)RoomFeedback.show("The House clipped it back before it could dry.");
+   else if(first)RoomFeedback.show("The rain went straight through the top print. The other sheet is dry.");
+ }
  function drawer(){
    return {open:State.flag(HouseCleanup.drawer.ajar)===true,previous:motionFrom,
       swing:liveDrawer()&&motionUntil>performance.now()&&Settings.get("quality")!=="low"&&
@@ -118,12 +138,12 @@ const RainRoom=(()=>{
    else if(first)RoomFeedback.show("The nib is dry. Someone closed this before the rain got in.");
  }
  function scene(hs){return RainArt.scene(current(),data(),M.edition(seed()),enabled(),hs);}
- const actions={"rain-drawer":pullDrawer,"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
+ const actions={"rain-drawer":pullDrawer,"rain-rack":raiseProof,"rain-backing":()=>ServiceTraces.finish("shed"),"rain-world":walk,"rain-enter":()=>go("gallery"),"rain-home":()=>go("home"),
    "rain-look":()=>act("look",data().view==="bench"?"court":"bench"),
    ...Object.fromEntries(Object.keys(ids).map(r=>["rain-"+r,()=>go(r)])),
    ...Object.fromEntries(["scoop","float","fit","crest","drop","cover","drain","proof","watermark"].map(x=>["rain-"+x,()=>act(x)])),
    ...Object.fromEntries([1,2,3].map(n=>["rain-height-"+n,()=>act("height",n)])),
    "rain-pour-west":()=>act("route","west"),"rain-pour-east":()=>act("route","east")};
- return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,drawer,
+ return {enabled,owns,linked,listed,done,pending,objective,hints,receipt,journal,homeArt,homeSpot,actions,scene,drawer,proofDisplay,
    basinPreview:()=>RainArt.scene("basin",data("basin"),M.edition(seed()),false,()=>"")};
 })();

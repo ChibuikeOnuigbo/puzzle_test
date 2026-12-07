@@ -191,10 +191,13 @@ const ServiceRoomArt=(()=>{
     }).join("");
     return `<g pointer-events="none" data-service-desk>
       <ellipse cx="744" cy="583" rx="242" ry="38" fill="#1a1a19" opacity=".70"/>
+      <g data-shed-folio-rack transform="translate(-10 -4) scale(.54 .71)">
       <path d="M540 211h402v126H540Z" fill="#2a2621" stroke="#39312a" stroke-width="5"/>
       <path d="M554 219h376v97H554Z" fill="${paint("wood")}"/>${files}
       <path d="M540 308h402l9 11-10 13H535Z" fill="${paint("wood")}" stroke="#2e2822" stroke-width="3"/>
       <path d="M540 309h401" stroke="#9e835c" opacity=".39" stroke-width="2"/>
+      <path d="M563 334h17v11h-17Zm332-1h17v11h-17Z" fill="#342820"/>
+      </g>
       ${legs.slice(0,2).map(a=>foot(...a)).join("")}
       <path data-shed-stretcher d="M555 562l39-20h286l55 20v13l-53-19H596l-41 21Z" fill="#40352a" stroke="#2e2620" stroke-width="3"/>
       ${legs.slice(2).map(a=>foot(...a)).join("")}
