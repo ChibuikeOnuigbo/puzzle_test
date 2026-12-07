@@ -4406,3 +4406,14 @@ or campaign-wide critical bug count is claimed.
   open and the wax cylinder stays with you if you're caught.
 - Room view and first person share the physical room. No measured human
   campaign duration yet; keep timing verified runs separate from drills.
+
+### The Uncut Recording
+- A new open doorway beside the old ticket lightbox leads to a physical
+  phonograph. Mount the original wax, set the feed spacing, and turn
+  the right width of stylus onto it. Compare the two real traces and
+  strike the clerk's added reply, rather than entering a code.
+- Wrong settings do not destroy wax or lock the room. The two trace
+  rows share their onset mark; keyboard evidence and muted play work.
+  Existing ordinary exits, regular keys and Standard are unchanged.
+- Record the new chapter in the same first-play receipt. No first-time
+  campaign run has reached the duration verification gate yet.

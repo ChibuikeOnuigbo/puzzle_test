@@ -80,13 +80,13 @@ const ReturnTicketArt=(M=>{
    names[s.card]+" ticket. Light through "+labels(edition.cards[s.card])+".";
   const dieRead=preview?"":'<g class="ot-die-focus" tabindex="0" role="img" aria-label="Die openings: '+labels(edition.die)+'. '+current+'">'+
     '<rect x="798" y="279" width="104" height="102" fill="transparent" pointer-events="none"/></g>';
-  const hits=preview?"":k("back",door,"Return to the maintenance passage")+
+  const hits=preview?"":k("back",door,"Return to the maintenance passage")+WaxWitnessRoom.point(hs,preview)+
    (!s.filed?k("lamp",[844,385,61,68],s.lit?"Switch off the lightbox":"Switch on the lightbox")+
     dieRead+
     k("recover",[526,439,85,45],"Pull the original from the checking slot")+
     names.map((name,i)=>k("seat-"+i,[457+i*157,490,133,78],(s.card===i?"Lift ":"Seat ")+name+" ticket")).join(""):"");
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-return-ticket="" data-door-wall="102,50,1178,533"><g id="layer-back">'+back+
-   '</g><g id="layer-mid">'+frame+bench+'<g id="ot-live">'+box+die+(s.filed?filed:light+seat+recovered+cards)+'</g></g><g id="layer-front"></g>'+
+   '</g><g id="layer-mid">'+frame+WaxWitnessRoom.door(preview)+'<g transform="translate(48 0) scale(.86 1)">'+bench+'</g>'+'<g id="ot-live">'+box+die+(s.filed?filed:light+seat+recovered+cards)+'</g></g><g id="layer-front"></g>'+
    '<g id="hotspots">'+hits+'</g></svg>';
  }
  return Object.freeze({render});

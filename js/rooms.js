@@ -3939,6 +3939,7 @@ const Rooms = (() => {
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,outlineward:BorrowedOutlineRoom.preview("outlineward"),outlinemount:BorrowedOutlineRoom.preview("outlinemount"),dutygear:DutyGearRoom.preview,
     behindreturns:BlindPassageRoom.preview,
     returnbench:ReturnTicketRoom.preview,
+    cylinderroom:WaxWitnessRoom.preview,
     waitplatform:WaitingPlatformRoom.preview,
     plancloset:StitchedPlanRoom.preview("plancloset"),stitchtable:StitchedPlanRoom.preview("stitchtable"),
     thirdlanding:ThirdLandingRoom.preview("thirdlanding"),casefreight:ThirdLandingRoom.preview("casefreight"),
@@ -4052,6 +4053,7 @@ const Rooms = (() => {
     TensionShelfRoom.mount(holder,room);
     StitchedPlanRoom.mount(holder,room);
     WaitingPlatformRoom.mount(holder,room);
+    WaxWitnessRoom.mount(room);
     wireRoomInput(holder);
     if (focused && !Popups.count()) {
       const next = previousRoom === room && [...holder.querySelectorAll(".hotspot")].find(el => el.dataset.hs === focused);
@@ -4419,6 +4421,7 @@ const Rooms = (() => {
     if(from!==room&&(SiltNurseryRoom.owns(from)||SiltNurseryRoom.owns(room))){if(!SiltNurseryRoom.linked(from,room))return;}
     else if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
     else if(from!==room&&(WaitingPlatformRoom.own(from)||WaitingPlatformRoom.own(room))){if(!WaitingPlatformRoom.linked(from,room))return;}
+    else if(from!==room&&(WaxWitnessRoom.own(from)||WaxWitnessRoom.own(room))){if(!WaxWitnessRoom.linked(from,room))return;}
     else if(from!==room&&(BlindPassageRoom.owns(from)||BlindPassageRoom.owns(room))){if(!BlindPassageRoom.linked(from,room))return;}
     else if(from!==room&&(StitchedPlanRoom.owns(from)||StitchedPlanRoom.owns(room))){if(!StitchedPlanRoom.linked(from,room))return;}
     else if(from!==room&&(ThirdLandingRoom.owns(from)||ThirdLandingRoom.owns(room))){if(!ThirdLandingRoom.linked(from,room))return; if(SpeakingTubeRoom.owns(from))SpeakingTubeRoom.cancel(true);}

@@ -4,7 +4,7 @@
 const AudioM = (() => {
   let ctx = null, master = null, sfxBus = null, ambBus = null;
   let ambientNodes = [];
-  let replyBus = null, oneShot = null;
+  let replyBus = null, oneShot = null, waxBus = null;
   let settings = { master: 0.8, sfx: 0.9, ambient: 0.6 };
   let started = false;
 
@@ -294,6 +294,24 @@ const AudioM = (() => {
         tone(n===2?115:172,"sine",length,.022,at,replyBus,86);
         at+=length+.115;
       }
+    },
+    waxStop() {
+      if(waxBus){waxBus.disconnect();waxBus=null;}
+    },
+    waxRun(pattern,take) {
+      api.waxStop();
+      if(!ensure())return;
+      waxBus=ctx.createGain();waxBus.connect(sfxBus);
+      for(let i=0;i<5;i++)noiseBurst(.047,.026,560, i*.245,.7,waxBus);
+      if(take!=="clean"){
+        const base=take==="brush"?197:110;
+        tone(base,"triangle",.19,.037,.10,waxBus,base*.71);
+        tone(base*.85,"triangle",.29,.025,.45,waxBus,base*.59);
+        return;
+      }
+      pattern.slice(0,8).forEach((n,i)=>{
+        if(n>0&&n<4)tone([0,268,195,232][n],"triangle",.055+.035*n,.073,.17+i*.19,waxBus);
+      });
     },
     whisperTone() { tone(2400, "sine", 0.5, 0.008, 0, null, 1800); tone(2900, "sine", 0.6, 0.006, 0.15, null, 2200); },
     tick() { tone(1900, "sine", 0.02, 0.02); },
