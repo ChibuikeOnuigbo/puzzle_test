@@ -20,6 +20,8 @@ const HouseCleanup=(()=>{
    noticed:"rain-shed-drawer-noticed"});
  const stageCloth=Object.freeze({room:"scenerydock",ajar:"scenery-canvas-raised",due:"scenery-canvas-away",
     closed:"scenery-canvas-folded",noticed:"scenery-canvas-noticed"});
+ const galleryRag=Object.freeze({room:"audiencegallery",ajar:"gallery-rag-up",due:"gallery-rag-away",
+    closed:"gallery-rag-turned",noticed:"gallery-rag-noticed"});
  function repairOnTravel(st,to,beat,prop){
    const flags=st.flags;
    if(st.room===prop.room&&flags[prop.ajar]===true){
@@ -35,7 +37,7 @@ const HouseCleanup=(()=>{
   if(to===st.room||!st.flags||!elapsed(st.playMs)||!elapsed(beat)||beat===0)return false;
   const raw=st.flags[key], next={};
   for(const id of rooms)if(raw?.[id]==="wiped"||elapsed(raw?.[id])||(reactiveRoom(id)&&raw?.[id]==="disturbed"))next[id]=raw[id];
-  const drawerChanged=repairOnTravel(st,to,beat,drawer),clothChanged=repairOnTravel(st,to,beat,stageCloth);
+  const drawerChanged=repairOnTravel(st,to,beat,drawer),clothChanged=repairOnTravel(st,to,beat,stageCloth),ragChanged=repairOnTravel(st,to,beat,galleryRag);
   let changed=false;
   if(rooms.includes(st.room)&&next[st.room]!=="wiped"&&(!reactiveRoom(st.room)||next[st.room]==="disturbed")){
     next[st.room]=st.playMs+beat;changed=true;
@@ -45,8 +47,8 @@ const HouseCleanup=(()=>{
     changed=true;
   }
   if(changed)st.flags[key]=next;
-  return changed||drawerChanged||clothChanged;
+  return changed||drawerChanged||clothChanged||ragChanged;
  }
- return {key,rooms:autoRooms,activeRooms:Object.freeze([...rooms,stageCloth.room]),travel,clean,disturbed,disturb,drawer,stageCloth};
+ return {key,rooms:autoRooms,activeRooms:Object.freeze([...rooms,stageCloth.room,galleryRag.room]),travel,clean,disturbed,disturb,drawer,stageCloth,galleryRag};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseCleanup;

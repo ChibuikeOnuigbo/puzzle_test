@@ -36,6 +36,7 @@ const FlyLoftRoom=((S,C,A)=>{
   wait:"M14 4v19m11-19v19",down:"M8 7h10v7h10v7h10m-6-5 6 5-6 5",
   dock:"M7 23V5h20v18M13 22V10h9v12m5-5h11m-5-5 5 5-5 5",
   loader:"M5 19h20v-8H5zm20-4h6m-2-4 5 4-5 4M10 8V5m10 3V5",
+  auditorium:"M8 22V5h25v17M13 19V8h15v11M17 16h7m-3-3 3 3-3 3",
   cradle:"M5 7v12h31V7M8 13h23",lamp:"M8 4h14l5 8H3zm-2 13h19m-10-4v11"
  };
  function overlays(t,u,hs,passive){
@@ -66,6 +67,7 @@ const FlyLoftRoom=((S,C,A)=>{
    if(top){
     button("dock",423,650,"dock","Return to the Scenery Dock");
     button("loader",504,650,"loader","Take the loading exit to the Glass Siding");
+    if(AudienceGalleryRoom.ready())button("audience",585,650,"auditorium","Enter the Audience Gallery");
    }
    for(const k of S.controls(t)){
     if(k.id==="dock"&&!top){
@@ -74,6 +76,7 @@ const FlyLoftRoom=((S,C,A)=>{
      at(k.id,p,k.label,124,85);
     }
     else if(k.id==="loader"&&!top)at(k.id,k.p,k.label,99,142);
+    else if(k.id==="audience"&&!top&&AudienceGalleryRoom.ready())at(k.id,k.p,k.label,135,150);
     else if(k.id==="take"&&!top)at(k.id,k.p,k.label,110,112);
     else if(k.id.startsWith("slot")&&top){
       const i=Number(k.id.slice(4)),shape=t.case.e.order[i],narrow=matchMedia("(max-width:600px)").matches;
@@ -105,13 +108,13 @@ const FlyLoftRoom=((S,C,A)=>{
   if(focus&&root?.isConnected)(root.querySelector('[data-hs="fly-'+focus+'"]')||root.querySelector("#hotspots [data-hs]"))?.focus({preventScroll:true});
  }
  function settle(k){
-  const target=k==="dock"?"scenerydock":"glasssiding";
-  if(!active()||leaving||Rooms.transitioning()||Popups.count()||!linked(room,target))return;
+  const target=k==="dock"?"scenerydock":k==="audience"?"audiencegallery":"glasssiding";
+  if(!active()||leaving||Rooms.transitioning()||Popups.count()||!(target==="audiencegallery"?AudienceGalleryRoom.linked(room,target):linked(room,target)))return;
   leaving=true;Rooms.goto(target);
   if(here()===room&&!Rooms.transitioning())leaving=false;
  }
  function result(out,fixed=false){
-  if(out==="dock"||out==="loader"){settle(out);return;}
+  if(out==="dock"||out==="loader"||out==="audience"){settle(out);return;}
   if(out==="seated"||out==="kept"){
    State.setFlag(key,C.save(run.case));
    if(out==="kept"){State.setCheckpoint("Recovered Nell’s real stage cue.");
@@ -177,13 +180,13 @@ const FlyLoftRoom=((S,C,A)=>{
     if(here()!==room)return;
     if(run.caught){caught();return;}
     v={...p,watch:false};
-    if(o?.id==="dock"||o?.id==="loader"){settle(o.id);return;}
+    if(o?.id==="dock"||o?.id==="loader"||o?.id==="audience"){settle(o.id);return;}
     if(lost)RoomFeedback.show("The illustrated fly loft is still playable.");
     refresh();
    }
   },{title,space:{fresh:S.initial,move:S.move,pick:S.pick},mesh:A.mesh(tier()),extraControl,portrait:true,adaptive:true,touchStrafe:true,
    fallback:"The illustrated fly loft is still playable.",
-   use(o,p){if(o.id==="dock"||o.id==="loader")return false;return result(S.act(run,p,o.id))||true;},
+   use(o,p){if(o.id==="dock"||o.id==="loader"||o.id==="audience")return false;return result(S.act(run,p,o.id))||true;},
    trace:window.__QA__?(p,actor)=>{window.__flyLoftNative={...state(p),actor,carried:run.case.held,
       chosen:run.case.e.correct,fit:run.case.seated,kept:run.case.kept,control:S.pick(run,p)?.id||null};}:null});
  }
@@ -195,14 +198,15 @@ const FlyLoftRoom=((S,C,A)=>{
   if(run.job)return;
   if(id==="world"){nativeWalk();return;}
   if(id==="drop"){result(S.act(run,v,id),true);refresh(id);return;}
+  if(id==="audience"&&!AudienceGalleryRoom.ready())return;
   const item=S.controls(run).find(k=>k.id===id),focus=root?.contains(document.activeElement)===true;
   // Stashing the long staff on an exit's approach never gates an ordinary exit.
-  if((id==="dock"||id==="loader"||id==="down")&&run.case.held)C.release(run.case);
+  if((id==="dock"||id==="loader"||id==="audience"||id==="down")&&run.case.held)C.release(run.case);
   const dest=id==="climb"?S.turnClear:id==="down"?S.takePlace:item?.stand;
   if(!dest||!S.queue(run,v,id,dest)){result("blocked",true);return;}
   run.job.done=!!item;run.job.focus=focus;refresh();
  }
- const actions=Object.freeze(Object.fromEntries(["climb","down","dock","loader","world","watch","lamp","stop","drop","take","slot0","slot1","slot2","note"]
+ const actions=Object.freeze(Object.fromEntries(["climb","down","dock","loader","audience","world","watch","lamp","stop","drop","take","slot0","slot1","slot2","note"]
     .map(id=>["fly-"+id,()=>use(id)])));
  return Object.freeze({own:is,linked,listed,ready,objective,hints,journal,scene,preview,mount,actions});
 })(FlyLoftSpace,FlyLoftCase,FlyLoftArt);

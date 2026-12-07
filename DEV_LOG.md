@@ -3979,3 +3979,14 @@ it. Electronics, dial positions and control targets stay aligned. The
 door sweep now includes all four unlocked Witness Tape frames and counts
 actual clear openings. No new puzzle gate, artificial wait or claim
 about first-time duration.
+
+### Dec 7 · The empty Audience Gallery
+Added the optional Audience Gallery past Nell's original Fly Loft cue.
+Twenty-four measured antique fold-up chairs, three visibly different
+faults, real aisles, and a stitched ticket expose the empty-house tally.
+Both illustrated and native cameras use the same rear hinge, clearance,
+evidence and destinations. A separate animated bloody rag reverses after
+17 active seconds elsewhere; subsequent dialogue is one-time. Graphics
+tiers keep the clue geometry and simplify only material wear. Physical
+doorway previews preserve usable access and hide other rooms' actors and
+items. This adds playable content, not an estimate of first-time length.

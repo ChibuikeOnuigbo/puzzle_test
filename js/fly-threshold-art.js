@@ -7,7 +7,14 @@ const FlyThresholdArt=(M=>{
    dock:{anchor:p(2.90,0,-1.34),normal:p(1,0,0),w:1.018,h:2.181,depth:2.31,
     eye:p(1.37,1.57,-1.03),takes:"fly",ink:[.18,.19,.17]},
    fly:{anchor:p(-2.07,0,-3.7),normal:p(0,0,-1),w:.976,h:2.035,depth:2.31,
-    eye:p(-1.78,1.57,-2.25),takes:"dock",ink:[.172,.184,.17]}
+    eye:p(-1.78,1.57,-2.25),takes:"dock",ink:[.172,.184,.17]},
+   "fly-audience":{anchor:p(1.78,0,-3.70),normal:p(0,0,-1),w:.990,h:2.083,depth:2.45,
+     eye:p(1.67,1.53,-2.32),takes:"gallery-fly",stock:"fly-open",ink:[.158,.16,.138]},
+   "gallery-fly":{anchor:p(-3.46,0,-3.90),normal:p(0,0,-1),w:.926,h:2.13,depth:2.45,
+     eye:p(-3.28,1.53,-2.75),takes:"fly-audience",stock:"gallery",ink:[.159,.166,.149]},
+   "gallery-dock":{anchor:p(3.46,0,4.13),normal:p(0,0,1),w:.926,h:2.13,depth:2.41,
+     eye:p(3.34,1.56,2.80),takes:"dock-siding",stock:"gallery",ink:[.15,.172,.166]},
+   "dock-siding":{anchor:p(-2.11,0,3.20),normal:p(0,0,1),stock:"dock"}
  };
  const cache=new Map(),svgCache=new WeakMap();
  const source=(door)=>M.basis(door.anchor,p(-door.normal.x,0,-door.normal.z));
@@ -16,10 +23,13 @@ const FlyThresholdArt=(M=>{
    const key=JSON.stringify([name,quality,fixed]);
    if(cache.has(key))return cache.get(key);
    const here=pack[name],there=pack[here.takes],a=window(here),dst=source(there);
-   const leads=here.takes==="fly"?FlyLoftArt.thresholdStock(quality):SceneryDockArt.thresholdStock(quality);
+   const role=there.stock||here.takes;
+   const leads=role==="gallery"?AudienceGalleryArt.thresholdStock(quality):
+     role==="fly"||role==="fly-open"?FlyLoftArt.thresholdStock(quality,role==="fly-open"):
+     SceneryDockArt.thresholdStock(quality);
    const result=[];
    for(const [col,points,tag] of leads){
-    if(tag==="cut"||tag==="top-lamp")continue;
+    if(tag==="cut"||tag==="top-lamp"||tag==="auditorium")continue;
     // Keep a vestibule, not the whole neighboring room. Both views start
     // with the same planes in destination coordinates and room orientation.
     let v=M.volume(a,dst,here.w,here.h,here.depth,points.map(as));

@@ -9,7 +9,8 @@ const FlyLoftSpace=((F,R,C,AI)=>{
  const rests=C.rail.map(p=>P(p.x,p.y,p.z));
  const readPlace=P(C.note.x,C.note.y,C.note.z-.24);
  const exitSpec={dock:{p:P(-2.07,1.24,bounds.z0+.041),stand:origin,label:"Back to the Scenery Dock"},
-    loader:{p:P(.78,1.21,bounds.z1-.06),stand:loader,label:"Down to the Glass Siding"}};
+    loader:{p:P(.78,1.21,bounds.z1-.06),stand:loader,label:"Down to the Glass Siding"},
+    audience:{p:P(1.78,1.23,bounds.z0+.054),stand:P(1.78,0,-3.21),label:"Enter the Audience Gallery"}};
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
  const radius={r:.172,h:1.7},enemyFoot=p=>P(p.x,p.y-enemyEye,p.z);
  const number=v=>Number.isFinite(v)?v:0;
@@ -142,7 +143,7 @@ const FlyLoftSpace=((F,R,C,AI)=>{
  const nearExit=(v,p)=>distance(v,p)<1.06;
  const at=(p,h)=>P(p.x,p.y+h,p.z);
  function controls(t){
-  const items=Object.entries(exitSpec).map(([id,v])=>({id,...v,apt:.37,reach:1.39}));
+  const items=Object.entries(exitSpec).filter(([id])=>id!=="audience"||t.case.kept).map(([id,v])=>({id,...v,apt:.37,reach:1.39}));
   if(!t.case.seated&&!t.case.held)items.push({id:"take",p:at(takePlace,1.06),label:"Pick up the marked cue staff",apt:.18,reach:.61,stand:takePlace});
   if(t.case.held)rests.forEach((stand,i)=>items.push({id:"slot"+i,stand,p:P(stand.x,stand.y+1.105,2.342),label:"Fit the staff to the "+t.case.e.order[i]+" rest",apt:.095,reach:.66}));
   if(t.case.seated&&!t.case.kept)items.push({id:"note",p:P(C.note.x,C.note.y+1.25,C.note.z-.069),label:"Read the original cue slip",apt:.19,reach:.70,stand:readPlace});
@@ -162,7 +163,7 @@ const FlyLoftSpace=((F,R,C,AI)=>{
   if(id==="drop")return C.release(t.case)?"set down":"blocked";
   if(id==="note")return C.read(t.case,v);
   if(id.startsWith("slot"))return C.seat(t.case,v,Number(id.slice(4)));
-  if(exitSpec[id])return nearExit(v,exitSpec[id].stand)?id:"blocked";
+  if(exitSpec[id]&&(id!=="audience"||t.case.kept))return nearExit(v,exitSpec[id].stand)?id:"blocked";
   return "blocked";
  }
  const actor=t=>live(t)?{position:t.actor.position,feet:t.actor.position.y-enemyEye,facing:t.facing,stride:t.stride,room,frozen:t.actor.frozen}:null;

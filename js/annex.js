@@ -282,7 +282,7 @@ const Annex = (() => {
     tidecabinet: {...TideCabinetRoom.actions,"tide-unheard":UnheardFloorRoom.actions["tide-unheard"]},
     unheardfloor: {...UnheardFloorRoom.actions,"dd-entry":DressersDoubleRoom.actions["dd-entry"]},
     dresserbench:DressersDoubleRoom.actions, dressershoe:DressersDoubleRoom.actions, dressersorting:{...DressersDoubleRoom.actions,"gs-entry":GlassSidingRoom.actions["gs-entry"]},
-    glasssiding:GlassSidingRoom.actions,dressingloft:DressingLoftRoom.actions,scenerydock:SceneryDockRoom.actions,flyloft:FlyLoftRoom.actions,
+    glasssiding:GlassSidingRoom.actions,dressingloft:DressingLoftRoom.actions,scenerydock:SceneryDockRoom.actions,flyloft:FlyLoftRoom.actions,audiencegallery:AudienceGalleryRoom.actions,
     transomcross: TransomRoom.actions,
     transomglass: TransomRoom.actions,
     transombench: TransomRoom.actions,
@@ -690,7 +690,7 @@ const Annex = (() => {
     tidecabinet: TideCabinetRoom.scene,
     unheardfloor: UnheardFloorRoom.scene,
     dresserbench:DressersDoubleRoom.scene, dressershoe:DressersDoubleRoom.scene, dressersorting:DressersDoubleRoom.scene,
-    glasssiding:GlassSidingRoom.scene,dressingloft:DressingLoftRoom.scene,scenerydock:SceneryDockRoom.scene,flyloft:FlyLoftRoom.scene,
+    glasssiding:GlassSidingRoom.scene,dressingloft:DressingLoftRoom.scene,scenerydock:SceneryDockRoom.scene,flyloft:FlyLoftRoom.scene,audiencegallery:AudienceGalleryRoom.scene,
     transomcross: TransomRoom.scene,
     transomglass: TransomRoom.scene,
     transombench: TransomRoom.scene,
@@ -967,7 +967,7 @@ const Annex = (() => {
     floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed(),...OrchardRunoffRoom.listed());
     if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed(),...DryStairWitnessRoom.listed());
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
-    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...DressingLoftRoom.listed(),...SceneryDockRoom.listed(),...FlyLoftRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
+    floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...DressingLoftRoom.listed(),...SceneryDockRoom.listed(),...FlyLoftRoom.listed(),...AudienceGalleryRoom.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
     floors.Upstairs.push(...FalseRookeryRoom.listed(),...NameSidingRoom.listed(),...SecondShadowRoom.listed(),...LevelTableRoom.listed(),...PinPocketRoom.listed(),...CoatShadeRoom.listed(),...ReturnShuntRoom.listed());
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
