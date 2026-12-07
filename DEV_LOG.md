@@ -83,6 +83,14 @@ This log is a coverage and evidence record, not a release certificate.
   Existing turn buttons and keyboard remain usable.
 - Clipped frames, the other reel, and the conclusion are not affected.
 
+## 2026-12-07: The Cork Walk hound’s muzzle
+- Muzzle drops now detach, fall independently of the hound’s gait, and land
+  within its real grate projection. They no longer bounce in place on the
+  mouth. A small contact mark fades on the floor; the grate remains in front.
+- The addition is visual-only. Low and Reduced Motion keep the still muzzle
+  detail or its simpler equivalent. Tread clues, direction, and recovery
+  never depend on this effect.
+
 ## 2026-12-07: Mara’s Witness Tape
 - Added the optional staff office and two-view recorder comparison after
   Receiving. The shared relay mark, shifted doorway and physical photo tabs

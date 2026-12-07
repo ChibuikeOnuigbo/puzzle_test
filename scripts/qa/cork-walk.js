@@ -83,6 +83,22 @@ async function run(b,seed,width,old=""){
     if(seed===6056)await p.waitForFunction(()=>[...document.querySelectorAll("[data-cork-paw]")].every(p=>p.dataset.corkFootY==="0.00"));
     a.equal(await hs("cork-tread-0").count(),0);
     await shot("search");
+    const puddle=hound.locator('[data-cork-drip-phase="floor"]');
+    const currentDrip=()=>p.locator('#scene-holder [data-cork-drip-phase="fall"]');
+    if(seed===6056){
+      await currentDrip().waitFor({state:"visible"});
+      const before=Number(await currentDrip().getAttribute("data-cork-drip-y"));
+      await p.waitForFunction(y=>Number(document.querySelector("#scene-holder [data-cork-drip-phase=fall]")?.dataset.corkDripY)>y+2,before);
+      a.equal(await currentDrip().evaluate(n=>n.closest("[data-cork-live-grate]").getAttribute("clip-path")),"url(#cork-grate-view)");
+      await shot("falling");
+      await puddle.waitFor({state:"visible"});
+      const land=Number(await puddle.getAttribute("data-cork-drip-y"));
+      a.ok(land>=448&&land<=462,"drop lands inside the actual guarded floor");
+      await p.waitForTimeout(90);
+      a.equal(Number(await puddle.getAttribute("data-cork-drip-y")),land);
+      await shot("landed");
+    }else a.equal(await hound.locator("[data-cork-drip-phase]").count(),0);
+
     if(seed===6055)await reload("corkwalk");
     a.equal((await state()).alert,3);
     await hit("cork-hide");a.equal((await state()).cover,"checking");
@@ -114,6 +130,7 @@ async function run(b,seed,width,old=""){
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
   try{
+    if(process.argv.includes("--drip-only")){await run(b,6056,0);await run(b,6055,360);return;}
     for(const [seed,w] of [[6054,0],[6055,360],[6056,0],[6057,320],[6058,0],[6059,360]])await run(b,seed,w);
     for(const old of ["standard","legacy","early"])await run(b,6054,0,old);
     console.log("PASS Standard, older Full Survey and pre-impression absence.");

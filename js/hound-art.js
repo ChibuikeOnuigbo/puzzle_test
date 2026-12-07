@@ -1,7 +1,7 @@
 /* Original weathered Hound art; stitches and accents are not baked into the pose. */
 "use strict";
 const HoundArt=(G=>{
- const visible=new WeakMap();
+ const visible=new WeakMap(),drops=new WeakSet();
  const core="M-77-81q18-19 45-18l23 2 19-5q23-13 47-9l19 18-2 37-19 15-27-2-14-18q-20 11-41 8l-29 6-22-12Z";
  const lining="M-67-90q22-15 43-10l19 6 31-12 25-4 17 12-5 42-17 8-16-14-18 1-13-13-16 5-13-13-20 8Z";
  const paint=(q="high")=>`
@@ -72,7 +72,8 @@ const HoundArt=(G=>{
  function figure(p,variant,q){
    if(!p)return "";
    return `<g transform="${tr(p)}" data-cork-hound="${p.label}" data-hound-coat="${variant?"patched":"soot"}">
-     ${shape(p,variant,q,G.feet())}</g>`;
+     ${shape(p,variant,q,G.feet())}
+     ${q==="low"?"":'<g data-cork-world-drips="" aria-hidden="true" pointer-events="none"></g>'}</g>`;
  }
  function settle(root,from,to,active){
    if(!root||!from||!to||from===to||!active())return;
@@ -91,8 +92,6 @@ const HoundArt=(G=>{
      root.querySelector("[data-cork-head]")?.setAttribute("transform",`rotate(${g.tilt} 52 -90)`);
      const jaw=pose.label==="grate"?4.9:pose.label==="passed"?-.9:0;
      root.querySelector("[data-cork-jaw]")?.setAttribute("transform",`rotate(${jaw+g.jaw} 102 -91)`);
-     const drop=root.querySelector("[data-cork-drop]");
-     if(drop)drop.setAttribute("cy",String(15+(t<1?4.2*Math.sin(Math.PI*t)**2:0)));
      for(const foot of g.feet){
        const node=root.querySelector(`[data-cork-paw="${foot.name}"]`);
        if(node)node.outerHTML=limb(foot);
@@ -104,5 +103,45 @@ const HoundArt=(G=>{
    root.setAttribute("transform",tr(G.mix(from,to,0)));
    requestAnimationFrame(tick);
  }
- return {paint,figure,settle,current:root=>root&&visible.get(root)};
+ function wet(root,pose,active){
+   const layer=root?.querySelector("[data-cork-world-drips]"),nozzle=root?.querySelector("[data-cork-drop]");
+   if(!layer||!nozzle||!pose||drops.has(root))return;
+   drops.add(root);
+   const svg=root.ownerSVGElement,ns="http://www.w3.org/2000/svg",bits=[],paint=[];
+   for(let i=0;i<2;i++){
+     const node=document.createElementNS(ns,"ellipse");
+     node.setAttribute("fill",i?"#6f3432":"#733330");node.setAttribute("stroke","#442628");
+     node.setAttribute("stroke-width",".68");node.setAttribute("visibility","hidden");layer.append(node);paint.push(node);
+   }
+   let tickAt=0,clock=0,next=510,serial=0;
+   const frame=now=>{
+     if(!root.isConnected)return;
+     const dt=tickAt?Math.max(0,Math.min(60,now-tickAt)):0;tickAt=now;
+     if(!active()){requestAnimationFrame(frame);return;}
+     clock+=dt;
+     const here=visible.get(root)||pose,stage=svg?.getCTM(),parent=root.getCTM()?.inverse();
+     if(!stage||!parent){requestAnimationFrame(frame);return;}
+     if(clock>=next){
+       const m=nozzle.getCTM(),spot=m&&new DOMPoint(0,15).matrixTransform(stage.inverse().multiply(m));
+       const fall=spot&&G.releaseDrop(spot.x,spot.y,here.y-1.5,here.scale,here.dir,serial++);
+       if(fall)bits.push({at:clock,fall});
+       next=clock+1540;
+     }
+     const toLocal=parent.multiply(stage);
+     for(let i=0;i<paint.length;i++){
+       const node=paint[i],entry=bits[i],r=entry?G.dropPose(entry.fall,clock-entry.at):null;
+       if(!r){node.setAttribute("visibility","hidden");delete node.dataset.corkDripPhase;continue;}
+       const point=new DOMPoint(r.x,r.y).matrixTransform(toLocal);
+       node.dataset.corkDripPhase=r.phase;
+       node.dataset.corkDripX=r.x.toFixed(3);node.dataset.corkDripY=r.y.toFixed(3);
+       node.setAttribute("cx",point.x.toFixed(3));node.setAttribute("cy",point.y.toFixed(3));
+       node.setAttribute("rx",(r.r/here.scale).toFixed(3));node.setAttribute("ry",(r.r*r.sy/here.scale).toFixed(3));
+       node.setAttribute("opacity",r.alpha.toFixed(3));node.setAttribute("visibility","visible");
+     }
+     while(bits.length&&!G.dropPose(bits[0].fall,clock-bits[0].at))bits.shift();
+     requestAnimationFrame(frame);
+   };
+   requestAnimationFrame(frame);
+ }
+ return {paint,figure,settle,wet,current:root=>root&&visible.get(root)};
 })(HoundGait);

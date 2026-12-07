@@ -3992,6 +3992,7 @@ const Rooms = (() => {
     CreasedAddressRoom.mount(holder,room);
     ReceivingWitnessTapeRoom.mount(holder,room);
     EchoJointRoom.onView(room);
+    CorkRoom.mountWet(holder,room);
     StilledReelRoom.mount(holder,room);
     BorrowedWall.mount(holder,room);
     NellRoom.mount(holder,room);

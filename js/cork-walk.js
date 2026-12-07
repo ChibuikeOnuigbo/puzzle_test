@@ -171,6 +171,11 @@ const CorkRoom=(function CorkRoomFactory(){
   const runActions={"cork-back":()=>go(M.BENCH),"cork-lining":()=>apply("cork"),"cork-hide":()=>apply("hide"),
     "cork-yield":()=>apply("yield"),"cork-stand":()=>apply("stand"),"cork-proof":()=>apply("proof"),
     ...Object.fromEntries([0,1,2].map(i=>["cork-tread-"+i,()=>apply("tread",i)]))};
-  return {owns,linked,enabled,active,scene,homeSpots,homeArt,homeEnter,benchActions,runActions,
+  function mountWet(holder,id){
+    if(id!==M.RUN||Settings.get("quality")==="low"||Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    HoundArt.wet(holder.querySelector(":scope>svg [data-cork-hound]"),HoundGait.roomPose(state()),
+       ()=>room()===M.RUN&&!document.hidden&&!Rooms.transitioning()&&!Popups.count());
+  }
+  return {owns,linked,enabled,active,scene,homeSpots,homeArt,homeEnter,benchActions,runActions,mountWet,
     listed:()=>enabled()?[M.BENCH,M.RUN]:[],done,pending,objective,lead,journal,receipt,hints};
 })();
