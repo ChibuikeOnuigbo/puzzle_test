@@ -94,6 +94,12 @@ const AudioM = (() => {
       tone(1164,"triangle",.115,.048,delay+.012,null,817);
       tone(693,"sine",.195,.031,delay+.022,null,641);
     },
+    usherBell(live) {
+      if (!live) { noiseBurst(.058,.052,244,0,.92); tone(138,"sine",.10,.024,0,null,92); return; }
+      for (const [f,l,g] of [[286,1.21,.078],[596,.83,.051],[941,.48,.025],[1230,.24,.018]]) tone(f,"sine",l,g);
+      noiseBurst(.047,.031,2365,0,1.31);
+    },
+    softBrush() { noiseBurst(.136,.045,355,0,.84); },
     woodCatch(delay = 0) { noiseBurst(0.09, 0.14, 320, delay); tone(127, "triangle", 0.10, 0.09, delay, null, 75); },
     glassImpact(delay = 0) { noiseBurst(0.065, 0.24, 4100, delay, 1.6); noiseBurst(0.16, 0.08, 5800, delay + 0.07); tone(2350, "sine", 0.086, 0.065, delay + 0.04); },
     unheardTread(n) { for(let i=0;i<Math.min(3,n);i++)tone(187,"triangle",.18,.105,i*.185,null,96); },

@@ -4049,3 +4049,19 @@ or campaign-wide critical bug count is claimed.
   work before the slip.
 - Kept the route optional and did not add it to the sealed ending's
   survey requirements. No claim about a first play's duration.
+
+### The Hushed Usher
+- Added optional physical and illustrated routes from the mask room;
+  the live bell moves a listening pursuer and opens time to take an
+  original staff receipt. Wrapped bells have distinct visual and audible
+  tells. Two ordinary exits still work without any new check.
+- Built cover around actual cloth objects, recoverable capture, and a
+  guarded side arch which restores after 17 active seconds (or via
+  its real wheel). The actor, floor, walls, and doors use one footprint;
+  rendered both dark cutaway and independently walkable first person.
+- Added a generated material study, small original finish samples,
+  authored half-stride monster animation, depth-tested contact shade,
+  and original sound. No borrowed game assets or gated ending.
+- Next: review first-time completion data when available, then a distinct
+  visual deduction chapter and an audited UI/scene quality follow-up.
+  Scripted modeled/browser routes are not 210–240 minutes of first play.

@@ -23,6 +23,10 @@ const QuietMaskRoom=(()=>{
  function interact(s,hs){
    let side=plaque(s.job?"stop":"world",1200,654),hit=hs("qm-"+(s.job?"stop":"world"),1200,654,46,41,s.job?"Stop walking":"Walk through the mask room in 3D");
    if(s.job)return {side,hit};
+   if(HushedUsherRoom.ready()){
+    side+='<g transform="translate(1073 618)" pointer-events="none"><path d="M0 0h99l15 37H-13Z" fill="#292722" stroke="#776950" stroke-width="3"/><path d="M0 6h95l7 21H-6Z" fill="#1a211f"/><path d="M14 8l-4 17m20-17-2 17m19-17v17m16-17 2 17m17-17 5 17" stroke="#55584b"/><ellipse cx="49" cy="14" rx="12" ry="4" fill="none" stroke="#ad9064" stroke-width="2"/><path d="M16 32h74" stroke="#896d49"/></g>';
+    hit+=hs("qm-usher",1056,606,133,55,"Lift the staff hatch");
+   }
    const mobile=matchMedia("(max-width:600px)").matches;
    for(const q of D.props(s)){
     if(q.to){
@@ -102,10 +106,11 @@ const QuietMaskRoom=(()=>{
  function act(id){
     if(!active()||native||Rooms.transitioning()||Popups.count())return;
     if(id==="world"){world();return;}
+    if(id==="usher"){if(HushedUsherRoom.ready())Rooms.goto("hushedusher");return;}
     if(id==="stop"){w.job=null;refresh("world");return;}
     if(!D.queue(w,w.view,id))RoomFeedback.show("I can’t reach it from here.");
     else refresh();
  }
- const ids=["apron","wardrobe","peg0","peg1","peg2","angle","angleback","fit","take","world","stop"];
+ const ids=["apron","wardrobe","peg0","peg1","peg2","angle","angleback","fit","take","world","stop","usher"];
  return {own,ready,linked,listed,objective,journal,hints,scene,preview,mount,actions:Object.fromEntries(ids.map(id=>["qm-"+id,()=>act(id)]))};
 })();
