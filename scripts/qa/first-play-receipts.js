@@ -1,6 +1,13 @@
 "use strict";
 const fs=require("node:fs"),Activity=require("../../src/engine/FirstPlayActivity");
 const MIN=5,THRESHOLD=210*60000;
+const MAX_CHAPTER_ROWS=512;
+const chapterEntries=map=>{
+ if(!map||typeof map!=="object"||Array.isArray(map))return null;
+ const rows=Object.entries(map);
+ if(rows.length>MAX_CHAPTER_ROWS||rows.some(([name])=>!name.trim()||name.length>120))return null;
+ return rows;
+};
 const UNASSIGNED="Earlier time (chapter not recorded)",legacy="house17-blind-v1";
 const knownBuild=d=>[legacy,Activity.version].includes(d.build);
 const sha=value=>typeof value==="string"&&/^[a-f0-9]{64}$/.test(value);
@@ -24,19 +31,19 @@ function clockReasons(d,closedAt){
  const start=iso(d.startedAt),end=iso(closedAt),active=d.foregroundMilliseconds;
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!Number.isSafeInteger(active)||active<=0||active>end-start+2000)
    why.push("Inconsistent play or completion clock");
- const c=d.chapterMilliseconds;
- if(!c||typeof c!=="object"||Array.isArray(c)||Object.keys(c).length===0||Object.keys(c).length>100||
-    Object.values(c).some(x=>!Number.isSafeInteger(x)||x<0)||Math.abs(Object.values(c).reduce((a,b)=>a+b,0)-active)>1000)
+ const c=chapterEntries(d.chapterMilliseconds);
+ if(!c?.length||c.some(([,ms])=>!Number.isSafeInteger(ms)||ms<0)||
+    Math.abs(c.reduce((total,[,ms])=>total+ms,0)-active)>1000)
    why.push("Chapter totals do not reconcile with the foreground clock");
  return why;
 }
 function activityReasons(d){
  if(d.build!==Activity.version)return [];
- const a=d.activity,c=a?.chapters,fg=d.chapterMilliseconds;
+ const a=d.activity,c=chapterEntries(a?.chapters),fg=d.chapterMilliseconds;
  if(a?.basis!==Activity.basis||a?.graceMs!==Activity.graceMs||!Number.isSafeInteger(a.milliseconds)||
-    a.milliseconds<0||a.milliseconds>d.foregroundMilliseconds||!c||typeof c!=="object"||Array.isArray(c)||
-    Object.keys(c).length>100||Object.entries(c).some(([name,ms])=>!Object.hasOwn(fg||{},name)||!Number.isSafeInteger(ms)||ms<=0||ms>fg[name])||
-    Object.values(c).reduce((x,y)=>x+y,0)!==a.milliseconds)
+    a.milliseconds<0||a.milliseconds>d.foregroundMilliseconds||!c||
+    c.some(([name,ms])=>!Object.hasOwn(fg||{},name)||!Number.isSafeInteger(ms)||ms<=0||ms>fg[name])||
+    c.reduce((total,[,ms])=>total+ms,0)!==a.milliseconds)
    return ["Recent-input activity does not reconcile with the foreground clock"];
  return [];
 }

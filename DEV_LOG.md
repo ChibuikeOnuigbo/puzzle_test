@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Accept complete first-play timing sheets
+- The offline receipt checker used to reject a run after 100 chapter rows. The current registry names more than 100, so exploring the optional campaign could make an honest checkpoint or ending export unusable. Both kinds now accept a bounded full ledger and still reject malformed or oversized entries, incompatible builds, and idle-only or duplicated timing. Synthetic reports are QA, not human evidence.
+- This changes only the offline checker and its tests, not the game or existing saves. The 210-minute first-play median is still unverified.
+
 ## The Second Pair: the witness below the Watch Gallery
 - After keeping the original attendance strip in Act IV Full Survey, follow intact boards across the freight floor and ask Nell’s impression to hold a pressure tread while you work the release from the far side. Loose boards send her back, not the player; the return and the original survey route remain open. The letter by the spare boots explains how Mara hid people in the freight count.
 - Human first-time duration still unverified. Next: recheck the ordinary exit and add a distinct story route rather than repeating this crossing.

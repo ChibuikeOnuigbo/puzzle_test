@@ -92,3 +92,38 @@ test("impossible, detached and re-labeled activity totals do not qualify",()=>{
  bad[4].data.activity.chapters.A+=700000;
  a.equal(summarize(bad,hash).receipts.filter(x=>x.usable).length,0);
 });
+
+test("completion and checkpoint receipts can cover every currently named chapter",()=>{
+ const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+ const config=fs.readFileSync(path.join(__dirname,"../js/config.js"),"utf8").split("/* Per-room presentation config")[0];
+ const chapterList=[...vm.runInNewContext(config+"\nCHAPTER_TIMINGS;")];
+ a.ok(chapterList.length>100,"reproduce rejection of the actual campaign's complete chapter ledger");
+ const scenarios=Array.from({length:5},(_,i)=>sample(170+i,211+i));
+ for(const {data} of scenarios){
+  const each=Math.floor(data.foregroundMilliseconds/chapterList.length);
+  const c=Object.fromEntries(chapterList.map((name,i)=>[name,each+(i===0?data.foregroundMilliseconds%chapterList.length:0)]));
+  data.chapterMilliseconds=c;data.activity.chapters={...c};
+ }
+ const d=scenarios[0].data;
+ const checkpoint={file:"all-chapters-checkpoint",data:{...d,runId:"a".repeat(32),format:3,
+  playtestMode:"first-play-checkpoint",route:"in-progress",ending:null,destination:null,
+  capturedAt:d.finishedAt,runtimeAtCapture:d.runtimeAtStart,chapter:"The Second Pair"}};
+ const parsed=summarize([...scenarios,checkpoint],hash);
+ a.ok(parsed.receipts.every(x=>x.usable));
+ a.equal(parsed.cohorts[0].samples,5);
+ a.equal(parsed.cohorts[0].chapterTiming["The Second Pair"].receiptsWithTime,5);
+ a.equal(parsed.checkpointCohorts[0].distinctRuns,1);
+ a.equal(parsed.independentlyVerified,false,"synthetic fixtures are not human timing");
+});
+
+test("still rejects unbounded or malformed chapter maps",()=>{
+ const oversized=sample(201),badLabel=sample(202);
+ const c=Object.fromEntries(Array.from({length:513},(_,i)=>["chapter "+i,100]));
+ const f=513*100;
+ Object.assign(oversized.data,{foregroundMilliseconds:f,chapterMilliseconds:c});
+ Object.assign(oversized.data.activity,{milliseconds:f,chapters:c});
+ badLabel.data.chapterMilliseconds={"":badLabel.data.foregroundMilliseconds};
+ badLabel.data.activity.chapters=badLabel.data.chapterMilliseconds;
+ const rejected=summarize([oversized,badLabel],hash).receipts;
+ a.ok(rejected.every(r=>!r.usable));
+});

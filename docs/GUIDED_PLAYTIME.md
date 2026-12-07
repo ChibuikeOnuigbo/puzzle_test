@@ -2,6 +2,11 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+The offline first-play checker can now accept the full chapter ledger rather
+than rejecting a thorough player at 100 named chapters. Its tests exercise
+all currently registered names on both finishes and in-progress checkpoints.
+That fixture is synthetic; it is not a player sample.
+
 ## Witness Tape and Receiving replay, 2026-12-07
 
 The [Witness Tape receipt](benchmarks/guided-witness-tape-sealed.json)
