@@ -1,5 +1,12 @@
 # House 17 development log
 
+## Britain leads the history archive
+- Nine British source records replace nine older records, including
+  the Edo entry. There are still 25 optional records and 50 puzzles.
+- The field notebook’s textarea is exclusively the player’s writing.
+  Archive books and the red story book can save a passage only on
+  request, in a separate removable list. No timed note-taking advice.
+
 ## The Hem Exchange porter freezes at the edge of cover
 - The old center-point test let the porter move with a lit shoulder
   visibly protruding from the closed screen. In the Hem Exchange the

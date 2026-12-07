@@ -71,7 +71,7 @@ const HistoryArchive = (() => {
     card.append(...v.clue.map(row=>element("p",row)));
     const where = element("p","Filed at: "+ROOM_CONFIG[v.station].name+".");
     where.className="history-destination";
-    card.append(where);
+    card.append(where,FieldNotebook.excerptButton("history:"+v.id,v.title,v.clue));
     Popups.open({title:v.title,bodyEl:card,buttons:[{label:"Done"},{label:"My notebook",close:false,onClick:()=>Game.openFieldNotebook()}]});
   }
   function issue(v,i,onFiled) {

@@ -3,36 +3,74 @@
 const FieldNotebook = (() => {
   const key = "playerFieldNotes";
   const limit = 8000;
-  const secondAt = 240000;
-  const openingLine = "I’d better write down what I find. I brought a notebook and pen.";
-  const followupLine = "I should jot down the dates and where I found them.";
-  const reminders = () => Math.min(2, Math.max(0, Number(State.flag("fieldNotebookReminders")) || 0));
+  const excerptsKey = "playerBookPassages";
+  const maxExcerpts = 32;
+  const redSentence = "If the house forgets, make it look again.";
+  const excerpts = () => {
+    const list = State.flag(excerptsKey);
+    return Array.isArray(list) ? list.filter(item => item && typeof item.id === "string" &&
+      typeof item.title === "string" && typeof item.text === "string").slice(0,maxExcerpts) : [];
+  };
   function opening() {
-    if (reminders() !== 0) return "";
-    State.setFlag("fieldNotebookReminders", 1);
-    return openingLine;
+    if (Number(State.flag("fieldNotebookReminders")) > 0) return "";
+    State.setFlag("fieldNotebookReminders",1);
+    return "I’ve got my notebook and pen.";
   }
-  function afterInspect(room, id) {
-    const isClue = id.startsWith("history-shelf") ||
-      ({porch:["note","plate"], hallway:["photo","mirror"], study:["type","drawer","photos"],
-        kitchen:["list","bread","kclock"], diningroom:["shelves","dtable"],
-        conservatory:["gramophone"], gallery:["garland"], attic:["photo"]}[room] || []).includes(id);
-    if (!isClue || reminders() !== 1 || State.get().room !== room || document.hidden) return;
-    State.logTime();
-    if (State.get().playMs < secondAt) return;
-    // Don't take over the action or replace its dialogue. Wait until the
-    // clue modal closes; staying in the room is required.
-    const announce = () => {
-      if (reminders() !== 1 || State.get().room !== room || document.hidden || Investigation.trapped()) return;
-      State.setFlag("fieldNotebookReminders", 2);
-      Dialogue.append(followupLine);
-    };
-    const panel = Popups.top();
-    if (!panel) { announce(); return; }
-    if (panel.fieldReminder) return;
-    panel.fieldReminder = true;
-    const previous = panel.opts.onClose;
-    panel.opts.onClose = () => { previous?.(); if (!Popups.count()) announce(); };
+  function paintPassageButton(button,kept) {
+    button.textContent = kept ? "Passage saved" : "Add passage to notebook";
+    button.setAttribute("aria-disabled",String(kept));
+  }
+  function syncPassageButtons() {
+    const ids = new Set(excerpts().map(item=>item.id));
+    for(const button of document.querySelectorAll("button[data-note-passage]"))
+      paintPassageButton(button,ids.has(button.dataset.notePassage));
+  }
+  function excerptButton(id,title,lines) {
+    const control = document.createElement("div");
+    const button = document.createElement("button");
+    const status = document.createElement("span");
+    control.className = "passage-control";
+    button.type = "button";
+    button.className = "btn small";
+    button.dataset.notePassage = id;
+    status.setAttribute("role","status");
+    const present = () => excerpts().some(item => item.id === id);
+    const run = State.get();
+    button.addEventListener("click",() => {
+      if (State.get() !== run || present()) return;
+      const saved = excerpts();
+      if (saved.length >= maxExcerpts) {
+        status.textContent = "Remove a saved passage to make room.";
+        return;
+      }
+      State.setFlag(excerptsKey,[...saved,{id,title,text:lines.join("\n\n")}]);
+      status.textContent = "Saved separately from your writing.";
+      syncPassageButtons();
+    });
+    paintPassageButton(button,present());control.append(button,status);
+    return control;
+  }
+  function paintExcerpts(section) {
+    const wrapper = section.querySelector("[data-field-passages]");
+    const list = wrapper.querySelector("ul");
+    const summary = wrapper.querySelector("summary");
+    const saved = excerpts();
+    wrapper.hidden = !saved.length;
+    summary.textContent = "Saved passages (" + saved.length + ")";
+    list.replaceChildren(...saved.map(item => {
+      const li=document.createElement("li"), book=document.createElement("h3");
+      const text=document.createElement("blockquote"),remove=document.createElement("button");
+      book.textContent=item.title;text.textContent=item.text;
+      remove.type="button";remove.className="btn small";remove.textContent="Remove";
+      remove.setAttribute("aria-label","Remove passage from "+item.title);
+      remove.addEventListener("click",() => {
+        State.setFlag(excerptsKey,excerpts().filter(other=>other.id!==item.id));
+        paintExcerpts(section);
+        syncPassageButtons();
+        (wrapper.hidden?section.querySelector("textarea"):summary).focus({preventScroll:true});
+      });
+      li.append(book,text,remove);return li;
+    }));
   }
   function bind(section) {
     const input = section.querySelector("textarea");
@@ -41,6 +79,7 @@ const FieldNotebook = (() => {
     const original = State.flag(key);
     let last = typeof original === "string" ? original.slice(0, limit) : "";
     input.value = last;
+    paintExcerpts(section);
     let timer = 0;
     function save() {
       clearTimeout(timer);
@@ -60,5 +99,5 @@ const FieldNotebook = (() => {
     window.addEventListener("pagehide", save);
     return () => { window.removeEventListener("pagehide", save); save(); };
   }
-  return {opening, afterInspect, bind, limit};
+  return {opening, excerptButton, redSentence, bind, limit};
 })();

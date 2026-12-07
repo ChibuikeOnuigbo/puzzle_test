@@ -483,6 +483,7 @@ const Game = (() => {
         <label for="field-notebook-text">My field notes</label>
         <textarea id="field-notebook-text" maxlength="${FieldNotebook.limit}" rows="7" placeholder="Write down what you notice…" spellcheck="false"></textarea>
         <p data-field-notes-status role="status"></p>
+        <details data-field-passages hidden><summary>Saved passages</summary><ul></ul></details>
       </section>
       <section data-notebook-page="checkpoints" hidden aria-label="Checkpoint archive">
         <div class="checkpoint-filters">
@@ -913,9 +914,10 @@ const Game = (() => {
     const el = document.createElement("div");
     el.innerHTML = `
       <p>The clasp springs. The red notebook holds a single sentence, written hundreds of times, page after page:</p>
-      <p style="text-align:center;font-style:italic;font-size:18px;margin:10px 0">“If the house forgets, make it look again.”</p>
+      <p style="text-align:center;font-style:italic;font-size:18px;margin:10px 0">“${FieldNotebook.redSentence}”</p>
       <p>The back cover is thicker than the front. Hollow. Inside the hollow: <b>an iron key</b> with three teeth, older than the notebook by decades.</p>
       <p style="color:#a5503c;margin-top:8px">Downstairs, something clicks. Loudly. Once.</p>`;
+    el.append(FieldNotebook.excerptButton("red:notebook","The red notebook",[FieldNotebook.redSentence]));
     Popups.open({
       title: "THE RED NOTEBOOK",
       bodyEl: el,

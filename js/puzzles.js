@@ -2042,10 +2042,11 @@ const RoomActions = {
     },
     notebook() {
       if (State.flag("notebookOpen")) {
-        Dialogue.say(Dialogue.pick("nb_after", [
-          "“If the house forgets, make it look again.” I have the sentence memorized now.",
-          "The notebook lies open. Its one sentence hasn't grown a second one.",
-        ]));
+        const book = document.createElement("div");
+        const line = document.createElement("blockquote");
+        line.textContent = FieldNotebook.redSentence;
+        book.append(line,FieldNotebook.excerptButton("red:notebook","The red notebook",[FieldNotebook.redSentence]));
+        Popups.open({title:"THE RED NOTEBOOK",bodyEl:book});
         return;
       }
       if (State.get().objective === "study_locked" || State.get().objective === "find_study") {

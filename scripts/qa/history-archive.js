@@ -31,6 +31,8 @@ async function run(browser,touch){
   const bank=await page.evaluate(()=>HISTORY_17);
   assert.equal(bank.length,25);
   assert.equal(new Set(bank.map(v=>v.id)).size,25);
+  assert.ok(bank.some(v=>v.id==="longitude") && bank.some(v=>v.id==="windsor"));
+  assert.ok(!bank.some(v=>v.id==="edo"));
   const locations=[
     ["study","hallway"],["attic","projection"],["hallway","basement"],["study","linenroom"],
     ["basement","projection"],["gallery","study"],["study","frontbedroom"],["basement","attic"],
@@ -44,7 +46,7 @@ async function run(browser,touch){
   assert.match(await top().textContent(),/source is on the shelf in The Study/);
   assert.equal(await top().getByRole("button",{name:"File",exact:true}).count(),0);
   await close();await close();
-  const select=touch?[0,1,11,24]:bank.map((_,i)=>i);
+  const select=bank.map((_,i)=>i);
   let solved=0;
   for(const index of select){
      const volume=bank[index],[shelf,station]=locations[index];
@@ -56,6 +58,17 @@ async function run(browser,touch){
      assert.ok((await top().textContent()).includes(volume.clue[0]));
      assert.ok(await page.evaluate(id=>State.flag("history-found-"+id),volume.id));
      if(index===0){
+       assert.equal(await page.evaluate(()=>!!State.flag("playerBookPassages")),false,"reading does not take notes");
+       await use(top().getByRole("button",{name:"Add passage to notebook"}));
+       await top().getByRole("button",{name:"Passage saved"}).waitFor();
+       assert.equal(await page.evaluate(()=>State.flag("playerBookPassages").length),1);
+       await use(top().getByRole("button",{name:"My notebook",exact:true}));
+       assert.equal(await top().getByLabel("My field notes").inputValue(),"","clipping doesn’t type in freeform notes");
+       await use(top().getByText("Saved passages (1)",{exact:true}));
+       assert.equal(await top().locator("blockquote").textContent(),volume.clue.join("\n\n"));
+       await use(top().getByRole("button",{name:"Remove passage from "+volume.title,exact:true}));
+       await close();
+       await use(top().getByRole("button",{name:"Add passage to notebook",exact:true}));
        await use(top().getByRole("button",{name:"My notebook",exact:true}));
        await top().getByLabel("My field notes").fill("Remember the picture, not just the date.");
        await close();
@@ -83,9 +96,17 @@ async function run(browser,touch){
      }
      await close();
   }
-  assert.equal(solved,touch?8:50);
+  assert.equal(solved,50);
   await page.reload();await page.locator("#loader").waitFor({state:"hidden"});await use(page.locator("#btn-continue"));
   assert.equal(await page.evaluate(()=>State.flag("playerFieldNotes")),"Remember the picture, not just the date.");
+  assert.deepEqual(await page.evaluate(()=>State.flag("playerBookPassages").map(x=>x.id)),["history:longitude"]);
+  await use(page.locator("#btn-notes"));
+  await use(top().getByRole("button",{name:"My notebook",exact:true}));
+  await use(top().getByText("Saved passages (1)",{exact:true}));
+  await use(top().getByRole("button",{name:"Remove passage from The Greenwich longitude papers",exact:true}));
+  assert.equal(await page.evaluate(()=>State.flag("playerBookPassages").length),0);
+  assert.equal(await top().getByLabel("My field notes").inputValue(),"Remember the picture, not just the date.");
+  await close();
   assert.equal(await page.evaluate(()=>Object.keys(State.get().flags).filter(k=>k.startsWith("history-done-")).length),solved);
   assert.deepEqual(errors,[]);
   console.log("PASS history archives",touch?"360px touch":"keyboard",solved,"actual puzzles filed and restored");

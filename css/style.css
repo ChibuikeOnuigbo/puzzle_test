@@ -1512,6 +1512,16 @@ body.reduced .relief-steps { animation:none; }
 .field-notebook-page textarea:focus-visible { outline:2px solid #d4aa70;outline-offset:2px; }
 .field-notebook-page [role=status] { min-height:1.2em;margin:.25rem 0;color:#c9b68f;font-size:.83rem; }
 
+.field-notebook-page [data-field-passages] { margin-top:.25rem; }
+.field-notebook-page [data-field-passages] summary { min-height:44px;align-content:center;cursor:pointer;color:#e0c7a0; }
+.field-notebook-page [data-field-passages] ul { margin:.25rem 0;padding-inline-start:1rem; }
+.field-notebook-page [data-field-passages] li { margin-block:.65rem; }
+.field-notebook-page [data-field-passages] blockquote { white-space:pre-wrap;overflow-wrap:anywhere;margin:.28rem 0 .45rem; }
+.field-notebook-page [data-field-passages] button, .passage-control button { min-height:44px; }
+.passage-control { display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .65rem;margin-block:.55rem .2rem; }
+.passage-control button[aria-disabled=true] { opacity:.72;cursor:default; }
+.passage-control [role=status] { color:#c3ac89;font-size:.85em; }
+
 .history-index { display:grid;gap:.6rem; }
 .history-index section { display:flex;flex-wrap:wrap;gap:.45rem;padding-block:.1rem .4rem; }
 .history-index h3 { flex:0 0 100%;margin:.1rem 0 .2rem; }
