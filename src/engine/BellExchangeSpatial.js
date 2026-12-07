@@ -80,16 +80,38 @@ function resolveKeeper(s,proposal,before,player){
   }
   return false;
 }
-// Same traversable silhouette as the generated walls. Narrow archive
-// apertures leave real corners; endpoints in the same room are not
-// proof of a clear view around their corner.
+// Clip the horizontal gaze segment to every open floor rectangle.
+// The visible portions must cover the entire ray without a gap; stepping
+// along the ray at fixed distances used to skip thin diagonal corners.
 function see(s,from,to){
-  const n=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.z-from.z)/.04));
-  for(let i=0;i<=n;i++){
-    const t=i/n;
-    if(!floor(s,from.x+(to.x-from.x)*t,from.z+(to.z-from.z)*t))return false;
+  if(![from?.x,from?.z,to?.x,to?.z].every(Number.isFinite))return false;
+  const dx=to.x-from.x,dz=to.z-from.z,intervals=[];
+  for(const room of traversable){
+    if(!present(s,room))continue;
+    let lo=0,hi=1;
+    if(dx===0){if(from.x<room.x0||from.x>room.x1)continue;}
+    else{
+      const a=(room.x0-from.x)/dx,b=(room.x1-from.x)/dx;
+      lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+    }
+    if(dz===0){if(from.z<room.z0||from.z>room.z1)continue;}
+    else{
+      const a=(room.z0-from.z)/dz,b=(room.z1-from.z)/dz;
+      lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+    }
+    if(lo>hi)continue;
+    if(lo===0&&hi===1)return true;
+    intervals.push([lo,hi]);
   }
-  return true;
+  intervals.sort((a,b)=>a[0]-b[0]);
+  let end=0;
+  for(const [start,stop] of intervals){
+    // Permit roundoff at exactly shared joins, not a physical seam.
+    if(start>end+1e-12)return false;
+    end=Math.max(end,stop);
+    if(end===1)return true;
+  }
+  return false;
 }
 function pick(s,v,max=2.4,actor){
   const obstacle=body(s,actor),dx=Math.sin(v.yaw),dz=Math.cos(v.yaw);

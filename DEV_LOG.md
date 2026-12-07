@@ -1,5 +1,13 @@
 # House 17 development log
 
+## A grazing look no longer leaks through archive corners
+- The Bell Exchange clips a line of sight against the actual open
+  space. Fixed-length samples sometimes stepped across an extremely
+  thin diagonal corner without encountering its wall.
+- The new ray accepts only a continuous open path; it still works
+  through an open doorway, and does not change body collision or
+  sound. The isolated model is faster; device FPS was not inferred.
+
 ## Keep keyboard focus when a receipt is revealed
 - At the Window Ledger and the Measuring Loft, a correct press
   now hands focus to the newly available evidence. No extra tab
