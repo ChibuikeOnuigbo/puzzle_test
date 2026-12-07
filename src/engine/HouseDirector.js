@@ -61,6 +61,39 @@ class HouseDirector {
     return accessible;
   }
 
+  // Reverse traversal finds every room that can reach either the current
+  // anchor or the exit. Unlike traversing from the player, it cannot mistake
+  // a one-way branch mouth for a viable return.
+  retreatSet(playerRoom, solved, edges) {
+    const open = solved === undefined ? null : new Set(solved);
+    const parents = new Map();
+    const backLink = (from,to) => {
+      if (!parents.has(to)) parents.set(to, []);
+      parents.get(to).push(from);
+    };
+    for (const edge of edges.values()) {
+      if (open && !edge.requires.every(key => open.has(key))) continue;
+      backLink(edge.from, edge.to);
+      if (!edge.oneWay) backLink(edge.to, edge.from);
+    }
+    const safe = new Set([playerRoom, this.exit]), queue = [...safe];
+    for (let i=0; i<queue.length; i++) for (const prior of parents.get(queue[i]) ?? []) {
+      if (!safe.has(prior)) { safe.add(prior); queue.push(prior); }
+    }
+    return safe;
+  }
+
+  // Make no assumptions about scripted endings or room-local puzzle side
+  // effects. For a shift, defend routes it newly offers or changes.
+  losesRetreat(playerRoom, solved, after, edges, requireNew) {
+    const safe = this.retreatSet(playerRoom, solved, edges);
+    const stranded = [...after].filter(room => !safe.has(room));
+    if (!stranded.length) return false;
+    const before = this.reachable(playerRoom, solved);
+    const wasSafe = this.retreatSet(playerRoom, solved, this.edges);
+    return stranded.some(room => before.has(room) ? wasSafe.has(room) : requireNew);
+  }
+
   // Pass preservedRooms to protect currently needed clues or unlock mechanisms, in
   // addition to the critical inventory and exit. Model checks aren't a complete
   // game solvability proof: doors can have arbitrary script conditions.
@@ -119,6 +152,7 @@ class HouseDirector {
       return !exits.has(playerRoom) && !exits.has(this.exit);
     })) return deny("stranded-restored-room");
     if ([...protectedRooms].some(room => !afterFuture.has(room))) return deny("severed-future-route");
+    if (this.losesRetreat(playerRoom, undefined, afterFuture, edges, true)) return deny("stranded-enterable-room");
     if (solved !== undefined) {
       const before = this.reachable(playerRoom, solved);
       const after = this.reachable(playerRoom, solved, edges);
@@ -129,6 +163,9 @@ class HouseDirector {
       })) return deny("stranded-restored-room");
       if ([...protectedRooms].some(room => before.has(room) && !after.has(room))) return deny("severed-open-route");
       if (before.size > 1 && after.size === 1) return deny("stranded-behind-locked-door");
+      // A new encounter can have a room-local unlock, but a formerly open
+      // return cannot quietly turn into an unavailable conditional door.
+      if (this.losesRetreat(playerRoom, solved, after, edges, false)) return deny("stranded-enterable-room");
     }
     for (const id of removed) {
       const door = this.edges.get(id);

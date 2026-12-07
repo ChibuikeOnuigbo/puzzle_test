@@ -1,5 +1,19 @@
 # House 17 development log
 
+## Protect a return before the House moves a doorway
+- Reproduced a directed shift that left the current route to the exit open
+  while creating a live side entrance the player could never leave.
+- Now validate reverse reachability to the current threshold or the exit
+  before committing a shift. Reject newly exposed terminal branches and
+  preserve previously open returns against suddenly unsatisfied gates.
+  An authored endpoint unrelated to the mutation stays as authored.
+- Regression covers an atomic denial, locked and valid bypasses, unrelated
+  authored terminals, and 1,000 seeded directed layouts. The scoped graph
+  tests do not certify an uninterrupted campaign or change playtime.
+- Next: play the real Printmaker, Green Sill and Return Shunt flows to vet
+  that their legitimate changes and their wrong-turn recovery still work.
+
+
 ## Silt Nursery: water and metal you can read
 - Rebuilt the existing rat-route table as recessed iron channels in a worn
   wet-cast bed, with separately shaded cups, cage bars, brass selector faces
