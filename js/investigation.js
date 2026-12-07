@@ -395,7 +395,7 @@ const Investigation = (() => {
 
   function maybeDelete() {
     if (state().encounter || !cases.every(feed => progress(feed.room) === "confirmed")) return false;
-    if (!Survey.guard("reference") || !Survey.guard("west")) return true;
+    if ((!Survey.referenceOptional() && !Survey.guard("reference")) || !Survey.guard("west")) return true;
     const body = document.createElement("div");
     body.innerHTML = "<p>The bed in the section drawing stands clear of the floor. Red pencil marks the gap behind its footboard. Whoever surveyed this room wanted that clearance recorded.</p><p>On the next sheet, the doorway stops at the wallpaper. An ink smear trails out of the seam.</p>";
     Popups.open({

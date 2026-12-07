@@ -4589,3 +4589,14 @@ releases on touch cancellation or resize; keyboard and mouse still work.
   All gate drawings and clue positions are original to House 17.
 - Next: audit the required reference dossier and keep the physical investigation
   separate from optional recorder work. Guided coverage is not first-play timing.
+
+### Keep the reference dossier off the critical path
+
+- Once the three recorder scenes are physically verified and the West
+  evidence is filed, the last drawing starts the Collector sequence.
+  The demonstration, Counterfoil, and cassette remain playable in the
+  reference file without holding up the bedroom.
+- The optional cassette can still give local leads to players who start it.
+  Standard and older Full Survey saves keep their existing requirements.
+- Next: audit the West folio for a direct clue-to-action step without
+  changing its story or the pursuit's recovery paths.

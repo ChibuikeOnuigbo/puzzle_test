@@ -7,6 +7,11 @@ already been opened with their usual keys. It ends inside the restored
 West Bedroom; it does not model the Borrowed Wall, the Collector chase
 or the alternate upstairs entrance to the Front Bedroom.
 
+On fresh Full Survey saves, this slice still covers the optional cassette.
+The main route to the Collector does not require it; the three physical
+anomalies and the West dossier still do. The state count below applies
+to the modeled cassette-and-West sequence, not to the shortened route.
+
 The Basement cassette, three field tags, corrected clock alignment and
 earliest changed exposure are modeled as distinct actions. A second
 sequence installs the linen pad and brass grip, distinguishes the

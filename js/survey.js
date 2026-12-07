@@ -1,6 +1,7 @@
 /* The optional full survey keeps filed records in the ordinary local save. */
 const Survey = (() => {
   const enabled = () => State.flag("fullSurvey") === true;
+  const referenceOptional = () => enabled() && State.flag("referenceFileOptional") === true;
   const seen = ([room, spot]) => State.flag("survey-source-" + room + "-" + spot);
   const filed = (file, index) => State.flag("survey-case-" + file.id + "-" + index);
   const caseCount = () => SURVEY_FILES.reduce((total, file) => total + file.cases.length, 0);
@@ -146,7 +147,7 @@ const Survey = (() => {
     const replayPending = file.id === "reference" && ReferenceReplay.pending();
     const checks = outstanding(file).map(([, label]) => `<li>${label}</li>`).join("");
     body.innerHTML = `
-      <p class="survey-progress">Filed ${totalFiled()} of ${caseCount()} survey cases</p>
+      <p class="survey-progress">Filed ${totalFiled()} of ${caseCount()} survey cases${file.id === "reference" && referenceOptional() ? " · Optional casework" : ""}</p>
       <div class="survey-grid">
         <div><h3>Field records</h3>${recordsMarkup(file.sources)}</div>
         <div class="survey-cases">${station ? `<h3>${file.cases[index][0]}</h3><p>${file.cases[index][1]}</p>
@@ -248,5 +249,5 @@ const Survey = (() => {
     return true;
   }
 
-  return { enabled, observe, guard, open, work, completeStation, objective, totalFiled, caseCount };
+  return { enabled, referenceOptional, observe, guard, open, work, completeStation, objective, totalFiled, caseCount };
 })();

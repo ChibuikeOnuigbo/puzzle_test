@@ -44,13 +44,25 @@ async function run(browser,n,mode="fresh"){
     await page.evaluate(({n,mode,touch})=>{
       for(const [k,v] of Object.entries({reducedMotion:touch,quality:touch?"low":"high",fog:false,tiredness:false,master:0}))Settings.set(k,v);
       State.get().counts.code=String(3100+n);
-      if(mode==="legacy")delete State.get().flags.collectorRunRequired;
-      const prior=["entered","act2","basementUnlocked","basementPower","demo-filed","counterfoil-filed","referenceReplayComplete","portraitSorted","vacancyRegister"];
+      if(mode==="legacy"){delete State.get().flags.collectorRunRequired;delete State.get().flags.referenceFileOptional;}
+      const prior=["entered","act2","basementUnlocked","basementPower","portraitSorted","vacancyRegister"];
       for(const f of prior)State.setFlag(f);
-      for(const file of ["reference","west"])for(const i of [0,1,2])State.setFlag(`survey-case-${file}-${i}`);
+      for(const i of [0,1,2])State.setFlag(`survey-case-west-${i}`);
       for(const r of ["hallway","kitchen","study"])State.get().investigation.cases[r]="confirmed";
       State.setRoom("childroom");Dialogue.clear();Rooms.render();Game.refreshHUD();
     },{n,mode,touch});
+    if (mode === "legacy") {
+      await hit("cdrawings"); await page.locator("[data-survey-file=reference]").waitFor(); await close();
+      await page.evaluate(()=> {
+        for(const f of ["demo-filed","counterfoil-filed","referenceReplayComplete"]) State.setFlag(f);
+        for(const i of [0,1,2]) State.setFlag(`survey-case-reference-${i}`);
+      });
+    } else if (mode === "fresh") {
+      await page.evaluate(()=> {State.setFlag("portraitSorted",false);});
+      await hit("cdrawings"); await page.locator("[data-survey-file=west]").waitFor(); await close();
+      await page.evaluate(()=> {State.setFlag("portraitSorted");});
+      assert.equal(await page.evaluate(() => Boolean(State.flag("demo-filed") || State.flag("counterfoil-filed") || State.flag("referenceReplayComplete"))),false);
+    }
     await hit("cdrawings");await dialog("THE LAST DRAWING").waitFor();
     await input(page.getByRole("button",{name:"Look at the doorway"}));await gone();
     await hit("bed");await input(page.getByRole("button",{name:"Hold still"}));await gone();
