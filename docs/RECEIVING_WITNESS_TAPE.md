@@ -26,3 +26,11 @@ This case uses original rooms, imagery and an original paired-clock test.
 are a visual reference for giving ordinary lighting and actual anomalies
 distinct causes. No external frames or code were used. Headless and
 guided checks are not an estimate of first-play duration.
+
+The illustrated Witness Tape rooms now use four floor-seated, full-wall
+frames. The recorded room through each opening stays behind the casing.
+The booth’s table and CRT stands sit together, with a clear approach to the
+left return even in Low. The housing, dial and click positions move
+together; native collision, actual evidence and entry conditions do not.
+The whole-room geometry check seeds the prerequisite production receipts
+so the Receiving entrance is included, not only the interior returns.

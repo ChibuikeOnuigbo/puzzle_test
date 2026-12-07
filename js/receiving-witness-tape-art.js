@@ -7,7 +7,7 @@ const ReceivingWitnessTapeArt=(T=>{
  const R=(x,y,w,h,fill,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
  const casing="M-212 39Q-222-111-192-151Q0-165 192-150Q216-135 217 35Q218 72 187 79Q0 90-190 80Q-215 74-212 39Z";
  const glass="M-174 26Q-183-93-155-113Q0-127 155-112Q176-101 175 30Q173 54 151 56Q0 66-155 56Q-173 51-174 26Z";
- const knobs=Object.freeze({columns:[457,897],seek:[397,453,834,891],sync:[512,950],mark:[566,1003],report:[654,627],switch:[339,777]});
+ const knobs=Object.freeze({columns:[487,897],seek:[427,483,834,891],sync:[542,950],mark:[596,1003],report:[654,627],switch:[369,777]});
  function doorway(x,y){
    return `<g transform="translate(${x} ${y})">${P("M-21 27v-65h45v65Z","#333632","#7e8a6d",3)}
      ${P("M-16 24v-57H19v57Z","#272e2d","#535d52",1.8)}
@@ -56,7 +56,7 @@ const ReceivingWitnessTapeArt=(T=>{
       P(retained.relay?"M39 104h8":"M39 93h8","none","#554b42",1.4)+
       P("M32 84l8-4 6 6-11 3Z","#827461","#463b35",1.55):"";
 
-   return `<g data-tape-monitor="${slot}" transform="translate(${x} 332) scale(.82)">
+   return `<g data-tape-monitor="${slot}" transform="translate(${x} 365) scale(.82)">
     <defs><clipPath id="${clip}">${P(glass,"white")}</clipPath></defs>
     ${E(2,121,188,23,"#1e1c1e")}
     ${q==="low"?"":P("M-156 65q-16 9 12 17m196-17 13 12m66-15 20 5m-317-14 21-2","none","#8c7970",1.4,'opacity=".39"')}
@@ -78,11 +78,11 @@ const ReceivingWitnessTapeArt=(T=>{
  function stage(e,s,slots=[0,1],q="high",{door="",hot=""}={}){
    const pipes=P("M137 53v77h1006m-69 0v165m-867-14v130","none","#48413a",8.3)+P("M139 57v71h1003m-69 2v161","none","#74624e",1.25);
    const plaster=q==="low"?"":P("M98 87h1084v432H98Z","url(#rwt-wall)","none",1,'opacity=".60" style="mix-blend-mode:soft-light"');
-   const deck=P("M320 450h746l89 110H266Z","url(#rwt-bench)","#302720",5.4)+P("M267 559h889v37H267Z","url(#rwt-bench)","#2f261f",5);
-   const grain=q==="low"?"":P("M275 562h871v30H275Z","url(#rwt-material)","none",1,'opacity=".55" style="mix-blend-mode:soft-light"');
+   const deck=P("M331 450h735l89 110H291Z","url(#rwt-bench)","#302720",5.4)+P("M291 559h865v37H291Z","url(#rwt-bench)","#2f261f",5);
+   const grain=q==="low"?"":P("M299 562h847v30H299Z","url(#rwt-material)","none",1,'opacity=".55" style="mix-blend-mode:soft-light"');
    const knob=(x,key)=>`<g id="v_tape-${key}" transform="translate(${x} 526)">${P("M-34 5h61l17 19h-90Z","url(#rwt-bead)","#302723",2.5)}${E(0,2,24,12,"#514c40","#282721",3)}
        ${E(0,-2,17,8.7,"#7e6b55","#37332d",1.7)}${P("M-3-8l4 9","none","#b59e79",2)}</g>`;
-   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">${def(q)}
+   return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-door-wall="98,87,1182,516">${def(q)}
       <g id="layer-back">${R(0,0,1280,720,"#242423")}${P("M98 87h1084v432H98Z","#4b443b")}${plaster}
       ${P("M108 191h1061m-1061 189h1066m-1066 30h1066","none","#35302b",2.7)}
       ${R(98,87,1084,433,"url(#rwt-lamp)")}
@@ -92,9 +92,9 @@ const ReceivingWitnessTapeArt=(T=>{
       ${P("M98 516h1084l98 204H0Z","#342e2d")}${pipes}
       ${P("M99 517h1076m-1108 84h1150m-1174 58h1198","none","#262422",3)}
       ${P("M919 610q31-6 42 1t90 2m-103 14q43 16 86 4","none","#241f20",5.2,'opacity=".80"')}
-      ${P("M288 590h39l-9 83h-31Zm915 0h35v83h-29Z","url(#rwt-bench)","#26221f",4)}${deck}${grain}
-      ${door}${monitor(e,q,457,slots[0],s.local[slots[0]],"left",s.aligned[slots[0]]!==null,s.strips[slots[0]])}
-      ${monitor(e,q,897,slots[1],s.local[slots[1]],"right",s.aligned[slots[1]]!==null,s.strips[slots[1]])}
+      ${P("M299 590h39l-9 83h-31Zm788 0h36l12 83h-35Z","url(#rwt-bench)","#26221f",4)}${deck}${grain}
+      ${door}${monitor(e,q,knobs.columns[0],slots[0],s.local[slots[0]],"left",s.aligned[slots[0]]!==null,s.strips[slots[0]])}
+      ${monitor(e,q,knobs.columns[1],slots[1],s.local[slots[1]],"right",s.aligned[slots[1]]!==null,s.strips[slots[1]])}
       ${[0,1].map(i=>{
         const x=knobs.columns[i],wind=knobs.seek.slice(i*2,i*2+2);
         return `<g data-tape-reel="${i}">

@@ -3968,3 +3968,14 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Four warmed batches of 100 search calls fell from a median 1.47 seconds to
   0.17 seconds on the local Node benchmark. That measures route functions only,
   not browser frames, active playtime or saved progression.
+
+### Dec 7 · Give the Witness Tape exits usable width
+The 311-room post-update sweep flagged the Witness Office and Recorder
+Booth return apertures at 107 by 335 stage pixels. Refit both, shifted
+the Receiving entry further onto its wall, and grounded the booth's
+threshold and left return path. The left CRT clears the frame; both
+CRT stands now seat on the console and both furniture legs mount beneath
+it. Electronics, dial positions and control targets stay aligned. The
+door sweep now includes all four unlocked Witness Tape frames and counts
+actual clear openings. No new puzzle gate, artificial wait or claim
+about first-time duration.

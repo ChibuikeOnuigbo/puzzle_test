@@ -117,14 +117,14 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
    }
  }
  const frame=(hs,preview,id,box,room,text)=>{
-   const art=RoomArt.threshold(id,box,{arch:false,open:true,leaf:false,stone:"#74634f",receiving:room});
+   const art=RoomArt.threshold(id,box,{arch:false,open:true,leaf:false,stone:"#74634f",receiving:room,wallFrame:true});
    const hit=preview?"":hs(id,box.x,box.y,box.width,box.height,text,"v_"+id);
    return {art,hit};
  };
- function entry(hs,preview){return enabled()?frame(hs,preview,"tape-entry",{x:971,y:176,width:136,height:351},corridor,"Enter the witness office"):{art:"",hit:""};}
+ function entry(hs,preview){return enabled()?frame(hs,preview,"tape-entry",{x:941,y:176,width:163,height:351},corridor,"Enter the witness office"):{art:"",hit:""};}
  function scene(id,preview=false){return (hs=()=>{})=>{
    const {e,s,slots}=data();
-   const a=frame(hs,preview,id===corridor?"tape-home":"tape-back",{x:116,y:182,width:137,height:350},id===corridor?home:corridor,id===corridor?"Return to Receiving":"Return to the staff mount");
+   const a=frame(hs,preview,id===corridor?"tape-home":"tape-back",id===corridor?{x:125,y:182,width:165,height:350}:{x:125,y:170,width:157,height:346},id===corridor?home:corridor,id===corridor?"Return to Receiving":"Return to the staff mount");
    let art=a.art,hot=a.hit;
    const add=(k,x,y,w,h,name)=>{if(!preview)hot+=hs("tape-"+k,x-w/2,y-h/2,w,h,name);};
    if(id===corridor){

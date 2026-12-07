@@ -126,7 +126,7 @@ const RoomArt = (() => {
       return `<path d="M${fmt(px)} ${fmt(py)}l${fmt(Math.cos(a)*9)} ${fmt(Math.sin(a)*9)}" stroke="#3c332e" stroke-width="1.7" opacity=".72"/>`;
     }).join(""):"";
     return `<g id="v_${id}" transform="translate(${x} ${y})" data-fitted-threshold="${arched?"arch":"rect"}"
-        ${aperture(fmt(w-2*inner),fmt(h-inner))} data-door-pose="${!leaf?"passage":open?"ajar":"closed"}" data-hinge-side="${flip?"right":"left"}">
+        ${aperture(fmt(w-2*inner),fmt(h-inner))}${options.wallFrame===true?` data-wall-frame="${x},${y},${w},${h}"`:""} data-door-pose="${!leaf?"passage":open?"ajar":"closed"}" data-hinge-side="${flip?"right":"left"}">
       <defs><clipPath id="${prefix}-opening"><path d="${bore}"/></clipPath><clipPath id="${prefix}-slab"><path d="${outline}"/></clipPath>
         <linearGradient id="${prefix}-depth" x2="0%" y2="100%"><stop stop-color="#1b151b"/><stop offset=".58" stop-color="#201c21"/><stop offset="1" stop-color="#43342c"/></linearGradient>
         <linearGradient id="${prefix}-casing" x2="100%" y2="18%"><stop stop-color="${shade(stone,.88)}"/><stop offset=".34" stop-color="${shade(stone,1.21)}"/><stop offset=".77" stop-color="${stone}"/><stop offset="1" stop-color="${shade(stone,.65)}"/></linearGradient>

@@ -16,6 +16,18 @@ const scope=process.argv.includes("--scope");
      Settings.set("quality","high");Settings.set("reducedMotion",true);Settings.set("fog",false);
      State.setFlag("entered");State.get().counts.code=String(seed);
      State.setFlag("wash-receipt-filed");State.setFlag("lockboxOpen");
+     const tines=TwoTines.edition(seed), forged=TwoTines.fresh();
+     forged.seen=3;
+     TwoTines.act(tines,forged,"material",tines.material);TwoTines.act(tines,forged,"slide",tines.slot);
+     for(let i=0;i<tines.phase;i++)TwoTines.act(tines,forged,"turn",1);
+     TwoTines.act(tines,forged,"strike");TwoTines.act(tines,forged,"take");State.setFlag(TwoTines.key,forged);
+     const address=CreasedAddress.edition(seed);
+     State.setFlag(CreasedAddress.key,{...CreasedAddress.fresh(),stock:address.stock,reverse:address.reverse,
+       x:address.x,y:address.y,folds:3,pressed:true,filed:true,noticed:true});
+     const turntable=ReceivingTurntable.pattern(seed);
+     State.setFlag(ReceivingTurntable.key,{...ReceivingTurntable.fresh(),proof:true,
+       stop:turntable.trueStop,docked:true,chock:true,spare:turntable.trueRim,room:ReceivingTurntable.alcove});
+
      State.setFlag("underpaint",{rag:true,lamp:true,glass:true,trace:Underpaint.edition(seed).falseId,wipes:2,filed:true});
      State.setFlag("mile-of-rain",{crossed:true,proof:true});
      State.setFlag("button-ledger",{sleeve:true,placed:true,dials:e.order.map(q=>e.buttons[q]),filed:true});
@@ -62,6 +74,12 @@ const scope=process.argv.includes("--scope");
      if(why.length)issues.push({r,id,why});
    }
    a.deepEqual(issues,[]);
+   if(!scope){
+     const witness=scan.wallFrames.filter(f=>["v_tape-home","v_tape-back","v_tape-console","v_tape-entry"].includes(f.id));
+     a.equal(new Set(witness.map(f=>f.id)).size,4,"all four physical Witness Tape apertures are measured");
+     a.deepEqual(scan.ratios.filter(f=>f.id.startsWith("v_tape-")),[]);
+   }
+
    a.ok(scan.wallFrames.length>=10,"measure actual touched door frames against full walls");
    a.ok(scan.measured>=scan.wallFrames.length);
    a.deepEqual(errors,[]);

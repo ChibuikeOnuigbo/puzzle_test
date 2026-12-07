@@ -59,6 +59,15 @@ async function run(b,touch){
     return;
   }
   await press("plate");await press("console");await ready("tapesurvey");
+  const gap=await p.evaluate(()=>{
+    const svg=document.querySelector("#scene-holder > svg");
+    const door=svg.querySelector("#v_tape-back > [data-door-casing]"), screen=svg.querySelector('[data-tape-monitor="left"]');
+    if(!door||!screen)return null;
+    const d=door.getBoundingClientRect(),m=screen.getBoundingClientRect();
+    return (m.left-d.right)*1280/svg.getBoundingClientRect().width;
+  });
+  a.ok(gap>=7,"at least seven stage pixels separate the monitor and the retreat jamb: "+gap);
+
   const base=await saved();marks.drag=Date.now()-start;
   await drag(0,1,async()=>{a.deepEqual(await saved(),base);a.equal(await display(0),3);a.equal(await display(1),0);if(record)await p.waitForTimeout(230);});
   a.deepEqual(await saved(),[3,0,0]);await shot("committed");
