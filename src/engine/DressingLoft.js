@@ -25,6 +25,8 @@ const DressingLoft=((F,O,AI)=>{
  const rail=prop("rail",1.79,1.26,2.68,"Examine Nell’s folded schedule",.15,1.30);
  const witness=prop("tag",-1.41,1.32,.38,"Read the seamed fitting tag",.16,1.25);
  const leave=prop("leave",-1.87,1.14,-3.145,"Return to the Glass Siding",.20,1.58);
+ const stage=prop("stage",-1.76,1.24,3.166,"Go through to the Scenery Dock",.36,1.61);
+ const stageApproach=V(-1.76,eye,2.54);
  const left=V(-1.45,eye,.015),flank=V(-.85,eye,2.24),right=V(1.80,eye,-.82);
  const pocket=V(1.90,eye,2.42),sill=V(1.66,eye,.44);
  const landmarks=Object.freeze({start,left,flank,right,pocket,sill});
@@ -167,7 +169,7 @@ const DressingLoft=((F,O,AI)=>{
      (isFold(o)?hardRay(p,o):railRay(t,p,o));
  }
  function pick(t,v){
-   return [leave,witness,...(t.s.slot>0?[backward]:[]),...(t.s.slot<2?[forward]:[]),...(!t.s.kept?[rail]:[])].filter(o=>reach(t,v,o)).sort((a,b)=>dist(v,a)-dist(v,b))[0]||null;
+   return [leave,...(t.s.kept?[stage]:[]),witness,...(t.s.slot>0?[backward]:[]),...(t.s.slot<2?[forward]:[]),...(!t.s.kept?[rail]:[])].filter(o=>reach(t,v,o)).sort((a,b)=>dist(v,a)-dist(v,b))[0]||null;
  }
  function act(t,v,id,arg,instant=false){
    if(t.caught)return "";
@@ -224,7 +226,7 @@ const DressingLoft=((F,O,AI)=>{
    if(t.watch)v.yaw=Math.atan2(t.actor.position.x-v.x,t.actor.position.z-v.z);
    return tick(t,v,dt);
  }
- return Object.freeze({home,room,key,own,bounds,boxes,wardrobe,cabinet,hinge,backward,forward,rail,witness,leave,landmarks,marks,maxY,eye,
+ return Object.freeze({home,room,key,own,bounds,boxes,wardrobe,cabinet,hinge,backward,forward,rail,witness,leave,stage,stageApproach,landmarks,marks,maxY,eye,
    edition,restore,fresh,initial,angle,footprint,railRay,path,move,pick,act,tick,fixedMove,fixedStep,inCover,dist,direction,playerRadius});
 })(typeof module==="object"&&module.exports?require("./FoldingScreen"):FoldingScreen,
    typeof module==="object"&&module.exports?require("./GlassOptics"):GlassOptics,

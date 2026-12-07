@@ -49,6 +49,18 @@ const DressingLoftArt=((L,F)=>{
    h(quad,ink.brass,.014,x-.48,x+.48,z,z+.065);
    h(quad,ink.soot,.012,x-.49,x+.49,z-.18,z);
  }
+ function stageDoor(t,quad){
+   if(!t.s.kept)return;
+   const {x,z}=L.stage,height=2.27;
+   wall(quad,ink.soot,z+.007,x-.55,x+.55,.008,height);
+   for(const u of [-1,1]){
+     block(quad,ink.edge,x+u*.579-.047,x+u*.579+.047,z-.066,z+.028,0,2.37);
+     block(quad,ink.steel,x+u*.579-.032,x+u*.579+.032,z-.072,z-.030,.06,.19);
+   }
+   block(quad,ink.wood,x-.625,x+.625,z-.069,z+.03,height,2.37);
+   h(quad,ink.brass,.018,x-.538,x+.535,z-.118,z+.024);
+   quad(ink.glass,[x-.52,.023,z+.002],[x+.51,.023,z+.002],[x+.206,.54,z+.005],[x-.147,.54,z+.005]);
+ }
  function staticGeometry(e,quality,quad){
    const b=L.bounds;
    h(quad,ink.floor,-.003,b.x0,b.x1,b.z0-.23,b.z1);
@@ -175,7 +187,7 @@ const DressingLoftArt=((L,F)=>{
  }
  function current(t,q,quad){
    screen(t,q,quad);
-   if(t.s.kept)return;
+   if(t.s.kept){stageDoor(t,quad);return;}
    const r=L.rail,aligned=t.s.slot===t.s.e.slot&&!t.turn;
    const z=aligned?r.z-.055:r.z+.016;
    block(quad,aligned?ink.paper:shade(ink.paper,.52),r.x-.09,r.x+.145,z,z+.15,1.277,1.294);
@@ -193,7 +205,7 @@ const DressingLoftArt=((L,F)=>{
    const b=L.bounds;
    return {layout:[{room:L.room,...b}],floor:(_s,x,z)=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1?L.room:null,
      noBellFixtures:true,sky:[.050,.038,.043],signature:s=>s.s.e.proof,
-     buildMesh:s=>build(s,q),dynamicQuads:132,dynamicSignature:s=>[L.angle(s).toFixed(4),!!s.turn,s.s.kept,s.s.slot].join("/"),
+     buildMesh:s=>build(s,q),dynamicQuads:128,dynamicSignature:s=>[L.angle(s).toFixed(4),!!s.turn,s.s.kept,s.s.slot].join("/"),
      dynamic:(s,quad)=>current(s,q,quad),contactShadow:true,angle:HemKeeperFrames.index,
      sprite:(id)=>DressingUsherArt.render(id,q),spriteSize:[.505,2.04],
      practicals:lights.map(([x,y,z],i)=>DreamPracticalLight.config({x,y,z,

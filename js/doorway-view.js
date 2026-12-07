@@ -23,6 +23,7 @@ const DoorwayView=(()=>{
    hemhall:{eye:[635,420],span:575,dark:.29,mist:.10,props:[]},
    tidegallery:{eye:[532,375],span:568,dark:.26,mist:.08,props:["v_tide_bead"]},
    dressingloft:{eye:[630,416],span:720,dark:.44,mist:.08,props:[]},
+   scenerydock:{eye:[650,424],span:735,dark:.42,mist:.071,props:[]},
    glasssiding:{eye:[642,380],span:545,dark:.30,mist:.06,props:[]},
    emptyshift:{eye:[641,354],span:585,dark:.22,mist:.08,props:[]},
    borrowedminute:{eye:[641,336],span:585,dark:.20,mist:.085,props:[]},

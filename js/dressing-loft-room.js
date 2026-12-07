@@ -68,6 +68,10 @@ const DressingLoftRoom=((L,A)=>{
        if(t.s.slot>0)spot("fold-prev",L.backward,42,52,L.backward.label);
        if(t.s.slot<2)spot("fold-next",L.forward,42,52,L.forward.label);
      }
+     if(t.s.kept&&SceneryDockRoom.open()){
+       const [x,y]=A.at2(L.stage,L.stage.y);
+       hits+=hs("dl-stage",x-52,y-97,112,203,"Go through to the Scenery Dock");
+     }
      if(t.loc==="pocket"&&!t.s.kept)spot("rail",{...L.rail,y:1.30,z:2.75},75,43,L.rail.label);
    }
    return {art,hits};
@@ -96,10 +100,11 @@ const DressingLoftRoom=((L,A)=>{
    if(!root?.isConnected||waiting||!run||current()!==room)return;
    const dt=last?Math.min((now-last)/1000,.083):0;last=now;
    if(!native&&!Popups.count()&&!Rooms.transitioning()&&!document.hidden){
-      const walking=!!run.walk,loc=run.loc,threat=run.threat,out=L.fixedStep(run,v,dt);
+      const walking=!!run.walk,pending=run.walk?.stage===true,loc=run.loc,threat=run.threat,out=L.fixedStep(run,v,dt);
       if(!threat&&run.threat)AudioM.woodCatch();
       if(out==="caught"){reset();rebind();RoomFeedback.show(feedback.caught);}
       else if(out==="blocked-route"){rebind();RoomFeedback.show("The keeper’s in that aisle.");}
+      else if(pending&&!run.walk){SceneryDockRoom.arrive();return;}
       else if(walking!==!!run.walk||loc!==run.loc){rebind();}
       else if(now-lastPaint>65){
         const signature=[v.x.toFixed(2),v.z.toFixed(2),v.yaw.toFixed(2),v.lamp,run.actor.position.x.toFixed(2),
@@ -122,6 +127,11 @@ const DressingLoftRoom=((L,A)=>{
    Rooms.goto(to);
    if(current()===room&&!Rooms.transitioning())waiting=false;
  }
+ function towardStage(){
+   if(!SceneryDockRoom.open())return;
+   const way=L.path(run,{x:v.x,y:L.eye,z:v.z},L.stageApproach);
+   if(way.length){run.walk={dest:"flank",way,stuck:0,stage:true};rebind();}
+ }
  function syncPlace(k){
    const names=Object.keys(L.landmarks);
    run.loc=names.reduce((a,b)=>L.dist(L.landmarks[a],k)<L.dist(L.landmarks[b],k)?a:b);
@@ -135,6 +145,7 @@ const DressingLoftRoom=((L,A)=>{
      if(window.__QA__)delete window.__dressingLoft;
      if(current()!==room)return;
      if(object?.id==="leave"&&!lost){travel(home);return;}
+     if(object?.id==="stage"&&!lost&&SceneryDockRoom.open()){SceneryDockRoom.arrive();return;}
      if(run.caught){reset();RoomFeedback.show(feedback.caught);}
      else{
        // No native doorway or cover state is lost when switching views.
@@ -152,7 +163,7 @@ const DressingLoftRoom=((L,A)=>{
      },leave},{space,mesh:A.mesh(quality()),portrait:true,touchStrafe:true,sprint:true,adaptive:true,title,
       shelter:L.inCover,fallback:"The illustrated loft is still playable.",
       use(o,k){
-       if(o.id==="leave")return false;
+       if(o.id==="leave"||o.id==="stage")return false;
        const out=L.act(run,k,o.id,undefined,reduce());persist(out);
        return feedback[out]||true;
       },
@@ -165,6 +176,7 @@ const DressingLoftRoom=((L,A)=>{
    if(current()!==room||waiting||Rooms.transitioning()||Popups.count())return;
    const t=get(),focused=root?.contains(document.activeElement)===true;
    if(id==="exit"){travel(home);return;}
+   if(id==="stage"){towardStage();return;}
    if(id==="world"){openNative();return;}
    if(id==="watch"){t.watch=!t.watch;rebind();return;}
    if(id==="torch"){v.lamp=!v.lamp;rebind();return;}
@@ -174,7 +186,7 @@ const DressingLoftRoom=((L,A)=>{
    if(out){if(feedback[out])RoomFeedback.show(feedback[out]);rebind();Game.refreshHUD();}
    if(focused&&out)root.querySelector('#hotspots [data-hs="dl-'+id+'"]')?.focus({preventScroll:true});
  }
- const actions=Object.fromEntries(["exit","world","watch","torch","tag","rail","fold-next","fold-prev",...Object.keys(L.landmarks)].map(id=>["dl-"+id,()=>interaction(id)]));
+ const actions=Object.fromEntries(["exit","stage","world","watch","torch","tag","rail","fold-next","fold-prev",...Object.keys(L.landmarks)].map(id=>["dl-"+id,()=>interaction(id)]));
  return Object.freeze({own:L.own,linked,listed,objective,hints,journal,actions,scene,preview,mount,
    available:open,arrive:()=>travel(room),receipt});
 })(DressingLoft,DressingLoftArt);

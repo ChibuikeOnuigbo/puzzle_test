@@ -3906,3 +3906,17 @@ arrangements and one ordinary return. No first-play duration inferred.
   moves around it. All tiers keep grounded feet and the same stop pose.
 - The other keepers, footsteps, collision, sight, paths and timing stay
   unchanged. Low paints fewer stitches without loading any images.
+
+### Dec 7 · Scenery Dock — projector and rolling flat
+
+- Added an optional tale beyond Nell’s Loft: line up the moving cutout’s real
+  projected patch with the understudy slip. Both exits are ordinary and always
+  available. The new puzzle does not interrupt the Standard or required route.
+- Original illustrated and native scenery share solid swept collision,
+  perspective, lamp coordinates, save state and evidence. The optical check
+  tests all four sample points, and the test suite sweeps both exits over
+  1,000 rail positions. Guided timing and uncoached campaign timing are
+  different; no qualifying first-time duration is claimed by this entry.
+- Next: make the backstage clutter physically inspectable and verify its
+  contact shadows without widening or blocking the existing passages. Continue
+  growing the campaign rather than adding mandatory detours to ordinary doors.
