@@ -1,5 +1,13 @@
 # House 17 development log
 
+## The Hem Exchange porter freezes at the edge of cover
+- The old center-point test let the porter move with a lit shoulder
+  visibly protruding from the closed screen. In the Hem Exchange the
+  flashlight can now catch the mask or inner coat as well as the center.
+- Each point still needs a clear path, a view angle and direct light.
+  An opaque screen still blocks a fully concealed porter. Retreat, panic
+  recovery, evidence and the 2D fallback remain available.
+
 ## Recorder: one sightline for both frames
 - Wide screens can now switch from the paired frames to a same-screen
   comparison. Flip the reference over the current image at identical

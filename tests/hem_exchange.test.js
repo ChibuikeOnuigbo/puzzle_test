@@ -66,3 +66,19 @@ test("the keeper walks the open bend around the low rack, not through it",()=>{
  a.ok(captured,"the path around the baffle has a real route to the exposed shoulder");
  a.equal(v.room,"entry");a.ok(s.strip);
 });
+test("the lit coat edge holds the porter even when the screen hides its centre",()=>{
+ const s={...H.fresh(),screen:true},e=H.keeper();
+ e.position=eye(8.28,1.65,1.23);
+ const p=aim(eye(...H.stops.bend),e.position);
+ a.equal(H.solidPoint(s,p),true);
+ a.equal(H.solidPoint(s,e.position,.22,2.06),true);
+ a.equal(H.ray(s,eye(p.x,p.z),e.position),false,"centre is genuinely covered");
+ a.equal(H.ray(s,eye(p.x,p.z),eye(8.151,1.669,1.23)),true,"visible inner shoulder clears the screen");
+ const before={...e.position};
+ for(let i=0;i<18;i++)a.equal(H.advance(s,e,p,.053).actor.frozen,true);
+ a.deepEqual(e.position,before);
+ a.equal(H.advance(s,e,{...p,lamp:false},0).actor.frozen,false);
+ a.equal(H.advance(s,e,{...p,yaw:p.yaw+Math.PI},0).actor.frozen,false);
+ e.position=eye(8.69,1.40,1.23);
+ a.equal(H.advance(s,e,aim(p,e.position),0).actor.frozen,false,"no freeze through a fully closed screen");
+});

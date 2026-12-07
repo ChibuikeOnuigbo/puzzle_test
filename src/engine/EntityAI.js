@@ -107,10 +107,17 @@ const EntityAI = (() => {
       const { camera, flashlight, neighbors, positionForRoom } = world;
       const sight = world.hasLineOfSight ?? (() => false);
       const player = world.player ?? (camera && { position: camera.position, room: this.room });
-      const observed = () => this.perception !== "sound-only" && good(camera?.position) && (
-        (inFrustum(this.position, camera) && sight(camera.position, this.position) && inLight(this.position, camera, flashlight, sight)) ||
-        (flashlight?.enabled === true && world.reflectsObservation?.(this.position, camera, flashlight) === true)
-      );
+      const litInView = point => inFrustum(point, camera) &&
+        sight(camera.position, point) && inLight(point, camera, flashlight, sight);
+      const observed = () => {
+        if (this.perception === "sound-only" || !good(camera?.position) || !flashlight?.enabled) return false;
+        if (litInView(this.position)) return true;
+        // A 3D adapter can sample the visible body rather than freezing only
+        // on its origin. Every point must independently pass FOV, light,
+        // and the same solid scene visibility check.
+        if (world.observationPoints?.(this.position, camera)?.some(litInView)) return true;
+        return flashlight.enabled === true && world.reflectsObservation?.(this.position, camera, flashlight) === true;
+      };
       this.frozen = !!observed();
       if(this.frozen) this.unseenSeconds=0;
 

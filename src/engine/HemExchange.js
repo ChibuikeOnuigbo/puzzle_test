@@ -164,6 +164,14 @@ const HemExchange=(AI=>{
    }
    return choice||a;
  }
+ // Sample the porcelain mask and inner coat, not the transparent
+ // rectangle that carries that camera-facing sprite. The shoulder
+ // points sit inside the narrowest pose and use the billboard's axis.
+ function observationPoints(p,cam){
+   const dx=p.x-cam.position.x,dz=p.z-cam.position.z,n=Math.hypot(dx,dz)||1;
+   const x=dz*.13/n,z=dx*.13/n;
+   return [{...p,y:1.73},{...p,y:.82},{...p,x:p.x+x,z:p.z-z},{...p,x:p.x-x,z:p.z+z}];
+ }
  function advance(s,e,v,dt){
    dt=Number.isFinite(dt)?clamp(dt,0,.085):0;
    const sheltered=refuge(s,v)||v.room==="entry";
@@ -173,7 +181,7 @@ const HemExchange=(AI=>{
    const before={...e.position};
    const canThreaten=!sheltered&&v.x>5.9&&gap(e.position,v)<5.6;
    let q=e.update(dt,{camera:cam,flashlight:light,player:canThreaten&&!s.filed?{position:point,room:"hall"}:null,
-     hasLineOfSight:(a,b)=>canThreaten&&!s.filed&&sight(a,b),
+     hasLineOfSight:(a,b)=>canThreaten&&!s.filed&&sight(a,b), observationPoints,
      waypoint:(a,b)=>waypoint(s,a,{x:b.x,y:perch.y,z:b.z}),
      nextPosition:(n)=>{
        const p={...e.position};
