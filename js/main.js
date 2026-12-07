@@ -1048,6 +1048,7 @@ const Game = (() => {
       <p class="body">${body}</p>
       ${dispatch ? `<p class="body annex-ending" data-dispatch-receipt>${dispatch}</p>` : Annex.ending(kind)}
       ${delivery ? `<p class="body annex-ending" data-return-receipt>${delivery}</p>` : ""}
+      ${Survey.enabled()?EndingStreet.html:""}
       ${secretHTML}
       <p class="stats">finished in about ${mins} minute${mins === 1 ? "" : "s"} · hints used: ${hints} · discoveries: ${secretsFound} / ${all}${secretsFound < all ? ", the house kept some things from you" : ""}</p>
       ${Survey.enabled() ? `<p class="stats">Survey cases filed · ${Survey.totalFiled()} of ${Survey.caseCount()}</p>` : ""}
@@ -1062,6 +1063,7 @@ const Game = (() => {
         <button class="btn" id="end-menu">Main menu</button>
         <button class="btn" id="end-credits">Credits</button>
       </div>`;
+    EndingStreet.mount(endEl.querySelector(".ending-lookback"),kind,destination);
     const street = endEl.querySelector("[data-street-frame]");
     if (street) {
       const frame = Rooms.cameraFrame("porch", delivery ? "second-delivery" : undefined);

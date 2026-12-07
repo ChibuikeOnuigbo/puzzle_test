@@ -565,6 +565,12 @@ async function waitFade(page) { await page.waitForTimeout(700); }
       assert.match(await page.locator("[data-return-receipt]").innerText(), sealed ? /window archive/ : /Mara Hale’s signature/);
       assert.equal(await page.locator('[data-street-frame] svg [id$="-v_numplate"] text').textContent(), sealed ? "—" : "17");
     }
+    const lookback=page.locator("#ending .ending-lookback");
+    await lookback.locator("summary").click();
+    const after=lookback.locator("[data-ending-evidence] svg");
+    assert.equal(await after.getAttribute("data-street-world"),erase?"empty":sealed?"sealed":"numbered");
+    await lookback.locator('[data-street-view="close"]').click();
+    assert.match(await lookback.locator("figcaption").innerText(),erase?/no door/:sealed?/plate is blank/:/brass 17/);
     assert.deepEqual(errors, []);
     if (benchmark) {
       const result = await page.evaluate(() => {

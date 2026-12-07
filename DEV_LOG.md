@@ -4780,3 +4780,12 @@ their existing behavior.
   Standards and older save requirements remain unchanged.
 - Next: test and grow the core investigation rather than adding more
   reading or lock codes. Active human first-play length is still unknown.
+
+### Look back at the street
+
+- Added an optional final view after Full Survey. The numbered porch,
+  the blank public plate, and the empty lot now visibly distinguish
+  the three outcomes. Moving the viewpoint does not change any timer,
+  evidence, or ending flag.
+- This is a story payoff, not counted campaign length. Next, add
+  playable core progression and obtain qualifying blind timing.
