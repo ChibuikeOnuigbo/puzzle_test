@@ -17,28 +17,57 @@ const SiltNurseryArt=(N=>{
  const enter=(hs,passive)=>({art:door("entry",N.room,entry,passive),
    hot:passive?"":hs("sn-in",...entry,"Enter the side chamber through its open door","sn-entry-door")});
  const track=(xa,ya,xb,yb)=>"M"+xa+" "+ya+"C"+(xa+(xb-xa)*.36)+" "+ya+" "+(xa+(xb-xa)*.62)+" "+yb+" "+xb+" "+yb;
- function channels(g){
+ function channels(g,q){
+   const refined=q!=="low",high=q==="high";
    const {e,s}=g;
    let art="";
    for(let lane=0;lane<3;lane++){
-     const wet=lane!==e.dry,Y=N.y[lane],dst=K(lane+s.a,3),exit=K(lane+s.b,3);
-     art+=P(track(N.x[0],Y,N.x[1],N.y[dst]),"none","#292825",21)+P(track(N.x[1],Y,N.x[2],N.y[exit]),"none","#262726",21);
+     const Y=N.y[lane],dst=K(lane+s.a,3),exit=K(lane+s.b,3);
+     for(const d of [track(N.x[0],Y,N.x[1],N.y[dst]),track(N.x[1],Y,N.x[2],N.y[exit])]){
+       if(refined)art+=P(d,"none","#8a775c",27)+P(d,"none","#4b3d32",24);
+       art+=P(d,"none","#241d1b",21)+P(d,"none","#363432",13);
+     }
    }
    for(let lane=0;lane<3;lane++){
      const Y=N.y[lane],dst=K(lane+s.a,3),exit=K(lane+s.b,3);
-     art+=P(track(N.x[0],Y,N.x[1],N.y[dst]),"none",dst===e.dry?"#90775b":"#647773",4)+
-       P(track(N.x[1],Y,N.x[2],N.y[exit]),"none",lane===e.dry?"#90775b":"#5b6c69",4);
+     for(const [d,dry] of [[track(N.x[0],Y,N.x[1],N.y[dst]),dst===e.dry],[track(N.x[1],Y,N.x[2],N.y[exit]),lane===e.dry]]){
+       art+=P(d,"none",dry?"#a38964":"#4d6970",refined?7:4);
+       if(refined){
+         art+=P(d,"none",dry?"#c5ab7f":"#719092",1.8);
+         if(high)art+=`<path d="${d}" fill="none" stroke="${dry?"#594f40":"#a4aa97"}" opacity=".64" stroke-width=".95" stroke-linecap="round" stroke-dasharray="${dry?"1 5 2 8":"9 13 3 16"}"/>`;
+       }
+     }
    }
    for(let lane=0;lane<3;lane++){
      const Y=N.y[lane],wet=lane!==e.dry,main=lane===e.spindle,den=lane===e.origin;
      art+='<g role="img" aria-label="'+(den?"Paw prints at the near hole":"No prints at the near hole")+'" data-nursery-hole="'+lane+'">'+R(246,Y-23,47,49,"#292723","#745b4b",3)+P("M249 "+(Y+16)+"h43","none",den?"#a68868":"#48433b",3);
-     if(den)for(let i=0;i<5;i++)art+=E(293+i*8,Y+((i%2)*8)-4,2.6,1.8,"#ad8f70");
+     if(refined)art+=R(251,Y-18,37,30,"url(#sn-hole-depth)")+
+       P("M251 "+(Y+16)+"h38","none","#a58a63",.9);
+     if(den)for(let i=0;i<5;i++){
+       const px=293+i*8,py=Y+(i%2)*8-4;
+       art+=E(px,py,2.6,1.8,"#b39b77");
+       if(refined)art+=E(px+2,py-1.8,.72,.66,"#bdac8d")+E(px+3.15,py-.25,.63,.64,"#a68d65");
+     }
      art+='</g><g role="img" aria-label="'+(wet?"Wet gutter":"Dry gutter")+'" data-nursery-gutter="'+lane+'">'+R(468,Y-26,51,56,wet?"#3b5152":"#675946","#84715b",2.5);
+     if(refined)art+=R(472,Y-21,43,44,wet?"url(#sn-sluice-water)":"url(#sn-cup-silt)")+
+       P("M473 "+(Y+23)+"h41","none",wet?"#74847d":"#c19d70",.9);
      if(wet)for(let j=0;j<4;j++)art+=P("M"+(476+j*5)+" "+(Y+11-j*5)+"h"+(21+j%2*8),"none",j%2?"#6d9493":"#4f7475",1.8);
      else art+=P("M473 "+(Y+9)+"l18 -15 18 11m-31 6 21-3","none","#aa936c",2);
-     art+='</g><g role="img" aria-label="'+(main?"Brass spindle behind this cage":"Empty cage")+'" data-nursery-cage="'+lane+'">'+P("M"+N.x[2]+" "+Y+"h207","none","#202423",22)+P("M"+N.x[2]+" "+Y+"h203","none","#7d6b52",3);
+     art+='</g><g role="img" aria-label="'+(main?"Brass spindle behind this cage":"Empty cage")+'" data-nursery-cage="'+lane+'">'+P("M"+N.x[2]+" "+Y+"h207","none",refined?"#241d1b":"#202423",22)+
+       P("M"+N.x[2]+" "+Y+"h203","none",refined?"#836b4f":"#7d6b52",3);
+     if(refined){
+       art+=P("M"+N.x[2]+" "+(Y-7)+"h157m-157 14h157","none","#79634c",1.15);
+       if(high)art+=`<path d="M${N.x[2]} ${Y-5}h151" fill="none" stroke="#59443c" stroke-width=".95" stroke-dasharray="3 11 1 9"/>`;
+     }
      art+=R(887,Y-26,86,52,main?"#4c4235":"#393730",main?"#a58b62":"#706653",3);
-     for(let j=0;j<6;j++)if(!main||!s.out)art+=P("M"+(893+j*14)+" "+(Y-25)+"v50","none","#2c2b25",3.2);
+     if(refined)art+=R(891,Y-22,78,45,"url(#sn-hole-depth)")+
+       P("M892 "+(Y+21)+"h76","none","#796449",2);
+     for(let j=0;j<6;j++)if(!main||!s.out){
+       const post=893+j*14;
+       art+=P("M"+post+" "+(Y-25)+"v50","none","#2c2b25",3.2);
+       if(refined)art+=P("M"+(post+.5)+" "+(Y-23)+"v46","none","#8a7959",1)+
+         E(post,Y-20,1.25,1.1,"#a69671")+E(post,Y+20,1.25,1.1,"#8e7856");
+     }
      if(main&&!s.filed){
        art+=svg("v_sn-take",P("M918 "+(Y+11)+"v-16h27v16Z","none","#c6a576",3)+E(931,Y-6,7,4,"#a67e50"));
        if(!s.out)art+=P("M902 "+(Y-20)+"v40m15-40v40m14-40v40m16-40v40m15-40v40","none","#62503c",1.9);
@@ -47,8 +76,11 @@ const SiltNurseryArt=(N=>{
    }
    return art;
  }
- const knob=(x,y,angle,id)=>svg("v_sn-"+id,E(x+1,y+5,33,23,"#313031")+E(x,y,28,22,"#a08762")+
-   '<g transform="rotate('+angle+' '+x+' '+y+')">'+P("M"+(x-18)+" "+y+"h36m-5-5 6 5-6 5","none","#463228",5)+'</g>');
+ const knob=(x,y,angle,id,q)=>svg("v_sn-"+id,E(x+1,y+6,34,24,"#261f1b")+E(x,y,29,23,"#735b3a")+
+   E(x,y,26,20,q==="low"?"#a48a64":"url(#sn-brass)")+
+   (q==="low"?"":P("M"+(x-19)+" "+(y-8)+"q13 -13 34 -4","none","#d2ae7d",1.3)+
+    E(x-19,y+6,2,1.4,"#4b392c")+E(x+18,y-4,1.8,1.15,"#5f4a33"))+
+   '<g transform="rotate('+angle+' '+x+' '+y+')">'+P("M"+(x-17)+" "+y+"h33m-7-6 8 6-8 6","none","#60442e",4)+'</g>');
  function drainRat(q){
    const detail=q!=="low",body="M-24-4q-1-12 9-20 11-8 21-3l12 10q9 2 16 10l-5 4-13-1Q9-2 2-4l-21 2Z";
    const hairs=detail?Array.from({length:q==="high"?38:15},(_,i)=>{
@@ -75,6 +107,13 @@ const SiltNurseryArt=(N=>{
    const defs=`<defs>
    <linearGradient id="sn-plaster" x2="23%" y2="100%"><stop stop-color="#414044"/><stop offset="1" stop-color="#29282d"/></linearGradient>
    <linearGradient id="sn-floor" x2="34%" y2="100%"><stop stop-color="#4c4e49"/><stop offset="1" stop-color="#2a2d2b"/></linearGradient>
+   <linearGradient id="sn-ironskin" x1="10%" y1="36%" x2="76%" y2="100%"><stop stop-color="#5a5849"/><stop offset=".38" stop-color="#3b3d34"/><stop offset="1" stop-color="#2a2a28"/></linearGradient>
+   <linearGradient id="sn-lip" x2="20%" y2="100%"><stop stop-color="#92724b"/><stop offset=".39" stop-color="#594236"/><stop offset="1" stop-color="#3a2a26"/></linearGradient>
+   <linearGradient id="sn-hole-depth" x2="0%" y2="100%"><stop stop-color="#130e12"/><stop offset=".59" stop-color="#282325"/><stop offset="1" stop-color="#42362e"/></linearGradient>
+   <linearGradient id="sn-sluice-water" x2="0%" y2="100%"><stop stop-color="#273b44"/><stop offset=".50" stop-color="#4e6868"/><stop offset=".54" stop-color="#344c55"/><stop offset="1" stop-color="#426165"/></linearGradient>
+   <linearGradient id="sn-cup-silt" x2="34%" y2="100%"><stop stop-color="#3a302a"/><stop offset=".67" stop-color="#79654b"/><stop offset="1" stop-color="#a1845e"/></linearGradient>
+   <linearGradient id="sn-brass" x2="23%" y2="100%"><stop stop-color="#c9a775"/><stop offset=".46" stop-color="#8d704c"/><stop offset=".53" stop-color="#aa8755"/><stop offset="1" stop-color="#685237"/></linearGradient>
+   <clipPath id="sn-iron-cut"><path d="M256 290h700l41 47v210l-26 28H228v-43Z"/></clipPath>
    <radialGradient id="sn-contact"><stop stop-color="#18201d" stop-opacity=".78"/><stop offset="1" stop-color="#181c1b" stop-opacity="0"/></radialGradient>
    <radialGradient id="sn-pool"><stop stop-color="#d2a476" stop-opacity=".45"/><stop offset=".58" stop-color="#c69765" stop-opacity=".13"/><stop offset="1" stop-color="#c39365" stop-opacity="0"/></radialGradient>
    ${q==="low"?"":`<pattern id="sn-wet" width="263" height="217" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wet-stone-${q}.webp" width="263" height="217"/></pattern>`}
@@ -82,19 +121,29 @@ const SiltNurseryArt=(N=>{
    let walls=R(0,0,1280,720,"#24262c")+P("M0 0l96 65h1088l96-65M96 65h1088v489H96Z","url(#sn-plaster)")+
      P("M96 554h1088l96 166H0Z","url(#sn-floor)","#25252a",3)+door("return",N.home,back,passive)+
      P("M99 560h1082M64 611h1152M27 675h1226M354 554l-89 166m277-166-30 166m208-166 26 166m177-166 97 166","none","#2a2e29",3)+
-     P("M644 41v91m-30 0h60l17 21-13 11h-68l-13-11Z","#665950","#302b2a",4)+E(644,157,30,4,"#f1bf83")+
      E(646,336,342,258,"url(#sn-pool)");
-   if(q!=="low")walls+=R(253,196,744,344,"url(#sn-wet)").replace("/>",' opacity=".30" style="mix-blend-mode:overlay"/>');
+   if(q!=="low")walls+=R(253,196,744,344,"url(#sn-wet)").replace("/>",' opacity=".20" style="mix-blend-mode:overlay"/>');
+   walls+=FixtureLight.hang("sn-enamel-pendant",644,155,{roof:51,wide:.87,enamel:"#4f5752",spill:[644,447,285]});
+   const fine=q!=="low";
+   const grime=fine?'<g data-sn-iron-weather clip-path="url(#sn-iron-cut)" pointer-events="none">'+
+     R(225,280,782,313,"url(#sn-wet)").replace("/>",' opacity=".22" style="mix-blend-mode:overlay"/>')+
+     P("M245 536q106-19 151 1t112 7q-74 7-127 0t-131 7Zm529-242q59 2 80 9t82-2l31 17q-83 8-125-2t-68-22Z","#754538").replace("/>",' opacity=".53"/>')+
+     [241,575,681,970].map((x,i)=>E(x,548-i%2*244,3.7,2.5,"#211e1b")+E(x-.4,547-i%2*244,2.65,1.5,"#9a7857")).join("")+'</g>':"";
    let apparatus=E(638,615,414,36,"url(#sn-contact)")+
      P("M277 560h44l-12 72h-23Zm641 0h41l-9 73h-23Z","#3e3931","#292724",3)+
+     P("M288 580l22 0-7 43h-12Zm639 0h23l-6 45h-12Z","#5e5140","#44372e",1.5)+
      P("M287 622h21m623 2h19M270 535h704","none","#7c6c51",2)+
-     P("M255 289h702l41 48v212l-26 29H226v-45Z","#393933","#201f1f",6)+
-     P("M248 536h735l-19 31H238Z","#594c3c","#383030",3)+
-     '<g id="sn-gutter-routes">'+channels(g)+'</g>'+
+     P("M255 289h702l41 48v212l-26 29H226v-45Z",fine?"url(#sn-ironskin)":"#393933","#201f1f",6)+grime+
+     P("M248 536h735l-19 31H238Z",fine?"url(#sn-lip)":"#594c3c","#383030",3)+
+     '<g id="sn-gutter-routes">'+channels(g,q)+'</g>'+
      P("M253 302h716m-722 251h725m-657-20 62 4 28-5m393 22 21-4 69 3m81-246 7 94","none","#746b54",1.7)+
      P("M809 518l21-7 13 10-14 4Zm-425-213 26-4 18 3-8 4-32 2Z","#5b4036")+
-     knob(467,568,s.a*35,"a")+knob(733,568,s.b*35,"b")+
-     svg("v_sn-lift",R(254,239,81,33,"#655547","#362d29",3)+P("M278 238v-17q14-13 29 0v17","none","#a2815a",4))+
+     knob(467,568,s.a*35,"a",q)+knob(733,568,s.b*35,"b",q)+
+     svg("v_sn-lift",R(254,239,81,33,"#41322b","#362d29",3)+
+       R(259,242,71,23,fine?"url(#sn-brass)":"#776048")+
+       P("M278 240v-18q14-13 29 0v18","none","#302822",7)+
+       P("M279 238v-16q13-12 27 0v16","none","#a2815a",3.4)+
+       (fine?E(263,253,2,1.5,"#564031")+E(326,253,2,1.5,"#564031"):""))+
      (s.cloth?"":svg("v_sn-cloth",P("M348 183l84-16 18 28-17 19-87 4Z","#777661","#454637",2)+P("M357 194l72-7m-62 15 62-8","none","#9a9572",2)))+
      (!passive?drainRat(q):"")+
      (s.cloth?svg("v_sn-cloth",'<g transform="translate(0 '+clothY+')">'+

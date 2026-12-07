@@ -1,5 +1,18 @@
 # House 17 development log
 
+## Silt Nursery: water and metal you can read
+- Rebuilt the existing rat-route table as recessed iron channels in a worn
+  wet-cast bed, with separately shaded cups, cage bars, brass selector faces
+  and an overhead enamel lamp. The rat's paws, shade, spindle and routes keep
+  their original coordinates and all door transitions remain unchanged.
+- The original wet-versus-dry cue has a material distinction rather than a
+  new label or answer marker. Low quality retains the shapes, color and route
+  math without the weather texture or fine glints.
+- Uncoached active campaign time is still unverified. This is visual polish
+  and adds no claimed playtime. Next: review all three quality tiers and real
+  failed/successful paths, then recheck Continue and the ordinary return door.
+
+
 ### Water below the Orchard planks
 
 - The native Orchard has shallow moving reflections and ripples around the

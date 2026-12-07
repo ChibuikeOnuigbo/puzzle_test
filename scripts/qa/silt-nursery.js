@@ -28,6 +28,21 @@ async function test(b,mode){
    a.equal(await p.locator("#scene-holder [data-sn-foot]").count(),4);
    a.equal(await p.locator("#scene-holder [data-sn-wet-jaw]").count(),touch?0:1);
    a.equal(await p.locator('#scene-holder #sn-wet image').count(),touch?0:1);
+   const source=p.locator('#scene-holder [data-fixture="sn-enamel-pendant"]');
+   a.equal(await source.getAttribute('data-emitter'),'644,155');
+   a.equal(await source.locator('.fixture-glass').count(),1);
+   const surface=p.locator('#scene-holder [data-sn-iron-weather]');
+   a.equal(await surface.count(),touch?0:1);
+   if(!touch) {
+     a.equal(await surface.getAttribute('clip-path'),'url(#sn-iron-cut)');
+     a.equal(await surface.getAttribute('pointer-events'),'none');
+   }
+   const routes=p.locator('#scene-holder #sn-gutter-routes');
+   a.equal(await routes.locator('path[stroke="#a38964"]').count(),2,"exactly one dry channel in each bank");
+   a.equal(await routes.locator('path[stroke="#4d6970"]').count(),4,"two wet channels in each bank");
+   a.equal(await routes.locator('path[stroke-dasharray][stroke-width=\".95\"]:not([stroke=\"#59443c\"])').count(),mode==="desktop"?6:0);
+   await shot("gutter-table");
+
    const clue=async (name,label)=>Number(await p.getByRole("img",{name:label,exact:true}).getAttribute("data-nursery-"+name));
    const origin=await clue("hole","Paw prints at the near hole"),dry=await clue("gutter","Dry gutter"),dest=await clue("cage","Brass spindle behind this cage");
    a.notEqual(origin,dry);a.notEqual(dry,dest);
