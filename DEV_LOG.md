@@ -4305,3 +4305,10 @@ or campaign-wide critical bug count is claimed.
 - Next: verify the photographed receipt in the exact build and include
   this route in future private first-play timing. No new human
   playtime has been measured yet.
+
+### Torch shadow in Ghost Apron
+- Three fixed baffles now block direct torchlight on High and Medium.
+  Their height and footprint come from the existing solid stage meshes.
+  With the lamp off, in the call room, or on Low there is no new mask.
+- Next: walk the stage and recheck the full sealed story on the exact
+  candidate. Guided QA is not a measured first-time duration.

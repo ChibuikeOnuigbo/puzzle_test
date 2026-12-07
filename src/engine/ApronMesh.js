@@ -84,7 +84,7 @@ function stage(t,quality,q){
  }
  for(const [j,s] of F.solids.entries()){
   if(j>=9)continue; // fixture carpentry is drawn around these colliders
-  const y=j>=5?1.83:2.78, tag=j<3?"north":j<5?"south":"registered obstacle";
+  const y=F.solidHeight(j), tag=j<3?"north":j<5?"south":"registered obstacle";
   box(q,j%2?tone.wall:tone.face,[s[0],s[1],s[2],s[3],0,y],tag);
   if(quality!=="low")for(let i=0;i<8;i++){
    const b=.092+i*.232;

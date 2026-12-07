@@ -284,6 +284,7 @@ const GhostApronArt=((M,D,A,T,R,S,F,C)=>{
    wingLamp=[DreamPracticalLight.config({x:.06,y:2.37,z:-.16,zone:[-2.53,2.53,-2.86,2.86],axis:[.14,-1,.02],level:.72,phase:.9,tint:[.99,.73,.46]})];
   return {layout:[{...F.bounds,room:"apron"}],floor:(x,z)=>"apron",sky:ink.night,noBellFixtures:true,
    carriedLamp:"torch",lampFootprint:(x,z,w)=>{const p={x,y:0,z};return D.clear(w,p,p,.083);},
+   lampBoxes:F.torchBaffles,lampBoxesActive:w=>w.where==="apron",
    practicals:lights,activePracticals:w=>w.where==="apron"?lights:wingLamp,
    signature:w=>[w.where,w.case.t.read,+w.case.chosen,+w.case.held,+w.pulled,
        ...w.case.t.order,...w.case.t.pegs.map(p=>+!!p.turn)].join("/"),

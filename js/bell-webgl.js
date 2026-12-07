@@ -195,11 +195,19 @@ const BellWebGL=(()=>{
      }`:`vec3 lampWash() { return vec3(0.); }`;
    const shadowBoxes=carried&&quality!=="low"?(world.lampBoxes||[]).slice(0,3):[];
    const shadows=shadowBoxes.length?`
+     uniform bool handCasts;
      float carryOcclusion(vec3 d,vec3 lo,vec3 hi) {
+       bvec3 parallel=lessThan(abs(d),vec3(.001));
+       if((parallel.x&&(handOrigin.x<lo.x||handOrigin.x>hi.x))||
+          (parallel.y&&(handOrigin.y<lo.y||handOrigin.y>hi.y))||
+          (parallel.z&&(handOrigin.z<lo.z||handOrigin.z>hi.z)))return 0.;
        vec3 signD=mix(vec3(-1.),vec3(1.),step(vec3(0.),d));
        vec3 inv=signD/max(abs(d),vec3(.0001));
        vec3 a=(lo-handOrigin)*inv,b=(hi-handOrigin)*inv;
        vec3 nearT=min(a,b),farT=max(a,b);
+       if(parallel.x){nearT.x=-2.;farT.x=2.;}
+       if(parallel.y){nearT.y=-2.;farT.y=2.;}
+       if(parallel.z){nearT.z=-2.;farT.z=2.;}
        float t=max(max(nearT.x,nearT.y),nearT.z);
        float endT=min(min(farT.x,farT.y),farT.z);
        return step(max(t,.015),min(endT,.979));
@@ -215,7 +223,7 @@ const BellWebGL=(()=>{
        float d=length(r);
        float forward=smoothstep(.18,.88,dot(r,axisZ)/max(d,.0001));
        float field=(.055+.97*forward)*(1.-smoothstep(4.3,9.1,d))/(1.+.105*d*d);
-       float shade=${shadeAt?"1.-.78*min(1.,"+shadeAt+")":"1."};
+       float shade=${shadeAt?"(handCasts&&field>.005?1.-.78*min(1.,"+shadeAt+"):1.)":"1."};
        return vec3(.87,.56,.29)*(field*shade);
      }`:`vec3 handWash() { return vec3(0.); }`;
    const luminance=`
@@ -245,7 +253,7 @@ const BellWebGL=(()=>{
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
         source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),axes:uniform("practicalAxes[0]"),tints:uniform("practicalTints[0]"),
         finish:uniform("surfaceFinish"),eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp"),
-        handOrigin:uniform("handOrigin"),handOn:uniform("handOn")};
+        handOrigin:uniform("handOrigin"),handOn:uniform("handOn"),handCasts:uniform("handCasts")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
    function spriteFrame(angle){
@@ -375,6 +383,7 @@ const BellWebGL=(()=>{
        gl.uniform1i(t.lamp,v.lamp?1:0);
        if(carried&&t.handOrigin!==null)gl.uniform3fv(t.handOrigin,source);
        if(carried&&t.handOn!==null)gl.uniform1i(t.handOn,v.lamp?1:0);
+       if(carried&&t.handCasts!==null)gl.uniform1i(t.handCasts,(world.lampBoxesActive?.(s)??true)?1:0);
        if(litStage&&t.source!==null){
          gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);gl.uniform3fv(t.axes,lightAxes);gl.uniform3fv(t.tints,lightTints);
        }

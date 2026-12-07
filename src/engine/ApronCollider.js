@@ -10,6 +10,12 @@ const solids=Object.freeze([
   [-.77,-.39,-1.22,.54],[.46,.84,-.99,.58],
   [-2.96,-2.51,-1.11,-.15],[2.52,2.94,-.51,.62]
 ]);
+// The same solid height informs carpentry and the carried light.
+const solidHeight=i=>i>=5?1.83:2.78;
+const torchBaffles=Object.freeze([5,6,8].map(i=>{
+ const [x0,x1,z0,z1]=solids[i];
+ return Object.freeze({x0,x1,z0,z1,h:solidHeight(i)});
+}));
 const exits=Object.freeze([P(-3.59,0,-2.65),P(3.72,0,-2.55)]),
    pad=Object.freeze([P(-2.45,0,1.59),P(1.19,0,1.56),P(-.98,0,-2.51)]);
 function houses(t){return t.pegs.map(p=>R.rig(T.threshold["apron"+p.i],p.phase));}
@@ -57,6 +63,6 @@ function path(t,a,b,r=.178){
  }
  return null;
 }
-return Object.freeze({bounds,solids,exits,pad,walks,path,hits});
+return Object.freeze({bounds,solids,solidHeight,torchBaffles,exits,pad,walks,path,hits});
 })(...(typeof module==="object"&&module.exports?[require("./ApronPortal"),require("./ApronTravel")]:[ApronPortal,ApronTravel]));
 if(typeof module==="object"&&module.exports)module.exports=ApronCollider;
