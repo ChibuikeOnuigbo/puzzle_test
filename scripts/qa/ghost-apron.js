@@ -1,13 +1,13 @@
 "use strict";
 const a=require("node:assert/strict"),path=require("node:path"),
  D=require("../../src/engine/ApronPlay"),S=require("../../src/engine/PromptSignal");
-const arg=new Set(process.argv.slice(2)),touch=arg.has("--touch"),native=arg.has("--native"),fallback=arg.has("--fallback"),
+const arg=new Set(process.argv.slice(2)),touch=arg.has("--touch"),native=arg.has("--native"),fallback=arg.has("--fallback"),fit=arg.has("--fit-controls"),
  seed=Number(process.env.HOUSE17_APRON_SEED||17936), out=process.env.HOUSE17_APRON_OUT;
 const {firstPerson}=require(process.env.HOUSE17_PERSON_DRIVER||"./first-person-driver");
 (async()=>{
  const chromium=await require("playwright-core").chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args: fallback?["--disable-webgl"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
  try{
-  const p=await chromium.newPage({viewport:{width:touch?360:1280,height:800},reducedMotion:"no-preference",isMobile:touch,hasTouch:touch});
+  const p=await chromium.newPage({viewport:{width:touch?360:fit?1120:1280,height:fit?680:800},reducedMotion:"no-preference",isMobile:touch,hasTouch:touch});
   const errors=[];p.on("pageerror",e=>{errors.push(e.message);console.error(e.stack);});
   p.on("console",e=>{if(e.type()==="error"){errors.push(e.text());console.error(e.text());}});
   const wait=(s,x)=>p.waitForFunction(s,x,{timeout:20000,polling:30}),
@@ -63,6 +63,26 @@ const {firstPerson}=require(process.env.HOUSE17_PERSON_DRIVER||"./first-person-d
    await p.evaluate(()=>Object.defineProperty(window,"__apronPose",{configurable:true,get:()=>window.__apron?.v}));
    const canvas=panel.locator("canvas");
    await canvas.waitFor({state:"visible"});
+   if(fit){
+    const intact=async()=>{
+     await panel.locator(".bell-walk").waitFor();
+     await p.waitForFunction(()=>{
+      const body=document.querySelector(".bell-walk-popup.bell-fit-controls .popup-body");
+      const n=body?.querySelector("canvas");
+      if(!body||!n||!n.height)return false;
+      const r=n.getBoundingClientRect(),b=body.getBoundingClientRect();
+      return Math.abs(r.width/r.height-n.width/n.height)<.022&&[...body.querySelectorAll(".bell-walk-tools button")].every(e=>{
+       const box=e.getBoundingClientRect();return box.top>=b.top-.5&&box.bottom<=b.bottom+.5;
+      });
+     });
+    };
+    await intact();await shot("fit-680");
+    await p.setViewportSize({width:1120,height:810});
+    await p.waitForFunction(()=>!document.querySelector(".bell-walk-popup.bell-fit-controls"));
+    for(const height of [521,680,750,780]){await p.setViewportSize({width:1120,height});await intact();}
+    await p.setViewportSize({width:1120,height:680});await intact();
+    console.log("PASS 1120x680 native modal controls stay visible and projection fits across resize");
+   }
    await wait(()=>Number(document.querySelector(".bell-walk-popup canvas")?.dataset.dynamicRequested)>0);
    const gpu=await canvas.evaluate(n=>Object.fromEntries(Object.entries(n.dataset).map(([key,value])=>[key,Number(value)])));
    a.equal(gpu.dynamicUploaded,gpu.dynamicRequested,"all generated quads reached the actual GPU buffer");

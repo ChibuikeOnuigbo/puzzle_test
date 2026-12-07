@@ -4338,3 +4338,11 @@ or campaign-wide critical bug count is claimed.
 - The landing reserves room for the movement and exit controls before
   fitting the first-person view. Illustrated fallback remains playable.
   No first-time campaign duration is verified.
+
+### First-person controls on shorter desktop screens
+- At 1120×680, Ghost Apron put part of the movement row under the
+  modal footer. Reserve the controls and exit first on 521–799px-high
+  landscape displays, and render the camera to the resulting aspect.
+- Wide/tall and portrait behavior is unchanged unless a specific room
+  requests fitted controls. Short landscape and expanded modes keep
+  their existing layouts. The in-room reticle remains the true center.
