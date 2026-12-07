@@ -4,7 +4,7 @@ const GhostApronRoom=((D,A)=>{
  const room=D.room,key=D.key,lab="Ghost Apron",here=()=>State.get().room,own=r=>r===room,seed=()=>State.get().counts.code;
  const ready=()=>State.flag("fullSurvey")===true&&State.flag("prompter-pit")?.kept===true&&!State.get().ending;
  const sides=["prompterpit","scenerydock"];
- const linked=(a,b)=>a===room&&sides.includes(b)||a==="prompterpit"&&b===room&&ready();
+ const linked=(a,b)=>a===room&&(sides.includes(b)||b==="quietmask"&&QuietMaskRoom.ready())||a==="prompterpit"&&b===room&&ready();
  const listed=()=>ready()||own(here())?[room]:[];
  const objective=()=>own(here())&&!State.flag(key)?.read?"Recover the original stage master":null;
  const journal=()=>State.flag(key)?.read?'<section class="investigation-journal"><h3>Ghost Apron</h3><p>The master lists two calls under Nell’s name. One had already been given when she was sent offstage.</p></section>':"";
@@ -131,7 +131,7 @@ const GhostApronRoom=((D,A)=>{
   if(!D.queue(w,w.view,id))RoomFeedback.show("The way is obstructed. I can try from the other side.");
   else redraw();
  }
- const ids=["stop","world","look","floor","take","lever","dock","pit","back","witness","pass0","pass1","pass2","pin0","pin1","pin2"];
+ const ids=["stop","world","look","floor","take","lever","dock","pit","back","witness","mask","pass0","pass1","pass2","pin0","pin1","pin2"];
  return Object.freeze({own,ready,linked,listed,objective,hints,journal,scene,preview,mount,
    actions:Object.fromEntries(ids.map(id=>["ga-"+id,()=>action(id)]))});
 })(ApronPlay,GhostApronArt);

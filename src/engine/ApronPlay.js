@@ -15,6 +15,7 @@ const ApronPlay=((T,C,F,R)=>{
   {id:"back",foot:P(-1.69,0,-2.46),p:P(-1.69,1.1,-2.83),label:"Return to the stage"},
   {id:"dock",...stable[1],foot:P(.94,0,2.45),p:P(.94,1.1,2.82)}
  ];
+ const maskDoor=Object.freeze({id:"mask",to:"quietmask",foot:P(2.14,0,.12),p:P(2.53,1.17,.12),label:"Enter the mask room"});
  const wingMass=Object.freeze({
   storage:[[-2.40,-1.36,-.67,.84],[.77,2.41,-1.58,-.62]],
   stagewing:[[-2.45,-1.59,-.45,1.39],[.68,2.41,-1.63,-.81]],
@@ -50,8 +51,10 @@ const ApronPlay=((T,C,F,R)=>{
   return {...base,yaw:where==="apron"?(exit?-.84:.83):.42,pitch:-.08,eyeY:eye,lamp:true,aspect:16/9,room:where};
  }
  function fresh(seed,raw,from){
-  return {case:C.restore(seed,raw),where:"apron",view:initial("apron",from==="scenerydock"?1:0),rear:false,job:null,opening:null,
-          pulled:false,revision:0,retreat:null};
+  const c=C.restore(seed,raw),inWing=from==="quietmask"&&c.t.read,where=inWing?"callroom":"apron";
+  const view=inWing?{...initial(where),...maskDoor.foot,yaw:-Math.PI*.5}:initial(where,from==="scenerydock"?1:0);
+  return {case:c,where,view,rear:false,job:null,opening:null,revision:0,pulled:false};
+
  }
  const save=w=>C.save(w.case),point=p=>P(p.x,p.eyeY,p.z);
  function step(w,p,dx,dz){
@@ -95,6 +98,7 @@ const ApronPlay=((T,C,F,R)=>{
    // Do not carry a solver flag across an ordinary door. Even before a
    // bracing success, the original room's staff exit stays usable.
    tmp.push(...wingProps);
+   if(w.where==="callroom"&&t.read)tmp.push(maskDoor);
    if(w.where==="callroom"&&T.paper(t))tmp.push({id:"witness",foot:C.tray,p:P(1.91,1.00,-1.56),label:"Take Nell’s stage master"});
    return tmp;
   }
@@ -216,7 +220,7 @@ const ApronPlay=((T,C,F,R)=>{
   if(job.stall>.4){w.job=null;return {refresh:true,say:"That panel is in the way. I can step around it."};}
   return {moving:true};
  }
- return Object.freeze({room,key,fresh,save,initial,move,pick,queue,advance,use,props,lev:lever,stable,wingProps,wingMass,wingBounds,clear,route,sight,safeStand});
+ return Object.freeze({room,key,fresh,save,initial,move,pick,queue,advance,use,props,lev:lever,stable,maskDoor,wingProps,wingMass,wingBounds,clear,route,sight,safeStand});
 })(...(typeof module==="object"&&module.exports?[require("./ApronTravel"),require("./ApronCase"),require("./ApronCollider"),require("./ApronPortal")]:
  [ApronTravel,ApronCase,ApronCollider,ApronPortal]));
 if(typeof module==="object"&&module.exports)module.exports=ApronPlay;

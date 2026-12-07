@@ -4038,3 +4038,14 @@ or campaign-wide critical bug count is claimed.
   independently of the drawer and the recorded inward rain evidence.
 - Used source-checked CC0 timber for Medium and High; Low skips the
   texture and motion. No new gate or added human playtime claim.
+
+### Nell’s casting slip
+- Added an optional room behind the Call Room with a shaped cradle, three
+  removable original plaster casts and a bounded reflecting glass.
+- The two reverse copper scars are visible on the physical objects;
+  neither a code menu nor a required Inspect button supplies the answer.
+  Wrong casts return to their hooks. Turning the crank rotates the
+  entire face and attached damage. The ordinary stair and stage exits
+  work before the slip.
+- Kept the route optional and did not add it to the sealed ending's
+  survey requirements. No claim about a first play's duration.

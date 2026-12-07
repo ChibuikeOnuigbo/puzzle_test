@@ -173,7 +173,14 @@ const GhostApronArt=((M,D,A,T,R,S,F,C)=>{
      wallWorn(q,dark,dz-sign*.001,u,U,.145,2.56,quality,tag);
     }
    }
-   side(q,dark,b.x0,b.z0,b.z1,0,y,"side");side(q,ink.wall,b.x1,b.z0,b.z1,0,y,"side");
+   side(q,dark,b.x0,b.z0,b.z1,0,y,"side");
+   if(id==="callroom"&&w.case.t.read){
+    const x=b.x1,z=D.maskDoor.p.z;
+    side(q,ink.wall,x,b.z0,z-.553,0,y,"side");
+    side(q,ink.wall,x,z+.553,b.z1,0,y,"side");
+    side(q,ink.wall,x,z-.55,z+.55,2.23,y,"side");
+    sideGate(q,x,z,1);
+   }else side(q,ink.wall,b.x1,b.z0,b.z1,0,y,"side");
    for(const [i,b] of D.wingMass[id].entries()){
     const [x,X,z,Z]=b,h=id==="storage"?1.27:id==="stagewing"?1.76:i===0?1.31:1.01;
     shadow(q,x,X,z,Z);box(q,tone.pine,[x,X,z,Z,0,h],"fixture");
