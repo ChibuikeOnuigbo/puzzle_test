@@ -20,13 +20,15 @@ const SceneryDockRoom=((D,A)=>{
   lit:"That little cut is throwing a square of light.",off:"The square went with the lamp.",
   blank:"This one’s only painted wood.",dim:"I can’t see where the slip lifts.",
   kept:"Nell signed as the understudy. Someone turned her name to the wall.",
-  stop:"The wheel caught in its notch."
+  stop:"The wheel caught in its notch.",
+  "rag-up":"Stage blood. There’s an actual handprint beneath it.",
+  "rag-down":"It sticks to the wood."
  };
  const glyph={world:"M5 7 20 2 35 7v14l-15 5-15-5Zm0 0 15 5 15-5m-15 5v14",
    wait:"M14 4v18m11-18v18"};
- const quality=()=>Settings.get("quality");
+ const quality=()=>Settings.get("quality"),reduced=()=>Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches;
  let t=null,v=null,root=null,raf=0,last=0,nextPaint=0,dirty=false,native=false,task=null,leaving=false;
- function reset(){t=D.fresh(seed(),State.flag(D.key));v=D.initial();task=null;last=0;nextPaint=0;dirty=false;}
+ function reset(){t=D.fresh(seed(),{...State.flag(D.key),raised:State.flag(HouseCleanup.stageCloth.ajar)});v=D.initial();task=null;last=0;nextPaint=0;dirty=false;}
  const get=()=>{if(!t)reset();return t;};
  function persist(){
    const {x,lit,kept}=t.s;State.setFlag(D.key,{x,lit,kept});dirty=false;
@@ -36,17 +38,29 @@ const SceneryDockRoom=((D,A)=>{
      if(D.fixedPush(t,v,id==="push-right"?1:-1))AudioM.woodCatch();
      return;
    }
-   const out=D.act(t,v,id);reaction(out,true);
+   const out=D.act(t,v,id,reduced());reaction(out,true);
  }
  function reaction(out,fixed){
    if(!out)return;
    if(out==="loft"||out==="siding"){travel(out);return;}
+   if(out==="rag-up"||out==="rag-down"){
+     const f=HouseCleanup.stageCloth;
+     State.setFlag(f.ajar,out==="rag-up");
+     AudioM.woodCatch();
+     if(out==="rag-up"&&State.flag(f.closed)===true&&!State.flag(f.noticed)){
+       State.setFlag(f.noticed,true);
+       const line="The House folded it back over the hand.";
+       if(fixed)RoomFeedback.show(line);
+       return line;
+     }
+   }
    if(out==="lit"||out==="off"){persist();AudioM.woodCatch();}
    if(out==="kept"){
      persist();State.setCheckpoint("Recovered Nell’s understudy slip.");
      State.logEvent("survey","Recovered Nell’s understudy slip from the scenery rack");AudioM.discover();Game.refreshHUD();
    }
    if(fixed&&dialogue[out])RoomFeedback.show(dialogue[out]);
+   return dialogue[out];
  }
  function travel(out){
    if(leaving||Popups.count()||Rooms.transitioning())return;
@@ -76,6 +90,7 @@ const SceneryDockRoom=((D,A)=>{
    hits+=hs("sd-siding",Math.max(2,v[0]-59),v[1]-135,116,221,"Go down to the Glass Siding");
    const markName={seam:"seamed patch",stitch:"three crossed stitches",tear:"jagged tear"};
    hit("lamp",D.switcher,64,66,(s.s.lit?"Switch off":"Switch on")+" the brass projector marked with "+markName[s.s.e.proof]);
+   hit("rag",D.rag,65,60,s.ragMotion?.to===1||!s.ragMotion&&s.s.rag>.5?"Lower the stained canvas":"Lift the stained canvas");
    if(!s.s.kept)for(let i=0;i<3;i++)hit("slot"+i,{...D.holders[i],z:D.wall-.082},62,66,"Reach for the slip marked with "+markName[s.s.e.order[i]]);
    if(D.nextStop(s.s.x,1)!==undefined)hit("push-right",{x:s.s.x-.37,y:1.24,z:D.panel.z-.098},47,100,"Push the scenery flat right");
    if(D.nextStop(s.s.x,-1)!==undefined)hit("push-left",{x:s.s.x+.391,y:1.24,z:D.panel.z-.097},47,100,"Push the scenery flat left");
@@ -94,7 +109,7 @@ const SceneryDockRoom=((D,A)=>{
  function status(){
    if(!root)return;
    Object.assign(root.dataset,{sdLit:String(t.s.lit),sdFinished:String(t.s.kept),sdBusy:String(!!(t.walk||t.push)),sdLocation:t.loc});
-   if(window.__QA__)window.__sceneryDockFixed={x:v.x,z:v.z,position:t.s.x,lamp:t.s.lit,pushing:!!t.push,task,pick:t.s.e.proof};
+   if(window.__QA__)window.__sceneryDockFixed={x:v.x,z:v.z,position:t.s.x,canvas:t.s.rag,lamp:t.s.lit,pushing:!!t.push,task,pick:t.s.e.proof};
  }
  function refresh(){
    if(!Rooms.redrawParts(room,["sd-picture","sd-controls","hotspots"],scene))Rooms.render();
@@ -108,12 +123,13 @@ const SceneryDockRoom=((D,A)=>{
  function frame(now){
    raf=0;if(!root?.isConnected||!t||current()!==room)return;
    const dt=last?Math.min(.083,(now-last)/1000):0;last=now;
-   if(!native&&!Popups.count()&&!Rooms.transitioning()&&!document.hidden&&(t.walk||t.push)){
+   if(!native&&!Popups.count()&&!Rooms.transitioning()&&!document.hidden&&(t.walk||t.push||t.ragMotion)){
      const out=D.fixedStep(t,v,dt);
      if(out==="moving")dirty=true;
      if(out==="stop"){
        if(dirty){persist();AudioM.woodCatch();}
        refresh();
+     }else if(out==="rag-settled"){refresh();
      }else if(out==="land"){
        const id=task;task=null;if(id)perform(id);
        if(root?.isConnected&&t)refresh();
@@ -139,6 +155,7 @@ const SceneryDockRoom=((D,A)=>{
    const space={fresh:D.initial,pick:D.pick,move(s,k,input,dt){if(D.nativeMove(s,k,input,dt))dirty=true;}};
    const result=BellView.open({position:()=>v,state:()=>t,actor:()=>null,
     advance(k,dt){
+      D.advanceDressing(t,dt);
       if(dirty){when+=dt;if(when>.27){persist();when=0;}}
       return {};
     },
@@ -154,9 +171,9 @@ const SceneryDockRoom=((D,A)=>{
     }},{space,mesh:A.mesh(quality()),title,portrait:true,adaptive:true,touchStrafe:true,
      fallback:"The illustrated scenery dock is still playable.",
      use(o,k){if(o.id==="loft"||o.id==="siding")return false;
-       const out=D.act(t,k,o.id);reaction(out,false);return dialogue[out]||true;},
+       const out=D.act(t,k,o.id,reduced());return reaction(out,false)||true;},
      trace:window.__QA__?k=>{window.__sceneryDock={x:k.x,z:k.z,yaw:k.yaw,pitch:k.pitch,eyeY:k.eyeY,
-      position:t.s.x,lamp:t.s.lit,kept:t.s.kept,lit:D.holders.map((_,i)=>D.illuminated(t,i)),control:D.pick(t,k)?.id||null};}:null
+      position:t.s.x,canvas:t.s.rag,lamp:t.s.lit,kept:t.s.kept,lit:D.holders.map((_,i)=>D.illuminated(t,i)),control:D.pick(t,k)?.id||null};}:null
    });
    if(result)native=true;
  }
@@ -171,6 +188,6 @@ const SceneryDockRoom=((D,A)=>{
    if(D.fixedMove(t,v,forced)){task=id;refresh();}
    else RoomFeedback.show("I can’t get to that side from here.");
  }
- const actions=Object.fromEntries(["loft","siding","lamp","push-right","push-left","slot0","slot1","slot2","pause","world"].map(id=>["sd-"+id,()=>interaction(id)]));
+ const actions=Object.fromEntries(["loft","siding","lamp","rag","push-right","push-left","slot0","slot1","slot2","pause","world"].map(id=>["sd-"+id,()=>interaction(id)]));
  return Object.freeze({own,linked,listed,open,objective,hints,journal,preview,scene,mount,actions,arrive:()=>travel(room)});
 })(SceneryDock,SceneryDockArt);

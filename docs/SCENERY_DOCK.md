@@ -56,3 +56,15 @@ Run `node --test tests/scenery_dock.test.js` for physical and optical
 invariants. Browser fixture `scripts/qa/scenery-dock.js` uses real scene
 interaction after setting the pre-room progression flags for setup. A timed
 guided test after that setup is not uncoached first-play duration.
+
+## Optional stage dressing
+
+The rolling backdrop still solves the slip; the old costume cabinet is an
+independent detail. Lift its hanging cloth and the stain beneath resolves into
+a handprint. Art on item surfaces follows the same cabinet and lower-tray
+geometry in both views. The cloth retracts onto the fixed bar; it never
+rotates sideways or moves into the aisle. A rapid return preserves how the
+player left it; after 17 active seconds elsewhere the House can lower it again.
+The result does not touch the scenery position, clues, Pardon or the exits.
+Original material geometry follows the internally reviewed generated
+backstage reference; no source image is requested by the game.

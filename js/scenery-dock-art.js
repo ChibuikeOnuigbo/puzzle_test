@@ -1,7 +1,7 @@
 /* A single stage plan drives the section drawing and the native mesh.
  * Texture detail is geometry/sampling, not a picture pasted over the clues. */
 "use strict";
-const SceneryDockArt=(D=>{
+const SceneryDockArt=((D,Prop)=>{
  const C={rim:[.37,.265,.184],plank:[.266,.218,.177],brick:[.218,.254,.256],
   metal:[.199,.224,.217],rust:[.347,.167,.113],brass:[.692,.510,.281],
   wax:[.779,.664,.462],black:[.081,.089,.102],fog:[.22,.299,.327],
@@ -118,6 +118,7 @@ const SceneryDockArt=(D=>{
        for(const x of [-.38,.13,.58])box(q,mul(C.plank,.78),x-.081,x+.10,g.height+.004,g.height+.041,g.z0+.087,g.z1-.062);
      }
    });
+   Prop.staticDressing(D.fixed,q,quality);
    portal(q,a,false);portal(q,f,true);
    box(q,C.black,-.82,2.77,.84,1.53,D.wall-.064,D.wall+.001,"back-wall");
    for(const y of [.873,1.461,1.515])qw(q,C.rim,D.wall-.067,-.808,2.761,y,y+.021,"back-wall");
@@ -223,6 +224,7 @@ const SceneryDockArt=(D=>{
    const contents=[...s.objects],ground=[],lights=[];
    light(t,(c,v,tag)=>{const str=poly(v,c);if(tag)lights.push(str);else contents.push([order(v),str]);},quality);
    flat(t,(c,v,tag)=>{const str=poly(v,c);if(tag==="ground")ground.push(str);else contents.push([order(v),str]);},quality);
+   Prop.hanging(t,(c,v)=>contents.push([order(v),poly(v,c)]));
    const p=at2(view,.022),head=at2(view,.26),entry=at2(D.exits[0],.008);
    const player='<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="17" ry="8" fill="#15171a" opacity=".68"/>'+
       '<path d="M'+p.map(n=>n.toFixed(1)).join(" ")+ ' L'+head.map(n=>n.toFixed(1)).join(" ")+'" stroke="#d5bd90" opacity=".52" stroke-width="3"/>';
@@ -232,14 +234,14 @@ const SceneryDockArt=(D=>{
      contents.sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join("");
  }
  function mesh(quality){
-   const b=D.bounds,dynamic=s=>[s.s.x.toFixed(4),+s.s.lit,+s.s.kept].join("/");
+   const b=D.bounds,dynamic=s=>[s.s.x.toFixed(4),+s.s.lit,+s.s.kept,s.s.rag.toFixed(3)].join("/");
    return {layout:[{room:D.room,...b}],floor:(_s,x,z)=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1?D.room:null,
     noBellFixtures:true,sky:[.032,.038,.044],signature:s=>s.s.e.proof,
     buildMesh(t){const pos=[],color=[];
       shell(t,(c,v)=>{for(const n of [0,1,2,0,2,3]){pos.push(...v[n]);color.push(...c);}},quality);
       return {pos:new Float32Array(pos),color:new Float32Array(color)};},
     dynamicQuads:128,dynamicSignature:dynamic,dynamic(t,quad){
-      const draw=(c,v)=>quad(c,...v);light(t,draw,quality);flat(t,draw,quality);
+      const draw=(c,v)=>quad(c,...v);light(t,draw,quality);flat(t,draw,quality);Prop.hanging(t,draw);
     },
     practicals:[
       DreamPracticalLight.config({x:-2.09,y:2.38,z:2.94,zone:[-2.89,-1.27,1.32,3.22],axis:[.06,-1,-.29],level:.56,phase:0,steady:true,tint:[.66,.85,1]}),
@@ -247,4 +249,4 @@ const SceneryDockArt=(D=>{
     ]};
  }
  return Object.freeze({at2,fixed,mesh});
-})(SceneryDock);
+})(SceneryDock,SceneryDockDressingArt);

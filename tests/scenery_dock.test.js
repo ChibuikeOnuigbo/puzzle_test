@@ -67,10 +67,35 @@ test("stage entry only appears when the loft case is complete, inside a usable a
 });
 test("all props and the visible cutout fit the GPU quad budget in every quality",()=>{
  const context=vm.createContext({SceneryDock:D,DreamPracticalLight:require("../src/engine/DreamPracticalLight")});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../js/scenery-dock-dressing-art.js"),"utf8"),context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,"../js/scenery-dock-art.js"),"utf8")+"\nthis.Art=SceneryDockArt",context);
  for(const q of ["low","medium","high"])for(const x of D.stops)for(const lit of [true,false])for(const kept of [true,false]){
    const mesh=context.Art.mesh(q),t=D.fresh(1,{x,lit,kept});let draw=0;
    mesh.dynamic(t,(c,...p)=>{draw++;a.equal(p.length,4);a.ok([...c,...p.flat()].every(Number.isFinite));});
    a.ok(draw<=mesh.dynamicQuads,q+" "+draw);a.ok(mesh.dynamicQuads<=128);
  }
+});
+
+test("the optional stained cloth reverses, pauses and never changes the slip or return",()=>{
+ const t=D.fresh(7,{x:1.13,lit:true,kept:true}),v=D.stations(t).rag;
+ a.equal(D.act(t,D.initial(),"rag"),"");a.equal(D.act(t,v,"rag"),"rag-up");
+ for(let i=0;i<8;i++)D.advanceDressing(t,.035);
+ const k=t.s.rag;a.ok(k>0&&k<1);a.equal(D.act(t,v,"rag"),"rag-down");a.equal(D.advanceDressing(t,0),false);
+ a.equal(t.s.rag,k);
+ for(let i=0;i<25;i++)D.advanceDressing(t,.035);
+ a.equal(t.s.rag,0);a.equal(D.act(t,v,"rag",true),"rag-up");a.equal(t.s.rag,1);
+ a.deepEqual([t.s.x,t.s.lit,t.s.kept],[1.13,true,true]);a.equal(D.restore(7,t.s).rag,0);
+ a.ok(D.path(t,v,D.stations(t).back).length);
+});
+
+test("the House only lowers the lifted canvas after 17 active seconds away",()=>{
+ const H=require("../src/engine/HouseCleanup"),k=H.stageCloth,st={room:k.room,playMs:100,flags:{
+   [k.ajar]:true,"scenery-dock":{x:1.16,lit:true,kept:true},doorKeyKept:true}};
+ const go=(to)=>{H.travel(st,to);st.room=to;};
+ go(k.room);a.equal(st.flags[k.due],undefined);
+ go("dressingloft");a.equal(st.flags[k.due],17100);
+ st.playMs=17099;go(k.room);a.equal(st.flags[k.ajar],true);
+ go("glasssiding");st.playMs=34099;go(k.room);a.equal(st.flags[k.ajar],false);
+ a.equal(st.flags[k.closed],true);a.equal(st.flags[k.due],undefined);
+ a.deepEqual(st.flags["scenery-dock"],{x:1.16,lit:true,kept:true});a.equal(st.flags.doorKeyKept,true);
 });

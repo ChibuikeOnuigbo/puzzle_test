@@ -3920,3 +3920,13 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Next: make the backstage clutter physically inspectable and verify its
   contact shadows without widening or blocking the existing passages. Continue
   growing the campaign rather than adding mandatory detours to ordinary doors.
+
+### Dec 7 · Scenery Dock stage-dressing detail
+- Rebuilt cabinet, bench and trunk faces with joinery, timber, rust, casting
+  seams and contact marks. Added an optional moving costume cloth with a
+  concealed handprint and a short player reaction in both room views.
+- The cloth stays raised on a quick return; the existing active-time House
+  repair system lowers it after 17 seconds away. That action touches no
+  locked route, evidence, or other relevant state.
+- Next: expand Nell’s understudy trail and test the next chapter in both views;
+  uncoached first-play time remains unverified.

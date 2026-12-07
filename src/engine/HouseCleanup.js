@@ -18,22 +18,24 @@ const HouseCleanup=(()=>{
  const elapsed=n=>Number.isFinite(n)&&n>=0;
  const drawer=Object.freeze({room:"rainarchive",ajar:"rain-shed-drawer",due:"rain-shed-drawer-away",closed:"rain-shed-drawer-closed",
    noticed:"rain-shed-drawer-noticed"});
- function drawerOnTravel(st,to,beat){
+ const stageCloth=Object.freeze({room:"scenerydock",ajar:"scenery-canvas-raised",due:"scenery-canvas-away",
+    closed:"scenery-canvas-folded",noticed:"scenery-canvas-noticed"});
+ function repairOnTravel(st,to,beat,prop){
    const flags=st.flags;
-   if(st.room===drawer.room&&flags[drawer.ajar]===true){
-     flags[drawer.due]=st.playMs+beat;return true;
+   if(st.room===prop.room&&flags[prop.ajar]===true){
+     flags[prop.due]=st.playMs+beat;return true;
    }
-   if(to!==drawer.room||!elapsed(flags[drawer.due]))return false;
-   if(flags[drawer.ajar]===true&&st.playMs>=flags[drawer.due]){
-     flags[drawer.ajar]=false;flags[drawer.closed]=true;
+   if(to!==prop.room||!elapsed(flags[prop.due]))return false;
+   if(flags[prop.ajar]===true&&st.playMs>=flags[prop.due]){
+     flags[prop.ajar]=false;flags[prop.closed]=true;
    }
-   delete flags[drawer.due];return true;
+   delete flags[prop.due];return true;
  }
  function travel(st,to,beat=17000){
   if(to===st.room||!st.flags||!elapsed(st.playMs)||!elapsed(beat)||beat===0)return false;
   const raw=st.flags[key], next={};
   for(const id of rooms)if(raw?.[id]==="wiped"||elapsed(raw?.[id])||(reactiveRoom(id)&&raw?.[id]==="disturbed"))next[id]=raw[id];
-  const drawerChanged=drawerOnTravel(st,to,beat);
+  const drawerChanged=repairOnTravel(st,to,beat,drawer),clothChanged=repairOnTravel(st,to,beat,stageCloth);
   let changed=false;
   if(rooms.includes(st.room)&&next[st.room]!=="wiped"&&(!reactiveRoom(st.room)||next[st.room]==="disturbed")){
     next[st.room]=st.playMs+beat;changed=true;
@@ -43,8 +45,8 @@ const HouseCleanup=(()=>{
     changed=true;
   }
   if(changed)st.flags[key]=next;
-  return changed||drawerChanged;
+  return changed||drawerChanged||clothChanged;
  }
- return {key,rooms:autoRooms,activeRooms:rooms,travel,clean,disturbed,disturb,drawer};
+ return {key,rooms:autoRooms,activeRooms:Object.freeze([...rooms,stageCloth.room]),travel,clean,disturbed,disturb,drawer,stageCloth};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=HouseCleanup;

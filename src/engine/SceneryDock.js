@@ -20,6 +20,7 @@ const SceneryDock=((R,S,O)=>{
  const switcher=object("lamp",1.02,1.18,-1.58,"Switch the brass projector",.16,1.23);
  const marks=Object.freeze(["seam","stitch","tear"]);
  const stopsProjected=stops.map(x=>S.cast(lamp,P(x+aperture.x,aperture.y,aperture.z),wall));
+ const rag=object("rag",-1.416,1.39,-.268,"Lift or lower the stained canvas",.22,1.21);
  const holders=Object.freeze(stopsProjected.map((p,i)=>object("slot"+i,p.x,p.y,wall-.171,"Feel behind the brass slip",.145,1.22)));
  const sight=Object.freeze([P(-.58,eye,1.88),P(-.16,eye,1.93),P(1.10,eye,1.93),P(1.96,eye,2.63)]);
  const waypoints=[start,rear,east,...sight,P(-2.21,eye,-.6),P(-2.21,eye,1.63),P(-.76,eye,1.77),
@@ -36,15 +37,15 @@ const SceneryDock=((R,S,O)=>{
  function restore(seed,raw){
    const x=raw?.x;
    return {e:editions(seed),x:Number.isFinite(x)?clamp(x,R.rail.min,R.rail.max):R.rail.min,
-     lit:raw?.lit===true,kept:raw?.kept===true};
+     lit:raw?.lit===true,kept:raw?.kept===true,rag:raw?.raised===true?1:0};
  }
- function fresh(seed,raw){return {s:restore(seed,raw),walk:null,push:null,loc:"start",clock:0};}
+ function fresh(seed,raw){return {s:restore(seed,raw),walk:null,push:null,ragMotion:null,loc:"start",clock:0};}
  const initial=()=>({x:start.x,z:start.z,eyeY:eye,yaw:.45,pitch:0,lamp:true,aspect:16/9,room});
  const camera=v=>P(v.x,v.eyeY??eye,v.z);
  const aim=v=>P(Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),Math.cos(v.yaw)*Math.cos(v.pitch));
  const seat=(x,dir)=>x-dir*(half+radius+.014);
  const stations=t=>({start,back:rear,light:P(1.00,eye,-2.45),west:P(seat(t.s.x,1),eye,R.rail.z),
-   east:P(seat(t.s.x,-1),eye,R.rail.z),rack:P(-.51,eye,2.16),
+   east:P(seat(t.s.x,-1),eye,R.rail.z),rag:P(-1.415,eye,-.83),rack:P(-.51,eye,2.16),
    slot0:P(holders[0].x,eye,2.37),slot1:P(holders[1].x,eye,2.37),slot2:P(holders[2].x,eye,2.55)});
  function footprint(t,xx,zz,r=radius,blocks=fixed){
    const body={x0:xx-r,x1:xx+r,z0:zz-r,z1:zz+r};
@@ -118,8 +119,19 @@ const SceneryDock=((R,S,O)=>{
    if(target===undefined)return false;
    t.push={dir,target};return true;
  }
- function fixedStep(t,v,seconds){
+ function advanceDressing(t,seconds){
    const dt=clamp(seconds,0,.084);t.clock+=dt;
+   if(!t.ragMotion)return false;
+   const m=t.ragMotion;
+   m.elapsed=Math.min(.63,m.elapsed+dt);
+   const u=m.elapsed/.63;
+   t.s.rag=m.from+(m.to-m.from)*(u*u*(3-2*u));
+   if(m.elapsed>=.63){t.ragMotion=null;return true;}
+   return false;
+ }
+ function fixedStep(t,v,seconds){
+   const dt=clamp(seconds,0,.084);
+   const settled=advanceDressing(t,dt);
    if(t.push){
      const {dir,target}=t.push;
      const r=R.push(t.s.x,{x:v.x,z:v.z,radius},{seconds:Math.min(dt,Math.abs(target-t.s.x)/.84),dx:dir},[],fixed);
@@ -136,7 +148,7 @@ const SceneryDock=((R,S,O)=>{
        if(walkable(t,v,{x,z})){v.x=x;v.z=z;}else{t.loc=nearest(t,v);t.walk=null;return "land";}
      }
    }
-   return "";
+   return settled?"rag-settled":"";
  }
  function reach(t,v,p,tolerance=.0){
    const c=camera(v),r=O.minus(p,c);
@@ -144,16 +156,22 @@ const SceneryDock=((R,S,O)=>{
  }
  function pick(t,v){
    const c=camera(v),forward=aim(v);
-   return [switcher,...exits,...(!t.s.kept?holders:[])].filter(p=>{
+   return [switcher,rag,...exits,...(!t.s.kept?holders:[])].filter(p=>{
      const delta=O.minus(p,c),along=O.dot(delta,forward);
      return along>.018&&O.norm(delta)**2-along**2<=p.aim**2&&reach(t,v,p);
    }).sort((a,b)=>O.norm(O.minus(a,c))-O.norm(O.minus(b,c)))[0]||null;
  }
- function act(t,v,id){
+ function act(t,v,id,reduce=false){
    if(t.walk||t.push)return "";
-   const item=[switcher,...exits,...holders].find(p=>p.id===id);
+   const item=[switcher,rag,...exits,...holders].find(p=>p.id===id);
    if(!item||!reach(t,v,item,.055))return "";
    if(item===switcher){t.s.lit=!t.s.lit;return t.s.lit?"lit":"off";}
+   if(item===rag){
+     const to=(t.ragMotion?.to??t.s.rag)>.5?0:1;
+     if(reduce){t.s.rag=to;t.ragMotion=null;}
+     else t.ragMotion={to,from:t.s.rag,elapsed:0};
+     return to?"rag-up":"rag-down";
+   }
    if(exits.includes(item))return item.id;
    const i=holders.indexOf(item);
    if(t.s.kept)return "";
@@ -162,7 +180,7 @@ const SceneryDock=((R,S,O)=>{
    t.s.kept=true;return "kept";
  }
  return Object.freeze({room,key,bounds,wall,maxY,eye,radius,lamp,aperture,slit,panel,fixed,exits,switcher,holders,
-   stops,marks,rail:R.rail,editions,fresh,restore,initial,stations,footprint,path,project,illuminated,nativeMove,nearest,
+   stops,marks,rail:R.rail,rag,advanceDressing,editions,fresh,restore,initial,stations,footprint,path,project,illuminated,nativeMove,nearest,
    fixedMove,fixedPush,fixedStep,nextStop,clearRay,pick,act});
 })(typeof module==="object"&&module.exports?require("./RailSkid"):RailSkid,
    typeof module==="object"&&module.exports?require("./FlatShadow"):FlatShadow,
