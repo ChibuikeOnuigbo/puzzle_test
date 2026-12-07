@@ -4,6 +4,7 @@ const PrompterPitSpace=((F,S,M)=>{
  const room="prompterpit",key="prompter-pit",eye=1.54,P=(x,y,z)=>({x,y,z}),tau=2*Math.PI;
  const r=.176,exit=F.exit.map((x,i)=>({...x,next:i===0?"audiencegallery":"scenerydock",stand:x.foot,
  label:i===0?"Return to the Audience Gallery":"Return to the Scenery Dock"}));
+ const annex=Object.freeze({id:"apron",next:"ghostapron",p:P(F.B.x0,1.17,2.73),stand:P(-3.68,0,2.73),label:"Enter the Ghost Apron"});
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const feet=(a,x,z)=>P(a.x+x,0,a.z+z);
  const label={gallery:"Gallery",dock:"Dock"};
@@ -13,7 +14,7 @@ const PrompterPitSpace=((F,S,M)=>{
    if(model.done&&!kept)M.trigger(mouther);
    return {model,job:null,trace:Array(4).fill(null),flash:Array(4).fill(0),kept,hand:null,mouther};
  }
- const initial=(side=0)=>({...exit[side].stand,yaw:side?Math.PI:0,pitch:-.07,eyeY:eye,lamp:true,room,aspect:16/9,watch:false});
+ const initial=(side=0)=>({...(side===2?annex:exit[side]).stand,yaw:side===2?Math.PI/2:side?Math.PI:0,pitch:-.07,eyeY:eye,lamp:true,room,aspect:16/9,watch:false});
  const save=t=>({...S.save(t.model),kept:t.kept===true});
  function travel(t,v,dx,dz){
    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.028));
@@ -31,6 +32,7 @@ const PrompterPitSpace=((F,S,M)=>{
  }
  function props(t){
   const p=t.model,opts=[...exit,{...F.rack,stand:F.rack.foot,label:"Lift the felt pad off its hook"}];
+  if(t.kept)opts.push(annex);
   for(const [i,b] of F.grips.entries())opts.push({...b,stand:b.foot,label:p.covered===i?"Take the felt off the return":"Lay felt over the return",i});
   for(const [i,h] of F.horns.entries()){
     opts.push({...h,stand:h.foot,label:"Sound the "+p.e.marks[i]+" mouth",i});
@@ -116,6 +118,6 @@ const PrompterPitSpace=((F,S,M)=>{
   return initial();
  }
  const actor=t=>M.actor(t.mouther);
- return Object.freeze({room,key,eye,exit,fresh,save,initial,move,pick,props,queue,advance,use,recover,actor});
+ return Object.freeze({room,key,eye,exit,annex,fresh,save,initial,move,pick,props,queue,advance,use,recover,actor});
 })(...(typeof module==="object"&&module.exports?[require("./PromptFloor"),require("./PromptSignal"),require("./PitMouther")]:[PromptFloor,PromptSignal,PitMouther]));
 if(typeof module==="object"&&module.exports)module.exports=PrompterPitSpace;

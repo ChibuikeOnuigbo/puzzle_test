@@ -210,7 +210,9 @@ const BellWebGL=(()=>{
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let animatedPos,animatedColor;
    const requestedQuads=world.dynamicQuads;
-   const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(128,requestedQuads)):16;
+   // A few moving rigs include several independent carved leaves. Keep a
+   // bounded budget, but do not amputate geometry above the old 128 cap.
+   const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(512,requestedQuads)):16;
    const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18),cached:false,key:null,floats:0}:null;
    const lampRig=carried?{pos:new Float32Array(176*18),paint:new Float32Array(176*18)}:null;
    let lampPos,lampPaint;
@@ -361,11 +363,17 @@ const BellWebGL=(()=>{
      if(anim){
        const key=world.dynamicSignature?.(s),redraw=!world.dynamicSignature||!anim.cached||anim.key!==key;
        if(redraw){
-         let floats=0;
+         let floats=0,requested=0;
          world.dynamic(s,(ink,a,b,c,d)=>{
+           requested++;
            if(floats+18>anim.p.length)return;
            for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
          });
+         if(window.__QA__){
+           canvas.dataset.dynamicRequested=String(requested);
+           canvas.dataset.dynamicUploaded=String(floats/18);
+           canvas.dataset.dynamicCapacity=String(dynamicQuads);
+         }
          anim.floats=floats;anim.cached=true;anim.key=key;
        }
        if(anim.floats){

@@ -4012,3 +4012,16 @@ the measured footprint; native also renders the housing of the actual
 torch, shortened against obstacles, and folds are tier-specific. No raw
 Monster Forge source is in the repository. No independent human time
 or campaign-wide critical bug count is claimed.
+
+### Ghost Apron
+
+- An original backstage episode with a matched brace, two connected
+  live doors, separate prop and call-room spaces, and direct exits to
+  the Prompter’s Pit and Scenery Dock.
+- Implemented a shared walkable spatial plan and depth-correct room
+  previews. The brass plate, latch and fitted stop are on the animated
+  leaf. The House cannot change the active connection halfway through
+  a swing or rotate through the player. A physical staff stair remains
+  usable at all times without a new gate on the main ending.
+- Model replays and known-answer browser play are regression checks.
+  The first-time 210–240+ minute campaign target remains unverified.

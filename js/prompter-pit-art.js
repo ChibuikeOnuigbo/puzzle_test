@@ -58,7 +58,22 @@ const PrompterPitArt=((F,H,D)=>{
    }
   }
   side(q,tone(C.stone,.87),B.x1,B.z0,B.z1,0,Y,"right-wall");
-  side(q,tone(C.stone,.81),B.x0,B.z0,B.z1,0,Y,"left-wall");
+  const a=D.annex.p.z,w=.52,x=B.x0;
+  if(!t.kept)side(q,tone(C.stone,.81),x,B.z0,B.z1,0,Y,"left-wall");
+  else{
+   side(q,tone(C.stone,.81),x,B.z0,a-w,0,Y,"left-wall");
+   side(q,tone(C.stone,.81),x,a+w,B.z1,0,Y,"left-wall");
+   side(q,tone(C.stone,.81),x,a-w,a+w,2.14,Y,"left-wall");
+   const end=x-1.08;
+   side(q,C.shadow,end,a-w,a+w,0,2.17,"left-wall");
+   floor(q,C.plinth,.010,end,x,a-w,a+w,"left-wall");
+   for(const k of [-1,1]){
+    front(q,C.plinth,a+w*k,end,x,0,2.18,"left-wall");
+    cube(q,C.oak,rect(x-.052,x+.059,a+w*k-.037,a+w*k+.037,0,2.22),"left-wall");
+   }
+   cube(q,C.oak,rect(x-.061,x+.082,a-w-.043,a+w+.043,2.12,2.23),"left-wall");
+   side(q,C.brass,x+.083,a-.18,a+.18,2.147,2.172,"left-wall");
+  }
   floor(q,C.shadow,Y,B.x0,B.x1,B.z0,B.z1,"roof");
   for(const b of F.masses){
    const x=b.x0,X=b.x1,z=b.z0,Z=b.z1,k=b.h;
@@ -212,7 +227,7 @@ const PrompterPitArt=((F,H,D)=>{
  const depth=p=>p.reduce((a,x)=>a-x[2]+x[0]*.13+x[1]*.012,0)/p.length;
  const memo=new Map();
  function fixedBase(t,quality){
-  const tag=quality+"/"+t.model.e.felt;
+  const tag=quality+"/"+t.model.e.felt+"-"+Number(t.kept);
   let s=memo.get(tag);if(!s){
    const bg=[],g=[],d=[];
    shell(t,(c,p,tag)=>{
@@ -242,7 +257,7 @@ const PrompterPitArt=((F,H,D)=>{
  }
  function mesh(quality){
   return {layout:[{...F.B,room:D.room}],noBellFixtures:true,sky:[.024,.031,.039],floor:()=>D.room,
-   signature:t=>String(t.model.e.felt),
+   signature:t=>[t.model.e.felt,+t.kept].join("/"),
    buildMesh(t){const p=[],c=[],add=(rgb,v)=>{if(clear([rgb,v]))for(const i of [0,1,2,0,2,3]){p.push(...v[i]);c.push(...rgb);}};
      shell(t,add,quality);
      if(typeof FlyThresholdArt==="object"){

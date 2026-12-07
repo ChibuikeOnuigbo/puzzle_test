@@ -174,6 +174,7 @@ const State = (() => {
     if(st.room==="scenerydock")return "Scenery Dock";
     if(st.room==="flyloft")return "Nell’s Fly Loft";
     if(st.room==="audiencegallery")return "Audience Gallery";
+    if(st.room==="ghostapron")return "Ghost Apron";
     if(st.room==="prompterpit")return "Prompter’s Pit";
     if (typeof GlassSidingRoom !== "undefined" && GlassSidingRoom.owns(st.room)) return "The Glass Siding";
     if (typeof DressersDoubleRoom !== "undefined" && DressersDoubleRoom.owns(st.room)) return "The Dresser’s Double";

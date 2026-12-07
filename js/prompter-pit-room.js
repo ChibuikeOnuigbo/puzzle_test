@@ -4,17 +4,17 @@
 const PrompterPitRoom=((D,A)=>{
  const room=D.room,key=D.key,title="Prompter’s Pit",own=r=>r===room,here=()=>State.get().room,seed=()=>State.get().counts.code;
  const ready=()=>State.flag("fullSurvey")===true&&State.flag("audience-gallery")?.read===true&&!State.get().ending;
- const linked=(a,b)=>a===room&&(b==="scenerydock"||b==="audiencegallery")||a==="audiencegallery"&&b===room&&ready();
+ const linked=(a,b)=>a===room&&(b==="scenerydock"||b==="audiencegallery"||b==="ghostapron"&&GhostApronRoom.ready())||a==="audiencegallery"&&b===room&&ready();
  const objective=()=>own(here())&&!State.flag(key)?.kept?"Find which tube carried the real call":null;
  const listed=()=>ready()||own(here())?[room]:[];
  const journal=()=>State.flag(key)?.kept?'<section class="investigation-journal"><h3>Prompter’s Pit</h3><p>The second throat returned Rusk’s own voice to the witness cabinet. The two parts were never two people.</p></section>':"";
  const hints=["The three cuts on the call sheet show the spacing of the real cue. Compare those dents with the foil at each horn.",
   "The two tubes seem to agree. Cover the return that carries the same stepped tally cut and try them again.",
   "One horn still moves its foil at the original moments. Clip that horn’s sheet and collect it at the front desk."];
- let t,v,node,raf=0,previous=0,next=0,native=false,leaving=false,beatAt=0;
+ let t,v,node,raf=0,previous=0,next=0,native=false,leaving=false,beatAt=0,prior=null;
  const quality=()=>Settings.get("quality");
  const active=()=>own(here())&&node?.isConnected&&!leaving;
- function current(){if(!t){t=D.fresh(seed(),State.flag(key));v=D.initial();}return t;}
+ function current(){if(!t){t=D.fresh(seed(),State.flag(key));v=D.initial(prior==="ghostapron"?2:0);}return t;}
  const glyph={world:"M5 7 20 2 35 7v14l-15 5-15-5zm0 0 15 5 15-5m-15 5v14",stop:"M14 4v19m10-19v19",eye:"M2 13q16-18 32 0-16 18-32 0zm12 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
   lamp:"M7 3h22l6 12H2zm4 16h27"};
  function overlay(t,v,hs,passive){
@@ -55,7 +55,7 @@ const PrompterPitRoom=((D,A)=>{
  }
  function redraw(focus){
   if(!active())return;
-  if(!Rooms.redrawParts(room,["pp-effect","pp-buttons","hotspots"],scene))Rooms.render();status();
+  if(!Rooms.redrawParts(room,[...(t.kept?["pp-picture"]:[]),"pp-effect","pp-buttons","hotspots"],scene))Rooms.render();status();
   if(focus)node.querySelector('[data-hs="pp-'+focus+'"]')?.focus({preventScroll:true});
  }
  function leave(to){
@@ -99,6 +99,7 @@ const PrompterPitRoom=((D,A)=>{
  }
  function mount(holder,r){
   if(!own(r)){
+   prior=r;
    if(raf)cancelAnimationFrame(raf);raf=0;previous=0;beatAt=0;leaving=false;native=false;v=null;t=null;node=null;
    if(window.__QA__){delete window.__prompterFixed;delete window.__prompterNative;}
    return;
@@ -136,6 +137,6 @@ const PrompterPitRoom=((D,A)=>{
   if(!D.queue(t,v,id,had))RoomFeedback.show("The board is in the way.");
   else redraw();
  }
- const ids=["world","stop","eye","lamp","gallery","dock","felt","return0","return1","receipt",...D.props(D.fresh(0)).filter(x=>x.id.startsWith("horn")).map(x=>x.id),...Array.from({length:4},(_,i)=>"clip"+i)];
+ const ids=["world","stop","eye","lamp","gallery","dock","apron","felt","return0","return1","receipt",...D.props(D.fresh(0)).filter(x=>x.id.startsWith("horn")).map(x=>x.id),...Array.from({length:4},(_,i)=>"clip"+i)];
  return Object.freeze({ready,linked,own,scene,preview,listed,objective,hints,journal,mount,actions:Object.fromEntries(ids.map(id=>["pp-"+id,()=>use(id)]))});
 })(PrompterPitSpace,PrompterPitArt);
