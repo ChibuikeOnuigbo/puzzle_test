@@ -26,3 +26,25 @@ original, and the existing cobblestone reuse is credited in
 
 The three playable input paths and portrait are scoped QA; known
 route answers and modeled trials are not first-time campaign timing.
+
+## First person
+The small walk control opens a real 3D courtyard. A continuous
+central stone divider physically separates the two grates and the two
+spillways. The crossing zones match those surfaces; the player
+capsule cannot walk between them through the wall. Catching the
+listener's attention produces the same warning and retreat as the
+illustrated lane. Walking to the exit behind the awning or changing
+view does not reset the signed slip or the downspout.
+
+The downspout, falling water, actual wet floor, and sound calculation
+use the same lane selection. The flashlight stops at the divider and
+stacked freight. The close-up listener stride uses original hand-drawn
+pixel art. This optional 3D view keeps the illustrated path when WebGL
+is disabled. Rain motion, background detail, and damp stone trim are
+tiered; the physical clue and hit areas remain the same.
+
+Run `node scripts/qa/rain-lane-native.js` against the local game to
+exercise physical keyboard, direct phone controls, and WebGL fallback.
+The spatial model tests different time-step sizes; the browser test
+checks real frame upload against the mesh budget and deliberately
+exercises a noisy catch without loss. Neither is a long human playtest.

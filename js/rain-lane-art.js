@@ -103,15 +103,18 @@ const RainLaneArt=(D=>{
   const quiet=watcher(s),back=door("back",D.parent,preview);
   const surface=cells.map(([_,__,w,k],i)=>G("step-"+i,footing(s,i,q))).join("");
   const alcove=pocket(s);
+  const machine=G("world",R(1129,624,61,50,"#282925","#70644d",1.7,4)+
+   P("M1146 642l13-7 13 7v15l-13 7-13-7Zm13 7 13-7m-13 7-13-7m13 7v15","none","#a39171",1.6));
   const receipt=s.kept?P("M672 359l19-2 4 5-20 6Z","#b7a686","#58483b",1.1):"";
   const info=preview?"":'<g tabindex="0" role="img" aria-label="'+wet+' lane under rushing water.'+listen+'"><rect x="710" y="127" width="1" height="1" fill="transparent"/></g>';
   const hits=preview?"":hs("rl-back",...doors.back,"Return to the street viewer","v_rl-back")+
    (s.at===0?hs("rl-spout",590,242,124,68,"Turn the downspout toward the "+(s.lane===0?"right":"left")+" lane","v_rl-spout"):"")+
    D.adjacent[s.at].map(i=>h(i,hot(...cells[i]),"Step onto the "+D.labels[i].toLowerCase()+
      (D.sound(i,s.lane)==="rain"?", under the rushing water":""))).join("")+
+   hs("rl-world",1129,624,61,50,"Walk the lane in first person","v_rl-world")+
    (s.at===5&&!s.kept?hs("rl-letter",608,301,73,55,"Take the original outside delivery slip","v_rl-letter"):"")+info;
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-rain-lane="" data-door-wall="100,54,1177,533"><g id="layer-back">'+backdrop(q)+'</g><g id="layer-mid">'+back+'<g id="rl-shadow">'+alcove+'<g data-rl-watcher-motion="">'+quiet+'</g></g>'+
-   '<g id="rl-live">'+surface+rain(s.lane,q,steady)+pipe(s.lane)+receipt+
+   '<g id="rl-live">'+surface+rain(s.lane,q,steady)+pipe(s.lane)+receipt+(preview?"":machine)+
    '<g data-rl-pawn="'+s.at+'">'+E(x,y+9,41,17,"url(#rl-light)")+
    P("M"+(x-11)+" "+(y+8)+"l-4 5m20-5 4 5","none","#c5b294",1.6)+'</g>'+
    '</g></g><g id="layer-front"></g><g id="hotspots">'+hits+'</g></svg>';

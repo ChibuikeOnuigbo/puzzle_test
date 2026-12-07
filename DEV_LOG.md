@@ -4497,3 +4497,14 @@ or campaign-wide critical bug count is claimed.
   the player. The real first-play campaign length remains unverified.
 - Next: build a meaningful use for the recovered address without
   making an ordinary exit require it.
+
+### Walk the Lane Under Rain
+- Added a real first-person courtyard, not a walkthrough of an
+  image. The body meets the solid divider and freight. The rain stream,
+  gutter direction, footprints, lighting and sound share the same
+  positions. Ordinary entry and exit remain independent.
+- Moving through the wrong lane still gives a warning and a recovery.
+  Evidence and chosen gutter are shared between room view and 3D,
+  with the illustrated fallback when WebGL does not open.
+- The first-time playtime target still requires human evidence.
+  Next: give Etta’s evidence a physical consequence beyond the lane.

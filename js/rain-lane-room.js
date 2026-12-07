@@ -15,6 +15,17 @@ const RainLaneRoom=((D,A)=>{
  const journal=()=>state().kept?'<section class="investigation-journal"><h3>The Lane Under Rain</h3><p>Etta did not destroy Mara’s address. She hid the original outside the clerk’s station, where rain drowned out both sets of footsteps. The slip marks the wall recess they used as their meeting point.</p></section>':"";
  const lines={heard:"The grate rings. Something turns toward you.",caught:"It reaches the dry lane. You’re back under the awning.",kept:"Etta’s slip is dry under the flap."};
  function go(to){if(linked(here(),to)&&ready())Rooms.goto(to);}
+ function reward(){AudioM.discover();State.logEvent("survey","Recovered Etta’s outside delivery slip from the rain lane");}
+ function save(s){State.setFlag(D.key,s);}
+ function walk(){
+  if(!own(here())||!ready())return;
+  RainLaneNative.open(state(),save,reward,(exit,lost)=>{
+   if(exit&&ready()){go(D.parent);return;}
+   if(!Rooms.redrawParts(here(),["rl-shadow","rl-live","hotspots"],scene))Rooms.render();
+   Game.refreshHUD();
+   if(lost)RoomFeedback.show("You can still follow the rain in room view.");
+  });
+ }
  function act(verb,n){
   if(!own(here())||!ready())return;
   const s=state(),previous=s.at,result=D.act(s,verb,n);
@@ -40,11 +51,11 @@ const RainLaneRoom=((D,A)=>{
    document.querySelector('#scene-holder>svg>#hotspots [data-hs="'+(verb==="spout"?focus:available)+'"]')?.focus({preventScroll:true});
   }
   if(lines[result])RoomFeedback.show(lines[result]);
-  if(result==="kept"){AudioM.discover();State.logEvent("survey","Recovered Etta’s outside delivery slip from the rain lane");}
+  if(result==="kept")reward();
   else if(result==="heard"||result==="caught")AudioM.laneStep(result==="heard"?"grate":"caught");
   else AudioM.laneStep(result==="masked"?"rain":"stone");
  }
- const actions={"rl-entry":()=>go(D.room),"rl-back":()=>go(D.parent),"rl-spout":()=>act("spout"),"rl-letter":()=>act("take"),
+ const actions={"rl-entry":()=>go(D.room),"rl-back":()=>go(D.parent),"rl-world":walk,"rl-spout":()=>act("spout"),"rl-letter":()=>act("take"),
   ...Object.fromEntries(D.labels.map((_,i)=>["rl-step-"+i,()=>act("step",i)]))};
  return Object.freeze({own,linked,scene,preview,entry,anchor,objective,hints,journal,actions});
 })(RainLane,RainLaneArt);
