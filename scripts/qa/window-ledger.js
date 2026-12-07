@@ -43,14 +43,21 @@ async function run(browser,seed,mode){
     a.match(await hs("duty-dial-"+i).getAttribute("aria-label"),new RegExp(counts[i]+" counted"));
   }
   await page.reload();await page.locator("#loader").waitFor({state:"hidden"});await use(page.locator("#btn-continue"));await here("windowcountdesk");
-  await hit("duty-stamp");
-  await hit("duty-file");
+  const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.hs||"");
+  if(!touch){
+   for(let i=0;i<18&&(await focused())!=="duty-stamp";i++)await page.keyboard.press("Tab");
+   a.equal(await focused(),"duty-stamp");
+   await page.keyboard.press("Enter");
+   a.equal(await focused(),"duty-file");
+   await page.keyboard.press("Enter");
+  }else{await hit("duty-stamp");await hit("duty-file");}
   const book=page.getByRole("dialog",{name:"THE WINDOW ASSESSOR’S LEDGER"});
   await book.waitFor();
   a.equal(await page.evaluate(()=>!!State.flag("playerBookPassages")),false);
   await use(book.getByRole("button",{name:"Add passage to notebook",exact:true}));
   a.deepEqual(await page.evaluate(()=>State.flag("playerBookPassages").map(x=>x.id)),["window-duty:ledger"]);
   await close();
+  if(!touch)a.equal(await focused(),"duty-file","Escape returns to the readable ledger");
   await hit("duty-back");await here("windowcountcourt");await hit("duty-back");await here("measureloft");
   a.equal(await page.evaluate(()=>State.flag("window-duty-count").kept),true);
   a.deepEqual(errors,[]);console.log("PASS",mode,seed,"real bays, lamp, wrong press, save, ledger clip and exit");

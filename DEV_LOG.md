@@ -1,5 +1,12 @@
 # House 17 development log
 
+## Keep keyboard focus when a receipt is revealed
+- At the Window Ledger and the Measuring Loft, a correct press
+  now hands focus to the newly available evidence. No extra tab
+  around the room and no automatic collection.
+- Escape returns to the ledger if it is still there, or to the
+  known hatch after Mara’s loose rubbing has been collected.
+
 ## Reconcile the missing September days
 - Find the torn calendar in the Kitchen, spot the false September
   deed in the Study and file the valid dates in a weekday rail.

@@ -17,7 +17,7 @@ const WindowLedgerRoom=(()=>{
   function go(dest){if(linked(here(),dest)&&!Popups.count()&&!Rooms.transitioning()){AudioM.creakDoor();Rooms.goto(dest);}}
   function change(id,i){
     if(Popups.count()||Rooms.transitioning())return;
-    const s=read();
+    const s=read(),from=document.activeElement?.dataset?.hs;
     if(id==="lamp"&&here()===court){s.lamp=!s.lamp;AudioM.woodCatch();}
     else if(here()!==desk)return;
     else if(id==="dial"&&!s.filed){s.dials[i]=(s.dials[i]+1)%4;AudioM.woodCatch();}
@@ -32,7 +32,9 @@ const WindowLedgerRoom=(()=>{
       Popups.open({title:"THE WINDOW ASSESSOR’S LEDGER",bodyEl:card});return;
     }else return;
     State.setFlag(key,s);Rooms.render();Game.refreshHUD();
-    if(id==="dial")document.querySelector(`[data-hs="duty-dial-${i}"]`)?.focus({preventScroll:true});
+    if(id==="dial")document.querySelector(`#scene-holder [data-hs="duty-dial-${i}"]`)?.focus({preventScroll:true});
+    if(id==="stamp"&&from==="duty-stamp")
+      document.querySelector('#scene-holder [data-hs="duty-file"]')?.focus({preventScroll:true});
   }
   function opening(id,x,dest) {
     return `<g id="v_${id}">

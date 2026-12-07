@@ -41,9 +41,17 @@ async function play(b,seed,mode){
   await page.reload();await page.locator("#loader").waitFor({state:"hidden"});
   await use(page.locator("#btn-continue"));await room("measureloft");
   a.match(await hs("measure-hole-"+correct).getAttribute("aria-label"),/selected/);
-  await hit("measure-imprint");
+  const focused=()=>page.evaluate(()=>document.activeElement?.dataset?.hs||"");
+  if(!touch){
+    for(let i=0;i<18&&(await focused())!=="measure-imprint";i++)await page.keyboard.press("Tab");
+    a.equal(await focused(),"measure-imprint");
+    await page.keyboard.press("Enter");
+    a.equal(await focused(),"measure-receipt");
+  }else await hit("measure-imprint");
   if(process.env.HOUSE17_MEASURE_PROOF&&!touch)await page.screenshot({path:process.env.HOUSE17_MEASURE_PROOF+"/loft-desktop.png"});
-  await hit("measure-receipt");await dialog.waitFor();await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+  if(touch)await hit("measure-receipt");else await page.keyboard.press("Enter");
+  await dialog.waitFor();await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+  if(!touch)a.equal(await focused(),"measure-back","Escape returns to the hatch when the receipt is gone");
   a.equal(await page.evaluate(()=>State.flag("landing-measure").kept),true);
   await hit("measure-back");await room("measurewell");await hit("measure-back");await room("tallyshelf");
   await hit("tally-back");await room("linenroom");a.deepEqual(errors,[]);

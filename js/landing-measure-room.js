@@ -19,7 +19,7 @@ const LandingMeasureRoom = (() => {
   const receipt="Mara had seen the impossible landing long before we came. Her rubbings show the caretaker left the real stairs intact to bring Nell down without passing the watch gallery.";
   function use(id){
     if(here()!==loft||Rooms.transitioning()||Popups.count())return;
-    const s=read();
+    const s=read(),from=document.activeElement?.dataset?.hs;
     if(typeof id==="number"){
       if(s.stamped||s.hole===id||LandingMeasure.reading(values(),id)===null)return;
       s.hole=id;AudioM.woodCatch();
@@ -38,7 +38,13 @@ const LandingMeasureRoom = (() => {
       State.logEvent("survey","Kept Mara’s true elevation of the landing");
     }else return;
     State.setFlag(key,s);Rooms.render();Game.refreshHUD();
-    if(id==="receipt")Puzzles.paperPopup("THE STAIR THEY LEFT OUT","<p>"+receipt+"</p>");
+    if(id==="imprint"&&from==="measure-imprint")
+      document.querySelector('#scene-holder [data-hs="measure-receipt"]')?.focus({preventScroll:true});
+    if(id==="receipt"){
+      if(from==="measure-receipt")
+        document.querySelector('#scene-holder [data-hs="measure-back"]')?.focus({preventScroll:true});
+      Puzzles.paperPopup("THE STAIR THEY LEFT OUT","<p>"+receipt+"</p>");
+    }
   }
   const y=(i)=>463-i*70;
   const rank=["low","middle","high"];
