@@ -1,5 +1,17 @@
 # House 17 development log
 
+## The Second Headcount
+- Added the north threshold and time-recorder room beside the letter
+  press. Etta's count depends on the visible direction, gloss and heel
+  cuts of the wet footprints, not a prompt to inspect every clue.
+- Restore the two matching names at the physical recorder; a dry
+  inward trail and a fresh departure are both plausible but wrong.
+  The two passages and the preceding press stay independent.
+- Added a chapter clock and cross-session receipt validation, along
+  with smaller sourced diffuse materials for High and Medium. First
+  time campaign duration is not simulated from the known route.
+
+
 ## Countervoice light stops at the actual furniture
 - The two overhead lamps and the cool window previously continued through
   solid indoor props across their lit zones. In the native conservatory

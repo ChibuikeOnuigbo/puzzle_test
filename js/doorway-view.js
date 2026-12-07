@@ -85,6 +85,8 @@ const DoorwayView=(()=>{
    surveyunderprint:{eye:[639,367],span:720,dark:.21,mist:.041,props:[]},
    falsemeridian:{eye:[640,366],span:669,dark:.23,mist:.052,props:[]},
    countercopy:{eye:[641,371],span:624,dark:.24,mist:.06,props:[]},
+   norththreshold:{eye:[640,371],span:618,dark:.23,mist:.06,props:[]},
+   northclock:{eye:[633,350],span:614,dark:.21,mist:.04,props:[]},
    copywash:{eye:[635,344],span:615,dark:.24,mist:.07,props:[]},
    dutygear:{eye:[646,360],span:645,dark:.24,mist:.04,props:[]},
    unplayednote:{eye:[649,352],span:600,dark:.24,mist:.07,props:[]},

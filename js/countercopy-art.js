@@ -115,7 +115,7 @@ const CountercopyArt=(C=>{
  function sample(s,e,q,hs,preview){
   const matching=C.ids.filter(i=>Math.abs(C.imprint(e,e.stock,i,0).reach-e.reach)<.73)[0];
   const roller=C.ids.filter(i=>Math.abs(C.imprint(e,e.stock,0,i).edge-e.edge)<.65)[0];
-  const art='<g id="layer-mid">'+door("cp-back",C.room,box,preview)+bench(q)+leak(q)+
+  const art='<g id="layer-mid">'+door("cp-back",C.room,box,preview)+(SecondHeadcountRoom.available()?door("sc-entry","norththreshold",across,preview):"")+bench(q)+leak(q)+
     P("M379 218l518-4 6 267-521 8Z","url(#cc-roan)","#382a25",7)+R(397,235,482,222,"#4c3d34","#af8c61",1.8)+
     '<g transform="translate(641 333) scale(1.52)">'+transfer({stock:e.stock,edge:e.edge,reach:e.reach},q,0,0,"sample",e)+'</g>'+
     '<g role="img" aria-label="'+mark+C.stocks[e.stock].marks+'. The stain meets the '+levels[matching]+' groove; the roller line meets the '+levels[roller]+' groove." data-copy-sample-grain="'+e.stock+'">'+grain(e.stock,818,416)+'</g>'+
@@ -125,7 +125,7 @@ const CountercopyArt=(C=>{
     P("M794 562q30 3 79-2m-77 7h104","none","#87917a",1.5)+
     P("M447 544q20-31 59-24l171 5 111 7-10 41-294-10Z","#746356","#40332a",3)+
     P("M483 537q94 19 166-5m-124 14q68 14 163 3m-159 7 20-26","none","#94806b",1.6)+'</g>';
-  return [art,hs("cp-back",...box,"Return to the letter press","v_cp-back")];
+  return [art,hs("cp-back",...box,"Return to the letter press","v_cp-back")+(preview?"":SecondHeadcountRoom.entry(hs,across))];
  }
  function render(room,s,e,last,q,hs,preview=false,still=true){
   const hit=preview?()=>"":hs;

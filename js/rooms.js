@@ -3937,6 +3937,7 @@ const Rooms = (() => {
     dryingservice:()=>DryingPassageRoom.annex(()=>""),lowercistern:LowerCisternRoom.preview,siltnursery:SiltNurseryRoom.preview,backlitalibi:BacklitAlibiRoom.preview,tensionshelf:TensionShelfRoom.preview,
      reelbay:()=>StilledReelArt.scene("reelbay",StilledReel.normalize(State.flag("stilled-reel"),State.get().counts.code),StilledReel.edition(State.get().counts.code),()=>"",Settings.get("quality")),
     dryingdrop:()=>DryingPassageRoom.drop(()=>""),unplayednote:UnplayedNoteRoom.preview,outlineward:BorrowedOutlineRoom.preview("outlineward"),outlinemount:BorrowedOutlineRoom.preview("outlinemount"),dutygear:DutyGearRoom.preview,
+    norththreshold:SecondHeadcountRoom.preview("norththreshold"),northclock:SecondHeadcountRoom.preview("northclock"),
     countercopy:CountercopyRoom.preview("countercopy"),copywash:CountercopyRoom.preview("copywash"),
     stillworkshop:()=>StillLifeWorkshop.scene(()=>""),
     impressionarchive:()=>PressureArchive.scene(()=>""), officegallery:()=>OfficeGallery.scene(()=>""),
@@ -4408,6 +4409,7 @@ const Rooms = (() => {
     else if(from!==room&&(NeighbourRoom.owns(from)||NeighbourRoom.owns(room))){if(!NeighbourRoom.linked(from,room))return;}
     if(from!==room&&(SiltNurseryRoom.owns(from)||SiltNurseryRoom.owns(room))){if(!SiltNurseryRoom.linked(from,room))return;}
     else if(from!==room&&(LowerCisternRoom.owns(from)||LowerCisternRoom.owns(room))){if(!LowerCisternRoom.linked(from,room))return;}
+    else if(from!==room&&(SecondHeadcountRoom.owns(from)||SecondHeadcountRoom.owns(room))){if(!SecondHeadcountRoom.linked(from,room))return;}
     else if(from!==room&&(CountercopyRoom.owns(from)||CountercopyRoom.owns(room))){if(!CountercopyRoom.linked(from,room))return;}
     else if(from!==room&&(DutyGearRoom.owns(from)||DutyGearRoom.owns(room))){if(!DutyGearRoom.linked(from,room))return;}
     else if(from!==room&&(BorrowedOutlineRoom.owns(from)||BorrowedOutlineRoom.owns(room))){if(!BorrowedOutlineRoom.linked(from,room))return;}
