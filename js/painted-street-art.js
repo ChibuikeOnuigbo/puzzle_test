@@ -87,9 +87,9 @@ const PaintedStreetArt=(D=>{
  function draw(q,s,d,hs,preview=false){
   const props=display(q,s,d,hs,preview);
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-painted-street="" data-door-wall="102,55,1178,533"><g id="layer-back">'+base(q)+'</g>'+
-   '<g id="layer-mid">'+door("back",D.parent,preview)+e(656,576,344,27,"url(#ps-shadow)")+
+   '<g id="layer-mid">'+door("back",D.parent,preview)+RainLaneRoom.entry(preview)+e(656,576,344,27,"url(#ps-shadow)")+
    '<g id="ps-live">'+props.art+'</g></g><g id="layer-front"></g><g id="hotspots">'+
-   (preview?"":hs("ps-back",...doors.back,"Return to the hoist room","v_ps-back"))+props.hotspots+'</g></svg>';
+   (preview?"":hs("ps-back",...doors.back,"Return to the hoist room","v_ps-back"))+RainLaneRoom.anchor(hs,preview)+props.hotspots+'</g></svg>';
  }
  return Object.freeze({doors,door,draw});
 })(PaintedStreet);

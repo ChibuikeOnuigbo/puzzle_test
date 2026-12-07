@@ -207,7 +207,8 @@ const Annex = (() => {
     returnbench:{...ReturnTicketRoom.actions,"wx-entry":WaxWitnessRoom.actions["wx-entry"]},
     cylinderroom:{...WaxWitnessRoom.actions,"rc-entry":ReleaseCageRoom.actions["rc-entry"]},
     releasecage:{...ReleaseCageRoom.actions,"ps-entry":PaintedStreetRoom.actions["ps-entry"]},
-    paintedstreet:PaintedStreetRoom.actions,
+    paintedstreet:{...PaintedStreetRoom.actions,"rl-entry":RainLaneRoom.actions["rl-entry"]},
+    rainlane:RainLaneRoom.actions,
     waitplatform:WaitingPlatformRoom.actions,
     chalkyard: {...ChalkYard.actions,"ef-to-step":ErasedFootwayRoom.actions["ef-to-step"]},
     chalkstore: ChalkYard.actions,
@@ -630,6 +631,7 @@ const Annex = (() => {
     cylinderroom:WaxWitnessRoom.scene,
     releasecage:ReleaseCageRoom.scene,
     paintedstreet:PaintedStreetRoom.scene,
+    rainlane:RainLaneRoom.scene,
     waitplatform:WaitingPlatformRoom.scene,
     plancloset:StitchedPlanRoom.scene("plancloset"),stitchtable:StitchedPlanRoom.scene("stitchtable"),
     thirdlanding:ThirdLandingRoom.scene("thirdlanding"),casefreight:ThirdLandingRoom.scene("casefreight"),
@@ -1062,6 +1064,7 @@ const Annex = (() => {
           if (SiltNurseryRoom.owns(room)||SiltNurseryRoom.owns(exit)) return SiltNurseryRoom.linked(room,exit);
           if (LowerCisternRoom.owns(room)||LowerCisternRoom.owns(exit)) return LowerCisternRoom.linked(room,exit);
           if (WaitingPlatformRoom.own(room)||WaitingPlatformRoom.own(exit)) return WaitingPlatformRoom.linked(room,exit);
+          if (RainLaneRoom.own(room)||RainLaneRoom.own(exit)) return RainLaneRoom.linked(room,exit);
           if (PaintedStreetRoom.own(room)||PaintedStreetRoom.own(exit)) return PaintedStreetRoom.linked(room,exit);
           if (ReleaseCageRoom.own(room)||ReleaseCageRoom.own(exit)) return ReleaseCageRoom.linked(room,exit);
           if (WaxWitnessRoom.own(room)||WaxWitnessRoom.own(exit)) return WaxWitnessRoom.linked(room,exit);

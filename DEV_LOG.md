@@ -4486,3 +4486,14 @@ or campaign-wide critical bug count is claimed.
 - Scoped controls and visual evidence are tested, not first-time
   campaign length. Next: send the street evidence somewhere meaningful
   rather than adding another similar printed comparison.
+
+### The Lane Under Rain
+- An exterior route beyond the street viewer makes the material of
+  each step matter. Turn the downspout to put noise on your side, cross
+  that lane, and lift the original delivery slip. A dry grate gives a
+  visible warning before you can be caught, and a retreat stays open.
+- The art, sound and reduced-motion path expose the same wet side.
+  Recovery preserves evidence and takes no time or inventory from
+  the player. The real first-play campaign length remains unverified.
+- Next: build a meaningful use for the recovered address without
+  making an ordinary exit require it.

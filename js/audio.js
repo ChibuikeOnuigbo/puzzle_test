@@ -265,6 +265,12 @@ const AudioM = (() => {
         tone(52, "sine", 0.14, 0.05, d);
       }
     },
+    laneStep(kind) {
+      if(kind==="rain"){noiseBurst(.25,.087,1550);return;}
+      if(kind==="grate"){noiseBurst(.14,.12,1180);tone(357,"triangle",.15,.08,0,null,267);return;}
+      if(kind==="caught"){noiseBurst(.18,.155,390);tone(84,"sine",.12,.104,0,null,54);return;}
+      noiseBurst(.09,.075,480);tone(94,"triangle",.09,.045,0,null,77);
+    },
     distantKnock() { noiseBurst(0.08, 0.07, 180, 0, 1.5); tone(80, "sine", 0.12, 0.05); noiseBurst(0.08, 0.06, 180, 0.5, 1.5); tone(78, "sine", 0.12, 0.045, 0.5); },
     stopReply() {
       if(replyBus){replyBus.disconnect();replyBus=null;}
