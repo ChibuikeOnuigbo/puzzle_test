@@ -24,6 +24,8 @@ const ReceivingWitnessTapeSpace=(()=>{
  const plate=point("plate",null,.731,1.43,-2.415,"Seat the jaw impression",.082),
    take=point("take",null,1.219,1.42,-2.410,"Take the original change order",.091),
    back=point("back",null,-1.20,1.16,-3.212,"Return to the Receiving alcove",.114);
+ const debris=point("debris",null,1.30,.055,-1.12,"Nudge the discarded reel",.145);
+ const debrisMoved=point("debris",null,debris.x-.27,debris.y,debris.z+.028,"Inspect the broken tape",debris.aim);
  const start=id=>id===booth?{x:-1.06,z:1.17,yaw:.18,pitch:0,eyeY:1.57,room:booth,lamp:true}:
        {x:-.96,z:-2.105,yaw:.14,pitch:0,eyeY:1.57,room:corridor,lamp:true};
  const finite=x=>Number.isFinite(x)?x:0;
@@ -43,18 +45,18 @@ const ReceivingWitnessTapeSpace=(()=>{
     if(!floor(x,z)||blocks.some(b=>v.eyeY+k*dy<=b.top&&feet(b.box,x,z)))return false;}
    return true;
  }
- function picks(v,st){
-   if(v.room===corridor)return [plate,back,...(st.filed&&!st.recovered?[take]:[])];
+ function picks(v,st,reelMoved){
+   if(v.room===corridor)return [plate,back,reelMoved?debrisMoved:debris,...(st.filed&&!st.recovered?[take]:[])];
    if(v.room!==booth||st.filed)return [];
    return [read,...deck.flatMap(({tube,...control})=>Object.values(control))];
  }
- function pick(v,st){
+ function pick(v,st,reelMoved=false){
    const p=[Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),Math.cos(v.yaw)*Math.cos(v.pitch)];
-   return picks(v,st).flatMap(o=>{
+   return picks(v,st,reelMoved).flatMap(o=>{
      const d=[o.x-v.x,o.y-v.eyeY,o.z-v.z],along=d.reduce((n,x,i)=>n+x*p[i],0),offset=Math.hypot(...d.map((x,i)=>x-p[i]*along));
-     return along>=.12&&along<=1.58&&offset<=o.aim+.011*along&&clear(v,o)?[{o,score:offset/along+.005*along}]:[];
+     return along>=.12&&along<=(o.id==="debris"?1.89:1.58)&&offset<=o.aim+.011*along&&clear(v,o)?[{o,score:offset/along+.005*along}]:[];
    }).sort((a,b)=>a.score-b.score)[0]?.o||null;
  }
- return Object.freeze({corridor,booth,rooms,jamb,console,mount,deck,read,plate,take,back,start,floor,walk,move,pick});
+ return Object.freeze({corridor,booth,rooms,jamb,console,mount,deck,read,plate,take,back,debris,debrisMoved,start,floor,walk,move,pick});
 })();
 if(typeof module==="object"&&module.exports)module.exports=ReceivingWitnessTapeSpace;

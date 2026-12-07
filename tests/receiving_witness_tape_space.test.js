@@ -25,3 +25,14 @@ test("every recorder control belongs to its own visible plane and is actually re
  a.equal(S.pick(aim({...S.start(S.corridor),x:1.2,z:-1.63},S.take),s),null);
  s.filed=true;a.equal(S.pick(aim({...S.start(S.corridor),x:1.2,z:-1.63},S.take),s),S.take);
 });
+
+test("floor reel sits in walkable staff space, has its own closer aim, and cannot be used through the front wall",()=>{
+ const st=T.fresh(),v={...S.start(S.corridor),x:1.19,z:-1.87};
+ a.equal(S.walk(S.debris.x,S.debris.z),true);
+ a.equal(S.pick(aim(v,S.debris),st),S.debris);
+ a.equal(S.pick(aim(v,S.debris),st,true),null);
+ a.equal(S.pick(aim(v,S.debrisMoved),st,true),S.debrisMoved);
+ const other={...v,room:S.booth,z:.3};
+ a.notEqual(S.pick(aim(other,S.debris),st),S.debris);
+ a.notEqual(S.pick(aim({...v,x:-1.75},S.debris),st),S.debris);
+});

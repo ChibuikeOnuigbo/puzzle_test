@@ -28,3 +28,15 @@ test("the change order appears on its real staff mount only after filing",()=>{
  a.equal(filtered(s).length,0); s.filed=true; a.equal(filtered(s).length,4);
  s.recovered=true;a.equal(filtered(s).length,0);
 });
+
+test("the discarded reel slides in place across the staff-room floor, independently of the working CRT frames",()=>{
+ for(const q of ["low","medium","high"]){
+   const before=A.build(q),after=A.build(q,true),sample=a=>Array.from(a.pos).slice(-27);
+   a.notDeepEqual(sample(before),sample(after));
+   const delta=sample(before).filter((_,i)=>i%3===1);
+   a.ok(delta.every(y=>y>=0&&y<.09));
+   a.deepEqual(delta,sample(after).filter((_,i)=>i%3===1));
+   const st=T.fresh(),ed=T.edition(0);
+   a.deepEqual(quads(ed,st,q),quads(ed,{...st,reelMoved:true},q));
+ }
+});

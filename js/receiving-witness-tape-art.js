@@ -114,7 +114,21 @@ const ReceivingWitnessTapeArt=(T=>{
  }
  function walkMark(x,y){return `<g transform="translate(${x} ${y})">${P("M-36 13l9-34h55l10 34Z","#54463a","#302724",2.4)}
    ${P("M-21 5l12-5H4l-11 6Zm24-8 8-6h12l-10 6Z","#b09470")}</g>`;}
- function corridor(s,q,{door="",hot=""}={}){
+ function debris(q,moved){
+   const reel=q==="low"? P("M17 33q26 20 43-4m47 6q26-14 39 7t39-5","none","#382e29",4)
+      +E(92,31,44,14,"#302821","#2b201d",3)+E(92,26,43,13,"#71614c","#4d4034",2)
+      +P("M60 26q12-10 19-6l-5 8Zm34-8h17l-5 8Zm9 10 21-4-5 9ZM76 32h13l4 4Z","#332d27")
+      +P("M106 29l9 5 9-4 4 4 12 1","none","#732e28",2)
+      :`<image href="art/receiving-witness/broken-reel-${q}.webp" x="4" y="1" width="177" height="58" preserveAspectRatio="none"/>`;
+   return `<g transform="translate(272 574)" pointer-events="none" data-rwt-debris="${moved?1:0}">
+      ${P("M33 52q31-15 57-12l24 1 20-9 17 7 21-4 7 7-23 6-17 0-26 9-52 1Z","#482725","none",1,'opacity=".79"')}
+      ${moved?P("M51 53q27-9 63-8m-39 10q47-7 69-13m-7 9 21-3","none","#8b5245",1.1,'opacity=".63" data-rwt-exposed=""'):""}
+      <g data-rwt-reel-motion style="transform-origin:88px 36px; transform:${moved?"translate(-24px,2px) rotate(-7deg)":"translate(0,0) rotate(0deg)"}">
+       ${E(97,42,70,9,"#201916","none",1)}${reel}
+      </g>
+   </g>`;
+ }
+ function corridor(s,q,{door="",hot="",moved=false}={}){
    return `<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-door-wall="98,87,1182,532">${def(q)}
     <g id="layer-back">
      ${R(0,0,1280,720,"#272627")}${P("M98 87h1084v443H98Z","#4c4139")}
@@ -136,7 +150,7 @@ const ReceivingWitnessTapeArt=(T=>{
      ${P("M707 288h73v62h-73Z","#62513f","#2a251e",3)}
      ${P("M735 299l26 8-6 31-30-9Z","#97846b","#594b3b",2)}
      ${P("M446 463h387l27 34H425Z","url(#rwt-bench)","#302720",4)}
-     ${walkMark(946,637)}
+     ${debris(q,moved)}${walkMark(946,637)}
      ${s.recovered?"":P("M655 435h99l20 36-116 1Z",s.filed?"#bba483":"#594c3b","#3f3126",3)}
     </g><g id="hotspots">${hot}</g></svg>`;
  }

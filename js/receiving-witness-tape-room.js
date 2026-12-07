@@ -1,5 +1,4 @@
-/* Local draft, not yet cleared for a public branch. It uses stable hand-driven
- * playback rather than an irreversible time gate or an extra lock on an exit. */
+/* Hand-driven playback never gates the ordinary retreat. */
 "use strict";
 const ReceivingWitnessTapeRoom=((T,A)=>{
  const home="receivingalcove",corridor="tapevestibule",desk="tapesurvey",slotKey="receiving-tape-selected-feeds";
@@ -10,6 +9,14 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
  const data=()=>{const e=T.edition(State.get().counts.code),s=T.restore(e,State.flag(T.key)),p=State.flag(slotKey);
     const slots=Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&n>=0&&n<T.feeds.length)&&p[0]!==p[1]?p:[0,1];
     return {e,s,slots};};
+ const footKey="receiving-witness-floor-reel";
+ const reelMoved=()=>State.flag(footKey)===true;
+ const scuffLine="Someone scrubbed around the reel. The streak keeps going underneath.";
+ const quietLine="The loose end catches on the break.";
+ function nudge(){
+   if(reelMoved())return quietLine;
+   State.setFlag(footKey,true);AudioM.woodCatch();return scuffLine;
+ }
  const good=()=>enabled()&&!Rooms.transitioning()&&!Popups.count();
  const blur="Mara’s change order puts the duplicate door ahead of the power relay. The room moved first; the recorder’s clerk put the confirmation on a later frame.";
  const objective=()=>enabled()&&owns(live())&&!data().s.recovered?"Find which tape puts the door ahead of the relay":null;
@@ -52,7 +59,7 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
  }
  function walk(){
    const from=live();if(!good()||!owns(from))return;
-   const record=data();
+   const record={...data(),reelMoved:reelMoved(),nudge};
    ReceivingWitnessTapeNative.open(record,from,(...args)=>apply(record,...args),(to,out,lost)=>{
      requestAnimationFrame(()=>{
        if(live()!==from)return;
@@ -126,7 +133,8 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
      add("walk",946,637,100,63,"Walk through the witness office");
      add("plate",692,397,148,57,"Slide the jaw imprint into the mount");
      if(s.filed&&!s.recovered)add("take",714,452,140,61,"Take the signed change order");
-     return A.corridor(s,Settings.get("quality"),{door:art,hot});
+     add("debris",347,609,151,51,reelMoved()?"Inspect the broken tape":"Nudge the discarded reel");
+     return A.corridor(s,Settings.get("quality"),{door:art,hot,moved:reelMoved()});
    }
    add("walk",1089,632,99,63,"Walk through the recorder booth");
    for(let k=0;k<2;k++){
@@ -141,7 +149,20 @@ const ReceivingWitnessTapeRoom=((T,A)=>{
    return A.stage(e,s,slots,Settings.get("quality"),{door:art,hot});
  };}
  const actions={"tape-entry":()=>go(corridor),"tape-home":()=>go(home),"tape-console":()=>go(desk),"tape-back":()=>go(corridor),
-   "tape-walk":walk,"tape-plate":()=>act("plate"),"tape-take":()=>act("take"),"tape-file":()=>act("file"),
+   "tape-walk":walk,"tape-debris":()=>{
+      if(!good()||live()!==corridor)return;
+      const moved=reelMoved(),focused=document.activeElement?.dataset.hs==="tape-debris",line=nudge();
+      if(!moved){
+        Rooms.render();Game.refreshHUD();
+        if(focused)document.querySelector('#scene-holder [data-hs="tape-debris"]')?.focus({preventScroll:true});
+        if(Settings.get("quality")!=="low"&&!Settings.get("reducedMotion")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+          document.querySelector("#scene-holder [data-rwt-reel-motion]")?.animate?.([
+            {transform:"translate(0,0) rotate(0deg)"},{transform:"translate(-24px,2px) rotate(-7deg)"}
+          ],{duration:250,easing:"cubic-bezier(.18,.65,.29,1)"});
+        }
+      }
+      RoomFeedback.show(line);
+   },"tape-plate":()=>act("plate"),"tape-take":()=>act("take"),"tape-file":()=>act("file"),
    ...Object.fromEntries([0,1].flatMap(i=>[["tape-rewind-"+i,()=>act("seek",i,-1)],["tape-advance-"+i,()=>act("seek",i,1)],
      ["tape-sync-"+i,()=>act("sync",i)],["tape-mark-"+i,()=>act("mark",i)],["tape-switch-"+i,()=>act("switch",i)]]))};
  return Object.freeze({owns,linked,listed:()=>enabled()?[corridor,desk]:[],entry,scene,mount,actions,journal,receipt,objective,hints});

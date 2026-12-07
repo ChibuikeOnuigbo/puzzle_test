@@ -3863,3 +3863,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 - The live feed leaves a wet thread along the actual basin edge. Fine droplets move only inside their own glass strip, with different speeds and fading highlights.
 - Low and Reduced Motion keep the wet/dry evidence visible without running the film. A single soft plink marks the open feed. The source geometry, puzzle state and physical route do not change.
 - Wipe a strip by dragging the cloth along it. A horizontal sweep doesn't clear adjacent strips, and touch, tap and keyboard still use the same evidence.
+
+### A discarded reel in the Witness Office
+
+- The discarded spool leaves a rust-brown streak that runs underneath it. Nudging the spool exposes the streak and adds a short optional observation. The working reels, staff impression, papers and doors are unaffected.
+- High and Medium use an original generated cutout on the illustrated floor; Low needs no image. The native spool is real shallow floor geometry, moves laterally on the floor and shares the same saved state.

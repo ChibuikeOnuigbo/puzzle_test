@@ -62,7 +62,37 @@ const ReceivingWitnessTapeNativeArt=((T,S)=>{
    }
  }
  function signature(e,s,slots,q){return [e.falseFeed,e.culprit,e.lag.join(','),q,slots.join(','),s.local.join(','),s.aligned.join(','),s.strips.join(','),s.plate,s.filed,s.recovered].join(':');}
- function build(q){
+ function floorReel(q,moved,quad,tri){
+   const {x,z}=S.debris,cy=.010;
+   const paint=(c,a,y,b,d,f)=>quad(c,[x+a,y,z+b],[x+d,y,z+b],[x+d,y,z+f],[x+a,y,z+f]);
+   paint([.182,.092,.078],-.157,cy,-.077,.178,.054);
+   paint([.220,.110,.092],.09,cy+.002,-.024,.298,.013);
+   if(moved)paint([.349,.194,.154],-.024,cy+.003,-.018,.144,.007);
+   const {x:cx,z:cz}=moved?S.debrisMoved:S.debris,n=q==="high"?36:q==="medium"?20:12;
+   const pos=(a,r,y)=>[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];
+   for(let i=0;i<n;i++){
+     const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
+     const broken=i<Math.ceil(n*.12);
+     for(const y of [.021,.055]){
+       const rim=broken?.156:.187,inner=y>.04&&i%Math.ceil(n/4)>2?.149:.082;
+       const c=y<.04?[.223,.174,.131]:shade([.475,.405,.315],.74+(i%7)*.051);
+       quad(c,pos(a,inner,y),pos(a,rim,y),pos(b,rim,y),pos(b,inner,y));
+       quad(shade(c,.72),pos(a,rim,y-.009),pos(b,rim,y-.009),pos(b,rim,y),pos(a,rim,y));
+     }
+     quad([.237,.166,.118],pos(a,.151,.024),pos(b,.151,.024),pos(b,.151,.05),pos(a,.151,.05));
+     if(!broken&&q!=="low"&&i%3===0)tri([.562,.469,.352],pos(a,.177,.057),pos(b,.174,.055),pos(b,.180,.055));
+   }
+   const ribbon=[[-.14,-.03],[-.27,-.11],[-.40,-.05],[-.37,.07],[-.26,.09],[-.16,.056],
+                 [.154,.032],[.234,.119],[.38,.071],[.35,-.004],[.28,-.027]];
+   for(let i=1;i<ribbon.length;i++){
+     if(i===6)continue;
+     const [u,v]=ribbon[i-1],[a,b]=ribbon[i],l=Math.hypot(u-a,v-b),dx=(v-b)*.011/l,dz=(a-u)*.011/l;
+     const k=i%3===2?.034:.016;
+     quad(i===8?[.295,.111,.095]:shade([.327,.262,.197],.78+i%4*.077),
+       [cx+u+dx,k,cz+v+dz],[cx+a+dx,.014,cz+b+dz],[cx+a-dx,.014,cz+b-dz],[cx+u-dx,k,cz+v-dz]);
+   }
+ }
+ function build(q,moved=false){
    const pos=[],color=[],hi=q==="high",mid=q!=="low";
    function tri(c,a,b,d){for(const v of [a,b,d]){pos.push(...v);color.push(...c);}}
    function quad(c,a,b,d,e){tri(c,a,b,d);tri(c,a,d,e);}
@@ -123,6 +153,7 @@ const ReceivingWitnessTapeNativeArt=((T,S)=>{
        tri([.88,.664,.425],[x,y-.023,z],at(A,.174,-.009),at(B,.174,-.009));
      }
    }
+   floorReel(q,moved,quad,tri);
    return {pos:new Float32Array(pos),color:new Float32Array(color)};
  }
  return Object.freeze({build,sheet,signature});

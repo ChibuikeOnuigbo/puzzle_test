@@ -1,5 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),T=require("../../src/engine/ReceivingWitnessTape");
+const floorReel=process.argv.includes("--floor-reel");
 const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_WITNESS_SCRUB,record=process.argv.includes("--record");
 async function run(b,touch){
  const width=touch?360:1280;
@@ -42,7 +43,22 @@ async function run(b,touch){
      const r=ReceivingTurntable.pattern(seed);State.setFlag(ReceivingTurntable.key,{...ReceivingTurntable.fresh(),proof:true,stop:r.trueStop,docked:true,chock:true,spare:r.trueRim,room:ReceivingTurntable.alcove});
      State.setRoom("receivingalcove");Dialogue.clear();Rooms.render();Game.refreshHUD();
   },{seed:4140,touch});
-  await press("entry");await ready("tapevestibule");await press("plate");await press("console");await ready("tapesurvey");
+  await press("entry");await ready("tapevestibule");
+  if(floorReel){
+    a.equal(await p.locator('[data-rwt-debris] image').count(),touch?0:1);
+    a.equal(await p.locator('[data-rwt-exposed]').count(),0);await shot("reel-before");
+    await press("debris");await p.locator('[data-rwt-exposed]').waitFor();await shot("reel-after");
+    a.match(await p.locator("#room-feedback").textContent(),/streak keeps going/);
+    a.equal(await p.evaluate(()=>State.flag("receiving-witness-floor-reel")),true);
+    a.equal(await p.evaluate(()=>Boolean(State.flag(ReceivingWitnessTape.key))),false);
+    await press("debris");a.match(await p.locator("#room-feedback").textContent(),/loose end/);
+    await press("home");await ready("receivingalcove");
+    await press("entry");await ready("tapevestibule");
+    a.equal(await p.locator('[data-rwt-debris="1"]').count(),1);a.deepEqual(errors,[]);
+    console.log("PASS Witness floor reel",width,"optional physical prop, no main evidence changes, still shifted after leaving");
+    return;
+  }
+  await press("plate");await press("console");await ready("tapesurvey");
   const base=await saved();marks.drag=Date.now()-start;
   await drag(0,1,async()=>{a.deepEqual(await saved(),base);a.equal(await display(0),3);a.equal(await display(1),0);if(record)await p.waitForTimeout(230);});
   a.deepEqual(await saved(),[3,0,0]);await shot("committed");

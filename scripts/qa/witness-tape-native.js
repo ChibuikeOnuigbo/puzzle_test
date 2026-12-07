@@ -3,6 +3,7 @@ const a=require("node:assert/strict"),{chromium}=require("playwright-core"),{fir
  T=require("../../src/engine/ReceivingWitnessTape"),S=require("../../src/engine/ReceivingWitnessTapeSpace");
 const url=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_WITNESS_PROOF;
 const touch=process.argv.includes("--touch"),fallback=process.argv.includes("--fallback"),video=process.argv.includes("--record");
+const floorReel=process.argv.includes("--floor-reel");
 const width=touch?360:1280,height=touch?790:800;
 const selector=p=>p.locator(".bell-walk");
 const by=(p,id)=>p.locator(`#scene-holder>svg>#hotspots [data-hs="tape-${id}"]`);
@@ -43,6 +44,25 @@ const ready=(p,id)=>p.waitForFunction(room=>State.get().room===room&&!Rooms.tran
      await use(by(p,"home"));await ready(p,"receivingalcove");a.deepEqual(errors,[]);console.log("PASS Witness no-WebGL exit",width);return;
    }
    await d.canvas.waitFor();await d.wait(()=>!!window.__witnessTapeNative);
+   if(floorReel){
+     await go("z",-1.88);await go("x",1.24);await focus(S.debris);await shot("floor-before");
+     a.equal((await d.state()).reelMoved,false);
+     const raw=await p.evaluate(()=>JSON.stringify(State.flag(ReceivingWitnessTape.key)));
+     times.nudge=Date.now()-start;await press();await d.wait(()=>window.__witnessTapeNative.reelMoved);
+     await p.waitForTimeout(430);await shot("floor-after");
+     await focus(S.debrisMoved);
+     await press();await p.getByText("The loose end catches on the break.",{exact:true}).waitFor();
+     a.equal(await p.evaluate(()=>JSON.stringify(State.flag(ReceivingWitnessTape.key))),raw);
+     await use(p.getByRole("button",{name:"Room view",exact:true}));
+     await c.waitFor({state:"hidden"});await ready(p,S.corridor);
+     await p.locator('[data-rwt-debris="1"] [data-rwt-exposed]').waitFor();
+     a.equal(await p.evaluate(()=>State.flag("receiving-witness-floor-reel")),true);
+     if(out)await p.screenshot({path:out+`/witness-reel-sync-${width}.png`});
+     a.deepEqual(errors,[]);
+     if(video)console.log("FLOOR REEL CLIP",JSON.stringify({...times,file:await p.video().path()}));
+     console.log("PASS Witness floor reel",width,"physical reach, optional interaction, shared persistent placement");
+     return;
+   }
    await go("x",.28);await act(S.plate);await d.wait(()=>window.__witnessTapeNative.plate);
    await go("x",-1.12);await d.look(-1.12,1.78,1.34);times.walk=Date.now()-start;
    await go("z",1.79);a.equal((await d.state()).room,S.booth);
