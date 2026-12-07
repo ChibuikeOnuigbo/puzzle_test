@@ -9,7 +9,7 @@ async function run(b,w,h,mobile){
  const panel=p.locator(".recorder-panel"),screen=panel.locator(".recorder-screen");
  const current=panel.locator('[data-view-image="current"]'),reference=panel.locator('[data-view-image="reference"]');
  const frame=x=>x.locator("svg").getAttribute("viewBox");
- const flip=panel.locator("[data-recorder-flip]");
+ const flip=panel.locator("[data-recorder-flip]"),layout=panel.locator("[data-recorder-layout]");
  try{
   await p.goto(process.env.HOUSE17_QA_URL||"http://localhost:3000");
   await act(p.locator("#btn-new"));
@@ -23,6 +23,7 @@ async function run(b,w,h,mobile){
   a.equal(await current.isVisible(),true);
   a.equal(await reference.isVisible(),!mobile);
   a.equal(await flip.isVisible(),mobile);
+  a.equal(await layout.isVisible(),!mobile);
   if(mobile){
    await p.selectOption("#recorder-category","Stamp");
    await act(panel.getByRole("button",{name:"Record anomaly"}));
@@ -39,6 +40,7 @@ async function run(b,w,h,mobile){
    await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[pos]});
    for(let i=1;i<=5;i++)await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:pos.x-i*6,y:pos.y+i*4}]});
    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await client.detach();
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }else{
    await p.mouse.move(start.x+start.width*.5,start.y+start.height*.5);
    await p.mouse.down();await p.mouse.move(start.x+start.width*.45,start.y+start.height*.57,{steps:5});await p.mouse.up();
@@ -50,6 +52,7 @@ async function run(b,w,h,mobile){
   a.equal(t[2],z[2]);
   if(mobile){
    await act(flip);
+   await current.waitFor({state:"hidden"});
    a.equal(await current.isVisible(),false);a.equal(await reference.isVisible(),true);
    a.equal(await frame(reference),panned);
    a.equal(await panel.locator("#recorder-category").inputValue(),"Stamp");
@@ -66,12 +69,43 @@ async function run(b,w,h,mobile){
    a.match(await panel.locator(".recorder-report").innerText(),/Report filed/);
   }else{
    await current.press("ArrowLeft");
-   a.notEqual(await frame(current),panned);a.equal(await frame(current),await frame(reference));
+   const detail=await frame(current);
+   a.notEqual(detail,panned);a.equal(detail,await frame(reference));
+   await layout.press("Enter");
+   a.equal(await current.evaluate(el => el.getBoundingClientRect().bottom <= el.closest(".popup-body").getBoundingClientRect().bottom),true,"image fits inside the popup");
+   a.equal(await layout.getAttribute("aria-pressed"),"true");
+   a.equal(await reference.isVisible(),false);
+   const common=await current.boundingBox();
+   await flip.press("Enter");
+   a.equal(await current.isVisible(),false);
+   a.equal(await reference.isVisible(),true);
+   a.deepEqual(await reference.boundingBox(),common);
+   a.equal(await frame(reference),detail);
+   a.equal(await reference.locator("[data-inspection-stamp]").count(),4);
+   if(process.env.HOUSE17_RECORDER_DESKTOP_SHOT)await p.screenshot({path:process.env.HOUSE17_RECORDER_DESKTOP_SHOT});
+   await layout.press("Enter");
+   a.equal(await current.isVisible(),true);
+   a.equal(await reference.isVisible(),true);
+   a.equal(await flip.isVisible(),false);
+   a.equal(await frame(reference),detail);
+   await reference.focus();
+   await p.setViewportSize({width:360,height:790});
+   await flip.waitFor();
+   a.equal(await reference.isVisible(),true,"keep the selected reference after resize");
+   a.equal(await reference.evaluate(el=>el===document.activeElement),true);
+   await flip.press("Enter");
+   await p.setViewportSize({width:w,height:h});
+   await layout.waitFor();
+   a.equal(await layout.evaluate(el=>el===document.activeElement),true,"focus follows hidden flip control");
+   a.equal(await frame(current),detail);
+   await p.selectOption("#recorder-category","Stamp");
+   await act(panel.getByRole("button",{name:"Record anomaly"}));
+   a.match(await panel.locator(".recorder-report").innerText(),/Report filed/);
   }
   await act(panel.getByRole("button",{name:"Full room",exact:true}));
   a.equal(await frame(current),"0 0 1280 720");
   a.deepEqual(errors,[]);
-  console.log("PASS recorder",w,h,mobile?"native touch, flip and orientation":"mouse drag, keyboard and paired comparison");
+  console.log("PASS recorder",w,h,mobile?"native touch, flip and orientation":"mouse drag, keyboard, same-screen alignment and layout focus");
  }finally{await c.close();}
 }
 (async()=>{const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});try{

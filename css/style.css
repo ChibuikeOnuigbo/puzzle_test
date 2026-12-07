@@ -1350,12 +1350,17 @@ body.custom-cursor .campaign-wing-shell [data-wing-back] { cursor:pointer !impor
 
 .recorder-screen.is-zoomed .recorder-image { cursor:grab; touch-action:none; }
 .recorder-screen.is-zoomed .recorder-image:active { cursor:grabbing; }
-.recorder-panel [data-recorder-flip][hidden], .recorder-screen.flipping figure[hidden] { display:none; }
-.recorder-screen.flipping figure:not([hidden]) { width:100%; }
+.recorder-viewer [hidden], .recorder-screen.flipping figure[hidden] { display:none; }
+.recorder-screen.flipping figure:not([hidden]) { width:min(100%,max(200px,calc((100dvh - 340px) * 16 / 9))); }
 .recorder-screen.flipping figure:not([hidden]) figcaption { display:block; }
-.recorder-viewer [data-recorder-flip] { grid-column:1 / -1; }
-.recorder-viewer:has([data-recorder-flip]:not([hidden])) [data-full-room] { grid-area:auto; grid-column:2; grid-row:4; }
-.recorder-viewer:has([data-recorder-flip]:not([hidden])) #recorder-zoom-instructions { grid-row:4; }
+.recorder-switches { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; }
+.recorder-switches [data-recorder-layout][aria-pressed="true"] { border-color:#958666; }
+@media (max-width:600px) and (orientation:portrait) {
+  .recorder-viewer:has(.recorder-switches:not([hidden])) [data-full-room] { grid-row:4; }
+  .recorder-viewer:has(.recorder-switches:not([hidden])) #recorder-zoom-instructions { grid-row:4; }
+  .recorder-screen.flipping figure:not([hidden]) { width:100%; }
+  .recorder-switches [data-recorder-flip] { flex:1; }
+}
 
 .aperture-evidence {text-align:center}
 .aperture-evidence svg {display:block;width:min(100%,245px);height:auto;margin:0 auto .6rem}

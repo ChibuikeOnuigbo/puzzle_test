@@ -105,7 +105,7 @@ const Investigation = (() => {
       `Inspect the ${feed.object} in ${ROOM_CONFIG[feed.room].name.toLowerCase()}.`,
     ];
     return [
-      "Open the basement recorder and use Compare to show both frames.",
+      "Use Compare on the recorder. On a wide screen, Same screen puts both frames in the same spot so you can switch between them.",
       `Choose Camera 0${feeds.indexOf(feed) + 1} · ${ROOM_CONFIG[feed.room].name.slice(4)}. Select a spot in either frame to look closer.`,
       `File a ${feed.category.toLowerCase()} anomaly on that channel, then follow the lead to the real object.`,
     ];
@@ -124,6 +124,7 @@ const Investigation = (() => {
     let map = false;
     let category = "";
     let visibleFrame = "current";
+    let sameScreen = false;
     let drag = null;
     let suppressedClick = null;
     const compactComparison = window.matchMedia("(max-width: 600px) and (orientation: portrait)");
@@ -140,6 +141,10 @@ const Investigation = (() => {
             ${[...frames, ["compare", "Compare"]].map(([id, label]) =>
               `<button type="button" class="btn small" data-frame="${id}">${label}</button>`).join("")}
           </div>
+          <div class="recorder-switches" hidden>
+            <button type="button" class="btn small" data-recorder-layout aria-pressed="false">Same screen</button>
+            <button type="button" class="btn small" data-recorder-flip hidden>Show reference</button>
+          </div>
           <div class="recorder-screen">
             ${frames.map(([id, label]) => `<figure data-recording="${id}">
               <figcaption>${label}</figcaption>
@@ -147,7 +152,6 @@ const Investigation = (() => {
               </button>
             </figure>`).join("")}
           </div>
-          <button type="button" class="btn small" data-recorder-flip hidden>Show reference</button>
           <p id="recorder-zoom-instructions">Select a spot to zoom.</p>
           <button type="button" class="btn small" data-full-room>Full room</button>
         </div>
@@ -173,8 +177,10 @@ const Investigation = (() => {
     const feedback = shell.querySelector("[role=status]");
     const resetView = shell.querySelector("[data-full-room]");
     const flipButton = shell.querySelector("[data-recorder-flip]");
+    const layoutButton = shell.querySelector("[data-recorder-layout]");
+    const switches = shell.querySelector(".recorder-switches");
     const instructions = shell.querySelector("#recorder-zoom-instructions");
-    const flipping = () => mode === "compare" && compactComparison.matches;
+    const flipping = () => mode === "compare" && (compactComparison.matches || sameScreen);
 
     function applyView() {
       const detail = view !== fullView;
@@ -207,8 +213,15 @@ const Investigation = (() => {
     function drawFrames() {
       const feed = feeds[current];
       const flip = flipping();
+      // If orientation hides a focused frame/control, keep keyboard and
+      // assistive input on a visible control instead of falling to the page.
+      const focused = document.activeElement;
+      const focusedFrame = focused?.dataset.viewImage;
       screen.classList.toggle("comparing", mode === "compare" && !flip);
       screen.classList.toggle("flipping", flip);
+      switches.hidden = mode !== "compare";
+      layoutButton.hidden = compactComparison.matches;
+      layoutButton.setAttribute("aria-pressed", String(sameScreen));
       flipButton.hidden = !flip;
       if (flip) flipButton.textContent = visibleFrame === "current" ? "Show reference" : "Show current";
       shell.querySelectorAll("[data-frame]").forEach(btn =>
@@ -234,6 +247,13 @@ const Investigation = (() => {
         transcript.appendChild(line);
       }
       applyView();
+      if (mode === "compare" && (!flip || visibleFrame === "reference")) compared.add(feed.room);
+      if (flip && focusedFrame && focusedFrame !== visibleFrame) {
+        screen.querySelector(`[data-view-image="${visibleFrame}"]`).focus({preventScroll:true});
+      } else if (mode === "compare" && ((focused === layoutButton && layoutButton.hidden)
+        || (focused === flipButton && flipButton.hidden))) {
+        (flip ? flipButton : layoutButton).focus({preventScroll:true});
+      }
     }
 
     function drawReport() {
@@ -273,14 +293,14 @@ const Investigation = (() => {
       } else if (btn.dataset.frame) {
         mode = btn.dataset.frame;
         if (mode !== "compare") visibleFrame = mode;
-        if (mode === "reference" || (mode === "compare" && (!flipping() || visibleFrame === "reference"))) {
-          compared.add(feeds[current].room);
-        }
+        if (mode === "reference") compared.add(feeds[current].room);
         feedback.textContent = "";
+        drawFrames();
+      } else if (btn === layoutButton && mode === "compare" && !compactComparison.matches) {
+        sameScreen = !sameScreen;
         drawFrames();
       } else if (btn === flipButton && flipping()) {
         visibleFrame = visibleFrame === "current" ? "reference" : "current";
-        if (visibleFrame === "reference") compared.add(feeds[current].room);
         feedback.textContent = "";
         drawFrames();
       } else if (btn.hasAttribute("data-full-room")) {
@@ -323,10 +343,7 @@ const Investigation = (() => {
     };
     window.addEventListener("pointerup", releaseDrag, {signal:lifetime.signal});
     window.addEventListener("pointercancel", releaseDrag, {signal:lifetime.signal});
-    compactComparison.addEventListener("change", () => {
-      if (mode === "compare" && !flipping()) compared.add(feeds[current].room);
-      drawFrames();
-    }, {signal:lifetime.signal});
+    compactComparison.addEventListener("change", drawFrames, {signal:lifetime.signal});
     screen.addEventListener("keydown", event => {
       const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const step = steps[event.key];

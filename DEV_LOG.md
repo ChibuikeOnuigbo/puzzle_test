@@ -1,5 +1,14 @@
 # House 17 development log
 
+## Recorder: one sightline for both frames
+- Wide screens can now switch from the paired frames to a same-screen
+  comparison. Flip the reference over the current image at identical
+  size, zoom and pan to catch small differences without a text hint.
+- On small portrait screens the existing single-view comparison remains
+  the default. Resizing preserves zoom, the selected frame, and keyboard
+  focus where possible. The three reports and field confirmations are
+  unchanged. No automatic blinking or guessed first-play minutes.
+
 ## A real veneer on the Quiet Mask workbench
 - The native table's upper surface uses an aligned, softly interpolated
   sample of CC0 fine-grained wood. The finish stays on the actual
