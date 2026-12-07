@@ -4600,3 +4600,11 @@ releases on touch cancellation or resize; keyboard and mouse still work.
   Standard and older Full Survey saves keep their existing requirements.
 - Next: audit the West folio for a direct clue-to-action step without
   changing its story or the pursuit's recovery paths.
+
+### Mount the West window tracing
+
+Fresh Full Survey starts with the translucent tracing already seated on the
+centre pin. Align the north notch and vent, then check the fit. This
+removes setup, not the deduction. No change to the linen, corrected
+clock or West evidence gate. Existing saves retain the original loose
+tracing. Next: check which other interactive clues can be visible earlier.

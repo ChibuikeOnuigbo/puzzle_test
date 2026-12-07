@@ -202,7 +202,9 @@ const Survey = (() => {
           `<li><b>${file.cases[i][0]}</b><p>${file.cases[i][2]}</p></li>`).join("")}</ul>`;
         return;
       }
-      const [name, prompt] = file.cases[index];
+      const [name, originalPrompt] = file.cases[index];
+      const prompt = id === "folio" && index === 0 && State.flag("westTracingMounted")
+        ? "Turn the drawing until the vent and north notch line up." : originalPrompt;
       area.innerHTML = `<h3 tabindex="-1">${name}</h3><p class="work-prompt">${prompt}</p>
         <div class="work-illustration"></div><div class="work-controls"></div><p class="work-response" role="status"></p>`;
       const art = area.querySelector(".work-illustration");

@@ -3,11 +3,12 @@ const SurveyWest = (() => {
   function tracing({ art, controls, respond, finish }) {
     const directions = ["top", "right", "bottom", "left"];
     const vent = ["right", "below", "left", "above"];
-    let turns = 0, overlay = false;
+    const mounted = State.flag("westTracingMounted") === true;
+    let turns = 0, overlay = mounted;
     controls.innerHTML = `<div class="work-options">
       <button type="button" class="btn small" data-turn="-1">Turn counterclockwise</button>
       <button type="button" class="btn small" data-turn="1">Turn clockwise</button>
-      <button type="button" class="btn small" data-overlay aria-pressed="false">Lay the window tracing over the plan</button>
+      ${mounted ? "" : '<button type="button" class="btn small" data-overlay aria-pressed="false">Lay the window tracing over the plan</button>'}
       </div><button type="button" class="btn primary small" data-check-window>Check the fit</button>`;
     const plate = `<rect x="-10" y="-10" width="20" height="20" rx="1" fill="#5a625a" stroke="#3b423c" stroke-width="2"/>
       <path d="M-6-6h12M-6-2h12M-6 2h12M-6 6h12" stroke="#9b9c7b" stroke-width="1.4"/>`;
@@ -15,8 +16,10 @@ const SurveyWest = (() => {
       <path d="M-6-4H6m-12 4H6m-12 4H6" stroke="#d3a878" stroke-width="1.5"/>`;
     const lay = controls.querySelector("[data-overlay]");
     function draw() {
-      lay.setAttribute("aria-pressed", String(overlay));
-      lay.textContent = overlay ? "Lift the window tracing" : "Lay the window tracing over the plan";
+      if (lay) {
+        lay.setAttribute("aria-pressed", String(overlay));
+        lay.textContent = overlay ? "Lift the window tracing" : "Lay the window tracing over the plan";
+      }
       art.innerHTML = `<svg viewBox="0 0 660 232" role="img" aria-label="The original plan has north at the ${directions[turns]}, and the vent is ${vent[turns]} of the drain. The West tracing has the vent below and its notch at the right.">
         <defs><linearGradient id="west-paper" x2=".6" y2="1"><stop stop-color="#dec69b"/><stop offset="1" stop-color="#af986d"/></linearGradient></defs>
         <rect width="660" height="232" fill="#382b22"/><path d="M0 65h660M0 183h660" stroke="#5f4935"/>
@@ -37,7 +40,7 @@ const SurveyWest = (() => {
           ${plate}<g transform="translate(0 42) rotate(90)">${grille}</g>
           <path d="M71 0 60-7V7Z" fill="#7c472f"/><text x="51" y="-10" text-anchor="middle" fill="#4b3525" font-family="Georgia" font-size="14">N</text>
         </g>
-        ${overlay ? `<g transform="translate(173 118)"><rect x="-78" y="-77" width="156" height="154" rx="2" fill="#909e7d" opacity=".22" stroke="#dbdb9b" stroke-width="2"/>
+        ${overlay ? `<g data-west-overlay transform="translate(173 118)"><rect x="-78" y="-77" width="156" height="154" rx="2" fill="#909e7d" opacity=".22" stroke="#dbdb9b" stroke-width="2"/>
           <rect x="-11" y="-11" width="22" height="22" fill="none" stroke="#e6deb0" stroke-width="2"/>
           <rect x="-9" y="31" width="18" height="22" fill="none" stroke="#e6deb0" stroke-width="2"/>
           <path d="M77 0 62-8V8Z" fill="#e1dcb1"/></g>` : ""}
@@ -49,7 +52,7 @@ const SurveyWest = (() => {
       AudioM.woodCatch();
       draw();
     }));
-    lay.addEventListener("click", () => { overlay = !overlay; AudioM.open(); draw(); });
+    lay?.addEventListener("click", () => { overlay = !overlay; AudioM.open(); draw(); });
     controls.querySelector("[data-check-window]").addEventListener("click", () => {
       if (!overlay) return respond("Lay the tracing over the original to check the two reference points together.", true);
       if (turns !== 1) return respond("The square pin fits, but the vent and the notch do not. Use the north mark on the right edge.", true);

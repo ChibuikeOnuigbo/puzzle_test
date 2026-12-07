@@ -597,7 +597,7 @@ async function westRooms(page, hit, shot) {
   await close(page);
   await hit(page, "surveyfolio");
   const work = bench(page, "folio");
-  await work.locator("[data-overlay]").click();
+  if (await work.locator("[data-overlay]").count()) await work.locator("[data-overlay]").click();
   await work.locator('[data-turn="1"]').click();
   await shot(page, "walk-window-overlay");
   await work.locator("[data-check-window]").click();
