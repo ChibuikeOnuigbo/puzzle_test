@@ -4519,3 +4519,16 @@ or campaign-wide critical bug count is claimed.
   opening was too long. Next: audit required early puzzles in actual
   player order, starting with the kitchen, preserving the narrative
   and short visual clues instead of adding a code or longer checklist.
+
+### The Kitchen counts again
+- The original Kitchen's four visible stock counts follow its short shopping
+  list. Bread and apples need no inspection clicks. Opening the fridge and
+  drawer reveals the other counts, and the physical combination releases the
+  key upstairs. It works without filing evidence or operating the scale.
+- The Cold Pantry and Washhouse remain playable from the hatch before or
+  after the code. Their receipt records the impossible fifth delivery and
+  starts the same optional story routes. No new receipt interferes with the
+  lock. Old cable-linked saves keep their previous release, and the copy of
+  the Kitchen is still not the source of the key.
+- Next: make the Study’s first visual deduction shorter without dropping the
+  harder scene work from already started saves. No blind duration claim.

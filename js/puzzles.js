@@ -992,15 +992,15 @@ const RoomActions = {
       if (!State.flag("falseKitchen") || !State.flag("lockboxEvidenceRequired")) State.setFlag("sawList");
       Puzzles.paperPopup("THE SHOPPING LIST", `
         <ol class="shopping-list">${PUZZLE_CONFIG.lockbox.order.map(item => `<li>${item}</li>`).join("")}</ol>
-        ${WashReceipt.enabled() ? "" : '<p class="dim">Follow the order on the paper.</p>'}`);
+        ${WashReceipt.required() ? "" : '<p class="dim">Count them in this order.</p>'}`);
     },
     fridge() {
       RoomArt.trigger("fridge");
       if (!State.flag("fridgeOpen")) {
         State.setFlag("fridgeOpen");
         AudioM.woodCatch();
-        if (State.flag("lockboxEvidenceRequired") && !State.flag("falseKitchen") && !State.flag("lockboxOpen")
-          && !State.flag("clue_milk")) {
+        if ((State.flag("lockboxEvidenceRequired") || WashReceipt.enabled())
+          && !State.flag("falseKitchen") && !State.flag("lockboxOpen") && !State.flag("clue_milk")) {
           Puzzles.countClue("milk");
           const count = State.get().counts?.milk ?? 3;
           Dialogue.say(`The fridge light comes on. ${capword(count)} bottles of milk stand in one row on the shelf.`);
@@ -1162,11 +1162,11 @@ const RoomActions = {
       Puzzles.keypad({
         title: "THE STEEL LOCKBOX",
         stockWheels: true,
-        prompt: "Four wheels. The stock tag points back to the list.",
+        prompt: "Count the stock in list order.",
         code: C.code,
         beforeSubmit: () => {
+          if (State.flag("falseKitchen") && (State.flag("lockboxEvidenceRequired") || WashReceipt.enabled())) return "This is the house’s copy. The lock belongs to the original kitchen.";
           if (!State.flag("lockboxEvidenceRequired")) return;
-          if (State.flag("falseKitchen")) return "This is the house's copy of the kitchen. The tag calls for the original stock.";
           const places = { milk: "the fridge shelf", bread: "the bread board", apples: "the apple bowl", batteries: "the drawer" };
           const missing = PUZZLE_CONFIG.lockbox.order.filter(id => !State.flag("clue_" + id)).map(id => places[id]);
           if (!State.flag("sawList")) missing.unshift("the shopping list");

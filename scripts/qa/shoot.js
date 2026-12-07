@@ -258,7 +258,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
 
   await clickHotspot(page, "lockbox"); await page.waitForTimeout(300);
   await shot(page, "12-lockbox");
-  if(await page.evaluate(()=>WashReceipt.enabled())){
+  if(await page.evaluate(()=>WashReceipt.required())){
     await closeTopPopup(page);
     await require("../walk/wash-receipt-route").washReceiptRoute(page,shot);
   } else {
@@ -270,6 +270,10 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await page.waitForTimeout(400);
   await shot(page, "13-lockbox-open");
   await clickHotspot(page, "lockbox"); // take key
+  if (recording && await page.evaluate(()=>WashReceipt.enabled()&&!WashReceipt.required())){
+    assert.ok(await page.evaluate(()=>State.hasItem("studyKey")&&!WashReceipt.get("filed")));
+    await require("../walk/wash-receipt-route").washReceiptRoute(page,shot);
+  }
   await page.waitForTimeout(300);
   await clickHotspot(page, "goback"); await waitFade(page);
 

@@ -1,13 +1,14 @@
-/* Fresh Full Survey: the Study key stays in the Kitchen box; its source puzzle uses a real transfer receipt. */
+/* The receipt is an optional story route for new Full Survey games. Old cable-linked saves keep their original release. */
 const WashReceipt=(()=>{
   const pantry="stockpantry", wash="stockwash", kitchen="kitchen", rooms=[pantry,wash];
   const here=()=>State.get().room, inRoom=id=>here()===id;
   const get=key=>State.flag("wash-receipt-"+key);
   const set=(key,value=true)=>State.setFlag("wash-receipt-"+key,value);
   const owns=id=>rooms.includes(id);
-  const enabled=()=>State.flag("washReceiptRequired")===true&&State.flag("fullSurvey")===true;
+  const required=()=>State.flag("washReceiptRequired")===true&&State.flag("fullSurvey")===true;
+  const enabled=()=>required()||(State.flag("washReceiptOptional")===true&&State.flag("fullSurvey")===true);
   const available=()=>enabled()&&!State.flag("falseKitchen");
-  const pending=()=>available()&&!State.flag("lockboxOpen");
+  const pending=()=>available()&&!get("filed")&&(!required()||!State.flag("lockboxOpen"));
   const active=()=>available()&&owns(here());
   const canVisit=()=>available()&&(pending()||get("filed")===true);
   const linked=(a,b)=>available()&&((a===pantry&&b===kitchen)||(a===kitchen&&b===pantry&&canVisit())||
@@ -39,7 +40,7 @@ const WashReceipt=(()=>{
     const plate=display(ed,back,rotate);
     return back&&plate.clip===ed.dock&&directionOrder(ed,plate.place).every((seal,i)=>seal===pick[i]);
   }
-  const story="Mara's slip records four deliveries. The inspection copy printed a fifth onto the sink instead of the receipt. The key slid back into the box with the original stock record.";
+  const story="Mara’s slip records four deliveries. The house stamped a fifth into the enamel sink. The original receipt has no fifth delivery.";
   const hints=[
     "Find the copper clip in the Cold Pantry and the wet carbon in the Washhouse.",
     "The carrier reads the pressed back, not the ink face. Match its clipped corner to the cradle's catch.",
@@ -47,18 +48,18 @@ const WashReceipt=(()=>{
     "If the copied bell rings, close the pantry muffler. Tools and evidence stay with you.",
   ];
   function objective(){
-    if(!pending()||(!owns(here())&&!inRoom(kitchen)))return null;
+    if(!pending()||(!owns(here())&&!(required()&&inRoom(kitchen))))return null;
     if(get("jam"))return "Close the muffler in the Cold Pantry";
-    return "Recover Mara’s stock receipt behind the Kitchen box";
+    return "Recover Mara’s original stock receipt";
   }
-  const journal=()=>get("filed")?'<section class="investigation-journal"><h3>The Washhouse Receipt</h3><p>'+story+'</p></section>':"";
+  const journal=()=>get("filed")?'<section class="investigation-journal"><h3>The Washhouse Receipt</h3><p>'+story+(required()?" The receipt also released the Study key.":"")+'</p></section>':"";
   function panel(title,bodyHTML,buttons=[]){
     Dialogue.clear();
     const guide=Game.puzzleGuide({title:"The Washhouse Receipt",hints});
     return Popups.open({title,bodyHTML,className:"work-panel",...guide,buttons:[...guide.buttons,...buttons]});
   }
   function lockbox(){
-    if(!enabled()||State.flag("lockboxOpen"))return false;
+    if(!required()||State.flag("lockboxOpen"))return false;
     if(!available()) Dialogue.say("The copied kitchen has no receipt cable. The original box is fed from the Cold Pantry.");
     else panel("THE STEEL LOCKBOX","<p>A cable runs from the release to the Cold Pantry. The direct dial has been blanked off.</p>");
     return true;
@@ -141,9 +142,13 @@ const WashReceipt=(()=>{
       if(!correct(ed,state.back,state.rotate,pick)){
         set("jam");AudioM.dread();redraw();Dialogue.say("The second bell answers. Close the pantry muffler, then try again.");return;
       }
-      set("filed");State.setFlag("lockboxOpen");
-      State.setCheckpoint("The Washhouse Receipt cleared the original stock record. The Study key is in the open Kitchen box.");
-      AudioM.discover();redraw();Dialogue.say("The cable lifts. The Study key is back in the Kitchen box.");
+      set("filed");
+      if(required()){
+        State.setFlag("lockboxOpen");
+        State.setCheckpoint("The Washhouse Receipt cleared the original stock record. The Study key is in the open Kitchen box.");
+      }
+      AudioM.discover();redraw();
+      Dialogue.say(required()?"The cable lifts. The Study key is back in the Kitchen box.":"Four deliveries on Mara’s slip. The house invented the fifth.");
     });
   }
   // This hand valve runs for one press; room removal cancels the visual
@@ -169,6 +174,6 @@ const WashReceipt=(()=>{
     "stock-clip":()=>take("clip",pantry),"stock-ledger":readInstruction,"stock-muffler":muffler};
   const washActions={"stock-pantry":()=>travel(pantry),"stock-paper":()=>take("paper",wash),
     "stock-cradle":readCradle,"stock-carrier":tray,"stock-rinse":rinse,"stock-rag":()=>ServiceTraces.finish("wash")};
-  return {enabled,pending,available,canVisit,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
+  return {enabled,required,pending,available,canVisit,owns,active,linked,objective,journal,hints,get,edition,display,correct,glyph,
     enter:()=>{if(inRoom(kitchen)&&canVisit())travel(pantry);},lockbox,pantryActions,washActions};
 })();

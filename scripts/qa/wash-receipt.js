@@ -33,6 +33,7 @@ async function casework(browser,n,touch){
   await page.evaluate(({n,touch})=>{
    for(const [k,v] of Object.entries({master:0,quality:touch?"low":"high",textSize:touch?1.35:1,reducedMotion:true,fog:false,tiredness:false}))Settings.set(k,v);
    State.get().counts.code=String(3600+n);State.setFlag("entered");
+   delete State.get().flags.washReceiptOptional;State.setFlag("washReceiptRequired");
    State.setRoom("hallway");Rooms.render();Game.refreshHUD();
   },{n,touch});
   await go("gokitchen","kitchen");

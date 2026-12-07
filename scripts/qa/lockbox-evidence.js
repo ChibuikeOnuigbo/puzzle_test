@@ -34,8 +34,8 @@ async function solve(browser, mode) {
     await page.goto(url);
     await use(page.locator(mode === "standard" ? "#btn-new" : "#btn-full-survey"));
     const counts = await page.evaluate(({ mode }) => {
-      delete State.get().flags.washReceiptRequired; // exercise the retained pre-Washhouse save paths
-      if (mode === "legacy") State.setFlag("lockboxEvidenceRequired", false);
+      delete State.get().flags.washReceiptOptional; // simulate an older saved edition, before the Washhouse
+      if (mode === "touch" || mode === "keyboard") State.setFlag("lockboxEvidenceRequired");
       // Isolate the kitchen act with the normal entry state after the porch.
       State.setFlag("entered");
       State.setRoom("hallway");

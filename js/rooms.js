@@ -2849,7 +2849,7 @@ const Rooms = (() => {
             const n = C.batteries, bw = n >= 4 ? 28 : 34;
             return [...Array(n)].map((_, i) => {
               const x = 424 + i * (bw + 4), rot = i % 2 === 1 ? ` transform="rotate(7 ${x + bw / 2} 529)"` : "";
-              return `<rect x="${x}" y="${522 + (i % 2) * 2}" width="${bw}" height="15" rx="3" fill="#b8b0a0"${rot}/><rect x="${x + bw - 2}" y="${525 + (i % 2) * 2}" width="5" height="9" fill="#8a8378"${rot}/>`;
+              return `<g data-count-item="battery"${rot}><rect x="${x}" y="${522 + (i % 2) * 2}" width="${bw}" height="15" rx="3" fill="#b8b0a0"/><rect x="${x + bw - 2}" y="${525 + (i % 2) * 2}" width="5" height="9" fill="#8a8378"/></g>`;
             }).join("");
           })()}
         ` : ""}
