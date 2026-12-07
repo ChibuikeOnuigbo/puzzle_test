@@ -1,6 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"),M=require("../../src/engine/CreasedAddress");
-async function creasedAddress(page,hit,shot=async()=>{},{recovery=false,mid=null,receiving=false}={}){
+async function creasedAddress(page,hit,shot=async()=>{},{recovery=false,mid=null,receiving=false,witness=false}={}){
  const t=k=>hit(page,"crease-"+k),ready=r=>page.waitForFunction(id=>State.get().room===id&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const go=async(k,r)=>{await t(k);await ready(r);};
  await go("entry","creasedpress");
@@ -38,7 +38,7 @@ async function creasedAddress(page,hit,shot=async()=>{},{recovery=false,mid=null
  a.ok(await page.evaluate(()=>CreasedAddressRoom.receipt()&&State.get().chapterMs["The Creased Address"]>0));
  if(receiving){
   await go("to-stock","creasedstock");
-  await require("./receiving-turntable").receivingTurntable(page,hit,shot);
+  await require("./receiving-turntable").receivingTurntable(page,hit,shot,{witness});
   await go("to-press","creasedpress");
  }
  await go("back","tinesledger");

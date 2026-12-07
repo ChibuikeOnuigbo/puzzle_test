@@ -76,6 +76,16 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-07: Mara’s Witness Tape
+- Added the optional staff office and two-view recorder comparison after
+  Receiving. The shared relay mark, shifted doorway and physical photo tabs
+  make a specific timing contradiction; ordinary doors stay usable.
+- Both first-person and illustrated views read the same frames. Actual
+  collision keeps walls and recorder fixtures solid, and visible controls
+  use real reach. The CRT geometry stays fixed between reel changes.
+- Guided route checks and isolated model cases do not establish how long a
+  first-time campaign takes. Native coverage is scoped to this passage.
+
 ## 2026-12-06: The House puts the record drawer away
 - If left open, the Washed Record Shed drawer closes only on return after
   17 seconds of active play spent away. Waiting inside, pausing, or a

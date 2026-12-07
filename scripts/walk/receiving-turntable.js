@@ -1,6 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"),T=require("../../src/engine/ReceivingTurntable");
-async function receivingTurntable(page,hit,shot=async()=>{}){
+async function receivingTurntable(page,hit,shot=async()=>{},{witness=false}={}){
  const use=id=>hit(page,"rt-"+id),ready=r=>page.waitForFunction(id=>State.get().room===id&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
  const go=async(action,r)=>{await use(action);await ready(r);};
  await go("entry",T.service);
@@ -20,6 +20,7 @@ async function receivingTurntable(page,hit,shot=async()=>{}){
  await shot(page,"walk-receiving-record");
  await use("note");
  a.ok(await page.evaluate(()=>ReceivingTurntableRoom.receipt()));
+ if(witness)await require("./receiving-witness-tape").receivingWitnessTape(page,hit,shot);
  await go("back",T.service);
  await go("home",T.home);
 }

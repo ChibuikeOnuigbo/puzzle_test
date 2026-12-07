@@ -3942,6 +3942,7 @@ const Rooms = (() => {
     hemhall:TideCabinetArt.hemArrival,
     rainbasin:RainRoom.basinPreview,buttonhooks:ButtonLedgerRoom.preview,transomcross:TransomRoom.crossingPreview,
     stockpantry:()=>WashReceiptArt.pantry(()=>"",true),
+    tapevestibule:ReceivingWitnessTapeRoom.scene("tapevestibule",true),tapesurvey:ReceivingWitnessTapeRoom.scene("tapesurvey",true),
     receivinggallery:ReceivingTurntableRoom.scene("receivinggallery",true),receivingalcove:ReceivingTurntableRoom.scene("receivingalcove",true),
     creasedpress:CreasedAddressRoom.scene("creasedpress",true),creasedstock:CreasedAddressRoom.scene("creasedstock",true),
     countervoice:CountervoiceRoom.preview,
@@ -4408,6 +4409,8 @@ const Rooms = (() => {
       if(!KeeperBoltRoom.linked(from,room))return;
     }else if (from!==room&&(UnderpaintRoom.owns(from)||UnderpaintRoom.owns(room))){
       if(!UnderpaintRoom.linked(from,room))return;
+    }else if(from!==room&&(ReceivingWitnessTapeRoom.owns(from)||ReceivingWitnessTapeRoom.owns(room))){
+       if(!ReceivingWitnessTapeRoom.linked(from,room))return;
     }else if(from!==room&&(ReceivingTurntableRoom.owns(from)||ReceivingTurntableRoom.owns(room))){
       if(!ReceivingTurntableRoom.linked(from,room))return;
     }else if(from!==room&&(CreasedAddressRoom.owns(from)||CreasedAddressRoom.owns(room))){

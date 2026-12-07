@@ -89,7 +89,8 @@ const ReceivingTurntableRoom=((T,A)=>{
    const {e,s}=data(),onDeck=id===service;
    const f=onDeck?frame(hs,preview,"rt-home",{x:1021,y:176,width:152,height:349},home,"Return to the stock room"):
      frame(hs,preview,"rt-back",{x:162,y:177,width:160,height:350},service,"Return over the deck");
-   let hot=f.hit;
+   const other=onDeck?{art:"",hit:""}:ReceivingWitnessTapeRoom.entry(hs,preview);
+   let hot=f.hit+other.hit;
    const add=(id,x,y,w,h,label)=>{if(!preview)hot+=hs("rt-"+id,x-w/2,y-h/2,w,h,label,"v_rt-"+id);};
    if(onDeck){
      const h=A.hardware;
@@ -102,7 +103,7 @@ const ReceivingTurntableRoom=((T,A)=>{
      if(!s.proof)add("note",713,490,118,60,"Lift the original Receiving record");
      add("native",1060,612,91,58,"Walk around the Receiving alcove");
    }
-   return onDeck?A.scene(e,s,Settings.get("quality"),{door:f.art,hot}):A.alcove(s,Settings.get("quality"),{door:f.art,hot});
+   return onDeck?A.scene(e,s,Settings.get("quality"),{door:f.art,hot}):A.alcove(s,Settings.get("quality"),{door:f.art+other.art,hot});
  };}
  const actions={"rt-native":walk,"rt-entry":()=>travel(service),"rt-home":()=>travel(home),"rt-back":()=>travel(service),
    "rt-lane":cross,"rt-minus":()=>use("turn",-1),"rt-plus":()=>use("turn",1),

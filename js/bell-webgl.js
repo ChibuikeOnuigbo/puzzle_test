@@ -211,7 +211,7 @@ const BellWebGL=(()=>{
    let animatedPos,animatedColor;
    const requestedQuads=world.dynamicQuads;
    const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(128,requestedQuads)):16;
-   const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18)}:null;
+   const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18),cached:false,key:null,floats:0}:null;
    const lampRig=carried?{pos:new Float32Array(176*18),paint:new Float32Array(176*18)}:null;
    let lampPos,lampPaint;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
@@ -356,17 +356,24 @@ const BellWebGL=(()=>{
      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|(mirrorMode?gl.STENCIL_BUFFER_BIT:0));uniforms(shellSlots);
      attr(shellSlots.point,worldBuf,3);attr(shellSlots.paint,colorBuf,3);
      gl.drawArrays(gl.TRIANGLES,0,data.pos.length/3);
-     // A small moving rig should not rebuild the static wall/fixture mesh.
+     // The shell stays fixed. Moving rigs update normally; a discrete
+     // exhibit can retain its uploaded planes until its state changes.
      if(anim){
-       let floats=0;
-       world.dynamic(s,(ink,a,b,c,d)=>{
-         if(floats+18>anim.p.length)return;
-         for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
-       });
-       if(floats){
-         attr(shellSlots.point,animatedPos,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.p.subarray(0,floats));
-         attr(shellSlots.paint,animatedColor,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.c.subarray(0,floats));
-         gl.drawArrays(gl.TRIANGLES,0,floats/3);
+       const key=world.dynamicSignature?.(s),redraw=!world.dynamicSignature||!anim.cached||anim.key!==key;
+       if(redraw){
+         let floats=0;
+         world.dynamic(s,(ink,a,b,c,d)=>{
+           if(floats+18>anim.p.length)return;
+           for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
+         });
+         anim.floats=floats;anim.cached=true;anim.key=key;
+       }
+       if(anim.floats){
+         attr(shellSlots.point,animatedPos,3);
+         if(redraw)gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.p.subarray(0,anim.floats));
+         attr(shellSlots.paint,animatedColor,3);
+         if(redraw)gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.c.subarray(0,anim.floats));
+         gl.drawArrays(gl.TRIANGLES,0,anim.floats/3);
        }
      }
      if(hand&&lampRig){

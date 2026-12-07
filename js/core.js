@@ -117,6 +117,7 @@ const State = (() => {
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";
     if (typeof DocketRoom !== "undefined" && DocketRoom.owns(st.room)) return "The Hanging Docket";
     if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
+    if(typeof ReceivingWitnessTapeRoom!=="undefined"&&ReceivingWitnessTapeRoom.owns(st.room))return "Mara’s Witness Tape";
     if(typeof ReceivingTurntableRoom!=="undefined"&&ReceivingTurntableRoom.owns(st.room))return "The Receiving Turntable";
     if(typeof CreasedAddressRoom!=="undefined"&&CreasedAddressRoom.owns(st.room))return "The Creased Address";
     if(typeof CountervoiceRoom!=="undefined"&&CountervoiceRoom.owns(st.room))return "The Countervoice";
