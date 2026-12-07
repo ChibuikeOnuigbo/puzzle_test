@@ -147,15 +147,15 @@ const CountervoiceArt=(W=>{
   }
   return {pos:new Float32Array(p),color:new Float32Array(v)};
  }
- function drops(motion,a,clock,quad){
-  if(!motion||!a)return;
-  const {x,z}=a.position,dx=Math.sin(a.yaw)*.235,dz=Math.cos(a.yaw)*.235;
-  for(let i=0;i<4;i++){
-   const t=(clock*.70+i*.24)%1,y=1.47*(1-t*t),r=.014+i*.0015;
-   if(t>.92){quad(liquid,[x+dx-.02,.023,z+dz-.031],[x+dx+.024,.023,z+dz-.029],[x+dx+.03,.024,z+dz+.02],[x+dx-.025,.024,z+dz+.023]);continue;}
-   const X=x+dx+(i-1.5)*.023,Z=z+dz+i*.004;
-   quad(i===2?bead:liquid,[X-r,y,Z],[X+r,y,Z],[X+r*.55,y-.045,Z],[X-r*.43,y-.05,Z]);
-   quad(liquid,[X,y,Z-r],[X,y,Z+r],[X,y-.045,Z+r*.5],[X,y-.05,Z-r*.54]);
+ function drops(state,quad){
+  for(const g of state.ground){
+   const {x,z,radius:r}=g,y=.026,k=r*.66;
+   quad(g.color,[x-r,y,z-k],[x+r,y,z-k],[x+r*.82,y,z+k],[x-r*.86,y,z+k]);
+  }
+  for(const d of state.air){
+   const {x,y,z,radius:r,height:h}=d;
+   quad(d.color,[x-r,y+h,z],[x+r,y+h,z],[x+r*.55,y,z],[x-r*.45,y,z]);
+   quad(d.color,[x,y+h,z-r],[x,y+h,z+r],[x,y,z+r*.55],[x,y,z-r*.45]);
   }
  }
  return Object.freeze({build,drops,lights,lightBlockers});

@@ -77,6 +77,18 @@ async function test(b,touch){
   const actor=(await d.state()).actor;
   await d.look(actor.position.x,actor.position.z,1.16);await d.wait(()=>window.__countervoiceWalk.actor.frozen);
   const frozen=(await d.state()).actor.position;
+  if(process.env.HOUSE17_CARETAKER_DROPS){
+   if(touch)a.equal((await d.state()).drips,null);
+   else{
+    await d.wait(()=>window.__countervoiceWalk.drips?.air.some(d=>d.y>1.20));
+    const first=(await d.state()).drips.air.find(d=>d.y>1.20);
+    await d.wait(n=>window.__countervoiceWalk.drips?.ground.some(g=>g.serial===n),first.serial);
+    const g=(await d.state()).drips.ground.find(p=>p.serial===first.serial);
+    a.equal(g.y,.018);a.ok(Math.hypot(g.x-first.x,g.z-first.z)<.15);
+    await shot("landed-mask-drop");
+    console.log("PASS caretaker mask drip continues to the floor while the actor is held, with reduced static fallback");
+   }
+  }
   await p.waitForTimeout(370);a.deepEqual((await d.state()).actor.position,frozen);await shot("frozen");
   await d.look(.35,-1,1.59);
   for(let i=0;i<3;i++)await p.waitForTimeout(420);

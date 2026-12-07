@@ -1,5 +1,13 @@
 # House 17 development log
 
+## The caretaker's drops hit the conservatory floor
+- The old falling beads were placed relative to the moving caretaker,
+  making them follow his coat rather than the ground. They now detach
+  from the posed mask, fall under gravity, and leave marks at their
+  actual floor contacts. Solid furniture clips their path.
+- Reduced Motion and Low still show the still art and do not animate
+  drops. Pursuit, cover, save state and campaign time are unchanged.
+
 ## A clean 3D torch without losing the pixel look
 - Replaced the dense randomized dot and mortar shader on all native
   surfaces with subtle, broad shading anchored to the actual room.

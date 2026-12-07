@@ -8,16 +8,17 @@ const CountervoiceNative=((W,A,D)=>{
   tag:"Lift the original attendance tag",file:"Set the tag under the dated stamp",baffle:"Ring the freestanding baffle",mess:"Lift the soiled cloth"};
  function open(t,{save=()=>{},leave=()=>{}}={}){
   const q=Settings.get("quality"),steady=Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let clock=0,pace="",feedback="";
+  const particles=q!=="low"&&!steady?UsherDrops.fresh():null;
+  let pace="",feedback="";
   const mesh={practicals:A.lights,practicalBlockers:A.lightBlockers,sky:[.034,.050,.057],
    signature:s=>[s.s.shutter,s.s.tag,s.s.filed,s.s.rags].join("|"),
-   buildMesh:s=>A.build(s,q),dynamicQuads:12,dynamic:q!=="low"&&!steady?(r,quad)=>A.drops(true,W.actor(r),clock,quad):null,
+   buildMesh:s=>A.build(s,q),dynamicQuads:12,dynamic:particles?(_r,quad)=>A.drops(UsherDrops.view(particles,q),quad):null,
    sprite:i=>D.bitmap(i,q),spriteSize:[.681,1.96],contactShadow:true,shadowSize:[.44,.26],
    angle:(v,a)=>D.frame(Math.atan2(v.x-a.position.x,v.z-a.position.z)-a.yaw,a.phase,steady)};
   const space={fresh:W.start,move:W.move,pick(s,v){const p=W.pick(s,v);return p?{...p,label:label[p.id]}:null;}};
   const ok=BellView.open({position:W.start,state:()=>t,actor:()=>W.actor(t),advance(v,dt){
    const r=W.tick(t,v,dt);
-   if(!steady&&t.s.heard&&!t.specter.frozen)clock=(clock+dt)%600;
+   if(particles)UsherDrops.step(particles,dt,D.emitter(W.actor(t)),null,W.clearDrop);
    if(r==="retreat"){save(t.s);pace=r;AudioM.woodCatch();return {cue:t.s.tag?"Back behind the workbench. The tag is still in my hand.":"Back by the cupboard. I can get round the other side."};}
    if(feedback){const cue=feedback;feedback="";return {cue};}
    if(r!==pace){pace=r;if(r==="quickening"){AudioM.distantKnock();return {cue:"The boots aren't dragging anymore."};}}
@@ -37,7 +38,7 @@ const CountervoiceNative=((W,A,D)=>{
    },trace:window.__QA__?v=>{
     const pick=W.pick(t,v),actor=W.actor(t);
     window.__countervoiceWalk={x:v.x,z:v.z,eyeY:v.eyeY,yaw:v.yaw,pitch:v.pitch,room:v.room,cover:W.inCover(t,v),
-      focus:pick?.id,actor,pace:t.specter.a.pace,caught:t.specter.capture,...t.s};
+      focus:pick?.id,actor,pace:t.specter.a.pace,caught:t.specter.capture,drips:particles?UsherDrops.view(particles,q):null,...t.s};
    }:null});
   return ok;
  }

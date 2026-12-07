@@ -42,6 +42,10 @@ const Countervoice=(AI=>{
   }
   return true;
  }
+ function clearDrop(a,b){
+   const outside=p=>touches(hall,p.x,p.z)&&!objects.some(o=>p.y>=0&&p.y<=o.h&&touches(o,p.x,p.z));
+   return outside(a)&&outside(b)&&sight(a,b);
+ }
  function clearPath(a,b,r=caretakerRadius){
   if(!stand(a?.x,a?.z,r)||!stand(b?.x,b?.z,r))return false;
   const n=Math.ceil(distance(a,b)/.038);
@@ -164,6 +168,6 @@ const Countervoice=(AI=>{
   return {position:{x:k.x,z:k.z},feet:0,yaw:q.yaw,phase:q.stride,frozen:q.frozen,room};
  }
  return Object.freeze({key,room,hall,objects,nurseryBench,tankBench,ironScreen,cupboard,basin,shelter,tag,tray,baffle,puddle,shutters,wallPositions,nodes,start:positions,
-  edition,restore,session,stand,sight,clearPath,path,act,move,tick,actor,pick,inCover});
+  edition,restore,session,stand,sight,clearDrop,clearPath,path,act,move,tick,actor,pick,inCover});
 })(typeof module==="object"&&module.exports?require("./EntityAI"):EntityAI);
 if(typeof module==="object"&&module.exports)module.exports=Countervoice;

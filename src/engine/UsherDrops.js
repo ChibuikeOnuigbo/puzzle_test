@@ -28,8 +28,9 @@ const UsherDrops=(()=>{
      s.cycle-=interval;
      const dx=s.last?finite((x-s.last.x)/dt,.78):0,dz=s.last?finite((z-s.last.z)/dt,.78):0;
      const serial=++s.serial,sw=serial%2?1:-1;
-     const y=1.205+.008*Math.sin(a.phase*6.28319||0);
-     const d={x:x+Math.sin(dir)*.058-dx*s.cycle,z:z+Math.cos(dir)*.058-dz*s.cycle,y,room:a.room,
+     const y=Number.isFinite(a.mouthY)?Math.max(.20,Math.min(3,a.mouthY)):1.205+.008*Math.sin(a.phase*6.28319||0);
+     const offset=Number.isFinite(a.mouthOffset)?Math.max(0,Math.min(.60,a.mouthOffset)):.058;
+     const d={x:x+Math.sin(dir)*offset-dx*s.cycle,z:z+Math.cos(dir)*offset-dz*s.cycle,y,room:a.room,
        vx:dx*.52+sw*.048,vz:dz*.52+Math.cos(dir)*.025,age:0,serial};
      if(one(s,d,s.cycle,clear,closed))s.air.push(d);
    }

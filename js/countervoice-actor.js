@@ -118,6 +118,13 @@ const CountervoiceActor=(()=>{
   }
   return rows.sort((a,b)=>a.depth-b.depth);
  }
+ // Map the pose's anatomical coordinates to the world dimensions of the billboard.
+ function emitter(a){
+  if(!a?.position)return null;
+  const L=gait(frame(0,a.phase)).lift;
+  return {position:{x:a.position.x,y:0,z:a.position.z},room:a.room,facing:a.yaw,phase:a.phase,
+    mouthY:(120+L)*1.96/size[1],mouthOffset:17*1.362/size[0]};
+ }
  const vector=(i,q)=>plot(i,q).map(p=>{
   const d=p.a.map((v,k)=>(k?"L":"M")+v[0]+" "+v[1]).join("")+(p.fill?"Z":"");
   return `<path d="${d}" fill="${p.fill||"none"}" stroke="${p.edge}" stroke-width="${p.sw}" stroke-linejoin="round"/>`;
@@ -134,6 +141,6 @@ const CountervoiceActor=(()=>{
   if(bank.size>60)bank.delete(bank.keys().next().value);
   bank.set(k,canvas);return canvas;
  }
- return Object.freeze({size,frame,gait,vector,bitmap});
+ return Object.freeze({size,frame,gait,vector,bitmap,emitter});
 })();
 if(typeof module==="object"&&module.exports)module.exports=CountervoiceActor;
