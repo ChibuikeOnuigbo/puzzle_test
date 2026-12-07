@@ -4085,3 +4085,13 @@ or campaign-wide critical bug count is claimed.
   becomes solid to movement when taut. Checked all 80 seeded choices
   for unique routing and both return paths. No estimated story time
   is presented as measured first-time play.
+
+### A walkable Street Sluice
+- Built a first-person option for the existing flood route and its
+  unchanged 2D fallback. Both use the real coil, correct wet outlet,
+  guarded bridge, safe low recess, and anchored grille.
+- The room contours come from the occupied floors; the canal sits below
+  them. Rebuilt grounded rail joints, fixed source lights, damp masonry,
+  attached latch hardware, and an original eight-direction scorpion.
+- Wildly different graphics settings keep the same floor and mechanics.
+  Do not count this alternate view as newly verified playtime.

@@ -130,7 +130,36 @@ const SluiceEscape = (() => {
     AudioM.error();
     passage("caught",message);
   }
+  function native(){
+    if(!inside()||!available()||Rooms.transitioning()||Popups.count())return false;
+    return SluiceNative.enter({
+     seed:()=>edition(),
+     get:()=>({stage:stage(),escaped:done(),assembled:flag("assembled"),coil:flag("coil"),
+       shoe:flag("shoe"),lured:flag("lured"),closed:flag("latched")}),
+     sync(t){
+        if(!inside())return;
+        const firstExit=t.escaped&&!done(),next={stage:t.stage,assembled:t.assembled,shoe:t.shoe,lured:t.lured,latched:t.closed,escaped:t.escaped};
+        for(const [k,v] of Object.entries(next))if(flag(k)!==v)set(k,v);
+        if(firstExit){
+          State.setCheckpoint("The real street gutter still connects the basement and the porch. Only the recorder lost the address.");
+          AudioM.discover();
+        }
+     },
+     leave(destination,lost){
+       if(window.__QA__)delete window.__sluiceNative;
+       if(!inside())return;
+       if(destination==="porch"&&done()){
+         Rooms.goto("porch","Rain is hitting the real drain beneath the porch. The recorder cut out the address, not the street.");return;
+       }
+       if(destination==="basement"){Rooms.goto("basement");return;}
+       redraw();
+       if(lost)RoomFeedback.show("The illustrated sluice still works.");
+       document.querySelector('[data-hs="sluice-world"]')?.focus({preventScroll:true});
+     }
+    });
+  }
   const actions = {
+    "sluice-world":native,
     "sluice-out"() {
       if (inside() && stage() === "intake") Rooms.goto("basement");
     },
@@ -252,6 +281,8 @@ const SluiceEscape = (() => {
       objects = opening("sluice-recover",96,404,352,143) + SluiceFauna.scorpion(843,208,2.03,"strike");
       clicks = hit("sluice-recover",88,399,373,160,"Crawl through the low recess back to the bend");
     }
+    objects+='<g id="v_sluice-world" transform="translate(1198 654)" pointer-events="none"><rect width="49" height="42" rx="4" fill="#252920" stroke="#817558"/><path d="M12 14l13-7 13 7v14l-13 7-13-7zm0 0 13 7 13-7m-13 7v14" fill="none" stroke="#d7c698" stroke-width="1.9"/></g>';
+    clicks+=hit("sluice-world",1198,654,49,42,"Explore the sluice in first person");
     const mortar=[143,211,281,354,428,483].map((y,i)=>{
       const offset=i%2===0?23:94;
       return `<path d="M94 ${y}q210 ${i%2?2:-2} 405 0t686 0" stroke="#121a16" stroke-width="3" opacity=".58"/>
