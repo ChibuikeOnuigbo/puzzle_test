@@ -3884,3 +3884,16 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - Original high and medium cuticle appears on the body plates, the two different pincers and the tail joints. The surface moves with each part and never crosses the outline. Low keeps the light vector art.
 - The existing wet seams, drip, eight planted toes, escape clues and timing are unchanged.
+
+### Nell’s Dressing Loft
+
+- After the optional Glass Siding wax witness, a real side passage now reaches
+  Nell’s folding screen and original schedule. Read one visible mark, match its
+  floor guide, turn the brass catches and go around the wardrobe while watched.
+- The screen has one shared physical pose for the cloth, sweep safety, collision,
+  sightline and floor weight. Both views use it. It cannot swing through either
+  body. Captures preserve the setting and an ordinary doorway remains open.
+- The optional native walk and illustrated room are separate views of the same
+  encounter. Washed wood, cut velvet, floorboards, contact and practical lights
+  use shared geometry; Low and Reduced Motion preserve all playable evidence.
+- Not included in the human first-play duration; no qualified receipt for it yet.

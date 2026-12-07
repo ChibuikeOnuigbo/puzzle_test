@@ -170,6 +170,7 @@ const State = (() => {
     if (st.room==="falsemeridian") return "The False Meridian";
     if (typeof GreenSillRoom !== "undefined" && GreenSillRoom.owns(st.room)) return "The Green Sill";
     if (typeof ChalkYard !== "undefined" && ChalkYard.owns(st.room)) return "The Chalk Yard";
+    if(st.room==="dressingloft")return "Nell’s Dressing Loft";
     if (typeof GlassSidingRoom !== "undefined" && GlassSidingRoom.owns(st.room)) return "The Glass Siding";
     if (typeof DressersDoubleRoom !== "undefined" && DressersDoubleRoom.owns(st.room)) return "The Dresser’s Double";
     if (typeof UnheardFloorRoom !== "undefined" && UnheardFloorRoom.owns(st.room)) return "The Unheard Floor";

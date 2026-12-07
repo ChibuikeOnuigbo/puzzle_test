@@ -114,7 +114,7 @@ const GlassSidingRoom=(()=>{
    });
    if(started)native=true;
  }
- const actions={"gs-entry":arrive,"gs-exit":depart,"gs-world":openNative,
+ const actions={"gs-entry":arrive,"gs-exit":depart,"gs-world":openNative,"dl-entry":()=>DressingLoftRoom.arrive(),
    ...Object.fromEntries(["left","right","clean","torch","aim","forward","cover","take","trace"].map(id=>["gs-"+id,()=>act(id)]))};
- return {available,linked,listed,owns:G.owns,objective,hints,journal,actions,scene,preview,mount,suspend};
+ return {available,linked,listed,done,owns:G.owns,objective,hints,journal,actions,scene,preview,mount,suspend};
 })();

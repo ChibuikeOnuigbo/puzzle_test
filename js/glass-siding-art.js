@@ -30,6 +30,12 @@ const GlassSidingArt=((G,O,T)=>{
    const w=(f.bottom-f.top)*.49;
    return `<image x="${r(f.x-w*.5)}" y="${r(f.top)}" width="${r(w)}" height="${r(f.bottom-f.top)}" preserveAspectRatio="none" href="${spriteCache.get(key)}" style="image-rendering:pixelated" data-gs-reflection data-gs-frame="${id}" opacity="${t.torch&&t.state.clean?".91":".50"}"/>`;
  }
+ const loftOpening=t=>{
+   const c=G.camera(t),side=t.e.side,x0=2.16*side,x1=3.40*side,z=2.057;
+   const proj=(a,b)=>([[x0,a,z],[x1,a,z],[x1,b,z],[x0,b,z]].map(([x,y,z])=>O.screen(c,O.V(x,y,z))));
+   const frame=proj(.010,2.25),hole=proj(.045,2.138).map((xy,i)=>xy&&[xy[0]+(i%3===0?7*side:-7*side),xy[1]]);
+   return {frame,hole};
+ };
  function view(t,q,passive=false){
    const c=G.camera(t),m=O.pane(t.state.tilt),p=(x,y,z)=>O.screen(c,O.V(x,y,z));
    const W=(pts,...args)=>poly(pts.map(v=>p(...v)),...args);
@@ -41,6 +47,14 @@ const GlassSidingArt=((G,O,T)=>{
    for(let x=-3.60;x<=3.50;x+=.48)a+=W([[x,0,-.90],[x+.029,0,-.90],[x+.029,0,2.10],[x,0,2.10]],"#332a2a");
    for(let z=-.85;z<2.10;z+=.37)a+=W([[-3.85,0,z],[3.85,0,z],[3.85,0,z+.025],[-3.85,0,z+.025]],"#312a2d");
    for(const y of [.21,.45,1.0,1.85,2.54])a+=W([[-3.8,y,2.10],[3.85,y,2.10],[3.85,y+.012,2.10],[-3.8,y+.012,2.10]],"#544346","none",1,'opacity=".66"');
+   if(!passive&&t.state.filed&&DressingLoftRoom.available()){
+     const z=loftOpening(t);
+     a+=`<g id="v_dl-entry" data-dl-jamb>${poly(z.frame,"#46332e","#251c1d",8)}
+       ${poly(z.hole,"#292125","#ad8c67",2)}
+       ${W([[2.31*t.e.side,0,2.044],[3.24*t.e.side,0,2.044],[3.04*t.e.side,0,1.91],[2.42*t.e.side,0,1.91]],"#74594b")}
+       ${W([[2.35*t.e.side,.97,2.054],[3.20*t.e.side,.97,2.054],[3.20*t.e.side,1.01,2.054],[2.35*t.e.side,1.01,2.054]],"#8c6b4c")}
+     </g>`;
+   }
    const right=t.e.side;
    for(const k of [-1,1]){
      const x=k*1.33,light=p(x,2.30,2.05);
@@ -115,6 +129,14 @@ const GlassSidingArt=((G,O,T)=>{
    const bezel=(x,y,w,h)=>path(`M${x} ${y}h${w}v${h}h-${w}Z`,"url(#gs-wood)","#2d2528",2);
    if(!passive)f+=path("M83 616h1113l37 70H58Z","#4d3a37","#37272b",3)+
      path("M61 684h1169M85 620h1111","none","#856457",1.5,'opacity=".67"');
+   if(!passive&&t.state.filed&&DressingLoftRoom.available()){
+     const box=loftOpening(t).hole;
+     if(box.every(Boolean)){
+       const xs=box.map(v=>v[0]),ys=box.map(v=>v[1]),x=Math.max(16,Math.min(...xs)),y=Math.max(62,Math.min(...ys));
+       hits+=hs("dl-entry",x,y,Math.min(1260,Math.max(...xs))-x,Math.min(611,Math.max(...ys))-y,
+          "Enter Nell’s dressing loft","v_dl-entry");
+     }
+   }
    const retrieve=G.edge(t)&&!t.state.filed;
    add("exit",71,617,115,64,"Return through the ordinary opening to the sorting niche",bezel(80,621,98,53)+
      path("M147 649h-36l13-11m-13 11 13 11","none","#d1b190",3.2));
