@@ -14,9 +14,18 @@ const ThirdLandingArt=(D=>{
    side(scale(rgb,.64),z,Z,y,Y,x);side(scale(rgb,.89),z,Z,y,Y,X);
    floor(rgb,x,X,z,Z,Y);
   }
-  const {x0,x1,z0,z1}=bounds;
+  const {x0,x1,z0,z1}=bounds,zExit=D.plans.z,za=zExit-.49,zb=zExit+.49;
   floor(ink.floor,x0,x1,z0,z1,0);floor(ink.black,x0,x1,z0,z1,2.78);
-  side(ink.wall,z0,z1,0,2.78,x0);side(scale(ink.wall,.84),z0,z1,0,2.78,x1);
+  side(ink.wall,z0,z1,0,2.78,x0);
+  const east=scale(ink.wall,.84);
+  side(east,z0,za,0,2.78,x1);side(east,zb,z1,0,2.78,x1);side(east,za,zb,2.17,2.78,x1);
+  const end=x1+.84;
+  floor(scale(ink.floor,.62),x1,end,za,zb,.011);floor(ink.tar,x1,end,za,zb,2.17);
+  plate(scale(ink.wall,.53),x1,end,0,2.17,za);plate(scale(ink.wall,.68),x1,end,0,2.17,zb);side(scale(ink.wall,.52),za,zb,0,2.17,end);
+  side(ink.black,za+.11,zb-.12,1.04,1.73,end-.011);
+  side(scale(ink.wall,.81),za+.14,zb-.15,1.085,1.69,end-.016);
+  side(ink.card,za+.23,zb-.19,1.36,1.41,end-.020);
+  side(ink.seam,za+.23,zb-.21,1.21,1.247,end-.020);
   plate(ink.wall,x0,x1,0,2.78,z0);plate(scale(ink.wall,.85),x0,x1,0,2.78,z1);
   for(let i=0;i<18;i++){
    const z=z0+.44*i;
@@ -28,7 +37,8 @@ const ThirdLandingArt=(D=>{
     }
    }
   }
-  for(const x of [x0+.004,x1-.004]){side(ink.wood,z0,z1,.04,.35,x);side(ink.oak,z0,z1,.32,.36,x+(x<0?.009:-.009));}
+  side(ink.wood,z0,z1,.04,.35,x0+.004);side(ink.oak,z0,z1,.32,.36,x0+.013);
+  for(const [z,Z] of [[z0,za],[zb,z1]]){side(ink.wood,z,Z,.04,.35,x1-.004);side(ink.oak,z,Z,.32,.36,x1-.013);}
   for(const z of [z0+.005,z1-.005]){plate(ink.wood,x0,x1,.04,.35,z);plate(ink.oak,x0,x1,.32,.36,z+(z<0?.009:-.009));}
   for(const b of D.racks){
    if(b.kind==="cage"){box(ink.tar,b.x0,b.x1,0, .91,b.z0,b.z1);box(ink.oak,b.x0,b.x1,.91,.98,b.z0,b.z1);continue;}
@@ -70,6 +80,13 @@ const ThirdLandingArt=(D=>{
   plate(ink.tar,x-.67,x+.67,0,2.41,zz);plate(scale(ink.oak,.79),x-.57,x+.57,.04,2.30,zz+.014);
   plate(ink.black,x-.47,x+.47,.08,2.22,zz+.021);
   plate(ink.leaf,x-.39,x+.38,.08,2.15,zz+.028);plate(ink.iron,x+.22,x+.33,.99,1.13,zz+.035);
+  for(const [z,Z] of [[za-.115,za],[zb,zb+.115]]){
+   box(ink.oak,x1-.116,x1+.03,0,2.24,z,Z);
+   side(ink.iron,z+.021,Z-.022,.25,.31,x1-.118);
+   side(ink.iron,z+.021,Z-.022,1.92,1.98,x1-.118);
+  }
+  box(ink.oak,x1-.112,x1+.038,2.17,2.28,za-.115,zb+.115);
+  box(ink.wood,x1-.145,x1+.046,.006,.038,za-.032,zb+.032);
   box(ink.oak,-.33,.33,2.60,2.69,.26,.52);box(ink.card,-.19,.19,2.578,2.60,.31,.46);
   return {pos:new Float32Array(p),color:new Float32Array(c)};
  }
@@ -116,6 +133,10 @@ const ThirdLandingArt=(D=>{
     if(t.s.tag!==null&&!t.s.kept)o2+=o("file",685,452,126,59,"File the recovered luggage slip");
    }
   }else{
+   if(StitchedPlanRoom.enabled()){
+    a+=doorview("sp-entry",StitchedPlan.office,right,preview);
+    if(!preview)o2+=hs("sp-entry",...right,"Enter the plan closet","v_sp-entry");
+   }
    a+=ellipse(646,570,337,34,"#241d18")+path("M332 497h631l75 51H274Zm-54 51h755v27H278Z","url(#tl-metal)","#30261f",4);
    for(let i=0;i<3;i++){
     const x=356+i*216;a+=G("tl-case-"+i,rect(x,344,166,151,"url(#tl-metal)","#392c23",5)+

@@ -4346,3 +4346,13 @@ or campaign-wide critical bug count is claimed.
 - Wide/tall and portrait behavior is unchanged unless a specific room
   requests fitted controls. Short landscape and expanded modes keep
   their existing layouts. The in-room reticle remains the true center.
+
+### The Stitched Plan
+- Added the ordinary freight-aisle door, plan closet and fitting table.
+  Rotate and place three old survey strips by matching their shaped
+  holes to fitted studs. Print the map of the erased passage.
+- Safe paper motions, near-edge stops and a return door that remains
+  open. The native freight door is a real cut in the wall, not an
+  overlay; the fitted paper holds its place on Continue.
+- Eight arrangements across 768 seeds, with one solution each. No
+  recorded first-time campaign duration yet.

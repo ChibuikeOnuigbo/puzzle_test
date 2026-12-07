@@ -18,6 +18,7 @@ const ThirdLanding=(AI=>{
  const links=(a,b,on)=>a===parent&&b===office?on===true:a===office&&(b===parent||b===room)||a===room&&b===office;
  const start=()=>({x:-1.28,z:-3.21,eyeY:1.58,yaw:.02,pitch:0,lamp:true,room});
  const targets=Object.freeze([-2.64,0,2.64].map((x,i)=>Object.freeze({id:"case-"+i,x,y:1.22,z:3.113,label:"Check under the luggage label",reach:.21})));
+ const plans=Object.freeze({id:"plans",x:3.714,y:1.23,z:2.47,label:"Enter the plan closet",reach:.45});
  const door=Object.freeze({id:"back",x:-1.28,y:1.22,z:-3.7,label:"Return to the dispatch desk",reach:.5});
  function edition(seed){
   const n=Math.abs(Math.trunc(fin(Number(seed))))%100000,target=n%3,a=Math.floor(n/3)%3,b=Math.floor(n/9)%3;
@@ -108,13 +109,13 @@ const ThirdLanding=(AI=>{
  }
  function target(t,v){
    const origin=pos(v.x,v.eyeY,v.z),dir=[Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),Math.cos(v.yaw)*Math.cos(v.pitch)];
-   return [door,...(t.s.tag===null?targets:[])].flatMap(o=>{
+   return [door,plans,...(t.s.tag===null?targets:[])].flatMap(o=>{
     const r=[o.x-v.x,o.y-v.eyeY,o.z-v.z],along=r.reduce((n,x,i)=>n+x*dir[i],0);
     const offset=Math.hypot(...r.map((x,i)=>x-along*dir[i]));
     return along>.09&&along<1.52&&offset<o.reach&&sight(origin,o)?[{o,offset}]:[];
    }).sort((a,b)=>a.offset-b.offset)[0]?.o??null;
  }
  const actor=t=>t.pursuing&&!t.s.kept?{room,position:t.w.unit.position,distance:t.w.distance,facing:t.w.yaw,frozen:t.w.frozen}:null;
- return Object.freeze({key,parent,office,room,hall,racks,caseSolids,cover,home,targets,door,owns,links,start,edition,restore,floor,sight,walk,refuge,route,setup,move,tick,use,target,actor});
+ return Object.freeze({key,parent,office,room,hall,racks,caseSolids,cover,home,targets,door,plans,owns,links,start,edition,restore,floor,sight,walk,refuge,route,setup,move,tick,use,target,actor});
 })(typeof module==="object"&&module.exports?require("./EntityAI"):EntityAI);
 if(typeof module==="object"&&module.exports)module.exports=ThirdLanding;

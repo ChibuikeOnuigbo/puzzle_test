@@ -45,14 +45,15 @@ const ThirdLandingRoom=((D,A)=>{
    return {};
   },leave(_p,requested){
    save(t);
-   if(requested?.id==="back")go(D.office);
+   if(requested?.id==="plans"&&StitchedPlanRoom.linked(here(),StitchedPlan.office))Rooms.goto(StitchedPlan.office);
+   else if(requested?.id==="back")go(D.office);
    else if(here()===D.room){Rooms.render();Game.refreshHUD();}
   }},{title:"The Third Landing",space,mesh,portrait:true,adaptive:true,fitControls:true,touchStrafe:true,sprint:true,
    fallback:"3D is unavailable. The same cases are here in the room view.",
    extraControl:{label:"Crouch",icon:"duck",key:"KeyC",pressed:false,keysHelp:" Press C to crouch.",
     toggle(v){t.crouch=!t.crouch;v.eyeY=t.crouch?.72:1.58;return t.crouch;}},
    shelter:v=>D.refuge(t,v),use(o,v){
-    if(o.id==="back")return false;
+    if(o.id==="back"||o.id==="plans")return false;
     if(D.target(t,v)?.id!==o.id)return "The case is out of reach.";
     const response=D.use(t,o.id,true);
     if(response==="tagged"){save(t);AudioM.woodCatch();return "I have the slip. Those boots moved.";}
