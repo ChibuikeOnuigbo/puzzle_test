@@ -4567,3 +4567,10 @@ or campaign-wide critical bug count is claimed.
 - Next: audit the actual requirements after first powering the recorder.
   Keep the alarm and later room encounter, but remove checklist barriers
   that serve no physical purpose. No first-time duration claim yet.
+
+### Round first-person controls
+
+The shared first-person view now has a pressure-free analog stick: short
+movement creeps and long movement walks. A second finger can look, and
+round controls keep the torch, hand and room return distinct. The stick
+releases on touch cancellation or resize; keyboard and mouse still work.

@@ -85,3 +85,65 @@ body:has(.bell-walk-stage canvas:hover) #cursor-label{visibility:hidden}
   width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;margin:0;
 }
 .bell-fit-controls:not(.bell-walk-expanded) .popup-foot{flex:none}
+
+/* Round movement stick. Directional buttons remain available for single
+   taps or keyboard; the analog control never captures the camera finger. */
+.bell-walk-popup .popup-foot button{touch-action:none}
+.bell-walk{position:relative;--walk-stick-size:clamp(112px,15vw,132px)}
+.bell-walk .bell-walk-tools{
+  position:absolute;z-index:2;inset:auto 12px 10px;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:8px;margin:0;pointer-events:none;
+}
+.bell-walk .bell-walk-move{
+  position:relative;width:var(--walk-stick-size);height:var(--walk-stick-size);display:block;
+  flex:none;isolation:isolate;pointer-events:auto;touch-action:none;border-radius:50%;
+  user-select:none;-webkit-user-select:none;
+}
+.bell-stick-ring{
+  position:absolute;inset:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 48%,#2b231b60 0 29%,#55432c4d 29% 30%,#211a147d 31% 100%);
+  border:1px solid #d1b78e78;box-shadow:0 0 0 1px #130f0cbf,0 5px 15px #0806056e;
+}
+.bell-walk .bell-walk-move .bell-stick-knob{
+  display:block;position:absolute;z-index:2;left:50%;top:50%;width:44px;height:44px;min-width:44px;min-height:44px;
+  border-radius:50%;padding:0;touch-action:none;cursor:grab;pointer-events:auto;
+  transform:translate(calc(-50% + var(--stick-x,0px)),calc(-50% + var(--stick-y,0px)));
+  transition:transform .09s ease-out;
+  background:radial-gradient(circle at 37% 25%,#796143e8,#433326ec 69%,#30251cef);
+  border:1px solid #d4b987c4;box-shadow:0 3px 9px #110b09a1,inset 0 0 0 2px #1d161067;
+}
+.bell-walk [data-stick-active] .bell-stick-knob{transition:none;cursor:grabbing}
+.bell-walk .bell-stick-knob:focus-visible{outline:2px solid #f1d29e;outline-offset:1px}
+.bell-walk .bell-walk-move button[data-bell-move]{
+  --move-edge:1px;position:absolute;z-index:1;width:44px;min-width:44px;height:44px;min-height:44px;
+  padding:0;border:0;border-radius:50%;clip-path:circle(50%);background:transparent;color:#e2c69d;
+}
+.bell-walk .bell-walk-move button[data-bell-move] svg{width:17px;height:17px;filter:drop-shadow(0 1px 2px #1c120b)}
+.bell-walk .bell-walk-move button[data-bell-move]:is(:hover,:focus-visible){background:#72553688;outline:0;box-shadow:inset 0 0 0 1px #d7ba8c}
+.bell-walk .bell-walk-move button[data-bell-move=up]{top:var(--move-edge);left:50%;transform:translateX(-50%)}
+.bell-walk .bell-walk-move button[data-bell-move=down]{bottom:var(--move-edge);left:50%;transform:translateX(-50%)}
+.bell-walk .bell-walk-move button[data-bell-move=left]{left:var(--move-edge);top:50%;transform:translateY(-50%)}
+.bell-walk .bell-walk-move button[data-bell-move=right]{right:var(--move-edge);top:50%;transform:translateY(-50%)}
+.bell-walk-actions{display:flex;align-items:center;gap:7px;pointer-events:none}
+.bell-walk .bell-walk-actions button{
+  flex:none;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;pointer-events:auto;
+  border-radius:50%;background:#271e17c9;border:1px solid #9d846087;color:#e6caa0;box-shadow:0 3px 10px #100c0999
+}
+.bell-walk .bell-walk-actions button[aria-pressed=true]{background:#725038e8;border-color:#d4ab71}
+.bell-walk .bell-walk-actions button[aria-disabled=true]{opacity:.55}
+.bell-walk .bell-walk-actions button:focus-visible{outline:2px solid #f1d29e;outline-offset:1px}
+.bell-walk-popup [data-bell-view-cue]{max-width:calc(100% - 2 * var(--walk-stick-size) - 22px);bottom:12px;z-index:1}
+.bell-walk-expanded .bell-walk .bell-walk-tools{
+  margin:0;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+}
+@media(max-width:620px){
+  .bell-walk .bell-walk-tools{inset:auto 8px 8px}
+  .bell-walk .bell-walk-actions{display:grid;grid-template-columns:repeat(2,46px);gap:5px}
+  .bell-walk .bell-walk-actions button{width:46px;height:46px;min-width:46px;min-height:46px}
+  .bell-walk-popup [data-bell-view-cue]{bottom:calc(var(--walk-stick-size) + 12px);max-width:calc(100% - 30px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .bell-walk{--walk-stick-size:104px}
+  .bell-walk .bell-walk-tools{bottom:6px}
+}
+@media(prefers-reduced-motion:reduce){.bell-stick-knob{transition:none}}

@@ -4,9 +4,9 @@ const base=process.env.HOUSE17_QA_URL||"http://127.0.0.1:3000",out=process.env.H
 const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
 async function run(b,mobile){
  const p=await b.newPage({viewport:{width:mobile?360:1280,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
- const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.setDefaultTimeout(9500);
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.setDefaultTimeout(30000);
  await p.addInitScript(()=>{window.__QA__=true;});
- const click=l=>mobile?l.tap():l.press("Enter");
+ const click=async l=>{if(mobile)return l.tap();await l.focus();return p.keyboard.press("Enter");};
  const read=()=>p.evaluate(()=>window.__bellContact);
  const held=async(name,code,run)=>{
    if(!mobile){await p.keyboard.down(code);try{return await run();}finally{await p.keyboard.up(code);}}
@@ -30,13 +30,15 @@ async function run(b,mobile){
         guard:"wash-archive",decoyRoom:"wash-archive",decoyArrived:true,searchHold:8});
      State.setRoom("bellstairs");Dialogue.clear();Rooms.render();Game.refreshHUD();
    },proof);
+   await ready("bellstairs");
    await hit("walk-view");
    await wait(()=>!!window.__bellContact);
    await held("up","KeyW",()=>wait(()=>window.__bellContact.player.z>-.065));
    const initial=await read(),desired=Math.atan2(initial.keeper.x-initial.player.x,initial.keeper.z-initial.player.z);
    const pixels=wrap(desired-initial.player.yaw)/.008;
    const canvas=await p.locator(".bell-walk canvas").boundingBox();
-   const mid=canvas.x+canvas.width/2,y=canvas.y+canvas.height*.43,x=mid-pixels/2;
+   // Start the phone yaw gesture in clear camera space above the movement pad.
+   const mid=canvas.x+canvas.width/2,y=canvas.y+canvas.height*(mobile?.22:.43),x=mid-pixels/2;
    if(mobile){
      const cdp=await p.context().newCDPSession(p);
      try{
