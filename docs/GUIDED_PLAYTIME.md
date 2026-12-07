@@ -231,3 +231,13 @@ checks, five closing checks and REMEMBER; no browser errors. Observed sources:
 `98a18627c6689f00cb59e0a3059c928537f9ddbd`. See
 [the unmodified machine receipt](benchmarks/guided-two-tines-sealed.json).
 This is not a measurement of the native view or a playtime certificate.
+
+## Cold Pantry stair replay, 2026-12-07
+
+The [source-checked receipt](benchmarks/guided-cold-pantry-grounding-sealed.json)
+follows published branch commit `eb48b45f4960da5f6cd25636a2a227cd4d54b9be`
+via its exact source tree `a0ea654035ab378054ae9157c242f0ec3a0774fe`.
+It reached sealed-custody REMEMBER in **11:24.565 active / 11:25.235 wall**,
+with 523 verified runtime responses, 21/21 survey cases, five closing checks and
+no browser errors. It includes Washhouse and Witness Tape, not the optional
+stage cases. This is a known-answer browser regression, not first-play length.

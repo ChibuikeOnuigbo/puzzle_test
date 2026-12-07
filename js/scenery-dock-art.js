@@ -81,7 +81,16 @@ const SceneryDockArt=((D,Prop)=>{
    const b=D.bounds,H=D.maxY,z=D.wall+.006;
    flooring(q,quality);
    qs(q,C.brick,b.x0,0,H,b.z0,b.z1,"left-wall");
-   qs(q,mul(C.brick,.79),b.x1,0,H,b.z0,b.z1,"cut");
+   if(t.s.kept){
+     const {z}=D.fly;
+     qs(q,mul(C.brick,.79),b.x1,0,H,b.z0,z-.51,"cut");
+     qs(q,mul(C.brick,.79),b.x1,0,H,z+.51,b.z1,"cut");
+     qs(q,mul(C.brick,.79),b.x1,2.19,H,z-.51,z+.51,"cut");
+     qs(q,mul(C.black,.89),b.x1+.19,.008,2.14,z-.51,z+.51);
+     for(const s of [-1,1])box(q,C.rim,b.x1-.074,b.x1+.046,0,2.21,z+s*.53-.056,z+s*.53+.055);
+     box(q,C.rim,b.x1-.074,b.x1+.046,2.17,2.29,z-.589,z+.587);
+     qh(q,C.metal,.017,b.x1-.129,b.x1+.25,z-.50,z+.50,"ground");
+   }else qs(q,mul(C.brick,.79),b.x1,0,H,b.z0,b.z1,"cut");
    qh(q,mul(C.brick,.40),H,b.x0,b.x1,b.z0,b.z1,"cut");
    const [a,f]=D.exits;
    for(const [p,side] of [[a,"cut"],[f,"back-wall"]]){
@@ -209,7 +218,7 @@ const SceneryDockArt=((D,Prop)=>{
  const sheetCache=new Map();
  const order=vs=>vs.reduce((n,v)=>n+(.153*v[0]-.89*v[2]+.022*v[1]),0)/4;
  function fixed(t,view,quality){
-   const k=[quality,t.s.e.proof].join("/");let s=sheetCache.get(k);
+   const k=[quality,t.s.e.proof,t.s.kept].join("/");let s=sheetCache.get(k);
    if(!s){
      const g=[],w=[],o=[];
      shell(t,(c,v,tag)=>{
@@ -236,7 +245,7 @@ const SceneryDockArt=((D,Prop)=>{
  function mesh(quality){
    const b=D.bounds,dynamic=s=>[s.s.x.toFixed(4),+s.s.lit,+s.s.kept,s.s.rag.toFixed(3)].join("/");
    return {layout:[{room:D.room,...b}],floor:(_s,x,z)=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1?D.room:null,
-    noBellFixtures:true,sky:[.032,.038,.044],signature:s=>s.s.e.proof,
+    noBellFixtures:true,sky:[.032,.038,.044],signature:s=>s.s.e.proof+"/"+s.s.kept,
     buildMesh(t){const pos=[],color=[];
       shell(t,(c,v)=>{for(const n of [0,1,2,0,2,3]){pos.push(...v[n]);color.push(...c);}},quality);
       return {pos:new Float32Array(pos),color:new Float32Array(color)};},

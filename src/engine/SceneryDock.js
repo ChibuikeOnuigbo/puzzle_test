@@ -17,6 +17,7 @@ const SceneryDock=((R,S,O)=>{
   object("loft",-2.21,1.34,-3.182,"Return through the dressing loft",.47,1.50),
   object("siding",-2.11,1.32,3.179,"Return down to the Glass Siding",.49,1.50)
  ]);
+ const fly=object("fly",2.862,1.28,-1.34,"Enter Nell’s Fly Loft",.38,1.42);
  const switcher=object("lamp",1.02,1.18,-1.58,"Switch the brass projector",.16,1.23);
  const marks=Object.freeze(["seam","stitch","tear"]);
  const stopsProjected=stops.map(x=>S.cast(lamp,P(x+aperture.x,aperture.y,aperture.z),wall));
@@ -44,7 +45,7 @@ const SceneryDock=((R,S,O)=>{
  const camera=v=>P(v.x,v.eyeY??eye,v.z);
  const aim=v=>P(Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),Math.cos(v.yaw)*Math.cos(v.pitch));
  const seat=(x,dir)=>x-dir*(half+radius+.014);
- const stations=t=>({start,back:rear,light:P(1.00,eye,-2.45),west:P(seat(t.s.x,1),eye,R.rail.z),
+ const stations=t=>({start,back:rear,fly:east,light:P(1.00,eye,-2.45),west:P(seat(t.s.x,1),eye,R.rail.z),
    east:P(seat(t.s.x,-1),eye,R.rail.z),rag:P(-1.415,eye,-.83),rack:P(-.51,eye,2.16),
    slot0:P(holders[0].x,eye,2.37),slot1:P(holders[1].x,eye,2.37),slot2:P(holders[2].x,eye,2.55)});
  function footprint(t,xx,zz,r=radius,blocks=fixed){
@@ -156,14 +157,14 @@ const SceneryDock=((R,S,O)=>{
  }
  function pick(t,v){
    const c=camera(v),forward=aim(v);
-   return [switcher,rag,...exits,...(!t.s.kept?holders:[])].filter(p=>{
+   return [switcher,rag,...exits,...(t.s.kept?[fly]:holders)].filter(p=>{
      const delta=O.minus(p,c),along=O.dot(delta,forward);
      return along>.018&&O.norm(delta)**2-along**2<=p.aim**2&&reach(t,v,p);
    }).sort((a,b)=>O.norm(O.minus(a,c))-O.norm(O.minus(b,c)))[0]||null;
  }
  function act(t,v,id,reduce=false){
    if(t.walk||t.push)return "";
-   const item=[switcher,rag,...exits,...holders].find(p=>p.id===id);
+   const item=[switcher,rag,...exits,...(t.s.kept?[fly]:holders)].find(p=>p.id===id);
    if(!item||!reach(t,v,item,.055))return "";
    if(item===switcher){t.s.lit=!t.s.lit;return t.s.lit?"lit":"off";}
    if(item===rag){
@@ -172,14 +173,14 @@ const SceneryDock=((R,S,O)=>{
      else t.ragMotion={to,from:t.s.rag,elapsed:0};
      return to?"rag-up":"rag-down";
    }
-   if(exits.includes(item))return item.id;
+   if(exits.includes(item)||item===fly)return item.id;
    const i=holders.indexOf(item);
    if(t.s.kept)return "";
    if(!illuminated(t,i))return "dim";
    if(t.s.e.answer!==i)return "blank";
    t.s.kept=true;return "kept";
  }
- return Object.freeze({room,key,bounds,wall,maxY,eye,radius,lamp,aperture,slit,panel,fixed,exits,switcher,holders,
+ return Object.freeze({room,key,bounds,wall,maxY,eye,radius,lamp,aperture,slit,panel,fixed,exits,switcher,fly,holders,
    stops,marks,rail:R.rail,rag,advanceDressing,editions,fresh,restore,initial,stations,footprint,path,project,illuminated,nativeMove,nearest,
    fixedMove,fixedPush,fixedStep,nextStop,clearRay,pick,act});
 })(typeof module==="object"&&module.exports?require("./RailSkid"):RailSkid,

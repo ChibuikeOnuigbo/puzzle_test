@@ -3961,6 +3961,7 @@ const Rooms = (() => {
     dressersorting:()=>DressersDoubleRoom.preview("dressersorting"),glasssiding:()=>GlassSidingRoom.preview(),
     dressingloft:()=>DressingLoftRoom.preview(),
     scenerydock:()=>SceneryDockRoom.preview(),
+    flyloft:()=>FlyLoftRoom.preview(),
     tidegallery:()=>TideCabinetRoom.preview("tidegallery"),tidecabinet:()=>TideCabinetRoom.preview("tidecabinet"),
     claimroom:()=>ClaimRoom.scene(()=>""), tetherdispatch:()=>TetherRoom.previewDispatch() };
   function doorwayDestination(room){
@@ -4010,6 +4011,7 @@ const Rooms = (() => {
     GlassSidingRoom.mount(holder,room);
     DressingLoftRoom.mount(holder,room);
     SceneryDockRoom.mount(holder,room);
+    FlyLoftRoom.mount(holder,room);
     BorrowedMinuteRoom.mount(holder,room);
     EmptyShiftRoom.mount(holder,room);
     UnplayedNoteRoom.mount(holder,room);
@@ -4503,6 +4505,8 @@ const Rooms = (() => {
         if (!StilledReelRoom.linked(from,room)) return;
       } else if (TransomRoom.owns(from) || TransomRoom.owns(room)) {
         if (!TransomRoom.linked(from,room)) return;
+      } else if(FlyLoftRoom.own(from)||FlyLoftRoom.own(room)){
+        if(!FlyLoftRoom.linked(from,room))return;
       } else if(SceneryDockRoom.own(from)||SceneryDockRoom.own(room)){
         if(!SceneryDockRoom.linked(from,room))return;
       } else if(DressingLoftRoom.own(from)||DressingLoftRoom.own(room)){

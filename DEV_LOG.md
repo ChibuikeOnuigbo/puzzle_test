@@ -3938,3 +3938,18 @@ arrangements and one ordinary return. No first-play duration inferred.
   Its pantry return shows the same route going up, not a duplicate down stair.
 - The existing branch gate, first-click traversal, counter and food puzzle
   remain as before. This correction is geometry, not additional gameplay time.
+
+
+### Dec 7 · Nell’s Fly Loft
+- Opened a new optional story past the Scenery Dock. Find the staff’s repair
+  mark, carry it up a real narrow stair, turn it on the upper landing and
+  fit the matching rest to reveal Nell’s actual cue slip.
+- Room view and first person use identical collision, recoverable staff and
+  receipt. Mobile room view gives the physical rests a close view. A new
+  shambler follows the stair and freezes in the beam; an obscuring deck or
+  wall has real effects. Both original exits remain possible.
+- Took the Forge’s published-to-us timing idea only; the frames, articulated
+  motion, camera, world geometry, roof bracing and props are original.
+- Automated mechanics and guided camera evidence are not evidence of active
+  uncoached first-play length. Next: dialogue readings and how the rotated
+  backstage threshold looks from the Scenery Dock before traversal.

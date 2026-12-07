@@ -42,7 +42,7 @@ const SceneryDockRoom=((D,A)=>{
  }
  function reaction(out,fixed){
    if(!out)return;
-   if(out==="loft"||out==="siding"){travel(out);return;}
+   if(out==="loft"||out==="siding"||out==="fly"){travel(out);return;}
    if(out==="rag-up"||out==="rag-down"){
      const f=HouseCleanup.stageCloth;
      State.setFlag(f.ajar,out==="rag-up");
@@ -64,8 +64,8 @@ const SceneryDockRoom=((D,A)=>{
  }
  function travel(out){
    if(leaving||Popups.count()||Rooms.transitioning())return;
-   const target=out==="loft"?loft:out==="siding"?siding:out;
-   if(!linked(current(),target))return;
+   const target=out==="loft"?loft:out==="siding"?siding:out==="fly"?"flyloft":out;
+   if(!linked(current(),target)&&!FlyLoftRoom.linked(current(),target))return;
    if(dirty)persist();
    leaving=true;Rooms.goto(target);
    if(current()===room&&!Rooms.transitioning())leaving=false;
@@ -90,6 +90,7 @@ const SceneryDockRoom=((D,A)=>{
    hits+=hs("sd-siding",Math.max(2,v[0]-59),v[1]-135,116,221,"Go down to the Glass Siding");
    const markName={seam:"seamed patch",stitch:"three crossed stitches",tear:"jagged tear"};
    hit("lamp",D.switcher,64,66,(s.s.lit?"Switch off":"Switch on")+" the brass projector marked with "+markName[s.s.e.proof]);
+   if(s.s.kept&&FlyLoftRoom.ready())hit("fly",D.fly,124,168,D.fly.label);
    hit("rag",D.rag,65,60,s.ragMotion?.to===1||!s.ragMotion&&s.s.rag>.5?"Lower the stained canvas":"Lift the stained canvas");
    if(!s.s.kept)for(let i=0;i<3;i++)hit("slot"+i,{...D.holders[i],z:D.wall-.082},62,66,"Reach for the slip marked with "+markName[s.s.e.order[i]]);
    if(D.nextStop(s.s.x,1)!==undefined)hit("push-right",{x:s.s.x-.37,y:1.24,z:D.panel.z-.098},47,100,"Push the scenery flat right");
@@ -165,12 +166,12 @@ const SceneryDockRoom=((D,A)=>{
       if(current()!==room)return;
       if(dirty)persist();
       v={...v,...k,aspect:16/9};t.loc=D.nearest(t,v);
-      if(o?.id==="loft"||o?.id==="siding"){travel(o.id);return;}
+      if(o?.id==="loft"||o?.id==="siding"||o?.id==="fly"){travel(o.id);return;}
       if(lost)RoomFeedback.show("The illustrated scenery dock is still playable.");
       refresh();
     }},{space,mesh:A.mesh(quality()),title,portrait:true,adaptive:true,touchStrafe:true,
      fallback:"The illustrated scenery dock is still playable.",
-     use(o,k){if(o.id==="loft"||o.id==="siding")return false;
+     use(o,k){if(o.id==="loft"||o.id==="siding"||o.id==="fly")return false;
        const out=D.act(t,k,o.id,reduced());return reaction(out,false)||true;},
      trace:window.__QA__?k=>{window.__sceneryDock={x:k.x,z:k.z,yaw:k.yaw,pitch:k.pitch,eyeY:k.eyeY,
       position:t.s.x,canvas:t.s.rag,lamp:t.s.lit,kept:t.s.kept,lit:D.holders.map((_,i)=>D.illuminated(t,i)),control:D.pick(t,k)?.id||null};}:null
@@ -188,6 +189,6 @@ const SceneryDockRoom=((D,A)=>{
    if(D.fixedMove(t,v,forced)){task=id;refresh();}
    else RoomFeedback.show("I can’t get to that side from here.");
  }
- const actions=Object.fromEntries(["loft","siding","lamp","rag","push-right","push-left","slot0","slot1","slot2","pause","world"].map(id=>["sd-"+id,()=>interaction(id)]));
+ const actions=Object.fromEntries(["loft","siding","fly","lamp","rag","push-right","push-left","slot0","slot1","slot2","pause","world"].map(id=>["sd-"+id,()=>interaction(id)]));
  return Object.freeze({own,linked,listed,open,objective,hints,journal,preview,scene,mount,actions,arrive:()=>travel(room)});
 })(SceneryDock,SceneryDockArt);

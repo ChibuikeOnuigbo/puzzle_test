@@ -1,6 +1,6 @@
 "use strict";
 const a=require("node:assert/strict"),wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.PI/2,Math.PI/2],touchSteps=7,directTap=false,timeout=12000}={}){
+function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.PI/2,Math.PI/2],touchSteps=7,directTap=false,timeout=12000,variableEye=false}={}){
  const canvas=scene.locator("canvas"),state=()=>page.evaluate(k=>window[k],trace);
  const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout,polling:25});
  let mobileSession;
@@ -19,7 +19,7 @@ function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.P
  async function look(x,z,y=eye){
    for(let r=0;r<10;r++){
      const v=await state(),da=wrap(Math.atan2(x-v.x,z-v.z)-v.yaw);
-     const goal=Math.max(pitchLimits[0],Math.min(pitchLimits[1],Math.atan2(y-eye,Math.hypot(x-v.x,z-v.z))));
+     const goal=Math.max(pitchLimits[0],Math.min(pitchLimits[1],Math.atan2(y-(variableEye&&Number.isFinite(v.eyeY)?v.eyeY:eye),Math.hypot(x-v.x,z-v.z))));
      const dp=goal-v.pitch;
      if(Math.abs(da)<.031&&Math.abs(dp)<.038)return;
      const rect=await canvas.boundingBox();
@@ -55,7 +55,7 @@ function firstPerson(page,scene,trace,{touch=false,eye=1.57,pitchLimits=[-Math.P
  async function advance(axis,to,walking){
    const v=await state(),dir=Math.sign(to-v[axis]);
    if(Math.abs(to-v[axis])<.054)return;
-   await look(axis==="x"?to+dir*2:v.x,axis==="z"?to+dir*2:v.z);
+   await look(axis==="x"?to+dir*2:v.x,axis==="z"?to+dir*2:v.z,variableEye&&Number.isFinite(v.eyeY)?v.eyeY:eye);
    await hold(([key,axis,to,dir])=>{const value=window[key]?.[axis];return Number.isFinite(value)&&(value-to)*dir>=0;},[trace,axis,to,dir],walking);
  }
  async function interact(f){
