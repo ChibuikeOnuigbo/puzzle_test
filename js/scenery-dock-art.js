@@ -86,7 +86,16 @@ const SceneryDockArt=((D,Prop)=>{
      qs(q,mul(C.brick,.79),b.x1,0,H,b.z0,z-.51,"cut");
      qs(q,mul(C.brick,.79),b.x1,0,H,z+.51,b.z1,"cut");
      qs(q,mul(C.brick,.79),b.x1,2.19,H,z-.51,z+.51,"cut");
-     qs(q,mul(C.black,.89),b.x1+.19,.008,2.14,z-.51,z+.51);
+     // In the room cutaway, these are the retained right-hand wall pieces.
+     // They surround the frame but stop well short of the open front section.
+     box(q,mul(C.brick,.79),b.x1-.014,b.x1+.079,0,2.52,z-.98,z-.589,"fly-wall");
+     box(q,mul(C.brick,.77),b.x1-.017,b.x1+.079,0,2.52,z+.588,z+1.14,"fly-wall");
+     box(q,mul(C.brick,.83),b.x1-.016,b.x1+.080,2.28,2.52,z-.59,z+.59,"fly-wall");
+     for(const h of [.21,.67,1.13,1.58,2.06,2.42]){
+      qs(q,mul(C.brick,.58),b.x1-.019,z-.967,z-.593,h,h+.013,"fly-wall");
+      qs(q,mul(C.brick,.58),b.x1-.023,z+.59,z+1.13,h,h+.013,"fly-wall");
+     }
+     // Through-view stock is added by the renderer, after the load-bearing shell.
      for(const s of [-1,1])box(q,C.rim,b.x1-.074,b.x1+.046,0,2.21,z+s*.53-.056,z+s*.53+.055);
      box(q,C.rim,b.x1-.074,b.x1+.046,2.17,2.29,z-.589,z+.587);
      qh(q,C.metal,.017,b.x1-.129,b.x1+.25,z-.50,z+.50,"ground");
@@ -238,7 +247,7 @@ const SceneryDockArt=((D,Prop)=>{
    const player='<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="17" ry="8" fill="#15171a" opacity=".68"/>'+
       '<path d="M'+p.map(n=>n.toFixed(1)).join(" ")+ ' L'+head.map(n=>n.toFixed(1)).join(" ")+'" stroke="#d5bd90" opacity=".52" stroke-width="3"/>';
    contents.push([.153*view.x-.89*view.z,player]);
-   return s.wall+lights.join("")+s.ground+ground.join("")+
+   return s.wall+(t.s.kept?FlyThresholdArt.fixed("dock",quality,init):"")+lights.join("")+s.ground+ground.join("")+
     '<path d="M'+(entry[0]-62).toFixed(1)+' '+(entry[1]-15).toFixed(1)+'l104 24 20-11-104-24Z" fill="#317172" opacity=".25"/>'+
      contents.sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join("");
  }
@@ -247,7 +256,9 @@ const SceneryDockArt=((D,Prop)=>{
    return {layout:[{room:D.room,...b}],floor:(_s,x,z)=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1?D.room:null,
     noBellFixtures:true,sky:[.032,.038,.044],signature:s=>s.s.e.proof+"/"+s.s.kept,
     buildMesh(t){const pos=[],color=[];
-      shell(t,(c,v)=>{for(const n of [0,1,2,0,2,3]){pos.push(...v[n]);color.push(...c);}},quality);
+      const add=(c,v)=>{for(const n of [0,1,2,0,2,3]){pos.push(...v[n]);color.push(...c);}};
+      shell(t,add,quality);
+      if(t.s.kept)FlyThresholdArt.native("dock",quality,add);
       return {pos:new Float32Array(pos),color:new Float32Array(color)};},
     dynamicQuads:128,dynamicSignature:dynamic,dynamic(t,quad){
       const draw=(c,v)=>quad(c,...v);light(t,draw,quality);flat(t,draw,quality);Prop.hanging(t,draw);
@@ -257,5 +268,10 @@ const SceneryDockArt=((D,Prop)=>{
       DreamPracticalLight.config({x:-1.62,y:2.62,z:-2.12,zone:[-2.90,.24,-3.18,-.31],axis:[.16,-1,.08],level:.59,phase:.6,tint:[1,.79,.61]})
     ]};
  }
- return Object.freeze({at2,fixed,mesh});
+ function thresholdStock(tier){
+  const faces=[];
+  shell(D.fresh(0,{kept:true}),(c,v,k)=>{faces.push([c,v,k]);},tier);
+  return faces;
+ }
+ return Object.freeze({at2,fixed,mesh,thresholdStock});
 })(SceneryDock,SceneryDockDressingArt);

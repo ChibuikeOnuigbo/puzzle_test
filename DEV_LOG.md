@@ -3953,3 +3953,10 @@ arrangements and one ordinary return. No first-play duration inferred.
 - Automated mechanics and guided camera evidence are not evidence of active
   uncoached first-play length. Next: dialogue readings and how the rotated
   backstage threshold looks from the Scenery Dock before traversal.
+
+### Dec 7 · Open sightline between the Dock and Fly Loft
+- Both approaches now look through their real jamb and wall returns
+  into the adjoining room’s actual geometry. Perspective changes with
+  the camera; the fixed room paints only the clipped aperture. Tests
+  cover rotated approaches, overdraw at the frame, and real traversal.
+- Not an extra lock, chapter or first-play timing claim.

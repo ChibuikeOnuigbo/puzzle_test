@@ -70,3 +70,15 @@ and inset treads use the shared floor projection. The lip is outside the
 kitchen table, spill, fridge and side-navigation silhouettes. Looking the
 other way from the pantry shows a grounded ascending stair and a visible
 upper landing. Existing route availability and both actions are unchanged.
+
+## Scenery Dock and Fly Loft threshold
+
+The open bay uses the adjoining room’s real static stair, rails, workbench
+and floor faces rather than a black panel close behind the jamb. Room
+basis vectors map the differently oriented doorways without changing
+travel state. The near wall and its returns hold the real depth test in
+first person. The illustrated peek casts through the actual aperture
+planes and projects onto the doorway before the frame is drawn, rather
+than laying a whole-room image over the wall. A bounded dim tint belongs
+on the destination geometry. Actors, clues and moving controls do not
+appear projected into another room.

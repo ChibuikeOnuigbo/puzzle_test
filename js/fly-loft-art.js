@@ -38,7 +38,7 @@ const FlyLoftArt=((S,F,B,C,Shadow,A)=>{
   wx(q,shade(palette.lime,.69),room.x1,room.z0,room.z1,0,H,"cut");
   for(const [key,x,z,tag,sign] of [["dock",S.exitSpec.dock.p.x,room.z0,"cut",-1],["loader",S.exitSpec.loader.p.x,room.z1,"back",1]]){
    wz(q,palette.lime,z,room.x0,x-.49,0,H,tag);wz(q,palette.lime,z,x+.49,room.x1,0,H,tag);wz(q,palette.lime,z,x-.51,x+.51,2.03,H,tag);
-   wz(q,shade(palette.black,.74),z+sign*.42,x-.50,x+.50,0,2.03,tag);
+   if(key!=="dock")wz(q,shade(palette.black,.74),z+sign*.42,x-.50,x+.50,0,2.03,tag);
    for(const k of [-1,1])box(q,palette.wood,rect(x+k*.50-.045,x+k*.50+.045,z-.054,z+.054,0,2.12),tag);
    box(q,palette.wood,rect(x-.55,x+.55,z-.054,z+.054,2.035,2.139),tag);
    h(q,key==="loader"?palette.tin:palette.wood,.012,x-.47,x+.47,z-.165,z+.16,"floor");
@@ -208,7 +208,8 @@ const FlyLoftArt=((S,F,B,C,Shadow,A)=>{
  function mesh(tier){
   const q=(list,c,v)=>{for(const i of [0,1,2,0,2,3]){list.pos.push(...v[i]);list.color.push(...c);}};
   return {noBellFixtures:true,layout:[{room:S.room,...room}],floor:()=>S.room,sky:[.041,.049,.056],
-    buildMesh(t){const data={pos:[],color:[]};shell(t,(c,v)=>q(data,c,v),tier);
+    buildMesh(t){const data={pos:[],color:[]},add=(c,v)=>q(data,c,v);shell(t,add,tier);
+     FlyThresholdArt.native("fly",tier,add);
      return {pos:new Float32Array(data.pos),color:new Float32Array(data.color)};},
     signature:t=>t.case.e.order.join("/"),sprite:A.sprite,angle:A.index,spriteSize:[.38,1.80],dynamicQuads:55,
     dynamicSignature:t=>{
@@ -220,5 +221,10 @@ const FlyLoftArt=((S,F,B,C,Shadow,A)=>{
       zone:i===0?[-3,-1.31,-2.71,1.18]:i===1?[-1.48,1.04,1.13,3.23]:[.1,3.04,1.42,3.26],
       phase:.4+i*.68,level:i===1?.73:.57,tint:i===1?[.98,.71,.42]:[.61,.72,.78]}))};
  }
- return {fixed,at:p=>project([p.x,p.y,p.z]),mesh};
+ function thresholdStock(tier){
+  const output=[];
+  shell(S.fresh(0),(c,v,k)=>output.push([c,v,k]),tier);
+  return output;
+ }
+ return {fixed,at:p=>project([p.x,p.y,p.z]),mesh,thresholdStock};
 })(FlyLoftSpace,FlyLoftFloor,FlyLoftCueBaton,FlyLoftCase,FlyLoftFootShadow,FlyLoftActorArt);
