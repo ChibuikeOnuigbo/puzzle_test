@@ -94,7 +94,15 @@ const QuietMaskArt=(()=>{
    box(q,rgb(RGB.iron,.86),lamp.x-.026,lamp.x+.026,lamp.z-.027,lamp.z+.027,2.43,Y);
    box(q,RGB.iron,lamp.x-.18,lamp.x+.18,lamp.z-.12,lamp.z+.12,2.42,2.50);
    floor(q,rgb(RGB.gold,1.22),lamp.x-.115,lamp.x+.115,2.408,lamp.z-.07,lamp.z+.07,"lamp");
-   if(quality==="high")for(let j=0;j<28;j++){
+   if(quality!=="low"){
+     // Three long strips rather than specks suggest oil moving along the grain.
+     const z=W.table.angle.z, y=b.height+.001;
+     for(let i=0;i<4;i++){
+      const left=1.110+i*.113, front=z+.035+i*.017;
+      floor(q,rgb(RGB.oak,1.14-i*.035),left,left+.17,y,front,front+.005,"bench-polish");
+     }
+   }
+   if(quality==="high")for(let j=0;j<11;j++){
       const x=-3.38+(j*151%650)*.01,h=.24+(j*71%229)*.01;
       plane(q,rgb(RGB.wall,.67+j%3*.09),x,x+.03+(j%4)*.028,2.948,h,h+.006+(j%3)*.02,"wall");
    }

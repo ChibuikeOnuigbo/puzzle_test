@@ -69,6 +69,17 @@ const {firstPerson}=require(process.env.HOUSE17_PERSON_DRIVER||"./first-person-d
    if(!touch)a.ok(gpu.dynamicUploaded>128,"the native detailed rig draws past the old capacity");
    a.equal(gpu.dynamicCapacity,cap.cap);
    const view=await f.state();a.ok(Number.isFinite(view.x));
+   if(process.env.HOUSE17_APRON_TORCH){
+     await wait(()=>Number(document.querySelector(".bell-walk-popup canvas")?.dataset.heldTorch)>=80);
+     const torch=panel.locator("[data-bell-toggle]");
+     await shot("native-torch-on");
+     await (touch?torch.tap():torch.click());
+     a.equal(await torch.getAttribute("aria-pressed"),"false");
+     await shot("native-torch-off");
+     await (touch?torch.tap():torch.click());
+     a.equal(await torch.getAttribute("aria-pressed"),"true");
+     console.log("PASS actual torch prop and control",touch?"touch":"desktop");
+   }
    await f.look(view.x-7,view.z,view.eyeY-.44);
    await wait(i=>window.__apron?.paths[i]==="callroom",i);
    await shot("native-catches");

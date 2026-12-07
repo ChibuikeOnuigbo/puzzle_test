@@ -24,3 +24,12 @@ test("a nearby cabinet tucks the lantern back and reduced motion holds it still"
    a.equal(on-off,2);a.ok(on>lo&&on<=hi);
  }
 });
+
+test("the modeled pocket torch has clean finish bands and its source at the front face",()=>{
+ const v={x:0,z:0,eyeY:1.6,yaw:0,pitch:0,aspect:16/9,walkSeconds:1},p=L.pose(v,()=>true,true,"torch");
+ const high=[],low=[];L.torch(p,"high",true,(c,...a)=>high.push({c,a}));L.torch(p,"low",true,(c,...a)=>low.push({c,a}));
+ a.ok(high.length>low.length&&high.length<=208);
+ const lens=p.apply([0,.017,.147]);a.deepEqual(lens,p.origin);
+ a.ok(high.some(v=>v.c[0]>.68&&v.a.some(x=>Math.abs(x[2]-lens[2])<.003)));
+ a.equal(L.pose(v,()=>false,true,"torch"),null);
+});

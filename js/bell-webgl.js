@@ -118,7 +118,8 @@ const BellWebGL=(()=>{
    if(!gl||(mirrorMode&&!gl.getContextAttributes()?.stencil))return null;
    const programs=[],shaders=[],buffers=[];
    const geometry=world.buildMesh||mesh, getSprite=world.sprite||sprite;
-   const carried=world.carriedLamp===true&&typeof world.lampFootprint==="function";
+   const carried=(world.carriedLamp===true||world.carriedLamp==="torch")&&typeof world.lampFootprint==="function";
+   const isTorch=world.carriedLamp==="torch";
    let tex=null;
    function shader(kind,source){
      const s=gl.createShader(kind);shaders.push(s);gl.shaderSource(s,source);gl.compileShader(s);
@@ -213,7 +214,7 @@ const BellWebGL=(()=>{
        vec3 r=worldPoint-handOrigin;
        float d=length(r);
        float forward=smoothstep(.18,.88,dot(r,axisZ)/max(d,.0001));
-       float field=(.28+.60*forward)*(1.-smoothstep(2.9,6.0,d))/(1.+.56*d*d);
+       float field=(.055+.97*forward)*(1.-smoothstep(4.3,9.1,d))/(1.+.105*d*d);
        float shade=${shadeAt?"1.-.78*min(1.,"+shadeAt+")":"1."};
        return vec3(.87,.56,.29)*(field*shade);
      }`:`vec3 handWash() { return vec3(0.); }`;
@@ -222,8 +223,8 @@ const BellWebGL=(()=>{
      uniform bool lamp;
      uniform vec3 axisZ;
      float lit() {
-       float d=length(rel),cone=smoothstep(.80,.98,dot(normalize(rel),axisZ));
-       return clamp(.51-d*.038,.17,.51)${carried?"":"+(lamp?cone*max(.06,.46-d*.058):0.)"};
+       float d=length(rel),cone=smoothstep(.73,.975,dot(normalize(rel),axisZ));
+       return clamp(.51-d*.038,.17,.51)${carried?"":"+(lamp?cone*(.78/(1.+.033*d*d))*(1.-smoothstep(5.,12.,d)):0.)"};
      }`+actualLight+carriedLight;
    let shell,entity,motes,moteSlots,moteBuf,moteCount=0,worldBuf,colorBuf,actorBuf,uvBuf,shadowPosBuf,shadowColorBuf;
    let animatedPos,animatedColor;
@@ -232,7 +233,7 @@ const BellWebGL=(()=>{
    // bounded budget, but do not amputate geometry above the old 128 cap.
    const dynamicQuads=Number.isInteger(requestedQuads)?Math.max(16,Math.min(512,requestedQuads)):16;
    const anim=world.dynamic?{p:new Float32Array(dynamicQuads*18),c:new Float32Array(dynamicQuads*18),cached:false,key:null,floats:0}:null;
-   const lampRig=carried?{pos:new Float32Array(176*18),paint:new Float32Array(176*18)}:null;
+   const lampRig=carried?{pos:new Float32Array(208*18),paint:new Float32Array(208*18)}:null;
    let lampPos,lampPaint;
    let shellSlots,actorSlots,spriteWidth=0,spriteHeight=0,mirrorPosBuf,mirrorColorBuf;
    const actorVertices=new Float32Array(18);
@@ -243,7 +244,7 @@ const BellWebGL=(()=>{
      const uniform=n=>gl.getUniformLocation(p,n);
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
         source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),axes:uniform("practicalAxes[0]"),tints:uniform("practicalTints[0]"),
-        eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp"),
+        finish:uniform("surfaceFinish"),eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp"),
         handOrigin:uniform("handOrigin"),handOn:uniform("handOn")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
@@ -263,10 +264,17 @@ const BellWebGL=(()=>{
    try{
      shell=program(perspective+`attribute vec3 paint;varying vec3 shade;void main(){depth();shade=paint;}`,
        `precision mediump float; varying vec3 shade;`+luminance+`
-       float hash(vec3 q){return fract(sin(dot(q,vec3(37.9,7.3,19.8)))*13519.3);}
-       void main(){vec3 q=floor(worldPoint*96.);float dirt=.82+hash(q)*.25;
-       float mortar=step(.025,fract(worldPoint.y*3.4))*step(.09,fract((worldPoint.x+worldPoint.z)*2.+step(.5,fract(worldPoint.y*1.7))*.5));
-       gl_FragColor=vec4(shade*(vec3(lit())+lampWash()+handWash())*dirt*(.87+mortar*.13)+vec3(.038,.022,.021),1.);}`);
+       uniform float surfaceFinish;
+       void main(){
+         // Broad tonal grain stays anchored to the room. Bricks, boards and
+         // handled props keep their authored geometry and nearest pixel edges.
+         vec3 p=worldPoint;
+         float tone=1.+.022*sin(13.1*p.x+7.*p.z+5.3*p.y)*sin(9.7*p.y-10.*p.z)+.014*sin(19.4*p.z+9.1*p.x+p.y);
+         vec3 light=vec3(lit())+lampWash()+handWash();
+         vec3 wall=shade*light*mix(tone,1.,surfaceFinish)+vec3(.038,.022,.021);
+         vec3 hand=shade*(.83+.20*lit())+vec3(.042,.034,.025);
+         gl_FragColor=vec4(mix(wall,hand,max(0.,surfaceFinish-1.)),1.);}
+`);
      entity=program(perspective+`attribute vec2 coords; varying vec2 uv;void main(){depth();uv=coords;}`,
        `precision mediump float; varying vec2 uv; uniform sampler2D rag;`+luminance+`
        void main(){vec4 c=texture2D(rag,uv);if(c.a<.4)discard;gl_FragColor=vec4(c.rgb*(vec3(.45+lit()*.63)+lampWash()*.76+handWash()*.74),1.);}`);
@@ -356,10 +364,11 @@ const BellWebGL=(()=>{
          lightPower[i]=p?DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced):0;
        }
      }
-     const hand=carried?CarriedLantern.pose(v,world.lampFootprint,reduced):null;
+     const hand=carried?CarriedLantern.pose(v,(x,z)=>world.lampFootprint(x,z,s),reduced,isTorch?"torch":"lantern"):null;
      const source=hand?.origin??[v.x,(v.eyeY??1.57)-.38,v.z];
      const uniforms=t=>{
        gl.useProgram(t.p);
+       if(t.finish!==null)gl.uniform1f(t.finish,0);
        gl.uniform3f(t.eye,v.x,Number.isFinite(v.eyeY)?v.eyeY:1.57,v.z);
        gl.uniform3f(t.x,cy,0,-sy);gl.uniform3f(t.y,-sy*sp,cp,-cy*sp);gl.uniform3f(t.z,sy*cp,sp,cy*cp);
        gl.uniform2f(t.focal,1.48*canvas.height/canvas.width,1.48);
@@ -395,23 +404,28 @@ const BellWebGL=(()=>{
          anim.floats=floats;anim.cached=true;anim.key=key;
        }
        if(anim.floats){
+         gl.uniform1f(shellSlots.finish,1);
          attr(shellSlots.point,animatedPos,3);
          if(redraw)gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.p.subarray(0,anim.floats));
          attr(shellSlots.paint,animatedColor,3);
          if(redraw)gl.bufferSubData(gl.ARRAY_BUFFER,0,anim.c.subarray(0,anim.floats));
          gl.drawArrays(gl.TRIANGLES,0,anim.floats/3);
+         gl.uniform1f(shellSlots.finish,0);
        }
      }
      if(hand&&lampRig){
        let floats=0;
-       CarriedLantern.mesh(hand,quality,v.lamp,(ink,a,b,c,d)=>{
+       (isTorch?CarriedLantern.torch:CarriedLantern.mesh)(hand,quality,v.lamp,(ink,a,b,c,d)=>{
          if(floats+18>lampRig.pos.length)return;
          for(const p of [a,b,c,a,c,d]){lampRig.pos.set(p,floats);lampRig.paint.set(ink,floats);floats+=3;}
        });
+       if(window.__QA__)canvas.dataset.heldTorch=isTorch?String(floats/18):"0";
        if(floats){
+         gl.uniform1f(shellSlots.finish,2);
          attr(shellSlots.point,lampPos,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,lampRig.pos.subarray(0,floats));
          attr(shellSlots.paint,lampPaint,3);gl.bufferSubData(gl.ARRAY_BUFFER,0,lampRig.paint.subarray(0,floats));
          gl.drawArrays(gl.TRIANGLES,0,floats/3);
+         gl.uniform1f(shellSlots.finish,0);
        }
      }
      function billboard(x,z,feet,angle){

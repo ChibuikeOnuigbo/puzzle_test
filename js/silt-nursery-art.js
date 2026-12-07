@@ -83,9 +83,9 @@ const SiltNurseryArt=(N=>{
    '<g transform="rotate('+angle+' '+x+' '+y+')">'+P("M"+(x-17)+" "+y+"h33m-7-6 8 6-8 6","none","#60442e",4)+'</g>');
  function drainRat(q){
    const detail=q!=="low",body="M-24-4q-1-12 9-20 11-8 21-3l12 10q9 2 16 10l-5 4-13-1Q9-2 2-4l-21 2Z";
-   const hairs=detail?Array.from({length:q==="high"?38:15},(_,i)=>{
+   const hairs=detail?Array.from({length:q==="high"?24:10},(_,i)=>{
      const x=-19+i*17%32,y=-23+i*11%19;
-     return P(`M${x} ${y}l${2+i%5} ${2-i%3}`,"none",i%3?"#392b28":"#a19a8e",i%2?.5:.78);
+     return P(`M${x} ${y}l${2+i%5} ${2-i%3}`,"none",i%3?"#493a33":"#827468",i%2?.42:.64);
    }).join(""):"";
    return `<g data-sn-rat pointer-events="none"><defs>
     <linearGradient id="sn-rat-fur" x1="36%" y1="3%" x2="60%" y2="100%"><stop stop-color="#59534e"/><stop offset=".52" stop-color="#49382f"/><stop offset="1" stop-color="#2e2929"/></linearGradient>
@@ -108,6 +108,7 @@ const SiltNurseryArt=(N=>{
    <linearGradient id="sn-plaster" x2="23%" y2="100%"><stop stop-color="#414044"/><stop offset="1" stop-color="#29282d"/></linearGradient>
    <linearGradient id="sn-floor" x2="34%" y2="100%"><stop stop-color="#4c4e49"/><stop offset="1" stop-color="#2a2d2b"/></linearGradient>
    <linearGradient id="sn-ironskin" x1="10%" y1="36%" x2="76%" y2="100%"><stop stop-color="#5a5849"/><stop offset=".38" stop-color="#3b3d34"/><stop offset="1" stop-color="#2a2a28"/></linearGradient>
+   <linearGradient id="sn-bevel" x2="0" y2="100%"><stop stop-color="#b6a48c"/><stop offset=".24" stop-color="#665b4b"/><stop offset=".78" stop-color="#3c3631"/><stop offset="1" stop-color="#776454"/></linearGradient>
    <linearGradient id="sn-lip" x2="20%" y2="100%"><stop stop-color="#92724b"/><stop offset=".39" stop-color="#594236"/><stop offset="1" stop-color="#3a2a26"/></linearGradient>
    <linearGradient id="sn-hole-depth" x2="0%" y2="100%"><stop stop-color="#130e12"/><stop offset=".59" stop-color="#282325"/><stop offset="1" stop-color="#42362e"/></linearGradient>
    <linearGradient id="sn-sluice-water" x2="0%" y2="100%"><stop stop-color="#273b44"/><stop offset=".50" stop-color="#4e6868"/><stop offset=".54" stop-color="#344c55"/><stop offset="1" stop-color="#426165"/></linearGradient>
@@ -119,14 +120,14 @@ const SiltNurseryArt=(N=>{
    ${q==="low"?"":`<pattern id="sn-wet" width="263" height="217" patternUnits="userSpaceOnUse"><image href="art/service-interiors/wet-stone-${q}.webp" width="263" height="217"/></pattern>`}
    </defs>`;
    let walls=R(0,0,1280,720,"#24262c")+P("M0 0l96 65h1088l96-65M96 65h1088v489H96Z","url(#sn-plaster)")+
-     P("M96 554h1088l96 166H0Z","url(#sn-floor)","#25252a",3)+door("return",N.home,back,passive)+
+     P("M96 554h1088l96 166H0Z","url(#sn-floor)","#25252a",3)+
      P("M99 560h1082M64 611h1152M27 675h1226M354 554l-89 166m277-166-30 166m208-166 26 166m177-166 97 166","none","#2a2e29",3)+
      E(646,336,342,258,"url(#sn-pool)");
-   if(q!=="low")walls+=R(253,196,744,344,"url(#sn-wet)").replace("/>",' opacity=".20" style="mix-blend-mode:overlay"/>');
-   walls+=FixtureLight.hang("sn-enamel-pendant",644,155,{roof:51,wide:.87,enamel:"#4f5752",spill:[644,447,285]});
+   if(q!=="low")walls+=R(96,65,1088,489,"url(#sn-wet)").replace("/>",' opacity=".084" style="mix-blend-mode:overlay"/>');
+   walls+=door("return",N.home,back,passive)+FixtureLight.hang("sn-enamel-pendant",644,155,{roof:51,wide:.87,enamel:"#4f5752",spill:[644,447,285]});
    const fine=q!=="low";
    const grime=fine?'<g data-sn-iron-weather clip-path="url(#sn-iron-cut)" pointer-events="none">'+
-     R(225,280,782,313,"url(#sn-wet)").replace("/>",' opacity=".22" style="mix-blend-mode:overlay"/>')+
+     R(225,280,782,313,"url(#sn-wet)").replace("/>",' opacity=".12" style="mix-blend-mode:overlay"/>')+
      P("M245 536q106-19 151 1t112 7q-74 7-127 0t-131 7Zm529-242q59 2 80 9t82-2l31 17q-83 8-125-2t-68-22Z","#754538").replace("/>",' opacity=".53"/>')+
      [241,575,681,970].map((x,i)=>E(x,548-i%2*244,3.7,2.5,"#211e1b")+E(x-.4,547-i%2*244,2.65,1.5,"#9a7857")).join("")+'</g>':"";
    let apparatus=E(638,615,414,36,"url(#sn-contact)")+
@@ -134,6 +135,7 @@ const SiltNurseryArt=(N=>{
      P("M288 580l22 0-7 43h-12Zm639 0h23l-6 45h-12Z","#5e5140","#44372e",1.5)+
      P("M287 622h21m623 2h19M270 535h704","none","#7c6c51",2)+
      P("M255 289h702l41 48v212l-26 29H226v-45Z",fine?"url(#sn-ironskin)":"#393933","#201f1f",6)+grime+
+     (fine?P("M256 296h697l36 42v207l-21 25H235v-43Z","none","url(#sn-bevel)",4.3):"")+
      P("M248 536h735l-19 31H238Z",fine?"url(#sn-lip)":"#594c3c","#383030",3)+
      '<g id="sn-gutter-routes">'+channels(g,q)+'</g>'+
      P("M253 302h716m-722 251h725m-657-20 62 4 28-5m393 22 21-4 69 3m81-246 7 94","none","#746b54",1.7)+

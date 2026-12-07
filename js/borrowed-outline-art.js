@@ -24,6 +24,8 @@ const BorrowedOutlineArt=(B=>{
    <linearGradient id="ol-tile" x2="20%" y2="100%"><stop stop-color="#514438"/><stop offset="1" stop-color="#262628"/></linearGradient>
    <linearGradient id="ol-muslin" x2="28%" y2="100%"><stop stop-color="#baac8b"/><stop offset=".53" stop-color="#9c8c6e"/><stop offset="1" stop-color="#685b4c"/></linearGradient>
    <linearGradient id="ol-brass" x2="30%" y2="100%"><stop stop-color="#b19c70"/><stop offset=".59" stop-color="#886a4b"/><stop offset="1" stop-color="#5b4536"/></linearGradient>
+   <linearGradient id="ol-lens" x1="7%" y1="0%" x2="83%" y2="100%"><stop stop-color="#c4ab78"/><stop offset=".42" stop-color="#90815d"/><stop offset="1" stop-color="#625743"/></linearGradient>
+   <filter id="ol-penumbra" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".65"/></filter>
    <radialGradient id="ol-glow"><stop stop-color="#f0cc8c" stop-opacity=".43"/><stop offset="1" stop-color="#f0cc8c" stop-opacity="0"/></radialGradient>
    <radialGradient id="ol-warm"><stop stop-color="#f3ce88" stop-opacity=".46"/><stop offset=".63" stop-color="#dfb46b" stop-opacity=".22"/><stop offset="1" stop-color="#dfb46b" stop-opacity="0"/></radialGradient>
    <radialGradient id="ol-cool"><stop stop-color="#d6d0b6" stop-opacity=".47"/><stop offset=".61" stop-color="#a2aeac" stop-opacity=".20"/><stop offset="1" stop-color="#a2aeac" stop-opacity="0"/></radialGradient>
@@ -44,13 +46,13 @@ const BorrowedOutlineArt=(B=>{
    ${p("M280 84q188-11 337 2t324 4m-662 10 327-3 347 8","none","#716857",1.6)}
   </g><g id="layer-mid">${middle}</g><g id="layer-front"></g><g id="hotspots">${hot}</g></svg>`;
  }
- function projection(pose,i){
+ function projection(pose,i,q){
    const a=B.shade(pose.slot,pose.low,i),[x,y]=screen(a.head),[hx,hy]=screen(a.hand),part=i===0?"#2b2928":"#26272d";
    const shape=a.body.map(v=>screen(v).map(n).join(" ")).join("L");
    const h=Math.max(9,13*a.head.t*.72),w=h*.79;
    const a0=screen(a.body[0]),a1=screen(a.body.at(-1));
    const neck=`M${n(x-w*.48)} ${n(y+h*.51)}h${n(w*.96)}L${a1.map(n).join(" ")} ${a0.map(n).join(" ")}Z`;
-   return `<g data-outline-projection="${i}" data-outline-head="${n(x)},${n(y)}" data-outline-hand="${n(hx)},${n(hy)}" opacity=".78">${e(x,y,w,h,part)}
+   return `<g data-outline-projection="${i}" data-outline-head="${n(x)},${n(y)}" data-outline-hand="${n(hx)},${n(hy)}" opacity=".78"${tex(q)?' filter="url(#ol-penumbra)"':""}>${e(x,y,w,h,part)}
     ${p(neck,part)}${p("M"+shape+"Z",part)}
     ${e(hx,hy,6.1*a.hand.t*.65,5.3*a.hand.t*.65,part)}</g>`;
  }
@@ -60,14 +62,15 @@ const BorrowedOutlineArt=(B=>{
   return `<g transform="translate(${n(x)} ${n(y)})" data-outline-seam="${hand?"wrist":"head"}" data-outline-center="${n(x)},${n(y)}">${e(0,0,1.3,1.35,"#cbbfa3")}
    ${p(m,"none","#c4b08c",2.3)}${p("M-3 0h6","none","#81664b",1)}</g>`;
  }
- function lamp(i,alive){
+ function lamp(i,alive,q){
   const x=i===0?164:1119,y=621,shade=alive?"#94835a":"#493e34";
   return `<g id="v-ol-lamp-${i}" data-outline-lamp="${i}">${e(x,y+26,33,7,"#211b1c")}
    ${p(`M${x-18} ${y+22}h36l6 5h-48Z`,"#5f5241","#292425",2)}
    ${p(`M${x} ${y+21}v-62`,"none","#292424",12)}
    ${rect(x-31,y-73,58,40,"#3a332f","#7a674d",3)}
    ${alive?e(x+(i===0?16:-16),y-54,54,27,"url(#ol-glow)"):""}
-   ${rect(x-20,y-67,40,29,shade,"#b19766",1.4)}
+   ${rect(x-20,y-67,40,29,alive&&tex(q)?"url(#ol-lens)":shade,"#b19766",1.4)}
+   ${tex(q)?p(`M${x-16} ${y-64}h31m-31 3h19`,"none",alive?"#e0bf88":"#695d4c",.8):""}
    ${rect(x+(i===0?21:-27),y-63,8,17,alive?"#eaab64":"#4d3f39","#43342d",1.2)}
    ${p(`M${x-13} ${y-76}q10-12 25 0m-33 47h38`,"none","#927c54",3)}</g>`;
  }
@@ -80,7 +83,7 @@ const BorrowedOutlineArt=(B=>{
   art+='<g clip-path="url(#ol-panel-cut)">'+
    ((s.mask&1)?e(515,338,308,183,"url(#ol-warm)"):"")+
    ((s.mask&2)?e(769,337,301,196,"url(#ol-cool)"):"")+'</g>';
-  art+='<g clip-path="url(#ol-panel-cut)">'+(!passive?[0,1].filter(i=>s.mask&(1<<i)).map(i=>projection(s,i)).join(""):"")+
+  art+='<g clip-path="url(#ol-panel-cut)">'+(!passive?[0,1].filter(i=>s.mask&(1<<i)).map(i=>projection(s,i,q)).join(""):"")+
    mark(ed.head,false)+mark(ed.hand,true)+'</g>';
   art+=p("M297 120q87 9 104 0 32 6 115 1m196 2 115 0m-260 361 185-7 109 5","none","#c3aa79",1.4);
   art+=`<g id="v-ol-shutter">${rect(985,412,19,55,"url(#ol-brass)","#392e28",2.4)}
@@ -129,7 +132,7 @@ const BorrowedOutlineArt=(B=>{
      `<g id="v-ol-posture">${p("M227 631h12v-38h85v38h9v-48H227Z","#4f3b2d","#302625",2.5)}
      ${p("M225 581l12-8h84l15 9-10 7h-99Z","#896a4b","#382e28",2)}
      ${p("M235 582h85","none","#bd9871",1.5)}</g>`+
-     lamp(0,!!(s.mask&1))+lamp(1,!!(s.mask&2))+
+     lamp(0,!!(s.mask&1),q)+lamp(1,!!(s.mask&2),q)+
      (passive?"":'<g id="v-ol-world"><rect x="1177" y="647" width="49" height="46" rx="6" fill="#211f1d" stroke="#76634c"/>'+
        '<path d="m1191 664 11-6 11 6v13l-11 6-11-6z m0 0 11 6 11-6m-11 6v13" fill="none" stroke="#dac49b" stroke-width="1.7"/></g>'),hot);
  }

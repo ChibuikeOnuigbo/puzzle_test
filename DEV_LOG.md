@@ -1,5 +1,21 @@
 # House 17 development log
 
+## A clean 3D torch without losing the pixel look
+- Replaced the dense randomized dot and mortar shader on all native
+  surfaces with subtle, broad shading anchored to the actual room.
+  Moving hardware renders without the wall texture. Pixel edges,
+  authored boards and nearest-neighbor sprites remain.
+- Stronger, longer torch cone with a soft edge and unchanged darkness
+  outside it. Ghost Apron now has a held, solid pocket torch with a
+  separate clean material finish and light at its modeled lens. Solid
+  room footprints still keep the torch out of walls.
+- Fine finish on Silt Nursery's table and rat, softer lamp silhouettes
+  and glass in Borrowed Outline, smoother bench wear in Quiet Mask,
+  and calmer timber plus local moon spill in Washed Record Shed.
+- The light is a rendering change, not an altered pursuit radius,
+  puzzle solution, route, save or playtime figure.
+
+
 ## The Second Headcount
 - Added the north threshold and time-recorder room beside the letter
   press. Etta's count depends on the visible direction, gloss and heel

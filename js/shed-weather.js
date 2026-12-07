@@ -46,11 +46,11 @@ const ShedWeather=(()=>{
       (detail?'<pattern id="shed-wall-timber" patternUnits="userSpaceOnUse" width="343" height="211">'+image+'</pattern>':"")+
      '<radialGradient id="shed-halo"><stop stop-color="#c0cfca" stop-opacity=".50"/><stop offset="1" stop-color="#b7c9c7" stop-opacity="0"/></radialGradient>'+
      '<linearGradient id="shed-cool-glass" x2=".4" y2="1"><stop stop-color="#203545"/><stop offset="1" stop-color="#455960"/></linearGradient>'+
-     '<linearGradient id="shed-cool-wall" x2=".24" y2="1"><stop stop-color="#9ab5c6" stop-opacity=".28"/><stop offset=".56" stop-color="#7099b8" stop-opacity=".13"/><stop offset="1" stop-color="#a0c0d0" stop-opacity="0"/></linearGradient>'+
-     '<linearGradient id="shed-cool-floor" x2=".37" y2="1"><stop stop-color="#94b1bc" stop-opacity=".24"/><stop offset="1" stop-color="#79a0bc" stop-opacity="0"/></linearGradient>'+
+     '<linearGradient id="shed-cool-wall" x2=".24" y2="1"><stop stop-color="#a1bfd4" stop-opacity=".38"/><stop offset=".56" stop-color="#7099b8" stop-opacity=".13"/><stop offset="1" stop-color="#a0c0d0" stop-opacity="0"/></linearGradient>'+
+     '<linearGradient id="shed-cool-floor" x2=".37" y2="1"><stop stop-color="#92b6ca" stop-opacity=".31"/><stop offset="1" stop-color="#79a0bc" stop-opacity="0"/></linearGradient>'+
      '<style>@keyframes shed-drop{0%{transform:translate(1px,-16px);opacity:.16}45%{opacity:.47}100%{transform:translate(-3px,33px);opacity:.04}}.shed-glass-slide{animation:shed-drop 2.2s linear infinite}</style>'+
      '</defs>'+
-     path(wood,"#51483a",'opacity=".89"')+(detail?path(wood,"url(#shed-wall-timber)",'opacity="'+(high?".67":".48")+'" data-record-shed-timber'):"")+
+     path(wood,"#51483a",'opacity=".89"')+(detail?path(wood,"url(#shed-wall-timber)",'opacity="'+(high?".49":".34")+'" data-record-shed-timber'):"")+
      nails+beams+
      path(wet,"#253437",'opacity=".53" data-record-shed-damp')+
      (detail?'<g clip-path="url(#shed-wet-clip)">'+path("M571 544q64-14 169 7m-177 2q130-10 208 8m-176 4 93 10m19 1 84-4","none",'stroke="#718b8e" opacity=".25" stroke-width="1.7"')+'</g>':"")+
