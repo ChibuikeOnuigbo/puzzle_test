@@ -86,6 +86,7 @@ const DoorwayView=(()=>{
    falsemeridian:{eye:[640,366],span:669,dark:.23,mist:.052,props:[]},
    countercopy:{eye:[641,371],span:624,dark:.24,mist:.06,props:[]},
    cargobay:{eye:[640,382],span:625,dark:.21,mist:.06,props:[]},
+   releasecage:{eye:[703,356],span:652,dark:.24,mist:.065,props:[]},
    cylinderroom:{eye:[679,335],span:650,dark:.25,mist:.055,props:[]},
    returnbench:{eye:[705,338],span:630,dark:.24,mist:.048,props:[]},
    behindreturns:{eye:[641,302],span:655,dark:.27,mist:.06,props:[]},

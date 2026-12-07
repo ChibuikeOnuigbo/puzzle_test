@@ -98,7 +98,7 @@ const WaxWitnessArt=(D=>{
   const read=preview?"":'<g tabindex="0" class="wx-evidence" role="img" aria-label="Carbon trace: '+copy+'. '+(s.heard?"Original trace: "+original+".":"The original trace is blank.")+'"><rect x="496" y="198" width="469" height="118" fill="transparent" pointer-events="none"/></g>';
   let hit="",gauge="";
   if(!preview){
-   hit=k("back",left,"Return to the checking bench");
+   hit=k("back",left,"Return to the checking bench")+ReleaseCageRoom.point(hs,preview);
    if(!s.finished){
     if(hasCylinder)hit+=k("thread",s.seated?[550,369,209,63]:[401,518,158,52],s.seated?"Lift the wax from the mandrel":"Fit the recovered cylinder onto the bare mandrel");
     hit+=k("tip",[665,320,110,49],tip+" Turn the needle carrier.")+k("play",[826,385,97,72],"Wind and listen")+
@@ -111,7 +111,7 @@ const WaxWitnessArt=(D=>{
   const spare=!s.seated&&hasCylinder?'<g transform="translate(418 516) scale(.42)">'+cylinder(0,0,e.pitch,e.tip===1,false)+'</g>':"";
   const text=s.finished?path("M681 543l96-16 39 29-123 18Z","#beab83","#6b5440",2)+path("M696 546l81-13m-77 20 61-10m-54 20 77-13","none","#6c5643",1.3):"";
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-wax-witness="" data-door-wall="103,54,1178,533"><g id="layer-back">'+background(q)+
-   '</g><g id="layer-mid">'+door("back",D.parent,left,preview)+'<g id="wx-live">'+tapes(s,e)+player(s,e,q)+spare+text+
+   '</g><g id="layer-mid">'+door("back",D.parent,left,preview)+ReleaseCageRoom.door(preview)+'<g id="wx-live">'+tapes(s,e)+player(s,e,q)+spare+text+
    '</g></g><g id="layer-front"></g><g id="hotspots">'+hit+gauge+'</g></svg>';
  }
  return Object.freeze({entry,draw,entryDoor:preview=>door("entry",D.room,entry,preview)});

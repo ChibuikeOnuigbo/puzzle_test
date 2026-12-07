@@ -4444,3 +4444,15 @@ or campaign-wide critical bug count is claimed.
   nearest-neighbor sprite textures.
 - Added a manifold shell check, an actual GPU shade/edge probe and
   room replays. Existing interaction and playtime figures are unchanged.
+
+### The Release Cage
+- An original playable room off the Cylinder Room with a physical
+  pulley and brake. Read load and travel from the frame, raise the
+  cradle and retrieve Mara's signed release order. Neither exit
+  needs the cylinder, the order or any new key.
+- The rope and visible cage move together. Short travel and overload
+  are harmless, reversible states. The room fits the Low, Medium and
+  High paths and keeps its own Continue/active-time entry.
+- The first-time 210–240 minute target remains unverified. Next:
+  test the whole route again, then connect the order to a physical
+  room consequence without adding a mandatory door puzzle.
