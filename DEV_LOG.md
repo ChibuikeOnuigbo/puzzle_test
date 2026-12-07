@@ -76,6 +76,17 @@ This log is a coverage and evidence record, not a release certificate.
 - Next: extend the receiving account into larger expedition branches, and
   continue testing older geometry in 3D as separate scopes.
 
+## 2026-12-07: Source-checked campaign evidence
+
+- Two fresh guided sealed-custody routes recovered every applicable
+  document and reached REMEMBER, with 21 survey cases and five closing
+  checks each. The Witness Tape route recorded 14:38.565 active; it
+  used known solutions. See [the two original receipts](docs/GUIDED_PLAYTIME.md).
+- There are no qualifying uncoached campaign timings. Do not infer
+  a three-hour completion time or release readiness from these checks.
+- Next: prototype a sightline that holds a doll around a physical corner,
+  test the fallbacks, and prepare fresh first-play trials without answers.
+
 ## 2026-12-07: Magnetic reel scrubbing
 - Drag an illustrated CRT to wind the held reel forward or backward. The
   picture previews the new frame without saving an unfinished gesture.

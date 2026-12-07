@@ -2,6 +2,28 @@
 
 The current goal is **210–240+ minutes of active, first-time play**, not a scripted QA route, the number of puzzle blueprints, or elapsed time with the game paused. The release target in [campaign expansion](CAMPAIGN_EXPANSION.md) calls for a median of at least 210 minutes across five or more uncoached first-time players. No such sample has been recorded.
 
+## Witness Tape and Receiving replay, 2026-12-07
+
+The [Witness Tape receipt](benchmarks/guided-witness-tape-sealed.json)
+records exact source tree `b006ffdd50edf5bce1d3436bbb06db5dc89d94bd`,
+published as `279c9c42c4016dac0a33a5da08013eb5135622e9`. The local commit
+recorded by the benchmark has the byte-identical source tree.
+A fresh guided Full Survey recovered the Receiving and Witness Tape
+receipts, then reached sealed-custody REMEMBER in **14:38.565 active /
+14:39.777 wall**. It verified **512** observed runtime responses and
+passed **21 survey cases**, five closing checks and no browser errors.
+
+The [Receiving comparison](benchmarks/guided-receiving-refresh-sealed.json)
+uses earlier published commit `76a4e99f85d57bbddd32a448bc25c41f50380a82`
+with **14:35.102 active / 14:35.973 wall**, 506 source responses, 21
+cases, five closing checks and no browser errors. It does not include
+Witness Tape. Differences measured across the two runs are not a human
+first-play duration or a per-chapter time estimate.
+
+Reproduce from the matching code with
+`node scripts/qa/shoot.js --benchmark --sealed --witness-tape`.
+Both runs used known solutions; the 210–240+ minute goal remains unverified.
+
 ## The Cold Glass sealed replay, 2026-12-06
 
 The [unaltered browser receipt](benchmarks/guided-cold-glass-sealed.json)
