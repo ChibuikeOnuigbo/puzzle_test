@@ -232,7 +232,7 @@ const BellWebGL=(()=>{
        float endT=min(min(farT.x,farT.y),farT.z);
        return step(max(t,.015),min(endT,.979));
      }`:"";
-   const shadeAt=[...shadowBoxes.map(v=>"carryOcclusion(src,d,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")"),
+   const shadeAt=[...shadowBoxes.map(v=>"carryOcclusion(src,d,"+vec([v.x0,v.y0??0,v.z0])+","+vec([v.x1,v.y1??v.h,v.z1])+")"),
       ...(movingShade?["carryOcclusion(src,d,movingShadeLo,movingShadeHi)"]:[])].join("+");
    const carriedLight=carried?`
      uniform vec3 handOrigin;
@@ -408,7 +408,7 @@ const BellWebGL=(()=>{
          lightPower[i]=p?DreamPracticalLight.power(p,quality,v.walkSeconds||0,reduced):0;
        }
      }
-     const hand=carried?CarriedLantern.pose(v,(x,z)=>world.lampFootprint(x,z,s),reduced,isTorch?"torch":"lantern"):null;
+     const hand=carried?CarriedLantern.pose(v,(x,z,y)=>world.lampFootprint(x,z,s,y),reduced,isTorch?"torch":"lantern"):null;
      const source=hand?.origin??[v.x,(v.eyeY??1.57)-.38,v.z];
      const slideShadow=movingShade?world.movingLampBox(s):null;
      const uniforms=t=>{
@@ -421,8 +421,8 @@ const BellWebGL=(()=>{
        if(carried&&t.handOrigin!==null)gl.uniform3fv(t.handOrigin,source);
        if(carried&&t.handOn!==null)gl.uniform1i(t.handOn,v.lamp?1:0);
        if(slideShadow&&t.movingShadeLo!==null){
-         gl.uniform3f(t.movingShadeLo,slideShadow.x0,0,slideShadow.z0);
-         gl.uniform3f(t.movingShadeHi,slideShadow.x1,slideShadow.h,slideShadow.z1);
+         gl.uniform3f(t.movingShadeLo,slideShadow.x0,slideShadow.y0??0,slideShadow.z0);
+         gl.uniform3f(t.movingShadeHi,slideShadow.x1,slideShadow.y1??slideShadow.h,slideShadow.z1);
        }
        if(carried&&t.handCasts!==null)gl.uniform1i(t.handCasts,(world.lampBoxesActive?.(s)??true)?1:0);
        if(litStage&&t.source!==null){

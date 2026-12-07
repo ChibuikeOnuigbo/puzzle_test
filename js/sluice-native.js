@@ -27,9 +27,15 @@ const SluiceNative=(()=>{
    zone([.13,2.48,6.59,[-1.28,1.28,4.62,8.21],.51,.3,[.64,.82,1]])
   ];
   const box=(c,p,o)=>o(c,...p.map(x=>[x.x,x.y,x.z]));
+  const beam=s=>A.shadowCrossbar(reduced?{closed:s.closed}:s);
+  const fits=(x,z,s,y)=>{
+   if(!F.floors.some(f=>F.inside(f,{x,z})))return false;
+   const within=b=>y>b.y0&&y<b.y1&&F.inside(b,{x,z});
+   return !A.occluders.some(within)&&!within(beam(s));
+  };
   return {
-   practicals:lights,quality:q,carriedLamp:true,
-   lampFootprint:(x,z)=>F.floors.some(f=>F.inside(f,{x,z})),
+   practicals:lights,practicalBlockers:A.occluders,quality:q,carriedLamp:true,
+   lampBoxes:A.occluders,movingLampBox:beam,lampFootprint:fits,
    moteVolume:{boxes:F.floors.filter(r=>["intake","near-bank","far-bank","ladder"].includes(r.room)),
     contains:(_s,x,z)=>F.floors.some(f=>F.inside(f,{x,z}))&&!F.fixtures.some(f=>F.inside(f,{x,z})),count:q==="high"?95:48},
    sprite:i=>sprite(q,i),spriteSize:[.80,1.19],contactShadow:true,shadowSize:[.44,.27],

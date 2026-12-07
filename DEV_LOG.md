@@ -4456,3 +4456,12 @@ or campaign-wide critical bug count is claimed.
 - The first-time 210–240 minute target remains unverified. Next:
   test the whole route again, then connect the order to a physical
   room consequence without adding a mandatory door puzzle.
+
+### Street Sluice light contacts
+- The hand lantern and fixed lamps no longer wash through the fitted
+  bench, coil slide, or masonry. The grille shadow follows its actual
+  solid crossbar without treating the remaining ironwork as a wall.
+- GPU probes use the original world at the same positions on High,
+  Medium, and Low. Replay the original pickup, wrong spur, bridge and
+  lowered grille with desktop and phone controls. No campaign time
+  added or claimed from a graphics improvement.

@@ -25,6 +25,16 @@ function cells(rects){
 }
 const base=cells([...D.floors,D.water]),below=cells(D.floors.filter(p=>p.room!=="deck"));
 const count=(q,a,b,c)=>q==="high"?a:q==="medium"?b:c;
+const castBox=(x0,x1,z0,z1,y0,y1,room)=>Object.freeze({x0,x1,z0,z1,y0,y1,h:y1,room});
+const highProps=Object.freeze(D.fixtures.filter(b=>b.room==="shoe bench"||b.room==="coil slide").map(b=>
+ castBox(b.x0,b.x1,b.z0,b.z1,0,1.05,b.room)));
+const stoneHead=castBox(-2.65,-.44,4.462,4.772,0,2.17,"culvert heads");
+const occluders=Object.freeze([...highProps,stoneHead]);
+const shadowCrossbar=s=>{
+ const phase=Math.min(1,Math.max(0,Number.isFinite(s?.latchPose)?s.latchPose:s?.closed?1:0));
+ const y=2.25-1.214*phase,z=D.gate.z;
+ return castBox(-.56,.56,z-.05,z+.047,y,y+.064,"moving crossbar");
+};
 function slabs(map,depth){
  const covered=new Set(),out=[];
  for(const {i,j,bounds:[x,,z,]} of map.values()){
@@ -135,7 +145,7 @@ function bridge(q,quality){
 }
 function toolProps(q,quality,s){
  for(const f of D.fixtures.filter(o=>!o.room.includes("rail")&&o.room!=="culvert masonry"&&o.room!=="line stand")){
-  const {x0:x,x1:X,z0:z,z1:Z,room}=f,H=room==="splintered crate"?.46:1.05;
+  const {x0:x,x1:X,z0:z,z1:Z,room}=f,H=highProps.find(b=>b.room===room)?.y1??.46;
   box(q,oak,x,X,z,Z,0,H,"fitted prop "+room);
   for(let i=0;i<count(quality,7,4,2);i++){
    const a=x+(X-x)*(i+.12)/count(quality,7,4,2);
@@ -143,7 +153,7 @@ function toolProps(q,quality,s){
   }
   deck(q,mul(iron,1.16),x+.05,X-.05,z+.016,Z-.044,H+.014,"fitted metal rim");
  }
- box(q,mul(stone,.96),-2.65,-.44,4.462,4.772,0,2.17,"culvert heads");
+ box(q,mul(stone,.96),stoneHead.x0,stoneHead.x1,stoneHead.z0,stoneHead.z1,stoneHead.y0,stoneHead.y1,stoneHead.room);
  for(const a of [-2.65,-.44])box(q,mul(wear,.91),a-.015,a+.021,4.416,4.775,0,2.25,"head jamb");
  for(const [i,p] of D.slots.entries()){
   const r=.18,z=p.z,y=p.y,salt=i===s.route;
@@ -227,8 +237,8 @@ function grille(q,s){
   const a=-.53+j*.147,dy=1.77*(1-(s.latchPose??(s.closed?1:0)));
   box(q,mul(iron,1.03+(j%4)*.013),a,a+.031,z-.026,z+.025,dy+.008,Math.min(dy+2.0,2.608),"moving grille picket");
  }
- const y=2.25-1.214*(s.latchPose??(s.closed?1:0));
- box(q,mul(iron,.74),-.56,.56,z-.05,z+.047,y,y+.064,"moving crossbar");
+ const beam=shadowCrossbar(s),y=beam.y0;
+ box(q,mul(iron,.74),beam.x0,beam.x1,beam.z0,beam.z1,y,beam.y1,beam.room);
  // Lock and handle are on the moving grille, never fixed in its open reveal.
  box(q,copper,.26,.42,z+.035,z+.065,y-.067,y-.016,"moving latch block");
  box(q,rust,.299,.392,z+.052,z+.093,y-.047,y-.028,"moving latch grip");
@@ -253,6 +263,6 @@ function build(s,q,quality,dynamic=false,animateWater=dynamic){
  water(q,quality,0,true,false,!animateWater);
  if(!dynamic)grille(q,s);
 }
-return {build,water,grille,movingCoil,base,below};
+return {build,water,grille,movingCoil,base,below,occluders,shadowCrossbar};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=SluiceNativeStage;

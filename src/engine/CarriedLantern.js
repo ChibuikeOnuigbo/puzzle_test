@@ -23,7 +23,7 @@ const CarriedLantern=(()=>{
        // Checking the body rather than the center alone prevents the
        // brass rim meeting a nearby wall during horizontal camera turns.
        const probes=kind==="torch"?[[0,0,-.13],[-.061,.05,.13],[.061,-.05,.13],[0,0,.16]]:[[0,0,0],[-.088,0,.037],[.088,0,.037],[0,0,.10]];
-       if(probes.every(p=>{const [x,_,z]=add(mul(position.map((v,i)=>v+p[i]),k));return fits(x,z);})){
+       if(probes.every(p=>{const [x,y,z]=add(mul(position.map((v,i)=>v+p[i]),k));return fits(x,z,y);})){
          scale=k;found=true;break;
        }
      }

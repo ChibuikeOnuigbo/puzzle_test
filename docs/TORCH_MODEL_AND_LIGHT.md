@@ -27,3 +27,15 @@ describes the driver-dependent edge sampling. The
 [PBRT area-light chapter](https://www.pbr-book.org/4ed/Light_Sources/Area_Lights)
 was used as a conceptual reference for sampling more than one point on
 a light. No reference code or artwork is packaged.
+
+## Street Sluice
+The shoe bench, coil slide, and culvert masonry now block the actual
+carried and overhead light paths on Medium and High. A dynamic ray box
+uses the grille crossbar's own height and animation. It casts from that
+short solid bar when lowered and leaves the open path undimmed; the spaces
+between pickets and beneath the lifted bar are not treated as a solid
+wall. The carried-lamp pose also checks the height of the volumes near
+the lens. In Low there are no extra shadow queries in the shader.
+GPU tests compare actual rendered pixels and independently switch off
+the carried light or raise the same animated bar. Collision and the
+original coil route are unchanged.
