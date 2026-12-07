@@ -4761,3 +4761,12 @@ their existing behavior.
 - No qualifying first-play sample; the 210–240+ minute goal is unverified.
 - Next: prioritize new core progression with clear spatial or character
   consequences; audit it from the latest main and the public PR branch.
+
+### Read the sealed delivery by its paper
+
+- Rebuilt the closing sleeve bench around actual punched gate tags and
+  three reversible pieces of paper. All three are visible; a printed
+  copy with the right groups still fails. The sealed and public outcomes
+  keep their existing flags and travel. Added browser coverage for the
+  finished paper, keyboard/touch, and continuing to the window archive.
+- No new blind timing; prioritize a connected core progression next.

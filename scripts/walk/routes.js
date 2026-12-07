@@ -1137,12 +1137,15 @@ async function secondDelivery(page, hit, shot, destination = "register", afterPo
     await hit(page, "carrier-pin");
   } else {
     const proof = page.locator('[data-return-work="sleeve"]');
-    await proof.locator('[data-return-seal="1"]').click();
+    const tags=await proof.getByRole("img",{name:/Gate \d+ tag\. Punch groups/}).evaluateAll(nodes=>
+      nodes.map(node=>node.getAttribute("aria-label").split(": ")[1].match(/\d+/g).map(Number)));
+    assert.equal(tags.length,2);
+    const sum=tags[0].map((n,i)=>n+tags[1][i]).join(", ");
     await proof.locator("[data-return-flip]").click();
+    await proof.getByRole("button",{name:new RegExp("Marks: "+sum+". Smooth ink")}).click();
     await proof.locator("[data-verify-sleeve]").click();
     assert.match(await proof.locator(".work-response").innerText(), /smooth marks are printed/);
-    await proof.locator('[data-return-seal="2"]').click();
-    await proof.locator("[data-return-flip]").click();
+    await proof.getByRole("button",{name:new RegExp("Marks: "+sum+". Raised fibres")}).click();
     await shot(page, "walk-return-sleeve");
     await proof.locator("[data-verify-sleeve]").click();
   }

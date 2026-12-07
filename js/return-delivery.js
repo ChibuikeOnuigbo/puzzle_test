@@ -237,9 +237,8 @@ const ReturnDelivery = (() => {
         <text x="330" y="55" font-size="24">Property office · ${gate.end} end</text>
         ${SurveyDelivery.gate(123, 537, number)}
         <text x="330" y="163" font-size="20">${gate.width} cm to the inside post</text>
-        <text x="330" y="191" font-size="16">Custody punches · ${gate.punches.join(" / ")}</text>
-      </g>`, `Gate ${number} dated brass survey tag, ${gate.width} centimetres and three punch groups.`)}</div>
-      <p>Measure <b>${gate.width} cm inward</b> from the ${gate.end} end post. The three custody groups read <b>${gate.punches.join(" / ")}</b>.</p>
+      </g>`, `Gate ${number} dated brass survey tag, ${gate.width} centimetres and three punch groups.`)}${ReturnSealArt.tag(number,gate.punches)}</div>
+      <p>Measure <b>${gate.width} cm inward</b> from the ${gate.end} end post.</p>
       ${number === 18 ? `<p>The east end post stands ${length.toLocaleString("en-US")} cm from the west end post.</p>` : "<p>The west end post is zero on both office route cards.</p>"}`);
   }
 
@@ -347,41 +346,43 @@ const ReturnDelivery = (() => {
 
   function sealedSleeve() {
     const key = gates[16].punches.map((value, i) => value + gates[18].punches[i]);
-    const seals = [{ punches: [key[0], key[2], key[1]], raised: true },
-      { punches: key, raised: false }, { punches: key, raised: true }];
-    let selected = 0, reverse = false;
+    const pieces = [{punches:[key[0],key[2],key[1]],raised:true},{punches:key,raised:false},{punches:key,raised:true}];
+    const rotation = ((Number(State.get().counts.code) || 0) + 2) % pieces.length;
+    const seals = pieces.slice(rotation).concat(pieces.slice(0,rotation));
+    let selected = -1, reverse = false;
     openBench(dispatches.sleeve.title, "sleeve",
-      `Add the two gate tags column by column. Gate 16 reads ${gates[16].punches.join(" / ")}. Gate 18 reads ${gates[18].punches.join(" / ")}. On the original, the punch tool raised the paper on the reverse.`,
-      ["There are three groups. Add west and east values in the same positions.", "Two seals can share a count. Turn the paper over and look for raised fibres.", "The original reads 3 / 3 / 1 and has raised punches on the reverse."],
+      "The two gate tags made one impression. A real punch leaves a rough back.",
+      ["The brass tags show three groups. Pair the marks vertically, group by group.",
+       "A printed copy can have the right groups. Turn all three candidate seals and look at the backs.",
+       "The combined groups have three holes, three holes, then one. Look for torn paper fibres, not flat ink."],
       (art, controls, respond, close) => {
-        controls.innerHTML = `<div class="work-options" aria-label="Custody seals">${seals.map((seal, i) =>
-          `<button type="button" class="btn small" data-return-seal="${i}" aria-pressed="false">Seal ${"ABC"[i]}</button>`).join("")}
-        <button type="button" class="btn small" data-return-flip aria-pressed="false">Turn the seal over</button></div>
-        <button type="button" class="btn small primary" data-verify-sleeve>Check the custody seal</button>`;
+        art.innerHTML = `<div class="return-seal-tags" aria-label="Original gate tags">${[16,18].map(n=>ReturnSealArt.tag(n,gates[n].punches)).join("")}</div>`;
+        controls.innerHTML = `<div class="return-seal-samples" aria-label="Paper seal samples">${seals.map((_,i)=>
+          `<button type="button" class="btn" data-return-seal="${i}" aria-pressed="false"></button>`).join("")}</div>
+          <div class="return-seal-tools"><button type="button" class="btn small" data-return-flip aria-pressed="false">Turn the seals over</button>
+          <button type="button" class="btn small primary" data-verify-sleeve>Check this seal</button></div>`;
         const flip = controls.querySelector("[data-return-flip]");
         const buttons = [...controls.querySelectorAll("[data-return-seal]")];
         function draw() {
-          const { punches, raised } = seals[selected];
           flip.setAttribute("aria-pressed", String(reverse));
-          flip.textContent = reverse ? "Show the face" : "Turn the seal over";
-          buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(selected === i)));
-          art.innerHTML = SurveyDelivery.paper(`<g text-anchor="middle" font-family="Georgia" fill="#483827">
-            <text x="330" y="51" font-size="22">Custody seal ${"ABC"[selected]} · ${reverse ? "reverse" : "face"}</text>
-            <path d="M111 66H541l12 102-432 9Z" fill="#a28061" stroke="#755940" stroke-width="2"/>
-            ${punches.map((count, column) => `<g transform="translate(${190 + column * 140} 113)">
-              <path d="M-44-26h88v52h-88Z" fill="#cab18a" stroke="#806243"/>
-              ${Array.from({ length: count }, (_, i) => `<circle cx="${i * 22 - (count - 1) * 11}" cy="-1" r="7" fill="${reverse && raised ? "#af895e" : "#6c503d"}" stroke="${reverse && raised ? "#e3c39a" : "#714b36"}" stroke-width="2"/>`).join("")}
-              <text y="43" font-size="16">${count}</text></g>`).join("")}
-            <text x="330" y="201" font-size="17">${reverse ? raised ? "Three groups of raised paper" : "Smooth ink on the reverse" : "The two tabs take one shared impression"}</text>
-          </g>`, `Seal ${"ABC"[selected]} reads ${punches.join(", ")}. ${reverse ? raised ? "Raised paper on the reverse." : "A smooth ink copy." : "Front of seal."}`);
+          flip.textContent = reverse ? "Show the faces" : "Turn the seals over";
+          buttons.forEach((button, i) => {
+            const {punches,raised}=seals[i], letter="ABC"[i], active=selected===i;
+            button.setAttribute("aria-pressed",String(active));
+            button.setAttribute("aria-label",`Seal ${letter}. ${reverse?"Reverse":"Face"}. Marks: ${punches.join(", ")}. ${!reverse?"Dark impressions.":raised?"Raised fibres.":"Smooth ink."}`);
+            button.innerHTML=ReturnSealArt.sample(punches,raised,reverse,active)+`<span>Seal ${letter}</span>`;
+          });
         }
-        buttons.forEach((button, i) => button.addEventListener("click", () => { selected = i; reverse = false; AudioM.click(); draw(); }));
+        buttons.forEach((button, i) => button.addEventListener("click", () => {
+          selected = i; AudioM.click(); draw();
+        }));
         flip.addEventListener("click", () => { reverse = !reverse; AudioM.woodCatch(); draw(); });
         controls.querySelector("[data-verify-sleeve]").addEventListener("click", () => {
           const seal = seals[selected];
-          if (!reverse) return respond("Turn the seal over and inspect where the punch entered the paper.", true);
-          if (!key.every((count, i) => count === seal.punches[i])) return respond("Check each column. Keep the gate groups in the order on their tags.", true);
-          if (!seal.raised) return respond("The counts match, but the smooth marks are printed. Choose the one with raised paper.", true);
+          if (!seal) return respond("Set one of the seals on the bench first.",true);
+          if (!reverse) return respond("Turn the seals over and look at the back of the paper.",true);
+          if (!key.every((value, i) => value === seal.punches[i])) return respond("These groups do not match the two brass tags.",true);
+          if (!seal.raised) return respond("The groups match, but the smooth marks are printed. Choose the one with torn fibres.",true);
           fileProof("sleeve", close);
         });
         draw();
