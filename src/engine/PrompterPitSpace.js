@@ -1,6 +1,6 @@
 /* Material returns belong to actual resonators, not a text or keypad lock. */
 "use strict";
-const PrompterPitSpace=((F,S)=>{
+const PrompterPitSpace=((F,S,M)=>{
  const room="prompterpit",key="prompter-pit",eye=1.54,P=(x,y,z)=>({x,y,z}),tau=2*Math.PI;
  const r=.176,exit=F.exit.map((x,i)=>({...x,next:i===0?"audiencegallery":"scenerydock",stand:x.foot,
  label:i===0?"Return to the Audience Gallery":"Return to the Scenery Dock"}));
@@ -8,15 +8,19 @@ const PrompterPitSpace=((F,S)=>{
  const feet=(a,x,z)=>P(a.x+x,0,a.z+z);
  const label={gallery:"Gallery",dock:"Dock"};
  function fresh(seed,raw){
-   return {model:S.fresh(seed,raw),job:null,trace:Array(4).fill(null),flash:Array(4).fill(0),kept:false,
-     hand:null,...(raw?.seed===(Number(seed)>>>0)&&raw?.kept===true&&S.fresh(seed,raw).done?{kept:true}:{})};
+   const model=S.fresh(seed,raw),kept=model.done&&raw?.seed===(Number(seed)>>>0)&&raw?.kept===true,
+      mouther=M.fresh();
+   if(model.done&&!kept)M.trigger(mouther);
+   return {model,job:null,trace:Array(4).fill(null),flash:Array(4).fill(0),kept,hand:null,mouther};
  }
- const initial=(side=0)=>({...exit[side].stand,yaw:side?Math.PI:0,pitch:-.07,eyeY:eye,lamp:true,room,aspect:16/9});
+ const initial=(side=0)=>({...exit[side].stand,yaw:side?Math.PI:0,pitch:-.07,eyeY:eye,lamp:true,room,aspect:16/9,watch:false});
  const save=t=>({...S.save(t.model),kept:t.kept===true});
  function travel(t,v,dx,dz){
    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.028));
    for(let k=0;k<n;k++){
-    const a=[feet(v,dx/n,dz/n),feet(v,dx/n,0),feet(v,0,dz/n)].find(p=>F.floor(p,r));
+    const threat=M.actor(t.mouther),was=threat?dist(v,threat.position):Infinity;
+    const a=[feet(v,dx/n,dz/n),feet(v,dx/n,0),feet(v,0,dz/n)].find(p=>F.floor(p,r)&&
+      (!threat||dist(p,threat.position)>=.465||dist(p,threat.position)>=was-.00001));
     if(a){v.x=a.x;v.z=a.z;}
    }
  }
@@ -47,7 +51,7 @@ const PrompterPitSpace=((F,S)=>{
  }
  function queue(t,v,id,refocus=false){
   if(t.job)return false;
-  const p=props(t).find(b=>b.id===id),nodes=p&&F.path(v,p.stand,r);
+  const p=props(t).find(b=>b.id===id),threat=M.actor(t.mouther),nodes=p&&F.path(v,p.stand,r,threat?.position);
   if(!nodes)return false;
   t.job={id,nodes,refocus,stalled:0,attempts:0,stand:p.stand};return true;
  }
@@ -62,7 +66,9 @@ const PrompterPitSpace=((F,S)=>{
     if(!t.trace[k.mouth])t.trace[k.mouth]=[];
     t.trace[k.mouth].push(k.at);
    }
-   const data={events,heard:p?.end===true,pulse:!!p};
+   const volume=events.reduce((v,w)=>Math.max(v,w.amp),0),hazard=M.tick(t.mouther,v,dt,volume);
+   const data={events,heard:p?.end===true,pulse:!!p,...hazard};
+   if(hazard.caught){t.job=null;return data;}
    if(!t.job)return data;
    const j=t.job,n=j.nodes[0];
    if(!n){t.job=null;return {...data,use:j.id,focus:j.refocus};}
@@ -72,7 +78,7 @@ const PrompterPitSpace=((F,S)=>{
    travel(t,v,(n.x-v.x)*k,(n.z-v.z)*k);
    j.stalled=dist(before,v)<.0001?j.stalled+dt:0;
    if(j.stalled>=.39){
-    const next=j.attempts===0?F.path(v,j.stand,r):null;
+    const next=j.attempts===0?F.path(v,j.stand,r,M.actor(t.mouther)?.position):null;
     if(next?.length){j.nodes=next;j.stalled=0;j.attempts++;}
     else{t.job=null;return {...data,blocked:true,focus:j.refocus};}
    }
@@ -98,11 +104,18 @@ const PrompterPitSpace=((F,S)=>{
   }
   if(id.startsWith("clip")){
    if(!S.file(p,k.i))return {say:"That voice only holds with the return open."};
+   M.trigger(t.mouther);
    return {say:"This one still gives the same call. The sheet is free.",keep:true,open:true};
   }
-  if(id==="receipt"&&p.done&&!t.kept){t.kept=true;return {say:"Rusk used the empty room as his witness.",keep:true,filed:true};}
+  if(id==="receipt"&&p.done&&!t.kept){t.kept=true;M.stop(t.mouther);v.watch=false;return {say:"Rusk used the empty room as his witness.",keep:true,filed:true};}
   return {};
  }
- return Object.freeze({room,key,eye,exit,fresh,save,initial,move,pick,props,queue,advance,use});
-})(...(typeof module==="object"&&module.exports?[require("./PromptFloor"),require("./PromptSignal")]:[PromptFloor,PromptSignal]));
+ function recover(t){
+  t.mouther=(!t.kept&&t.model.done)?M.reset(t.mouther):M.fresh();
+  t.job=null;
+  return initial();
+ }
+ const actor=t=>M.actor(t.mouther);
+ return Object.freeze({room,key,eye,exit,fresh,save,initial,move,pick,props,queue,advance,use,recover,actor});
+})(...(typeof module==="object"&&module.exports?[require("./PromptFloor"),require("./PromptSignal"),require("./PitMouther")]:[PromptFloor,PromptSignal,PitMouther]));
 if(typeof module==="object"&&module.exports)module.exports=PrompterPitSpace;

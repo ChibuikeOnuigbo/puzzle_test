@@ -4000,3 +4000,15 @@ audio scoring; muted play needs no extra puzzle UI. Both doors keep
 ordinary independent exits and all physics respects the baffle, furniture,
 and real case dimensions. No time credit from the model or guide; link
 pinned browser receipts when the branch qualifies.
+
+### Dec 7 · The Mouther guards the backed sheet
+Added a distinct original nine-segment crawler in the Prompter's Pit after
+the genuine tube is marked. Real box/camera sight, sound, two-second creep
+and quickening preserve movement rules. An illuminated look stops the
+frame; leaving it unlit does not. Both ways out remain ordinary. A caught
+player returns to a protected landing without losing their backed sheet
+or earlier observations. World-space contact and grounded drips stay inside
+the measured footprint; native also renders the housing of the actual
+torch, shortened against obstacles, and folds are tier-specific. No raw
+Monster Forge source is in the repository. No independent human time
+or campaign-wide critical bug count is claimed.

@@ -51,9 +51,26 @@ const waypoint=Object.freeze([
   P(1.90,0,3.66),P(-1.52,0,3.64),...horns.map(h=>h.foot),...grips.map(g=>g.foot),
   rack.foot,record.foot
 ]);
-function path(a,b,r=.176){
- if(swept(a,b,r))return [b];
- const ns=[a,b,...waypoint.filter(x=>floor(x,r))],d=Array(ns.length).fill(Infinity),last=Array(ns.length).fill(-1),done=new Set();d[0]=0;
+function path(a,b,r=.176,avoid=null){
+ const has=avoid&&Number.isFinite(avoid.x)&&Number.isFinite(avoid.z),clearance=.495;
+ const routeClear=(u,v)=>{
+  if(!swept(u,v,r))return false;
+  if(!has)return true;
+  const dx=v.x-u.x,dz=v.z-u.z,d2=dx*dx+dz*dz,ux=u.x-avoid.x,uz=u.z-avoid.z,d0=Math.hypot(ux,uz);
+  if(d2<1e-10)return d0>=clearance;
+  const along=ux*dx+uz*dz,t=Math.max(0,Math.min(1,-along/d2));
+  // The crawler may approach closer than the navigation margin. Let a
+  // player already inside that margin retreat, but never cross the body.
+  if(d0<clearance)return along>=0&&Math.hypot(v.x-avoid.x,v.z-avoid.z)>clearance;
+  return Math.hypot(ux+t*dx,uz+t*dz)>=clearance;
+ };
+ if(routeClear(a,b))return [b];
+ const around=[];
+ if(has)for(let i=0;i<24;i++)for(const k of [.530,.654,.83]){
+  const a=i*Math.PI/12,p=P(avoid.x+Math.sin(a)*k,0,avoid.z+Math.cos(a)*k);
+  if(floor(p,r))around.push(p);
+ }
+ const ns=[a,b,...waypoint.filter(x=>floor(x,r)),...around],d=Array(ns.length).fill(Infinity),last=Array(ns.length).fill(-1),done=new Set();d[0]=0;
  while(done.size<ns.length){
   let i=-1;
   for(let j=0;j<ns.length;j++)if(!done.has(j)&&(i<0||d[j]<d[i]))i=j;
@@ -63,7 +80,7 @@ function path(a,b,r=.176){
   for(let j=1;j<ns.length;j++){
    if(done.has(j))continue;
    const c=dist(ns[i],ns[j])+d[i];
-   if(c>=d[j]||!swept(ns[i],ns[j],r))continue;
+   if(c>=d[j]||!routeClear(ns[i],ns[j]))continue;
    d[j]=c;last[j]=i;
   }
  }

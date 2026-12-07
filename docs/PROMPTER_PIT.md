@@ -34,3 +34,34 @@ two return configurations, a split echo decoy, reduced graphics and the
 whole physical station, using no online services. Browser fixture
 `scripts/qa/prompter-pit.js` starts after the Gallery ticket on purpose
 and leaves route verification separate.
+
+## The Mouther
+
+Once the copied voice is separated from the true cue, something stirs
+behind the baffle. The original low crawler is assembled from nine
+tapered rib joints, five pairs of feet, and a brass mouth. Its gait takes
+the progression and cadence of the owner's Centipede reference, not the
+source pixels or original character. Eight directional sprites are selected
+from traveled distance. A held foe keeps its entire pose and droplets;
+its feet, shadow and drips remain grounded. The native torch body contracts
+before a wall and goes dark without changing collision or aim.
+
+A lit direct look holds the crawler. Furniture truly occludes sight, not
+just the drawing. When unseen it creeps for two continuous seconds, then
+quickens toward the last cue or step. Real swept movement contains the
+whole footprint outside both ordinary exits. Contact returns the player
+to the Gallery approach with their selected tube, felt state and exposed
+sheet intact. The throat only guards the retrieval, not the face-up
+deduction or either door. No required campaign exit is changed.
+
+`node --test tests/pit_mouther.test.js` checks body, held gait, ramp,
+cover and protected thresholds, recovery and torch placement.
+`scripts/qa/pit-mouther.js` starts from the local backed-sheet checkpoint
+and uses actual illustrated or native input. The recorded native clip is a
+fixture, not time added to a blind playthrough.
+
+Queued illustrated walks treat the living crawler as an additional solid
+obstacle. A frozen body in the thin right aisle is navigated around, not
+ignored by the planner. The route can retreat out of its clearance
+margin, but won't cross the actual body. Both return doors are tested
+from the different tube stations while the flashlight is holding it.

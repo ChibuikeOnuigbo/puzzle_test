@@ -80,6 +80,10 @@ const AudioM = (() => {
         if(pan)setTimeout(()=>pan.disconnect(),900);
       }
     },
+    pitHeartbeat(){
+      tone(63,"sine",.13,.071,0,null,46);
+      tone(60,"sine",.112,.048,.126,null,45);
+    },
     promptReed(level,tin=false) {
       const amount=Math.max(0,Math.min(1,Number(level)||0));if(amount<=.02)return;
       noiseBurst(.027,amount*.085,tin?630:860,0,1.3);

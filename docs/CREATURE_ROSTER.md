@@ -1,6 +1,6 @@
 # House 17 creature roster
 
-This source audit lists **33 tracked playable threat roles**. A role is
+This source audit lists **34 tracked playable threat roles**. A role is
 an authored encounter in which a creature moves to pursue, intercept,
 or materially change a route. Different camera modes, costumes, poses
 and replays of the same encounter do not add roles. Reused visual art
@@ -43,6 +43,7 @@ stationary and warning-only cases below are tracked separately.
 | Countervoice caretaker | [The conservatory](../src/engine/Countervoice.js) | Original golem-inspired active pursuit, one role. |
 | Dressing Loft usher | [Nell’s Dressing Loft](../src/engine/DressingLoft.js) | One shared actor and collision system, regardless of view. |
 | The Drag | [Nell’s Fly Loft](../src/engine/FlyLoftSpace.js) | An original slow shambler follows the real stairs and is held by a lit look. Shared illustrated/native role, not a raw Monster Forge port. |
+| The Mouther | [Prompter’s Pit](../src/engine/PitMouther.js) | Original nine-segment low figure under local sound and torch rules. The visible sprite and movement draw on the user’s Centipede cadence, not a copied Forge appearance. One pursuit shared across cameras. |
 
 ## Other creature pressure and set dressing
 
@@ -78,7 +79,7 @@ from the encounter count is necessary to track porting honestly.
 | Skeletal | 6, 18 | The Lintel Attendant is one original hinged-skeleton interpretation and one active role. Neither supplied variation has been reproduced as a distinct playable form. |
 | Giant | 7, 19 | The Long Ward Giant is an original directional giant with foreground bars and a height-limited patrol. Neither source variant is an exact port. |
 | Crawler | 8, 20 | Existing crawler is a related role; neither uploaded form is counted as an exact port. |
-| Centipede | 9, 21 | Multi-joint motion informed the original Sluice scorpion; source variants not ported. |
+| Centipede | 9, 21 | Multi-joint motion informed the Sluice scorpion and the original Mouther’s phase and legs; source variants not ported. |
 | Imp | 10, 22 | One original crouched, case-carrying interpretation in the Second Bell Exchange. No individual uploaded appearance was copied. |
 | Zombie | 11, 23 | The Fly Loft uses an original drag gait derived from the timing idea, not either raw visual form. |
 | Spider | 12, 24 | Articulated stance informed the Sluice scorpion. The Tension Shelf adds one original eight-leg ceiling keeper using the Forge stride/bob proportions; neither uploaded visual form was copied. |

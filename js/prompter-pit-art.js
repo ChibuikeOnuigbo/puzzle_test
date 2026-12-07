@@ -151,6 +151,30 @@ const PrompterPitArt=((F,H,D)=>{
    front(q,C.ink,p.z+.027,x,x+.012,y,y+.095-i*.007,"station");
   }
  }
+ function contact(t,q){
+  const x=D.actor(t);
+  if(!x)return;
+  const s=Math.sin(x.facing),c=Math.cos(x.facing),
+     ox=x.position.x,oz=x.position.z,r=16;
+  const points=Array.from({length:r},(_,i)=>{
+    const a=i/r*Math.PI*2,u=Math.cos(a)*.351,v=Math.sin(a)*.290;
+    return [ox+u*c+v*s,.012,oz+v*c-u*s];
+  });
+  const color=[.151,.117,.092];
+  for(let i=0;i<r;i++){
+    const a=points[i],b=points[(i+1)%r];
+    if(F.floor({x:a[0],y:0,z:a[2]},.060)&&F.floor({x:b[0],y:0,z:b[2]},.060))
+     q(color,[[ox,.012,oz],a,b,b],"mouth-shadow");
+  }
+  for(const d of t.mouther.drops){
+   const ground=d.y<.017,w=ground?.043:.014;
+   if(ground)floor(q,[.228,.103,.083],.023,d.x-w,d.x+w,d.z-w*.56,d.z+w*.64,"mouth-drop");
+   else{
+    front(q,[.502,.197,.147],d.z,d.x-w,d.x+w,d.y,d.y+.025,"mouth-drop");
+    side(q,[.462,.174,.138],d.x,d.z-w,d.z+w,d.y,d.y+.026,"mouth-drop");
+   }
+  }
+ }
  function animated(t,q,quality){
   for(const [i,a] of F.horns.entries()){
    const pos={...a.p,x:a.p.x-.025},axis={x:-1,y:0,z:0},k=t.flash[i],c=tone(C.brass,.82+k*.42);
@@ -168,7 +192,10 @@ const PrompterPitArt=((F,H,D)=>{
    cube(q,C.fold,rect(p.x+.03,p.x+.093,p.z-.169,p.z+.168,p.y-.169,p.y+.175),"felt");
    for(let j=0;j<(quality==="high"?6:3);j++)
     side(q,tone(C.fold,.67+j*.10),p.x+.095,p.z-.138+j*.045,p.z-.127+j*.045,p.y-.129,p.y+.139,"felt");
-   if(cover)side(q,C.rust,p.x+.098,p.z-.159,p.z-.087,p.y-.16,p.y-.104,"felt");
+   if(cover){
+    side(q,C.rust,p.x+.098,p.z-.159,p.z-.087,p.y-.16,p.y-.104,"felt");
+    for(const z of [p.z-.136,p.z+.134])cube(q,C.brass,rect(p.x-.018,p.x+.111,z-.015,z+.015,p.y+.122,p.y+.200),"felt");
+   }
   }
   if(v.carrying&&t.hand){
    const p=t.hand;
@@ -201,7 +228,15 @@ const PrompterPitArt=((F,H,D)=>{
  }
  function fixedDynamic(t,v,quality){
   const d=[];
+  const viewer={x:5.85,y:5.71,z:-8.34};
   animated(t,(c,p)=>d.push([depth(p),plane(p,c)]),quality);
+  const a=D.actor(t);
+  if(a&&F.visible(viewer,a.position)){
+    contact(t,(c,p)=>d.push([depth(p)-.012,plane(p,c)]));
+    const p=at({...a.position,y:.004}),dx=quality==="low"?82:92,
+      f=PitMoutherArt.index(viewer,a,quality),src=PitMoutherArt.url(f);
+    d.push([.13*a.position.x-a.position.z+.014,'<image x="'+(p[0]-dx*.5).toFixed(1)+'" y="'+(p[1]-dx*.52).toFixed(1)+'" width="'+dx+'" height="'+(dx*.54)+'" href="'+src+'" image-rendering="pixelated"/>']);
+  }
   const pos=at(v);d.push([.13*v.x-v.z,'<ellipse cx="'+pos[0].toFixed(1)+'" cy="'+pos[1].toFixed(1)+'" rx="10" ry="4" fill="#c7af78" opacity=".63"/>']);
   return d.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("");
  }
@@ -215,8 +250,17 @@ const PrompterPitArt=((F,H,D)=>{
       FlyThresholdArt.native("pit-dock",quality,add);
      }
      return {pos:new Float32Array(p),color:new Float32Array(c)};},
-   dynamicQuads:54,dynamicSignature:t=>[...t.flash.map(x=>x.toFixed(3)),...t.trace.map(x=>x?.join(".")||""),...t.model.seen,t.model.covered,+t.model.carrying,+t.model.done,+t.kept,...(t.hand?[t.hand.x.toFixed(3),t.hand.z.toFixed(3)]:[])].join("/"),
-   dynamic(t,q){animated(t,(c,p)=>q(c,...p),quality);},
+   sprite:PitMoutherArt.sprite,angle:PitMoutherArt.index,spriteSize:[.475,.538],
+   dynamicQuads:128,dynamicSignature:t=>[...t.flash.map(x=>x.toFixed(3)),...t.trace.map(x=>x?.join(".")||""),...t.model.seen,t.model.covered,+t.model.carrying,+t.model.done,+t.kept,...(t.hand?[t.hand.x.toFixed(3),t.hand.z.toFixed(3)]:[]),
+     ...(t.nativeCamera?[t.nativeCamera.x.toFixed(3),t.nativeCamera.z.toFixed(3),t.nativeCamera.yaw.toFixed(3),
+       t.nativeCamera.pitch.toFixed(3),+t.nativeCamera.lamp,Math.floor((t.nativeCamera.walkSeconds||0)*26)]:[]),
+     ...(D.actor(t)?[t.mouther.a.position.x.toFixed(3),t.mouther.a.position.z.toFixed(3),t.mouther.face.toFixed(3),...t.mouther.drops.map(d=>d.y.toFixed(3)+":"+d.age.toFixed(3))]:[])].join("/"),
+   dynamic(t,q){
+    const paint=(c,p)=>q(c,...p);
+    animated(t,paint,quality);contact(t,paint);
+    if(t.nativeCamera)PitTorch.mesh(t.nativeCamera,quality,t.nativeCamera.lamp!==false,q,
+     Settings.get("reducedMotion")||matchMedia("(prefers-reduced-motion: reduce)").matches);
+   },
    practicals:[
     DreamPracticalLight.config({x:2.44,y:2.54,z:.03,zone:[.92,3.96,-2.58,2.69],axis:[.13,-1,.1],level:.61,phase:.29,tint:[1,.69,.40]}),
     DreamPracticalLight.config({x:-3.30,y:2.18,z:-2.88,zone:[-4.04,-1.22,-3.85,-1.27],axis:[.3,-1,.2],level:.46,phase:0,steady:true,tint:[.55,.74,.92]})
