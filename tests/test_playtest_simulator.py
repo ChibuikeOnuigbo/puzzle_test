@@ -470,6 +470,27 @@ class ModelTests(unittest.TestCase):
             self.assertEqual((m["seeds"],m["seedStart"],m["passed"],m["failed"]),(13,73,13,0))
             self.assertEqual((m["browserTrials"],m["humanTrials"]),(0,0))
 
+    def test_optional_rule_seed_reports_are_scoped(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = StringIO()
+        with redirect_stdout(out):
+            status = main(["--seeds", "23", "--seed-start", "267", "--allow-incomplete",
+                           "--with-live-optional-rules"])
+        self.assertEqual(status, 0)
+        r = json.loads(out.getvalue())
+        self.assertFalse(r["releaseReady"])
+        self.assertEqual(r["productionRuntimeTrials"], 0)
+        rows = r["liveOptionalRuleModules"]
+        self.assertEqual([x["implementation"].split("/")[-1] for x in rows],
+                         ["HeldStool.js", "SoftLanding.js", "FootstepWitness.js", "ColdStroke.js", "MovingPoint.js"])
+        for m in rows:
+            self.assertEqual((m["seeds"], m["seedStart"], m["passed"], m["failed"]), (23, 267, 23, 0))
+            self.assertGreater(m["stateVisits"], 23)
+            self.assertGreaterEqual(m["minimumActions"], 3)
+            self.assertTrue(m["failureKinds"])
+            self.assertEqual((m["browserTrials"], m["humanTrials"]), (0, 0))
+
     def test_cli_status(self):
         from contextlib import redirect_stdout
         from io import StringIO

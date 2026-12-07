@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Check recovery in five optional chapters
+- The simulator can now audit the actual rules for Held in Place, Soft Landing, The Second Pair, A Cold Stroke and A Point That Moved. It checks both the return to the ordinary route and a reachable way to the chapter’s evidence from every visited legal state, with a save/reload between steps. A deliberately severed return and a shortcut to proof both fail the checker.
+- This is scoped automated rule evidence, not a complete campaign simulation or a human timing sample. No game or save format changed.
+
 ## A Point That Moved: compare two skies above the Attic
 - Three playable rooms branch from the Attic photograph. Move and turn two real glass observations until their registration marks agree; find the one point that moved against the fixed stars and sight it through the roof instrument. Wrong sights and incorrect plate positions keep the return open.
 - The puzzle uses Herschel’s observation rather than a date quiz. The new original passage is opt-in for personal notes. First-time campaign duration remains unverified.
