@@ -4654,3 +4654,12 @@ Two optional service rooms off the Linen Room now hold Mara's split wooden
 receipt. Recover her half, compare cuts and grain, and turn the genuine half
 before closing the clamp. A false receipt can look right in one respect but not
 both. The two-way route stays open, even if the tally is incomplete.
+
+### Keep fine 3D turns consistent
+
+The first-person camera used to drop the small increments before a drag
+passed its tap threshold. An eight-pixel swipe delivered as one event
+turned twice as much as the same path delivered as eight events. The
+camera now keeps that motion once the drag is intentional. Short taps,
+camera smoothing, the independent second finger and rail dragging keep
+their existing behavior.

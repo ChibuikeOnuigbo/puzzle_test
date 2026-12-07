@@ -17,3 +17,14 @@ test("look smoothing preserves turns at different frame rates",()=>{
  a.equal(W.fraction(20,true),W.fraction(.085,true));
  a.equal(W.fraction(0,true),0);
 });
+test("starting a deliberate drag preserves its travel across fine or coalesced pointer samples",()=>{
+ const gesture=()=>({moved:0,pendingX:0,pendingY:0});
+ const fold=steps=>{
+   const g=gesture(),sum=[0,0];
+   for(const [x,y] of steps)W.dragStep(g,x,y).forEach((d,i)=>sum[i]+=d);
+   return sum;
+ };
+ a.deepEqual(fold([[2,0],[1,-1]]),[0,0],"four pixels still count as a tap");
+ a.deepEqual(fold([[1,0],[1,-1],[1,0],[1,0],[1,-1],[1,0]]),fold([[6,-2]]));
+ a.deepEqual(fold([[2,0],[-2,0],[0,2]]),[0,2],"reversed jitter does not drift");
+});

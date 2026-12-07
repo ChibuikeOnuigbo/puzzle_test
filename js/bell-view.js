@@ -218,17 +218,18 @@ const BellView=(()=>{
      const r=canvas.getBoundingClientRect();
      const x=(ev.clientX-r.left)/r.width-.5,y=.5-(ev.clientY-r.top)/r.height;
      const aimed=space.pick(api.state(),{...view,yaw:view.yaw+Math.atan(x*2*r.width/r.height/1.48),pitch:view.pitch+Math.atan(y*2/1.48)});
-     drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:0,delta:0,rail:mode.shift&&aimed?.name==="rail"?aimed:null};
+     drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:0,pendingX:0,pendingY:0,delta:0,rail:mode.shift&&aimed?.name==="rail"?aimed:null};
    },sig);
    canvas.addEventListener("pointermove",ev=>{
      if(!drag||ev.pointerId!==drag.id)return;
      const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
-     drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;
+     drag.x=ev.clientX;drag.y=ev.clientY;
      if(drag.rail){
-       drag.delta+=dx;
+       drag.moved+=Math.abs(dx)+Math.abs(dy);drag.delta+=dx;
        if(Math.abs(drag.delta)>28&&mode.shift(drag.rail,view,Math.sign(drag.delta)))drag.delta=0;
-     }else if(drag.moved>4){
-       lookTouch=ev.pointerType==="touch";lookX+=dx*.008;lookY-=dy*.006;
+     }else{
+       const [x,y]=WalkInput.dragStep(drag,dx,dy);
+       if(x||y){lookTouch=ev.pointerType==="touch";lookX+=x*.008;lookY-=y*.006;}
      }
    },sig);
    canvas.addEventListener("pointerup",ev=>{

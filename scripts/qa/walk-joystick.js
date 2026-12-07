@@ -76,7 +76,16 @@ async function trial(b,kind){
    await p.keyboard.down("KeyS");
    try{await wait(base=>Math.hypot(window.__rainLaneNative.x-base.x,window.__rainLaneNative.z-base.z)>.04,start);}
    finally{await p.keyboard.up("KeyS");}
-   const startTurn=await state(),x=cam.x+cam.width*.6,y=cam.y+cam.height*.35;
+   const x=cam.x+cam.width*.6,y=cam.y+cam.height*.35;
+   const shortDrag=async steps=>{
+     const start=await state();
+     await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+8,y,{steps});await p.mouse.up();
+     await p.waitForTimeout(240);
+     return angle((await state()).yaw,start.yaw);
+   };
+   const quick=await shortDrag(1),fine=await shortDrag(8);
+   a.ok(quick>.055&&Math.abs(quick-fine)<.006,`same eight screen pixels: quick ${quick}, fine ${fine}`);
+   const startTurn=await state();
    await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+42,y,{steps:6});await p.mouse.up();
    await wait(yaw=>Math.abs(Math.atan2(Math.sin(window.__rainLaneNative.yaw-yaw),Math.cos(window.__rainLaneNative.yaw-yaw)))>.21,startTurn.yaw);
   }
@@ -99,6 +108,6 @@ async function trial(b,kind){
 (async()=>{
  if(out)await require("node:fs/promises").mkdir(out,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
- try{for(const k of ["portrait","landscape","desktop"])await trial(b,k);}
+ try{for(const k of ["portrait","landscape","desktop"])if(!process.argv[2]||process.argv[2]===k)await trial(b,k);}
  finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
