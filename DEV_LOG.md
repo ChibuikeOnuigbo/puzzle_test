@@ -3897,3 +3897,12 @@ arrangements and one ordinary return. No first-play duration inferred.
   encounter. Washed wood, cut velvet, floorboards, contact and practical lights
   use shared geometry; Low and Reduced Motion preserve all playable evidence.
 - Not included in the human first-play duration; no qualified receipt for it yet.
+
+### The Loft usher wears its own mask
+
+- Replaced the reused keeper skin in the Dressing Loft with an original
+  theatre usher: offset copper mask, mismatched plum coat, low-gloss
+  brass, and torn seams and staining. The sprite changes when the viewer
+  moves around it. All tiers keep grounded feet and the same stop pose.
+- The other keepers, footsteps, collision, sight, paths and timing stay
+  unchanged. Low paints fewer stitches without loading any images.

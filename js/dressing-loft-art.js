@@ -195,7 +195,7 @@ const DressingLoftArt=((L,F)=>{
      noBellFixtures:true,sky:[.050,.038,.043],signature:s=>s.s.e.proof,
      buildMesh:s=>build(s,q),dynamicQuads:132,dynamicSignature:s=>[L.angle(s).toFixed(4),!!s.turn,s.s.kept,s.s.slot].join("/"),
      dynamic:(s,quad)=>current(s,q,quad),contactShadow:true,angle:HemKeeperFrames.index,
-     sprite:HemExchangeArt.mesh.sprite,spriteSize:[.505,2.04],
+     sprite:(id)=>DressingUsherArt.render(id,q),spriteSize:[.505,2.04],
      practicals:lights.map(([x,y,z],i)=>DreamPracticalLight.config({x,y,z,
        zone:i===0?[-2.9,.02,-3.21,1.13]:i===1?[.23,2.88,-1.7,1.9]:[.30,2.88,1.27,3.24],
        axis:[.06,-1,.04],level:[.82,.67,.71][i],phase:i*.67,tint:i===2?[.95,.88,.70]:[1,.81,.62]}))
@@ -239,7 +239,7 @@ const DressingLoftArt=((L,F)=>{
      const a=t.actor,[x,y]=at2(a.position),[X,Y]=at2(a.position,2.01);
      const px=HemKeeperFrames.index({x:v.x,y:1.57,z:v.z},a);
      const spriteKey=q+":"+px;
-     if(!sprites.has(spriteKey))sprites.set(spriteKey,HemExchangeArt.mesh.sprite(px).toDataURL("image/png"));
+     if(!sprites.has(spriteKey))sprites.set(spriteKey,DressingUsherArt.render(px,q).toDataURL("image/png"));
      const half=29,h=y-Y;
      if(!t.s.kept)draws.push([.105*a.position.x-a.position.z-.012,
        ellipse(x,y,35,12,"#221719",'opacity=".72"')+`<image x="${fmt(X-half)}" y="${fmt(Y)}" width="${half*2}" height="${fmt(h)}" href="${sprites.get(spriteKey)}" data-dl-keeper="${a.frozen?"still":"moving"}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`]);

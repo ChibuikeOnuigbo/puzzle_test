@@ -30,3 +30,9 @@ The tiny free reference run used DoomGeneric with Freedoom for doorway
 occlusion and camera readability; House 17 ships neither its rendering code
 nor its art. Known-answer tests are scope and stability checks, not a timed
 human first play.
+
+The usher’s copper half-mask, seams, blood trace and back-of-coat chalk
+are original pixel art specific to the Loft. Eight facing directions and
+four gait frames are chosen from the existing world pose. The front
+mask does not appear on the back frames; Low keeps the physical feet
+and silhouette with fewer seams and no raster requests.
