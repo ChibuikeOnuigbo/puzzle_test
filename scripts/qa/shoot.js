@@ -347,7 +347,9 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "gostudy"); await waitFade(page); // the matching key opens and enters in one action
   await shot(page, "14-study");
   const correctedPhotos = [];
-  for (const id of ["photoA", "photoB", "photoC"]) {
+  const contact = await require("../walk/study-evidence").contactOrder(page);
+  if (contact) await shot(page, "14b-study-contact-strip");
+  for (const id of contact ? [] : ["photoA", "photoB", "photoC"]) {
     await clickHotspot(page, id);
     if (recording) {
       const dialog = page.getByRole("dialog", { name: /^PHOTOGRAPH/ });
@@ -371,8 +373,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "oldphoto"); await closeTopPopup(page);
   await clickHotspot(page, "notebook"); await page.waitForTimeout(300);
   await shot(page, "16-dial");
-  const order = recording ? correctedPhotos.sort((a, b) => a.minute - b.minute).map(photo => photo.symbol)
-    : ["sun", "star", "moon"];
+  const order = contact || (recording ? correctedPhotos.sort((a, b) => a.minute - b.minute).map(photo => photo.symbol)
+    : ["sun", "star", "moon"]);
   for (const [i, symbol] of order.entries()) {
     const steps = ["sun", "star", "moon"].indexOf(symbol);
     for (let n = 0; n < steps; n++) await page.click(`button[data-d="${i}"][data-dir="1"]`);

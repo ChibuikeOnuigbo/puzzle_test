@@ -33,4 +33,17 @@ async function read(dialog){
  }
  return {proof,comparison};
 }
-module.exports={read,clock};
+// Match the three drawn frames to the stamps on the wall photographs.
+async function contactOrder(page){
+ const scene=page.locator("#scene-holder>svg");
+ const strip=await scene.locator("#v_study-contact [data-study-strip-frame]")
+   .evaluateAll(frames=>frames.map(g=>g.dataset.studyStripFrame));
+ if(!strip.length)return null;
+ assert.equal(new Set(strip).size,3,"three distinct scenes on the physical strip");
+ const marks=await scene.locator('[data-study-print]').evaluateAll(prints=>
+   Object.fromEntries(prints.map(g=>[g.dataset.studyPrint,g.parentElement.querySelector("[data-study-stamp]").dataset.studyStamp])));
+ const result=strip.map(id=>marks[id]);
+ assert.equal(new Set(result).size,3,"each matching room print has a distinct mark");
+ return result;
+}
+module.exports={read,clock,contactOrder};

@@ -1161,7 +1161,7 @@ const Game = (() => {
       // The porch starts with its lamp clue, not the optional field-work station.
       // The Kitchen key comes from the stock wheels. The old cable stays on older saves.
       State.setFlag("washReceiptOptional");
-      State.setFlag("studyCalibrationRequired");
+      State.setFlag("studyContactStrip");
       State.setFlag("demonstrationRequired");
       State.setFlag("counterfoilRequired");
       State.setFlag("referenceReplayRequired");

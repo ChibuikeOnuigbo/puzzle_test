@@ -362,6 +362,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .study-print-card { display:grid;gap:.37rem;justify-items:center; }
 .study-photo { margin:0;width:min(100%,18rem,44vh); }
 .study-photo > svg { display:block;width:100%;height:auto;filter:drop-shadow(0 .22rem .3rem #17171785); }
+.study-contact > svg { display:block;width:min(100%,34rem);height:auto;margin:auto; }
 .study-mount-note { margin:0;width:min(100%,18rem,46vh); }
 .study-mount-note > svg { display:block;width:100%;height:auto;filter:drop-shadow(0 .16rem .2rem #17171770); }
 .study-reading { align-self:start;color:#d7c8ac;font-size:.9em;width:min(100%,18rem,46vh); }

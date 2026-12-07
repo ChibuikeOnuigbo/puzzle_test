@@ -4532,3 +4532,16 @@ or campaign-wide critical bug count is claimed.
   the Kitchen is still not the source of the key.
 - Next: make the Study’s first visual deduction shorter without dropping the
   harder scene work from already started saves. No blind duration claim.
+
+### The Study in three pictures
+- On a fresh Full Survey, the film strip gives the order of the wall
+  photographs. Match the three scene silhouettes and turn the clasp to the
+  corresponding stamps. No clock corrections, mandatory inspection clicks
+  or paperwork. The optional large print reads the same clues.
+- The five strip arrangements stay consistent across Continue. Older
+  Full Survey mounting slips and Standard clock photographs keep their
+  original solutions. The original red notebook discovery and iron key
+  still start Act II.
+- Next: audit what actually blocks the iron hatch, recorder and door
+  immediately after the notebook, then make the same early/optional
+  distinction there. First-time runtime is still unmeasured.

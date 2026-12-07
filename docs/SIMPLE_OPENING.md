@@ -29,3 +29,26 @@ pots, a saved key, a direct first use, and the optional post-entry card
 with mouse, keyboard, and phone. Reassess the first required kitchen
 and study cases next; keep their visible clues and remove unneeded
 measurements or paperwork.
+
+## Two more small deductions
+
+- **Kitchen:** The shopping list tells you the order, not the answer.
+  Count the food that is already visible and open the two containers
+  for the other stock. Use the four counts on the physical box wheels.
+  Reading every object and completing the Washhouse receipt are no
+  longer required. The receipt is a playable side investigation; old
+  games with a cable connecting the box to the receipt stay intact.
+- **Study:** The newly developed strip shows the same scenes as the
+  three prints, but in a different order. Find the matching wall
+  stamps and turn the notebook dials in strip order. The film and
+  stamps are visible in the room. A close-up and text alternative
+  exist without any inspection flag required. The older clock
+  correction version still works in saves already using it.
+
+FM Studio's [Forgotten Hill: Fall guide](https://www.forgotten-hill.com/featured/game-guide-forgotten-hill-fall/)
+shows two useful formats beyond the entrance: count visible details in
+a depiction (the insect and spider panel), and match positions between
+two arrangements (the shelf and masks). In House 17 these become real
+kitchen stock and a study contact strip, with new correspondence and
+the existing scene story. No graphics, source text or original code
+were taken from the reference.

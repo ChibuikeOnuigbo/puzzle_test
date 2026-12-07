@@ -37,9 +37,13 @@ const Puzzles = (() => {
         <ul class="notebook-list">${counts.map(id => `<li><strong>${labels[id]}</strong> ${State.get().counts[id]}</li>`).join("")}</ul>`);
     }
     const photos = PUZZLE_CONFIG.notebook.photos.filter(photo => State.flag("clue_" + photo.id));
+    const strip=studyStripOrder();
+    if (strip&&State.flag("clue_study_contact")) {
+      groups.push(`<h4>Study contact strip</h4><p>${strip.map(photo=>photo.subject).join(" → ")}</p>`);
+    }
     if (photos.length) {
       groups.push(`<h4>Study photographs · ${photos.length}/3</h4><ul class="notebook-list">${photos.map(photo =>
-        `<li>${photo.subject} · <strong>${timeLabel(photo.minute)}</strong> · ${photo.symbol}${State.flag("studyCalibrationRequired") ? " · Clock " + instrument(photo) : ""}</li>`).join("")}</ul>`);
+        `<li>${photo.subject} · ${strip ? "" : `<strong>${timeLabel(photo.minute)}</strong> · `}${photo.symbol}${State.flag("studyCalibrationRequired") ? " · Clock " + instrument(photo) : ""}</li>`).join("")}</ul>`);
       if (State.flag("studyCalibrationRead")) groups.push(`<h4>Study mounting slip</h4><p>${calibrationText()}</p>`);
     }
     if (State.flag("tapePlayed")) {
@@ -180,6 +184,26 @@ const Puzzles = (() => {
     return `Same moment: office clock <strong data-study-office-time>${reading(office)}</strong>. Clock <strong data-study-compare-label>${instruments[id]}</strong> <strong data-study-compared-time>${reading(sample)}</strong>. The other two matched the office clock.`;
   }
 
+  function studyStripOrder() {
+    if (!State.flag("studyContactStrip") || State.flag("studyCalibrationRequired")) return null;
+    const photos=PUZZLE_CONFIG.notebook.photos;
+    const orders=[[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    const n=Math.abs(Math.trunc(Number(State.get().counts?.code)))||0;
+    return orders[n%orders.length].map(i=>photos[i]);
+  }
+
+  function inspectStudyStrip() {
+    const order=studyStripOrder();
+    if(!order)return;
+    writeClue("study_contact");
+    const body=document.createElement("div");
+    body.className="study-contact";
+    body.innerHTML=`<svg viewBox="0 0 330 76" role="img" aria-label="Contact strip, left to right: ${order.map(photo=>photo.subject).join(", ")}">
+      ${StudyPhotoArt.contactStrip(order.map(photo=>photo.id))}
+    </svg>`;
+    Popups.open({title:"THE CONTACT STRIP",bodyEl:body});
+  }
+
   function inspectPhoto(id) {
     const photo = PUZZLE_CONFIG.notebook.photos.find(candidate => candidate.id === id);
     writeClue(id);
@@ -190,6 +214,12 @@ const Puzzles = (() => {
     const {id:bench,correction}=calibration();
     const mark=instrument(photo);
     body.className="study-print-card";
+    if(studyStripOrder()){
+      body.innerHTML=`<figure class="study-photo" aria-label="${photo.subject}, stamped with a ${photo.symbol}">
+        ${StudyPhotoArt.markedPrint(id,photo.symbol)}</figure>`;
+      Popups.open({title:"PHOTOGRAPH · "+photo.subject.toUpperCase(),bodyEl:body});
+      return;
+    }
     body.innerHTML = `<figure class="study-photo" aria-label="${photo.subject}">${StudyPhotoArt.print(id,photo.minute,photo.symbol,Settings.get("quality"),mark)}</figure>
       ${showSlip ? `<figure class="study-mount-note" aria-label="Two reference clocks at the same moment">${StudyPhotoArt.comparison(instruments[bench],correction)}</figure>` : ""}
       <details class="study-reading"><summary>Read the print</summary>
@@ -204,10 +234,11 @@ const Puzzles = (() => {
     const required = State.flag("studyCalibrationRequired") === true;
     const offset = required ? calibration() : null;
     const actualMinute = photo => photo.minute + (offset?.id === photo.id ? offset.correction : 0);
-    const expected = [...PUZZLE_CONFIG.notebook.photos].sort((a, b) => actualMinute(a) - actualMinute(b)).map(photo => photo.symbol);
+    const contact=studyStripOrder();
+    const expected = (contact||[...PUZZLE_CONFIG.notebook.photos].sort((a, b) => actualMinute(a) - actualMinute(b))).map(photo => photo.symbol);
     const el = document.createElement("div");
     el.innerHTML = `
-      <p class="puzzle-prompt">Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed${required ? " by the office clock" : ""}”</em></p>
+      <p class="puzzle-prompt">${contact ? "<em>Follow the film strip.</em>" : `Three brass dials. Beneath them, engraved in tiny letters:<br><em>“as the evening passed${required ? " by the office clock" : ""}”</em>`}</p>
       <div class="dials">
         ${idx.map((_, i) => `<div class="dial">
           <button type="button" data-d="${i}" data-dir="-1" aria-label="Previous symbol on dial ${i + 1}">${StudyPhotoArt.chevron(true)}</button>
@@ -248,14 +279,18 @@ const Puzzles = (() => {
           Game.notebookOpened();
         } else {
           AudioM.error();
-          status.textContent = required ? "The clasp holds. Compare the corrected times, not the three clock faces alone."
+          status.textContent = contact ? "The clasp holds. Match each frame to its stamp." : required ? "The clasp holds. Compare the corrected times, not the three clock faces alone."
             : "The clasp holds. Order the stamps by the time on each photograph.";
         }
       }
     });
     const title = "THE RED NOTEBOOK";
     const handle = Popups.open({
-      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: required ? [
+      title, bodyEl: el, className: "puzzle-panel", ...Game.puzzleGuide({ title, hints: contact ? [
+        "The contact strip is mounted below the three photographs.",
+        "Find the wall photograph that matches each frame on the strip.",
+        "Set the dials to the matching stamps, reading the strip left to right.",
+      ] : required ? [
         "Each photograph has a clock label and stamp. One clock disagrees with the office minute hand.",
         "On the staircase photograph, inspect the strip tucked against the mount.",
         "Add to a slow clock or subtract from a fast one. Put the stamps in order of the corrected times.",
@@ -361,7 +396,7 @@ const Puzzles = (() => {
     return Popups.open({ title, bodyHTML: html });
   }
 
-  return { keypad, notebookDial, knockDoor, knocks, tape, inspectPhoto, writeClue, countClue, studyKeyAvailable, journal, paperPopup };
+  return { keypad, notebookDial, knockDoor, knocks, tape, inspectPhoto, studyStripOrder, inspectStudyStrip, writeClue, countClue, studyKeyAvailable, journal, paperPopup };
 })();
 
 /* =====================================================================
@@ -2018,6 +2053,7 @@ const RoomActions = {
       }
       Puzzles.notebookDial();
     },
+    "study-contact": Puzzles.inspectStudyStrip,
     photoA() { Puzzles.inspectPhoto("photoA"); },
     photoB() { Puzzles.inspectPhoto("photoB"); },
     photoC() { Puzzles.inspectPhoto("photoC"); },

@@ -24,7 +24,8 @@ async function trial(browser, variant, { mobile = false, legacy = false, quality
     await page.evaluate(({ variant, legacy, quality }) => {
       Settings.set("reducedMotion", true); Settings.set("quality", quality); Settings.set("fog", false);
       State.get().counts.code = String(1110 + variant);
-      if (legacy) delete State.get().flags.studyCalibrationRequired;
+      delete State.get().flags.studyContactStrip;
+      if (!legacy) State.setFlag("studyCalibrationRequired");
       State.setFlag("studyUnlocked");
       State.setRoom("study"); Rooms.render(); Game.refreshHUD();
     }, { variant, legacy, quality });

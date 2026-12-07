@@ -3204,6 +3204,7 @@ const Rooms = (() => {
     const satchelPresent = !capture && State.flag("act2") && !State.flag("hasBag");
     const lensTaken = !capture && State.hasItem("lens");
     const droppedSheet = capture?.intake?.changed;
+    const strip = !capture && Puzzles.studyStripOrder();
     const photos = PUZZLE_CONFIG.notebook.photos.map((photo, i) => ({
       ...photo, x: 430 + i * 140, y: [140, 132, 142][i],
     }));
@@ -3245,11 +3246,16 @@ const Rooms = (() => {
         <rect width="110" height="86" fill="#1e1710" stroke="#4a3826" stroke-width="6"/>
         <rect x="10" y="9" width="90" height="68" fill="#b6a787"/>
         <g transform="translate(10 9)" data-study-print="${id}">${StudyPhotoArt.photo(id)}</g>
-        ${clockFace(84, 24, 9, 240 + minute / 2, minute * 6)}
-        <path d="M75 52h21v20H75Z" fill="#27221b"/>
-        <g data-study-stamp="${symbol}" transform="translate(77 54) scale(.72)" color="#e6c087">${StudyPhotoArt.glyph(symbol)}</g>
+        ${strip ? "" : clockFace(84, 24, 9, 240 + minute / 2, minute * 6)}
+        <path d="${strip ? "M72 49h27v25H72Z" : "M75 52h21v20H75Z"}" fill="#27221b"/>
+        <g data-study-stamp="${symbol}" transform="${strip ? "translate(74 51) scale(.93)" : "translate(77 54) scale(.72)"}" color="#e6c087">${StudyPhotoArt.glyph(symbol)}</g>
         ${!capture&&id==="photoC"&&State.flag("studyCalibrationRequired")?'<path data-study-mounting-slip="" d="M15 72l42 2-5 20-35-4-5-10Z" fill="#c0a27b" stroke="#654935" stroke-width="1.4"/><path d="M21 79l28 2m-27 3 19 2" stroke="#876447" stroke-width=".8"/>':""}
       </g>`).join("")}
+      ${strip ? `<g id="v_study-contact" transform="translate(458 253)">
+        <path d="M9 7h316v72H9Z" fill="#1c1712" opacity=".58"/>
+        ${StudyPhotoArt.contactStrip(strip.map(photo=>photo.id))}
+        <circle cx="9" cy="3" r="2" fill="#a18964"/><circle cx="321" cy="3" r="2" fill="#a18964"/>
+      </g>` : ""}
       ${FurnitureArt.sideboard("desk",394,398,452,177,{material:"walnut",kneehole:true})}
       ${satchelPresent ? `
       <!-- An inspection kit, pushed into the desk's knee space. -->
@@ -3312,7 +3318,8 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${hs("notebook", 548, 348, 122, 62, "The red notebook", "v_notebook")}
-      ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase(), "v_" + id)).join("")}
+      ${strip ? hs("study-contact", 453, 248, 340, 84, "Contact strip, left to right: " + strip.map(photo=>photo.subject).join(", "), "v_study-contact") : ""}
+      ${photos.map(({ id, x, y, subject }) => hs(id, x - 12, y - 12, 134, 110, "Photograph of " + subject.toLowerCase() + (strip ? ", stamped with a " + strip.find(photo=>photo.id===id).symbol : ""), "v_" + id)).join("")}
       ${hs("tape", 902, 384, 146, 72, "A reel tape recorder", "v_tape")}
       ${capture ? "" : DemoRecords.studyHotspots(hs)}
       ${capture ? "" : Counterfoil.hotspot(hs)}

@@ -96,5 +96,17 @@ const StudyPhotoArt=(()=>{
      p("M44 18h32m-29 0 2-2m22 2-2 2","none","#6b5840",.6)+
      T(60,14,"#5c4f3c",3.8,"SAME MOMENT")+T(25,37.5,"#4e4435",4,"OFFICE")+T(95,37.5,"#4e4435",4,letter)+"</svg>";
  }
- return {glyph,stamp,chevron,photo,print,comparison,comparisonReading};
+ function contactStrip(ids){
+   const edge=r(0,0,330,76,"#221f1c","#4c4035",2)+r(7,5,316,66,"#35302b","#51483b",1);
+   const holes=Array.from({length:23},(_,i)=>r(14+i*13.5,7,5,3,"#756b57")+r(14+i*13.5,66,5,3,"#756b57")).join("");
+   const frames=ids.map((id,i)=>`<g data-study-strip-frame="${id}" transform="translate(${20+i*100} 15) scale(.94 .68)">${photo(id)}</g>`).join("");
+   return edge+holes+frames+p("M12 72h307","none","#7b694c",1);
+ }
+ function markedPrint(id,symbol){
+   return `<svg viewBox="0 0 110 94" aria-hidden="true" data-study-framed="${id}">`+
+     r(1,1,108,92,"#ac9b7f","#624f3b",1.3)+`<g transform="translate(10 7)">${photo(id)}</g>`+
+     `<g transform="translate(83 73) scale(.74)" style="color:#3c2e24" data-study-stamp="${symbol}">${glyph(symbol)}</g>`+
+     p("M11 79h26m-26 4h14","none","#746149",.7)+"</svg>";
+ }
+ return {glyph,stamp,chevron,photo,print,comparison,comparisonReading,contactStrip,markedPrint};
 })();
