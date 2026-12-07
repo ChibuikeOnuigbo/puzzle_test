@@ -400,10 +400,15 @@ const BellWebGL=(()=>{
        const key=world.dynamicSignature?.(s),redraw=!world.dynamicSignature||!anim.cached||anim.key!==key;
        if(redraw){
          let floats=0,requested=0;
-         world.dynamic(s,(ink,a,b,c,d)=>{
+         world.dynamic(s,(ink,a,b,c,d,vertexInk)=>{
            requested++;
            if(floats+18>anim.p.length)return;
-           for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
+           if(vertexInk?.length===4){
+             const points=[a,b,c,d];
+             for(const j of [0,1,2,0,2,3]){
+               anim.p.set(points[j],floats);anim.c.set(vertexInk[j],floats);floats+=3;
+             }
+           }else for(const q of [a,b,c,a,c,d]){anim.p.set(q,floats);anim.c.set(ink,floats);floats+=3;}
          });
          if(window.__QA__){
            canvas.dataset.dynamicRequested=String(requested);

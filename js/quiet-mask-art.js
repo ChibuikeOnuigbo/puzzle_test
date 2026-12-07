@@ -111,11 +111,12 @@ const QuietMaskArt=(()=>{
   for(const [i,p] of D.pegs.entries()){
    const kind=s.core.e.arrangement[i];if(kind===s.core.held)continue;
    const origin={...p.center,z:2.005};
-   for(const f of M.mesh(kind,fixed&&quality==="high"?"medium":quality,origin,Math.PI))q(f.ink,f.face,"mask");
+   for(const f of M.mesh(kind,fixed&&quality==="high"?"medium":quality,origin,Math.PI))q(f.ink,f.face,"mask",f.palette);
   }
   if(s.core.held!==null&&fixed){
-    const {origin,yaw}=W.displayPose(s.core,s.view);
-    for(const f of M.mesh(s.core.held,s.core.rotation||s.job?"low":quality==="high"?"medium":quality,origin,yaw))q(f.ink,f.face,"held");
+    const pose=W.displayPose(s.core,s.view);
+    if(pose)for(const f of M.mesh(s.core.held,s.core.rotation||s.job?"low":quality==="high"?"medium":quality,pose.origin,pose.yaw))
+      q(f.ink,f.face,"held",f.palette);
   }
   if(s.core.fitted&&!s.core.collected){
    floor(q,rgb(RGB.body,1.35),1.365,1.583,1.147,.037,.189,"slip");
@@ -124,7 +125,7 @@ const QuietMaskArt=(()=>{
  }
  function echo(s,eye,q){
    const offset=R.normal,k=s.core.e.proper,angle=s.core.e.angle*Math.PI/2;
-   const center=D.witness,body=M.mesh(k,"low",center,angle).filter((a,i)=>a.kind!=="plaster"||i%3===0);
+   const center=D.witness,body=M.mesh(k,"low",center,angle).filter((a,i)=>a.kind==="plaster"?i%3===0:a.kind!=="reverse"&&a.kind!=="rolled edge"&&a.kind!=="back-score");
    for(const f of body){
      const hit=R.body(s.core,eye,f.face);if(!hit)continue;
      const p=hit.map(o=>P(o.near.x+.003*offset.x,o.near.y,o.near.z+.003*offset.z));
@@ -143,7 +144,11 @@ const QuietMaskArt=(()=>{
     const lamp=Math.max(0,1-Math.hypot(center.x-.48,center.y-2.40,center.z-.96)/3.5);
     const cold=Math.max(0,1-Math.hypot(center.x-2.94,center.y-2.22,center.z-2.51)/1.62);
     const adjusted=c.map((g,i)=>crop(g*(.99+.62*lamp)+cold*[.017,.028,.041][i],1));
-    return '<polygon '+(tag==="reflection-mark"?'data-mask-echo="" ':"")+'fill="#'+adjusted.map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")+'" points="'+v.map(p=>project(p).slice(0,2).map(t=>t.toFixed(1)).join(",")).join(" ")+'"/>';
+    const ink="#"+adjusted.map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("");
+    // Fractional SVG faces share a narrow, matching edge rather than
+    // exposing the background as a stitched grid under anti-aliasing.
+    const seam=tag==="mask"||tag==="held"?' stroke="'+ink+'" stroke-width=".30" stroke-linejoin="round"':"";
+    return '<polygon '+(tag==="reflection-mark"?'data-mask-echo="" ':"")+'fill="'+ink+'"'+seam+' points="'+v.map(p=>project(p).slice(0,2).map(t=>t.toFixed(1)).join(",")).join(" ")+'"/>';
  }
  function fixed(s,quality){
     const faces=[],over=[];
@@ -168,7 +173,7 @@ const QuietMaskArt=(()=>{
       signature:s=>[s.core.held,s.core.fitted,s.core.collected].join("/"),
       buildMesh(s){
        const pos=[],color=[];
-       const q=(c,v)=>{for(let i=1;i<v.length-1;i++)for(const p of [v[0],v[i],v[i+1]]){pos.push(...pt(p));color.push(...c);}};
+       const q=(c,v,_tag,palette)=>{for(let i=1;i<v.length-1;i++)for(const j of [0,i,i+1]){pos.push(...pt(v[j]));color.push(...(palette?.[j]??c));}};
        scene(s,quality,q);
        // Texture follows the physical slab, not the camera or nearby mask.
        QuietMaskWood.surface(D.table,quality,rgb(RGB.oak,1.16),(poly,palette)=>{
@@ -183,9 +188,10 @@ const QuietMaskArt=(()=>{
         const p=eye(s.nativeEye);
         if(p)echo(s,p,(c,v)=>{if(v.length===4)add(c,...v.map(pt));else sender(c,v,add);});
         if(s.core.held!==null){
-         const {origin,yaw}=W.displayPose(s.core,s.nativeEye);
-         for(const f of M.mesh(s.core.held,"low",origin,yaw)){
-          if(f.face.length===4)add(f.ink,...f.face.map(pt));else sender(f.ink,f.face,add);
+         const pose=W.displayPose(s.core,s.nativeEye);if(!pose)return;
+         const finish=quality==="high"?"heldHigh":quality==="medium"?"heldMedium":"heldLow";
+         for(const f of M.mesh(s.core.held,finish,pose.origin,pose.yaw)){
+          if(f.face.length===4)add(f.ink,...f.face.map(pt),f.palette);else sender(f.ink,f.face,add);
          }
         }
       }

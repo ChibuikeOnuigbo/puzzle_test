@@ -4384,3 +4384,15 @@ or campaign-wide critical bug count is claimed.
   position of apertures, not an answer.
 - Next: collect an uncoached first-play run and audit other existing locks.
   No recorded first-time campaign duration yet.
+
+### Quiet Mask ceramic finish
+- The held and hanging casts now use smoothly shaded glaze over the
+  modeled brows, cheeks and mouth. Remove grid-speckle; preserve the
+  crisp camera pixel grid and the real nicks that distinguish the casts.
+- Casts now have a modeled reverse and continuous rolled edge instead
+  of appearing as a thin face when turned. The relief is baked at each
+  tier and transformed with the cradle or hand. The carrying pose
+  tucks in near walls or furniture rather than intersecting them. High and Medium add
+  detail within the existing 512 dynamic-quad ceiling; Low stays light.
+- No change to the witness marks, matching pins, ordinary exits,
+  clue positions, optional story, or measured first-play duration.

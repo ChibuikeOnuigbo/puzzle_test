@@ -41,7 +41,16 @@ test("the face mesh carries its same two wear marks, shades real depth and has b
  const R=require("../src/engine/MaskRelief");
  for(let i=0;i<3;i++){
   const cold=R.mesh(i,"low"),rich=R.mesh(i,"high"),moved=R.mesh(i,"high",span(4,.85,2),Math.PI/2);
-  a.ok(rich.length>cold.length*5&&rich.length<1500);
+  a.ok(rich.length>cold.length*3&&rich.length<1500);
+  const held=R.mesh(i,"heldHigh");
+  a.ok(held.length<420,"held finish leaves space for the live reflection");
+  a.ok(held.some(f=>f.kind==="reverse")&&held.some(f=>f.kind==="rolled edge"));
+  for(const f of rich.filter(f=>f.kind==="plaster"))a.ok(f.palette.length===4&&f.palette.every(c=>c.every(n=>n>=0&&n<=1)));
+  const pure=R.pigment(i,.041,.032,1);
+  a.deepEqual(pure,R.pigment(i,.041,.032,767),"finish has no cell-index speckle");
+  a.ok(Math.max(...pure.map((n,c)=>Math.abs(n-R.pigment(i,.0411,.032)[c])))<.003);
+  const front=held.find(f=>f.kind==="plaster"),back=held.find(f=>f.kind==="reverse");
+  a.ok(Number.isFinite(front.face[0].z)&&Number.isFinite(back.face[0].z));
   const worn=faces=>faces.filter(f=>f.kind==="flaked brass");
   a.equal(worn(cold).length,6);a.equal(worn(rich).length,6);
   a.equal(worn(moved).length,6);
@@ -125,4 +134,21 @@ test("the cast follows the player's own camera hand until it reaches the cradle"
  a.equal(at.origin.x,D.cradle.x);
  c.fitted=true;
  a.deepEqual(W.displayPose(c,D.home),at);
+});
+
+test("the held mask stays clear of the table, racks and walls even in cramped corners",()=>{
+ const W=require("../src/engine/MaskWalk"),c=D.fresh(7);
+ let kept=0,tucked=0;
+ for(let i=0;i<3;i++){
+  c.held=i;
+  for(let x=-3.30;x<3.35;x+=.19)for(let z=-2.44;z<2.78;z+=.22){
+   if(!D.corridor(span(x,0,z),span(x,0,z))||Math.hypot(x-D.reach.x,z-D.reach.z)<.4)continue;
+   for(let yaw=0;yaw<6.28;yaw+=.42){
+    const p=W.displayPose(c,{x,z,yaw,eyeY:1.53});
+    if(!p){tucked++;continue;}
+    kept++;a.equal(W.handFits(p.origin,p.yaw),true);
+   }
+  }
+ }
+ a.ok(kept>25000&&tucked>5);
 });

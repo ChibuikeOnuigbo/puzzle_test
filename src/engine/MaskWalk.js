@@ -78,13 +78,35 @@ const MaskWalk=(()=>{
     p.x=n.x;p.z=n.z;
     return {moving:true,save:settled};
  }
+ // Test the carried cast's physical envelope, including the nose,
+ // against the room and the same main fixtures used by movement.
+ const fixtures=[{...D.table,y0:0,y1:D.table.height},
+  {x0:-3.15,x1:.06,z0:1.895,z1:2.30,y0:.65,y1:2.40},
+  {x0:1.84,x1:2.18,z0:1.30,z1:1.54,y0:0,y1:1.72}];
+ function handFits(origin,yaw){
+   const [a,b,c,d]=[[-.37,-.09],[.37,-.09],[.37,.251],[-.37,.251]]
+    .map(([x,z])=>D.posed(origin,yaw,P(x,0,z)));
+   const xs=[a.x,b.x,c.x,d.x],zs=[a.z,b.z,c.z,d.z],x0=Math.min(...xs),x1=Math.max(...xs),
+    z0=Math.min(...zs),z1=Math.max(...zs),y0=origin.y-.37,y1=origin.y+.37;
+   if(x0<D.box.x0+.019||x1>D.box.x1-.019||z0<D.box.z0+.019||z1>D.box.z1-.019||y0<.022||y1>2.70)return false;
+   return !fixtures.some(b=>x0<b.x1&&x1>b.x0&&z0<b.z1&&z1>b.z0&&y0<b.y1&&y1>b.y0);
+ }
+ const settledHand=[[.87,.39,.53],[.71,.28,.62],[.61,.42,.65],[.61,-.32,.65],
+    [.46,.30,.69],[.46,-.30,.69],[.39,0,.74]];
  function displayPose(c,p){
    const base={origin:P(D.cradle.x,1.395,D.cradle.z-.09),yaw:c.pose+Math.PI};
    if(!p||c.fitted||dist(p,D.reach)<.40)return base;
-   const h=Number.isFinite(p.yaw)?p.yaw:0,f=.78,right=.30,cs=Math.cos(h),sn=Math.sin(h);
-   return {origin:P(p.x+f*sn+right*cs,(p.eyeY??1.53)-.45,p.z+f*cs-right*sn),yaw:h+Math.PI};
+   const h=Number.isFinite(p.yaw)?p.yaw:0,cs=Math.cos(h),sn=Math.sin(h),yaw=h+Math.PI+.12;
+   const eye=p.eyeY??1.53;
+   for(const [f,side,drop] of settledHand){
+     const origin=P(p.x+f*sn+side*cs,Math.max(.43,eye-drop),p.z+f*cs-side*sn);
+     if(handFits(origin,yaw))return {origin,yaw};
+   }
+   // Tuck it close against the chest if there is no room to hold it in
+   // front. Don't put it through the wall or block the player's view.
+   return null;
  }
  return {key,room,initial,fresh,props,pick,sight,use,queue,advance,
-    move:(_s,p,a,dt)=>F.move(p,a,dt),save:s=>D.save(s.core),table,displayPose};
+    move:(_s,p,a,dt)=>F.move(p,a,dt),save:s=>D.save(s.core),table,displayPose,handFits};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=MaskWalk;

@@ -111,7 +111,7 @@ function claim(w,p){
 }
 function exit(w,p){if(onFoot(p,home,.44))return "apron";if(onFoot(p,out,.44))return "wardrobe";return null;}
 const save=w=>({id:w.e.id,held:w.held,used:w.used,yaw:w.yaw,fitted:w.fitted,collected:w.collected});
-return {real,posed,reflected,opening,witnessDots,corridor,fresh,acquire,returnToPeg,rotate,tick,contacts,
+return {box,real,posed,reflected,opening,witnessDots,corridor,fresh,acquire,returnToPeg,rotate,tick,contacts,
  seat,claim,exit,save,masks,normals,pegs,home,out,reach,table,witness,cradle};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=MaskCradle;

@@ -4,6 +4,7 @@ const a=require("node:assert/strict"),path=require("node:path"),
  {chromium}=require("playwright-core");
 (async()=>{
  const arg=new Set(process.argv.slice(2)),native=arg.has("--native"),touch=arg.has("--touch"),kb=arg.has("--keyboard");
+ const finish=arg.has("--finish"),quality=process.env.HOUSE17_MASK_TIER||(touch?"low":"medium");
  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM,args:native?["--use-angle=swiftshader","--enable-unsafe-swiftshader"]:[]});
  try{
   const p=await browser.newPage({viewport:touch?{width:360,height:800}:{width:1280,height:800},isMobile:touch,hasTouch:touch,reducedMotion:"reduce"});
@@ -20,15 +21,15 @@ const a=require("node:assert/strict"),path=require("node:path"),
   const seed=15;
   await p.goto(process.env.HOUSE17_QA_URL+"/?qa");await p.locator("#loader").waitFor({state:"hidden"});
   await p.locator("#btn-full-survey").click();await ready("porch");
-  await p.evaluate(({seed,touch})=>{
-   window.__QA__=true;State.get().counts.code=String(seed);State.setFlag("entered");Settings.set("quality",touch?"low":"medium");
+  await p.evaluate(({seed,quality})=>{
+   window.__QA__=true;State.get().counts.code=String(seed);State.setFlag("entered");Settings.set("quality",quality);
    Settings.set("reducedMotion",true);Settings.set("fog",false);Settings.set("master",0);
    const w=ApronCase.edition(seed);w.t.anchored=w.t.cue;w.t.order[w.t.order.indexOf("callroom")]=w.t.order[w.t.cue];
    w.t.order[w.t.cue]="callroom";w.chosen=true;w.t.read=true;
    State.setFlag(ApronPlay.key,ApronCase.save(w));
    State.setFlag("prompter-pit",{kept:true});Dialogue.clear();
    State.setRoom("ghostapron");Rooms.render();Game.refreshHUD();
-  },{seed,touch});
+  },{seed,quality});
   // Setup only the already-finished apron evidence. In this room all
   // subsequent operations use the live UI or 3D reticle.
   await ready("ghostapron");
@@ -55,10 +56,31 @@ const a=require("node:assert/strict"),path=require("node:path"),
    const v=await f.state();a.ok(v.z>1.2);
    await f.interact({x:peg.center.x,z:peg.center.z,y:peg.center.y,label:"Lift the hanging face"});
    await wait(kind=>window.__quietMask?.state?.held===kind,started.slots[bad]);
+   // The cast can tuck against your chest beside a solid rack. Step
+   // into the aisle before inspecting its front or counting its faces.
+   await f.advance("z",-.49);
+   await f.look(1.2,-.52,1.36);
    await wait(()=>Number(document.querySelector(".bell-walk-popup canvas")?.dataset.dynamicUploaded)>150);
    const cap=await canvas.evaluate(n=>[Number(n.dataset.dynamicRequested),Number(n.dataset.dynamicUploaded)]);
    a.equal(cap[0],cap[1],"the held cast's skin and copper actually uploaded");
    await shot("quiet-mask-native");
+   if(finish){
+    const table=await p.evaluate(()=>MaskWalk.table);
+    await f.advance("z",-.49);await f.advance("x",1.48);
+    await f.look(table.fit.x,table.fit.z,1.39);
+    await shot("quiet-mask-cradle-front");
+    for(let t=0;t<2;t++){
+     await f.interact({...table.angle,label:"Turn the cradle to the right"});
+     await wait(t=>window.__quietMask?.state?.yaw===t,t+1);
+    }
+    await f.look(table.fit.x,table.fit.z,1.39);
+    await shot("quiet-mask-cradle-reverse");
+    const turned=await canvas.evaluate(n=>[+n.dataset.dynamicRequested,+n.dataset.dynamicUploaded,+n.dataset.dynamicCapacity]);
+    a.equal(turned[0],turned[1]);a.equal(turned[2],512);
+    a.ok(turned[0]>(quality==="high"?340:225)&&turned[0]<512);
+    console.log("FINISH PASS",quality,turned.join("/"),"real held cast, two cradle turns; all moving geometry uploaded");
+   }
+   await f.advance("x",peg.foot.x);await f.advance("z",1.33);
    await f.interact({x:peg.center.x,z:peg.center.z,y:peg.center.y,label:"Return the face to its hook"});
    await wait(()=>window.__quietMask?.state?.held===null);
    await panel.getByRole("button",{name:"Room view",exact:true}).click();
