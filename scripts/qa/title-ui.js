@@ -1,0 +1,76 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {mkdirSync}=require("node:fs");
+const {chromium}=require("playwright-core");
+const base=process.env.HOUSE17_QA_URL||"http://localhost:3000";
+const shots=process.env.HOUSE17_TITLE_SHOTS;
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
+  try {
+    const desktop=await browser.newPage({viewport:{width:960,height:720}});
+    const errors=[];desktop.on("pageerror",e=>errors.push(e.message));
+    await desktop.goto(base);
+    assert.equal(await desktop.locator("#menu").getAttribute("inert"),null);
+    const hasArtMotion=await desktop.evaluate(()=>document.querySelector(".title-illustration").getAnimations({subtree:true}).length);
+    assert.ok(hasArtMotion>=4,"Artwork animates before the menu has already finished");
+    const fixed=await desktop.evaluate(()=>{
+      const b=document.querySelector("#btn-settings"), before=b.getBoundingClientRect().toJSON();
+      const active=[...document.querySelector(".title-illustration").getAnimations({subtree:true})];
+      active.forEach(a=>{a.pause();a.currentTime=400;});
+      const after=b.getBoundingClientRect().toJSON();
+      active.forEach(a=>a.play());
+      return before.x===after.x&&before.y===after.y&&before.height===after.height;
+    });
+    assert.equal(fixed,true);
+    await desktop.locator("#btn-settings").press("Enter");
+    const panel=desktop.getByRole("dialog",{name:"Settings",exact:true});
+    await panel.waitFor();
+    assert.equal(await panel.getByRole("slider",{name:"Master volume"}).count(),1);
+    const tab=name=>panel.getByRole("tab",{name,exact:true});
+    await tab("Sound").press("ArrowRight");
+    assert.match(await panel.locator(".keybind").first().getAttribute("aria-label"),/: /);
+    await tab("Keys").press("ArrowRight");
+    await panel.getByRole("button",{name:"Low",exact:true}).press("Enter");
+    assert.equal(await panel.getByRole("button",{name:"Low",exact:true}).getAttribute("aria-pressed"),"true");
+    await tab("Graphics").press("ArrowRight");
+    await panel.getByRole("button",{name:"Large text"}).press("Enter");
+    assert.equal(await panel.getByRole("button",{name:"Large text"}).getAttribute("aria-pressed"),"true");
+    const motion=panel.getByRole("button",{name:"Reduced motion",exact:true});
+    await motion.press("Enter");
+    assert.equal(await motion.getAttribute("aria-pressed"),"true");
+    await tab("Motion").press("End");
+    assert.equal(await tab("Game").getAttribute("aria-selected"),"true");
+    assert.equal(await tab("Game").evaluate(el=>el===document.activeElement),true);
+    await tab("Game").press("Home");
+    assert.equal(await tab("Sound").getAttribute("aria-selected"),"true");
+    assert.equal(await tab("Sound").evaluate(el=>el===document.activeElement),true);
+    await desktop.keyboard.press("Escape");
+    assert.equal(await desktop.locator("#btn-settings").evaluate(el=>document.activeElement===el),true);
+    await desktop.reload();
+    assert.equal(await desktop.evaluate(()=>document.querySelector(".title-illustration").getAnimations({subtree:true}).length),0);
+    await desktop.locator("#btn-full-survey").press("Enter");
+    await desktop.locator("#menu").waitFor({state:"hidden"});
+    assert.deepEqual(errors,[]);
+    await desktop.close();
+
+    const phone=await browser.newPage({viewport:{width:360,height:780},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+    await phone.goto(base);
+    assert.equal(await phone.evaluate(()=>document.querySelector(".title-illustration").getAnimations({subtree:true}).length),0);
+    if(shots){mkdirSync(shots,{recursive:true});await phone.screenshot({path:shots+"/title-phone.png"});}
+    const settings=phone.locator("#btn-settings");
+    const box=await settings.boundingBox();assert.ok(box.height>=44);
+    await settings.tap();
+    const prefs=phone.getByRole("dialog",{name:"Settings",exact:true});
+    await prefs.getByRole("tab",{name:"Graphics",exact:true}).tap();
+    const geom=await prefs.getByRole("button",{name:"High",exact:true}).boundingBox();
+    assert.ok(geom.height>=44);
+    if(shots)await phone.screenshot({path:shots+"/settings-phone.png"});
+    await phone.getByRole("button",{name:"Close",exact:true}).tap();
+    await phone.setViewportSize({width:780,height:360});
+    assert.equal(await phone.getByLabel("Phone play tip",{exact:true}).isVisible(),false);
+    await phone.locator("#btn-new").tap();
+    await phone.locator("#menu").waitFor({state:"hidden"});
+    await phone.close();
+    console.log("PASS title art motion with stable controls, persistent and OS reduced motion, named settings/pressed states, boundary focus, keyboard Full Survey, 360px settings and landscape Standard Visit.");
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

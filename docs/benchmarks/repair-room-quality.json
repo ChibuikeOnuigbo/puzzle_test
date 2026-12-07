@@ -1,0 +1,152 @@
+{
+  "high": [
+    {
+      "room": "repairbench",
+      "nodes": 207,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairwall",
+        "rep-go-repairrack",
+        "rep-go-repairscreen",
+        "rep-bench"
+      ]
+    },
+    {
+      "room": "repairrack",
+      "nodes": 169,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-right",
+        "rep-jaw",
+        "rep-left"
+      ]
+    },
+    {
+      "room": "repairwall",
+      "nodes": 120,
+      "targets": [
+        "rep-go-repairscreen",
+        "rep-go-repairbench",
+        "rep-lip",
+        "rep-imprint"
+      ]
+    },
+    {
+      "room": "repairscreen",
+      "nodes": 115,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-go-repairwall"
+      ]
+    },
+    {
+      "room": "repairletter",
+      "nodes": 177,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairbench",
+        "rep-file"
+      ]
+    }
+  ],
+  "medium": [
+    {
+      "room": "repairbench",
+      "nodes": 148,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairwall",
+        "rep-go-repairrack",
+        "rep-go-repairscreen",
+        "rep-bench"
+      ]
+    },
+    {
+      "room": "repairrack",
+      "nodes": 110,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-right",
+        "rep-jaw",
+        "rep-left"
+      ]
+    },
+    {
+      "room": "repairwall",
+      "nodes": 79,
+      "targets": [
+        "rep-go-repairscreen",
+        "rep-go-repairbench",
+        "rep-lip",
+        "rep-imprint"
+      ]
+    },
+    {
+      "room": "repairscreen",
+      "nodes": 74,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-go-repairwall"
+      ]
+    },
+    {
+      "room": "repairletter",
+      "nodes": 118,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairbench",
+        "rep-file"
+      ]
+    }
+  ],
+  "low": [
+    {
+      "room": "repairbench",
+      "nodes": 109,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairwall",
+        "rep-go-repairrack",
+        "rep-go-repairscreen",
+        "rep-bench"
+      ]
+    },
+    {
+      "room": "repairrack",
+      "nodes": 71,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-right",
+        "rep-jaw",
+        "rep-left"
+      ]
+    },
+    {
+      "room": "repairwall",
+      "nodes": 54,
+      "targets": [
+        "rep-go-repairscreen",
+        "rep-go-repairbench",
+        "rep-lip",
+        "rep-imprint"
+      ]
+    },
+    {
+      "room": "repairscreen",
+      "nodes": 49,
+      "targets": [
+        "rep-go-repairbench",
+        "rep-go-repairwall"
+      ]
+    },
+    {
+      "room": "repairletter",
+      "nodes": 79,
+      "targets": [
+        "rep-go-lovrecess",
+        "rep-go-repairbench",
+        "rep-file"
+      ]
+    }
+  ]
+}

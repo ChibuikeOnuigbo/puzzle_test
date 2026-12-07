@@ -1,0 +1,2 @@
+.still-proof { display:block; width:min(100%, 30rem); margin:auto; height:auto; }
+.still-inventory { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:.25rem 0 .9rem; padding-inline-start:1.6rem; gap:.28rem 1.4rem; }

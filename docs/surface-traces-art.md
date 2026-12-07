@@ -1,0 +1,7 @@
+# Service floor dressing
+
+The original transparent material crop was generated with the built-in image generator for House 17. No screenshots or pixels from another game are shipped. High and Medium use 468- and 238-pixel WebP derivatives. Low draws the same footprint with vector planes and loads neither image.
+
+Prompt: “House 17 game asset, one isolated die-cut debris specimen on a truly transparent background, no sprite sheet, no text. A flattened low triangular scatter of torn waterlogged brown paper, grey plaster chips, splintered walnut and a couple of smoked green glass fragments, with a dark maroon old dried blood stain and several fine bloody drops bound into the debris. No humans, bodies, body parts or skeletons. Near-orthographic perspective, see the tops at 38 degrees, width is almost three times height, upper-left neutral diffuse light, no background or cast shadow, full object with clean alpha edges and loose isolated particles. Semi-realistic hand-painted found-object materials for a moody point-and-click horror game, subtle grain, no vector outlines, strong enough texture detail at thumbnail scale. Object is grounded and not floating. No added props.”
+
+The art is attached only to live room scenes, not doorway thumbnails. Inspection cannot occupy an existing puzzle hotspot and never spends Pardon or registers a puzzle input. Replies are short, optional and room-specific.

@@ -1,0 +1,34 @@
+"use strict";
+const a=require("node:assert/strict");
+const scene=(p,r)=>p.waitForFunction(r=>State.get().room===r&&!Rooms.transitioning()&&!document.querySelector("#fader.on"),r);
+const state=(p,k,v)=>p.waitForFunction(([key,val])=>document.querySelector("#scene-holder>svg")?.dataset[key]===val,[k,v]);
+async function visitQuietCircuit(p,hit,shot=()=>{}){
+ const travel=async(id,to)=>{await hit(p,"qc-"+id);await scene(p,to);};
+ const act=async id=>hit(p,"qc-"+id);
+ const card=p.locator("#scene-holder>svg");
+ await travel("entry","quietthroat");
+ await act("plan");
+ const observed=await card.locator("#v-qc-plan [data-qc-route-seat]").evaluateAll(ns=>ns.map(n=>n.querySelector("[data-qc-mark]").dataset.qcMark));
+ a.equal(new Set(observed).size,3);
+ await act("blind");await state(p,"qcAt","blind");
+ await act("wheel");
+ const axle=await card.locator("#v-qc-wheel [data-qc-mark]").getAttribute("data-qc-mark");
+ const correct=observed.indexOf(axle);a.ok(correct>=0);
+ await shot(p,"walk-quiet-axle");
+ await act("near");await travel("bend","quietbend");
+ await act("cover");await state(p,"qcAt","cover");await act("return-cover");
+ await act("relay");await state(p,"qcAt","relay");
+ await act("pin"+((correct+1)%3));await act("balance");
+ a.match(await p.locator("#room-feedback").innerText(),/Wrong seat/);
+ await act("pin"+correct);await act("balance");await state(p,"qcFit","true");
+ await shot(p,"walk-quiet-rail");
+ await act("distract");await state(p,"qcLure","true");
+ await travel("press","quietpress");
+ await act("tag");await state(p,"qcTag","true");
+ await travel("back-relay","quietbend");
+ await state(p,"qcAt","relay");
+ await act("file");await state(p,"qcFiled","true");
+ await shot(p,"walk-quiet-tag");
+ await travel("back","quietthroat");await travel("out","basement");
+}
+module.exports={visitQuietCircuit};

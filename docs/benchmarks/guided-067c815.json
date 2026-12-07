@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "runId": "174d2a9e-2794-430f-86d6-b78299e2c71d",
+  "startedAt": "2026-12-05T03:18:17.514Z",
+  "completedAt": "2026-12-05T03:24:59.632Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "7649cefff5cecd1941aa54dc04f3af190d647e88",
+  "tree": "841e7f6d326b551705b2462e6bfcb49f9a60221d",
+  "elapsedMs": 402031,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to public REMEMBER; includes the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Lintel Survey, Last Procession, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Beyond the Last Lamp",
+    "sealed-custody alternate ending",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 12804
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 71898
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 73174
+      },
+      {
+        "chapter": 2,
+        "wallMs": 105871
+      },
+      {
+        "chapter": 3,
+        "wallMs": 148295
+      },
+      {
+        "chapter": 4,
+        "wallMs": 160373
+      },
+      {
+        "chapter": 5,
+        "wallMs": 187145
+      },
+      {
+        "chapter": 6,
+        "wallMs": 202709
+      },
+      {
+        "chapter": 7,
+        "wallMs": 283654
+      },
+      {
+        "chapter": 8,
+        "wallMs": 380910
+      },
+      {
+        "chapter": 9,
+        "wallMs": 390077
+      }
+    ]
+  },
+  "activeMs": 401810,
+  "chapterMs": {
+    "The Delivery": 18889,
+    "Four in the Frame": 51309,
+    "The Washhouse Receipt": 4297,
+    "The Iron Key": 28258,
+    "A Door That Breathes": 4206,
+    "The Dispatch Cage": 1966,
+    "The Reference Frames": 40788,
+    "The Gate Negative": 908,
+    "The Street Below": 3503,
+    "The West Door": 7127,
+    "The Room That Goes Missing": 1610,
+    "The Collector’s Round": 3493,
+    "Where Things Go": 20730,
+    "The Transfer Book": 9462,
+    "The Empty Hammocks": 3988,
+    "The Sealed Door": 9559,
+    "The Cut Frames": 67357,
+    "The Blank Track": 6646,
+    "The Unsent Report": 24403,
+    "The Folded Stair": 4958,
+    "The Weighing Junction": 10965,
+    "The Return Pump": 1835,
+    "The Cork Walk": 4963,
+    "The Night Roster": 1953,
+    "The Transfer Landing": 1956,
+    "The Watch Gallery": 1507,
+    "The Stone Hoist": 7851,
+    "The Breath Register": 7087,
+    "The Blind Landing": 6931,
+    "The Lintel Survey": 12228,
+    "The Last Procession": 8782,
+    "The Splice Room": 7209,
+    "The Uncut Carrier": 3297,
+    "The Second Delivery": 11789
+  },
+  "edition": "4354",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "lintelSurvey": true,
+  "lastProcession": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "ending": "remember",
+  "dispatchReceipt": "The street register has accepted number 17. The public return names the porch and carries the uncut image.",
+  "returnReceipt": "Mara Hale’s signature is legible on the street plate beside the brass number. The office has filed her original route."
+}

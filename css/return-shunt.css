@@ -1,0 +1,4 @@
+@keyframes shuntThread { 0%,100% { transform:rotate(-2deg); } 54% { transform:rotate(3deg); } }
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.reduced) .shunt-thread-pull { animation:shuntThread 1.9s ease-in-out infinite; }
+}

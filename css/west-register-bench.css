@@ -1,0 +1,8 @@
+.west-sleeve {position:relative;width:100%;max-width:660px;margin-inline:auto;aspect-ratio:660 / 298;isolation:isolate;touch-action:manipulation}
+.west-sleeve-art,.west-sleeve-art svg {position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.west-sleeve button {position:absolute;display:block;cursor:pointer;padding:0;border:1px solid transparent;border-radius:.2rem;background:transparent;min-height:42px;min-width:42px;touch-action:manipulation}
+.west-sleeve button:focus-visible {outline:2px solid #f7ce8e;outline-offset:0;background:rgba(242,211,158,.13)}
+@media (hover:hover) { .west-sleeve button:hover {border-color:#f0cd95;background:rgba(242,211,158,.10)} }
+.west-sleeve-hit {top:18%;left:calc(8.85% + var(--west-index) * 16.95%);width:16.3%;height:39%}
+.west-sleeve-dial {top:59%;left:76%;width:19%;height:34%;border-radius:50%!important}
+.west-sleeve-press {top:62%;left:10%;width:41%;height:32%}

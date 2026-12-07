@@ -6,13 +6,26 @@
   "scripts": {
     "start": "npx serve -l 3000 .",
     "qa": "node scripts/qa/shoot.js",
+    "benchmark:guided": "node scripts/qa/shoot.js --benchmark",
+    "qa:puzzles": "node scripts/qa/puzzle-ui.js",
+    "qa:rooms": "node scripts/qa/room-audit.js",
+    "qa:survey-width": "node scripts/qa/survey-width.js",
+    "walkthrough": "node scripts/walk/index.js",
+    "research:games": "python3 scripts/research/game_references.py",
     "check": "node scripts/qa/jsdom_check.js",
-    "render": "node scripts/qa/render.mjs"
+    "render": "node scripts/qa/render.mjs",
+    "puzzles:generate": "node scripts/gen/logic-database.js",
+    "puzzles:check": "node scripts/gen/logic-database.js --check",
+    "qa:audit": "node scripts/qa/repository-audit.js",
+    "qa:rail-continuity": "node scripts/qa/rail-continuity.js",
+    "qa:playtime": "node scripts/qa/playtime-qualification.js",
+    "qa:dresser-recovery": "node scripts/qa/dresser-recovery.js",
+    "qa:borrowed-recovery": "node scripts/qa/borrowed-rooms-recovery.js"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "jsdom": "^24.1.0",
     "playwright-core": "^1.49.0",
-    "@resvg/resvg-js": "^2.6.2",
-    "sharp": "^0.33.0"
+    "sharp": "0.35.6"
   }
 }

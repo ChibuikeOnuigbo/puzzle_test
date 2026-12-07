@@ -1,0 +1,22 @@
+{
+  "scope": "The Dresser’s Double after the upstream receipt; three rooms and the Unheard landing",
+  "editions": 36,
+  "finite": {
+    "states": 41616,
+    "edges": 124632,
+    "notWalkable": 0,
+    "cannotFile": 0,
+    "saveFaults": 0
+  },
+  "random": {
+    "seeds": 1000,
+    "steps": 160,
+    "actions": 58367,
+    "walks": 101633,
+    "saveRestores": 31383,
+    "misfeeds": 7289,
+    "misfeedClears": 6938,
+    "proofs": 75
+  },
+  "notes": "Each edition is exhaustive over the branch reducer and its exits. These are not first-time playtimes, campaign-wide soft-lock evidence, or measured human play."
+}

@@ -1,0 +1,32 @@
+.wash-board .work-illustration,.wash-cradle-art {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.wash-board .work-illustration svg,.wash-cradle-art svg { max-height:200px; }
+@media(max-width:440px) {
+  .wash-board .work-illustration svg,.wash-cradle-art svg { max-height:160px; }
+}
+
+/* The stream, reflected water and lever live in the basin's own drawing. */
+.wash-rinse-response { opacity:0; }
+[data-wash-running] .wash-rinse-response { opacity:1; }
+[data-wash-running] .wash-rinse-stream { animation:wash-rinse-flow 1.47s linear both; }
+[data-wash-running] .wash-rinse-lever { animation:wash-rinse-valve 1.47s ease-in-out both; }
+@keyframes wash-rinse-flow {
+  0%, 100% { opacity:0; filter:sepia(.8) saturate(2.4); }
+  14% { opacity:.75; filter:sepia(.8) saturate(2.4); }
+  41% { opacity:.88; filter:none; }
+  56% { opacity:.69; filter:none; }
+  68%, 88% { opacity:.84; filter:none; }
+}
+@keyframes wash-rinse-valve {
+  0%, 100% { transform:rotate(0); }
+  15%, 67% { transform:rotate(-24deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-wash-running] :is(.wash-rinse-stream,.wash-rinse-lever) { animation:none; }
+}
+body.reduced [data-wash-running] :is(.wash-rinse-stream,.wash-rinse-lever) { animation:none; }
+
+[data-wash-running][data-wash-static] :is(.wash-rinse-stream,.wash-rinse-lever) { animation:none; }

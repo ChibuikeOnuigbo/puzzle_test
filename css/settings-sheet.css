@@ -1,0 +1,129 @@
+/* Settings only: quiet visual controls, full-size interaction areas. */
+.popup-panel.settings-panel {
+  box-sizing: border-box;
+  inline-size: min(29rem, calc(100vw - 20px));
+  min-inline-size: 0;
+  max-inline-size: calc(100vw - 20px);
+  max-block-size: min(91dvh, 48rem);
+  border-radius: 9px;
+  background: #211c18;
+  color: #efe0cb;
+}
+.settings-panel > .popup-head { flex: 0 0 auto; gap: .5rem; padding: .26rem .55rem .26rem 1rem; border-color: #40352c; }
+.settings-panel > .popup-head h2 {
+  min-inline-size: 0;
+  color: #f0e2ce;
+  font: 560 calc(1.035rem * var(--tx))/1.25 system-ui, sans-serif;
+  letter-spacing: .015em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.settings-panel .popup-close { flex: 0 0 44px; inline-size: 44px; block-size: 44px; }
+.settings-panel .popup-body { padding: .65rem .9rem 1rem; line-height: 1.4; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.settings-panel .settings-pages { min-block-size: 0; }
+.settings-panel .settings-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-block-end: 1px solid #44372d; padding-block-end: .3rem; }
+.settings-panel .settings-tabs button {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: .22rem .25rem;
+  color: #cbbcac;
+  background: transparent;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  font: 510 calc(.73rem * var(--tx))/1.25 system-ui,sans-serif;
+}
+.settings-panel .settings-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -2px #e6b47c;
+  color: #ffe3bd;
+  background: #332820;
+  font-weight: 680;
+}
+.settings-panel .spage.active { animation: none; }
+.settings-panel .set-section {
+  color: #d7aa81;
+  margin: .9rem 0 .25rem;
+  padding: 0;
+  border: 0;
+  font: 620 calc(.68rem * var(--tx))/1.35 system-ui,sans-serif;
+  letter-spacing: .09em;
+}
+.settings-panel .set-row { box-sizing: border-box; min-inline-size: 0; gap: .5rem; padding: .37rem 0; border-color: #43362c; }
+.settings-panel :is(.set-row label,.setting-label,.set-range output) {
+  color: #efe0cb;
+  min-inline-size: 0;
+  font: 510 calc(.88rem * var(--tx))/1.32 system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+.settings-panel :is(.sub,.small-note,.settings-about p) {
+  color: #c3b2a2;
+  font: 400 calc(.75rem * var(--tx))/1.4 system-ui,sans-serif;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.settings-panel .set-row .sub { margin-top: .23rem; }
+.settings-panel .set-quality,.settings-panel .set-range { display: grid; grid-template-columns: minmax(0,1fr); justify-content: stretch; gap: .35rem; }
+.settings-panel .set-range { padding-block: .65rem .16rem; }
+.settings-panel .set-range-label { display: flex; gap: .6rem; align-items: baseline; justify-content: space-between; }
+.settings-panel .set-range output { flex: 0 0 auto; color: #f0bf89; font-variant-numeric: tabular-nums; }
+.settings-panel .set-range input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+}
+.settings-panel .set-range input[type=range]::-webkit-slider-runnable-track {
+  block-size: 4px; border-radius: 4px;
+  background: linear-gradient(to right,#e3ab70 var(--range-fill,0%),#776451 var(--range-fill,0%));
+}
+.settings-panel .set-range input[type=range]::-moz-range-track {
+  block-size: 4px; border-radius: 4px;
+  background: linear-gradient(to right,#e3ab70 var(--range-fill,0%),#776451 var(--range-fill,0%));
+}
+.settings-panel .set-range input[type=range]::-webkit-slider-thumb {
+  appearance: none; margin-top: -7px; inline-size: 18px; block-size: 18px;
+  border: 2px solid #f9d3a3; border-radius: 50%; background: #a96c41;
+}
+.settings-panel .set-range input[type=range]::-moz-range-thumb {
+  inline-size: 14px; block-size: 14px; border: 2px solid #f9d3a3;
+  border-radius: 50%; background: #a96c41;
+}
+.settings-panel .seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); min-inline-size: 0; border: 1px solid #665140; }
+.settings-panel .seg-btn { min-inline-size: 0; min-block-size: 44px; padding: .25rem .2rem; color: #d6c6b5; overflow-wrap: anywhere; font-family: system-ui,sans-serif; }
+.settings-panel .seg-btn[aria-pressed=true] { color: #ffe2bb; background: #533724; box-shadow: inset 0 -2px #dfac75; }
+.settings-panel .toggle { flex: 0 0 44px; position: relative; inline-size: 44px; block-size: 44px; margin: 0; background: transparent; }
+.settings-panel .toggle.on { background: transparent; }
+.settings-panel .toggle::before {
+  content: ""; position: absolute; inset: 13px 3px;
+  border: 1px solid #96816a; border-radius: 12px; background: #41362d;
+}
+.settings-panel .toggle::after {
+  top: 16px; left: 6px; inline-size: 12px; block-size: 12px;
+  background: #ccbba8; transition: none;
+}
+.settings-panel .toggle.on::before { background: #775236; border-color: #c79665; }
+.settings-panel .toggle.on::after { left: 26px; background: #ffe0ae; }
+.settings-panel .settings-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .25rem; }
+.settings-panel :is(.keybind,#animcustom,#resetkeys,#wipe,[data-tx],#anim-all,#anim-none) { min-inline-size: 44px; min-block-size: 44px; max-inline-size: 100%; overflow-wrap: anywhere; }
+.settings-panel [data-tx][aria-pressed=true] { box-shadow: inset 0 -2px #e5b683; }
+.settings-panel .keybind { max-inline-size: 58%; }
+.settings-panel .settings-about { margin-top: .65rem; }
+.settings-panel .settings-about summary { display: list-item; color: #d4b694; font: 500 calc(.75rem * var(--tx))/1.32 system-ui,sans-serif; min-block-size: 44px; padding: .7rem 0; cursor: pointer; }
+.settings-panel .settings-about p { margin: .1rem 0 .2rem; }
+.settings-panel :is(button,input,summary):focus-visible { outline: 2px solid #f5c38e; outline-offset: -2px; }
+@media (max-width: 370px) {
+  .settings-panel .popup-body { padding-inline: .72rem; }
+  .settings-panel .settings-actions button { padding-inline: .36rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup-overlay:has(> .settings-panel), .popup-panel.settings-panel { animation: none; }
+}

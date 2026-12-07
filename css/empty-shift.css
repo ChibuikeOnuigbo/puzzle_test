@@ -1,0 +1,15 @@
+/* A case opens around its metal hinge, not from a floating label. */
+[data-empty-shift="room"] [data-es-case] [data-es-scrap] { visibility: hidden; }
+[data-empty-shift="room"] [data-es-case][data-released="true"] [data-es-scrap] { visibility: visible; }
+[data-es-case][data-released="true"] [data-es-leaf] {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(.11);
+}
+[data-es-shoe][data-held="true"] [data-es-deck] { transform: translateY(5px); filter: brightness(1.38); }
+[data-empty-shift="room"] .hotspot[aria-disabled="true"] { pointer-events:none; }
+
+[data-es-shoe][data-resonating="true"] [data-es-deck] {
+  stroke: #d4aa79;
+  filter: brightness(1.19);
+}

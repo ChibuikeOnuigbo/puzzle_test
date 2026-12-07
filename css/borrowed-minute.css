@@ -1,0 +1,16 @@
+/* The moving pieces share the fixed iron framing; no unparented door decal. */
+[data-borrowed-minute="room"] [data-bm-plate][data-down="true"] [data-bm-plate-deck] {
+  transform: translateY(4px);
+  filter: brightness(1.45);
+}
+[data-borrowed-minute="room"] [data-bm-pocket] { visibility: hidden; }
+[data-bm-open="true"] [data-bm-pocket] { visibility: visible; }
+[data-bm-open="true"] [data-bm-shutter] {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scaleY(.12);
+}
+[data-bm-foil="true"] [data-bm-foil] { visibility: hidden; }
+[data-borrowed-minute="room"] .hotspot[aria-disabled="true"] {
+  pointer-events: none;
+}

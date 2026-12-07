@@ -1,0 +1,9 @@
+{
+  "scope": "Physical Service Chime rule adapter, 15-second elapsed slices, a 91-second timeout edge and fixed tether restart. Not browser-duration or whole-campaign proof.",
+  "variants": 12,
+  "reachable": 159381,
+  "retry": 24480,
+  "cover": 11232,
+  "unreachableFinish": 0,
+  "unreachableFoyer": 0
+}

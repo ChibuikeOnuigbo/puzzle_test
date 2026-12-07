@@ -1,0 +1,8 @@
+{
+  "routesPerBatch": 100,
+  "recordedBatches": 4,
+  "originalMs": 1468.706,
+  "newMs": 168.501,
+  "sameExactRouteHash": "702bb5f72af8db20b7dd9cb95a33e099058be2eb6280715360ce1b8ab4288110",
+  "scope": "warm Node route-search only; no rendering, browser FPS or human timing"
+}

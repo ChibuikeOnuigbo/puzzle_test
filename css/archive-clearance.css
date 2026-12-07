@@ -1,0 +1,16 @@
+.clearance-controls {grid-template-columns:minmax(0,1fr)}
+.clearance-plate {position:relative;isolation:isolate;width:100%;min-width:0;max-width:min(660px,100%);margin:auto;aspect-ratio:660/366}
+.clearance-plate [data-clearance-art],.clearance-plate svg {position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.clearance-plate :is(button,input) {position:absolute;padding:0;transform:translate(-50%,-50%);margin:0;border-radius:5px}
+.clearance-plate input[type=range] {width:19%;height:13%;top:65.3%;accent-color:#cfb17d;touch-action:pan-y}
+.clearance-plate [name=rail],.clearance-plate [data-slide-gauge="0"] {left:17.73%}
+.clearance-plate [name=equipment],.clearance-plate [data-slide-gauge="1"] {left:49.69%}
+.clearance-plate button {width:13%;height:14%;min-width:46px;min-height:46px;top:81.7%;cursor:pointer;touch-action:manipulation;background:transparent;border:1px solid transparent}
+.clearance-plate [data-fit-spacer] {left:68.9%;top:82%}
+.clearance-plate [data-check-clearance] {left:89.1%;top:82%}
+.clearance-plate :is(button,input):focus-visible {outline:2px solid #f2cc91;background-color:#e0be8030}
+@media(hover:hover){.clearance-plate button:hover{border-color:#bb9d65;background:#d9ba801e}}
+@media(max-width:550px){
+  .clearance-plate {min-height:266px}
+  .clearance-plate :is([data-fit-spacer],[data-check-clearance]) {width:16%}
+}

@@ -1,5 +1,9 @@
 node_modules/
 artifacts/
+__pycache__/
 
 # AI image-search reference downloads (not game assets; birds are procedural)
 image-search/
+
+# Local shell bootstrap marker (not part of the game)
+.sudo_as_admin_successful

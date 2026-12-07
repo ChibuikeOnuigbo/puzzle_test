@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "runId": "0e86deb0-27f3-448b-ab85-d3de4f180ea3",
+  "startedAt": "2026-12-05T02:35:21.437Z",
+  "completedAt": "2026-12-05T02:41:20.106Z",
+  "mode": "guided browser regression, solutions known",
+  "purpose": "Reproducible comparison, not first-play duration or a speedrun",
+  "commit": "d9566769d5a80a292a94c9ab57b229ef0ccaf85e",
+  "tree": "d44f5f076c500da22557d66d80bdf0a3c1b97583",
+  "elapsedMs": 358602,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "graphics": "high; fog and tiredness disabled",
+  "path": "Fresh Full Survey to public REMEMBER; includes the Washhouse Receipt, Counterfoil, Collector, Borrowed Wall, Transfer Landing, Watch Gallery, Stone Hoist, Breath Register, Blind Landing, Weighing Junction, Return Pump, Cork Walk, Empty Hammocks, Blank Track, Folded Stair, Uncut Carrier and Second Delivery",
+  "excluded": [
+    "Ash Annex",
+    "Street Index",
+    "Beyond the Last Lamp",
+    "sealed-custody alternate ending",
+    "menu setup",
+    "recording delays"
+  ],
+  "includedHarnessWork": "Deliberate error-path checks and waits for normal interaction/animation are included; the optional mirror repair is verified via its QA trigger",
+  "checks": {
+    "surveyCasesFiled": 21,
+    "surveyCasesTotal": 21,
+    "browserErrors": [],
+    "chapterCheckpoints": [
+      {
+        "chapter": 1,
+        "wallMs": 10104
+      },
+      {
+        "chapter": "The Counterfoil entered",
+        "wallMs": 60437
+      },
+      {
+        "chapter": "The Counterfoil filed",
+        "wallMs": 61606
+      },
+      {
+        "chapter": 2,
+        "wallMs": 93262
+      },
+      {
+        "chapter": 3,
+        "wallMs": 131408
+      },
+      {
+        "chapter": 4,
+        "wallMs": 142707
+      },
+      {
+        "chapter": 5,
+        "wallMs": 166826
+      },
+      {
+        "chapter": 6,
+        "wallMs": 182061
+      },
+      {
+        "chapter": 7,
+        "wallMs": 262969
+      },
+      {
+        "chapter": 8,
+        "wallMs": 337242
+      },
+      {
+        "chapter": 9,
+        "wallMs": 346364
+      }
+    ]
+  },
+  "activeMs": 358467,
+  "chapterMs": {
+    "The Delivery": 15860,
+    "Four in the Frame": 43574,
+    "The Washhouse Receipt": 3394,
+    "The Iron Key": 26945,
+    "A Door That Breathes": 4003,
+    "The Dispatch Cage": 1922,
+    "The Reference Frames": 37536,
+    "The Gate Negative": 764,
+    "The Street Below": 3240,
+    "The West Door": 6351,
+    "The Room That Goes Missing": 1548,
+    "The Collector’s Round": 3384,
+    "Where Things Go": 18265,
+    "The Transfer Book": 9266,
+    "The Empty Hammocks": 4055,
+    "The Sealed Door": 9299,
+    "The Cut Frames": 67543,
+    "The Blank Track": 6551,
+    "The Unsent Report": 23669,
+    "The Folded Stair": 4824,
+    "The Weighing Junction": 10815,
+    "The Return Pump": 1568,
+    "The Cork Walk": 4811,
+    "The Night Roster": 1909,
+    "The Transfer Landing": 1862,
+    "The Watch Gallery": 1445,
+    "The Stone Hoist": 7630,
+    "The Breath Register": 7563,
+    "The Blind Landing": 6269,
+    "The Splice Room": 7184,
+    "The Uncut Carrier": 3264,
+    "The Second Delivery": 12154
+  },
+  "edition": "4242",
+  "collector": true,
+  "transferLanding": true,
+  "foldedStair": true,
+  "uncutCarrier": true,
+  "washReceipt": true,
+  "counterfoil": true,
+  "officeGallery": true,
+  "stoneHoist": true,
+  "breathRegister": true,
+  "blindLanding": true,
+  "weighingJunction": true,
+  "returnPump": true,
+  "corkWalk": true,
+  "borrowedWall": true,
+  "optionalLastLamp": false,
+  "optionalAshAnnex": false,
+  "optionalStreetIndex": false,
+  "ending": "remember",
+  "dispatchReceipt": "The street register has accepted number 17. The public return names the porch and carries the uncut image.",
+  "returnReceipt": "Mara Hale’s signature is legible on the street plate beside the brass number. The office has filed her original route.",
+  "publishedCommit": "ca904f4bb9dfdeee6714cd0838b621fd88bd7b3f"
+}

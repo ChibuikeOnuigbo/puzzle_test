@@ -2,98 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOUSE 17: a small mystery about a house that remembers</title>
-<meta name="description" content="A free browser point and click mystery. You were asked to retrieve one notebook from a house that has been empty for eleven years. The house disagrees about the 'empty' part. 20 minutes. No downloads.">
+<meta name="description" content="A free point-and-click mystery. Investigate the missing address, follow the evidence across House 17, and decide what to do with the master recording.">
 <meta property="og:title" content="HOUSE 17">
 <meta property="og:description" content="Retrieve one notebook from a house that has been rehearsing the same evening for eleven years.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#161210">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161210'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23e8a04c' font-family='Georgia'%3E17%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pressure-archive.css">
+<link rel="stylesheet" href="css/still-life-workshop.css">
+<link rel="stylesheet" href="css/claim-room.css">
+<link rel="stylesheet" href="css/brass-reader.css">
+<link rel="stylesheet" href="css/stock-wheels.css">
+<link rel="stylesheet" href="css/bell-view.css">
+<link rel="stylesheet" href="css/porch-retainer.css">
+<link rel="stylesheet" href="css/wash-stock-fixtures.css">
+<link rel="stylesheet" href="css/painted-witness-art.css">
+<link rel="stylesheet" href="css/quiet-puzzles.css">
+<link rel="stylesheet" href="css/counterfoil.css">
+<link rel="stylesheet" href="css/phone-play-tip.css">
+<link rel="stylesheet" href="css/title-screen.css">
+<link rel="stylesheet" href="css/settings-sheet.css">
+<link rel="stylesheet" href="css/weight-junction.css">
+<link rel="stylesheet" href="css/sluice-fauna.css">
+<link rel="stylesheet" href="css/handoff-tape.css">
+<link rel="stylesheet" href="css/under-shelf.css">
+<link rel="stylesheet" href="css/name-siding.css">
+<link rel="stylesheet" href="css/return-shunt.css">
+<link rel="stylesheet" href="css/borrowed-minute.css">
+<link rel="stylesheet" href="css/empty-shift.css">
+<link rel="stylesheet" href="css/unplayed-note.css">
+<link rel="stylesheet" href="css/lower-cistern.css">
+<link rel="stylesheet" href="css/silt-nursery.css">
+<link rel="stylesheet" href="css/tension-shelf.css">
+<link rel="stylesheet" href="css/duty-gear.css">
+<link rel="stylesheet" href="css/false-meridian.css">
+<link rel="stylesheet" href="css/west-register-bench.css">
+<link rel="stylesheet" href="css/receiver-impression.css">
+<link rel="stylesheet" href="css/quiet-setting.css">
+<link rel="stylesheet" href="css/archive-clearance.css">
+<link rel="stylesheet" href="css/shut-wind.css">
+<script src="js/phone-play-tip.js" defer></script>
+<link rel="stylesheet" href="css/return-seal.css">
+<link rel="stylesheet" href="css/ending-street.css">
 </head>
 <body>
-<noscript><p style="color:#d8c9a8;font-family:Georgia,serif;text-align:center;margin-top:20vh">HOUSE 17 is an interactive game and needs JavaScript to run.</p></noscript>
+<noscript><style>#loader,#menu{display:none}</style><p style="color:#d8c9a8;font-family:Georgia,serif;text-align:center;margin-top:20vh">HOUSE 17 is an interactive game and needs JavaScript to run.</p></noscript>
 
 <div id="app">
-  <!-- boot loader: the house wakes up before the menu appears -->
-  <div id="loader" aria-hidden="true">
+  <!-- Removed as soon as the menu is wired; it is not a timed intro. -->
+  <div id="loader" role="status">
     <div class="loader-inner">
-      <svg viewBox="0 0 200 150" width="150" height="112">
-        <rect x="40" y="60" width="120" height="80" fill="#2b241d"/>
-        <polygon points="30,62 100,18 170,62" fill="#221c16"/>
-        <rect x="88" y="95" width="24" height="45" fill="#171310"/>
-        <rect x="55" y="75" width="20" height="20" fill="#0d0b09"/>
-        <rect x="125" y="75" width="20" height="20" fill="#e8a04c" opacity="0.9">
-          <animate attributeName="opacity" values="0.9;0.15;0.9" dur="2.4s" repeatCount="indefinite"/>
-        </rect>
-        <text x="100" y="120" text-anchor="middle" font-family="Georgia" font-size="13" fill="#8a7a62">17</text>
+      <svg viewBox="0 0 96 64" width="92" height="62" aria-hidden="true">
+        <path d="M8 57h80M22 56V31L48 11l26 20v25M15 34l33-25 33 25M38 56V38h20v18" fill="none" stroke="#c39361" stroke-width="2"/>
+        <path d="M28 37h6v8h-6zm34 0h6v8h-6z" fill="#ecc18b"/>
       </svg>
       <div class="loader-title">HOUSE&nbsp;17</div>
-      <div class="loader-bar"><div id="loader-bar"></div></div>
-      <div id="loader-line" class="loader-line">the house is waking up</div>
+      <div class="loader-bar" aria-hidden="true"><div id="loader-bar"></div></div>
+      <p id="loader-line" class="loader-line">Loading the house…</p>
     </div>
   </div>
 
   <!-- fixed 1280x720 logical stage, scaled to fit -->
-  <div id="stage">
-    <div id="scene-holder"></div>
-    <button id="nav-left" class="nav-arrow" aria-label="Go left" hidden>&#8249;</button>
-    <button id="nav-right" class="nav-arrow" aria-label="Go right" hidden>&#8250;</button>
+  <div id="stage" tabindex="-1" aria-label="House 17">
+    <div id="scene-view" role="region" aria-label="Room view" tabindex="-1">
+      <div id="scene-holder"></div>
+    </div>
+    <div id="nav-rail" role="group" aria-label="Room shortcuts" hidden>
+      <button id="nav-left" class="nav-arrow" type="button" aria-label="Go left" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="nav-right" class="nav-arrow" type="button" aria-label="Go right" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
 
     <!-- HUD -->
     <div id="hud" class="hidden">
-      <div id="objective"><span id="objective-text"></span></div>
       <div id="hud-left">
-        <button class="hud-btn" id="btn-notes" title="Mission notes" data-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
-        <button class="hud-btn" id="btn-hint" title="Hint" data-label="A quiet word">?</button>
-        <button class="hud-btn" id="btn-menu" title="Pause" data-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+        <button class="hud-btn" id="btn-notes" title="Mission notes" aria-label="Mission notes" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button class="hud-btn" id="btn-inventory" title="Backpack" aria-label="Backpack" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a4 4 0 0 1 8 0v2M4 10h16v10H4zm0 3 8 3 8-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <button class="hud-btn" id="btn-hint" title="Hints" aria-label="Hints"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.6 0c0 1.8-2.8 2-2.8 4m0 3.2v.2"/></svg></button>
+        <button class="hud-btn" id="btn-menu" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
+      </div>
+      <div id="room-view-tools">
+        <button type="button" class="hud-btn" id="btn-room-zoom" aria-controls="scene-view" aria-label="Zoom room" title="Zoom room"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5M8 10h4"/><path class="zoom-plus" d="M10 8v4"/></svg></button>
+        <span id="room-zoom-guide" hidden>Swipe or use arrow keys to pan.</span>
       </div>
       <div id="hud-bottom" class="hidden">
-        <div id="hand-slot" class="hidden" data-label="In hand"></div>
-        <div id="pocket-bar"></div>
-        <div id="bar-key" class="hidden"><span class="keycap-mini">I</span><span>satchel</span></div>
+        <div id="pocket-bar" role="group" aria-label="Quick slots"></div>
+        <button id="hand-slot" type="button" aria-label="No item equipped" disabled></button>
       </div>
     </div>
 
     <!-- dialogue -->
-    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><div id="dialogue-key" class="dialogue-keycap" title="Skip">Enter</div></div>
+    <div id="dialogue" class="hidden"><p id="dialogue-text"></p><button type="button" id="dialogue-key" class="dialogue-keycap" aria-label="Next line" title="Next line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div id="room-feedback" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- main menu -->
-    <div id="menu" class="screen">
-      <div class="menu-inner">
-        <div class="menu-house" aria-hidden="true">
-          <svg viewBox="0 0 200 150" width="200" height="150">
-            <rect x="40" y="60" width="120" height="80" fill="#2b241d"/>
-            <polygon points="30,62 100,18 170,62" fill="#221c16"/>
-            <rect x="88" y="95" width="24" height="45" fill="#171310"/>
-            <rect x="55" y="75" width="20" height="20" fill="#0d0b09"/>
-            <rect x="125" y="75" width="20" height="20" fill="#e8a04c" opacity="0.9">
-              <animate attributeName="opacity" values="0.9;0.9;0.15;0.9;0.9" dur="7s" repeatCount="indefinite"/>
-            </rect>
-            <text x="100" y="120" text-anchor="middle" font-family="Georgia" font-size="13" fill="#8a7a62">17</text>
-          </svg>
-        </div>
-        <h1>HOUSE&nbsp;17</h1>
-        <p class="tagline">The house has been empty for eleven years.<br>It has not been idle.</p>
-        <div class="menu-buttons">
-          <button class="btn primary" id="btn-new">New Game</button>
-          <button class="btn" id="btn-continue" disabled>Continue</button>
-          <button class="btn" id="btn-how">How to Play</button>
-          <button class="btn" id="btn-settings">Settings</button>
-          <button class="btn" id="btn-credits">Credits</button>
-        </div>
-        <p class="menu-foot">a mystery that grows the longer you look · saves automatically</p>
+    <div id="fader"></div>
+  </div>
+
+  <!-- main menu -->
+  <div id="menu" class="screen" inert>
+    <div class="menu-inner">
+      <div class="menu-house" aria-hidden="true">
+        <svg viewBox="0 0 360 220" width="360" height="220" class="title-illustration">
+          <defs>
+            <radialGradient id="title-sky"><stop stop-color="#594033"/><stop offset=".66" stop-color="#261b20"/><stop offset="1" stop-color="#141011" stop-opacity="0"/></radialGradient>
+            <linearGradient id="title-wall" x2="0" y2="1"><stop stop-color="#514034"/><stop offset="1" stop-color="#302825"/></linearGradient>
+            <linearGradient id="title-roof" x2="0" y2="1"><stop stop-color="#292325"/><stop offset="1" stop-color="#171316"/></linearGradient>
+            <linearGradient id="title-window" x2="0" y2="1"><stop stop-color="#f0b66d"/><stop offset="1" stop-color="#825338"/></linearGradient>
+            <pattern id="title-planks" width="22" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.6h22m-6 0v-2" stroke="#1b1717" stroke-opacity=".53" fill="none" stroke-width=".8"/></pattern>
+            <pattern id="title-shingles" width="15" height="8" patternUnits="userSpaceOnUse"><path d="M0 7q3 1 7 0t8 0m-7 0v-4" stroke="#756059" stroke-opacity=".28" fill="none" stroke-width=".65"/></pattern>
+          </defs>
+          <g class="title-haze">
+            <ellipse cx="184" cy="111" rx="169" ry="108" fill="url(#title-sky)"/>
+            <path d="M25 177q53-13 104-6t120-2q48-7 93 7M17 188q68-10 124-5t88 0q59-9 117 1" fill="none" stroke="#a38974" stroke-opacity=".17" stroke-width="1.7"/>
+            <circle cx="240" cy="44" r="13" fill="#baaa93" opacity=".53"/>
+            <path d="M244 31q-16 11-1 26 11-4 11-13t-10-13" fill="#2a2027"/>
+          </g>
+          <g class="title-yard">
+            <path d="M7 190q33 5 59-6l28-6 16 4 31-8 62 8 47-4 44 10 62 2v4H7z" fill="#211918"/>
+            <path d="M3 200q72-11 122-7t91-1q70-5 141 4M15 207q70-6 132-3m67-2q78-5 130 0" stroke="#795948" stroke-opacity=".37" stroke-width="1.1" fill="none"/>
+            <path d="M162 190h46l21 14h-99z" fill="#574434" opacity=".58"/>
+            <path d="M31 191q14-39 16-93l-5-26 10 24 4 22 10-17 4-21 2 23-16 24q4 28 13 65m-19-55-18-11-5-17 2 22 18 16M315 194q-7-36-8-53l3-21 11-23-12 13-5 11-5-20-8-18 5 22 4 23q2 35-7 65m14-46 16-15 5-24-1 28-17 24" fill="#1c1718" stroke="#241b1c" stroke-width="1.5"/>
+            <path d="M13 183h66m-59-16h60m-53-8v29m14-31v27m14-27v24m14-23v24m216 0h60m-58-16h60m-53-7v23m13-26v27m14-25v24m13-22v23" fill="none" stroke="#48372d" stroke-width="1.7" opacity=".8"/>
+          </g>
+          <g class="title-body">
+            <path d="M97 103h164v82H97z" fill="url(#title-wall)" stroke="#201a1a" stroke-width="2"/>
+            <path d="M97 103h164v80H97z" fill="url(#title-planks)"/>
+            <path d="M85 149l27-10h23v47H86z" fill="#302728" stroke="#271e1e" stroke-width="2"/>
+            <path d="M225 134l42-1 17 16v35h-59z" fill="#372d29" stroke="#231b1a" stroke-width="2"/>
+            <path d="M97 171h161m-170 6h49m96 0h52" stroke="#957259" opacity=".39"/>
+            <path d="M98 111h163v9H98z" fill="#241b1b" opacity=".8"/>
+          </g>
+          <g class="title-gables">
+            <path d="M222 53h17v40h-17z" fill="#483831" stroke="#272022" stroke-width="1.5"/>
+            <path d="M220 54h21v-4h-21z" fill="#6c5241"/>
+            <path d="M80 109 180 43l96 67-12 5H91z" fill="url(#title-roof)" stroke="#211b1d" stroke-width="2.2"/>
+            <path d="M83 109 180 43l96 67h-19L180 56l-80 54z" fill="url(#title-shingles)"/>
+            <path d="M135 109V86l45-34 44 33v24z" fill="#574438" stroke="#2a2020" stroke-width="3"/>
+            <path d="M136 108V88l44-33 43 32v21z" fill="url(#title-planks)"/>
+            <path d="m79 109 101-67 97 68M135 86l45-34 44 33M77 151l35-13h25m90-4 45-3 18 19" fill="none" stroke="#9b7961" stroke-opacity=".57" stroke-width="1.5"/>
+            <path d="M165 98V83l15-11 15 11v15z" fill="#201b1e" stroke="#745746" stroke-width="2"/>
+            <path d="M180 75v23m-14-13h28" fill="none" stroke="#644b3d" stroke-width="1.1"/>
+          </g>
+          <g class="title-details">
+            <path d="M108 128h24v28h-24zm117 0h23v28h-23zm41 27h11v15h-11z" fill="#241b1c" stroke="#806451" stroke-width="1.6"/>
+            <path d="M120 128v28m-12-15h24m135 20h10" fill="none" stroke="#6b5141" stroke-width="1.2"/>
+            <g class="title-glow"><path d="M227 130h19v24h-19z" fill="url(#title-window)"/><path d="M236 128v28m-11-15h23" stroke="#573b2b" stroke-width="1.3"/></g>
+            <path d="M143 138h73v7h-73z" fill="#2b2222" stroke="#7f614c" stroke-width="1.4"/>
+            <path d="M149 144v40m60-40v40" stroke="#836651" stroke-width="3"/>
+            <path d="M166 147h26v35h-26z" fill="#332522" stroke="#80614d" stroke-width="2"/>
+            <path d="M170 153h17v18h-17z" fill="#241b1a"/><circle cx="187.5" cy="173" r="1.4" fill="#d1a169"/>
+            <path d="M162 182h34v4h-34zm-5 4h44v3h-44z" fill="#785f4c"/>
+            <path d="m133 164 7-11 4-10m111 27-6-10 4-5" fill="none" stroke="#ae8770" stroke-opacity=".45" stroke-width=".9"/>
+            <text x="179" y="165" fill="#d8a67a" font-family="Georgia,serif" font-size="9" text-anchor="middle">17</text>
+          </g>
+        </svg>
+      </div>
+      <h1>HOUSE&nbsp;17</h1>
+      <aside class="phone-play-tip" aria-label="Phone play tip" data-phone-play-tip="#btn-full-survey" hidden></aside>
+      <div class="menu-buttons">
+        <button class="btn primary" id="btn-full-survey">Full Survey</button>
+        <button class="btn" id="btn-new">Standard Visit</button>
+        <button class="btn" id="btn-continue" disabled>Continue</button>
+        <button class="btn" id="btn-how">How to Play</button>
+        <button class="btn" id="btn-settings">Settings</button>
+        <button class="btn" id="btn-credits">Credits</button>
       </div>
     </div>
-
-    <!-- ending screen -->
-    <div id="ending" class="screen hidden"></div>
-
-    <!-- fader -->
-    <div id="fatigue" aria-hidden="true"></div>
-<div id="fader"></div>
   </div>
+
+  <!-- ending screen -->
+  <div id="ending" class="screen hidden"></div>
+
+  <div id="fatigue" aria-hidden="true"></div>
 
   <!-- popup layer root (kept inside the app so coordinates stay consistent) -->
   <div id="popup-root"></div>
@@ -101,31 +183,645 @@
   <!-- custom cursor -->
   <div id="cursor" aria-hidden="true"><div id="cursor-ring"></div><div id="cursor-dot"></div><div id="cursor-label"></div></div>
 
-  <!-- rotate hint for small portrait screens -->
-  <div id="rotate-hint">
-    <div>
-      <svg width="54" height="54" viewBox="0 0 54 54"><rect x="16" y="6" width="22" height="42" rx="4" fill="none" stroke="#d8c9a8" stroke-width="2.5"/><path d="M44 20 a18 18 0 0 1 4 14" fill="none" stroke="#e8a04c" stroke-width="2.5"/><path d="M50 30 l-2 6 -5 -4" fill="none" stroke="#e8a04c" stroke-width="2.5"/></svg>
-      <p>HOUSE 17 is best explored in landscape.<br>Rotate your device for a clearer look inside.</p>
-    </div>
-  </div>
 </div>
 
 <script src="js/config.js"></script>
+<script src="src/engine/FirstPlayActivity.js"></script>
+<script src="js/first-play.js"></script>
 <script src="js/audio.js"></script>
+<script src="src/engine/HouseCleanup.js"></script>
 <script src="js/core.js"></script>
+<script src="src/engine/HouseDirector.js"></script>
+<script src="src/engine/ReturnShunt.js"></script>
+<script src="src/engine/SecondShadow.js"></script>
+<script src="src/engine/LevelTable.js"></script>
+<script src="src/engine/SecondShadowSpace.js"></script>
+<script src="src/engine/ReturnShuntSpace.js"></script>
+<script src="src/engine/WeightJunction.js"></script>
+<script src="src/engine/ReturnPump.js"></script>
+<script src="src/engine/CorkWalk.js"></script>
+<script src="src/engine/StoneHoist.js"></script>
+<script src="src/engine/BreathRegister.js"></script>
+<script src="src/engine/BlindLanding.js"></script>
+<script src="src/engine/EntityAI.js"></script>
+<script src="src/engine/LintelSurvey.js"></script>
+<script src="src/engine/LastProcession.js"></script>
+<script src="src/engine/BellExchange.js"></script>
+<script src="src/engine/BellKeeperFrames.js"></script>
+<script src="src/engine/BellExchangeActors.js"></script>
+<script src="src/engine/BellExchangeSpatial.js"></script>
+<script src="src/engine/MileOfRain.js"></script>
+<script src="src/engine/TransomWatch.js"></script>
+<script src="src/engine/TransomSpatial.js"></script>
+<script src="src/engine/TransomActors.js"></script>
+<script src="src/engine/TetherCourt.js"></script>
+<script src="src/engine/PardonMeter.js"></script>
+<script src="src/engine/ServiceChime.js"></script>
+<script src="src/engine/ChimeHall.js"></script>
+<script src="src/engine/LongWardGeometry.js"></script>
+<script src="src/engine/LongWard.js"></script>
+<script src="src/engine/WitnessQuarters.js"></script>
+<script src="src/engine/EchoJoint.js"></script>
+<script src="src/engine/EchoJointSpatial.js"></script>
+<script src="js/flashlight.js"></script>
 <script src="js/forest-data.js"></script>
-<script src="js/window-data.js"></script>
 <script src="js/roof-data.js"></script>
 <script src="js/moon-data.js"></script>
 <script src="js/bird-data.js"></script>
 <script src="js/tree-perches.js"></script>
 <script src="js/birds.js"></script>
 <script src="js/anim-registry.js"></script>
+<script src="js/guest-garden-data.js"></script>
+<script src="js/room-art.js"></script>
+<script src="js/furniture-art.js"></script>
+<script src="js/fixture-light.js"></script>
+<script src="js/house-light-cuts.js"></script>
+<script src="js/dining-portrait-data.js"></script>
+<script src="js/dining-dread.js"></script>
+<script src="js/furniture-wear.js"></script>
+<script src="js/house-reactions.js"></script>
+<script src="js/creature-art.js"></script>
+<script src="js/pixel-room.js"></script>
+<script src="js/projection-plans.js"></script>
+<script src="js/projection-run.js"></script>
+<script src="js/painted-witness-plates.js"></script>
+<script src="js/painted-witness-art.js"></script>
+<script src="js/painted-witness.js"></script>
+<script src="js/blank-track.js"></script>
+<script src="js/blank-track-art.js"></script>
+<script src="js/fold-stair.js"></script>
+<script src="js/fold-watch-art.js"></script>
+<script src="src/engine/OffsetPrint.js"></script>
+<script src="js/offset-print-room.js"></script>
+<script src="js/fold-stair-art.js"></script>
+<script src="js/refuge.js"></script>
+<script src="src/engine/HeldStool.js"></script>
+<script src="js/held-stool-room.js"></script>
+<script src="src/engine/SoftLanding.js"></script>
+<script src="js/soft-landing-room.js"></script>
+<script src="src/engine/MovingPoint.js"></script>
+<script src="js/moving-point-room.js"></script>
+<script src="src/engine/StoneStayed.js"></script>
+<script src="js/stone-stayed-room.js"></script>
+<script src="js/refuge-art.js"></script>
+<script src="js/bedrooms.js"></script>
+<script src="js/service-wing.js"></script>
+<script src="js/chime-art.js"></script>
+<script src="js/chime-room.js"></script>
+<script src="js/dispatch-cage.js"></script>
+<script src="js/sluice-bridge-art.js"></script>
+<script src="js/sluice-fauna.js"></script>
+<script src="js/sluice-traces-art.js"></script>
+<script src="js/sluice-escape.js"></script>
+<script src="src/engine/SluiceFooting.js"></script>
+<script src="src/engine/SluiceNativeStage.js"></script>
+<script src="src/engine/SluicePlay.js"></script>
+<script src="src/engine/SluiceRig.js"></script>
+<script src="js/sluice-native.js"></script>
+<script src="js/lantern-cut.js"></script>
+<script src="js/lantern-cut-art.js"></script>
+<script src="js/quiet-puzzle-art.js"></script>
+<script src="js/night-roster.js"></script>
+<script src="js/street-index.js"></script>
+<script src="src/engine/pressure-paper.js"></script>
+<script src="js/pressure-archive-art.js"></script>
+<script src="js/pressure-archive.js"></script>
+<script src="js/office-gallery.js"></script>
+<script src="src/engine/FootstepWitness.js"></script>
+<script src="js/footstep-witness-room.js"></script>
+<script src="src/engine/CornerDeposition.js"></script>
+<script src="js/corner-deposition-art.js"></script>
+<script src="js/corner-deposition-room.js"></script>
+<script src="src/engine/WitnessLining.js"></script>
+<script src="js/witness-lining-art.js"></script>
+<script src="js/witness-lining-room.js"></script>
+<script src="src/engine/DryStairWitnesses.js"></script>
+<script src="js/dry-stair-witness-art.js"></script>
+<script src="src/engine/DryStairSpace.js"></script>
+<script src="js/dry-stair-witness-room.js"></script>
+<script src="src/engine/ReturnedServings.js"></script>
+<script src="js/returned-servings-art.js"></script>
+<script src="js/returned-servings-room.js"></script>
+<script src="src/engine/CreasedAddress.js"></script>
+<script src="src/engine/ReceivingTurntable.js"></script>
+<script src="src/engine/ReceivingTurntableSpace.js"></script>
+<script src="js/receiving-turntable-art.js"></script>
+<script src="js/receiving-turntable-room.js"></script>
+<script src="src/engine/ReceivingWitnessTape.js"></script>
+<script src="js/receiving-witness-tape-art.js"></script>
+<script src="js/receiving-witness-tape-room.js"></script>
+<script src="src/engine/CreasedAddressSpace.js"></script>
+<script src="src/engine/TwoTines.js"></script>
+<script src="src/engine/TwoTinesSpace.js"></script>
+<script src="src/engine/Countervoice.js"></script>
+<script src="js/two-tines-art.js"></script>
+<script src="js/two-tines-room.js"></script>
+<script src="js/creased-address-art.js"></script>
+<script src="js/creased-address-room.js"></script>
+<script src="src/engine/ColdGlass.js"></script>
+<script src="js/cold-glass-art.js"></script>
+<script src="js/cold-glass-room.js"></script>
+<script src="src/engine/ColdGlassSpace.js"></script>
+<script src="src/engine/ReturnedServingsSpace.js"></script>
+<script src="src/engine/still-life.js"></script>
+<script src="js/still-life-workshop.js"></script>
+<script src="js/weight-junction.js"></script>
+<script src="js/return-pump.js"></script>
+<script src="src/engine/HoundGait.js"></script>
+<script src="js/hound-art.js"></script>
+<script src="js/cork-walk.js"></script>
+<script src="js/stone-hoist.js"></script>
+<script src="src/engine/ColdStroke.js"></script>
+<script src="js/cold-stroke-art.js"></script>
+<script src="js/cold-stroke-room.js"></script>
+<script src="js/breath-register-art.js"></script>
+<script src="js/breath-register.js"></script>
+<script src="js/blind-landing-art.js"></script>
+<script src="js/blind-landing.js"></script>
+<script src="src/engine/NellPassage.js"></script>
+<script src="js/nell-passage-art.js"></script>
+<script src="js/nell-passage.js"></script>
+<script src="js/lintel-survey-art.js"></script>
+<script src="js/lintel-survey.js"></script>
+<script src="js/procession-geometry.js"></script>
+<script src="js/procession-webgl.js"></script>
+<script src="js/last-procession.js"></script>
+<script src="js/bell-art.js"></script>
+<script src="src/engine/DreamPracticalLight.js"></script>
+<script src="js/dry-stair-native-art.js"></script>
+<script src="js/dry-stair-native.js"></script>
+<script src="js/returned-servings-native-art.js"></script>
+<script src="js/returned-servings-native.js"></script>
+<script src="js/cold-glass-native-art.js"></script>
+<script src="js/cold-glass-native.js"></script>
+<script src="js/two-tines-native-art.js"></script>
+<script src="js/two-tines-native.js"></script>
+<script src="js/creased-address-native-art.js"></script>
+<script src="js/creased-address-native.js"></script>
+<script src="js/receiving-turntable-native-art.js"></script>
+<script src="js/receiving-turntable-native.js"></script>
+<script src="src/engine/ReceivingWitnessTapeSpace.js"></script>
+<script src="js/receiving-witness-tape-native-art.js"></script>
+<script src="js/receiving-witness-tape-native.js"></script>
+<script src="js/countervoice-actor.js"></script>
+<script src="js/countervoice-art.js"></script>
+<script src="js/countervoice-native.js"></script>
+<script src="js/countervoice-room.js"></script>
+<script src="src/engine/CarriedLantern.js"></script>
+<script src="js/bell-webgl.js"></script>
+<script src="src/engine/FrameBudget.js"></script>
+<script src="src/engine/WalkInput.js"></script>
+<script src="js/bell-view.js"></script>
+<script src="js/bell-keeper-sprite.js"></script>
+<script src="js/bell-room.js"></script>
+<script src="src/engine/WashRinseFlow.js"></script>
+<script src="js/service-room-art.js"></script>
+<script src="js/service-traces.js"></script>
+<script src="js/shed-weather.js"></script>
+<script src="js/rain-art.js"></script>
+<script src="src/engine/MileOfRainSpatial.js"></script>
+<script src="js/rain-spatial-art.js"></script>
+<script src="js/rain-room.js"></script>
+<script src="src/engine/ButtonLedger.js"></script>
+<script src="js/button-ledger-art.js"></script>
+<script src="js/button-ledger-room.js"></script>
+<script src="src/engine/HemExchange.js"></script>
+<script src="src/engine/HemKeeperFrames.js"></script>
+<script src="js/hem-keeper-pixel.js"></script>
+<script src="js/hem-exchange-art.js"></script>
+<script src="js/hem-exchange-room.js"></script>
+<script src="src/engine/TideCabinet.js"></script>
+<script src="js/tide-cabinet-art.js"></script>
+<script src="src/engine/TideCabinetSpatial.js"></script>
+<script src="js/tide-wall-traces.js"></script>
+<script src="js/tide-cabinet-native.js"></script>
+<script src="js/tide-cabinet-room.js"></script>
+<script src="src/engine/UnheardFloor.js"></script>
+<script src="js/unheard-floor-art.js"></script>
+<script src="js/unheard-floor-room.js"></script>
+<script src="src/engine/DressersDouble.js"></script>
+<script src="src/engine/DresserDialInput.js"></script>
+<script src="js/dressers-double-art.js"></script>
+<script src="js/dressers-double-room.js"></script>
+<script src="src/engine/GlassOptics.js"></script>
+<script src="src/engine/FoldingScreen.js"></script>
+<script src="src/engine/DressingLoft.js"></script>
+<script src="src/engine/RailSkid.js"></script>
+<script src="src/engine/FlatShadow.js"></script>
+<script src="src/engine/SceneryDock.js"></script>
+<script src="src/engine/GlassSiding.js"></script>
+<script src="js/glass-siding-traces.js"></script>
+<script src="js/glass-siding-art.js"></script>
+<script src="js/glass-siding-masonry.js"></script>
+<script src="js/glass-siding-native-art.js"></script>
+<script src="js/glass-siding-native.js"></script>
+<script src="js/glass-siding-room.js"></script>
+<script src="js/dressing-usher-art.js"></script>
+<script src="js/dressing-loft-art.js"></script>
+<script src="js/dressing-loft-room.js"></script>
+<script src="js/scenery-dock-dressing-art.js"></script>
+<script src="js/scenery-dock-art.js"></script>
+<script src="js/scenery-dock-room.js"></script>
+<script src="src/engine/FlyLoftFloor.js"></script>
+<script src="src/engine/FlyLoftRoute.js"></script>
+<script src="src/engine/FlyLoftCueBaton.js"></script>
+<script src="src/engine/FlyLoftCase.js"></script>
+<script src="src/engine/FlyLoftFootShadow.js"></script>
+<script src="src/engine/FlyLoftDragRig.js"></script>
+<script src="src/engine/FlyLoftSpace.js"></script>
+<script src="js/fly-loft-actor-art.js"></script>
+<script src="js/fly-loft-art.js"></script>
+<script src="src/engine/ThresholdSlice.js"></script>
+<script src="js/fly-threshold-art.js"></script>
+<script src="js/fly-loft-room.js"></script>
+<script src="src/engine/SeatHinge.js"></script>
+<script src="src/engine/GalleryPlan.js"></script>
+<script src="src/engine/SeatSurface.js"></script>
+<script src="src/engine/AudienceGallery.js"></script>
+<script src="js/audience-gallery-art.js"></script>
+<script src="js/audience-gallery-room.js"></script>
+<script src="src/engine/PromptHorn.js"></script>
+<script src="src/engine/PromptSignal.js"></script>
+<script src="src/engine/PromptFloor.js"></script>
+<script src="src/engine/PitMoutherRig.js"></script>
+<script src="src/engine/PitMouther.js"></script>
+<script src="src/engine/PitTorch.js"></script>
+<script src="js/pit-mouther-art.js"></script>
+<script src="src/engine/PrompterPitSpace.js"></script>
+<script src="js/prompter-pit-art.js"></script>
+<script src="js/prompter-pit-room.js"></script>
+<script src="src/engine/ApronPortal.js"></script>
+<script src="src/engine/ApronTravel.js"></script>
+<script src="src/engine/ApronCollider.js"></script>
+<script src="src/engine/ApronCase.js"></script>
+<script src="src/engine/ApronAdjacent.js"></script>
+<script src="src/engine/ApronMesh.js"></script>
+<script src="src/engine/ApronPlay.js"></script>
+<script src="js/ghost-apron-art.js"></script>
+<script src="js/ghost-apron-room.js"></script>
+<script src="src/engine/MaskCradle.js"></script>
+<script src="src/engine/MaskFloor.js"></script>
+<script src="src/engine/MaskReflection.js"></script>
+<script src="src/engine/MaskRelief.js"></script>
+<script src="src/engine/MaskWalk.js"></script>
+<script src="src/engine/QuietMaskWood.js"></script>
+<script src="js/quiet-mask-art.js"></script>
+<script src="js/quiet-mask-room.js"></script>
+<script src="src/engine/UsherMaze.js"></script>
+<script src="src/engine/UsherSpace.js"></script>
+<script src="src/engine/UsherMotion.js"></script>
+<script src="src/engine/UsherStage.js"></script>
+<script src="src/engine/UsherPose.js"></script>
+<script src="src/engine/UsherDrops.js"></script>
+<script src="src/engine/UsherPlay.js"></script>
+<script src="js/hushed-usher-art.js"></script>
+<script src="js/hushed-usher-room.js"></script>
+<script src="src/engine/SeatRope.js"></script>
+<script src="src/engine/SeatRopeWalk.js"></script>
+<script src="src/engine/SeatRopeArt.js"></script>
+<script src="js/unclaimed-row-visual.js"></script>
+<script src="js/unclaimed-row.js"></script>
+<script src="js/transom-art.js"></script>
+<script src="js/transom-view.js"></script>
+<script src="js/transom-room.js"></script>
+<script src="src/engine/StilledReel.js"></script>
+<script src="js/stilled-reel-art.js"></script>
+<script src="js/stilled-reel-room.js"></script>
+<script src="src/engine/BacklitAlibi.js"></script>
+<script src="js/backlit-alibi-art.js"></script>
+<script src="src/engine/BacklitAlibiSpatial.js"></script>
+<script src="js/backlit-alibi-native-art.js"></script>
+<script src="js/backlit-alibi-native.js"></script>
+<script src="js/backlit-alibi-room.js"></script>
+<script src="src/engine/TensionShelf.js"></script>
+<script src="js/tension-shelf-art.js"></script>
+<script src="src/engine/TensionShelfSpatial.js"></script>
+<script src="js/tension-sprite.js"></script>
+<script src="js/tension-native-traces.js"></script>
+<script src="js/tension-native-art.js"></script>
+<script src="js/tension-native.js"></script>
+<script src="js/tension-shelf-room.js"></script>
+<script src="src/engine/claim-optics.js"></script>
+<script src="js/claim-optics-art.js"></script>
+<script src="js/claim-room.js"></script>
+<script src="js/tether-art.js"></script>
+<script src="js/tether-room.js"></script>
+<script src="js/long-ward-art.js"></script>
+<script src="js/ward-giant.js"></script>
+<script src="js/ward-floor-art.js"></script>
+<script src="src/engine/WardBedMesh.js"></script>
+<script src="js/long-ward-view.js"></script>
+<script src="js/long-ward-room.js"></script>
+<script src="js/return-shunt-art.js"></script>
+<script src="js/return-shunt-felt-map.js"></script>
+<script src="js/surface-trace-mesh.js"></script>
+<script src="js/return-shunt-native-art.js"></script>
+<script src="js/return-shunt-native.js"></script>
+<script src="js/return-shunt-room.js"></script>
+<script src="js/witness-art.js"></script>
+<script src="js/witness-room.js"></script>
+<script src="src/engine/WitnessHandoff.js"></script>
+<script src="js/handoff-art.js"></script>
+<script src="js/handoff-room.js"></script>
+<script src="js/echo-joint-art.js"></script>
+<script src="js/echo-joint-view.js"></script>
+<script src="js/echo-joint-room.js"></script>
+<script src="src/engine/ApertureWard.js"></script>
+<script src="js/aperture-ward-art.js"></script>
+<script src="js/aperture-ward-room.js"></script>
+<script src="src/engine/AbsentCaller.js"></script>
+<script src="js/absent-caller-art.js"></script>
+<script src="js/absent-caller-room.js"></script>
+<script src="src/engine/HangingDocket.js"></script>
+<script src="js/hanging-docket-room.js"></script>
+<script src="src/engine/LowShelf.js"></script>
+<script src="js/low-shelf-room.js"></script>
+<script src="src/engine/LouverLoft.js"></script>
+<script src="js/louver-loft-room.js"></script>
+<script src="src/engine/RepairRoom.js"></script>
+<script src="js/repair-room.js"></script>
+<script src="src/engine/ReliefClerk.js"></script>
+<script src="js/relief-clerk.js"></script>
+<script src="src/engine/MarginOfError.js"></script>
+<script src="js/margin-of-error-room.js"></script>
+<script src="src/engine/PrintmakerSurvey.js"></script>
+<script src="js/printmaker-survey-art.js"></script>
+<script src="js/printmaker-survey-room.js"></script>
+<script src="src/engine/FixedLanding.js"></script>
+<script src="src/engine/FixedLandingWalk.js"></script>
+<script src="src/engine/CagedPendant.js"></script>
+<script src="js/fixed-landing-native-art.js"></script>
+<script src="js/fixed-landing-native.js"></script>
+<script src="js/fixed-landing-art.js"></script>
+<script src="js/fixed-landing-room.js"></script>
+<script src="src/engine/BlindInterval.js"></script>
+<script src="src/engine/BlindIntervalWalk.js"></script>
+<script src="js/blind-interval-native-art.js"></script>
+<script src="js/blind-interval-native.js"></script>
+<script src="js/blind-interval-art.js"></script>
+<script src="js/blind-interval-room.js"></script>
+<script src="src/engine/ThirdFootfall.js"></script>
+<script src="js/third-footfall-art.js"></script>
+<script src="js/third-footfall-room.js"></script>
+<script src="src/engine/QuietCircuit.js"></script>
+<script src="src/engine/QuietCircuitWalk.js"></script>
+<script src="js/quiet-keeper-sprite.js"></script>
+<script src="js/quiet-circuit-native-art.js"></script>
+<script src="js/quiet-circuit-native.js"></script>
+<script src="js/quiet-circuit-art.js"></script>
+<script src="js/quiet-circuit-room.js"></script>
+<script src="src/engine/FalseRookery.js"></script>
+<script src="src/engine/NameSiding.js"></script>
+<script src="src/engine/NameSidingWalk.js"></script>
+<script src="js/name-siding-art.js"></script>
+<script src="js/name-siding-room.js"></script>
+<script src="js/name-siding-native-art.js"></script>
+<script src="js/name-siding-native.js"></script>
+<script src="js/second-shadow-art.js"></script>
+<script src="js/second-shadow-walk-art.js"></script>
+<script src="js/second-shadow-walk.js"></script>
+<script src="js/second-shadow-room.js"></script>
+<script src="js/level-table-art.js"></script>
+<script src="src/engine/LevelTableSpace.js"></script>
+<script src="js/level-table-native-art.js"></script>
+<script src="js/level-table-native.js"></script>
+<script src="js/level-table-room.js"></script>
+<script src="src/engine/PinPocket.js"></script>
+<script src="js/pin-pocket-art.js"></script>
+<script src="js/pin-pocket-room.js"></script>
+<script src="src/engine/CoatShade.js"></script>
+<script src="js/coat-shade-art.js"></script>
+<script src="src/engine/CoatShadeSpace.js"></script>
+<script src="js/coat-shade-native-art.js"></script>
+<script src="js/coat-shade-native.js"></script>
+<script src="js/coat-shade-room.js"></script>
+<script src="src/engine/FalseRookeryWalk.js"></script>
+<script src="js/false-rookery-native-art.js"></script>
+<script src="js/false-rookery-native.js"></script>
+<script src="js/false-rookery-art.js"></script>
+<script src="js/false-rookery-room.js"></script>
+<script src="js/handoff-tape-art.js"></script>
+<script src="js/survey-handoff.js"></script>
+<script src="src/engine/UnfiredPlate.js"></script>
+<script src="js/unfired-plate-art.js"></script>
+<script src="js/unfired-plate-room.js"></script>
+<script src="src/engine/ShiftDummy.js"></script>
+<script src="js/shift-dummy-art.js"></script>
+<script src="js/shift-dummy-room.js"></script>
+<script src="src/engine/OrchardRunoff.js"></script>
+<script src="src/engine/OrchardRunoffSpace.js"></script>
+<script src="src/engine/OrchardEnvironment.js"></script>
+<script src="js/orchard-watcher-art.js"></script>
+<script src="js/orchard-runoff-art.js"></script>
+<script src="src/engine/OrchardTimber.js"></script>
+<script src="js/orchard-runoff-native.js"></script>
+<script src="js/orchard-runoff-room.js"></script>
+<script src="js/campaign-wing.js"></script>
+<script src="js/collector-run.js"></script>
+<script src="js/chalk-yard.js"></script>
+<script src="src/engine/GreenSill.js"></script>
+<script src="src/engine/DryingPassage.js"></script>
+<script src="js/drying-passage-room.js"></script>
+<script src="src/engine/UnplayedNote.js"></script>
+<script src="js/unplayed-note-art.js"></script>
+<script src="src/engine/BorrowedOutline.js"></script>
+<script src="src/engine/OutlineWalk.js"></script>
+<script src="js/outline-walk-art.js"></script>
+<script src="js/outline-walk-room.js"></script>
+<script src="js/borrowed-outline-art.js"></script>
+<script src="js/borrowed-outline-room.js"></script>
+<script src="js/unplayed-note-room.js"></script>
+<script src="src/engine/DutyGear.js"></script>
+<script src="js/duty-gear-art.js"></script>
+<script src="js/duty-gear-room.js"></script>
+<script src="src/engine/Countercopy.js"></script>
+<script src="js/countercopy-art.js"></script>
+<script src="js/countercopy-room.js"></script>
+<script src="src/engine/SecondHeadcount.js"></script>
+<script src="js/second-headcount-art.js"></script>
+<script src="js/second-headcount-room.js"></script>
+<script src="src/engine/NarrowCargo.js"></script>
+<script src="js/narrow-cargo-art.js"></script>
+<script src="js/narrow-cargo-room.js"></script>
+<script src="src/engine/SpeakingTube.js"></script>
+<script src="js/speaking-tube-art.js"></script>
+<script src="js/speaking-tube-room.js"></script>
+<script src="src/engine/ThirdLanding.js"></script>
+<script src="src/engine/FreightPatina.js"></script>
+<script src="js/third-landing-art.js"></script>
+<script src="js/third-landing-room.js"></script>
+<script src="src/engine/StitchedPlan.js"></script>
+<script src="js/stitched-plan-art.js"></script>
+<script src="js/stitched-plan-room.js"></script>
+<script src="src/engine/ReturnTicket.js"></script>
+<script src="src/engine/WaitingPlatform.js"></script>
+<script src="js/waiting-platform-art.js"></script>
+<script src="js/waiting-platform-room.js"></script>
+<script src="js/return-ticket-art.js"></script>
+<script src="js/return-ticket-room.js"></script>
+<script src="src/engine/WaxWitness.js"></script>
+<script src="js/wax-witness-art.js"></script>
+<script src="js/wax-witness-room.js"></script>
+<script src="src/engine/ReleaseCage.js"></script>
+<script src="js/release-cage-art.js"></script>
+<script src="js/release-cage-room.js"></script>
+<script src="src/engine/PaintedStreet.js"></script>
+<script src="js/painted-street-art.js"></script>
+<script src="js/painted-street-room.js"></script>
+<script src="src/engine/RainLane.js"></script>
+<script src="src/engine/RainLaneSpace.js"></script>
+<script src="js/rain-lane-native-art.js"></script>
+<script src="js/rain-lane-native.js"></script>
+<script src="js/rain-lane-art.js"></script>
+<script src="js/rain-lane-room.js"></script>
+<script src="src/engine/BlindPassage.js"></script>
+<script src="js/blind-passage-art.js"></script>
+<script src="js/blind-passage-room.js"></script>
+<script src="src/engine/LowerCistern.js"></script>
+<script src="js/lower-cistern-art.js"></script>
+<script src="js/lower-cistern-room.js"></script>
+<script src="src/engine/SiltNursery.js"></script>
+<script src="js/silt-nursery-art.js"></script>
+<script src="js/silt-rat-rig.js"></script>
+<script src="js/silt-nursery-room.js"></script>
+<script src="src/engine/NeighbourLanding.js"></script>
+<script src="js/neighbour-landing-room.js"></script>
+<script src="src/engine/ShutWindGeometry.js"></script>
+<script src="src/engine/ShutWind.js"></script>
+<script src="src/engine/ShutWindSpatial.js"></script>
+<script src="js/shut-wind-art.js"></script>
+<script src="js/shut-wind-room.js"></script>
+<script src="js/shut-wind-native-art.js"></script>
+<script src="js/shut-wind-native.js"></script>
+<script src="src/engine/ColdHandoff.js"></script>
+<script src="js/cold-handoff-room.js"></script>
+<script src="src/engine/EmptyCot.js"></script>
+<script src="js/empty-cot-art.js"></script>
+<script src="js/empty-cot-room.js"></script>
+<script src="js/green-sill-room.js"></script>
+<script src="src/engine/FalseMeridian.js"></script>
+<script src="js/false-meridian-art.js"></script>
+<script src="js/false-meridian-room.js"></script>
+<script src="src/engine/SurveyUnderprint.js"></script>
+<script src="js/survey-underprint-art.js"></script>
+<script src="js/survey-underprint-room.js"></script>
+<script src="src/engine/ErasedFootway.js"></script>
+<script src="js/erased-footway-art.js"></script>
+<script src="js/erased-footway-room.js"></script>
+<script src="js/boot-room.js"></script>
+<script src="js/minute-carrier.js"></script>
+<script src="js/minute-carrier-art.js"></script>
+<script src="js/wash-receipt.js"></script>
+<script src="js/wash-stock-fixtures.js"></script>
+<script src="js/wash-receipt-art.js"></script>
+<script src="src/engine/Underpaint.js"></script>
+<script src="js/underpaint-art.js"></script>
+<script src="src/engine/TurnedPlace.js"></script>
+<script src="js/turned-place-art.js"></script>
+<script src="src/engine/LastReply.js"></script>
+<script src="js/last-reply-art.js"></script>
+<script src="src/engine/ServiceCourt.js"></script>
+<script src="js/service-court-art.js"></script>
+<script src="src/engine/ServiceCourtSpatial.js"></script>
+<script src="js/service-court-native-art.js"></script>
+<script src="js/underpaint-room.js"></script>
+<script src="js/service-court-native.js"></script>
+<script src="src/engine/KeeperBolt.js"></script>
+<script src="js/keeper-bolt-art.js"></script>
+<script src="js/keeper-bolt-room.js"></script>
+<script src="src/engine/BorrowedMinute.js"></script>
+<script src="src/engine/BorrowedMinuteWalk.js"></script>
+<script src="js/borrowed-minute-native-art.js"></script>
+<script src="js/borrowed-minute-native.js"></script>
+<script src="js/borrowed-minute-art.js"></script>
+<script src="js/borrowed-minute-room.js"></script>
+<script src="src/engine/EmptyShift.js"></script>
+<script src="js/empty-shift-art.js"></script>
+<script src="js/empty-shift-room.js"></script>
+<script src="src/engine/UnderShelfGeometry.js"></script>
+<script src="src/engine/UnderShelf.js"></script>
+<script src="js/under-shelf-art.js"></script>
+<script src="js/under-shelf-room.js"></script>
+<script src="src/engine/WaitingSignal.js"></script>
+<script src="js/waiting-signal-room.js"></script>
+<script src="src/engine/WarmCopy.js"></script>
+<script src="js/warm-copy-art.js"></script>
+<script src="js/warm-copy-room.js"></script>
+<script src="src/engine/SplitTally.js"></script>
+<script src="js/split-tally-room.js"></script>
+<script src="src/engine/LandingMeasure.js"></script>
+<script src="js/landing-measure-room.js"></script>
+<script src="src/engine/WindowLedger.js"></script>
+<script src="js/window-ledger-room.js"></script>
+<script src="js/annex.js"></script>
+<script src="js/sky-archive.js"></script>
+  <script src="js/tableware-art.js"></script>
+<script src="js/wet-fixture-art.js"></script>
+<script src="js/bath-furnishings.js"></script>
+<script src="js/bathroom-dread-art.js"></script>
+<script src="src/engine/toilet-hinge.js"></script>
+<script src="js/plumbing-fixtures.js"></script>
+<script src="js/doorway-view.js"></script>
+<script src="js/window-finish.js"></script>
+<script src="js/storage-art.js"></script>
+<script src="js/floor-hatch-art.js"></script>
+<script src="js/basement-art.js"></script>
+<script src="js/surface-traces.js"></script>
 <script src="js/rooms.js"></script>
+<script src="js/stock-wheels.js"></script>
+<script src="js/study-photo-art.js"></script>
 <script src="js/puzzles.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/fog.js"></script>
 <script src="js/mirror.js"></script>
+<script src="js/investigation.js"></script>
+<script src="js/missing-minute.js"></script>
+<script src="js/survey-files.js"></script>
+<script src="js/porch-retainer-art.js"></script>
+<script src="js/survey-delivery.js"></script>
+<script src="js/quiet-setting-art.js"></script>
+<script src="js/survey-kitchen.js"></script>
+<script src="src/engine/ReceiverImpression.js"></script>
+<script src="js/receiver-impression-art.js"></script>
+<script src="js/survey-receiver.js"></script>
+<script src="src/engine/WestRegisterBench.js"></script>
+<script src="js/west-register-bench.js"></script>
+<script src="js/survey-west.js"></script>
+<script src="src/engine/ArchiveClearance.js"></script>
+<script src="js/archive-clearance-art.js"></script>
+<script src="js/survey-archive.js"></script>
+<script src="js/puzzle-material.js"></script>
+<script src="js/borrow-rail-patina.js"></script>
+<script src="js/borrowed-wall.js"></script>
+<script src="js/negative-space.js"></script>
+<script src="js/dead-feed-trap.js"></script>
+<script src="js/dead-feed.js"></script>
+<script src="src/engine/brass-reader.js"></script>
+<script src="js/brass-reader-art.js"></script>
+<script src="js/brass-reader-puzzle.js"></script>
+<script src="js/door-backplate.js"></script>
+<script src="js/darkroom-bypass.js"></script>
+<script src="js/survey-film.js"></script>
+<script src="js/survey-splice.js"></script>
+<script src="js/survey.js"></script>
+<script src="js/reference-replay.js"></script>
+<script src="js/gate-negative.js"></script>
+<script src="src/engine/CarrierFit.js"></script>
+<script src="js/operator-trail.js"></script>
+<script src="js/demo-records.js"></script>
+<script src="js/counterfoil.js"></script>
+<script src="js/office-patch-bench.js"></script>
+<script src="js/office-report.js"></script>
+<script src="js/return-seal-art.js"></script>
+<script src="js/return-delivery.js"></script>
+<script src="js/undelivered.js"></script>
+<script src="js/street-carrier.js"></script>
+<script src="js/window-custody.js"></script>
+<script src="js/history-archive-data.js"></script>
+<script src="src/engine/HistoryChoiceOrder.js"></script>
+<script src="js/history-archive.js"></script>
+<script src="js/field-notebook.js"></script>
+<script src="js/ending-street.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

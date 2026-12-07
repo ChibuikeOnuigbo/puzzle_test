@@ -1,0 +1,9 @@
+{
+  "scope": "The Second Crossing: authored local room exits and available native actions, not global soft-lock proof.",
+  "editions": 32,
+  "reachable": 516864,
+  "jammed": 9216,
+  "wrongPrint": 50688,
+  "unreachableFinish": 0,
+  "unreachableReturn": 0
+}

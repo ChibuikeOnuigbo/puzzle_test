@@ -1,24 +1,33 @@
 # KNOWN ISSUES
 
-Honest list, ranked by impact. None are blockers; all have workarounds.
+## Current overhaul status
 
-1. **Portrait phones show a "rotate device" overlay** instead of adapting the layout.
-   The 1280×720 logical stage scales to ~0.3× in portrait, which is unreadable, so we ask
-   for landscape. Landscape phones work (popups render unscaled and stay readable).
-2. **Parallax uses SVG group transforms** on pointermove; on very low-end devices this can
+- The playable route reaches both endings. Full Survey has 21 field checks at nine workstations, four demonstration checks, four second-pass checks, five transfer checks, and five report checks. Keeping the master adds three public-register checks or five sealed-custody checks. The development target is 210–240+ active minutes, but there is no reliable first-play duration yet. Earlier budgets are design plans, not measurements. A known-answer replay does not verify the target. [Measured timings](../game_walk/TIMINGS.md) · [Production log](../game_walk/PROGRESS.md)
+- The bedroom encounter advances with the player's actions. The Projection Booth contains two live 2.5D circuits. Leaving or restarting a circuit preserves investigation progress. The Return Circuit restarts from the same starting lamps.
+- The downloadable timing receipt records foreground time up to a tab switch, page exit, or pause. It includes foreground idle time. The opt-in first-play receipt also reports a separate, bounded recent-input estimate. First-time player timing and graphics performance on low-end phones still need measurement.
+- A refresh resumes a room and saved evidence. It can rearm ambience timers, and a transient false kitchen returns to its real layout. Dialogue resumes at the scene rather than the exact typed character.
+- The six quick slots and selected item save with the run. The backpack opens after pickup. The flashlight drains during foreground play, with a dimming beam and brief low-charge dips. Reduced motion keeps the dim beam steady.
+- The earlier inventory selector, settings pagination, and still-render path issues were repaired. The hallway dialogue box leaves the floor hatch clickable.
+- Portrait shows the full room with navigation and inventory outside the scene. Closely spaced objects can still require a closer look with **Zoom room**, especially at 320 pixels wide.
+
+- After filing the second-pass cassette, the basement receiver offers an optional CAM 03 appendix. Compare four stills and file the location of the figure that persists after the lamp recovers. It does not alter required check counts or endings.
+
+## Original notes
+
+1. **Parallax uses SVG group transforms** on pointermove; on very low-end devices this can
    cost a few ms per frame. Mitigation: disable "Parallax depth" or enable "Reduced motion"
    in Settings.
-3. **Dialogue queue can lag behind a fast player** — lines queue and each shows ~2s.
+2. **Dialogue queue can lag behind a fast player** — lines queue and each shows ~2s.
    Clicking the dialogue box skips/advances, which QA confirms works, but a speed-runner
    will see narration for a room they already left. Cosmetic.
-4. **Audio requires a user gesture** (browser policy). The first click unlocks the
+3. **Audio requires a user gesture** (browser policy). The first click unlocks the
    AudioContext; anything "played" before that is silently dropped. By design.
-5. **Photograph clocks in the study scene are decorative at scene scale** — the readable
+4. **Photograph clocks in the study scene are decorative at scene scale** — the readable
    times/symbols live in the close-up popups (the designed path). A player who expects to
    read them off the wall art will need one extra click.
-6. **The QA harnesses are timing-sensitive** — `break.js` section 2 clicks randomly, so
+5. **The QA harnesses are timing-sensitive** — `break.js` section 2 clicks randomly, so
    two runs are not byte-identical (this is intentional fuzzing).
-7. **No mid-dialogue save granularity** — a refresh during a fade transition restores the
+6. **No mid-dialogue save granularity** — a refresh during a fade transition restores the
    destination room but drops any unspoken narration lines. State is never lost.
 
 ## Update: birds v4, tree map, eave shadow & lantern (Sep 2026)
@@ -144,10 +153,8 @@ Verified: shoot.js (39 shots incl. dining + arrow travel) 0 errors, break.js 0 e
 
 ## V6 — The satchel: inventory with an appetite (2026-09-02)
 
-- BAG/POUCH SHIPPED: a child's school satchel, physical object under the study desk (appears in act 2). Five pockets, capacity enforced. HUD bag icon opens the satchel view: five slots, TAKE OUT / PUT IN for carried items (torch, keys, pen, paper).
-- THE RULE, taught by force: on pickup the character finds Entry 17 (a loose notebook page, the player reads it in full) and stores it in the satchel as part of the mission. Two room transitions later the page is GONE, replaced by an ink stain shaped like a paragraph. Objective changes to page_gone with three hint tiers.
-- THE LONG CHAIN: pen is in the dining room sideboard drawer (appears only during the quest); blank paper is at the bottom of the child room drawing stack, pen required first; if the child room has been deleted, the paper is filed in the archive NOV box instead (no soft lock). With pen and paper, the satchel view offers REWRITE THE PAGE FROM MEMORY: consumes both, yields the rewritten page (kept in the coat, refused by the bag), restores the previous objective.
-- Lore: the satchel is the boy's (letter: your boy left his coat). Paper stored in anything the house has held gets eaten. Entry 17 doubles as a second source for the knock rhythm.
+- The inspection satchel is under the Study desk. The player can carry Entry 17 or stow it. Two room transitions with the page still stowed leave an ink stain in its place.
+- Find the pen in the Dining Room sideboard and blank paper in the Spare Bedroom plans or Archive NOV box. Use either writing tool with both available to rewrite Entry 17 and recover the knock rhythm.
 - Bonus fix: torch now has an inventory icon (it previously had no ITEM_DEFS entry and never displayed).
 - Old saves heal: bag array merges in on load.
 

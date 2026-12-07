@@ -373,8 +373,6 @@ const Fog = (() => {
         { seed: 405, region: R.ellipse(700, 606, 200, 50), count: 9, rMin: 14, rMax: 38, oMin: 0.06, oMax: 0.14,
           drift: [0, -4], flow: 0.2, rise: -5, sway: 10, wrap: false, shape: "streak", hue: "#c2c8c4", settle: 0.7,
           streamers: STREAM(2, 10, 70, 8000, 0.14) },
-        { seed: 406, region: R.ellipse(1120, 640, 160, 80), count: 8, rMin: 18, rMax: 46, oMin: 0.06, oMax: 0.14,
-          drift: [3, -2], flow: 0.3, rise: -3, sway: 16, wrap: false, shape: "blob", hue: "#7a7264", settle: 0.7 },
         { seed: 407, region: R.rect(0, 180, 1280, 110), count: 12, rMin: 40, rMax: 104, oMin: 0.04, oMax: 0.1,
           drift: [6, 0], flow: 0.35, rise: -1, sway: 44, wrap: true, shape: "blob", hue: "#8f8778", settle: 0.75 },
         { seed: 408, region: R.ellipse(960, 200, 180, 70), count: 10, rMin: 22, rMax: 54, oMin: 0.05, oMax: 0.12,
@@ -698,8 +696,7 @@ const Fog = (() => {
                   condensation that runs on the pane, one breath from the
                   drain. The fog here always smells faintly of copper.
      DININGROOM   chandelier shaft over the table, dawn glass on the left,
-                  steam rising off the spoilt food while it lasts, and a
-                  breath from the garbage before the house takes it away.
+                  and steam rising from the feast.
      CONSERVATORY the wettest room: three glass shafts, four sliding drips,
                   two floor ribbons, an eddy in the centre, and the most
                   aggressive weather of any room. More fog than anywhere.
@@ -1871,7 +1868,8 @@ const Fog = (() => {
       if (hole) {
         const hx = parseFloat(hole.getAttribute("cx"));
         const hy = parseFloat(hole.getAttribute("cy"));
-        if (!isNaN(hx) && !isNaN(hy)) beam = { x: hx, y: hy, r: 190 };
+        const radius = Number(hole.getAttribute("r")) * Number(hole.getAttribute("opacity"));
+        if (!isNaN(hx) && !isNaN(hy) && radius > 0) beam = { x: hx, y: hy, r: radius };
       }
     }
 

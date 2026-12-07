@@ -1,0 +1,10 @@
+[data-return-work="sleeve"] .work-illustration{padding:.4rem .55rem;background:#241d17;border:0}
+[data-return-work="sleeve"] .return-seal-tags{display:grid;justify-content:center;grid-template-columns:minmax(0,15rem);gap:.2rem}
+[data-return-work="sleeve"] .return-seal-tag,[data-return-work="sleeve"] .return-seal-sample{width:100%;height:auto;display:block}
+[data-return-work="sleeve"] .return-seal-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+[data-return-work="sleeve"] .return-seal-samples button{min-width:0;padding:.2rem .14rem .3rem;line-height:1.05;touch-action:manipulation}
+[data-return-work="sleeve"] .return-seal-samples button span{font-size:.84rem}
+[data-return-work="sleeve"] .return-seal-tools{display:flex;gap:.42rem;flex-wrap:wrap}
+[data-return-work="sleeve"] .return-seal-tools .btn{min-height:44px;touch-action:manipulation}
+
+.work-illustration > .return-seal-tag{margin:.2rem auto 0;width:min(100%,17rem)}

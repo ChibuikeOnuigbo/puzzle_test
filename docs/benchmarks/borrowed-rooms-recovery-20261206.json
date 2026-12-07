@@ -1,0 +1,13 @@
+{
+  "trials": 1000,
+  "modeledRooms": 2,
+  "randomActions": 224000,
+  "continued": 4000,
+  "simulatedSuspensions": 14462,
+  "missedEchoes": 1000,
+  "porterCatches": 500,
+  "borrowedRecovered": 1000,
+  "emptyRecovered": 1000,
+  "nativeCollisionSamples": 39000,
+  "maxPorterRecoveryCasts": 2
+}
