@@ -120,9 +120,9 @@ const OfficeGallery = (() => {
         ${s.filed?"":'<path d="M850 305h135v79H850Z" fill="#cfb387" stroke="#8b6a53" stroke-width="4"/><path d="M867 332h101m-101 10h101m-101 10h101" stroke="#625043" stroke-width="3" stroke-dasharray="3 4"/>'}</g>`:""}
         ${xs.map((x,i)=>`<g id="v_gallery-lane-${i}"><path d="M${x-100} 597H${x+100}l-5 61h-190Z" fill="${lit(i)?"#865d43":"#4b4d4d"}" stroke="${lit(i)?"#d7ac78":"#8c8782"}" stroke-width="4"/>
           ${glyph(i,x,623,1.2,"#f0cc9c")}<path d="M${x-29} 646h58" stroke="${lit(i)?"#f0ba7f":"#b9b8ad"}" stroke-width="${lit(i)?4:2}"/></g>`).join("")}
-        ${corner.art}<g id="v_gallery-cover">${panels}</g>
+        ${corner.art}${FootstepWitnessRoom.entryArt()}<g id="v_gallery-cover">${panels}</g>
       </g>
-      <g id="layer-front"></g><g id="hotspots">${corner.hit}
+      <g id="layer-front"></g><g id="hotspots">${corner.hit}${FootstepWitnessRoom.entrySpot(hs)}
         ${RoomArt.doorHit(hs,"gallery-back",returnOpening,returnLabel(s))}
         ${PressureArchive.entrySpot(hs)}
         ${PressureArchive.pageSpot("letter",hs)}

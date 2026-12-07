@@ -22,6 +22,8 @@ async function visitOfficeGallery(page, hit, shot = async () => {}, {includeArch
   await hit(page,"gallery-roller");
   await page.locator('[data-gallery-filed="true"]').waitFor();
   await shot(page,"walk-office-attendance");
+  if(await page.evaluate(()=>FootstepWitnessRoom.open()&&!State.flag("footstep-witness")?.filed))
+    await require("./footstep-witness").visitFootstepWitness(page,hit,shot);
   if(await page.evaluate(()=>typeof CornerDepositionRoom!=="undefined"&&CornerDepositionRoom.pending()))
     await require("./corner-deposition").visitCornerDeposition(page,hit,shot,{dryStair:true});
   if(includeArchive&&await page.evaluate(()=>PressureArchive.available())) await require("./pressure-archive").visitPressureArchive(page,hit,shot);

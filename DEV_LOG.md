@@ -1,5 +1,9 @@
 # House 17 development log
 
+## The Second Pair: the witness below the Watch Gallery
+- After keeping the original attendance strip in Act IV Full Survey, follow intact boards across the freight floor and ask Nell’s impression to hold a pressure tread while you work the release from the far side. Loose boards send her back, not the player; the return and the original survey route remain open. The letter by the spare boots explains how Mara hid people in the freight count.
+- Human first-time duration still unverified. Next: recheck the ordinary exit and add a distinct story route rather than repeating this crossing.
+
 ## Give the Watch Gallery two grounded thresholds
 - The Transfer Landing and Watch Gallery now meet at full-height frames aligned to their floors. You can see the real neighboring room in either direction. The Transfer Landing’s small fixtures are on separate surfaces instead of underneath the gallery hotspot. The Street Index uses a visible floor hatch rather than the old corner doorway. The watcher stands on the real floor, and the lamp has a fixed ceiling support.
 - Saved handoff choices, living-watcher recovery, and ordinary routes keep their existing rules. Next move into an original Act IV story slice; first-time duration remains unverified.

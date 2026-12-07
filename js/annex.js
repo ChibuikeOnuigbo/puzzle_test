@@ -390,7 +390,8 @@ const Annex = (() => {
 
     blindrecessleft: BlindRoom.actions,
     blindrecessright: BlindRoom.actions,
-    officegallery: {...OfficeGallery.actions,...PressureArchive.leads.officegallery,...StillLifeWorkshop.leads.officegallery,"corner-entry":CornerDepositionRoom.actions["corner-entry"]},
+    footstepfloor:FootstepWitnessRoom.actions,footstepwindow:FootstepWitnessRoom.actions,footstepstore:FootstepWitnessRoom.actions,
+    officegallery: {...OfficeGallery.actions,"fw-entry":FootstepWitnessRoom.actions["fw-entry"],...PressureArchive.leads.officegallery,...StillLifeWorkshop.leads.officegallery,"corner-entry":CornerDepositionRoom.actions["corner-entry"]},
     cornerstudio:CornerDepositionRoom.actions,cornerproof:CornerDepositionRoom.actions,cornerstock:{...CornerDepositionRoom.actions,...WitnessLiningRoom.actions},
     lininghoop:WitnessLiningRoom.actions,liningsample:{...WitnessLiningRoom.actions,...DryStairWitnessRoom.actions},
     drystairjunction:DryStairWitnessRoom.actions,drystairrail:DryStairWitnessRoom.actions,drystairshutter:DryStairWitnessRoom.actions,
@@ -848,6 +849,7 @@ const Annex = (() => {
 
     blindrecessleft: BlindRoom.scene,
     blindrecessright: BlindRoom.scene,
+    footstepfloor:FootstepWitnessRoom.scene,footstepwindow:FootstepWitnessRoom.scene,footstepstore:FootstepWitnessRoom.scene,
     officegallery: OfficeGallery.scene,
     drystairjunction:DryStairWitnessRoom.scene("drystairjunction"),drystairrail:DryStairWitnessRoom.scene("drystairrail"),drystairshutter:DryStairWitnessRoom.scene("drystairshutter"),
     lininghoop:WitnessLiningRoom.scene("lininghoop"),liningsample:WitnessLiningRoom.scene("liningsample"),
@@ -1036,7 +1038,7 @@ const Annex = (() => {
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
     floors.Basement.push(...UnfiredPlateRoom.listed(),...ShiftDummyRoom.listed(),...OrchardRunoffRoom.listed());
-    if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed(),...DryStairWitnessRoom.listed());
+    if (OfficeGallery.available()) floors.Upstairs.push("officegallery",...PressureArchive.roomName(),...CornerDepositionRoom.listed(),...WitnessLiningRoom.listed(),...DryStairWitnessRoom.listed(),...FootstepWitnessRoom.listed());
     if (StillLifeWorkshop.available() || StillLifeWorkshop.owns(State.get().room)) floors.Upstairs.push("stillworkshop");
     floors.Upstairs.push(...WeightRoom.listed(),...PumpRoom.listed(),...CorkRoom.listed(),...HoistRoom.listed(),...BreathRoom.listed(),...BlindRoom.listed(),...NellRoom.listed(),...LintelRoom.listed(),...ProcessionRoom.listed(),...BellRoom.listed(),...RainRoom.listed(),...ButtonLedgerRoom.listed(),...HemExchangeRoom.listed(),...TideCabinetRoom.listed(),...UnheardFloorRoom.listed(),...DressersDoubleRoom.listed(),...GlassSidingRoom.listed(),...DressingLoftRoom.listed(),...SceneryDockRoom.listed(),...FlyLoftRoom.listed(),...AudienceGalleryRoom.listed(),...PrompterPitRoom.listed(),...GhostApronRoom.listed(),...QuietMaskRoom.listed(),...HushedUsherRoom.listed(),...UnclaimedRow.listed(),...TransomRoom.listed(),...StilledReelRoom.listed(),...BacklitAlibiRoom.listed(),...TensionShelfRoom.listed(),...TetherRoom.listed(),...ClaimRoom.listed(),...LongWardRoom.listed(),...WitnessRoom.listed(),...HandoffRoom.listed(),...EchoJointRoom.listed(),...ApertureRoom.listed(),...CallerRoom.listed(),...PrintmakerRoom.listed(),...FixedLandingRoom.listed(),...BlindIntervalRoom.listed(),...ThirdFootfallRoom.listed());
     floors.Basement.push(...QuietCircuitRoom.listed());
@@ -1095,6 +1097,7 @@ const Annex = (() => {
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
           if (exit === "trackreceive") return BlankTrack.crossed();
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
+          if(FootstepWitnessRoom.owns(room)||FootstepWitnessRoom.owns(exit))return FootstepWitnessRoom.link(room,exit);
           if(SoftLandingRoom.owns(room)||SoftLandingRoom.owns(exit))return SoftLandingRoom.link(room,exit);
           if(HeldStoolRoom.owns(room)||HeldStoolRoom.owns(exit))return HeldStoolRoom.linked(room,exit);
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
