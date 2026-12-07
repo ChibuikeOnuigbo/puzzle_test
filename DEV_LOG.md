@@ -4396,3 +4396,13 @@ or campaign-wide critical bug count is claimed.
   detail within the existing 512 dynamic-quad ceiling; Low stays light.
 - No change to the witness marks, matching pins, ordinary exits,
   clue positions, optional story, or measured first-play duration.
+
+### The Waiting Platform
+- The turned recorder provides a sound lure and the front hatch leads to
+  a playable platform. The iron screen changes the walkable route and
+  moves its own shadow; its swept rail protects anyone standing in it.
+- The conductor stops in a clear torch beam and only speeds up after two
+  seconds unseen. The bench is real crouch cover. The usual hatch stays
+  open and the wax cylinder stays with you if you're caught.
+- Room view and first person share the physical room. No measured human
+  campaign duration yet; keep timing verified runs separate from drills.

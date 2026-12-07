@@ -194,8 +194,10 @@ const BellWebGL=(()=>{
        return light;
      }`:`vec3 lampWash() { return vec3(0.); }`;
    const shadowBoxes=carried&&quality!=="low"?(world.lampBoxes||[]).slice(0,3):[];
-   const shadows=shadowBoxes.length?`
+   const movingShade=carried&&quality!=="low"&&typeof world.movingLampBox==="function";
+   const shadows=(shadowBoxes.length||movingShade)?`
      uniform bool handCasts;
+     ${movingShade?"uniform vec3 movingShadeLo,movingShadeHi;":""}
      float carryOcclusion(vec3 d,vec3 lo,vec3 hi) {
        bvec3 parallel=lessThan(abs(d),vec3(.001));
        if((parallel.x&&(handOrigin.x<lo.x||handOrigin.x>hi.x))||
@@ -212,7 +214,8 @@ const BellWebGL=(()=>{
        float endT=min(min(farT.x,farT.y),farT.z);
        return step(max(t,.015),min(endT,.979));
      }`:"";
-   const shadeAt=shadowBoxes.map(v=>"carryOcclusion(r,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")").join("+");
+   const shadeAt=[...shadowBoxes.map(v=>"carryOcclusion(r,"+vec([v.x0,0,v.z0])+","+vec([v.x1,v.h,v.z1])+")"),
+      ...(movingShade?["carryOcclusion(r,movingShadeLo,movingShadeHi)"]:[])].join("+");
    const carriedLight=carried?`
      uniform vec3 handOrigin;
      uniform bool handOn;
@@ -253,7 +256,7 @@ const BellWebGL=(()=>{
      return {p,point:gl.getAttribLocation(p,"point"),paint:gl.getAttribLocation(p,paint),
         source:uniform("practicalSources[0]"),zones:uniform("practicalZones[0]"),power:uniform("practicalPower"),axes:uniform("practicalAxes[0]"),tints:uniform("practicalTints[0]"),
         finish:uniform("surfaceFinish"),eye:uniform("eye"),x:uniform("axisX"),y:uniform("axisY"),z:uniform("axisZ"),focal:uniform("focal"),lamp:uniform("lamp"),
-        handOrigin:uniform("handOrigin"),handOn:uniform("handOn"),handCasts:uniform("handCasts")};
+        handOrigin:uniform("handOrigin"),handOn:uniform("handOn"),handCasts:uniform("handCasts"),movingShadeLo:uniform("movingShadeLo"),movingShadeHi:uniform("movingShadeHi")};
    };
    const initBuffer=(b,a,usage)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,usage);};
    function spriteFrame(angle){
@@ -374,6 +377,7 @@ const BellWebGL=(()=>{
      }
      const hand=carried?CarriedLantern.pose(v,(x,z)=>world.lampFootprint(x,z,s),reduced,isTorch?"torch":"lantern"):null;
      const source=hand?.origin??[v.x,(v.eyeY??1.57)-.38,v.z];
+     const slideShadow=movingShade?world.movingLampBox(s):null;
      const uniforms=t=>{
        gl.useProgram(t.p);
        if(t.finish!==null)gl.uniform1f(t.finish,0);
@@ -383,6 +387,10 @@ const BellWebGL=(()=>{
        gl.uniform1i(t.lamp,v.lamp?1:0);
        if(carried&&t.handOrigin!==null)gl.uniform3fv(t.handOrigin,source);
        if(carried&&t.handOn!==null)gl.uniform1i(t.handOn,v.lamp?1:0);
+       if(slideShadow&&t.movingShadeLo!==null){
+         gl.uniform3f(t.movingShadeLo,slideShadow.x0,0,slideShadow.z0);
+         gl.uniform3f(t.movingShadeHi,slideShadow.x1,slideShadow.h,slideShadow.z1);
+       }
        if(carried&&t.handCasts!==null)gl.uniform1i(t.handCasts,(world.lampBoxesActive?.(s)??true)?1:0);
        if(litStage&&t.source!==null){
          gl.uniform3fv(t.source,sourcePos);gl.uniform4fv(t.zones,lightZones);gl.uniform3fv(t.power,lightPower);gl.uniform3fv(t.axes,lightAxes);gl.uniform3fv(t.tints,lightTints);

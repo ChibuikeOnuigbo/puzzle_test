@@ -168,6 +168,7 @@ const State = (() => {
     if (st.room==="erasedfootway"||st.room==="underprintstep") return "The Erased Footway";
     if (st.room==="surveyunderprint") return "Survey Underprint";
     if (st.room==="falsemeridian") return "The False Meridian";
+    if (st.room==="waitplatform") return "The Waiting Platform";
     if (st.room==="returnbench") return "The Original Return";
     if (st.room==="behindreturns") return "Behind the Returns";
     if (st.room==="plancloset"||st.room==="stitchtable") return "The Stitched Plan";

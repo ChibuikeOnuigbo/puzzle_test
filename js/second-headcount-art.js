@@ -96,9 +96,9 @@ const SecondHeadcountArt=(W=>{
   const x=805,y=267;
   return V(x,y,P("M-58-23v-100q4-33 41-44h38q43 12 42 44v198h-121Z","url(#sc-wood)","#2e2826",3)+
     (q==="low"?"":P("M-44-119q14-32 36-37m-29 114v100m78-78v62","none","#92775e",1.5))+
-    E(2,-98,35,34,"#cbb28c","#514439")+E(2,-98,30,29,"#b8a383","#604e41")+
+    (WaitingPlatformRoom.available()?"":E(2,-98,35,34,"#cbb28c","#514439")+E(2,-98,30,29,"#b8a383","#604e41")+
     A(12,i=>'<g transform="rotate('+(i*30)+' 2 -98)">'+P("M2-123v5","none","#4c453b",1.5)+'</g>')+
-    P("M2-112v15l12 8","none","#503b35",2.4)+E(2,-98,2.7,2.7,"#4e3d34")+
+    P("M2-112v15l12 8","none","#503b35",2.4)+E(2,-98,2.7,2.7,"#4e3d34"))+
     R(-46,-50,92,108,"#4a4037","#2e2927",2)+R(-27,-29,56,11,"#211e1d","#958365",1.4)+
     G("sc-stamp",P("M39-7l34 10 12 36m-46-46h-3","none","#292623",10)+P("M40-8l32 11 12 35","none","#8a765e",4)+E(85,41,7,11,"#aa906e"))+
     (s.stamped&&!s.filed?G("sc-paper",P("M-27 29h57l5 47-64 2Z","#c4b89d","#6b5b49",2)+
@@ -122,13 +122,13 @@ const SecondHeadcountArt=(W=>{
  }
  function render(room,s,e,q,hs,preview=false){
   const outer=room===W.outer;
-  const art=outer?vestibule(e,q,preview):clerk(s,e,q,preview)+BlindPassageRoom.north(preview);
+  const art=outer?vestibule(e,q,preview):clerk(s,e,q,preview)+BlindPassageRoom.north(preview)+WaitingPlatformRoom.attach(preview);
   let hot="";
   if(!preview){
    const h=(id,x,y,w,h,label)=>hs("sc-"+id,x,y,w,h,label,"v_sc-"+id);
    if(outer)hot=h("out",...l,"Return to the wetting alcove")+h("clock",...r,"Go to the time recorder");
    else{
-    hot=h("back",...l,"Return to the north threshold")+NarrowCargoRoom.entry(hs)+BlindPassageRoom.anchor(W.inner,hs);
+    hot=h("back",...l,"Return to the north threshold")+NarrowCargoRoom.entry(hs)+BlindPassageRoom.anchor(W.inner,hs)+WaitingPlatformRoom.anchor(hs,preview);
     if(!s.stamped)hot+=W.names.map((n,i)=>h("card-"+i,379+i*84,192,68,149,
        ((s.selected&(1<<i))?"Clear ":"Select ")+n+", "+note[W.profiles.indexOf(e.shape[i])])).join("")+
       h("stamp",846,250,78,88,"Pull the time recorder’s lever");

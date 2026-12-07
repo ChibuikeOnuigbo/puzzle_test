@@ -198,13 +198,14 @@ const Annex = (() => {
     outlineward:BorrowedOutlineRoom.actions,outlinemount:BorrowedOutlineRoom.actions,
     dutygear: {...DutyGearRoom.actions,"cp-in":CountercopyRoom.actions["cp-in"]},
     countercopy:CountercopyRoom.actions,copywash:{...CountercopyRoom.actions,"sc-entry":SecondHeadcountRoom.actions["sc-entry"]},
-    norththreshold:SecondHeadcountRoom.actions,northclock:{...SecondHeadcountRoom.actions,"nc-entry":NarrowCargoRoom.actions["nc-entry"],"bp-from-clock":BlindPassageRoom.actions["bp-from-clock"]},
+    norththreshold:SecondHeadcountRoom.actions,northclock:{...SecondHeadcountRoom.actions,"wp-entry":WaitingPlatformRoom.actions["wp-entry"],"wp-turn":WaitingPlatformRoom.actions["wp-turn"],"nc-entry":NarrowCargoRoom.actions["nc-entry"],"bp-from-clock":BlindPassageRoom.actions["bp-from-clock"]},
     cargobay:NarrowCargoRoom.actions,cargoalcove:{...NarrowCargoRoom.actions,"st-entry":SpeakingTubeRoom.actions["st-entry"]},
     tubeloft:SpeakingTubeRoom.actions,tubeend:{...SpeakingTubeRoom.actions,"tl-entry":ThirdLandingRoom.actions["tl-entry"]},
     thirdlanding:ThirdLandingRoom.actions,casefreight:{...ThirdLandingRoom.actions,"sp-entry":StitchedPlanRoom.actions["sp-entry"]},
     plancloset:StitchedPlanRoom.actions,stitchtable:{...StitchedPlanRoom.actions,"bp-open":BlindPassageRoom.actions["bp-open"],"bp-entry":BlindPassageRoom.actions["bp-entry"]},
     behindreturns:{...BlindPassageRoom.actions,"ot-entry":ReturnTicketRoom.actions["ot-entry"]},
     returnbench:ReturnTicketRoom.actions,
+    waitplatform:WaitingPlatformRoom.actions,
     chalkyard: {...ChalkYard.actions,"ef-to-step":ErasedFootwayRoom.actions["ef-to-step"]},
     chalkstore: ChalkYard.actions,
     lanterncut: LanternCut.streetActions,
@@ -623,6 +624,7 @@ const Annex = (() => {
     norththreshold:SecondHeadcountRoom.scene("norththreshold"),northclock:SecondHeadcountRoom.scene("northclock"),
     behindreturns:BlindPassageRoom.scene,
     returnbench:ReturnTicketRoom.scene,
+    waitplatform:WaitingPlatformRoom.scene,
     plancloset:StitchedPlanRoom.scene("plancloset"),stitchtable:StitchedPlanRoom.scene("stitchtable"),
     thirdlanding:ThirdLandingRoom.scene("thirdlanding"),casefreight:ThirdLandingRoom.scene("casefreight"),
     tubeloft:SpeakingTubeRoom.scene("tubeloft"),tubeend:SpeakingTubeRoom.scene("tubeend"),
@@ -1053,6 +1055,7 @@ const Annex = (() => {
           if (NeighbourRoom.owns(room)||NeighbourRoom.owns(exit)) return NeighbourRoom.linked(room,exit);
           if (SiltNurseryRoom.owns(room)||SiltNurseryRoom.owns(exit)) return SiltNurseryRoom.linked(room,exit);
           if (LowerCisternRoom.owns(room)||LowerCisternRoom.owns(exit)) return LowerCisternRoom.linked(room,exit);
+          if (WaitingPlatformRoom.own(room)||WaitingPlatformRoom.own(exit)) return WaitingPlatformRoom.linked(room,exit);
           if (BlindPassageRoom.owns(room)||BlindPassageRoom.owns(exit)) return BlindPassageRoom.linked(room,exit);
           if (StitchedPlanRoom.owns(room)||StitchedPlanRoom.owns(exit)) return StitchedPlanRoom.linked(room,exit);
           if (ThirdLandingRoom.owns(room)||ThirdLandingRoom.owns(exit)) return ThirdLandingRoom.linked(room,exit);
