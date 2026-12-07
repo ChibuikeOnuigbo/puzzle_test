@@ -26,7 +26,8 @@ const SpeakingTubeRoom=((D,A)=>{
   const show=(i,delay)=>{
    const t=setTimeout(()=>{
     if(Rooms.transitioning()||here()!==room||p!==trace)return;
-    p.signals[i]=signals[i];draw(focus);
+    p.signals[i]=signals[i];
+    if(!A.paintReed(g(),i,signals[i]))draw(focus);
    },delay);
    timers.push(t);
   };

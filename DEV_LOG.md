@@ -4320,3 +4320,10 @@ or campaign-wide critical bug count is claimed.
 - Wrong readings do not close any passage. The earlier cargo photo and
   the main campaign remain independent. Tested model uniqueness across
   900 seeded editions; first-time campaign duration is not yet measured.
+
+### Speaking-tube zoom and focus
+- Reflection now changes only its reed drawing, never the whole room
+  between press and response. This preserves the pan and hitboxes,
+  and avoids rendering room materials and adjacent door views twice.
+- Added 360-pixel zoom coverage and the same DOM identity check on
+  desktop, touch and keyboard. The clues, sound and story are unchanged.

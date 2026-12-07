@@ -2,8 +2,8 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),fs=require("node:fs"),Fit=require("../../src/engine/DoorwayFit");
 const base=process.env.HOUSE17_QA_URL,out=process.env.HOUSE17_TUBE_OUT;
 async function run(b,mode,seed){
- const touch=mode==="touch",key=mode==="key",standard=mode==="standard";
- const p=await b.newPage({viewport:touch?{width:800,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+ const portrait=mode==="portrait",touch=mode==="touch"||portrait,key=mode==="key",standard=mode==="standard";
+ const p=await b.newPage({viewport:portrait?{width:360,height:790}:touch?{width:800,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
  const errors=[];
  p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
@@ -17,7 +17,7 @@ async function run(b,mode,seed){
  try{
   await p.goto(base);await p.locator("#loader").waitFor({state:"hidden"});await use(p.locator(standard?"#btn-new":"#btn-full-survey"));await ready("porch");
   await p.evaluate(({mode,seed})=>{
-   Settings.set("quality",mode==="touch"?"low":mode==="key"?"medium":"high");Settings.set("master",0);Settings.set("reducedMotion",true);Settings.set("fog",false);
+   Settings.set("quality",["touch","portrait"].includes(mode)?"low":mode==="key"?"medium":"high");Settings.set("master",0);Settings.set("reducedMotion",true);Settings.set("fog",false);
    State.get().counts.code=String(seed);State.setFlag("entered",true);
    State.setFlag(DryingPassage.key,{route:"quiet",mat:true,passed:true});
    const {start,back,rest}=UnplayedNote.edition(seed);
@@ -34,12 +34,24 @@ async function run(b,mode,seed){
   }
   await press("send");a.match(await p.locator("#room-feedback").textContent(),/needs the brass cone/);
   a.equal(await hs("order").count(),0);a.equal(await hs("cone").count(),0);
-  await press("end");await ready("tubeend");await press("local");
+  await press("end");await ready("tubeend");
+  if(portrait){await p.locator("#btn-room-zoom").tap();await p.locator("#stage.room-zoomed").waitFor();}
+  await press("local");
+  await root.evaluate(el=>{
+   const hits=el.querySelector("#hotspots");
+   const scene=document.getElementById("scene-view"),{scrollTop,scrollLeft}=scene;
+   window.liveReedProof=()=>el.isConnected&&hits===el.querySelector("#hotspots")&&scene.contains(el)&&
+    scrollTop===scene.scrollTop&&scrollLeft===scene.scrollLeft;
+  });
   const trace=async()=>{
    await wait(()=>Array.from(document.querySelectorAll("#scene-holder > svg > #layer-mid > [data-st-manifold] > [data-st-imprint]")).filter(n=>n.dataset.delay).length===2);
    return root.locator(":scope > #layer-mid > [data-st-manifold] > [data-st-imprint]").evaluateAll(ns=>ns.map(n=>({delay:Number(n.dataset.delay),sign:n.dataset.polarity})));
   };
-  const witness=await trace();await shot("witness-tubes");await press("take");await press("back");await ready("tubeloft");
+  const witness=await trace();
+  a.equal(await p.evaluate(()=>window.liveReedProof()),true,"delayed pulses keep the scene, hitboxes, and viewport mounted");
+  await shot("witness-tubes");
+  if(portrait)await p.locator("#btn-room-zoom").tap();
+  await press("take");await press("back");await ready("tubeloft");
   await press("cone");await press("send");
   const initial=await trace();a.notDeepEqual(initial,witness);a.equal(await hs("order").count(),0);
   await shot("mismatched-reeds");
@@ -62,11 +74,11 @@ async function run(b,mode,seed){
   await press("entry");await ready("tubeloft");
   a.ok(await p.evaluate(()=>State.flag("speaking-tube").kept&&State.get().chapterMs["The Speaking Tube"]>0));
   a.equal(await hs("order").count(),0);a.deepEqual(errors,[]);
-  console.log("PASS",mode,seed,"muted witness rhythm and polarity, real cone, decoy routes, physical doors, filed order and Continue");
+  console.log("PASS",mode,seed,"muted witness rhythm and polarity, live reeds do not replace the scene, real cone, decoy routes, physical doors, filed order and Continue");
  }finally{await p.close();}
 }
 (async()=>{
  if(out)fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
- try{for(const [mode,seed] of [["mouse",2136],["touch",7574],["key",9061],["standard",2]])if(!process.argv[2]||process.argv[2]===mode)await run(b,mode,seed);}
+ try{for(const [mode,seed] of [["mouse",2136],["touch",7574],["portrait",6192],["key",9061],["standard",2]])if(!process.argv[2]||process.argv[2]===mode)await run(b,mode,seed);}
  finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

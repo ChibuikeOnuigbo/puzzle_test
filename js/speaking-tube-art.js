@@ -35,25 +35,39 @@ const SpeakingTubeArt=(D=>{
    return '<g data-tube-branch="'+j+'" data-tube-span="'+line.span+'" data-tube-end="'+(line.sealed?"capped":"open")+'">'+pipe("M"+x+" "+y+"h26Q"+(x+37)+" "+y+" "+(x+37)+" "+(y+(j-1)*13)+"T"+(x+60)+" "+row+"h"+l,12)+
    (line.sealed?rect(x+57+l,row-10,12,20,"#887051","#332b23",2,3):mouth(x+62+l,row,7))+'</g>';
  }
- function imprint(row,y,pulse){
-  const x=716,base="M"+x+" "+y+"h190";
-  if(!pulse)return path(base,"none","#665742",1);
-  const z=x+Math.round(pulse.after*.245);
-  return path(base,"none","#665742",1)+path("M"+(x+5)+" "+y+"l5-13 5 13H"+(z-7)+"l7 "+(pulse.up?-21:21)+" 7 "+(pulse.up?21:-21)+"h15","none",row?palette.cyan:palette.gold,3);
+ const lineY=row=>278+row*156;
+ function waveform(y,pulse){
+  if(!pulse)return "";
+  const z=716+Math.round(pulse.after*.245);
+  return "M721 "+y+"l5-13 5 13H"+(z-7)+"l7 "+(pulse.up?-21:21)+" 7 "+(pulse.up?21:-21)+"h15";
+ }
+ function imprint(row,pulse){
+  const y=lineY(row);
+  return path("M716 "+y+"h190","none","#665742",1)+'<path data-st-trace="" d="'+waveform(y,pulse)+
+   '" fill="none" stroke="'+(row?palette.cyan:palette.gold)+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+ }
+ function paintReed(scene,row,pulse){
+  const panel=scene?.querySelector(':scope > #layer-mid > [data-st-manifold] > [data-st-imprint="'+row+'"]');
+  const shape=panel?.querySelector("[data-st-trace]");
+  if(!shape)return false;
+  shape.setAttribute("d",waveform(lineY(row),pulse));
+  panel.dataset.delay=pulse?.after??"";
+  panel.dataset.polarity=pulse?(pulse.up?"up":"down"):"";
+  return true;
  }
  function speaker(ref,s,e,shown){
    let body=rect(327,183,607,351,"url(#st-metal)",palette.edge,5,6)+rect(338,193,585,328,"#3a3833","#a18a69",2,4)+
     path("M340 349h581","none","#292722",3);
    for(const x of [347,914])for(const y of [204,509])body+=screw(x,y);
    for(const i of [0,1]){
-    const y=278+i*156,anchor=442,C=anchor-2,v=s.valves[i],pipes=ref?[e.reference[i]]:e.routes[i];
+    const y=lineY(i),anchor=442,C=anchor-2,v=s.valves[i],pipes=ref?[e.reference[i]]:e.routes[i];
     body+='<g data-st-branches="'+i+'">'+pipes.map((p,j)=>branch(anchor,y,ref?1:j,p)).join("")+'</g>';
     if(!ref)body+=group(i?"st-second":"st-first",circle(C,y,33,"url(#st-metal)","#302a24",4)+
      circle(C,y,22,"#514633","#a78b62",2)+path("M"+C+" "+(y+6)+"l"+(v-1)*17+" -26","none","#cfb17e",7)+
      [0,1,2].map(n=>circle(C+(n-1)*18,y-41,3,n===v?palette.gold:"#6f6655","#271f1c",1)).join(""));
     else body+=mouth(C,y,24)+path("M370 "+y+"h21","none","#ac8a65",3);
     body+=rect(701,y-40,222,79,"#302b20","#a38c62",2,3)+
-     '<g data-st-imprint="'+i+'" data-delay="'+(shown?.[i]?.after??"")+'" data-polarity="'+(shown?.[i]?shown[i].up?"up":"down":"")+'">'+imprint(i,y,shown?.[i])+'</g>';
+     '<g data-st-imprint="'+i+'" data-delay="'+(shown?.[i]?.after??"")+'" data-polarity="'+(shown?.[i]?shown[i].up?"up":"down":"")+'">'+imprint(i,shown?.[i])+'</g>';
    }
    return body;
  }
@@ -99,5 +113,5 @@ const SpeakingTubeArt=(D=>{
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-speaking-tube="'+id+'" data-door-wall="90,50,1190,514"><g id="layer-back">'+
     shell(q,ref)+'</g><g id="layer-mid">'+art+'</g><g id="layer-front"></g><g id="hotspots">'+h+'</g></svg>';
  }
- return Object.freeze({draw});
+ return Object.freeze({draw,paintReed});
 })(SpeakingTube);
