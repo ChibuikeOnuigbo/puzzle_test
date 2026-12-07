@@ -28,3 +28,25 @@ Reproduce from the repository:
 python3 tests/playtest_simulator.py --seeds 1000 --allow-incomplete \
   --with-live-room-rules --with-live-dream-rules
 ```
+
+## Held in Place
+
+After the contact sleeve, the original return is still available.
+A hatch in the Refuge Loft leads down to the Stool Bay. Follow the wear at
+the feet, clip the stool, turn away and return, then step up only if it stayed.
+Nell moves from below the ledge to the raised deck after a real help action.
+The return is still available before and after helping. The room never edits
+the player's notebook except for an explicit, separate passage save.
+
+The separate finite-state test covers both left/right layouts, false copies,
+unclipping, turning, retreat, and the graph to a successful climb. It does not
+add states to the core campaign figure above. The browser test goes through
+the real props and Continue using a seeded Act III entry fixture. The exact
+guided run also visits this room on the longer campaign path. None establishes
+the time a first-time player takes.
+
+Design references: [Blue Prince (Raw Fury)](https://rawfury.com/games/blue-prince/)
+describes a house with a floor plan that can reset; [Disillusion (FM Studio)](https://www.fm-studio.net/press/sheet.php?p=6_Forgotten_Hill_Disillusion)
+describes an uncanny museum that asks the player to distrust appearances.
+House 17 uses those general ideas through physical contact and a deliberate
+look away, with original puzzle logic, prop drawings and dialogue.

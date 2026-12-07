@@ -1,5 +1,11 @@
 # House 17 development log
 
+## Held in Place: a climb through a missing floor
+- Act III Full Survey: after recovering the contact sleeve, return to the Refuge Loft and descend through the hatch beneath the tall hammock. Two stools look alike, but only one leaves wear and a contact shadow. Move it beneath the ledge, tether it, turn away and then climb on what stayed. Help the house’s impression of Nell onto the ledge to hear how Mara got her out.
+- Wrong guesses reset the stool and leave the original hatch open. No timer or inventory gate; the ordinary Balance Walk and West Bedroom route is unchanged. The Red Sock passage only goes in the notebook if the player chooses to add it.
+- Playtime status: no qualified first-time clear time yet. The new path is exercised in the known-answer guide and separately on desktop, keyboard, and touch; those are not human playtime measurements.
+- Next: audit the Act III transfer board evidence and the existing ordinary service exits from the latest main-based build.
+
 ## A grazing look no longer leaks through archive corners
 - The Bell Exchange clips a line of sight against the actual open
   space. Fixed-length samples sometimes stepped across an extremely

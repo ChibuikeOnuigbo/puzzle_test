@@ -56,6 +56,7 @@ const DoorwayView=(()=>{
    signalstreet:{eye:[658,353],span:520,dark:.20,mist:.12,props:["v_signal-meet"]},
    offsetprint:{eye:[642,371],span:515,dark:.23,mist:.14,props:["v_offset-rule","v_offset-print","v_offset-pin-0","v_offset-pin-1","v_offset-pin-2"]},
    offsetwindow:{eye:[647,341],span:543,dark:.22,mist:.11,props:["v_offset-window"]},
+   stoolbay:{eye:[647,415],span:566,dark:.28,mist:.04,props:[]},
    refugeloft:{eye:[550,395],span:570,dark:.25,mist:.12,props:["v_refuge-small-hammock","v_refuge-tall-hammock"]},
    neighbourrefuge:{eye:[640,369],span:550,dark:.24,mist:.07,props:[]},
    windapron:{eye:[649,376],span:550,dark:.23,mist:.08,props:[]},

@@ -256,7 +256,8 @@ const Annex = (() => {
     trackload: BlankTrack.loadActions,
     trackpoints: BlankTrack.pointsActions,
     trackreceive: BlankTrack.receiveActions,
-    refugeloft: Refuge.loftActions,
+    refugeloft: {...Refuge.loftActions,"hs-enter":HeldStoolRoom.actions["hs-enter"]},
+    stoolbay:HeldStoolRoom.actions, stoollanding:HeldStoolRoom.actions,
     refugewalk: Refuge.walkActions,
     handoff: {...SurveyHandoff.actions,"hoist-entry":HoistRoom.enter,"unfired-entry":UnfiredPlateRoom.actions["unfired-entry"],...PressureArchive.leads.handoff},
     sootbay:UnfiredPlateRoom.actions,ceramicrack:UnfiredPlateRoom.actions,coldrange:{...UnfiredPlateRoom.actions,"shift-entry":ShiftDummyRoom.actions["shift-entry"]},
@@ -690,6 +691,7 @@ const Annex = (() => {
     trackpoints: BlankTrackArt.points,
     trackreceive: BlankTrackArt.receiving,
     refugeloft: RefugeArt.loft,
+    stoolbay:HeldStoolRoom.scene, stoollanding:HeldStoolRoom.scene,
     refugewalk: RefugeArt.walk,
     handoff: SurveyHandoff.scene,
     sootbay:UnfiredPlateRoom.scene("sootbay"),ceramicrack:UnfiredPlateRoom.scene("ceramicrack"),coldrange:UnfiredPlateRoom.scene("coldrange"),
@@ -1016,6 +1018,7 @@ const Annex = (() => {
     if (StreetIndex.available()) floors.Upstairs.push("streetindex");
     floors.Upstairs.push(...NeighbourRoom.listed(),...ShutWindRoom.listed());
     if (Refuge.available()) floors.Upstairs.push("refugeloft", "refugewalk");
+    floors.Upstairs.push(...HeldStoolRoom.listed());
     floors.Upstairs.push(...ColdGlassRoom.listed(),...TwoTinesRoom.listed(),...CountervoiceRoom.listed(),...CreasedAddressRoom.listed(),...ReceivingTurntableRoom.listed(),...ReceivingWitnessTapeRoom.listed());
     if (WashReceipt.canVisit() || WashReceipt.active()) floors["Ground floor"].push("stockpantry", "stockwash",...ReturnedServingsRoom.listed());
     floors["Ground floor"].push(...UnderpaintRoom.listed(),...KeeperBoltRoom.listed(),...UnderShelfRoom.listed(),...BorrowedMinuteRoom.listed(),...EmptyShiftRoom.listed());
@@ -1065,6 +1068,7 @@ const Annex = (() => {
           if (exit === "trackload" || exit === "trackpoints") return BlankTrack.showEntry() || BlankTrack.active();
           if (exit === "trackreceive") return BlankTrack.crossed();
           if (room === "trackreceive" && exit === "projection") return BlankTrack.done();
+          if(HeldStoolRoom.owns(room)||HeldStoolRoom.owns(exit))return HeldStoolRoom.linked(room,exit);
           if (exit === "refugeloft" || exit === "refugewalk") return Refuge.available();
           if (room === "refugewalk" && exit === "westbedroom") return Refuge.has("lifted");
           if(FlyLoftRoom.own(room)||FlyLoftRoom.own(exit))return FlyLoftRoom.linked(room,exit);

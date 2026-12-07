@@ -228,6 +228,7 @@ const State = (() => {
     if (["minuterack","minutegantry","minutemouth"].includes(st.room)) return "The Uncut Carrier";
     if (["foldcourt","foldrelay","foldlobby","foldstair"].includes(st.room)) return "The Folded Stair";
     if (["trackload","trackpoints","trackreceive"].includes(st.room)) return "The Blank Track";
+    if (typeof HeldStoolRoom !== "undefined" && HeldStoolRoom.owns(st.room)) return "Held in Place";
     if (["refugeloft","refugewalk"].includes(st.room)) return "The Empty Hammocks";
     if (["lanterncut","waitingroom","tramsteps"].includes(st.room)) return "Beyond the Last Lamp";
     if (st.room === "streetindex" && !st.flags["street-index-filed"]) return "The Street Index";

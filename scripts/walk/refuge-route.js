@@ -44,6 +44,23 @@ async function refugeRoute(page, hit, travel, close, shot = async () => {}) {
   await page.getByRole("dialog",{name:"MARA’S CONTACT SLEEVE",exact:true}).waitFor();
   await shot(page,"walk-refuge-sleeve");
   await close(page);
+  await travel("refuge-loft","refugeloft");
+  await travel("hs-enter","stoolbay");
+  const stool = page.getByRole("button",{name:/stool\. Scuffed floor and a contact shadow/});
+  if(await page.evaluate(()=>navigator.maxTouchPoints>0))await stool.tap();
+  else await stool.click();
+  await hit("hs-clip");
+  await hit("hs-turn");
+  await page.locator('#scene-holder > svg[data-side="wall"]').waitFor();
+  await hit("hs-turn");
+  await page.locator('#scene-holder > svg [data-step-position="ledge"]').waitFor();
+  await travel("hs-step","stoollanding");
+  await hit("hs-help");
+  await page.getByRole("dialog",{name:"THE RED SOCK"}).waitFor();
+  await close(page);
+  await travel("hs-back","stoolbay");
+  await travel("hs-back","refugeloft");
+  await travel("refuge-walk","refugewalk");
   await travel("refuge-stair","westbedroom");
 }
 

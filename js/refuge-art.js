@@ -79,7 +79,7 @@ const RefugeArt = (() => {
       + hit(hs,"canvas",546,155,254,149,"Read the hanging canvas tracing")
       + hit(hs,"screen",244,263,115,298,"Reach the unload strap behind the felt screen")
       + (has("yoke")?"":hit(hs,"yoke",470,496,147,94,"Take the split yoke beneath the hammock"));
-    return frame("loft",things,spots,true);
+    return frame("loft",things+HeldStoolRoom.homeArt(),spots+HeldStoolRoom.homeSpot(hs),true);
   }
   function walk(hs) {
     const raised=has("lifted"), snag=has("snag"), brake=has("brake");
