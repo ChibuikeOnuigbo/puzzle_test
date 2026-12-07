@@ -4,6 +4,10 @@ const SluiceFauna=(()=>{
   function scorpion(x,y,s,pose){
     const danger=pose==="strike", away=pose==="away", quality=Settings.get("quality");
     const detail=quality!=="low", high=quality==="high";
+    // The material lives on each animated component: no global overlay,
+    // no raster art on Low, and no filter on the full creature/scene.
+    const skin=(shape,d,opacity,ink="carapace")=>detail?`<${shape} ${d} data-sluice-cuticle="${ink}" fill="url(#sluice-cuticle-${ink})" opacity="${opacity}" pointer-events="none"/>`:"";
+    const body="M-48 141q-1-26 21-45 31-19 60 4 18 13 18 35l-12 31q-38 25-71 2Z";
     // Each toe and its contact patch are computed from the same endpoints.
     const limbs=Array.from({length:4},(_,i)=>[-1,1].map(sign=>({
       sign,i,rootX:sign*(38-i*3),rootY:130-i*10,
@@ -40,7 +44,8 @@ const SluiceFauna=(()=>{
       const r=12-i*.95;
       return `<path d="M${u} ${v} ${mx} ${my}" stroke="#1c1918" stroke-width="${r*2.15}"/>
        <path d="M${u} ${v} ${mx} ${my}" stroke="url(#sluice-carapace)" stroke-width="${r*1.6}"/>
-       <ellipse cx="${mx}" cy="${my}" rx="${r*.81}" ry="${r*.59}" fill="#4c392e" stroke="#8a6a4d" stroke-width="1.4"/>`;
+       <ellipse cx="${mx}" cy="${my}" rx="${r*.81}" ry="${r*.59}" fill="#4c392e" stroke="#8a6a4d" stroke-width="1.4"/>
+       ${skin("ellipse",`cx="${mx}" cy="${my}" rx="${r*.70}" ry="${r*.48}"`,.72,"joint")}`;
     }).join("");
     const scuffs=Array.from({length:37},(_,i)=>{
       const rx=-38+(i*37)%75,ry=105+(i*19)%55;
@@ -84,9 +89,12 @@ const SluiceFauna=(()=>{
         <path d="M-45 10q25-13 42-1" stroke="#6c5140" stroke-width="7" fill="none"/>
         <g class="sluice-claw sluice-claw-${dir<0?"left":"right"}" data-sluice-claw="${crusher?"crusher":"cutter"}">
         <path data-sluice-claw-shell d="${dbase}" fill="url(#sluice-wet-plate)" stroke="#1e1d1b" stroke-width="3.4"/>
+        ${skin("path",`d="${dbase}"`,high?.77:.61,crusher?"crusher":"cutter")}
         <path d="${fixed}" fill="${ink}" stroke="#1e1d1b" stroke-width="2.6" stroke-linejoin="round" data-sluice-jaw="fixed"/>
+        ${skin("path",`d="${fixed}"`,.61,crusher?"cutter":"crusher")}
         <g class="sluice-jaw" data-sluice-jaw="moving" style="--jaw-x:${hinge[0]}px;--jaw-y:${hinge[1]}px">
           <path d="${moving}" fill="${ink}" stroke="#171916" stroke-width="2.7" stroke-linejoin="round"/>
+          ${skin("path",`d="${moving}"`,high?.77:.60,crusher?"crusher":"cutter")}
           ${detail?`<path d="${crusher?"M22 21l6 4 7-3":"M22 18l7 4 7-4"}" stroke="#bca083" stroke-width="1.4" fill="none"/><path d="${crusher?"M27 16l-2 2m4-1 1 3m2-4 1 3":"M29 13l-2 2m4-1 1 2"}" stroke="#d3b18a" stroke-width="1" fill="none"/>`:""}
         </g>
         <circle class="sluice-jaw-pin" cx="${hinge[0]}" cy="${hinge[1]}" r="${crusher?5.5:4.2}" fill="#4d3829" stroke="#b29270" stroke-width="1.3"/>
@@ -105,9 +113,9 @@ const SluiceFauna=(()=>{
       ${stinger}</g>
       <g stroke-linecap="round" stroke-linejoin="round" fill="none">${legs}</g>
       <g ${away?'transform="translate(-3 0) scale(.87 1)"':""}>
-        <path d="M-48 141q-1-26 21-45 31-19 60 4 18 13 18 35l-12 31q-38 25-71 2Z" fill="url(#sluice-carapace)" stroke="#1f1b19" stroke-width="4"/>
-        ${quality!=="low"?`<path data-sluice-grain d="M-48 141q-1-26 21-45 31-19 60 4 18 13 18 35l-12 31q-38 25-71 2Z" fill="url(#sluice-shell-${quality==="high"?"material":"grain"})" opacity=".59" style="mix-blend-mode:soft-light"/>`:""}
+        <path d="${body}" fill="url(#sluice-carapace)" stroke="#1f1b19" stroke-width="4"/>
         <path d="M-42 119Q0 95 39 116l-1 8Q1 111-42 128Zm-3 13q42-17 88 0l2 11q-47-17-91-1Zm0 15q45-14 89 0l-6 16q-35 10-76 1Z" fill="url(#sluice-wet-plate)" opacity=".82"/>
+        ${detail?`<g data-sluice-grain>${skin("path",`d="${body}"`,high?.79:.65)}</g>`:""}
         ${detail?`<path data-sluice-ridge d="M-31 113L-7 103 1 104 6 114 28 119 5 116 0 109-9 108ZM-35 129l24-9 10-1 8 8 26 6-25-2-9-7-11 0Z" fill="#aba58f" opacity=".41"/>
           <path d="M-4 109l5 4 3 8-5-2m-4 8 2 5 7 4-3 5m-26-34 7 1 5-3" stroke="#b8b29c" stroke-width=".9" opacity=".73" fill="none"/>`:""}
         <path d="M-40 123q33-24 74 0m-79 9q40-21 86 2m-88 11q40-16 85 0" stroke="#171a18" stroke-width="3.2" fill="none"/>
@@ -198,8 +206,9 @@ const SluiceFauna=(()=>{
       }).join("")}
     </g>`;
   }
-  const material=quality=>`${quality==="high"?'<pattern id="sluice-shell-material" width="86" height="43" patternUnits="userSpaceOnUse"><image href="art/sluice-fauna/shell-grain-high.webp" width="86" height="43"/></pattern>':""}<radialGradient id="sluice-shadow"><stop stop-color="#060a07" stop-opacity=".94"/><stop offset=".68" stop-color="#0b100b" stop-opacity=".65"/><stop offset="1" stop-color="#101610" stop-opacity="0"/></radialGradient>
-  <pattern id="sluice-shell-grain" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M0 3l3-1m7 0 3 1M5 7l2 3m4 2 6-2" stroke="#e2be8a" fill="none" stroke-width=".55"/><path d="M4 4l2 1m8 1 2-1M1 10l3 .5m6-2 2-1" stroke="#1b0d0e" fill="none"/></pattern>
+  const cuticle=quality=>quality==="low"?"":[["carapace",0,0,1,1],["crusher",-.18,-.23,1.64,1.58],["cutter",-.49,-.07,1.76,1.48],["joint",-.12,-.38,1.27,1.7]]
+     .map(([part,x,y,w,h])=>`<pattern id="sluice-cuticle-${part}" width="1" height="1" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox"><image href="art/sluice-fauna/wet-cuticle-${quality}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></pattern>`).join("");
+  const material=quality=>`${cuticle(quality)}<radialGradient id="sluice-shadow"><stop stop-color="#060a07" stop-opacity=".94"/><stop offset=".68" stop-color="#0b100b" stop-opacity=".65"/><stop offset="1" stop-color="#101610" stop-opacity="0"/></radialGradient>
   <linearGradient id="sluice-carapace" x2="18%" y2="100%"><stop stop-color="#896949"/><stop offset=".38" stop-color="#473a30"/><stop offset=".67" stop-color="#5b4436"/><stop offset="1" stop-color="#272522"/></linearGradient>
   <linearGradient id="sluice-wet-plate" x1="12%" y1="0%" x2="70%" y2="100%"><stop stop-color="#c7a782"/><stop offset=".19" stop-color="#9a7351"/><stop offset=".38" stop-color="#564337"/><stop offset=".53" stop-color="#423533"/><stop offset=".72" stop-color="#5f4439"/><stop offset="1" stop-color="#231f1e"/></linearGradient>
   <linearGradient id="sluice-runner-plate" x2="88%" y2="80%"><stop stop-color="#402e27"/><stop offset=".48" stop-color="#9c7952"/><stop offset="1" stop-color="#45312a"/></linearGradient>

@@ -7,12 +7,15 @@ const {join}=require("node:path");
 const {verify}=require("../../src/engine/DoorwayFit");
 const { serviceWing, deadFeed, gateNegative, sluiceEscape } = require("../walk/routes");
 const { visitDocket } = require("../walk/hanging-docket");
+const cuticleOut=process.env.HOUSE17_SCORPION_PROOF,artOnly=process.argv.includes("--art-only");
 const url = process.env.HOUSE17_QA_URL || "http://localhost:3000";
 
 async function attempt(browser, mode, variant=0) {
   const mobile = mode === "fresh" && variant >= 2;
   const animate = mode==="fresh" && variant===0;
-  const page = await browser.newPage({ viewport:mobile?{width:variant===3?320:360,height:800}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:animate||mobile?"no-preference":"reduce" });
+  const page = await browser.newPage({ viewport:mobile?{width:variant===3?320:360,height:800}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile,reducedMotion:animate||mobile?"no-preference":"reduce",
+    ...(artOnly&&cuticleOut?{recordVideo:{dir:cuticleOut,size:{width:960,height:600}}}:{}) });
+  const born=Date.now();
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror",error=>errors.push(error.message));
@@ -122,6 +125,28 @@ async function attempt(browser, mode, variant=0) {
     assert.equal(await guard.locator(".sluice-tail-beat [data-sluice-stinger-seep]").count(),animate?1:0);
     assert.equal(await guard.locator('[data-sluice-grain]').count(),animate?1:0);
     assert.equal(await guard.locator('[data-sluice-wet-ridge]').count(),animate?5:0);
+    assert.equal(await guard.locator('[data-sluice-cuticle]').count(),animate?13:0);
+    if(artOnly&&cuticleOut){
+      // Use the browser decoded resource; a correctly named SVG reference
+      // alone cannot catch an accidentally missing or corrupt cuticle file.
+      const ready=async q=>page.evaluate(async q=>{
+        const href=document.querySelector("#sluice-cuticle-carapace image").getAttribute("href");
+        if(!href.endsWith(`-${q}.webp`))return false;
+        const image=new Image();image.src=href;await image.decode();return image.naturalWidth>80;
+      },q);
+      assert.equal(await ready("high"),true);
+      await page.mouse.move(1241,58);
+      const at=Date.now()-born;
+      await page.screenshot({path:join(cuticleOut,"scorpion-high.png")});
+      await page.waitForTimeout(4200);
+      console.log("CUTICLE CLIP",JSON.stringify({at,file:await page.video().path()}));
+      await page.evaluate(()=>{Settings.set("quality","medium");Rooms.render();});
+      assert.equal(await ready("medium"),true);await page.screenshot({path:join(cuticleOut,"scorpion-medium.png")});
+      await page.evaluate(()=>{Settings.set("quality","low");Rooms.render();});
+      assert.equal(await page.locator('#sluice-cuticle-carapace').count(),0);
+      await page.screenshot({path:join(cuticleOut,"scorpion-low.png")});
+      assert.deepEqual(errors,[]);console.log("PASS Sluice applied cuticle High/Medium and raster-free Low");return;
+    }
     const bead=await guard.locator('[data-sluice-drip-run]').evaluateAll(nodes=>nodes.map(g=>{
       const drip=g.querySelector("[data-drop-distance]");
       const patch=g.querySelector(".sluice-bead-impact");
@@ -310,6 +335,7 @@ async function attempt(browser, mode, variant=0) {
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox"]});
   try {
+    if(artOnly){await attempt(browser,"fresh",0);return;}
     for(let i=0;i<4;i++) await attempt(browser,"fresh",i);
     for(const mode of ["standard","legacy","guide"]) await attempt(browser,mode);
     console.log("Street Below: four tool/route editions, clues with and without inspection, motion and two reduced-motion settings, three recoverable failures, save/reload, muted 320/360px touch, reciprocal escape, and the real Hanging Docket receiver handoff.");

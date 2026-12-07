@@ -3868,3 +3868,8 @@ arrangements and one ordinary return. No first-play duration inferred.
 
 - The discarded spool leaves a rust-brown streak that runs underneath it. Nudging the spool exposes the streak and adds a short optional observation. The working reels, staff impression, papers and doors are unaffected.
 - High and Medium use an original generated cutout on the illustrated floor; Low needs no image. The native spool is real shallow floor geometry, moves laterally on the floor and shares the same saved state.
+
+### Wet surface texture on the Sluice scorpion
+
+- Original high and medium cuticle appears on the body plates, the two different pincers and the tail joints. The surface moves with each part and never crosses the outline. Low keeps the light vector art.
+- The existing wet seams, drip, eight planted toes, escape clues and timing are unchanged.

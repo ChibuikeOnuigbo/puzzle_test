@@ -15,3 +15,5 @@ an original generated contact sheet dated December 6, 2026. It was made for
 this scene, not taken from another game. The shadow, shape, splinters, screws,
 dry pool and fresh drag marks are separate hand-drawn SVG paths in
 `js/sluice-traces-art.js`. Low uses no crate texture.
+
+- The Sluice scorpion uses an original generated macro study of dark damp bronze-brown cuticle: fine pores, uneven ridges, fine cracks and occasional dark maroon crust, with weak front light and no creature in the source. Cropped and desaturated for the scene, then exported as 280- and 112-pixel WebP. The shell, large pincer, small pincer and tail sockets each sample a different area of that same map. The stinger, blood drops, joints and plant points remain authored vector geometry. Low loads no map.

@@ -41,3 +41,12 @@ test("foreground wet chitin is quality-gated and falls into a fixed deposit",()=
  try{a.doesNotMatch(Fauna.scorpion(0,0,1,"guard"),/data-sluice-(wet-ridge|drip-run)/);}
  finally{ctx.Settings.get=()=>"high";}
 });
+
+test("different Sluice cuticle surfaces are anchored to the moving jaw and tail; Low has no texture requests",()=>{
+ const high=Fauna.scorpion(0,0,1,"guard");
+ a.match(high,/data-sluice-jaw="moving"[^>]*>[\s\S]+?data-sluice-cuticle="crusher"/);
+ a.match(high,/class="sluice-tail-beat">[\s\S]+?data-sluice-cuticle="joint"/);
+ a.equal((Fauna.material("high").match(/wet-cuticle-high\.webp/g)||[]).length,4);
+ a.equal((Fauna.material("medium").match(/wet-cuticle-medium\.webp/g)||[]).length,4);
+ a.doesNotMatch(Fauna.material("low"),/wet-cuticle|<image/);
+});
