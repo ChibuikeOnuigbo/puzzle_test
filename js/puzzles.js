@@ -1968,6 +1968,7 @@ const RoomActions = {
 
   /* ============ ATTIC ============ */
   attic: {
+    "mp-entry":MovingPointRoom.actions["mp-entry"],
     aback() {
       Rooms.goto("landing", ["Down the ladder. The corridor light feels like surfacing."]);
     },

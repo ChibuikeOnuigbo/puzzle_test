@@ -1,5 +1,9 @@
 # House 17 development log
 
+## A Point That Moved: compare two skies above the Attic
+- Three playable rooms branch from the Attic photograph. Move and turn two real glass observations until their registration marks agree; find the one point that moved against the fixed stars and sight it through the roof instrument. Wrong sights and incorrect plate positions keep the return open.
+- The puzzle uses Herschel’s observation rather than a date quiz. The new original passage is opt-in for personal notes. First-time campaign duration remains unverified.
+
 ## Ground the native contact shadows
 - Native billboard actors now leave a soft, translucent contact shadow. It darkens the texture that is already there rather than writing a colored, opaque patch. Opaque scenery still hides it and later frames keep their normal depth and color. The Orchard watcher’s shadow sits on the actual water level.
 - The new pixel test samples all three tiers, a raised surface, a dark surface, a wall and a missing receiver. No movement, collision, story or puzzle flags were changed. First-time play length is still unverified.

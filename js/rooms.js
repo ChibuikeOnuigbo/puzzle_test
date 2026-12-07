@@ -3170,6 +3170,7 @@ const Rooms = (() => {
         ${FurnitureArt.chest("attic-trunk-body",480,500,216,121,{material:"walnut",strapped:true,lid:false})}
         ${StorageArt.travelTrunk(trunkOpen)}
       </g>
+      ${MovingPointRoom.entryArt()}
       <!-- tally marks scratched on a beam -->
       <g id="v_tally">
         <path d="${[...Array(17)].map((_, i) => `M${360 + i * 9 + (i % 5 === 4 ? -38 : 0)},${300 + (i % 5 === 4 ? -4 : 0)} l${i % 5 === 4 ? 40 : 0},${i % 5 === 4 ? 16 : 22}`).join(" ")}" stroke="#8f8778" stroke-width="2.4" fill="none" opacity="0.6"/>
@@ -3186,6 +3187,7 @@ const Rooms = (() => {
     </g>
     <g id="hotspots">
       ${hs("trunk", 466, 430, 250, 200, "An old trunk", "v_trunk")}
+      ${MovingPointRoom.entryHit(hs)}
       ${hs("fifthchair", 816, 350, 130, 270, "A chair, up here alone", "v_fifthchair")}
       ${hs("tally", 344, 280, 190, 60, "Marks on the beam", "v_tally")}
       ${hs("boxes", 138, 368, 320, 240, "Stacked boxes", "v_boxes")}
@@ -3905,7 +3907,11 @@ const Rooms = (() => {
     return svg;
   }
 
-  const doorwayBuilders = { porch:()=>svgPorch(), kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
+  const doorwayBuilders = { attic:()=>svgAttic(),
+    starplates:()=>MovingPointRoom.scene(()=>"","starplates",true),
+    secondsky:()=>MovingPointRoom.scene(()=>"","secondsky",true),
+    roofwitness:()=>MovingPointRoom.scene(()=>"","roofwitness",true),
+    porch:()=>svgPorch(), kitchen:()=>svgKitchen(), gallery:()=>svgGallery(), landing:()=>svgLanding(),
     conservatory:()=>svgConservatory(), basement:()=>svgBasement(),
     servicepassage:()=>Annex.rooms.servicepassage(()=>""),
     linenroom:()=>Annex.rooms.linenroom(()=>""),
@@ -4517,6 +4523,7 @@ const Rooms = (() => {
       } else if (RepairWing.owns(from) || RepairWing.owns(room)) {
         if (!RepairWing.linked(from,room)) return;
       } else if ((LouverRoom.owns(from) || LouverRoom.owns(room)) && !LouverRoom.linked(from,room)) return;
+      if(MovingPointRoom.owns(from)||MovingPointRoom.owns(room)){if(!MovingPointRoom.linked(from,room))return;}
       if(ColdStrokeRoom.owns(from)||ColdStrokeRoom.owns(room)){if(!ColdStrokeRoom.link(from,room))return;}
       if(FootstepWitnessRoom.owns(from)||FootstepWitnessRoom.owns(room)){if(!FootstepWitnessRoom.link(from,room))return;}
       if(SoftLandingRoom.owns(from)||SoftLandingRoom.owns(room)){if(!SoftLandingRoom.link(from,room))return;}

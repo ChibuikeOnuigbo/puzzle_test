@@ -310,6 +310,8 @@ async function waitFade(page) { await page.waitForTimeout(700); }
   await clickHotspot(page, "fifthchair");
   await clickHotspot(page, "trunk"); await page.waitForTimeout(300);
   await shot(page, "13g-attic-photo"); await closeTopPopup(page);
+  if(await page.evaluate(()=>MovingPointRoom.open()&&!State.flag("moving-point")?.filed))
+    await require("../walk/moving-point").visitMovingPoint(page,(_page,id)=>clickHotspot(page,id),shot);
   await page.keyboard.press("e");
   await page.waitForFunction(() => !Flashlight.reading().on);
   await clickHotspot(page, "aback"); await waitFade(page);
@@ -579,6 +581,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
         return {
           activeMs: Math.round(state.playMs),
           heldStool: State.flag("held-stool")?.helped===true,
+          movingPoint: State.flag("moving-point")?.filed===true,
           coldStroke: State.flag("cold-stroke")?.proof===true,
           footstepWitness: State.flag("footstep-witness")?.filed===true,
           softLanding: State.flag("soft-landing")?.filed===true,
@@ -661,7 +664,7 @@ async function waitFade(page) { await page.waitForTimeout(700); }
           streetFrameShown: Boolean(document.querySelector("[data-street-frame]")),
         };
       });
-      assert.ok(result.activeMs > 0 && result.heldStool && result.softLanding && result.footstepWitness && result.chapterMs["The Second Pair"]>0 && result.coldStroke && result.chapterMs["A Cold Stroke"]>0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.pressureArchive && result.stillLife && result.secondShadow && result.levelTable && result.pinPocket && result.coatShade && result.unfiredPlate && result.shiftDummy && result.brassReader && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.claimRoom && result.longWard && result.returnShunt && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.hallContact && result.weighingJunction && result.returnPump && result.corkWalk);
+      assert.ok(result.activeMs > 0 && result.heldStool && result.softLanding && result.footstepWitness && result.chapterMs["The Second Pair"]>0 && result.coldStroke && result.chapterMs["A Cold Stroke"]>0 && result.movingPoint && result.chapterMs["A Point That Moved"]>0 && result.collector && result.transferLanding && result.foldedStair && result.uncutCarrier && result.washReceipt && result.borrowedWall && result.counterfoil && result.officeGallery && result.pressureArchive && result.stillLife && result.secondShadow && result.levelTable && result.pinPocket && result.coatShade && result.unfiredPlate && result.shiftDummy && result.brassReader && result.stoneHoist && result.breathRegister && result.blindLanding && result.nellPassage && result.lintelSurvey && result.lastProcession && result.bellExchange && result.mileOfRain && result.transomWatch && result.tetherCourt && result.claimRoom && result.longWard && result.returnShunt && result.witnessQuarters && result.witnessHandoff && result.echoJoint && result.apertureWard && result.absentCaller && result.printmakerSurvey && result.marginOfError && result.hangingDocket && result.serviceChime && result.physicalServiceChime && result.hallContact && result.weighingJunction && result.returnPump && result.corkWalk);
       assert.ok(result.shiftDummy&&result.chapterMs["The Second Shift Dummy"]>0&&result.orchardRunoff&&result.chapterMs["The Orchard Runoff"]>0&&result.cornerDeposition&&result.chapterMs["The Corner That Stayed Dry"]>0&&result.witnessLining&&result.chapterMs["The Witness Lining"]>0&&result.dryStairWitness&&result.chapterMs["Two Witnesses, One Dry Stair"]>0);
       assert.ok(result.creasedAddress&&result.chapterMs["The Creased Address"]>0&&result.twoTines&&result.chapterMs["The Two Tines"]>0&&result.coldGlass&&result.chapterMs["The Cold Glass"]>0);
       assert.equal(result.receivingTurntable,receiving);

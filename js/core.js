@@ -228,6 +228,7 @@ const State = (() => {
     if (["minuterack","minutegantry","minutemouth"].includes(st.room)) return "The Uncut Carrier";
     if (["foldcourt","foldrelay","foldlobby","foldstair"].includes(st.room)) return "The Folded Stair";
     if (["trackload","trackpoints","trackreceive"].includes(st.room)) return "The Blank Track";
+    if (typeof MovingPointRoom !== "undefined" && MovingPointRoom.owns(st.room)) return "A Point That Moved";
     if (typeof ColdStrokeRoom !== "undefined" && ColdStrokeRoom.owns(st.room)) return "A Cold Stroke";
     if (typeof FootstepWitnessRoom !== "undefined" && FootstepWitnessRoom.owns(st.room)) return "The Second Pair";
     if (typeof SoftLandingRoom !== "undefined" && SoftLandingRoom.owns(st.room)) return "The Soft Landing";

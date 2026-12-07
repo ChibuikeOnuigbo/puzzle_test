@@ -265,6 +265,7 @@ const Annex = (() => {
     orchardrunoff:OrchardRunoffRoom.actions,
     stonehoist: HoistRoom.hubActions,
     hoistapron: HoistRoom.apronActions,
+    starplates:MovingPointRoom.actions,secondsky:MovingPointRoom.actions,roofwitness:MovingPointRoom.actions,
     engineplates:ColdStrokeRoom.actions,enginecold:ColdStrokeRoom.actions,enginebay:ColdStrokeRoom.actions,
     hoistledger: {...HoistRoom.ledgerActions,"cs-entry":ColdStrokeRoom.actions["cs-entry"],"br-entry":BreathRoom.enter},
     breathhall: BreathRoom.actions,
@@ -726,6 +727,7 @@ const Annex = (() => {
     stonehoist: HoistRoom.scene,
     hoistapron: HoistRoom.scene,
     hoistledger: HoistRoom.scene,
+    starplates:MovingPointRoom.scene,secondsky:MovingPointRoom.scene,roofwitness:MovingPointRoom.scene,
     engineplates:ColdStrokeRoom.scene,enginecold:ColdStrokeRoom.scene,enginebay:ColdStrokeRoom.scene,
     breathhall: BreathRoom.scene,
     breathward: BreathRoom.scene,
@@ -1034,7 +1036,7 @@ const Annex = (() => {
     floors.Outside.push(...ChalkYard.listed(),...GreenSillRoom.listed(),...EmptyCotRoom.listed(),...ColdHandoffRoom.listed(),...FalseMeridianRoom.listed(),...SurveyUnderprintRoom.listed(),...ErasedFootwayRoom.listed(),...DryingPassageRoom.listed(),...UnplayedNoteRoom.listed(),...BorrowedOutlineRoom.listed(),...CountercopyRoom.listed(),...SecondHeadcountRoom.listed(),...NarrowCargoRoom.listed(),...SpeakingTubeRoom.listed(),...ThirdLandingRoom.listed(),...StitchedPlanRoom.listed(),...BlindPassageRoom.listed(),...DutyGearRoom.listed(),...LowerCisternRoom.listed(),...SiltNurseryRoom.listed());
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
-    floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed(),...WindowLedgerRoom.listed());
+    floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed(),...WindowLedgerRoom.listed(),...MovingPointRoom.listed());
     floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LowShelfRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
@@ -1195,6 +1197,7 @@ const Annex = (() => {
           if (NellRoom.owns(room) || NellRoom.owns(exit)) return NellRoom.linked(room,exit);
           if (BlindRoom.owns(room) || BlindRoom.owns(exit)) return BlindRoom.linked(room,exit);
           if (BreathRoom.owns(room) || BreathRoom.owns(exit)) return BreathRoom.linked(room,exit);
+          if(MovingPointRoom.owns(room)||MovingPointRoom.owns(exit))return MovingPointRoom.linked(room,exit);
           if(ColdStrokeRoom.owns(room)||ColdStrokeRoom.owns(exit))return ColdStrokeRoom.link(room,exit);
           if (HoistRoom.owns(room) || HoistRoom.owns(exit)) return HoistRoom.linked(room,exit);
           if (CorkRoom.owns(room) || CorkRoom.owns(exit)) return CorkRoom.linked(room,exit);
