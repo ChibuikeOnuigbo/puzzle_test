@@ -85,6 +85,8 @@ const DoorwayView=(()=>{
    surveyunderprint:{eye:[639,367],span:720,dark:.21,mist:.041,props:[]},
    falsemeridian:{eye:[640,366],span:669,dark:.23,mist:.052,props:[]},
    countercopy:{eye:[641,371],span:624,dark:.24,mist:.06,props:[]},
+   cargobay:{eye:[640,382],span:625,dark:.21,mist:.06,props:[]},
+   cargoalcove:{eye:[640,355],span:610,dark:.22,mist:.05,props:[]},
    norththreshold:{eye:[640,371],span:618,dark:.23,mist:.06,props:[]},
    northclock:{eye:[633,350],span:614,dark:.21,mist:.04,props:[]},
    copywash:{eye:[635,344],span:615,dark:.24,mist:.07,props:[]},

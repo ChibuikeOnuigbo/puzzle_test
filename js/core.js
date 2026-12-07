@@ -168,6 +168,7 @@ const State = (() => {
     if (st.room==="erasedfootway"||st.room==="underprintstep") return "The Erased Footway";
     if (st.room==="surveyunderprint") return "Survey Underprint";
     if (st.room==="falsemeridian") return "The False Meridian";
+    if (st.room==="cargobay"||st.room==="cargoalcove") return "The Narrow Cargo";
     if (st.room==="norththreshold"||st.room==="northclock") return "The Second Headcount";
     if (st.room==="countercopy"||st.room==="copywash") return "The Countercopy";
     if (st.room==="outlineward"||st.room==="outlinemount") return "The Borrowed Outline";

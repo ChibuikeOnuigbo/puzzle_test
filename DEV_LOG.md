@@ -4293,3 +4293,15 @@ or campaign-wide critical bug count is claimed.
 - Actual private export coverage visits those rooms and reopens the
   local save before checking the timings. No fabricated first-play
   sample, rewrite of older totals, or network upload.
+
+### The Narrow Cargo
+- Added a reversible luggage route off the time recorder. Two narrow
+  jambs force different orientations; scuffed turning bays and brass
+  edges do the teaching, not an Inspect button or a door password.
+- Trolley poses share the drawn floor and the swept collision footprint.
+  Standard and ordinary return doors remain independent of the puzzle.
+- The receiving bench no longer draws luggage before it arrives. The
+  lid stays open after taking the original contact print.
+- Next: verify the photographed receipt in the exact build and include
+  this route in future private first-play timing. No new human
+  playtime has been measured yet.
