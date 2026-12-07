@@ -4770,3 +4770,13 @@ their existing behavior.
   keep their existing flags and travel. Added browser coverage for the
   finished paper, keyboard/touch, and continuing to the window archive.
 - No new blind timing; prioritize a connected core progression next.
+
+### The Low Shelf
+
+- Added two playable Act II rooms off the Hanging Docket. Read the live
+  slit, screen the clerk’s view, and kneel to get a request out from
+  beneath the wool. Clear and blocked reaches share one geometry rule.
+- Failed reaches and leaving consume nothing; the ordinary return,
+  Standards and older save requirements remain unchanged.
+- Next: test and grow the core investigation rather than adding more
+  reading or lock codes. Active human first-play length is still unknown.

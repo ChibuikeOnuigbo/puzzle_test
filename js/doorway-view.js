@@ -7,6 +7,9 @@ const DoorwayView=(()=>{
  const designs={
    outlineward:{eye:[644,379],span:567,dark:.23,mist:.08,props:[]},
    outlinemount:{eye:[644,384],span:519,dark:.21,mist:.06,props:[]},
+   hdproof:{eye:[632,382],span:510,dark:.23,mist:.07,props:[]},
+   sightloft:{eye:[640,367],span:553,dark:.22,mist:.07,props:[]},
+   lowshelf:{eye:[640,418],span:569,dark:.22,mist:.07,props:["v_ls-reach","v_ls-crouch"]},
    warmreturn:{eye:[642,395],span:544,dark:.20,mist:.075,props:["v_warm-collar-0","v_warm-collar-1","v_warm-collar-2","v_warm-test"]},
    warmahandoff:{eye:[628,398],span:538,dark:.22,mist:.08,props:["v_warm-collar-0","v_warm-collar-1","v_warm-collar-2","v_warm-flap-0","v_warm-flap-1","v_warm-draw"]},
    cotward:{eye:[658,400],span:561,dark:.21,mist:.068,props:[]},

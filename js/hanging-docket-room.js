@@ -138,14 +138,18 @@ const DocketRoom=(()=>{
  const figure='<g data-hd-actor visibility="hidden" pointer-events="none"><ellipse cx="-4" cy="-1" rx="64" ry="9" fill="#17151b" opacity=".82"/>'+
    '<image x="-96" y="-188" width="192" height="188" href="art/hanging-docket/climber-0.webp" data-docket-frame="0" style="image-rendering:pixelated"/>'+
    '<image x="-96" y="-188" width="192" height="188" href="art/hanging-docket/climber-1.webp" data-docket-frame="1" visibility="hidden" style="image-rendering:pixelated"/></g>';
- function scene(hs){
-  if(!data||transit){data=state();transit=false;}
-  start();const r=here(),doors=links[r]||[];let art="",hot="";
+ function preview(){return scene(()=>"","proof");}
+ function scene(hs,passive=null){
+  if(!passive){
+   if(!data||transit){data=state();transit=false;}
+   start();
+  }
+  const r=passive||here(),s=passive?state(r):data,doors=links[r]||[];let art="",hot="";
   const target=(id,x,y,w,h,label,piece)=>{
    art+='<g id="v-hd-'+id+'">'+piece+'</g>';hot+=hs("hd-"+id,x,y,w,h,label,"v-hd-"+id);
   };
   for(const [p,x] of doors){
-   const ok=linked(State.get().room,p==="home"?home:ids[p]);
+   const ok=linked(ids[r],p==="home"?home:ids[p]);
    art+=RoomArt.threshold("docket-"+p,{x,y:204,width:151,height:317},{arch:true,leaf:!ok,open:false,wood:"#655045",stone:r==="press"?"#5c594e":"#6b5d54"});
    if(ok)hot+=hs("hd-go-"+p,x-2,201,155,323,title[p],"v_docket-"+p);
   }
@@ -153,20 +157,22 @@ const DocketRoom=(()=>{
   if(r==="under"||r==="landing")target(r,442,295,385,207,r==="under"?"Inspect the lower dents and brass jaw":"Trace the upper ropes and lift the cord",
    fixture(480,390)+'<path d="M494 328h279v67H494Z" fill="#4f4243" stroke="#967b60" stroke-width="6"/><path d="M526 342v42m97-42v42m103-42v42" stroke="#b19572" stroke-width="5"/>');
   if(r==="press"){
-   if(!data.safe)target("work",459,346,378,156,"Use the two-sided treadle",fixture(492,408)+'<path d="M536 395h202v34H536Z" fill="#917352" stroke="#44322d" stroke-width="6"/>');
+   if(!s.safe)target("work",459,346,378,156,"Use the two-sided treadle",fixture(492,408)+'<path d="M536 395h202v34H536Z" fill="#917352" stroke="#44322d" stroke-width="6"/>');
    target("light",858,157,83,95,light?"Turn the beam off":"Light the upper door",
     FixtureLight.hang("docket-controlled-lamp",890,207,{roof:132,lit:light,wide:.79,enamel:"#61503d",spill:[920,520,155]}));
   }
-  if(r==="recess"&&!data.safe)target("cover",451,244,385,262,"Settle the ratchet behind the felt",
+  if(r==="recess"&&!s.safe)target("cover",451,244,385,262,"Settle the ratchet behind the felt",
     '<path d="M455 266h382v271l-72-18-63 13-55-18-79 14-73-6-40 10Z" fill="#40383a" stroke="#716054" stroke-width="8"/><path d="M505 279v240m89-244v238m83-239v233m93-230v244" stroke="#6a5250" stroke-width="7"/>');
-  if(r==="proof"&&!data.filed)target("collect",448,318,359,182,"File Mara’s hanging wire docket",fixture(480,430)+'<path d="M560 388l165-29 20 76-166 8Z" fill="#a48c66" stroke="#53423b" stroke-width="5"/>');
+  if(r==="proof"&&!passive){art+=LowShelfRoom.homeArt();hot+=LowShelfRoom.homeSpot(hs);}
+  if(r==="proof"&&s.filed)art+=fixture(480,430);
+  if(r==="proof"&&!s.filed)target("collect",448,318,359,182,"File Mara’s hanging wire docket",fixture(480,430)+'<path d="M560 388l165-29 20 76-166 8Z" fill="#a48c66" stroke="#53423b" stroke-width="5"/>');
   return '<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="hd-pool"><stop stop-color="#ac8153" stop-opacity=".55"/><stop offset="1" stop-color="#3f333d" stop-opacity="0"/></radialGradient></defs>'+
    '<g id="layer-back"><path d="M0 0h1280v720H0Z" fill="#29262d"/><image href="art/printmaker-survey/plaster.webp" width="1280" height="541" opacity=".35" preserveAspectRatio="xMidYMid slice"/><path d="M0 517h1280v203H0Z" fill="#403735"/><path d="M0 521h1280m-1280 66h1280m-1280 78h1280m-941 55 163-200m-15 0 167 200m199-200 229 200" stroke="#2b2427" stroke-width="7"/>'+
    '<ellipse cx="650" cy="364" rx="686" ry="392" fill="url(#hd-pool)"/><path d="M380 129h561v15H380zm13 18 74 278m508-275-44 243" fill="none" stroke="#73604e" stroke-width="8"/></g>'+
-   '<g id="layer-mid">'+figure+art+'</g><g id="layer-front"></g><g id="hotspots">'+hot+'</g></svg>';
+   '<g id="layer-mid">'+(passive?'':figure)+art+'</g><g id="layer-front"></g><g id="hotspots">'+hot+'</g></svg>';
  }
  const actions={"hd-enter":()=>go("entry"),"hd-under":()=>observe("under"),"hd-landing":()=>observe("landing"),"hd-work":bench,
   ...Object.fromEntries(["light","cover","collect"].map(v=>["hd-"+v,()=>act(v)])),
   ...Object.fromEntries(["home",...Object.keys(ids)].map(v=>["hd-go-"+v,()=>go(v)]))};
- return {owns,linked,enabled,pending,done,listed,objective,hints,journal,homeArt,homeSpot,actions,scene};
+ return {owns,linked,enabled,pending,done,listed,objective,hints,journal,homeArt,homeSpot,actions,scene,preview};
 })();

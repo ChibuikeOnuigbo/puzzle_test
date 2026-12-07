@@ -171,7 +171,8 @@ const Annex = (() => {
     hdlanding: DocketRoom.actions,
     hdpress: DocketRoom.actions,
     hdrecess: DocketRoom.actions,
-    hdproof: DocketRoom.actions,
+    hdproof:{...DocketRoom.actions,"ls-enter":LowShelfRoom.actions["ls-enter"]},
+    sightloft:LowShelfRoom.actions,lowshelf:LowShelfRoom.actions,
     movest: MarginRoom.actions,
     mohandoff: MarginRoom.actions,
     mofoil: MarginRoom.actions,
@@ -606,6 +607,7 @@ const Annex = (() => {
     hdpress: DocketRoom.scene,
     hdrecess: DocketRoom.scene,
     hdproof: DocketRoom.scene,
+    sightloft:LowShelfRoom.scene,lowshelf:LowShelfRoom.scene,
     movest: MarginRoom.scene,
     mohandoff: MarginRoom.scene,
     mofoil: MarginRoom.scene,
@@ -1001,7 +1003,7 @@ const Annex = (() => {
     if (LanternCut.available() || LanternCut.active()) floors.Outside.push("lanterncut","waitingroom", ...(canMapTramSteps ? ["tramsteps"] : []));
     if (DispatchCage.available()) floors.Upstairs.push("dispatchcage");
     floors.Upstairs.push(...SplitTallyRoom.listed(),...LandingMeasureRoom.listed(),...WindowLedgerRoom.listed());
-    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
+    floors.Upstairs.push(...MarginRoom.listed(),...DocketRoom.listed(),...LowShelfRoom.listed(),...LouverRoom.listed(),...RepairWing.listed(),...ReliefWing.listed());
     if (SluiceEscape.available()) floors.Basement.push("sluice");
     if (NightRoster.available()) floors.Upstairs.push("nightroster");
     if (SurveyHandoff.available()) floors.Upstairs.push("handoff");
@@ -1118,6 +1120,7 @@ const Annex = (() => {
           if (ReliefWing.owns(room) || ReliefWing.owns(exit)) return ReliefWing.linked(room,exit);
           if (RepairWing.owns(room) || RepairWing.owns(exit)) return RepairWing.linked(room,exit);
           if (LouverRoom.owns(room) || LouverRoom.owns(exit)) return LouverRoom.linked(room,exit);
+          if(LowShelfRoom.own(room)||LowShelfRoom.own(exit))return LowShelfRoom.linked(room,exit);
           if (DocketRoom.owns(room) || DocketRoom.owns(exit)) return DocketRoom.linked(room,exit);
           if (MarginRoom.owns(room) || MarginRoom.owns(exit)) return MarginRoom.linked(room,exit);
           if (CoatShadeRoom.owns(room)||CoatShadeRoom.owns(exit)) return CoatShadeRoom.linked(room,exit);

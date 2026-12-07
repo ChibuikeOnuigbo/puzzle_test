@@ -1,6 +1,6 @@
 "use strict";
 const a=require("node:assert/strict");
-async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
+async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false,extend=false){
  const act=id=>hit(tab,id);
  const move=async(id,room)=>{
   await act(id);
@@ -61,6 +61,23 @@ async function visitDocket(tab,hit,shot=async()=>{},enforceThreat=false){
  await move("hd-go-proof","hdproof");await act("hd-collect");
  a.equal(await tab.evaluate(()=>DocketRoom.done()),true);
  await shot(tab,"walk-hanging-docket");
+ if(extend){
+  await move("ls-enter","sightloft");
+  const tell=tab.locator('#scene-holder > [data-low-shelf] > #layer-mid > [role="img"]').and(tab.getByRole("img",{name:/clerk is silhouetted/}));
+  const shape=(await tell.getAttribute("aria-label")).split(" ")[0];
+  a.ok(["Triangle","Square","Diamond"].includes(shape));
+  await shot(tab,"walk-low-shelf-watch");
+  await move("ls-next","lowshelf");
+  const rail=tab.getByRole("button",{name:new RegExp("^"+shape+" rail")});
+  await act(await rail.getAttribute("data-hs"));
+  await act("ls-crouch");
+  await shot(tab,"walk-low-shelf-cover");
+  await act("ls-reach");
+  await tab.getByRole("dialog",{name:"THE REQUEST UNDER THE WOOL"}).waitFor();
+  a.ok(await tab.evaluate(()=>State.flag("low-shelf")?.kept));
+  await close();
+  await move("ls-back","sightloft");await move("ls-back","hdproof");
+ }
  await move("hd-go-press","hdpress");await move("hd-go-recess","hdrecess");
  await move("hd-go-entry","hdentry");await move("hd-go-home","basement");
 }

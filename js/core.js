@@ -118,6 +118,7 @@ const State = (() => {
     if (typeof ReliefWing !== "undefined" && ReliefWing.owns(st.room)) return "The Relief Clerk";
     if (typeof RepairWing !== "undefined" && RepairWing.owns(st.room)) return "The Repair Room";
     if (typeof LouverRoom !== "undefined" && LouverRoom.owns(st.room)) return "Lantern Semaphore";
+    if (typeof LowShelfRoom !== "undefined" && LowShelfRoom.own(st.room)) return "The Low Shelf";
     if (typeof DocketRoom !== "undefined" && DocketRoom.owns(st.room)) return "The Hanging Docket";
     if (typeof MarginRoom !== "undefined" && MarginRoom.owns(st.room)) return "The Margin of Error";
     if(typeof ReceivingWitnessTapeRoom!=="undefined"&&ReceivingWitnessTapeRoom.owns(st.room))return "Mara’s Witness Tape";
