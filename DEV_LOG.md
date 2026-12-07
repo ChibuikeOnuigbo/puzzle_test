@@ -1,5 +1,13 @@
 # House 17 development log
 
+## Match the Bell Exchange keeper’s gaze to the actual camera
+- The 3D watcher used a floor-level point and a fixed aspect
+  ratio. It now checks the visible head and coat from eye height,
+  using the current first-person frame and the physical opening.
+- An archive corner can really break the line of sight. Existing
+  saves keep the same floor position and chase clock; the quiet
+  bench, pipe decoys and deleted-archive recovery still work.
+
 ## Put the felt on the Collector’s clapper
 - The Bell Stair now shows the keyed heel and broad striking face
   on the recovered clapper. Fit the felt by touching the part,

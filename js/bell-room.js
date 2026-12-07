@@ -150,6 +150,7 @@ const BellRoom=(()=>{
        }
        M.tick(live,dt,{inspecting:true});
        const e=A.tick(live,actor,dt,{seed:seed(),yaw:v.yaw,pitch:v.pitch,lamp:v.lamp,position:v,inspecting:v.room==="stairs",
+         see:(a,b)=>S.see(live,a,b),
          resolveMotion:(proposal,before,player)=>S.resolveKeeper(live,proposal,before,player)});
        if(!live.proof&&["wash-archive","dry-archive"].includes(v.room)&&e.room===v.room&&!e.frozen&&
           Math.hypot(v.x-actor.position.x,v.z-actor.position.z)<.49){

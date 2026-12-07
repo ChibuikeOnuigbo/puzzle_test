@@ -37,3 +37,29 @@ test("a pipe knock holds attention long enough to operate the guarded spindle wi
  for(let i=0;i<72;i++)a.equal(g.tick(s,e,.25,{seed:0}).removed,true);
  a.equal(s.searchHold,held);a.deepEqual(g.store(e),start);
 });
+
+test("the archive keeper uses the native camera height and the physical doorway",()=>{
+ const S=require("../src/engine/BellExchangeSpatial"),s={...m.fresh(),room:"wash-archive"},e=g.spawn(s);
+ e.position={x:3.20,y:1.16,z:0};
+ const sight=(a,b)=>S.see(s,a,b),v={x:2.74,z:0,aspect:1.45};
+ const front={lamp:true,yaw:Math.PI/2,position:v,see:sight};
+ a.equal(g.tick(s,e,0,front).frozen,true,"a mask is visible above the frame edge at close range");
+ s.room="tower";
+ a.equal(g.tick(s,e,0,{...front,position:{x:.55,z:0},pitch:-.80}).frozen,false,"looking only at the floor does not hold it");
+ e.position={x:2.9,y:1.16,z:1.2};
+ const p={x:.55,z:.85,aspect:1.45},yaw=Math.atan2(e.position.x-p.x,e.position.z-p.z);
+ a.equal(S.see(s,p,e.position),false);
+ a.equal(g.tick(s,e,0,{position:p,yaw,lamp:true,see:sight}).frozen,false,"no freeze through the physical pilaster");
+ e.position={x:3.2,y:1.16,z:0};
+ a.equal(S.see(s,{x:.55,z:0},e.position),true);
+ a.equal(g.tick(s,e,0,{position:{x:.55,z:0,aspect:1.45},yaw:Math.PI/2,lamp:true,see:sight}).frozen,true);
+ const offset={yaw:Math.PI/2+.34,lamp:true,see:sight};
+ a.equal(g.tick(s,e,0,{...offset,position:{x:.55,z:0,aspect:1.45}}).frozen,true);
+ a.equal(g.tick(s,e,0,{...offset,position:{x:.55,z:0,aspect:.45}}).frozen,false,"a narrow camera does not observe a watcher outside its image");
+});
+test("legacy foot-centred watcher saves restore at the same floor position",()=>{
+ const s=m.fresh(),saved={room:"wash-archive",position:{x:3.3,y:0,z:.2},time:4};
+ const keeper=g.spawn(s,saved);
+ a.equal(keeper.position.x,3.3);a.equal(keeper.position.z,.2);
+ a.equal(keeper.time,4);
+});

@@ -80,6 +80,17 @@ function resolveKeeper(s,proposal,before,player){
   }
   return false;
 }
+// Same traversable silhouette as the generated walls. Narrow archive
+// apertures leave real corners; endpoints in the same room are not
+// proof of a clear view around their corner.
+function see(s,from,to){
+  const n=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.z-from.z)/.04));
+  for(let i=0;i<=n;i++){
+    const t=i/n;
+    if(!floor(s,from.x+(to.x-from.x)*t,from.z+(to.z-from.z)*t))return false;
+  }
+  return true;
+}
 function pick(s,v,max=2.4,actor){
   const obstacle=body(s,actor),dx=Math.sin(v.yaw),dz=Math.cos(v.yaw);
   const projected=Math.cos(v.pitch);
@@ -99,6 +110,6 @@ function pick(s,v,max=2.4,actor){
   return null;
 }
 const signature=s=>(s.deleted||"")+"/"+Number(s.rainCulvert===true);
-return {fresh,floor,safe,move,pick,present,signature,resolveKeeper,bodyGap:(s,actor,v)=>distance(body(s,actor),v.x,v.z),clearance:SIZE+KEEPER,spriteSize:Object.freeze([.39,HEIGHT]),contactShadow:true,layout:traversable,panels};
+return {fresh,floor,safe,see,move,pick,present,signature,resolveKeeper,bodyGap:(s,actor,v)=>distance(body(s,actor),v.x,v.z),clearance:SIZE+KEEPER,spriteSize:Object.freeze([.39,HEIGHT]),contactShadow:true,layout:traversable,panels};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=BellExchangeSpatial;
