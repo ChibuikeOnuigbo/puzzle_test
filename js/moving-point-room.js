@@ -24,9 +24,24 @@ const MovingPointRoom=(M=>{
   body.append(FieldNotebook.excerptButton("moving-point:"+id,title,lines));
   Popups.open({title,bodyEl:body});
  }
- const entryArt=()=>open()?g("entry",p("M985 548h109l39 55H949Z","#3b332d","#231e1b",6)+
-  p("M987 557h104l28 40H964Z","#56463a","#907559",3)+p("M982 581h125m-67-11q10-15 25 0v4h-25Z","none","#b3916b",2.3)):"";
- const entryHit=fn=>open()?h(fn,"entry",947,543,189,64,"Lift the roof workroom hatch"):"";
+ // The Attic floor starts at y=600. Leave the ordinary ladder (x=1150+) clear.
+ const entryArt=()=>open()?g("entry",
+  p("M986 602h109l44 88H949Z","#171312","#100e0c",4)+
+  p("M990 607h102l39 77H956Z","#453729","#6b5340",3)+
+  p("M995 614h93l31 62H967Z","#493d33","#211b17",4)+
+  p("M985 637h115m-128 20h138","none","#292019",2)+
+  p("M992 617l-3 7 28-3m82 32-17-3m14 21h-27","none","#73614d",1.5)+
+  p("M1029 652q10-13 31-2","none","#241d16",10)+
+  p("M1030 648q11-25 29-1","none","#b49b76",6)+
+  p("M1034 642l3 2m2-7 3 2m3-2 2 3m4-1 1 3","none","#725c45",1.4)+
+  c(1030,650,4,"#716051","#2c241c")+c(1060,650,4,"#716051","#2c241c")):"";
+ // A small spill from the workroom below: this stays behind the floor edge and
+ // lights only the neighbouring boards when the torch is pointed elsewhere.
+ const entrySpill=()=>open()?'<defs><linearGradient id="mp-sill-spill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#9a7647" stop-opacity=".2"/><stop offset="1" stop-color="#9a7647" stop-opacity="0"/></linearGradient></defs>'+
+  '<g aria-hidden="true" data-mp-sill="true">'+
+  p("M971 677h145l5 15H957Z","url(#mp-sill-spill)")+
+  p("M975 676h138","none","#9d784d",2).replace("/>",' opacity=".32"/>')+'</g>':"";
+ const entryHit=fn=>open()?h(fn,"entry",947,599,193,94,"Lift the roof workroom hatch"):"";
  const starGlyph=(i,x,y,ink)=>`<g transform="translate(${x} ${y})">`+
   [p("M-8 0H8M0-8V8","none",ink,2),c(0,0,7,"none",ink,2),
    p("M-8 2H8m-13-5h10","none",ink,2),p("M-6 4q-2-9 4-10 10 0 8 5-1 6-5 5Z","none",ink,2)][i]+"</g>";
@@ -148,5 +163,5 @@ const MovingPointRoom=(M=>{
   "mp-pin":()=>act("pin"),"mp-note":()=>{if(ready())read("TWO NIGHTS",note,"observation");},"mp-proof":()=>act("file"),
   ...Object.fromEntries([0,1,2,3].map(i=>["mp-aim-"+i,()=>act("sight",i)]))};
  const objective=()=>M.owner(here())&&!get().filed?(here()===studio?"Align the two glasses":here()===telescope?"Follow the point that moved":"Read the note beside the eyepiece"):null;
- return {actions,open,entryArt,entryHit,scene,linked,owns:M.owner,objective,hints,listed:()=>open()?[studio,telescope,niche]:[]};
+ return {actions,open,entryArt,entrySpill,entryHit,scene,linked,owns:M.owner,objective,hints,listed:()=>open()?[studio,telescope,niche]:[]};
 })(MovingPoint);

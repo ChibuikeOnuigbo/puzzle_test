@@ -2,8 +2,8 @@
 const a=require("node:assert/strict"),{chromium}=require("playwright-core"),fs=require("node:fs");
 const url=process.env.HOUSE17_QA_URL||"http://localhost:3000",out=process.env.HOUSE17_MOVING_POINT_PROOF;
 async function run(b,mode,seed,quality){
- const touch=mode==="touch";
- const p=await b.newPage({viewport:touch?{width:700,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
+ const touch=mode==="touch"||mode==="portrait";
+ const p=await b.newPage({viewport:mode==="portrait"?{width:360,height:790}:touch?{width:700,height:360}:{width:1280,height:720},hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url())});
  const use=el=>touch?el.tap():mode==="keyboard"?el.press("Enter"):el.click();
  const root=p.locator("#scene-holder > svg");
@@ -23,9 +23,27 @@ async function run(b,mode,seed,quality){
    State.setRoom("attic");Dialogue.clear();Rooms.render();Game.refreshHUD();
   },{seed,quality});
   a.equal(await hs("mp-entry").count(),0);
+  a.equal(await root.locator("[data-mp-sill]").count(),0);
   await hit("trunk");
   const photo=p.getByRole("dialog",{name:"PHOTOGRAPH: THE KITCHEN TABLE"});await photo.waitFor();
   await p.keyboard.press("Escape");await photo.waitFor({state:"hidden"});
+  const hatch=hs("mp-entry"), sill=root.locator("[data-mp-sill]");
+  a.equal(await sill.count(),1);
+  a.equal(await sill.evaluate(el=>el.parentElement.id),"layer-front");
+  const geometry=await hatch.evaluate(el=>{
+   const r=el.getBoundingClientRect(), art=document.getElementById(el.dataset.target).getBBox();
+   const box=el.getBBox(), gap=document.querySelector('[data-hs="aback"]').getBBox();
+   const reachable=[.14,.5,.86].every(f=>document.elementFromPoint(r.x+r.width*.5,r.y+r.height*f)===el);
+   return {reachable,touch:[r.width,r.height],floor:art.y,
+    clear:box.x+box.width<=gap.x, within:box.y<=art.y&&box.y+box.height>=art.y+art.height};
+  });
+  a.ok(geometry.reachable&&geometry.clear&&geometry.within,JSON.stringify(geometry));
+  a.ok(geometry.floor>=600&&geometry.touch.every(value=>value>=24),JSON.stringify(geometry));
+  console.log("hatch",mode,JSON.stringify(geometry));
+  if(out&&(mode==="mouse"||mode==="portrait")){
+   await p.evaluate(()=>document.activeElement?.blur());
+   await p.screenshot({path:out+"/attic-"+mode+"-seam.png"});
+  }
   await move("mp-entry","starplates");
   const target=await p.evaluate(()=>{
    const e=MovingPoint.edition(State.get().counts.code);
@@ -63,6 +81,6 @@ async function run(b,mode,seed,quality){
 (async()=>{
  if(out)fs.mkdirSync(out,{recursive:true});
  const b=await chromium.launch({executablePath:process.env.HOUSE17_CHROMIUM});
- try{await run(b,"mouse",49,"high");await run(b,"keyboard",178,"medium");await run(b,"touch",307,"low");console.log("FOCUSED_PASS");}
+ try{await run(b,"mouse",49,"high");await run(b,"keyboard",178,"medium");await run(b,"touch",307,"low");await run(b,"portrait",511,"medium");console.log("FOCUSED_PASS");}
  finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

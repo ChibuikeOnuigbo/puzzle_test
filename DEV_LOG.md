@@ -1,5 +1,9 @@
 # House 17 development log
 
+## Set the Attic hatch into its actual floor
+- The roof workroom hatch now sits in the floorboards, with a rope pull and a faint seam lit by the room below. No marker, extra text or brighter Attic was needed. The ordinary ladder is unchanged.
+- The target is taller on portrait phones and stays clear of the ladder. The roof entry still follows the photograph. First-time play length remains unverified; next, check the smaller freight and ledger hatches.
+
 ## Check recovery in five optional chapters
 - The simulator can now audit the actual rules for Held in Place, Soft Landing, The Second Pair, A Cold Stroke and A Point That Moved. It checks both the return to the ordinary route and a reachable way to the chapter’s evidence from every visited legal state, with a save/reload between steps. A deliberately severed return and a shortcut to proof both fail the checker.
 - This is scoped automated rule evidence, not a complete campaign simulation or a human timing sample. No game or save format changed.

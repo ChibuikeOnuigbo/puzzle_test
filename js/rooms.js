@@ -3178,6 +3178,7 @@ const Rooms = (() => {
     </g>
     <g id="layer-front">
       <rect width="1280" height="720" fill="#040302" opacity="${light.on ? ".965" : ".99"}" ${light.on ? 'mask="url(#torchmask)"' : ""}/>
+      ${MovingPointRoom.entrySpill()}
       <circle cx="640" cy="180" r="45" fill="#a8c8da" opacity=".10"/>
       <g id="v_aback">
         <path d="M1188 578h69l15 70h-122Z" fill="#877451" opacity=".32"/>
