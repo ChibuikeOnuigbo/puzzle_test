@@ -31,13 +31,13 @@ const LintelRoom=(()=>{
   const homeSpot=hs=>enabled()?hs("lintel-enter",1035,342,212,157,"Follow the stairs behind Nell’s tab","v-lintel-enter"):"";
   const go=id=>Rooms.goto(id==="home"?home:ids[id]);
   function save(){
-    raw={...live,actor:M.store(keeper)};
+    raw={...live,arrival:0,actor:M.store(keeper)};
     State.setFlag(key,raw);
   }
   function sync(r){
     const saved=State.flag(key);
     if(!live||saved!==raw){
-      live={...M.fresh(),...saved};
+      live={...M.fresh(),...saved,arrival:0};
       keeper=M.agent(saved?.actor);
       raw=saved;
       prior=null;

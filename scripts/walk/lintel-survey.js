@@ -10,7 +10,19 @@ async function visitLintelSurvey(page,hit,shot=async()=>{}){
   await shot(page,"walk-lintel-attendant");
   await tap("cap");await tap("wear");
   await go("recess","lintelrecess");await tap("mark");await tap("collar");
-  await go("bay","lintelbay");await tap("inspect");await tap("fit");await tap("inspect");
+  await go("bay","lintelbay");
+  let fitted=false;
+  for(let retry=0;retry<3&&!fitted;retry++){
+    if(await page.evaluate(()=>State.get().room==="lintelthreshold"))await go("bay","lintelbay");
+    if(await page.locator('[data-hs="lintel-fit"]').count()===0)await tap("inspect");
+    await page.waitForFunction(()=>document.querySelector('[data-hs="lintel-fit"]')||
+      State.get().room==="lintelthreshold");
+    if(await page.evaluate(()=>State.get().room==="lintelthreshold"))continue;
+    await tap("fit");
+    fitted=await page.evaluate(()=>State.flag("lintel-survey")?.fitted===true);
+  }
+  a.ok(fitted,"ordinary threshold recovery keeps the real pipe parts");
+  await tap("inspect");
   await go("recess","lintelrecess");await tap("hide");await tap("lure");
   await page.locator('[data-lintel-grille][data-position="aside"]').waitFor();
   await go("bay","lintelbay");await tap("inspect");

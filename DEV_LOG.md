@@ -4095,3 +4095,13 @@ or campaign-wide critical bug count is claimed.
   attached latch hardware, and an original eight-direction scorpion.
 - Wildly different graphics settings keep the same floor and mechanics.
   Do not count this alternate view as newly verified playtime.
+
+### A fair return to the Lintel gauge
+- The tiny recess-to-bay input window is active time only. It gives a
+  player who comes out close to the Attendant up to 0.54 seconds to
+  look, enter the protected gauge view, or turn back. It does not
+  freeze the Attendant, reset on a lamp toggle, persist through reload,
+  change any route or keep an idle player safe.
+- The campaign's scripted walk now follows the regular threshold
+  recovery if the Attendant actually catches it. It still takes and
+  fits both original pieces and reads the actual clue. No state bypass.

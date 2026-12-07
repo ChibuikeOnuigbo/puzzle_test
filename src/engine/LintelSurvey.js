@@ -8,7 +8,8 @@ function connections(s){
 }
 function neighbors(s,r){return connections(s).filter(([a,b])=>a===r||b===r)
   .map(([a,b,attenuation])=>({room:a===r?b:a,attenuation}));}
-const fresh=()=>({room:"threshold",cap:false,collar:false,wear:false,mark:false,fitted:false,lit:false,watch:false,hidden:false,open:false,proof:false,misses:0});
+const entryWindow=.54;
+const fresh=()=>({room:"threshold",arrival:0,cap:false,collar:false,wear:false,mark:false,fitted:false,lit:false,watch:false,hidden:false,open:false,proof:false,misses:0});
 function edition(seed){const n=Math.abs(Math.trunc(Number(seed)))||0;
   const wear=n%4,slit=Math.floor(n/4)%4;return {wear,slit,setting:(wear-slit+4)%4};}
 function agent(saved=null){
@@ -44,10 +45,18 @@ function sense(s,e,seconds){
 function advance(s,e,seconds,{inspecting=false,paused=false}={}){
   if(inspecting||paused||s.room==="threshold")return {held:true,recovered:false};
   const snapshot=sense(s,e,seconds);
+  // Let the painted threshold actually appear before nearby contact is
+  // evaluated. The watcher still moves, and there is no time added while
+  // inspecting, paused, or turning the lamp. A preloaded old save cannot
+  // reserve a fresh warning by toggling the gauge.
+  const grace=Number.isFinite(s.arrival)?Math.min(entryWindow,Math.max(0,s.arrival)):0;
+  const d=Number.isFinite(seconds)?Math.max(0,Math.min(.1,seconds)):0;
+  s.arrival=Math.max(0,grace-d);
+  if(s.arrival>0)return {held:false,recovered:false,snapshot};
   if(!s.open&&!s.hidden&&!snapshot.frozen&&e.room===s.room&&s.room!=="recess"){
     const player=point(s.room);
     if(Math.hypot(player.x-e.position.x,player.z-e.position.z)<=.64){
-      s.room="threshold";s.hidden=false;s.lit=false;s.watch=false;
+      s.room="threshold";s.hidden=false;s.lit=false;s.watch=false;s.arrival=0;
       const recovery=agent();
       Object.assign(e,recovery);
       return {held:false,recovered:true,snapshot};
@@ -59,6 +68,7 @@ const legal=(s,r)=>(r!=="hall"||s.open)&&neighbors(s,s.room).some(x=>x.room===r)
 function action(s,e,id,value,seed){
   if(id==="travel"){
     if(!legal(s,value))return "closed";
+    s.arrival=value==="bay"&&s.room==="recess"?entryWindow:0;
     s.room=value;s.hidden=false;
     if(value==="bay"){s.lit=true;s.watch=true;}
     return "entered";
@@ -93,6 +103,6 @@ function action(s,e,id,value,seed){
   if(id==="proof"&&s.room==="plate"&&s.open){s.proof=true;return "filed";}
   return "ignored";
 }
-return {fresh,edition,neighbors,agent,store,sense,advance,action,legal,pos};
+return {fresh,edition,neighbors,agent,store,sense,advance,action,legal,pos,entryWindow};
 };
 if(typeof module!=="undefined")module.exports=LintelSurvey(require("./EntityAI"));

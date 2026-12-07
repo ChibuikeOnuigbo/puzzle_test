@@ -80,3 +80,20 @@ test("all four alignments stay recoverable through jam, full reload and refitted
   a.equal(do_("travel","threshold"),"entered");
  }
 });
+
+test("a recess return has a bounded input window, not an instant caught frame",()=>{
+ const s={...m.fresh(),room:"recess",cap:true,collar:true,wear:true,mark:true},
+   e=m.agent({room:"bay",position:m.pos.bay});
+ a.equal(m.action(s,e,"travel","bay",null),"entered");
+ a.equal(s.arrival,m.entryWindow);
+ for(let i=0;i<12;i++)m.advance(s,e,.1,{paused:true});
+ a.equal(s.arrival,m.entryWindow);
+ for(let i=0;i<4;i++)a.equal(m.advance(s,e,.1).recovered,false);
+ const left=s.arrival;
+ m.action(s,e,"lamp","dark",0);m.action(s,e,"lamp","watch",0);
+ a.equal(s.arrival,left,"lamp changes do not renew the interval");
+ a.equal(m.advance(s,e,.1).recovered,false);
+ a.equal(m.advance(s,e,.1).recovered,true,"idling does not give immunity");
+ a.ok(s.cap&&s.collar&&s.mark&&s.wear);
+ a.equal(s.room,"threshold");a.equal(s.arrival,0);
+});
